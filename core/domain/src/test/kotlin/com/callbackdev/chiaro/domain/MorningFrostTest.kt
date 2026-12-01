@@ -136,6 +136,18 @@ class MorningFrostTest {
     }
 
     @Test
+    fun `by day the glass is white only in a freezing air`() {
+        val afternoon = morning.atTime(14, 0)
+        assertFalse(MorningFrost.isNight(afternoon))
+        assertFalse(MorningFrost.frosty(hour(afternoon, 3.0)))
+        assertTrue(MorningFrost.frosty(hour(afternoon, 0.0)))
+        assertTrue(MorningFrost.isNight(evening))
+        assertTrue(MorningFrost.frosty(hour(evening, 3.0)))
+        assertTrue(MorningFrost.isNight(morning.atTime(9, 59)))
+        assertFalse(MorningFrost.isNight(morning.atTime(10, 0)))
+    }
+
+    @Test
     fun `after ten the next night is read`() {
         val tomorrow = morning.plusDays(1)
         val rows = night(8.0) + List(16) { h -> hour(morning.atTime(18, 0).plusHours(h.toLong()), 1.0) }

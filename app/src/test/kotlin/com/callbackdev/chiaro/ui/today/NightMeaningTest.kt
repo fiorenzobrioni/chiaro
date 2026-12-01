@@ -27,6 +27,16 @@ class NightMeaningTest {
         }
     }
 
+    /** The glass (Fase 19.3): a night that whitens it says so, one line a night — the air at
+     * zero keeps its own words, the glass takes the cold band's place. */
+    @Test
+    fun `a frosty night says the glass, a freezing one keeps the air`() {
+        assertEquals(R.string.night_meaning_frost, WeatherText.nightMeaning(2.0, frost = true))
+        assertEquals(R.string.night_meaning_frost, WeatherText.nightMeaning(0.1, frost = true))
+        assertEquals(R.string.night_meaning_freezing, WeatherText.nightMeaning(-1.0, frost = true))
+        assertEquals(R.string.night_meaning_cold, WeatherText.nightMeaning(2.0, frost = false))
+    }
+
     @Test
     fun `a 14 degree low leaves the window ajar, not open`() {
         // The night of 26 set 2026 in Cavenago di Brianza: 16° at midnight, 14° from

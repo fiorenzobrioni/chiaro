@@ -2,6 +2,7 @@ package com.callbackdev.chiaro.ui.today
 
 import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.DayPart
+import com.callbackdev.chiaro.domain.MorningFrost
 import com.callbackdev.chiaro.domain.NowcastEngine
 import com.callbackdev.chiaro.domain.PossibleStorm
 import com.callbackdev.chiaro.domain.WmoCode
@@ -128,6 +129,18 @@ sealed interface Headline {
      * afternoon is already the hero's number. */
     data class Frost(val at: LocalDateTime, val minC: Double) : Headline
 
+    /**
+     * The frost on the glass when the air stays over zero (Fase 19.3, 1 dic 2026;
+     * [com.callbackdev.chiaro.domain.MorningFrost]): a clear, calm night freezes the ground,
+     * and a car's windscreen with it, under an air at +1 or +3 °C. **One sentence a night**
+     * (committente, 1 dic 2026): where the air itself freezes it is [Frost], «Gelo verso le…»,
+     * as it always was; this only where it does not. [from] is the first frosty hour, [lowC]
+     * the night's coldest air from there on — the number that says the air does not freeze,
+     * which is why the glass is the news. [ongoing] when [from] is the hour we are in: at
+     * 06:00 a frost that started at 03:00 is still on the glass.
+     */
+    data class Hoarfrost(val from: LocalDateTime, val lowC: Double, val ongoing: Boolean) : Headline
+
     /** Fog on the way inside twelve hours, while it is not foggy now. */
     data class Fog(val at: LocalDateTime) : Headline
 
@@ -221,7 +234,8 @@ sealed interface Headline {
  *    storm, in the parts still ahead — after the umbrella, which names the hour rain comes,
  *    and before the heat, which a storm would break;
  * 3b. heat today (14.6, 27 Oct 2026): a feels-like of 32 °C ahead, or under way;
- * 4. frost by tomorrow mid-morning;
+ * 4. frost by tomorrow mid-morning; where the air stays over zero, the frost on the glass of
+ *    the night ahead (Fase 19.3, [Headline.Hoarfrost]) — one sentence a night;
  * 5. fog inside twelve hours;
  * 6. a strong wind now, or later today (24 set 2026, when the rows gained the wind);
  * 7. rain **possible** today — at least half, under the umbrella bar;
@@ -390,6 +404,13 @@ object HeadlineEngine {
                 .minByOrNull { it.tempC }
             if (coldest != null && coldest.tempC <= FROST_C) {
                 return Headline.Frost(at = coldest.time, minC = coldest.tempC)
+            }
+            // The glass (19.3): the same night when its air stays over zero. Read on the rows
+            // from the hour we are in, so a frost already on the glass is still said.
+            // A night whose air freezes is the step above's alone, even by the edge of the hour
+            // we are in, which it does not read.
+            MorningFrost.ahead(hours, now)?.takeUnless { it.airFreezes }?.let { night ->
+                return Headline.Hoarfrost(from = night.from, lowC = night.lowC, ongoing = !night.from.isAfter(now))
             }
         }
 

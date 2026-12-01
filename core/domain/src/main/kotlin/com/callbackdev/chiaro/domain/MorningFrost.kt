@@ -86,6 +86,18 @@ object MorningFrost {
         return hour.tempC - if (calm) CLEAR_CALM_DROP_C * clear else 0.0
     }
 
+    /** Whether [time] falls in a night as the rule reads it, from [EVENING] to [MORNING]. */
+    fun isNight(time: LocalDateTime): Boolean =
+        !time.toLocalTime().isBefore(EVENING) || time.toLocalTime().isBefore(MORNING)
+
+    /**
+     * Whether the glass is white in [hour], at any time of the day (19.3, the rules'
+     * `next_Nh.frost`): at night the rule, by day the air alone. A clear, calm afternoon at
+     * +3 °C is not a frosty one: the drop is the night sky's, and the sun has had its say.
+     */
+    fun frosty(hour: HourlyForecast): Boolean =
+        if (isNight(hour.time)) freezes(hour) else hour.tempC <= 0.0
+
     /** The morning the night in progress or the next one ends on, seen at [now]. */
     fun nextMorning(now: LocalDateTime): LocalDate =
         if (now.toLocalTime().isBefore(MORNING)) now.toLocalDate() else now.toLocalDate().plusDays(1)

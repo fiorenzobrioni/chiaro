@@ -62,6 +62,11 @@
     <string name="headline_mixed_tomorrow">Rain and snow tomorrow from %1$s</string>
     <string name="headline_frost">Frost around %1$s, low %2$s</string>
     <string name="headline_frost_brief">Frost around %1$s</string>
+    <!-- The frost on the glass (Fase 19.3): a clear, calm night freezes the ground under an air over zero. The low says the air does not freeze. -->
+    <string name="headline_hoarfrost">Frosty glass from %1$s, low %2$s</string>
+    <string name="headline_hoarfrost_brief">Frosty glass from %1$s</string>
+    <string name="headline_hoarfrost_now">Frosty glass, low %1$s</string>
+    <string name="headline_hoarfrost_now_brief">Frosty glass</string>
     <!-- The heat (14.6, 27 Oct 2026): ahead of it, the day's peak feels-like and its hour; in
          it, when it lets up, with the peak while it is still to come; tomorrow's as the last
          rung. The brief register keeps the hour and drops the peak clause. -->
@@ -259,6 +264,7 @@
     <!-- The night bands (21 set 2026): the only temperature the app talks about
          before anybody is standing in it, so every band is a decision taken tonight. -->
     <string name="night_meaning_freezing">Freezing: ice on the glass by morning</string>
+    <string name="night_meaning_frost">Frost: white glass by morning</string>
     <string name="night_meaning_cold">A cold night, a coat if you go out</string>
     <string name="night_meaning_cool">A cool night, a sweater is enough</string>
     <string name="night_meaning_ajar">A cool night: leave the window ajar, a sweater if you go out</string>
@@ -615,7 +621,7 @@
     <string name="guide_today_title">Today</string>
     <string name="guide_today_p1">The sky at the top is not a photograph: it is computed for this minute from the height of the sun, the clouds, the rain and the moon, so at three in the morning under a clear sky it is the same deep blue you would see outside. The clouds are as many as this hour has, veils when they are high, their edge toward the sun the brighter one, and the sun and the moon show through a high veil but not behind a thick low deck; the stars come out only when the sky is dark and open, and they are the real ones: the sky in front of you facing south (north, where the noon sun stands in the north), each where it stands, with the Milky Way where it crosses on a dark, moonless night. The sun and the moon are drawn as they really look, but keep a strip of their own between the place name and the big number, so the distance between the moon and a star on the screen is not the one in the sky. Rain and snow fall only when they are really falling, fog is drawn when the hour is in fog, a thunderstorm flashes inside its clouds, and all of it moves with the wind blowing now; on the peak night of a strong meteor shower a trail crosses the dark every so often. The thin ribbon under it is the day from midnight to midnight, with the sky hour by hour: the part already gone is paler, the dot is the hour you are in, and sunrise and sunset are written underneath. Drag the dot along the ribbon, forward or back, and the sky above becomes that hour\'s, with its rain or snow and its temperature: the forecast for the hours to come, and for the hours already gone the models\' estimate, which is not a measurement and says so. Let go and it is now again.</string>
     <string name="guide_today_headline_title">The sentence</string>
-    <string name="guide_today_headline_body">When there is something worth saying — an umbrella around five, a thunderstorm at three, a chance of thunderstorms in the afternoon, frost by morning, heat in the afternoon, fog on the way, strong wind later, or tomorrow\'s umbrella — it is written under the big number. The sentence looks ahead: what is happening now, the big number already says. On a quiet day it says when the next rain is due and when it will be warmest: two facts from the forecast, never a filler.</string>
+    <string name="guide_today_headline_body">When there is something worth saying — an umbrella around five, a thunderstorm at three, a chance of thunderstorms in the afternoon, frost by morning or frosty glass on a clear, calm night, heat in the afternoon, fog on the way, strong wind later, or tomorrow\'s umbrella — it is written under the big number. The sentence looks ahead: what is happening now, the big number already says. On a quiet day it says when the next rain is due and when it will be warmest: two facts from the forecast, never a filler.</string>
     <string name="guide_today_rain_title">Is it about to rain?</string>
     <string name="guide_today_rain_body">Three places answer that: the sentence at the top, right below it the chances hour by hour, each with its bar, as tall as it is likely, and a line saying when the chance peaks, and in the details how many millimetres are expected today and over how many hours. Chiaro describes rain the way its data arrives — how likely, how much, from when to when.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>
@@ -1441,6 +1447,8 @@
     <string name="var_next12_temp_min">the low of the next 12 hours</string>
     <string name="var_next12_temp_max">the high of the next 12 hours</string>
     <string name="var_next12_severe">severe weather in the next 12 hours</string>
+    <string name="var_next6_frost">frost on the glass in the next 6 hours</string>
+    <string name="var_next12_frost">frost on the glass in the next 12 hours</string>
     <string name="var_today_high">today\'s high</string>
     <string name="var_today_low">today\'s low</string>
     <string name="var_today_precip">today\'s rain chance</string>
@@ -1472,9 +1480,9 @@
     <string name="tpl_bike_name">Bike</string>
     <string name="tpl_bike_message" formatted="false">Good to ride: {current.temp_c} out, {next_6h.precip_chance_max} rain ahead.</string>
     <string name="tpl_ice_title">Ice tomorrow morning</string>
-    <string name="tpl_ice_desc">When the next 12 hours dip below zero.</string>
+    <string name="tpl_ice_desc">When the glass freezes in the next 12 hours: frost or ice.</string>
     <string name="tpl_ice_name">Ice</string>
-    <string name="tpl_ice_message" formatted="false">Possible ice: down to {trigger.value} around {trigger.time}.</string>
+    <string name="tpl_ice_message" formatted="false">White glass: frost or ice from {trigger.time}.</string>
     <string name="tpl_snow_title">Snow tomorrow</string>
     <string name="tpl_snow_desc">When tomorrow\'s snow reaches at least 5 cm.</string>
     <string name="tpl_snow_name">Snow</string>

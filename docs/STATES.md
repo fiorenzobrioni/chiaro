@@ -34,6 +34,7 @@ Where it lives:
 | The veiled sky (§3, rule 6) | `tools/analyze_against_metar.py --veiled` | `tools/measurements/metar-*.json.gz` |
 | The sky of three models (§3, rule 6; §11) | `core/domain/.../ModelMean.kt`; `Witnesses.skyAt` and `withMeanSky` in the mapper; `tools/analyze_against_metar.py --sky-blend` | `ModelMeanTest`, `WitnessesTest`, `WeatherReportMapperTest`; `tools/measurements/metar-*.json.gz` |
 | Showers (§3, rule 3; §11) | `tools/measure_hazards.py`, `tools/analyze_against_metar.py --showers` | `tools/measurements/hazards-*.json.gz` (the winter's since 19 Nov 2026) |
+| The morning's frost (§6; §11) | `core/domain/.../MorningFrost.kt`; `tools/measure_frost.py`, `tools/analyze_frost.py`, workflow `Measure frost` | `MorningFrostTest`, `RuleVariablesTest`; `tools/measurements/frost-*.json.gz` |
 
 ---
 
@@ -442,6 +443,17 @@ How the screens say it is §7's.
   TIMED_UNTIL_LEAD`); the part was measured on the first day only (§11: in a part named on 91%
   of the days a storm comes), and from the fourth the clause has no when. Over all four parts no
   when either: «tutto il giorno» would read as a storm all day.
+- **The morning's frost is said, one sentence a night** (Fase 19.3, 1 Dec 2026, committente;
+  §6). Where the air itself freezes, Today's sentence keeps «Gelo verso le…, minima…» as it
+  always was; where it does not and the glass whitens, «Brina sui vetri dalle…, minima…» (the
+  first frosty hour, and the night's coldest air, which says why the glass is the news), «Brina
+  sui vetri, minima…» once the frost is on it. The widgets say it in their brief form, the
+  summaries lead with it as with every sentence, and the evening summary's night line says
+  «Brina: vetri bianchi al mattino» where it said «Notte fredda» (a low under zero keeps «Gelo:
+  ghiaccio sui vetri»). The reader's rules read `next_6h.frost` and `next_12h.frost`, the rule
+  at night and the air alone by day (`MorningFrost.frosty`), and the idea «Ghiaccio domattina»
+  reads `next_12h.frost` since that day; the rules already made from it keep the 0 °C they were
+  written with. Never: an hour's icon or word, the day's icon, «Maltempo».
 - **Every reader inherits the state**: the headline, the alerts, the reader's rules, the
   widgets, the notifications. The engine lives in `:core:domain` and is called by the mapper
   precisely so that no screen reads the raw code and contradicts another.

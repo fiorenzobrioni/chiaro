@@ -4,6 +4,7 @@ import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.WeatherCondition
+import com.callbackdev.chiaro.domain.model.WeatherReport
 import com.callbackdev.chiaro.domain.model.Wind
 import com.callbackdev.chiaro.domain.sample.sampleWeatherReport
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
@@ -13,6 +14,7 @@ import com.callbackdev.chiaro.domain.warnings.WarningZone
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -263,6 +265,41 @@ class HeadlineEngineTest {
         // The only sub-zero hour is at 11:00 tomorrow: outside the night's window.
         val hours = List(24) { i -> Hour(clear, 5, tempC = if (i == 21) -1.0 else 4.0) }
         assertNull(HeadlineEngine.headline(report(hours), now))
+    }
+
+    /** The rows of [report] under a clear sky in a calm (19.3): the night as the glass sees it. */
+    private fun clearAndCalm(report: WeatherReport, cloud: Int = 0) =
+        report.copy(hourly = report.hourly.map { it.copy(cloudCoverPct = cloud, windKph = 4.0) })
+
+    @Test
+    fun `a clear calm night over zero whitens the glass`() {
+        // 14:00 to 09:00: 6° all night, 1° at 05:00 — the air never freezes, the glass does.
+        val hours = List(20) { i -> Hour(clear, 5, tempC = if (i == 15) 1.0 else 6.0) }
+        val headline = HeadlineEngine.headline(clearAndCalm(report(hours)), now) as Headline.Hoarfrost
+        assertEquals(now.plusHours(15), headline.from)
+        assertEquals(1.0, headline.lowC, 0.001)
+        assertFalse(headline.ongoing)
+        // Under cloud the same air is only cold, and the sentence has nothing to say.
+        assertNull(HeadlineEngine.headline(clearAndCalm(report(hours), cloud = 100), now))
+        // Nor in a wind: the rows of the other tests carry none, and keep their sentences.
+        assertNull(HeadlineEngine.headline(report(hours), now))
+    }
+
+    @Test
+    fun `one sentence a night - the air's frost keeps its own`() {
+        val hours = List(20) { i -> Hour(clear, 5, tempC = if (i == 15) -1.5 else 3.0) }
+        val headline = HeadlineEngine.headline(clearAndCalm(report(hours)), now)
+        assertTrue(headline is Headline.Frost)
+    }
+
+    @Test
+    fun `a frost already on the glass is said as now`() {
+        // 06:30: the 06:00 hour whitens the glass, the rest of the morning does not.
+        val six = now.toLocalDate().plusDays(1).atTime(6, 0)
+        val hours = List(6) { i -> Hour(clear, 5, tempC = if (i == 0) 1.0 else 6.0) }
+        val headline = HeadlineEngine.headline(clearAndCalm(report(hours, start = six)), six.plusMinutes(30)) as Headline.Hoarfrost
+        assertTrue(headline.ongoing)
+        assertEquals(six, headline.from)
     }
 
     @Test

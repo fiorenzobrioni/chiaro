@@ -296,6 +296,21 @@ class AlertNotifierTest {
         assertEquals("Low -1°, high 9°.", lines[2])
     }
 
+    /** The glass (Fase 19.3): three degrees milder, the same night under a clear sky in a calm
+     * never freezes the air (a low of +2) and still whitens the glass — the sentence says so,
+     * and the night's line says what it asks, one line a night. */
+    @Test
+    fun `a clear calm night over zero leads with the frosty glass`() {
+        val frosty = report().let { base ->
+            base.copy(hourly = base.hourly.mapIndexed { i, h -> h.copy(tempC = nightAndDay[i] + 3.0, cloudCoverPct = 0, windKph = 4.0) })
+        }
+        post(evening().copy(lowC = 2.0), frosty)
+        val text = collapsed()
+        assertTrue(text, text.startsWith("Frosty glass from "))
+        assertTrue(text, text.contains("low 2°"))
+        assertTrue(expanded(), expanded().lines().any { it.endsWith("Frost: white glass by morning") })
+    }
+
     /** With no sentence to say (a day the ladder and the quiet day's own sentence have
      * nothing on), the factual line stays — and its rain clause only from the headline's
      * «possible» floor: «rain 10%» and «rain 0%» are numbers nobody acts on. */

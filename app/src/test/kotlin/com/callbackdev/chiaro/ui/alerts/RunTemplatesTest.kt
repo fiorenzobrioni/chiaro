@@ -118,7 +118,7 @@ class RunTemplatesTest {
         assertEquals(listOf("tomorrow.snow_cm"), snow.conditions.map { it.variable })
         assertEquals(RuleWindow.Always, snow.window)
         val ice = RuleText.templates.single { it.titleRes == R.string.tpl_ice_title }
-        assertEquals(listOf("next_12h.temp_c_min"), ice.conditions.map { it.variable })
+        assertEquals(listOf("next_12h.frost"), ice.conditions.map { it.variable })
         val base = sampleWeatherReport()
         val rule = NotificationRule(id = 1L, name = "", conditions = snow.conditions, message = "")
         fun check(todayCm: Double, tomorrowCm: Double?): RuleCheck {
@@ -133,6 +133,30 @@ class RunTemplatesTest {
         assertTrue(check(todayCm = 12.0, tomorrowCm = 0.0) is RuleCheck.Passes)
         // A model that does not carry the snow makes it skip, never read zero.
         assertEquals(RuleCheck.Unavailable("tomorrow.snow_cm"), check(todayCm = 0.0, tomorrowCm = null))
+    }
+
+    /**
+     * «Ghiaccio domattina» (Fase 19.3, 1 dic 2026): the white glass of the next twelve hours,
+     * not the air at 0 °C — a clear, calm evening at +3 rings, the same air under cloud does
+     * not. Through the engine, with the hour the glass whitens as the trigger's time.
+     */
+    @Test
+    fun `the ice idea reads the frost on the glass`() {
+        val ice = RuleText.templates.single { it.titleRes == R.string.tpl_ice_title }
+        val rule = NotificationRule(id = 1L, name = "", conditions = ice.conditions, message = "")
+        val base = sampleWeatherReport()
+        val evening = LocalDateTime.of(2023, 10, 27, 21, 0)
+        fun withNight(cloud: Int) = base.copy(
+            hourly = base.hourly + base.hourly.last().copy(
+                time = evening,
+                at = evening.atZone(java.time.ZoneId.of("America/New_York")).toInstant(),
+                tempC = 3.0,
+                cloudCoverPct = cloud,
+                windKph = 5.0
+            )
+        )
+        assertEquals(RuleCheck.Fires(1.0, evening), RuleEngine.check(rule, withNight(cloud = 0), now))
+        assertTrue(RuleEngine.check(rule, withNight(cloud = 100), now) is RuleCheck.Passes)
     }
 
     @Test

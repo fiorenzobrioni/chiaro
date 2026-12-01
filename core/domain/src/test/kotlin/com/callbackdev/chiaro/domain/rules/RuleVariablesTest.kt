@@ -106,6 +106,35 @@ class RuleVariablesTest {
         assertEquals(LocalDateTime.of(2023, 10, 27, 20, 0), severe.at)
     }
 
+    /** The white glass ahead (19.3): the morning's frost at night, the air alone by day. */
+    @Test
+    fun `frost is a boolean with the first frosty hour`() {
+        assertEquals(0.0, resolve("next_12h.frost")!!.value, 0.0)
+        fun row(hour: Int, temp: Double, cloud: Int = 0, wind: Double? = 4.0) = HourlyForecast(
+            time = LocalDateTime.of(2023, 10, 27, hour, 0),
+            at = LocalDateTime.of(2023, 10, 27, hour, 0).atZone(SampleZone).toInstant(),
+            tempC = temp,
+            condition = WeatherCondition(0),
+            precipChancePct = 0,
+            cloudCoverPct = cloud,
+            windKph = wind
+        )
+        val variable = RuleVariables.byId("next_12h.frost")!!
+        // A clear, calm evening at +3: the glass whitens at 20:00, not at 21:00.
+        val clear = report.copy(hourly = report.hourly + row(20, 3.0) + row(21, 2.0))
+        val frost = variable.resolve(clear, now)!!
+        assertEquals(1.0, frost.value, 0.0)
+        assertEquals(LocalDateTime.of(2023, 10, 27, 20, 0), frost.at)
+        // Under cloud, or in a wind, +3 is only cold.
+        assertEquals(0.0, variable.resolve(report.copy(hourly = report.hourly + row(20, 3.0, cloud = 100)), now)!!.value, 0.0)
+        assertEquals(0.0, variable.resolve(report.copy(hourly = report.hourly + row(20, 3.0, wind = 20.0)), now)!!.value, 0.0)
+        // By day the drop is not the sky's: a clear, calm 16:00 at +3 is not frosty, at 0 it is.
+        val day = report.copy(hourly = report.hourly.map { if (it.time.hour == 16) it.copy(tempC = 3.0, cloudCoverPct = 0, windKph = 2.0) else it })
+        assertEquals(0.0, variable.resolve(day, now)!!.value, 0.0)
+        val freezingDay = report.copy(hourly = report.hourly.map { if (it.time.hour == 16) it.copy(tempC = 0.0) else it })
+        assertEquals(1.0, variable.resolve(freezingDay, now)!!.value, 0.0)
+    }
+
     @Test
     fun `wmo_severe keeps the alert's chance floor, which is the downpour's`() {
         val unlikely = report.copy(

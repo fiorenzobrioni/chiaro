@@ -12,6 +12,7 @@ import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.Alert
 import com.callbackdev.chiaro.domain.AlertKind
 import com.callbackdev.chiaro.domain.CurrentEstimate
+import com.callbackdev.chiaro.domain.MorningFrost
 import com.callbackdev.chiaro.domain.PossibleStorm
 import com.callbackdev.chiaro.domain.WeatherRecency
 import com.callbackdev.chiaro.domain.WmoCode
@@ -825,12 +826,14 @@ object AlertNotifier {
         // The night: how cold, when, and what that asks of the reader.
         val nightEnd = EveningDetails.nightEnd(tomorrow, zone, coords)
         EveningDetails.night(report.hourly, from = now, until = nightEnd)?.let { night ->
+            // The glass (19.3): the same night as the sentence reads it, to tomorrow at ten.
+            val frost = MorningFrost.night(report.hourly, tomorrow, from = now) != null
             line(
                 context.getString(
                     R.string.notif_detail_night,
                     Formats.temperature(night.lowC, units.temperature, locale),
                     night.lowAt.format(clock),
-                    context.getString(WeatherText.nightMeaning(night.lowC))
+                    context.getString(WeatherText.nightMeaning(night.lowC, frost))
                 )
             )
             // Only once the night has stopped promising a dry one: under half, the
