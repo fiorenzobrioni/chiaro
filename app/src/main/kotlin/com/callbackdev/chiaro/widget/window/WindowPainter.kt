@@ -3,16 +3,20 @@ package com.callbackdev.chiaro.widget.window
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.ComposeShader
 import android.graphics.HardwareRenderer
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.PorterDuff
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.RenderNode
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.media.ImageReader
+import android.text.format.DateFormat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
@@ -20,6 +24,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.DpSize
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.data.AppPalette
+import com.callbackdev.chiaro.domain.MorningFrost
 import com.callbackdev.chiaro.domain.model.CloudLayers
 import com.callbackdev.chiaro.domain.model.Coordinates
 import com.callbackdev.chiaro.domain.sky.AstronomyEngine
@@ -44,14 +49,19 @@ import com.callbackdev.chiaro.ui.components.bindSky
 import com.callbackdev.chiaro.ui.components.markRadiusDp
 import com.callbackdev.chiaro.ui.components.skyScene
 import com.callbackdev.chiaro.ui.components.starPlace
+import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.theme.paletteFor
 import com.callbackdev.chiaro.widget.WidgetModel
 import com.callbackdev.chiaro.widget.fontScale
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDateTime
 import java.time.ZoneId
+import java.util.Locale
 import kotlin.math.atan
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /** The window's picture, and two facts the caption needs from it. */
 internal class WindowPicture(
@@ -69,8 +79,30 @@ internal class WindowPicture(
      * «moon 69%» in the sentence, now and the night's middle, read as a mistake). */
     val moonNamed: Boolean,
     /** Whether it is the sky behind the clouds (the look's switch), with the note that says so. */
-    val bare: Boolean
+    val bare: Boolean,
+    /** Whether the glass is drawn white with the morning's frost, with the note that says when. */
+    val frost: Boolean = false
 )
+
+/**
+ * The morning's frost on the window's glass (Fase 19.4, 1 dic 2026; `MorningFrost`): a night
+ * that whitens the glass, from the evening until the frost is over, [from] its first frosty
+ * hour, already on the glass when [ongoing].
+ */
+internal class WindowFrost(val from: LocalDateTime, val ongoing: Boolean) {
+    companion object {
+        /**
+         * The frost of the night [now] stands in, read on [rows] as Today's sentence reads it;
+         * null by day, when the drawing would be a forecast hours ahead of the sky it stands
+         * on, and on a night that does not whiten the glass.
+         */
+        fun of(rows: List<com.callbackdev.chiaro.domain.model.HourlyForecast>, now: LocalDateTime): WindowFrost? {
+            if (!MorningFrost.isNight(now)) return null
+            val night = MorningFrost.ahead(rows, now) ?: return null
+            return WindowFrost(night.from, ongoing = !night.from.isAfter(now))
+        }
+    }
+}
 
 /**
  * What the window's sky is drawn from (21 ott 2026): a place, the hour's weather, the
@@ -97,14 +129,19 @@ internal class WindowSky(
     /** The hour's fog and storm, as Today's canvas has them (16 nov 2026): how thick the fog
      * of an hour in fog is, and whether the hour is a thunderstorm. */
     val fog: Float = 0f,
-    val thunder: Boolean = false
+    val thunder: Boolean = false,
+    /** The morning's frost on the glass (19.4), when the look's switch has it and the night does. */
+    val frost: WindowFrost? = null
 ) {
     companion object {
-        /** The card's: this hour's weather as the hero has it, and the look's switch. */
+        /** The card's: this hour's weather as the hero has it, and the look's switches. The
+         * frost is not behind the clouds (19.4): the sky drawn without the hour's weather is
+         * drawn without what that weather does to the glass, and the card's words keep both. */
         fun of(model: WidgetModel): WindowSky? {
             val content = model.content ?: return null
             val city = model.city ?: return null
             val sky = content.sky
+            val look = model.look
             return WindowSky(
                 coords = city.coordinates, zone = model.zone, southern = city.coordinates.lat < 0.0,
                 cloudPct = sky.cloudPct, layers = sky.layers, precipPct = sky.precipPct,
@@ -112,8 +149,9 @@ internal class WindowSky(
                 windKph = sky.windKph, windFromDeg = sky.windFromDeg,
                 palette = model.settings.palette,
                 followed = model.moments.map { it.job.id }.toSet(),
-                bare = model.look.windowBareSky,
-                fog = sky.fog, thunder = sky.thunder
+                bare = look.windowBareSky,
+                fog = sky.fog, thunder = sky.thunder,
+                frost = if (look.windowFrost && !look.windowBareSky) WindowFrost.of(content.report.hourly, content.now) else null
             )
         }
 
@@ -157,7 +195,10 @@ internal class WindowOverlay(
     val captionDp: Float = 0f,
     val weatherLine: String? = null,
     val warning: Boolean = false,
-    val note: String? = null
+    val note: String? = null,
+    /** Whether [note] stands on a ground of the sky's veil (19.4): the frost's note is written
+     * on the whitest corner of the glass, where white letters with a halo are not enough. */
+    val noteGround: Boolean = false
 ) {
     val weather: Boolean get() = weatherLine != null
 }
@@ -219,11 +260,26 @@ internal object WindowPainter {
                 captionDp = LabelKeepOutDp,
                 weatherLine = if (plan.weather) WindowText.weatherLine(context, content, model) else null,
                 warning = plan.warning,
-                note = if (sky.bare) context.getString(R.string.window_bare_note) else null
+                note = when {
+                    sky.bare -> context.getString(R.string.window_bare_note)
+                    sky.frost != null -> frostNote(context, sky.frost)
+                    else -> null
+                },
+                noteGround = !sky.bare && sky.frost != null
             ),
             gpu = gpu
         )
     }
+
+    /** What the picture writes of its frost (19.4): from when, or that it is on the glass now,
+     * the hour on the phone's own clock as every hour on a card. */
+    internal fun frostNote(context: Context, frost: WindowFrost): String =
+        if (frost.ongoing) {
+            context.getString(R.string.window_frost_note_now)
+        } else {
+            val clock = Formats.timeFormatter(DateFormat.is24HourFormat(context), Locale.getDefault())
+            context.getString(R.string.window_frost_note, frost.from.format(clock))
+        }
 
     /**
      * The sky [sky] at [at] in a picture [w] by [h] px whose sky takes the top [skyH] of
@@ -311,6 +367,10 @@ internal object WindowPainter {
             canvas.drawRect(0f, skyH.toFloat(), w.toFloat(), h.toFloat(), Paint().apply { color = gradient.bottom.toArgb() })
             canvas.drawRect(0f, skyH.toFloat(), w.toFloat(), h.toFloat(), Paint().apply { color = RowsShade })
         }
+        // The frost on the glass (19.4), over the sky and under every word: on this canvas, so
+        // the shader's sky and the fallback's carry the same glass.
+        val frost = sky.frost != null && !bare
+        if (frost) drawFrost(canvas, w, skyH, density, overlay.captionDp)
         // The caption's veil in the sky's own colour (committente, 22 ott 2026, from the
         // device: the band under a clear sky read as grey, detached from the picture). The
         // same band and the same darkness as the black veil it replaces, measured on what
@@ -324,8 +384,69 @@ internal object WindowPainter {
         return WindowPicture(
             picture, frame.facingDeg, night, gpu = drawn != null, drawnAt = drawAt,
             moonNamed = moonLabel != null && moonLabel in written,
-            bare = bare
+            bare = bare,
+            frost = frost
         )
+    }
+
+    /**
+     * The glass of a frosty morning (Fase 19.4, 1 dic 2026): the picture whitened from its
+     * edges in, as a pane is when the frost has settled on it, an ellipse the picture's own
+     * shape, and a grain of small crystals that thickens toward the edges. The middle stays
+     * clear, the sky's subject; and so does the caption's strip, whose words stand on the sky's
+     * veil as they always do — the frost fades out above it. The grain is the same on every
+     * repaint: a picture that changed its crystals each hour would be drawing noise as news.
+     */
+    private fun drawFrost(canvas: Canvas, w: Int, skyH: Int, density: Float, captionDp: Float) {
+        val wf = w.toFloat()
+        val hf = skyH.toFloat()
+        val cx = wf / 2f
+        val cy = hf / 2f
+        // A circle of the picture's half-width, squeezed to its height: the frost reaches in as
+        // far from the top and the bottom as from the sides, in proportion.
+        val rx = cx * FrostReach
+        val ry = cy * FrostReach
+        val rim = RadialGradient(
+            cx, cy, rx,
+            intArrayOf(FrostClear, FrostClear, FrostMid, FrostEdge), floatArrayOf(0f, FrostClearTo, 0.86f, 1f),
+            Shader.TileMode.CLAMP
+        ).apply { setLocalMatrix(android.graphics.Matrix().apply { setScale(1f, ry / rx, cx, cy) }) }
+        val clearAt = hf - captionDp * density * 0.5f
+        val fadeFrom = clearAt - (captionDp * 0.5f + FrostFadeDp) * density
+        val fade = LinearGradient(0f, fadeFrom, 0f, clearAt, Opaque, Transparent, Shader.TileMode.CLAMP)
+        canvas.drawRect(0f, 0f, wf, hf, Paint().apply { shader = ComposeShader(rim, fade, PorterDuff.Mode.DST_IN) })
+
+        // The grain: short hairlines at any angle, more of them the further out they fall, none
+        // where the white has faded out. No six-pointed crystals: on a card they read as flakes
+        // falling, which is snow, another state (from the first drawing, 1 dic 2026).
+        val random = java.util.Random(FrostSeed)
+        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = FrostGrainDp * density
+            strokeCap = Paint.Cap.ROUND
+        }
+        val cell = FrostGrainCellDp * density
+        val tries = ((wf * hf) / (cell * cell)).toInt()
+        repeat(tries) {
+            val x = random.nextFloat() * wf
+            val y = random.nextFloat() * hf
+            val dx = (x - cx) / rx
+            val dy = (y - cy) / ry
+            val out = kotlin.math.sqrt(dx * dx + dy * dy)
+            val toward = ((out - FrostClearTo) / (1f - FrostClearTo)).coerceIn(0f, 1f)
+            val fading = ((clearAt - y) / (clearAt - fadeFrom)).coerceIn(0f, 1f)
+            val chance = toward * toward * fading
+            val roll = random.nextFloat()
+            val length = (FrostGrainMinDp + random.nextFloat() * FrostGrainSpanDp) * density
+            val angle = random.nextFloat() * Math.PI.toFloat()
+            val strength = random.nextFloat()
+            if (roll >= chance) return@repeat
+            stroke.color = FrostGrain
+            stroke.alpha = (FrostGrainAlphaMin + (FrostGrainAlphaMax - FrostGrainAlphaMin) * toward * strength).toInt()
+            val ux = cos(angle) * length / 2f
+            val uy = sin(angle) * length / 2f
+            canvas.drawLine(x - ux, y - uy, x + ux, y + uy, stroke)
+        }
     }
 
     /**
@@ -523,6 +644,16 @@ internal object WindowPainter {
             }
             val top = if (weatherEnd != null && weatherEnd > x) chipBottom + NoteGapDp else NotePadDp
             val y = top * density + paint.textSize
+            if (overlay.noteGround) {
+                // The frost's note (19.4) on the sky's own veil, a pill, as the caption's words
+                // stand on it: the corner it is written in is the whitest of the glass.
+                val pad = NoteGroundPadDp * density
+                canvas.drawRoundRect(
+                    RectF(x - pad, y - paint.textSize - pad * 0.5f, x + width + pad, y + descent + pad * 0.5f),
+                    paint.textSize, paint.textSize,
+                    Paint(Paint.ANTI_ALIAS_FLAG).apply { color = veil.copy(alpha = NoteGroundAlpha).toArgb() }
+                )
+            }
             canvas.drawText(note, x, y, paint)
             boxes += RectF(x - 8f * density, 0f, w.toFloat(), y + descent + 4f * density)
         }
@@ -642,6 +773,32 @@ internal object WindowPainter {
 
     /** The radiant's ring: a point of the sky marked, not a light drawn. */
     private const val RadiantRingDp = 5f
+
+    /** The frost (19.4): the glass's white, clear to [FrostClearTo] of the way out and most of the
+     * way white at the picture's edges ([FrostReach] puts the ellipse's end just past them, so
+     * the corners are the whitest); the grain, hairlines one to three dp long, one try every
+     * [FrostGrainCellDp] square, faint, the brightest at the edges. */
+    private const val FrostClear = 0x00EEF4FA
+    private const val FrostMid = 0x5CEEF4FA
+    private const val FrostEdge = 0xCCF2F7FC.toInt()
+    private const val FrostGrain = 0xFFFFFFFF.toInt()
+    private const val FrostReach = 1.08f
+    private const val FrostClearTo = 0.62f
+    private const val FrostSeed = 1904L
+    private const val FrostGrainDp = 0.7f
+    private const val FrostGrainCellDp = 2.5f
+    private const val FrostGrainMinDp = 1f
+    private const val FrostGrainSpanDp = 2f
+    private const val FrostGrainAlphaMin = 40
+    private const val FrostGrainAlphaMax = 170
+    /** How far above the caption's words the frost has faded out. */
+    private const val FrostFadeDp = 24f
+    private const val Opaque = 0xFF000000.toInt()
+    private const val Transparent = 0x00000000
+
+    /** The frost note's pill: its padding and the veil's strength in it. */
+    private const val NoteGroundPadDp = 8f
+    private const val NoteGroundAlpha = 0.8f
 
     /** How far the warning's chip and the weather line reach from the left: no name under them. */
     private const val WarningBoxWidthDp = 220f

@@ -374,6 +374,15 @@ internal fun ConfigContent(
                             checked = current.windowBareSky,
                             onToggle = { save(current.copy(windowBareSky = it)) }
                         )
+                        // The frost on the glass (Fase 19.4, 1 dic 2026): on by default, the
+                        // forecast's like the warning.
+                        ConfigDivider()
+                        ConfigSwitchRow(
+                            label = stringResource(R.string.widget_config_window_frost),
+                            note = stringResource(R.string.widget_config_window_frost_note),
+                            checked = current.windowFrost,
+                            onToggle = { save(current.copy(windowFrost = it)) }
+                        )
                     }
                     // The Today card's extra rank on a tall card (23 set 2026): the same
                     // switch as the text card's «Più tardi», saying what it is on this card.

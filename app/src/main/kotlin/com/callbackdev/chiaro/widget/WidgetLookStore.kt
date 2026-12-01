@@ -122,6 +122,16 @@ data class WidgetLook(
      */
     val windowBareSky: Boolean = false,
     /**
+     * The frost on the window's glass (Fase 19.4, 1 dic 2026, committente): on a night the
+     * morning's frost whitens the glass (`MorningFrost`), the picture's edge white with it and
+     * «Brina dalle …» written in the picture, from the evening until the frost is over; **on by
+     * default**, because it is the forecast, as the warning is, and a frost the reader has to
+     * go and switch on is the morning's question answered to nobody. «The hour's weather» and
+     * «Behind the clouds» are off because they change what the picture is about; the frost
+     * stays on its edge.
+     */
+    val windowFrost: Boolean = true,
+    /**
      * The icon family this card draws with, or [WidgetIcons.APP] to keep following the
      * Settings choice — which is the default, and what every widget placed before this
      * option existed keeps doing.
@@ -216,6 +226,7 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
             showWarning = prefs[warningKey(appWidgetId)] ?: default.showWarning,
             windowWeather = prefs[windowWeatherKey(appWidgetId)] ?: default.windowWeather,
             windowBareSky = prefs[windowBareKey(appWidgetId)] ?: default.windowBareSky,
+            windowFrost = prefs[windowFrostKey(appWidgetId)] ?: default.windowFrost,
             icons = prefs[iconsKey(appWidgetId)]
                 ?.let { name -> WidgetIcons.entries.firstOrNull { it.name == name } }
                 ?: default.icons,
@@ -239,6 +250,7 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
             prefs[warningKey(appWidgetId)] = look.showWarning
             prefs[windowWeatherKey(appWidgetId)] = look.windowWeather
             prefs[windowBareKey(appWidgetId)] = look.windowBareSky
+            prefs[windowFrostKey(appWidgetId)] = look.windowFrost
             // The arrangement's switch is gone (15 nov 2026); a widget placed while it
             // existed drops the key the first time its look is saved.
             prefs.remove(legacyArrangementKey(appWidgetId))
@@ -261,6 +273,7 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
                 prefs.remove(warningKey(it))
                 prefs.remove(windowWeatherKey(it))
                 prefs.remove(windowBareKey(it))
+                prefs.remove(windowFrostKey(it))
                 prefs.remove(legacyArrangementKey(it))
                 prefs.remove(iconsKey(it))
                 prefs.remove(iconShownKey(it))
@@ -290,6 +303,7 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
                 move(warningKey(old), warningKey(new))
                 move(windowWeatherKey(old), windowWeatherKey(new))
                 move(windowBareKey(old), windowBareKey(new))
+                move(windowFrostKey(old), windowFrostKey(new))
                 move(iconsKey(old), iconsKey(new))
                 move(iconShownKey(old), iconShownKey(new))
                 move(laterKey(old), laterKey(new))
@@ -311,6 +325,7 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
     private fun warningKey(id: Int) = booleanPreferencesKey("warning_$id")
     private fun windowWeatherKey(id: Int) = booleanPreferencesKey("window_weather_$id")
     private fun windowBareKey(id: Int) = booleanPreferencesKey("window_bare_$id")
+    private fun windowFrostKey(id: Int) = booleanPreferencesKey("window_frost_$id")
 
     /**
      * The one-row Now card's arrangement, retired on 15 nov 2026 (committente: «toglierei
