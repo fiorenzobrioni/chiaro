@@ -55,8 +55,10 @@ SLICES = [("insubria", ("insubria",)), ("altopiano", ("plateau",)), ("valli", ("
           ("montagna", ("mountains",)), ("pianura e valli", LOWLAND)]
 PERIOD_NAMES = ["inverno 2025-26", "autunno 2026"]
 
-GRID_K = [0, 1, 2, 3, 4, 5, 6]
-GRID_WIND = [5, 10, 15, 20, None]
+# Up to 10: the first run (1 Dec 2026) stopped at 6 and chose 6, a value on the grid's edge.
+GRID_K = list(range(0, 11))
+# 12 km/h is the calm the fog already reads (STATES, `FOG_CALM_KPH`).
+GRID_WIND = [5, 10, 12, 15, 20, None]
 GRID_DEW = [None, 2, 3, 5]
 
 
@@ -270,6 +272,19 @@ def main():
     print(row(rule_name(0, None, None) + " (oggi)", r0))
     print()
     best = ranked[0][1]
+
+    # The curve: for every k its best wind cap and dew gap on the winter, and what that rule
+    # does on the autumn it did not see. A peak inside the grid, not on its edge, is a choice.
+    print("## La curva di k (pianura e valli, suolo gelato, giorno 1)\n")
+    print("| k | la migliore sull'inverno | HSS inverno | HSS autunno | HSS autunno, Insubria |")
+    print("|---:|---|---:|---:|---:|")
+    for k in GRID_K:
+        top = next(item for item in ranked if item[1][0] == k)
+        rule = radiative(*top[1])
+        autumn = evaluate(document, rule, "day0", 0, 1, LOWLAND).scores()[3]
+        insubria = evaluate(document, rule, "day0", 0, 1, ("insubria",)).scores()[3]
+        print(f"| {k} | {rule_name(*top[1])} | {top[0]:.2f} | {autumn:.2f} | {insubria:.2f} |")
+    print()
 
     contenders = [("R0 aria <= 0 (oggi)", radiative(0, None, None), ("day0", "day1")),
                   ("R1 superficie del modello <= 0", surface, ("day0",)),

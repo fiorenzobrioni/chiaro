@@ -461,7 +461,7 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [ ] **Il piede di Oggi, sul telefono** («La review finale delle correzioni, e il piede di Oggi», 24 nov 2026): in fondo alla pagina, sotto «Aggiornato alle…», il margine della pagina e non più la fascia vuota; lo stesso margine che c'è in fondo a Cielo e ad Avvisi.
 - [ ] **Il piede delle tre pagine sul tablet** («Lo snackbar di Oggi e il piede di Cielo: una regola per i tre tab», 24 nov 2026): con il rail, in fondo a Oggi, Cielo e Avvisi l'ultima riga sopra la barra di sistema e non sotto, con i gesti e con i tre tasti; e uno snackbar (annullare un promemoria in Cielo) che sul telefono sta appena sopra la barra dei tab.
 - [ ] **Il nastro di Cielo trascinato indietro, dal vivo** («Il nastro di Cielo indietro: le prime ore della notte erano sereno», 24 nov 2026): la sera, a notte cominciata, il dito sul nastro dell'hero verso il crepuscolo; sotto un cielo coperto il canvas resta coperto, e la riga sotto il verdetto dice «Stima delle …»; dopo mezzanotte, il dito sulle ore della sera prima dice «disegnato senza nuvole»; in Esplora la stessa ora dice «Stima: nuvole …».
-- [ ] **19.1** La misura della brina: lo strumento, il download sul runner, la tabella; decide se la Fase 19 continua («Il parabrezza no, la brina sì: la Fase 19», 1 dic 2026). Solo strumenti e documenti.
+- [x] **19.1** La misura della brina: lo strumento, il download sul runner, la tabella; decide se la Fase 19 continua («Il parabrezza no, la brina sì: la Fase 19», 1 dic 2026). Solo strumenti e documenti. Fatto il 1 dic 2026 («19.1 — La misura della brina: i numeri»): passa; in Insubria HSS 0,29 → 0,62 d'inverno e 0,17 → 0,60 d'autunno; k = 5 o 6 e la soglia del vento restano al 19.2.
 - [ ] **19.2** La regola della brina: STATES, `:core:domain`, i test (Fase 19).
 - [ ] **19.3** Le frasi: la frase di Oggi, la notifica della sera, l'idea «Ghiaccio domattina», la riga della minima, IT/EN (Fase 19).
 - [ ] **19.4** Il vetro della «Finestra»: lo strato di brina, la scritta nell'immagine, lo switch nelle impostazioni (acceso di default, da confermare) (Fase 19).
@@ -1426,3 +1426,83 @@ di sensibilità); tre regole (R0 l'aria a 0 °C, oggi; R1 la superficie del mode
 k gradi di cielo sereno e calmo, con o senza la condizione sulla rugiada, una griglia scelta
 sull'inverno in pianura e nelle valli per l'HSS e letta sull'autunno). I numeri vanno nella
 sezione che chiude il passo.
+
+## 19.1 — La misura della brina: i numeri (committente, 1 dic 2026)
+
+Il download è girato sul runner (`Measure frost`, run 46748079778) e ha committato
+`tools/measurements/frost-2025-10-01-2026-11-30.json.gz` (2,3 MB): 27 stazioni, osservazioni e
+previsioni complete in ogni ora dei due periodi (Vaduz in autunno al 98%), la superficie del
+modello compresa. L'analisi è `python tools/analyze_frost.py`.
+
+**Il passo è superato: la Fase 19 continua.** La regola dell'irraggiamento batte quella di oggi
+in ogni fetta, in tutti e due i periodi, anche nell'autunno che non ha visto, e anche detta un
+giorno prima.
+
+### Le notti viste
+
+Dalle 18 alle 10, ora locale; il suolo è la minima a 5 cm sull'erba, l'aria quella a 2 m.
+
+| Fetta | Inverno 2025-26: notti, suolo ≤ 0, aria ≤ 0 | Autunno 2026: notti, suolo ≤ 0, aria ≤ 0 |
+|---|---|---|
+| Insubria | 1 055, 379, 193 | 300, 60, 20 |
+| Altopiano | 2 531, 1 263, 703 | 720, 134, 61 |
+| Valli | 1 266, 678, 387 | 358, 84, 35 |
+| Montagna | 844, 710, 623 | 240, 156, 117 |
+
+In Insubria il suolo gela il doppio delle notti dell'aria d'inverno, il triplo d'autunno.
+
+### Le regole
+
+Bersaglio A (il suolo gelato), HSS, e fra parentesi POD / FAR; il giorno 1 è l'archivio, «prima»
+la corsa di un giorno prima. Rk è la scelta della griglia: in qualche ora della notte
+`t2 − 6 × (1 − copertura/100) ≤ 0` col vento a 10 km/h o meno.
+
+| Fetta, periodo | R0, oggi | R1, superficie del modello | Rk | R0 prima | Rk prima |
+|---|---|---|---|---|---|
+| Insubria, inverno | 0,29 (0,24 / 0,00) | 0,49 (0,44 / 0,05) | **0,62** (0,76 / 0,25) | 0,18 | **0,57** |
+| Insubria, autunno | 0,17 (0,12 / 0,00) | 0,44 (0,35 / 0,09) | **0,60** (0,67 / 0,31) | 0,08 | **0,58** |
+| Pianura e valli, inverno | 0,38 (0,38 / 0,03) | 0,47 (0,49 / 0,05) | **0,65** (0,77 / 0,15) | 0,34 | **0,61** |
+| Pianura e valli, autunno | 0,36 (0,27 / 0,01) | 0,45 (0,35 / 0,05) | **0,61** (0,65 / 0,27) | 0,31 | **0,58** |
+| Montagna, inverno | 0,50 (0,76 / 0,00) | 0,30 (0,65 / 0,04) | **0,67** (0,95 / 0,05) | 0,50 | **0,66** |
+| Montagna, autunno | 0,46 (0,56 / 0,02) | 0,42 (0,58 / 0,08) | **0,68** (0,91 / 0,12) | 0,46 | **0,71** |
+
+Oggi l'app vede in Insubria una notte di suolo gelato su quattro, d'autunno una su otto, e quando
+la dice non sbaglia mai: un'aria a 0 °C gela quasi sempre anche il suolo. Rk le
+contiene tutte (sottrae, non aggiunge) e ne vede tre su quattro; il prezzo è una notte detta su
+quattro, d'autunno su tre, in cui il suolo resta sopra lo zero.
+
+**La curva di k** (pianura e valli, giorno 1, HSS sull'inverno → sull'autunno): 0 → 0,38 / 0,36;
+2 → 0,47 / 0,46; 4 → 0,61 / 0,56; **5 → 0,64 / 0,63; 6 → 0,65 / 0,61**; 8 → 0,62 / 0,60;
+10 → 0,59 / 0,52. Un altipiano fra 5 e 6, dentro la griglia.
+
+**Bersaglio B** (il suolo gelato con la rugiada a non più di 1 °C sotto il suolo): lo stesso
+ordine, in pianura e valli Rk 0,61 contro R0 0,34 d'inverno e 0,58 contro 0,33 d'autunno.
+**Dove non vale**: in montagna d'inverno, sul bersaglio B, Rk 0,39 contro R0 0,40. Lassù l'aria
+secca lascia il suolo gelato senza brina, e Rk la dice troppo spesso (bias 1,23).
+
+### Decisioni e deviazioni
+
+- **La griglia allargata dopo la prima corsa.** La prima griglia arrivava a k = 6 e sceglieva 6, il
+  suo bordo: un massimo sul bordo non è una scelta. Allargata fino a 10, e col vento a 12 km/h
+  (la calma che legge la nebbia, `FOG_CALM_KPH`): il massimo resta dentro, fra 5 e 6.
+- **Restano al 19.2, con i numeri qui sopra:**
+  - **k = 5 o k = 6.** Si equivalgono (0,64 / 0,63 contro 0,65 / 0,61). Il 5 dice la brina meno
+    volte (bias 0,80 contro 0,90, FAR 0,11 contro 0,15). Ed è il bersaglio a pesare: il vetro di
+    un'auto è più caldo dell'erba, e una regola tarata sull'erba lo dice più spesso di quanto
+    capiti al vetro.
+  - **La soglia del vento.** 10 o 12 km/h guadagnano 0,01 su nessuna soglia: o si riusa la calma
+    della nebbia, che ha la sua ragione fisica, o non se ne mette nessuna.
+- **Fuori, per misura:**
+  - la condizione sulla rugiada, che non entra mai fra le migliori;
+  - la superficie del modello (R1), che fa peggio di Rk e costerebbe 0,1 chiamate.
+
+  La regola legge temperatura, copertura e vento, che l'app già chiede: **peso invariato**.
+- **Detta la sera prima tiene:** un giorno prima Rk perde 0,02–0,05, R0 di più.
+- **Non misurato**: il vetro stesso. Il bersaglio è il suolo, e la sezione di STATES lo dirà.
+
+### Come è stato verificato
+
+`python tools/analyze_frost.py` sul file del runner; lo strumento di download provato prima qui
+sulle sole osservazioni (`--observations-only`, Stabio e Davos), e l'analisi su un file finto con
+le osservazioni al posto delle previsioni, dove la superficie del modello vale 1,00 come deve.
+Solo strumenti e documenti: l'APK è quello di prima.
