@@ -19,7 +19,10 @@ sapere quale regola lo dice meglio, lo strumento scarica per lo stesso periodo p
   copertura, il vento a 10 m e la temperatura della superficie del modello
   (`soil_temperature_0cm`, che l'app oggi non chiede); dalle corse precedenti
   (`previous-runs-api`, `previous_day1`) le prime quattro, quel che si diceva un giorno prima.
-  La superficie non c'e' nelle corse precedenti (null a Stabio, 1 dic 2026).
+  La superficie non c'e' nelle corse precedenti (null a Stabio, 1 dic 2026);
+- **la copertura dei due testimoni globali** (IFS e UKMO) per le stesse ore, l'archivio e un
+  giorno prima: dal 22 nov 2026 la copertura di un'ora nell'app e' la media dei tre modelli
+  (STATES, regola 6), e la regola della brina legge quella (step 19.2).
 
 Le stazioni sono quattro fette: l'Insubria (il bordo della pianura padana, il terreno dell'app:
 Stabio e' a 10 km da Varese), l'altopiano (la pianura d'Europa a nord delle Alpi), le valli
@@ -33,11 +36,16 @@ Lo strumento serve solo a misurare: nessuna osservazione entra nell'app.
 Peso in chiamate (CLAUDE.md, «Free and without a key is a constraint»): una richiesta pesa una
 chiamata ogni dieci variabili e una ogni due settimane. Per stazione, l'inverno (30,3 settimane)
 pesa 15,1 chiamate nell'archivio (5 variabili) e 15,1 nelle corse precedenti (4), l'autunno
-(8,7 settimane) 4,4 e 4,4: 39 chiamate a stazione, circa 1 050 per le 27 stazioni.
+(8,7 settimane) 4,4 e 4,4: 39 chiamate a stazione, circa 1 050 per le 27 stazioni. I due
+testimoni, un modello e una variabile a richiesta, altrettante: in tutto circa 2 100.
+
+**Un file che c'e' gia' si completa**, non si riscarica: un archivio di previsioni non cambia,
+e lo strumento aggiunge solo quel che una sua versione piu' nuova chiede e il file non ha (il
+1 dic 2026 la copertura dei testimoni, dopo il 19.1). `--fresh` riscarica tutto.
 
 Solo libreria standard di Python 3.8+.
 
-    python tools/measure_frost.py                       # tutte le stazioni, i due periodi
+    python tools/measure_frost.py                       # completa il file, o lo scarica tutto
     python tools/measure_frost.py --stations SBO,MAG --out /tmp/frost.json.gz
     python tools/measure_frost.py --stations SBO --observations-only --out /tmp/obs.json.gz
 
@@ -93,6 +101,12 @@ DAY0 = {"t2": "temperature_2m", "td": "dew_point_2m", "cc": "cloud_cover",
         "wind": "wind_speed_10m", "soil0": "soil_temperature_0cm"}
 DAY1 = {"t2": "temperature_2m", "td": "dew_point_2m", "cc": "cloud_cover",
         "wind": "wind_speed_10m"}
+
+# The global witnesses whose cloud the app averages with `best_match`'s since 22 Nov 2026
+# (`Witnesses.MEAN_MODELS`, STATES rule 6): an hour's cover on screen, and so the cover the
+# frost rule reads, is the mean of the three (19.2, 1 Dec 2026). The total cover only: the rule
+# reads no layer. Weight: two models of one variable, the same 39 calls a station again.
+WITNESSES = ["ecmwf_ifs", "ukmo_global_deterministic_10km"]
 
 
 class NoData(Exception):
@@ -197,6 +211,28 @@ def day_before(lat, lon, start, end):
     return {key: hourly.get(f"{variable}_previous_day1") for key, variable in DAY1.items()}
 
 
+def witness_cloud(lat, lon, start, end, lead):
+    """The witnesses' total cover for the period: the archive (`day0`) or one day earlier
+    (`day1`), model -> series. A model that does not cover the point or the dates is absent
+    or all null, and the mean is then made of the models there are, as the app makes it."""
+    out = {}
+    for model in WITNESSES:
+        variable = "cloud_cover" if lead == "day0" else "cloud_cover_previous_day1"
+        query = urllib.parse.urlencode({
+            "latitude": lat, "longitude": lon, "hourly": variable, "models": model,
+            "start_date": start, "end_date": end, "timezone": "GMT",
+        })
+        api = FORECAST_API if lead == "day0" else PREVIOUS_RUNS_API
+        try:
+            hourly = json.loads(get(f"{api}?{query}"))["hourly"]
+        except NoData as error:
+            print(f"   {model} {lead}: nessuna copertura ({error})", file=sys.stderr)
+            continue
+        # One model asked: the column comes bare, or suffixed on some days of the API.
+        out[model] = hourly.get(variable, hourly.get(f"{variable}_{model}"))
+    return out
+
+
 def filled(series, count):
     """A series of [count] hours, or None when the provider sent nothing or all nulls."""
     if not series or all(value is None for value in series):
@@ -212,14 +248,23 @@ def main():
     parser.add_argument("--observations-only", action="store_true",
                         help="solo MeteoSwiss, senza chiedere niente a Open-Meteo")
     parser.add_argument("--out", help="il file da scrivere (tools/measurements/... se manca)")
+    parser.add_argument("--fresh", action="store_true",
+                        help="riscarica tutto anche se il file c'e' gia' (di norma lo completa)")
     args = parser.parse_args()
 
     wanted = set(args.stations.upper().split(",")) if args.stations else None
     chosen = [(abbr, part) for abbr, part in STATIONS if not wanted or abbr in wanted]
-    meta = swiss_stations()
     out_path = args.out or os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "measurements",
         f"frost-{PERIODS[0][0]}-{PERIODS[-1][1]}.json.gz")
+
+    # A file that is already there is completed, not downloaded again: an archived forecast
+    # does not change, and the whole file is a thousand calls (the witnesses' cloud, 19.2).
+    if os.path.exists(out_path) and not args.fresh:
+        complete(out_path, wanted)
+        return
+
+    meta = swiss_stations()
 
     stations = []
     for abbr, part in chosen:
@@ -239,6 +284,10 @@ def main():
                     day0, day1 = {}, {}
                 entry["day0"] = {key: filled(value, count) for key, value in day0.items()}
                 entry["day1"] = {key: filled(value, count) for key, value in day1.items()}
+                for lead in ("day0", "day1"):
+                    entry[lead]["witness_cc"] = {
+                        model: filled(series, count) for model, series in
+                        witness_cloud(info["lat"], info["lon"], start, end, lead).items()}
             periods.append(entry)
         stations.append({"abbr": abbr, "slice": part, **info, "periods": periods})
 
@@ -254,6 +303,37 @@ def main():
     with gzip.open(out_path, "wt", encoding="utf-8") as handle:
         json.dump(document, handle, separators=(",", ":"))
     print(f"scritto {out_path}", file=sys.stderr)
+
+
+def complete(path, wanted):
+    """Adds to the file at [path] what a newer version of this tool downloads and the file
+    lacks: today, the witnesses' cloud of every station and period, both leads."""
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        document = json.load(handle)
+    added = 0
+    for station in document["stations"]:
+        if wanted and station["abbr"] not in wanted:
+            continue
+        for entry in station["periods"]:
+            for lead in ("day0", "day1"):
+                forecast = entry.get(lead)
+                if forecast is None or "witness_cc" in forecast:
+                    continue
+                print(f"{station['abbr']} {entry['start']} {lead}: la copertura dei testimoni",
+                      file=sys.stderr)
+                forecast["witness_cc"] = {
+                    model: filled(series, entry["hours"]) for model, series in
+                    witness_cloud(station["lat"], station["lon"], entry["start"], entry["end"],
+                                  lead).items()}
+                added += 1
+    if not added:
+        print(f"{path}: niente da aggiungere", file=sys.stderr)
+        return
+    document["witnesses"] = WITNESSES
+    document["completed"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    with gzip.open(path, "wt", encoding="utf-8") as handle:
+        json.dump(document, handle, separators=(",", ":"))
+    print(f"completato {path}: {added} serie di testimoni", file=sys.stderr)
 
 
 if __name__ == "__main__":

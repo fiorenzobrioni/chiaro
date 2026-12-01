@@ -233,6 +233,31 @@ def base_rates(document):
     print()
 
 
+def use_mean_cloud(document):
+    """Replaces every forecast's cover with the mean of `best_match`'s and the witnesses' that
+    have the hour, rounded to the percent: the cover an hour of the app carries since 22 Nov
+    2026 (`ModelMean.sky`). `best_match`'s missing leaves the hour missing, as in the app.
+    False when the file has no witnesses (a file from before 19.2)."""
+    found = False
+    for station in document["stations"]:
+        for period in station["periods"]:
+            for lead in ("day0", "day1"):
+                fc = period.get(lead) or {}
+                witnesses = [s for s in (fc.get("witness_cc") or {}).values() if s]
+                if fc.get("cc") is None or not witnesses:
+                    continue
+                found = True
+                mean = []
+                for i, own in enumerate(fc["cc"]):
+                    if own is None:
+                        mean.append(None)
+                        continue
+                    values = [own] + [s[i] for s in witnesses if s[i] is not None]
+                    mean.append(int(sum(values) / len(values) + 0.5))
+                fc["cc"] = mean
+    return found
+
+
 def has_forecasts(document):
     return any(period.get("day0") for station in document["stations"]
                for period in station["periods"])
@@ -242,12 +267,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("file", nargs="?", help="il file di measure_frost.py (l'ultimo se manca)")
     parser.add_argument("--top", type=int, default=8, help="quante regole della griglia stampare")
+    parser.add_argument("--cloud", choices=("mean", "best"), default="mean",
+                        help="la copertura dell'app, la media dei tre modelli (di norma), o "
+                             "quella del solo best_match, su cui e' stato misurato il 19.1")
+    parser.add_argument("--rule", help="la regola da leggere al posto della scelta della "
+                                       "griglia: k,vento (es. 5,12; vento 'any' per nessuna soglia)")
     args = parser.parse_args()
     path = args.file or sorted(glob.glob(os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "measurements", "frost-*.json.gz")))[-1]
     with gzip.open(path, "rt", encoding="utf-8") as handle:
         document = json.load(handle)
-    print(f"# {os.path.basename(path)}, {len(document['stations'])} stazioni\n")
+    cloud = "best_match"
+    if args.cloud == "mean":
+        cloud = "la media dei tre modelli" if use_mean_cloud(document) else \
+            "best_match (il file non ha i testimoni)"
+    print(f"# {os.path.basename(path)}, {len(document['stations'])} stazioni, "
+          f"copertura: {cloud}\n")
 
     base_rates(document)
     if not has_forecasts(document):
@@ -272,6 +307,11 @@ def main():
     print(row(rule_name(0, None, None) + " (oggi)", r0))
     print()
     best = ranked[0][1]
+    chosen = "scelta"
+    if args.rule:
+        k, wind = args.rule.split(",")
+        best = (int(k), None if wind == "any" else int(wind), None)
+        chosen = "regola dell'app"
 
     # The curve: for every k its best wind cap and dew gap on the winter, and what that rule
     # does on the autumn it did not see. A peak inside the grid, not on its edge, is a choice.
@@ -288,7 +328,7 @@ def main():
 
     contenders = [("R0 aria <= 0 (oggi)", radiative(0, None, None), ("day0", "day1")),
                   ("R1 superficie del modello <= 0", surface, ("day0",)),
-                  (rule_name(*best) + " (scelta)", radiative(*best), ("day0", "day1"))]
+                  (rule_name(*best) + f" ({chosen})", radiative(*best), ("day0", "day1"))]
     for target, target_name in ((0, "A, suolo gelato"), (1, "B, suolo gelato e saturo")):
         for p, period_name in enumerate(PERIOD_NAMES):
             print(f"## {target_name}: {period_name}\n")
