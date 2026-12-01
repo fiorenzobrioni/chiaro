@@ -56,7 +56,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Alignment
@@ -79,7 +78,6 @@ import androidx.compose.foundation.layout.height
 import com.callbackdev.chiaro.ui.theme.WidgetFinish
 import com.callbackdev.chiaro.ui.theme.widgetCardContainer
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
@@ -91,11 +89,17 @@ import kotlin.math.roundToInt
  */
 class WidgetConfigActivity : ComponentActivity() {
 
+    private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    /** Whether this visit changed the widget: one that changed nothing has nothing to settle. */
+    private var changed = false
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val appWidgetId = intent?.extras?.getInt(
+        changed = savedInstanceState?.getBoolean(STATE_CHANGED) ?: false
+        appWidgetId = intent?.extras?.getInt(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
             AppWidgetManager.INVALID_APPWIDGET_ID
         ) ?: AppWidgetManager.INVALID_APPWIDGET_ID
@@ -137,12 +141,37 @@ class WidgetConfigActivity : ComponentActivity() {
                             appWidgetId = appWidgetId,
                             modifier = Modifier.fillMaxSize(),
                             onDone = { finish() },
-                            kind = kind
+                            kind = kind,
+                            onChanged = { changed = true }
                         )
                     }
                 }
             }
         }
+    }
+
+    /**
+     * The reader is leaving, by «Done», back or the home gesture: the widget is repainted
+     * once more, so the home screen shows what this screen showed last even if a choice's
+     * own repaint did not get through. Here and not at `onStop`, which comes after the home
+     * screen is already drawn. Not for a rotation, which leaves nothing.
+     */
+    override fun onPause() {
+        super.onPause()
+        if (changed && !isChangingConfigurations) {
+            changed = false
+            ChiaroWidgets.settle(applicationContext, appWidgetId)
+        }
+    }
+
+    /** A rotation builds the screen again: what it changed before is still to settle. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_CHANGED, changed)
+    }
+
+    private companion object {
+        const val STATE_CHANGED = "changed"
     }
 }
 
@@ -153,10 +182,12 @@ internal fun ConfigContent(
     onDone: () -> Unit,
     // Content options are not the same for all of them: the Sky card has none, the text
     // card draws no icons, and a switch that changes nothing must not be offered.
-    kind: WidgetKind?
+    kind: WidgetKind?,
+    // Told of every choice, so the screen's owner knows there is something to settle as it
+    // closes.
+    onChanged: () -> Unit = {}
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
-    val scope = rememberCoroutineScope()
     val cityStore = remember { ServiceLocator.cityStore(context) }
     val widgetCityStore = remember { ServiceLocator.widgetCityStore(context) }
     val lookStore = remember { WidgetLookStore.get(context) }
@@ -179,13 +210,16 @@ internal fun ConfigContent(
         base = runCatching { WidgetData.load(context, appWidgetId) }.getOrNull()
     }
 
-    fun repaint() = scope.launch { runCatching { ChiaroWidgets.updateOne(context, appWidgetId) } }
+    // By the process, not in this screen's scope, which ends with the screen: a choice made
+    // as the reader leaves is saved and repainted all the same (PLANNING, «I widget seguono
+    // le loro impostazioni», 1 dic 2026).
+    fun carryOut(write: suspend () -> Unit) {
+        onChanged()
+        ChiaroWidgets.applyFromSettings(context, appWidgetId, write)
+    }
     fun save(next: WidgetLook) {
         look = next
-        scope.launch {
-            lookStore.set(appWidgetId, next)
-            repaint()
-        }
+        carryOut { lookStore.set(appWidgetId, next) }
     }
 
     Column(
@@ -223,36 +257,21 @@ internal fun ConfigContent(
                 // A pin that names nothing any more (a removed city, the position switched
                 // off) is drawn by the loader as the app's place, so the radio says so too.
                 selected = pinnedId == null || pinnedId !in offered,
-                onPick = {
-                    scope.launch {
-                        widgetCityStore.unpin(appWidgetId)
-                        repaint()
-                    }
-                }
+                onPick = { carryOut { widgetCityStore.unpin(appWidgetId) } }
             )
             if (position != null) {
                 ConfigChoiceRow(
                     label = gpsTitle,
                     note = position.name,
                     selected = pinnedId == GpsCityId,
-                    onPick = {
-                        scope.launch {
-                            widgetCityStore.pin(appWidgetId, GpsCityId)
-                            repaint()
-                        }
-                    }
+                    onPick = { carryOut { widgetCityStore.pin(appWidgetId, GpsCityId) } }
                 )
             }
             cities.forEach { city ->
                 ConfigChoiceRow(
                     label = city.name,
                     selected = pinnedId == city.id,
-                    onPick = {
-                        scope.launch {
-                            widgetCityStore.pin(appWidgetId, city.id)
-                            repaint()
-                        }
-                    }
+                    onPick = { carryOut { widgetCityStore.pin(appWidgetId, city.id) } }
                 )
             }
         }

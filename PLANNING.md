@@ -346,6 +346,11 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
   a colpo d'occhio; il filo del Vetro senza giunture dove i tre pezzi si incontrano; una card
   sotto il 50% di opacità, la stessa finitura, più tenue; i quattro riquadri su una riga.
   Fatto dal committente il 1 dic 2026 (il registro, «Le finiture provate sul telefono»).
+- [ ] **I widget che seguono le loro impostazioni, sul telefono** (il registro, «I widget seguono
+  le loro impostazioni», 1 dic 2026): una scelta e subito «Fatto»; una scelta e subito back;
+  l'opacità trascinata e poi il gesto home; un luogo cambiato; più scelte di fila. Ogni volta il
+  widget sulla home è quello mostrato dalle impostazioni, entro pochi secondi, senza spegnere e
+  riaccendere lo schermo.
 - [ ] **La nebbia dei due modelli, dal vivo dopo il 30 novembre** (archivio 15, «La nebbia: due
   modelli», 17 nov 2026): la sonda di dicembre (`Probe provider`) che trova vuota la visibilità
   di ICON in Italia, e l'app che non cambia nulla quel giorno; un mattino di nebbia padana in cui
@@ -1256,3 +1261,43 @@ radice. Fallo per tutti i repo».
 Il push di questa modifica fa partire anche `readme-screenshots.yml`, che parte quando cambia
 il suo stesso file: disegna le immagini e le carica come artefatto, non committa niente.
 CLAUDE.md dice del mirror.
+
+## I widget seguono le loro impostazioni (committente, 1 dic 2026)
+
+Il committente, dei widget di tutta la famiglia: «quando modifico un widget, nelle dimensioni o
+nelle impostazioni (colore, opacità, finitura), uscendo poi con "Fatto" o con back, non sempre
+aggiorna il widget subito. Spesso devo aspettare molti secondi o magari il risveglio dallo
+stand-by. Il codice corrente di ridisegno è corretto o no?». Letto prima in Passo, sul sorgente
+di Glance 1.2.0, corretto lì e provato dal committente su un Samsung S24 Ultra con One UI 9.5
+(«il ridisegno non è istantaneo ma comunque meglio di prima»); poi «replica la correzione sulle
+altre quattro app», dopo una rilettura della prima che ha messo a posto due cose. Qui arriva la
+forma riletta.
+
+### Cosa è cambiato
+
+- **Salvare e ridipingere è lavoro del processo.** Giravano nello scope della schermata, che
+  finisce con la schermata: una scelta seguita subito da «Fatto» o da back poteva essere salvata
+  e mai ridipinta, o nemmeno salvata. In Chiaro le scelte sono due, l'aspetto e il luogo del
+  widget, e tutte e due passano ora da `SettingsWork` (`ChiaroWidgets.applyFromSettings`): i
+  salvataggi uno alla volta, nell'ordine in cui sono chiesti; il ridisegno segue il suo
+  salvataggio, fuori dal thread principale, e nessun salvataggio aspetta un ridisegno.
+- **Il widget si assesta quando la schermata si chiude.** Niente lo ridipingeva in quel momento,
+  e una richiesta persa lo lasciava com'era finché qualcos'altro non lo ridipingeva. Ora è
+  ridipinto una volta in più a `onPause` («Fatto», back, il gesto home), dopo ogni salvataggio
+  ancora in corso, se la visita ha cambiato qualcosa.
+
+### Decisioni e deviazioni
+
+- `ConfigContent` dice di ogni scelta a chi la ospita (`onChanged`): è l'activity a sapere
+  quando si esce.
+- Non raggiunto, e detto al committente: il secondo o i pochi che una sessione nuova di Glance
+  impiega a disegnare, e il ridimensionamento, che è lavoro di Glance. Un ridisegno fallito
+  continua a non dire niente: niente log per ora, parola del committente.
+
+### Come è stato verificato
+
+`SettingsWorkTest`, cinque casi: la scelta fatta mentre la schermata si chiude, l'ordine dei
+salvataggi, il salvataggio che non aspetta un ridisegno, il ridisegno di chiusura dopo ogni
+salvataggio, un salvataggio che fallisce. I comandi della CI: `./gradlew test
+:app:testDebugUnitTest`, `:app:lintDebug`, `:app:assembleDebug`. Una casella in «Aperto» per il
+telefono; `CHANGELOG.md`.

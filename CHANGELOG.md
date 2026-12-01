@@ -249,6 +249,10 @@ sections are a normal size and live here alone.
 
 ### Fixed
 
+- **A widget keeps up with its settings.** A choice made just before leaving a widget's
+  settings, a place, a colour, the opacity, what the card shows, now always reaches the widget,
+  which is drawn once more as the settings close. It could stay as it was until something else
+  redrew it.
 - **Sky: «Tonight» is tonight.** On the evenings after a full moon, once the moon was up,
   the Sky page jumped to the next night under the word «Tonight» (at 20:20 on a Friday it
   said «Tonight, Saturday 28 November»). It now stays on the night outside until dawn and says
