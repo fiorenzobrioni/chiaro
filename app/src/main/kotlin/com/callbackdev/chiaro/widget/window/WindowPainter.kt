@@ -60,6 +60,7 @@ import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.atan
 import kotlin.math.cos
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -406,11 +407,16 @@ internal object WindowPainter {
         // far from the top and the bottom as from the sides, in proportion.
         val rx = cx * FrostReach
         val ry = cy * FrostReach
-        val rim = RadialGradient(
-            cx, cy, rx,
-            intArrayOf(FrostClear, FrostClear, FrostMid, FrostEdge), floatArrayOf(0f, FrostClearTo, 0.86f, 1f),
-            Shader.TileMode.CLAMP
-        ).apply { setLocalMatrix(android.graphics.Matrix().apply { setScale(1f, ry / rx, cx, cy) }) }
+        // The white grows as a power of the way out (committente, 1 dic 2026, from the first
+        // drawings: «si vede un po' troppo l'ellisse… dovrebbe sfumare in maniera invisibile»): a
+        // ramp that starts in a straight line has a corner where it starts, and the eye draws that
+        // corner as an outline; an S that rises early leaves a clear oval with a rim round it.
+        // A power starts flat, stays faint through the middle of the way and gathers at the
+        // edges, so there is no shape to see, only a glass that fogs toward its frame.
+        val stops = FloatArray(FrostRimStops + 1) { i -> i.toFloat() / FrostRimStops }
+        val colors = IntArray(FrostRimStops + 1) { i -> ((FrostEdgeAlpha * frostAt(stops[i])).roundToInt() shl 24) or FrostWhite }
+        val rim = RadialGradient(cx, cy, rx, colors, stops, Shader.TileMode.CLAMP)
+            .apply { setLocalMatrix(android.graphics.Matrix().apply { setScale(1f, ry / rx, cx, cy) }) }
         val clearAt = hf - captionDp * density * 0.5f
         val fadeFrom = clearAt - (captionDp * 0.5f + FrostFadeDp) * density
         val fade = LinearGradient(0f, fadeFrom, 0f, clearAt, Opaque, Transparent, Shader.TileMode.CLAMP)
@@ -433,7 +439,10 @@ internal object WindowPainter {
             val dx = (x - cx) / rx
             val dy = (y - cy) / ry
             val out = kotlin.math.sqrt(dx * dx + dy * dy)
-            val toward = ((out - FrostClearTo) / (1f - FrostClearTo)).coerceIn(0f, 1f)
+            // The grain follows the white's own curve, squared: as faint where it starts, and
+            // sparser, so the crystals gather at the frame and no hairline stands alone in the
+            // middle of the sky, where it would read as rain.
+            val toward = frostAt(out)
             val fading = ((clearAt - y) / (clearAt - fadeFrom)).coerceIn(0f, 1f)
             val chance = toward * toward * fading
             val roll = random.nextFloat()
@@ -447,6 +456,13 @@ internal object WindowPainter {
             val uy = sin(angle) * length / 2f
             canvas.drawLine(x - ux, y - uy, x + ux, y + uy, stroke)
         }
+    }
+
+    /** How white the glass is at [out] of the way from the middle to the ellipse's end, 0 to 1:
+     * nothing to [FrostClearTo], then a power of the rest, flat where it starts. */
+    internal fun frostAt(out: Float): Float {
+        val x = ((out - FrostClearTo) / (1f - FrostClearTo)).coerceIn(0f, 1f)
+        return x.toDouble().pow(FrostPower).toFloat()
     }
 
     /**
@@ -774,16 +790,18 @@ internal object WindowPainter {
     /** The radiant's ring: a point of the sky marked, not a light drawn. */
     private const val RadiantRingDp = 5f
 
-    /** The frost (19.4): the glass's white, clear to [FrostClearTo] of the way out and most of the
-     * way white at the picture's edges ([FrostReach] puts the ellipse's end just past them, so
-     * the corners are the whitest); the grain, hairlines one to three dp long, one try every
-     * [FrostGrainCellDp] square, faint, the brightest at the edges. */
-    private const val FrostClear = 0x00EEF4FA
-    private const val FrostMid = 0x5CEEF4FA
-    private const val FrostEdge = 0xCCF2F7FC.toInt()
+    /** The frost (19.4): the glass's white, clear to [FrostClearTo] of the way out, then the
+     * rest's [FrostPower]th power up to [FrostEdgeAlpha] ([FrostReach] puts the ellipse's end
+     * just past the picture's edges, so only the corners reach it: the sides' middles stand at
+     * about three fifths of it); the grain, hairlines one to three dp long, one try every
+     * [FrostGrainCellDp] square, on the same curve. */
+    private const val FrostWhite = 0xF2F7FC
+    private const val FrostEdgeAlpha = 0xC0
+    private const val FrostRimStops = 24
     private const val FrostGrain = 0xFFFFFFFF.toInt()
     private const val FrostReach = 1.08f
-    private const val FrostClearTo = 0.62f
+    private const val FrostClearTo = 0.3f
+    private const val FrostPower = 2.5
     private const val FrostSeed = 1904L
     private const val FrostGrainDp = 0.7f
     private const val FrostGrainCellDp = 2.5f
