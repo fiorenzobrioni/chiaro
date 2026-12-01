@@ -1236,3 +1236,23 @@ Il piano non si archivia. Il committente ha chiesto anche di archiviare i piani 
 su una mia segnalazione che questo lo fosse. La segnalazione era sbagliata: contava le 1 220
 righe dell'intero file contro le ~1 000 che «Come è fatto» fissa per il solo registro, che con
 questa voce ne ha circa 750. Non si archivia niente, e al committente è stato detto.
+
+## La CI passa dal mirror di Google (committente, 1 dic 2026)
+
+Il committente, dopo due giri di CI della famiglia fermati lo stesso giorno dal 429 di Maven
+Central prima che partisse un test (l'immagine Android di Robolectric su un'app, un jar di
+Robolectric su un'altra): «fai quelle modifiche così chiudiamo quel fastidioso problema alla
+radice. Fallo per tutti i repo».
+
+- **Ogni giro di Gradle chiede prima al mirror di Google di Maven Central.**
+  `tools/maven-mirror.init.gradle.kts`, scritto per le macchine dove Maven Central risponde 429,
+  è copiato nella cartella `init.d` di Gradle da un passo di `android-ci.yml`, di `release.yml`
+  e di `readme-screenshots.yml`: nessun comando può dimenticarlo. Provato qui prima del push,
+  con la configuration cache accesa: `:core:domain:test` con le dipendenze rilette ha fatto 342
+  richieste al mirror e nessuna a `repo.maven.apache.org`.
+- **I trigger non cambiano.** Nelle altre app un ramo con una pull request girava due volte a
+  ogni push; qui il workflow parte solo su `push` e girava già una volta.
+
+Il push di questa modifica fa partire anche `readme-screenshots.yml`, che parte quando cambia
+il suo stesso file: disegna le immagini e le carica come artefatto, non committa niente.
+CLAUDE.md dice del mirror.

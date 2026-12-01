@@ -1,7 +1,9 @@
 // Opt-in Gradle init script: route Maven Central through Google's mirror.
 //
 // For machines where repo.maven.apache.org answers 429 Too Many Requests (shared cloud
-// runners, sandboxed containers). Nothing in the build uses it unless it is passed:
+// runners, sandboxed containers). Nothing in the build uses it unless it is passed, as here,
+// or dropped in Gradle's init.d, as the workflows in .github do for every run of theirs
+// (1 Dec 2026):
 //
 //   ./gradlew --init-script tools/maven-mirror.init.gradle.kts --no-configuration-cache test
 //
