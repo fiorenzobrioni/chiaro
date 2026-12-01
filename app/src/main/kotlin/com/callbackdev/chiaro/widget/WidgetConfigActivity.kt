@@ -74,6 +74,9 @@ import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.data.ThemeMode
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.theme.WidgetCardColor
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.layout.height
+import com.callbackdev.chiaro.ui.theme.WidgetFinish
 import com.callbackdev.chiaro.ui.theme.widgetCardContainer
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -267,6 +270,14 @@ internal fun ConfigContent(
                         onChange = { look = current.copy(opacityPct = it) },
                         onDone = { look?.let(::save) }
                     )
+                }
+                // The sky is a light of its own (DESIGN §2.7): on it a finish would change
+                // nothing, and a choice that changes nothing is not offered.
+                if (current.background != WidgetBackground.SKY) {
+                    ConfigHeader(stringResource(R.string.widget_config_finish))
+                    ConfigGroup {
+                        FinishSection(current, appSettings, onPick = ::save)
+                    }
                 }
             }
 
@@ -496,6 +507,133 @@ internal fun BackgroundSection(
         }
     }
 }
+
+/** The finishes, from the quietest to the liveliest. Every [WidgetFinish] has its tile. */
+internal val WidgetFinishChoices: List<Pair<WidgetFinish, Int>> = listOf(
+    WidgetFinish.FLAT to R.string.widget_finish_flat,
+    WidgetFinish.GLOW to R.string.widget_finish_glow,
+    WidgetFinish.GLASS to R.string.widget_finish_glass,
+    WidgetFinish.AURORA to R.string.widget_finish_aurora
+)
+
+/**
+ * Flat, or one of the three lights over the plain ground picked (DESIGN §2.7, 1 dic 2026), as
+ * four tiles side by side, each this card's own ground so finished and large enough to show it
+ * (committente: at a swatch's size the four "seem almost the same"), the name under each. Four
+ * to a row where a tile keeps its width at the reader's text size, else two over two.
+ */
+@Composable
+internal fun FinishSection(look: WidgetLook, app: AppSettings?, onPick: (WidgetLook) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val dynamic = app?.dynamicColor ?: false
+    val dress = app?.palette ?: AppPalette.VIVID
+    val schemes = remember(dynamic, dress) { widgetSchemes(context, dynamic, dress) }
+    val night = isNight(context)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    BoxWithConstraints(Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+        val count = WidgetFinishChoices.size
+        val four = (maxWidth - FinishTileGap * (count - 1)) / count
+        val perRow = if (four >= FinishTileMinWidth * density.fontScale) count else 2
+        val tileWidth = (maxWidth - FinishTileGap * (perRow - 1)) / perRow
+        val ground = androidx.compose.ui.unit.DpSize(tileWidth - FinishTileRing * 2, FinishTileHeight)
+        // Rows of equal weights, so rounding can never push the last tile onto a line of its own.
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(FinishTileGap)) {
+            WidgetFinishChoices.chunked(perRow).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(FinishTileGap)) {
+                    row.forEach { (finish, label) ->
+                        val shown = look.copy(finish = finish, opacityPct = 100)
+                        val picture = remember(shown, schemes, night, density.density, ground) {
+                            finishSwatch(shown, schemes, night, density.density, ground)
+                        }
+                        FinishTile(picture, stringResource(label), look.finish == finish, Modifier.weight(1f)) {
+                            onPick(look.copy(finish = finish))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One finish: its picture in a ring (the chosen one's in the accent) and its name under it. */
+@Composable
+private fun FinishTile(
+    picture: androidx.compose.ui.graphics.ImageBitmap,
+    label: String,
+    chosen: Boolean,
+    modifier: Modifier,
+    onPick: () -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .clip(RoundedCornerShape(FinishTileCorner + FinishTileRing))
+            .selectable(selected = chosen, onClick = onPick, role = Role.RadioButton)
+            .padding(bottom = 4.dp)
+    ) {
+        androidx.compose.foundation.Image(
+            bitmap = picture,
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(
+                    width = if (chosen) 2.dp else 1.dp,
+                    color = if (chosen) scheme.primary else scheme.outlineVariant,
+                    shape = RoundedCornerShape(FinishTileCorner + FinishTileRing)
+                )
+                .padding(FinishTileRing)
+                .height(FinishTileHeight)
+                .clip(RoundedCornerShape(FinishTileCorner))
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (chosen) androidx.compose.ui.text.font.FontWeight.Medium else androidx.compose.ui.text.font.FontWeight.Normal,
+            color = if (chosen) scheme.primary else scheme.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(top = 6.dp)
+        )
+    }
+}
+
+/** [look]'s ground at [size], painted by the same painter as the card's, thread included. */
+private fun finishSwatch(
+    look: WidgetLook,
+    schemes: WidgetSchemes,
+    night: Boolean,
+    density: Float,
+    size: androidx.compose.ui.unit.DpSize
+): androidx.compose.ui.graphics.ImageBitmap {
+    val w = (size.width.value * density).roundToInt().coerceAtLeast(1)
+    val h = (size.height.value * density).roundToInt().coerceAtLeast(1)
+    val bitmap = androidx.core.graphics.createBitmap(w, h)
+    val canvas = android.graphics.Canvas(bitmap)
+    val ink = widgetInk(look.background, look.opacityPct, night, wallpaperCarriesDarkInk = false)
+    val ground = widgetFinishedGround(look, look.background, schemes, night, ink)
+    if (ground == null) {
+        canvas.drawColor(widgetCardFill(look.background, schemes, night, 1f, look.cardColor).toArgb())
+    } else {
+        val painted = GroundPainter.paintGround(ground, w, h, 1f)
+        canvas.drawBitmap(painted, null, android.graphics.Rect(0, 0, w, h), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        ground.edge?.let { edge ->
+            val strip = GroundPainter.paintEdge(edge, w, FinishTileCorner.value * density, WidgetEdgeStroke.value * density, 1f)
+            canvas.drawBitmap(strip, 0f, if (edge.top) 0f else (h - strip.height).toFloat(), null)
+        }
+    }
+    return bitmap.asImageBitmap()
+}
+
+private val FinishTileHeight = 52.dp
+private val FinishTileCorner = 12.dp
+
+/** The ring a tile wears: the chosen one's border, and the air between it and the picture. */
+private val FinishTileRing = 3.dp
+private val FinishTileGap = 8.dp
+
+/** The narrowest a tile may be at the default text size before the four go two over two. */
+private val FinishTileMinWidth = 72.dp
 
 /** One ground, the size of a card corner: a rounded rectangle, not a dot, because what is
  * being chosen is the card's whole face. */

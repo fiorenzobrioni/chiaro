@@ -427,6 +427,47 @@ does: choosing a colour is choosing a **ground**, not naming an ink, and at 20% 
 that ground is mostly not there. Light and dark keep deciding at any solidity, because
 those two ARE the reader naming an ink (`widgetInk`).
 
+### 2.7 The finish over a card
+
+Since 1 dic 2026 (committente, for the whole family: «meno piatto e più vivace, mantenendo un
+design premium e pulito») a plain card, light, dark, the phone's or one of the seven colours,
+can be **finished**, per widget: **flat**, as every card was and a new card still is, or one of
+three lights drawn from the card's own colour. The sky takes none: it is a light of its own, and
+the choice is not offered on it.
+
+- **Glow** («Luce»): a light in the upper-left corner, fuller in colour (OKLCH chroma ×1.55),
+  over a ground that deepens toward the lower right (−0.13 OKLCH lightness): the light of the
+  icon's ground (§3.8), made a source.
+- **Glass** («Vetro»): light from above (+0.09 at the top, −0.10 at the foot) and a one-dp
+  thread of light along the top edge, following the launcher's corner; on a light card the
+  thread is dark and at the foot, where a light one would not show.
+- **Aurora**: two hues washed in from opposite corners, turned by 45 and 50 degrees at chroma
+  ×1.45. From orange to green a turn either way could land on yellow-olive, which goes muddy
+  when dark, so one corner turns away from it and the other keeps the colour, deeper and
+  fuller: a green card stays green.
+
+**Computed, never a table** (`ui/theme/WidgetFinish.kt`): a shade moves in OKLCH and comes back
+into sRGB by chroma, so one rule serves the seven colours, both dresses' surfaces and the
+wallpaper's colours; the light and dark surfaces, which have almost no hue, take the scheme's
+primary hue for their tints, never grey (a white card deepening to grey reads as a shadow).
+**The §2.6 pair still holds everywhere**: every colour a finish paints keeps the ink, the quiet
+ink and the freshness ink at **4.6:1** or more (4.5 with room for the 8-bit rounding of a
+painted gradient). White on the seven colours has 1 to 6 points of OKLCH lightness to give
+before the quiet ink drops under it, so a finish is seen by other means: the dark side, which
+costs a light ink nothing, and colour. And it must be seen: every finish moves the card's colour
+by **0.06 or more in OKLab**, three times what an eye tells apart side by side (the first Glow
+and Aurora, at 0.03 to 0.05, could not be told from a flat card on the phone).
+`WidgetFinishTest` asserts both, on every colour and both dresses' surfaces. The ink rule
+(`widgetInk`) does not change: a finish never decides an ink.
+
+**Painted, as the sky is** (`widget/GroundPainter.kt`): a `RemoteViews` takes no gradient built
+at run time. The ground is gradients only, so it is painted at a quarter of the card's pixels
+and enlarged by the launcher's filtering (about 110 KB for a four-by-two card, against 1.8 MB at
+full size, sent at every repaint); the thread, one pixel sharp, at full size in a strip as tall
+as the corner. The settings show the four as tiles side by side after the background, each the
+card's own ground so finished, the name under it (two over two where the text size leaves a
+tile too narrow): a 44 by 30 dp swatch was too small to tell a gradient from a flat colour.
+
 ### 2.4 Rules for using color
 
 - Roles, never hexes (§2.1). A role means the same thing in both dresses (§2.5); a

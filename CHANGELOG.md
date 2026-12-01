@@ -16,6 +16,14 @@ sections are a normal size and live here alone.
 
 ### Added
 
+- **A finish for the widgets.** In a widget's settings, under its background, choose how a
+  plain card is finished: flat as before, or one of three lights drawn from its own colour.
+  *Glow* is a light in the upper-left corner that falls away into a deeper ground; *Glass* takes
+  the light from above, with a thread of light along the top edge; *Aurora*, the liveliest,
+  washes two hues in from opposite corners. They work on the light, dark and coloured cards
+  alike, and the words stay as easy to read as on a flat one; the sky, a light of its own, takes
+  none. A new card is flat.
+
 - **«Velato», a sky of its own.** A sky wholly covered by a veil of high cloud, the milky sky
   where the sun still casts shadows, now says «Velato» (in English «High cloud») with its own
   icon: the sun, or the moon at night, crossed by two thin strokes of veil. Until now those

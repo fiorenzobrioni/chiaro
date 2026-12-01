@@ -1713,6 +1713,11 @@
     <string name="widget_config_active_place">Il luogo attivo dell\'app</string>
     <string name="widget_config_active_place_now">Ora: %1$s</string>
     <string name="widget_config_background">Sfondo</string>
+    <string name="widget_config_finish">Finitura</string>
+    <string name="widget_finish_flat">Piatta</string>
+    <string name="widget_finish_glow">Luce</string>
+    <string name="widget_finish_glass">Vetro</string>
+    <string name="widget_finish_aurora">Aurora</string>
     <string name="widget_bg_sky">Il cielo di adesso</string>
     <string name="widget_config_opacity">Opacità dello sfondo</string>
     <string name="widget_config_content">Contenuto</string>

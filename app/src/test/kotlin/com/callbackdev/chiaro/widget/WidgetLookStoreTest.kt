@@ -2,6 +2,7 @@ package com.callbackdev.chiaro.widget
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.callbackdev.chiaro.ui.theme.WidgetCardColor
+import com.callbackdev.chiaro.ui.theme.WidgetFinish
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -32,7 +33,11 @@ class WidgetLookStoreTest {
         scope.cancel()
     }
 
-    private val green = WidgetLook(background = WidgetBackground.COLOR, cardColor = WidgetCardColor.GREEN)
+    private val green = WidgetLook(
+        background = WidgetBackground.COLOR,
+        cardColor = WidgetCardColor.GREEN,
+        finish = WidgetFinish.AURORA
+    )
     private val dark = WidgetLook(background = WidgetBackground.DARK, opacityPct = 40, showSentence = false)
 
     @Test

@@ -338,6 +338,10 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [ ] **L'icona di «A colpo d'occhio» più dentro, sul telefono** (archivio 15, ««A colpo d'occhio»:
   l'icona cinque dp più dentro», 16 nov 2026): il 4×1 accanto a «In parole» e al widget di
   Passo, con il coperto e con il sole; il 2×1; la scheda delle ore.
+- [ ] **La finitura dei widget, sul telefono** (il registro, «Una finitura per lo sfondo dei
+  widget», 1 dic 2026): ogni finitura su «A colpo d'occhio» 4×1 e 4×2 e su «In parole», su un
+  colore, su chiaro e scuro e al 60%; il filo del Vetro lungo l'angolo del launcher; i quattro
+  riquadri nelle impostazioni, e il gruppo che sparisce scegliendo il cielo.
 - [ ] **La nebbia dei due modelli, dal vivo dopo il 30 novembre** (archivio 15, «La nebbia: due
   modelli», 17 nov 2026): la sonda di dicembre (`Probe provider`) che trova vuota la visibilità
   di ICON in Italia, e l'app che non cambia nulla quel giorno; un mattino di nebbia padana in cui
@@ -1113,3 +1117,34 @@ piena, dal sorgere della luna a mezzanotte, e dopo mezzanotte fino all'alba.
   quelle ore servono, come lavoro a parte con la sua misura.
 - Test: `SkyStateBuilderTest` (tre nuovi: Milano 27 nov 2026 alle 20:20, alle 18:50 e il
   mattino dopo, prima e dopo l'alba). La guida (IT/EN, «Stanotte»), DESIGN §8.8b, il CHANGELOG.
+
+## Una finitura per lo sfondo dei widget (committente, 1 dic 2026)
+
+Il committente, per tutta la famiglia, dopo aver provato le finiture sulle card del contapassi:
+«le differenze tra le finiture si vedono e mantengono un aspetto premium e pulito. Procedi a
+implementare anche nelle altre app della suite». Proposte su un canvas di design il 30 nov 2026
+(cinque finiture, tre tenute), riviste dopo la prima prova sul telefono (la prima Luce e la prima
+Aurora non si distinguevano da una card piatta), e fatte qui sulla card di Chiaro, che le altre
+app avevano copiato.
+
+- `WidgetFinish` e `widgetGround` in `ui/theme/WidgetFinish.kt`: la finitura calcolata in OKLCH
+  dal colore della card, l'inchiostro, quello tenue e quello della freschezza tenuti a 4,6:1 su
+  ogni colore dipinto, ogni finitura che sposta la card di almeno 0,06 in OKLab
+  (`WidgetFinishTest`, sui sette colori e sulle superfici dei due vestiti). `GroundPainter` in
+  `widget/` la dipinge (il fondo a un quarto dei pixel, il filo del Vetro a piena risoluzione).
+  `WidgetLook.finish`, salvato per widget (`finish_<id>`), dimenticato con il widget e spostato
+  con lui al ripristino (`remap`); una card messa prima resta piatta, e una nuova parte piatta.
+- Quel che è solo di Chiaro: **il cielo**. È già una luce sua, il gradiente calcolato per
+  quell'ora sotto lo scrim di §3.6: sopra non si dipinge nessuna finitura, e nelle impostazioni
+  il gruppo «Finitura» non compare scegliendo il cielo (una scelta che non cambia niente non si
+  offre). La scelta resta salvata, come il colore, per quando si torna a una card semplice. «La
+  finestra» non ha sfondo né finitura: il suo fondo è il suo disegno.
+- Nelle impostazioni del widget un gruppo «Finitura» dopo lo sfondo, quattro riquadri affiancati
+  (due sopra due con il testo grande). In inglese Flat, Glow, Glass, Aurora; in italiano Piatta,
+  Luce, Vetro, Aurora.
+- Guardate le card con le quattro finiture, disegnate come le immagini del README (le
+  `RemoteViews` vere, su un colore, su chiaro e su scuro, a una riga e a due), con un test
+  temporaneo non committato: Chiaro non ha una galleria dei widget, e le immagini del README
+  restano quelle (card piatte; le impostazioni non hanno un'immagine).
+
+DESIGN §2.7; README e CHANGELOG; una casella in «Aperto» per il telefono.
