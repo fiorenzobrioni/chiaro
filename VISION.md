@@ -572,7 +572,9 @@ Three groups, one screen (the first arrived with §12.8, 9 set 2026; the screen 
   never created — nothing has fired on it yet — is not muted, and the card is not drawn
   (DESIGN §8.14).
 - **Yours**: the rules engine, approached from the answer rather than the syntax.
-  - **Templates first**: "Tell me when I can ride", "Ice tomorrow morning", "Snow tomorrow"
+  - **Templates first**: "Tell me when I can ride", "Ice tomorrow morning" (since 1 Dec 2026,
+    Fase 19.3, the white glass of the next twelve hours, `next_12h.frost`: the morning's frost,
+    which a clear, calm night brings under an air over zero; until then the air at 0 °C), "Snow tomorrow"
     (15.9, 29 Oct 2026: tomorrow's snow at least 5 cm), "A window to run", "A run in the cold",
     "High UV", "Serious heat". Picking one creates a real rule with sensible
     thresholds, already on. ("A clear night" was sketched here and shipped as "Twelve dry hours",
@@ -895,7 +897,15 @@ dynamic color:
   hours as «In words» prints them (the same table, three hours apart), in place of the sky's
   moments: the one place the two modes differ in substance, so a reader who wants the weather
   under the picture gets the hours and not the moments, with the picture still the subject
-  and the sentence still the sky's.
+  and the sentence still the sky's. **A third, the frost on the glass** (Fase 19.4, committente,
+  1 Dec 2026; DESIGN §3): on a night the morning's frost whitens the glass (STATES §6), from the
+  evening until the frost is gone, the picture turns white from its edges in and says «Brina
+  dalle 03:00», then «Brina sui vetri»; **on by default**, because it is the forecast, as the
+  warning is; never behind the clouds, never by day. It is what was worth keeping of a proposal
+  of the same day, a widget showing the view through a car's windscreen (iced, wet or dry, the
+  mountains on the horizon, the visibility of the hour), evaluated and left out: the window's
+  sky with a frame over it, mountains nobody can check covering the low sky, and a visibility
+  the app does not read (PLANNING, «Il parabrezza no, la brina sì: la Fase 19»).
 - **Sky moments** (retired from the picker on 13 ott 2026, removed on 22 ott 2026): the moments
   in front of the reader and their verdicts, on the Now widget's grammar. The window took its
   list (the compact rows, the verdict as a bare mark, the day named when it is not today), and
