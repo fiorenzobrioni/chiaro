@@ -346,11 +346,13 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
   a colpo d'occhio; il filo del Vetro senza giunture dove i tre pezzi si incontrano; una card
   sotto il 50% di opacità, la stessa finitura, più tenue; i quattro riquadri su una riga.
   Fatto dal committente il 1 dic 2026 (il registro, «Le finiture provate sul telefono»).
-- [ ] **I widget che seguono le loro impostazioni, sul telefono** (il registro, «I widget seguono
+- [x] **I widget che seguono le loro impostazioni, sul telefono** (il registro, «I widget seguono
   le loro impostazioni», 1 dic 2026): una scelta e subito «Fatto»; una scelta e subito back;
   l'opacità trascinata e poi il gesto home; un luogo cambiato; più scelte di fila. Ogni volta il
   widget sulla home è quello mostrato dalle impostazioni, entro pochi secondi, senza spegnere e
   riaccendere lo schermo.
+  Fatto dal committente il 1 dic 2026 (il registro, «I widget che seguono le impostazioni,
+  provati sul telefono»).
 - [ ] **La nebbia dei due modelli, dal vivo dopo il 30 novembre** (archivio 15, «La nebbia: due
   modelli», 17 nov 2026): la sonda di dicembre (`Probe provider`) che trova vuota la visibilità
   di ICON in Italia, e l'app che non cambia nulla quel giorno; un mattino di nebbia padana in cui
@@ -1301,3 +1303,13 @@ salvataggi, il salvataggio che non aspetta un ridisegno, il ridisegno di chiusur
 salvataggio, un salvataggio che fallisce. I comandi della CI: `./gradlew test
 :app:testDebugUnitTest`, `:app:lintDebug`, `:app:assembleDebug`. Una casella in «Aperto» per il
 telefono; `CHANGELOG.md`.
+
+## I widget che seguono le impostazioni, provati sul telefono (committente, 1 dic 2026)
+
+L'APK del commit `bf8eb03a` (PR #194). Il committente, di tutta la famiglia: «Tranne Saldo
+tutto provato», e «chiudi i punti aperti delle prove di tutte le app (a parte Saldo)». Le prove
+indicate per Chiaro: una scelta e subito «Fatto»; una scelta e subito back; l'opacità
+trascinata e poi il gesto home; un luogo cambiato; più scelte di fila, e ogni volta sulla home
+il widget mostrato dalle impostazioni. In Passo, dello stesso lavoro, aveva detto «il ridisegno
+non è istantaneo ma comunque meglio di prima»: quel che resta è il tempo che una sessione di
+Glance impiega a disegnare. La casella in «Aperto» è spuntata.
