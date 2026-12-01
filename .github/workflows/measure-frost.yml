@@ -46,5 +46,9 @@ jobs:
             echo "Nothing new to commit."
           else
             git commit -m "Measurement for the morning frost, $(date -u +%Y-%m-%dT%H:%MZ)"
+            # The download takes minutes, and the branch may move meanwhile (1 Dec 2026: the
+            # 19.2 code was pushed while the witnesses' cloud was downloading). The measurement
+            # touches only its own file, so it goes on top of whatever came.
+            git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
