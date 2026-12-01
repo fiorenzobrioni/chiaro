@@ -52,6 +52,11 @@ trova più.
 - **Chiusa il 19 nov 2026**: **Fase 17**, il motore dopo la review esterna (aperta lo stesso giorno, sul ramo `fase-17`, un commit per step): 17.1 (due testi che si contraddicono), 17.4 (la CAPE nel report e il temporale possibile del giorno), 17.5 (il temporale possibile a schermo), 17.6 (i rovesci dalla CAPE e dalla forma) e 17.8 (la chiusura); 17.2, 17.3 e 17.7 sono usciti dalla fase. Nell'archivio 16 (`docs/planning/16-novembre-17-19.md`): «Fase 17 — Il motore dopo la review esterna» (la review, le misure, le regole comuni, gli step), poi «La Fase 17 riordinata» e «La Fase 17 accorciata», che valgono, l'ultima per prima, dove non concordano; la chiusura in «17.8». Restano due prove dal vivo d'estate, il temporale possibile e i rovesci.
 - **Chiusa il 23 nov 2026**: **Fase 18**, più modelli nei numeri e nel cielo (dal 22 nov 2026, sul ramo `claude/chiaro-forecast-engine-review-xg6n57`, PR #189): 18.1 (la misura e la regola dei numeri), 18.3 (il cielo dei tre modelli, entrato), 18.4 (la registrazione del README) e 18.6 (la chiusura); 18.2 (la temperatura dal secondo giorno) non è entrato, 18.5 è caduto con lui. Nello stesso periodo, chiesti dal committente: la verifica di testo e grafica, la riga di oggi come resto della giornata, la tinta del cielo dalla luce, il pareggio al più leggero, «Cosa è cambiato» tolta. Tutto nell'archivio 17 (`docs/planning/17-novembre-19-23.md`): «Fase 18 — Più modelli nei numeri e nel cielo: i passi» e le sezioni che la seguono, fino a «18.6». Il radar ne è fuori, valutato in «Il radar: valutato, da decidere» e in «Da decidere: se e quando».
 - **Nessuna fase attiva** dal 19 al 22 nov 2026, a Fase 17 chiusa, e prima dal 16 al 19 nov 2026: quel che resta in «Aperto» sono una prova sul telefono, una misura che aspetta l'inverno e, dal 17 nov 2026, la nebbia dei due modelli da vedere dal vivo dopo il 30 novembre. Dal 17 nov 2026 anche le caselle della review del motore: due prove dal vivo e «Velato», fatto lo stesso giorno (archivio 16, ««Velato»: fatto») con la sua prova dal vivo; il temporale dedotto fuori dalla famiglia ICON, che era fra le cose «Da decidere: se e quando», è stato fatto dalla Fase 17. Il registro dal 17 al 19 nov 2026 è in `docs/planning/16-novembre-17-19.md` (la sonda, «Velato», le stelle cadenti, la nebbia vista dal vivo, la Fase 17 intera), quello dal 16 al 17 nov 2026 in `docs/planning/15-novembre-16-17.md` (la nebbia dei due modelli, la review del motore, il passo di «Velato»), quello fino al 16 nov 2026 in `docs/planning/14-novembre-12-16.md`.
+- **Attiva dal 1 dic 2026**: **Fase 19**, la brina del mattino (sul ramo
+  `claude/youthful-hypatia-xd344l`): 19.1 la misura, che decide se la fase continua; 19.2 la
+  regola; 19.3 le frasi; 19.4 il vetro della «Finestra» e il suo switch; 19.5 la chiusura. Nasce
+  dalla valutazione del widget «Parabrezza», che non si fa («Il parabrezza no, la brina sì: la
+  Fase 19», 1 dic 2026).
 - **Da decidere: se e quando** (dal 16 nov 2026). Non è una fase attiva e non è lavoro da fare: sono le funzioni che il committente non ha ancora deciso se fare, tutte o alcune, né quando. Stanno in fondo ad «Aperto», sotto il loro titolo; nessuna si comincia senza il suo via, e una che parte torna fra le caselle con la sua fase o il suo step.
 
 ## Aperto
@@ -456,6 +461,11 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [ ] **Il piede di Oggi, sul telefono** («La review finale delle correzioni, e il piede di Oggi», 24 nov 2026): in fondo alla pagina, sotto «Aggiornato alle…», il margine della pagina e non più la fascia vuota; lo stesso margine che c'è in fondo a Cielo e ad Avvisi.
 - [ ] **Il piede delle tre pagine sul tablet** («Lo snackbar di Oggi e il piede di Cielo: una regola per i tre tab», 24 nov 2026): con il rail, in fondo a Oggi, Cielo e Avvisi l'ultima riga sopra la barra di sistema e non sotto, con i gesti e con i tre tasti; e uno snackbar (annullare un promemoria in Cielo) che sul telefono sta appena sopra la barra dei tab.
 - [ ] **Il nastro di Cielo trascinato indietro, dal vivo** («Il nastro di Cielo indietro: le prime ore della notte erano sereno», 24 nov 2026): la sera, a notte cominciata, il dito sul nastro dell'hero verso il crepuscolo; sotto un cielo coperto il canvas resta coperto, e la riga sotto il verdetto dice «Stima delle …»; dopo mezzanotte, il dito sulle ore della sera prima dice «disegnato senza nuvole»; in Esplora la stessa ora dice «Stima: nuvole …».
+- [ ] **19.1** La misura della brina: lo strumento, il download sul runner, la tabella; decide se la Fase 19 continua («Il parabrezza no, la brina sì: la Fase 19», 1 dic 2026). Solo strumenti e documenti.
+- [ ] **19.2** La regola della brina: STATES, `:core:domain`, i test (Fase 19).
+- [ ] **19.3** Le frasi: la frase di Oggi, la notifica della sera, l'idea «Ghiaccio domattina», la riga della minima, IT/EN (Fase 19).
+- [ ] **19.4** Il vetro della «Finestra»: lo strato di brina, la scritta nell'immagine, lo switch nelle impostazioni (acceso di default, da confermare) (Fase 19).
+- [ ] **19.5** La chiusura della Fase 19: la rilettura, i documenti, la guida, il CHANGELOG.
 
 ### Da decidere: se e quando
 
@@ -1313,3 +1323,106 @@ trascinata e poi il gesto home; un luogo cambiato; più scelte di fila, e ogni v
 il widget mostrato dalle impostazioni. In Passo, dello stesso lavoro, aveva detto «il ridisegno
 non è istantaneo ma comunque meglio di prima»: quel che resta è il tempo che una sessione di
 Glance impiega a disegnare. La casella in «Aperto» è spuntata.
+
+## Il parabrezza no, la brina sì: la Fase 19 (committente, 1 dic 2026)
+
+Il committente ha chiesto di valutare, per fattibilità e per valore, un widget nuovo: la vista dal
+parabrezza dell'auto, col vetro ghiacciato, bagnato o asciutto secondo il meteo, le montagne
+all'orizzonte, il cielo e la visibilità di adesso, e sopra, a scelta, località, condizione, frase
+del giorno, minima e massima, allerte ufficiali. Le tavole della valutazione (il verdetto, i
+quattro parabrezza disegnati, la controproposta) sono un canvas del committente su claude.ai:
+https://claude.ai/artifact/GXhZP9pkzHrLsmeE5ep3dt.
+
+### La valutazione
+
+- **Il widget è rumore.** Il cielo, le nuvole, la pioggia, la neve, la nebbia, la località, la
+  frase e l'allerta li ha già «La finestra»; minima e massima stanno su «A colpo d'occhio» e «In
+  parole». Il parabrezza è la finestra con una cornice sopra, e il 13 ott 2026 i widget sono scesi
+  da cinque a tre proprio perché due erano un altro a un'altra misura. La cornice (tetto, montanti,
+  cruscotto, specchietto) copre oltre un terzo di una 4×2 per dire «auto» e niente sul tempo.
+- **Due aggiunte sono contro le regole.** Le montagne sono inventate (un orizzonte vero vuole un
+  modello del terreno, una fonte nuova) e coprono la parte bassa del cielo, dove stanno l'alba, il
+  tramonto e la luna bassa che la finestra tiene al loro posto per poterli verificare. La
+  visibilità come distanza non c'è: quella di `best_match` non è letta, e la foschia da 1 a 5 km è
+  sbagliata nel 78% delle ore (STATES §10); resta la nebbia, sì o no, che la finestra disegna già.
+- **Il segnale è il vetro.** «Devo grattare il parabrezza domattina?» è una domanda vera d'inverno,
+  e l'app la risponde solo con l'aria a 2 m a 0 °C o meno: la frase «Gelo verso le…»
+  (`HeadlineEngine`, `FROST_C`), la riga della minima «Gelo: ghiaccio sui vetri al mattino»
+  (`WeatherText.nightMeaning`) e l'idea «Ghiaccio domattina». Il vetro però sotto un cielo sereno
+  e senza vento si raffredda sotto l'aria e gela anche con +2 o +3 °C; con l'aria secca o col vento
+  può restare pulito a −3 °C. Va detto la sera prima, non disegnato la mattina.
+
+### Le decisioni del committente
+
+- **Niente parabrezza.** Vale la controproposta: la brina come stato del mattino, scritto in
+  STATES con la sua misura, detto dove la domanda nasce (la frase di Oggi, la notifica della sera,
+  l'idea «Ghiaccio domattina», la riga della minima) e mostrato sul bordo del vetro della
+  «Finestra», con «Brina dalle …» scritto nell'immagine come «Dietro le nuvole».
+- **Le gocce di pioggia sul vetro restano fuori** finché la brina non è fatta.
+- **La brina non va sul cielo grande di Oggi**, per ora.
+- **Uno switch nelle impostazioni della «Finestra»** per accendere e spegnere la brina sul vetro.
+  Proposto **acceso di default** (da confermare al 19.4): è la previsione, come l'avviso ufficiale
+  che i widget offrono e tengono acceso, e una brina che il lettore deve andare a cercare è la
+  domanda di stamattina detta a chi non l'ha chiesta. «Il tempo dell'ora» e «Dietro le nuvole»
+  sono spenti perché cambiano il soggetto della figura; la brina non lo cambia, ci sta sul bordo.
+  Se «Dietro le nuvole» la toglie insieme al tempo dell'ora o la lascia, perché sta sul vetro e non
+  in cielo, si decide al 19.4.
+
+### Fase 19 — La brina: i passi
+
+Sul ramo `claude/youthful-hypatia-xd344l`. Un passo comincia solo quando quello prima è chiuso,
+e **il 19.1 decide se la fase continua**: se nessuna regola batte quella di oggi in Insubria, la
+fase si chiude lì e si scrive perché, come la foschia (STATES §10).
+
+- **19.1 La misura.** `tools/measure_frost.py` (sul runner, `Measure frost`) e
+  `tools/analyze_frost.py`: la previsione di `best_match` contro il suolo osservato da MeteoSwiss,
+  inverno 2025-26 per scegliere e autunno 2026 per controllare; la regola di oggi, la superficie
+  del modello, la regola dell'irraggiamento. Solo strumenti e documenti: l'APK è quello di prima.
+- **19.2 La regola.** Una sezione nuova in `docs/STATES.md` (soglie, motivo, misura, la fetta dove
+  non vale, «il suolo a 0 °C non è ancora il vetro bianco»), il codice in `:core:domain` con i suoi
+  test. Uno stato della notte e del mattino, come il temporale possibile: mai l'icona di un'ora. Se
+  la regola vince con `soil_temperature_0cm`, la richiesta cresce di 0,1 chiamate e la somma nuova
+  si scrive qui.
+- **19.3 Le frasi.** La frase di Oggi, la notifica della sera, l'idea «Ghiaccio domattina» e la
+  riga della minima leggono lo stato, ciascuna con la sua aritmetica («aria a +1°, sereno, vento
+  calmo»); IT ed EN.
+- **19.4 Il vetro della finestra.** Uno strato di brina sul bordo in `WindowPainter`, nel disegno
+  con lo shader e nel fallback, solo la notte e il mattino in cui la regola lo dice, con la scritta
+  nell'immagine; lo switch nelle impostazioni del widget.
+- **19.5 La chiusura.** La fase riletta, STATES, DESIGN, VISION §5.9, la guida, il CHANGELOG;
+  `widget-window.png` si rigenera solo se la registrazione di Milano ha una notte di brina, perché
+  il README non inventa.
+
+### 19.1 — La misura: le fonti e lo strumento
+
+**Le fonti.** I METAR non dicono né la brina né il suolo. Cercate il 1 dic 2026:
+
+- **MeteoSwiss** (Open Government Data, gratuita, senza chiave): la minima oraria dell'aria a 5 cm
+  sull'erba (`tre005hn`) in 82 stazioni attive (l'inventario `ogd-smn_meta_datainventory.csv`),
+  con la minima a 2 m e la rugiada a 2 m; il Ticino compreso, cioè il bordo della pianura padana.
+  **È la fonte della misura.**
+- **DWD**, i dati giornalieri: la minima a 5 cm (`TGK`) in 574 stazioni, ma su un giorno da
+  mezzanotte a mezzanotte, che taglia la notte in due. Resta una verifica incrociata se la misura
+  svizzera non basta. La brina osservata vera e propria (`REIF`, «weather_phenomena») finisce con
+  le osservazioni manuali: l'ultima stazione fra le 1 048 dell'archivio chiude nel 2011, e l'unica
+  rimasta, Berlino-Dahlem, ha la colonna vuota.
+- **Le stazioni stradali** (Digitraffic, Finlandia): scartate, la strada non è il vetro e la
+  Finlandia non è la pianura padana.
+
+**Il sondaggio** che ha deciso la fonte, sulle due stazioni ticinesi, gennaio–marzo e
+ottobre–novembre 2026, giorni UTC: col suolo a 0 °C o meno Stabio 81 giorni e Magadino 72, con
+l'aria a 2 m a 0 °C o meno 38 e 41. La regola di oggi ne vede la metà. Un sondaggio, non la misura.
+
+**Lo strumento** scarica per 27 stazioni in quattro fette (Insubria, altopiano, valli sotto i
+700 m, montagna sopra i 1 000 m) le osservazioni orarie e la previsione di `best_match` come
+l'app la chiede: l'archivio (il giorno 1) con temperatura e rugiada a 2 m, copertura, vento a 10 m
+e la superficie del modello; le corse precedenti (`previous_day1`) senza la superficie, che lì è
+nulla. **Peso**: 39 chiamate a stazione, circa 1 050 in tutto. Gira sul runner perché da questo
+container Open-Meteo rispondeva «Daily API request limit exceeded»: l'indirizzo è condiviso.
+
+**L'analisi** guarda la notte della frase di Oggi, dalle 18 alle 10 ora locale; due bersagli
+(A il suolo gelato, B il suolo gelato con l'aria abbastanza umida da posare ghiaccio, un controllo
+di sensibilità); tre regole (R0 l'aria a 0 °C, oggi; R1 la superficie del modello; Rk l'aria meno
+k gradi di cielo sereno e calmo, con o senza la condizione sulla rugiada, una griglia scelta
+sull'inverno in pianura e nelle valli per l'HSS e letta sull'autunno). I numeri vanno nella
+sezione che chiude il passo.
