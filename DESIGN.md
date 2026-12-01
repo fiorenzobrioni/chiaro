@@ -440,11 +440,19 @@ the choice is not offered on it.
   icon's ground (§3.8), made a source.
 - **Glass** («Vetro»): light from above (+0.09 at the top, −0.10 at the foot) and a one-dp
   thread of light along the top edge, following the launcher's corner; on a light card the
-  thread is dark and at the foot, where a light one would not show.
+  thread is dark and at the foot, where a light one would not show, and the foot takes the
+  scheme's hue (left to the surface's own grey it read as a shadow under the card).
 - **Aurora**: two hues washed in from opposite corners, turned by 45 and 50 degrees at chroma
-  ×1.45. From orange to green a turn either way could land on yellow-olive, which goes muddy
-  when dark, so one corner turns away from it and the other keeps the colour, deeper and
-  fuller: a green card stays green.
+  ×1.45. From red to green a turn either way could land on yellow-olive, which goes muddy
+  when dark, and two turns away from it would leave the colour behind. So one corner turns
+  (away from olive, a green's as far as a sea blue, 52 degrees; a terracotta's toward amber,
+  where a red has room before it) and the other is the card's own colour as a light, fuller
+  and as light as the inks allow: a green card stays green. **An aurora deepens nothing**:
+  depth is Glow's shape. With the second corner made deeper (the first version) the aurora on
+  green, ochre and terracotta was Glow with a tint: 0.05 from it, card for card, and on a
+  green card the faintest of the three finishes (0.033 from the flat card); it now stands
+  0.10 from Glow and 0.04 to 0.05 from the flat card, the level of blue's (review of 1 dic
+  2026, measured on the cards as a launcher receives them).
 
 **Computed, never a table** (`ui/theme/WidgetFinish.kt`): a shade moves in OKLCH and comes back
 into sRGB by chroma, so one rule serves the seven colours, both dresses' surfaces and the
@@ -452,21 +460,37 @@ wallpaper's colours; the light and dark surfaces, which have almost no hue, take
 primary hue for their tints, never grey (a white card deepening to grey reads as a shadow).
 **The §2.6 pair still holds everywhere**: every colour a finish paints keeps the ink, the quiet
 ink and the freshness ink at **4.6:1** or more (4.5 with room for the 8-bit rounding of a
-painted gradient). White on the seven colours has 1 to 6 points of OKLCH lightness to give
+painted gradient). They are the inks of the ground at full solidity, whatever the card's
+opacity: **a finish is one picture, which the opacity only thins** (computed for the inks of a
+see-through card, which bind nothing, it changed colours as the opacity crossed 50%, under
+the reader's finger and unlike its tile in the settings), and a card at no opacity has none.
+An ink the flat card itself carries under the bar is owed what the flat card gives it (no
+dress has such a card; a wallpaper's scheme may). White on the seven colours has 1 to 6 points of OKLCH lightness to give
 before the quiet ink drops under it, so a finish is seen by other means: the dark side, which
 costs a light ink nothing, and colour. And it must be seen: every finish moves the card's colour
 by **0.06 or more in OKLab**, three times what an eye tells apart side by side (the first Glow
 and Aurora, at 0.03 to 0.05, could not be told from a flat card on the phone).
-`WidgetFinishTest` asserts both, on every colour and both dresses' surfaces. The ink rule
-(`widgetInk`) does not change: a finish never decides an ink.
+`WidgetFinishTest` asserts both, on every colour and both dresses' surfaces. That 0.06 is the
+reach of the palette, a colour that may stand at full strength in one corner only: what the
+whole card shows is measured on the painted bitmap (`GroundPainterTest`), where every finish
+stands **0.03 from the flat card on average**, pixel by pixel, and as far from each of the
+others, and Glow and Aurora 0.06 apart on a colour. The ink rule (`widgetInk`) does not
+change: a finish never decides an ink.
 
 **Painted, as the sky is** (`widget/GroundPainter.kt`): a `RemoteViews` takes no gradient built
 at run time. The ground is gradients only, so it is painted at a quarter of the card's pixels
 and enlarged by the launcher's filtering (about 110 KB for a four-by-two card, against 1.8 MB at
 full size, sent at every repaint); the thread, one pixel sharp, at full size in a strip as tall
-as the corner. The settings show the four as tiles side by side after the background, each the
-card's own ground so finished, the name under it (two over two where the text size leaves a
-tile too narrow): a 44 by 30 dp swatch was too small to tell a gradient from a flat colour.
+as the corner. A card carries the strip's two ends and a sliver of its run, stretched between
+them, three bitmaps in a row: the whole strip weighed more than the ground under it (about
+275 KB against 110 KB on a four-by-two card, at 2.6 density and a 28 dp corner), and a sixth
+of it draws the same thread to within a level of alpha. Where a card reads right to left (the
+phone's language, or the app's) a row would set each end in the other's corner, turned the
+wrong way: there it carries the whole strip, which reads the same from both sides
+(`cardReadsRightToLeft`). The settings show the four as tiles side by side after the
+background, each the card's own ground so finished, the name under it: four in a row from a
+360 dp phone at the default text size (a tile keeps 64 dp, times the text size), two over two
+beyond. A 44 by 30 dp swatch was too small to tell a gradient from a flat colour.
 
 ### 2.4 Rules for using color
 

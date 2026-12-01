@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.widget
 
+import android.app.LocaleManager
 import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.content.Context
@@ -11,7 +12,9 @@ import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Build
+import android.text.TextUtils
 import android.util.TypedValue
+import android.view.View
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -44,6 +47,7 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -325,7 +329,7 @@ fun WidgetCard(
     val night = isNight(context)
     val ink = resolveWidgetInk(context, look, schemes, hasSky = skyBitmap != null)
     val resolved = palette(ink, schemes)
-    val finished = widgetFinishedGround(look, effectiveBackground, schemes, night, ink)
+    val finished = widgetFinishedGround(look, effectiveBackground, schemes, night)
     Box(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -415,29 +419,39 @@ fun resolveWidgetInk(
 
 /**
  * A plain card's ground with the reader's finish (DESIGN §2.7, 1 dic 2026), at full strength,
- * for the inks [ink] writes with: on a solid card every colour it paints keeps the ink, the
- * quiet ink and the freshness ink legible (4.6:1); on a see-through one the wallpaper is the
- * ground and nothing binds. The light and dark surfaces take the scheme's own hue for their
- * tints. Null for a flat card, and for the sky, which is a light of its own.
+ * every colour it paints legible (4.6:1) under the ink, the quiet ink and the freshness ink
+ * this ground carries when it is solid. Those inks at any opacity: a see-through card may
+ * write in others (the wallpaper's say), which no ground can answer for, and a finish computed
+ * for them changed its colours as the opacity crossed [InkTrustFloorPct], under the reader's
+ * finger and unlike its tile in the settings. So a finish is one picture, and the opacity only
+ * thins it. The light and dark surfaces take the scheme's own hue for their tints.
+ *
+ * Null for a flat card; for the sky, which is a light of its own; and for a card with no
+ * ground left to finish: at no opacity a finish would be bitmaps of nothing, sent at every
+ * repaint.
  */
 fun widgetFinishedGround(
     look: WidgetLook,
     background: WidgetBackground,
     schemes: WidgetSchemes,
-    night: Boolean,
-    ink: WidgetInk
+    night: Boolean
 ): WidgetGround? {
     if (background == WidgetBackground.SKY || look.finish == WidgetFinish.FLAT) return null
+    if (look.opacityPct <= 0) return null
     val base = widgetCardFill(background, schemes, night, 1f, look.cardColor)
-    val inks = if (look.opacityPct >= InkTrustFloorPct) inkColors(ink, schemes).toList() else emptyList()
+    val ink = widgetInk(background, FullOpacityPct, night, wallpaperCarriesDarkInk = false)
     val appHue = oklchHue((if (ink.darkGround) schemes.dark else schemes.light).primary)
-    return widgetGround(look.finish, base, inks, appHue)
+    return widgetGround(look.finish, base, inkColors(ink, schemes).toList(), appHue)
 }
+
+/** A card that is all its own ground: the opacity [widgetFinishedGround] reads a ground's inks at. */
+private const val FullOpacityPct = 100
 
 /**
  * A finished ground under the card's content: the ground painted for the size the launcher
- * granted ([GroundPainter]), and the glass's thread on its edge. The card's corner clips both,
- * as it clips a flat card's colour.
+ * granted ([GroundPainter]), and the glass's thread on its edge, its two ends as painted and
+ * the run between them stretched across the card. The card's corner clips both, as it clips a
+ * flat card's colour.
  */
 @Composable
 private fun FinishedGround(ground: WidgetGround, alpha: Float) {
@@ -458,21 +472,62 @@ private fun FinishedGround(ground: WidgetGround, alpha: Float) {
     val edge = ground.edge ?: return
     val radiusPx = context.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
     val strokePx = WidgetEdgeStroke.value * density
-    val strip = remember(edge, widthPx, radiusPx, strokePx, alpha) {
-        GroundPainter.paintEdge(edge, widthPx, radiusPx, strokePx, alpha)
+    val corner = if (edge.top) Alignment.TopStart else Alignment.BottomStart
+    if (cardReadsRightToLeft(context)) {
+        // A row runs from the right there and would set each end of the thread in the other's
+        // corner, turned the wrong way: the whole strip, which reads the same from either side.
+        val strip = remember(edge, widthPx, radiusPx, strokePx, alpha) {
+            GroundPainter.paintEdge(edge, widthPx, radiusPx, strokePx, alpha)
+        }
+        Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = corner) {
+            Image(
+                provider = ImageProvider(strip),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = GlanceModifier.fillMaxWidth().height((strip.height / density).dp)
+            )
+        }
+        return
     }
-    Box(
-        modifier = GlanceModifier.fillMaxSize(),
-        contentAlignment = if (edge.top) Alignment.TopStart else Alignment.BottomStart
-    ) {
-        Image(
-            provider = ImageProvider(strip),
-            contentDescription = null,
-            contentScale = ContentScale.FillBounds,
-            modifier = GlanceModifier.fillMaxWidth()
-                .height((GroundPainter.edgeStripHeight(radiusPx, strokePx) / density).dp)
-        )
+    val thread = remember(edge, widthPx, radiusPx, strokePx, alpha) {
+        GroundPainter.paintThread(edge, widthPx, radiusPx, strokePx, alpha)
     }
+    Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = corner) {
+        // Each end at its own pixels, so the thread stays as sharp as it was painted.
+        val end = GlanceModifier.width((thread.start.width / density).dp).fillMaxHeight()
+        Row(modifier = GlanceModifier.fillMaxWidth().height((thread.start.height / density).dp)) {
+            Image(
+                provider = ImageProvider(thread.start),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = end
+            )
+            Image(
+                provider = ImageProvider(thread.run),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = GlanceModifier.defaultWeight().fillMaxHeight()
+            )
+            Image(
+                provider = ImageProvider(thread.end),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = end
+            )
+        }
+    }
+}
+
+/**
+ * Whether a card may be laid out from the right. Glance composes it in the direction of the
+ * app's own language and the launcher inflates it under the phone's: either one reading right
+ * to left is enough to carry what reads the same from both sides.
+ */
+internal fun cardReadsRightToLeft(context: Context): Boolean {
+    val phone = runCatching { context.getSystemService(LocaleManager::class.java)?.systemLocales }.getOrNull()
+    val rightToLeft = phone?.takeIf { !it.isEmpty }?.get(0)?.let(TextUtils::getLayoutDirectionFromLocale)
+    return context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL ||
+        rightToLeft == View.LAYOUT_DIRECTION_RTL
 }
 
 /** The glass's thread: one dp, the finest line a launcher draws the same on every density. */

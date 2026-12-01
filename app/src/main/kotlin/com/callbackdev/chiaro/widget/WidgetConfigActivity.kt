@@ -530,20 +530,23 @@ internal fun FinishSection(look: WidgetLook, app: AppSettings?, onPick: (WidgetL
     val schemes = remember(dynamic, dress) { widgetSchemes(context, dynamic, dress) }
     val night = isNight(context)
     val density = androidx.compose.ui.platform.LocalDensity.current
-    BoxWithConstraints(Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
-        val count = WidgetFinishChoices.size
-        val four = (maxWidth - FinishTileGap * (count - 1)) / count
-        val perRow = if (four >= FinishTileMinWidth * density.fontScale) count else 2
+    BoxWithConstraints(Modifier.padding(horizontal = FinishGroupInset, vertical = FinishGroupInset)) {
+        val perRow = finishTilesPerRow(WidgetFinishChoices.size, maxWidth, density.fontScale)
         val tileWidth = (maxWidth - FinishTileGap * (perRow - 1)) / perRow
-        val ground = androidx.compose.ui.unit.DpSize(tileWidth - FinishTileRing * 2, FinishTileHeight)
+        val pictureSize = androidx.compose.ui.unit.DpSize(tileWidth - FinishTileRing * 2, FinishTileHeight)
         // Rows of equal weights, so rounding can never push the last tile onto a line of its own.
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(FinishTileGap)) {
             WidgetFinishChoices.chunked(perRow).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(FinishTileGap)) {
                     row.forEach { (finish, label) ->
+                        // The finish itself, whole: a tile does not thin with the card's opacity.
                         val shown = look.copy(finish = finish, opacityPct = 100)
-                        val picture = remember(shown, schemes, night, density.density, ground) {
-                            finishSwatch(shown, schemes, night, density.density, ground)
+                        // Keyed by what is painted: a tile is repainted when its picture
+                        // changes, and only then.
+                        val ground = widgetFinishedGround(shown, shown.background, schemes, night)
+                        val fill = widgetCardFill(shown.background, schemes, night, 1f, shown.cardColor)
+                        val picture = remember(ground, fill, density.density, pictureSize) {
+                            finishSwatch(ground, fill, density.density, pictureSize)
                         }
                         FinishTile(picture, stringResource(label), look.finish == finish, Modifier.weight(1f)) {
                             onPick(look.copy(finish = finish))
@@ -598,11 +601,13 @@ private fun FinishTile(
     }
 }
 
-/** [look]'s ground at [size], painted by the same painter as the card's, thread included. */
+/**
+ * A tile's picture at [size]: [ground], painted by the same painter as the card's, thread
+ * included; or [fill] alone, the flat card.
+ */
 private fun finishSwatch(
-    look: WidgetLook,
-    schemes: WidgetSchemes,
-    night: Boolean,
+    ground: com.callbackdev.chiaro.ui.theme.WidgetGround?,
+    fill: Color,
     density: Float,
     size: androidx.compose.ui.unit.DpSize
 ): androidx.compose.ui.graphics.ImageBitmap {
@@ -610,10 +615,8 @@ private fun finishSwatch(
     val h = (size.height.value * density).roundToInt().coerceAtLeast(1)
     val bitmap = androidx.core.graphics.createBitmap(w, h)
     val canvas = android.graphics.Canvas(bitmap)
-    val ink = widgetInk(look.background, look.opacityPct, night, wallpaperCarriesDarkInk = false)
-    val ground = widgetFinishedGround(look, look.background, schemes, night, ink)
     if (ground == null) {
-        canvas.drawColor(widgetCardFill(look.background, schemes, night, 1f, look.cardColor).toArgb())
+        canvas.drawColor(fill.toArgb())
     } else {
         val painted = GroundPainter.paintGround(ground, w, h, 1f)
         canvas.drawBitmap(painted, null, android.graphics.Rect(0, 0, w, h), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
@@ -632,8 +635,25 @@ private val FinishTileCorner = 12.dp
 private val FinishTileRing = 3.dp
 private val FinishTileGap = 8.dp
 
-/** The narrowest a tile may be at the default text size before the four go two over two. */
-private val FinishTileMinWidth = 72.dp
+/** The air between the group's edge and its tiles, on every side. */
+private val FinishGroupInset = 12.dp
+
+/**
+ * The narrowest a tile may be at the default text size before the four go two over two: room
+ * for the longest name with air on both sides, and the 70 dp a 360 dp phone, the narrowest in
+ * use, leaves each of four (at 72 it missed one row by two dp).
+ */
+private val FinishTileMinWidth = 64.dp
+
+/**
+ * How many of [count] finishes stand in a row [width] wide: all of them where each keeps
+ * [FinishTileMinWidth] at the reader's text size ([fontScale]), else two, so that four are two
+ * over two and never three and one.
+ */
+internal fun finishTilesPerRow(count: Int, width: androidx.compose.ui.unit.Dp, fontScale: Float): Int {
+    val each = (width - FinishTileGap * (count - 1)) / count
+    return if (each >= FinishTileMinWidth * fontScale) count else 2
+}
 
 /** One ground, the size of a card corner: a rounded rectangle, not a dot, because what is
  * being chosen is the card's whole face. */

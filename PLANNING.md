@@ -341,7 +341,10 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [ ] **La finitura dei widget, sul telefono** (il registro, «Una finitura per lo sfondo dei
   widget», 1 dic 2026): ogni finitura su «A colpo d'occhio» 4×1 e 4×2 e su «In parole», su un
   colore, su chiaro e scuro e al 60%; il filo del Vetro lungo l'angolo del launcher; i quattro
-  riquadri nelle impostazioni, e il gruppo che sparisce scegliendo il cielo.
+  riquadri nelle impostazioni, e il gruppo che sparisce scegliendo il cielo. Dopo la revisione
+  («Le finiture riviste», 1 dic 2026): l'Aurora su verde, terracotta e ocra, distinta dalla Luce
+  a colpo d'occhio; il filo del Vetro senza giunture dove i tre pezzi si incontrano; una card
+  sotto il 50% di opacità, la stessa finitura, più tenue; i quattro riquadri su una riga.
 - [ ] **La nebbia dei due modelli, dal vivo dopo il 30 novembre** (archivio 15, «La nebbia: due
   modelli», 17 nov 2026): la sonda di dicembre (`Probe provider`) che trova vuota la visibilità
   di ICON in Italia, e l'app che non cambia nulla quel giorno; un mattino di nebbia padana in cui
@@ -1148,3 +1151,70 @@ app avevano copiato.
   restano quelle (card piatte; le impostazioni non hanno un'immagine).
 
 DESIGN §2.7; README e CHANGELOG; una casella in «Aperto» per il telefono.
+
+## Le finiture riviste: l'Aurora due luci, il filo in tre pezzi (committente, 1 dic 2026)
+
+Il committente ha chiesto una revisione delle finiture su tutta la famiglia, partendo da Passo:
+«una review delle implementazioni fatte sia dal punto di vista del codice (correttezza ed
+eventuale presenza di bug) sia dal punto di vista grafico: se le ritieni corrette o se possono
+essere migliori e più incisive, sempre mantenendo un design premium e pulito»; poi «sistemi nel
+modo migliore anche tutte le minuzie che hai trovato, per mantenere l'app ad un livello premium
+e curata in ogni dettaglio. Lo stesso lavoro deve essere fatto per tutte le altre app». Fatta e
+provata sul telefono in Passo («ho provato l'apk ed è tutto ok»), è portata qui: il codice delle
+finiture è lo stesso, e ogni punto è stato verificato su Chiaro prima di toccarlo.
+
+Nessun bug che fermi un merge. Misurato sulle card di Chiaro disegnate come le riceve un
+launcher, pixel per pixel contro la card piatta (OKLab, il contenuto escluso): la Luce 0,06 su
+ogni colore, il Vetro 0,04, **l'Aurora 0,033 sul verde, 0,037 sull'ocra, 0,047 sulla
+terracotta**, la più debole delle tre dove dovrebbe essere la più vivace, e a 0,05 dalla Luce.
+La causa: da arancio a verde il suo secondo angolo era il colore della card reso più profondo,
+«più profondo e più pieno» dove l'sRGB non ha un verde o un ocra più pieno da dare; su quelle
+card l'Aurora era la Luce con una tinta.
+
+- **L'Aurora, due luci.** Il secondo angolo è il colore della card come luce, più pieno e
+  chiaro quanto gli inchiostri permettono (la sorgente della Luce, nell'angolo opposto), e
+  un'Aurora non scurisce niente: la profondità è la forma della Luce. Il primo angolo gira più
+  lontano (il verde fino a un verde mare-blu, 52°); la terracotta gira verso l'ambra, dove un
+  rosso ha spazio prima dell'oliva, invece che verso un rosa che nessuna card calda ha. Ora
+  0,042 / 0,048 / 0,051 dalla card piatta e **0,098 / 0,097 / 0,100 dalla Luce** su verde, ocra
+  e terracotta. (In Passo la prima prova, con il secondo angolo ancora più profondo, finiva più
+  vicina alla Luce di prima: scartata lì.) Blu, azzurro, verde mare, viola e le superfici non
+  cambiano; le card piatte e la Luce sono identiche pixel per pixel.
+- **Il piede del Vetro sulla card chiara** prende la tinta dello schema (era il grigio della
+  superficie, un'ombra: #D8DCE1, ora #CFDCEE).
+- **Il filo del Vetro in tre pezzi**: la striscia dipinta a piena larghezza pesava più del
+  fondo sotto (circa 275 KB contro 110 KB su una card 4×2, a densità 2,6 e angolo di 28 dp),
+  proprio quel che il fondo a un quarto dei pixel evita. La card porta i due capi e una fetta
+  del tratto dritto, stirata tra loro: un sesto del peso, lo stesso filo entro un livello di
+  alfa. Dove la card si legge da destra a sinistra (la lingua del telefono, o dell'app) una
+  riga parte da destra e metterebbe ogni capo nell'angolo dell'altro, girato al contrario
+  (visto così in una card composta in arabo, prima che arrivasse a un telefono): lì la card
+  porta la striscia intera, che è uguale dai due lati.
+- **Una sola immagine a ogni opacità.** La finitura era calcolata per gli inchiostri con cui la
+  card scriveva, e una card trasparente non ne vincolava nessuno: a 49% la luce della Luce
+  saltava sotto il dito e non era più quella del suo riquadro. Ora è calcolata per gli
+  inchiostri del fondo a piena solidità, a qualunque opacità, che la assottiglia soltanto. A
+  opacità zero non c'è finitura (si spedivano bitmap vuoti a ogni ridisegno). Il cielo resta
+  senza, come prima.
+- **Un inchiostro sotto la soglia** ha diritto a quel che gli dà la card piatta (`Shades`): uno
+  solo liberava ogni colore da tutti e tre. Nessun vestito ha una card così; uno schema preso
+  dallo sfondo può averla.
+- **I riquadri nelle impostazioni**: quattro su una riga da un telefono di 360 dp (un riquadro
+  tiene 64 dp al testo normale; erano 72, e a 360 dp ne mancavano due), due sopra due con il
+  testo più grande. Qui gli schemi erano già ricordati, quindi i quattro non si ridipingevano a
+  ogni composizione come in Passo; ora hanno comunque per chiave quel che dipingono.
+- **Test**: `GroundPainterTest`, sul bitmap dipinto (ogni finitura a 0,03 in media dalla card
+  piatta e da ciascuna delle altre; Luce e Aurora a 0,06 su un colore; una sola immagine a ogni
+  opacità; niente sul cielo; i pezzi del filo contro la striscia intera, e il loro peso);
+  `WidgetFinishTest` (l'Aurora non scurisce un colore e non gira nessuna tinta all'oliva,
+  qualunque colore; il piede del Vetro; l'inchiostro sotto soglia); `WidgetConfigChoicesTest`
+  (ogni finitura offerta, una riga da 360 dp); in `testDebug` `WidgetFinishCardsTest` (il filo
+  nei due angoli, anche con la card da destra a sinistra, e le card con ogni finitura
+  disegnate in `app/build/widget-finishes` da guardare: il test temporaneo della sezione
+  sopra, ora nel repo) e `WidgetFinishSectionTest` (un riquadro scelto e tenuto, una riga a
+  360 dp, due sopra due al doppio del testo). Lo 0,06 di `WidgetFinishTest` è detto per quel
+  che è: dove arriva la tavolozza, un colore che può stare in un angolo solo.
+- Le immagini del README non cambiano: le card lì hanno il cielo o sono piatte, e le
+  impostazioni di un widget non hanno un'immagine.
+
+DESIGN §2.7; la casella in «Aperto» aggiornata, non spuntata.
