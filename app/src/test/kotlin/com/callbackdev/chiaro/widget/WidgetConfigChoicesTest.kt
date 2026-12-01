@@ -2,6 +2,7 @@ package com.callbackdev.chiaro.widget
 
 import androidx.compose.ui.unit.dp
 import com.callbackdev.chiaro.ui.theme.WidgetCardColor
+import com.callbackdev.chiaro.ui.theme.WidgetFinish
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -57,6 +58,29 @@ class WidgetConfigChoicesTest {
         assertEquals(4, swatchesPerRow(seven, 200.dp))
         assertEquals(3, swatchesPerRow(seven, 150.dp))
         assertEquals(1, swatchesPerRow(seven, 10.dp))
+    }
+
+    @Test
+    fun `every finish is offered, from the quietest to the liveliest`() {
+        assertEquals(WidgetFinish.entries.toList(), WidgetFinishChoices.map { it.first })
+    }
+
+    /**
+     * The four finishes' tiles (1 dic 2026): one row from the narrowest phone in use at the
+     * default text size, where a tile keeps 70 dp, and two over two, never three and one,
+     * once the text size leaves a tile too narrow for its name. The widths are the group's:
+     * the screen less the group's margins and its own inset on both sides.
+     */
+    @Test
+    fun `the finishes keep one row from a 360dp phone, two over two at a larger text`() {
+        val four = WidgetFinishChoices.size
+        assertEquals(4, four)
+        assertEquals(4, finishTilesPerRow(four, 412.dp - 32.dp - 24.dp, fontScale = 1f))
+        assertEquals(4, finishTilesPerRow(four, 360.dp - 32.dp - 24.dp, fontScale = 1f))
+        assertEquals(2, finishTilesPerRow(four, 412.dp - 32.dp - 24.dp, fontScale = 1.3f))
+        assertEquals(2, finishTilesPerRow(four, 360.dp - 32.dp - 24.dp, fontScale = 1.15f))
+        assertEquals(2, finishTilesPerRow(four, 412.dp - 32.dp - 24.dp, fontScale = 2f))
+        assertEquals(2, finishTilesPerRow(four, 100.dp, fontScale = 1f))
     }
 
     /**

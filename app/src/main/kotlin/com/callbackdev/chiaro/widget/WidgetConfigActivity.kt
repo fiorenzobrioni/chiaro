@@ -56,7 +56,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Alignment
@@ -74,9 +73,11 @@ import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.data.ThemeMode
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.theme.WidgetCardColor
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.layout.height
+import com.callbackdev.chiaro.ui.theme.WidgetFinish
 import com.callbackdev.chiaro.ui.theme.widgetCardContainer
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
@@ -88,11 +89,17 @@ import kotlin.math.roundToInt
  */
 class WidgetConfigActivity : ComponentActivity() {
 
+    private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    /** Whether this visit changed the widget: one that changed nothing has nothing to settle. */
+    private var changed = false
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val appWidgetId = intent?.extras?.getInt(
+        changed = savedInstanceState?.getBoolean(STATE_CHANGED) ?: false
+        appWidgetId = intent?.extras?.getInt(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
             AppWidgetManager.INVALID_APPWIDGET_ID
         ) ?: AppWidgetManager.INVALID_APPWIDGET_ID
@@ -134,12 +141,37 @@ class WidgetConfigActivity : ComponentActivity() {
                             appWidgetId = appWidgetId,
                             modifier = Modifier.fillMaxSize(),
                             onDone = { finish() },
-                            kind = kind
+                            kind = kind,
+                            onChanged = { changed = true }
                         )
                     }
                 }
             }
         }
+    }
+
+    /**
+     * The reader is leaving, by «Done», back or the home gesture: the widget is repainted
+     * once more, so the home screen shows what this screen showed last even if a choice's
+     * own repaint did not get through. Here and not at `onStop`, which comes after the home
+     * screen is already drawn. Not for a rotation, which leaves nothing.
+     */
+    override fun onPause() {
+        super.onPause()
+        if (changed && !isChangingConfigurations) {
+            changed = false
+            ChiaroWidgets.settle(applicationContext, appWidgetId)
+        }
+    }
+
+    /** A rotation builds the screen again: what it changed before is still to settle. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_CHANGED, changed)
+    }
+
+    private companion object {
+        const val STATE_CHANGED = "changed"
     }
 }
 
@@ -150,10 +182,12 @@ internal fun ConfigContent(
     onDone: () -> Unit,
     // Content options are not the same for all of them: the Sky card has none, the text
     // card draws no icons, and a switch that changes nothing must not be offered.
-    kind: WidgetKind?
+    kind: WidgetKind?,
+    // Told of every choice, so the screen's owner knows there is something to settle as it
+    // closes.
+    onChanged: () -> Unit = {}
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
-    val scope = rememberCoroutineScope()
     val cityStore = remember { ServiceLocator.cityStore(context) }
     val widgetCityStore = remember { ServiceLocator.widgetCityStore(context) }
     val lookStore = remember { WidgetLookStore.get(context) }
@@ -176,13 +210,16 @@ internal fun ConfigContent(
         base = runCatching { WidgetData.load(context, appWidgetId) }.getOrNull()
     }
 
-    fun repaint() = scope.launch { runCatching { ChiaroWidgets.updateOne(context, appWidgetId) } }
+    // By the process, not in this screen's scope, which ends with the screen: a choice made
+    // as the reader leaves is saved and repainted all the same (PLANNING, «I widget seguono
+    // le loro impostazioni», 1 dic 2026).
+    fun carryOut(write: suspend () -> Unit) {
+        onChanged()
+        ChiaroWidgets.applyFromSettings(context, appWidgetId, write)
+    }
     fun save(next: WidgetLook) {
         look = next
-        scope.launch {
-            lookStore.set(appWidgetId, next)
-            repaint()
-        }
+        carryOut { lookStore.set(appWidgetId, next) }
     }
 
     Column(
@@ -220,36 +257,21 @@ internal fun ConfigContent(
                 // A pin that names nothing any more (a removed city, the position switched
                 // off) is drawn by the loader as the app's place, so the radio says so too.
                 selected = pinnedId == null || pinnedId !in offered,
-                onPick = {
-                    scope.launch {
-                        widgetCityStore.unpin(appWidgetId)
-                        repaint()
-                    }
-                }
+                onPick = { carryOut { widgetCityStore.unpin(appWidgetId) } }
             )
             if (position != null) {
                 ConfigChoiceRow(
                     label = gpsTitle,
                     note = position.name,
                     selected = pinnedId == GpsCityId,
-                    onPick = {
-                        scope.launch {
-                            widgetCityStore.pin(appWidgetId, GpsCityId)
-                            repaint()
-                        }
-                    }
+                    onPick = { carryOut { widgetCityStore.pin(appWidgetId, GpsCityId) } }
                 )
             }
             cities.forEach { city ->
                 ConfigChoiceRow(
                     label = city.name,
                     selected = pinnedId == city.id,
-                    onPick = {
-                        scope.launch {
-                            widgetCityStore.pin(appWidgetId, city.id)
-                            repaint()
-                        }
-                    }
+                    onPick = { carryOut { widgetCityStore.pin(appWidgetId, city.id) } }
                 )
             }
         }
@@ -267,6 +289,14 @@ internal fun ConfigContent(
                         onChange = { look = current.copy(opacityPct = it) },
                         onDone = { look?.let(::save) }
                     )
+                }
+                // The sky is a light of its own (DESIGN §2.7): on it a finish would change
+                // nothing, and a choice that changes nothing is not offered.
+                if (current.background != WidgetBackground.SKY) {
+                    ConfigHeader(stringResource(R.string.widget_config_finish))
+                    ConfigGroup {
+                        FinishSection(current, appSettings, onPick = ::save)
+                    }
                 }
             }
 
@@ -495,6 +525,153 @@ internal fun BackgroundSection(
             onPick(look.copy(cardColor = it))
         }
     }
+}
+
+/** The finishes, from the quietest to the liveliest. Every [WidgetFinish] has its tile. */
+internal val WidgetFinishChoices: List<Pair<WidgetFinish, Int>> = listOf(
+    WidgetFinish.FLAT to R.string.widget_finish_flat,
+    WidgetFinish.GLOW to R.string.widget_finish_glow,
+    WidgetFinish.GLASS to R.string.widget_finish_glass,
+    WidgetFinish.AURORA to R.string.widget_finish_aurora
+)
+
+/**
+ * Flat, or one of the three lights over the plain ground picked (DESIGN §2.7, 1 dic 2026), as
+ * four tiles side by side, each this card's own ground so finished and large enough to show it
+ * (committente: at a swatch's size the four "seem almost the same"), the name under each. Four
+ * to a row where a tile keeps its width at the reader's text size, else two over two.
+ */
+@Composable
+internal fun FinishSection(look: WidgetLook, app: AppSettings?, onPick: (WidgetLook) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val dynamic = app?.dynamicColor ?: false
+    val dress = app?.palette ?: AppPalette.VIVID
+    val schemes = remember(dynamic, dress) { widgetSchemes(context, dynamic, dress) }
+    val night = isNight(context)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    BoxWithConstraints(Modifier.padding(horizontal = FinishGroupInset, vertical = FinishGroupInset)) {
+        val perRow = finishTilesPerRow(WidgetFinishChoices.size, maxWidth, density.fontScale)
+        val tileWidth = (maxWidth - FinishTileGap * (perRow - 1)) / perRow
+        val pictureSize = androidx.compose.ui.unit.DpSize(tileWidth - FinishTileRing * 2, FinishTileHeight)
+        // Rows of equal weights, so rounding can never push the last tile onto a line of its own.
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(FinishTileGap)) {
+            WidgetFinishChoices.chunked(perRow).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(FinishTileGap)) {
+                    row.forEach { (finish, label) ->
+                        // The finish itself, whole: a tile does not thin with the card's opacity.
+                        val shown = look.copy(finish = finish, opacityPct = 100)
+                        // Keyed by what is painted: a tile is repainted when its picture
+                        // changes, and only then.
+                        val ground = widgetFinishedGround(shown, shown.background, schemes, night)
+                        val fill = widgetCardFill(shown.background, schemes, night, 1f, shown.cardColor)
+                        val picture = remember(ground, fill, density.density, pictureSize) {
+                            finishSwatch(ground, fill, density.density, pictureSize)
+                        }
+                        FinishTile(picture, stringResource(label), look.finish == finish, Modifier.weight(1f)) {
+                            onPick(look.copy(finish = finish))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One finish: its picture in a ring (the chosen one's in the accent) and its name under it. */
+@Composable
+private fun FinishTile(
+    picture: androidx.compose.ui.graphics.ImageBitmap,
+    label: String,
+    chosen: Boolean,
+    modifier: Modifier,
+    onPick: () -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .clip(RoundedCornerShape(FinishTileCorner + FinishTileRing))
+            .selectable(selected = chosen, onClick = onPick, role = Role.RadioButton)
+            .padding(bottom = 4.dp)
+    ) {
+        androidx.compose.foundation.Image(
+            bitmap = picture,
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(
+                    width = if (chosen) 2.dp else 1.dp,
+                    color = if (chosen) scheme.primary else scheme.outlineVariant,
+                    shape = RoundedCornerShape(FinishTileCorner + FinishTileRing)
+                )
+                .padding(FinishTileRing)
+                .height(FinishTileHeight)
+                .clip(RoundedCornerShape(FinishTileCorner))
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (chosen) androidx.compose.ui.text.font.FontWeight.Medium else androidx.compose.ui.text.font.FontWeight.Normal,
+            color = if (chosen) scheme.primary else scheme.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(top = 6.dp)
+        )
+    }
+}
+
+/**
+ * A tile's picture at [size]: [ground], painted by the same painter as the card's, thread
+ * included; or [fill] alone, the flat card.
+ */
+private fun finishSwatch(
+    ground: com.callbackdev.chiaro.ui.theme.WidgetGround?,
+    fill: Color,
+    density: Float,
+    size: androidx.compose.ui.unit.DpSize
+): androidx.compose.ui.graphics.ImageBitmap {
+    val w = (size.width.value * density).roundToInt().coerceAtLeast(1)
+    val h = (size.height.value * density).roundToInt().coerceAtLeast(1)
+    val bitmap = androidx.core.graphics.createBitmap(w, h)
+    val canvas = android.graphics.Canvas(bitmap)
+    if (ground == null) {
+        canvas.drawColor(fill.toArgb())
+    } else {
+        val painted = GroundPainter.paintGround(ground, w, h, 1f)
+        canvas.drawBitmap(painted, null, android.graphics.Rect(0, 0, w, h), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        ground.edge?.let { edge ->
+            val strip = GroundPainter.paintEdge(edge, w, FinishTileCorner.value * density, WidgetEdgeStroke.value * density, 1f)
+            canvas.drawBitmap(strip, 0f, if (edge.top) 0f else (h - strip.height).toFloat(), null)
+        }
+    }
+    return bitmap.asImageBitmap()
+}
+
+private val FinishTileHeight = 52.dp
+private val FinishTileCorner = 12.dp
+
+/** The ring a tile wears: the chosen one's border, and the air between it and the picture. */
+private val FinishTileRing = 3.dp
+private val FinishTileGap = 8.dp
+
+/** The air between the group's edge and its tiles, on every side. */
+private val FinishGroupInset = 12.dp
+
+/**
+ * The narrowest a tile may be at the default text size before the four go two over two: room
+ * for the longest name with air on both sides, and the 70 dp a 360 dp phone, the narrowest in
+ * use, leaves each of four (at 72 it missed one row by two dp).
+ */
+private val FinishTileMinWidth = 64.dp
+
+/**
+ * How many of [count] finishes stand in a row [width] wide: all of them where each keeps
+ * [FinishTileMinWidth] at the reader's text size ([fontScale]), else two, so that four are two
+ * over two and never three and one.
+ */
+internal fun finishTilesPerRow(count: Int, width: androidx.compose.ui.unit.Dp, fontScale: Float): Int {
+    val each = (width - FinishTileGap * (count - 1)) / count
+    return if (each >= FinishTileMinWidth * fontScale) count else 2
 }
 
 /** One ground, the size of a card corner: a rounded rectangle, not a dot, because what is

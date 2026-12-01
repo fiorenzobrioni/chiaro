@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The widgets as one household (Fase 8): who is placed, and how to repaint
@@ -99,6 +100,37 @@ object ChiaroWidgets {
                 }
             }
         }
+    }
+
+    private val fromSettings =
+        SettingsWork(CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+
+    /**
+     * A choice made in a widget's settings, a look or a place: [save], then the widget
+     * repainted with it, whatever becomes of the screen that made it ([SettingsWork]).
+     */
+    fun applyFromSettings(context: Context, appWidgetId: Int, save: suspend () -> Unit) {
+        val app = context.applicationContext
+        fromSettings.apply(save = save, repaint = { repaintFromSettings(app, appWidgetId) })
+    }
+
+    /**
+     * The widget repainted once more as its settings close, after every choice still on its
+     * way: each choice repaints by itself, and this is what is left to count on if one of
+     * those did not get through. The widget on the home screen is then the one the settings
+     * showed last.
+     */
+    fun settle(context: Context, appWidgetId: Int) {
+        val app = context.applicationContext
+        fromSettings.settle { repaintFromSettings(app, appWidgetId) }
+    }
+
+    /**
+     * Off the main thread: asking which widgets are placed is a call to the system, and the
+     * settings ask as the reader leaves, in the middle of the way out.
+     */
+    private suspend fun repaintFromSettings(app: Context, appWidgetId: Int) {
+        withContext(Dispatchers.Default) { runCatching { updateOne(app, appWidgetId) } }
     }
 
     /** What `:core:sync` is handed at startup: the module must not know these classes. */

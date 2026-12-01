@@ -11,6 +11,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.callbackdev.chiaro.data.WeatherIcons
 import com.callbackdev.chiaro.data.moveWidgetKeys
 import com.callbackdev.chiaro.ui.theme.WidgetCardColor
+import com.callbackdev.chiaro.ui.theme.WidgetFinish
 import kotlinx.coroutines.flow.first
 
 private val Context.widgetLookDataStore by preferencesDataStore(name = "widget_look")
@@ -152,7 +153,14 @@ data class WidgetLook(
      * back finds the colour they picked rather than the default: a stored choice that
      * forgets itself on the way past is a choice the reader has to make twice.
      */
-    val cardColor: WidgetCardColor = WidgetCardColor.BLUE
+    val cardColor: WidgetCardColor = WidgetCardColor.BLUE,
+    /**
+     * The light over a plain card (1 dic 2026, committente, DESIGN §2.7): flat, as every card
+     * was, or Glow, Glass or Aurora, drawn from the card's own colour on the light, dark,
+     * phone's or coloured ground. The sky is a light of its own and takes none: on
+     * [WidgetBackground.SKY] the choice is kept, like [cardColor], and not painted.
+     */
+    val finish: WidgetFinish = WidgetFinish.FLAT
 ) {
     companion object {
         /** 100 since 7 set 2026 (committente): a solid card. The reader can thin it
@@ -215,7 +223,10 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
             showLater = prefs[laterKey(appWidgetId)] ?: default.showLater,
             cardColor = prefs[cardColorKey(appWidgetId)]
                 ?.let { name -> WidgetCardColor.entries.firstOrNull { it.name == name } }
-                ?: default.cardColor
+                ?: default.cardColor,
+            finish = prefs[finishKey(appWidgetId)]
+                ?.let { name -> WidgetFinish.entries.firstOrNull { it.name == name } }
+                ?: default.finish
         )
     }
 
@@ -235,6 +246,7 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
             prefs[iconShownKey(appWidgetId)] = look.showIcon
             prefs[laterKey(appWidgetId)] = look.showLater
             prefs[cardColorKey(appWidgetId)] = look.cardColor.name
+            prefs[finishKey(appWidgetId)] = look.finish.name
         }
     }
 
@@ -254,6 +266,7 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
                 prefs.remove(iconShownKey(it))
                 prefs.remove(laterKey(it))
                 prefs.remove(cardColorKey(it))
+                prefs.remove(finishKey(it))
                 // The switch this key belonged to is gone (8 set 2026); a widget placed
                 // while it existed still carries the key, and leaves with it.
                 prefs.remove(legacyConditionKey(it))
@@ -281,6 +294,7 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
                 move(iconShownKey(old), iconShownKey(new))
                 move(laterKey(old), laterKey(new))
                 move(cardColorKey(old), cardColorKey(new))
+                move(finishKey(old), finishKey(new))
             }
             // The retired switch is not carried to the new id: it only ever leaves.
             oldIds.forEach {
@@ -310,6 +324,7 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
     private fun iconShownKey(id: Int) = booleanPreferencesKey("icon_shown_$id")
     private fun laterKey(id: Int) = booleanPreferencesKey("later_$id")
     private fun cardColorKey(id: Int) = stringPreferencesKey("card_color_$id")
+    private fun finishKey(id: Int) = stringPreferencesKey("finish_$id")
     private fun legacyConditionKey(id: Int) = booleanPreferencesKey("condition_$id")
 
     companion object {

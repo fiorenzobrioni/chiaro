@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.widget
 
+import android.app.LocaleManager
 import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.content.Context
@@ -11,7 +12,9 @@ import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Build
+import android.text.TextUtils
 import android.util.TypedValue
+import android.view.View
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -31,6 +34,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
@@ -43,7 +47,10 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
@@ -65,6 +72,10 @@ import com.callbackdev.chiaro.ui.theme.ChiaroColors
 import com.callbackdev.chiaro.ui.theme.ChiaroPalette
 import com.callbackdev.chiaro.ui.theme.SkyPalette
 import com.callbackdev.chiaro.ui.theme.WidgetCardColor
+import com.callbackdev.chiaro.ui.theme.WidgetFinish
+import com.callbackdev.chiaro.ui.theme.WidgetGround
+import com.callbackdev.chiaro.ui.theme.oklchHue
+import com.callbackdev.chiaro.ui.theme.widgetGround
 import com.callbackdev.chiaro.ui.theme.paletteFor
 import com.callbackdev.chiaro.ui.theme.widgetCardContainer
 import com.callbackdev.chiaro.ui.today.SkySnapshot
@@ -73,6 +84,7 @@ import com.callbackdev.chiaro.ui.warnings.WarningText
 import java.time.Duration
 import java.time.Instant
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * The widgets' side of the design system (Fase 8, redrawn on device review): the
@@ -208,28 +220,30 @@ private fun wallpaperColors(manager: WallpaperManager, which: Int): WallpaperCol
 
 /** [widgetInk]'s answer, dressed in the colors it names. The decision itself is pure
  * and lives next door precisely so a test can pin it (`WidgetInkTest`). */
-private fun palette(ink: WidgetInk, schemes: WidgetSchemes): WidgetPalette = when (ink) {
+private fun palette(ink: WidgetInk, schemes: WidgetSchemes): WidgetPalette {
+    val (primary, secondary, stale) = inkColors(ink, schemes)
+    return WidgetPalette(
+        primary = FixedColorProvider(primary),
+        secondary = FixedColorProvider(secondary),
+        stale = FixedColorProvider(stale),
+        darkGround = ink.darkGround,
+        dress = schemes.dress
+    )
+}
+
+/** The three inks [ink] names, as colours: the ink, the quiet one, the freshness one. */
+private fun inkColors(ink: WidgetInk, schemes: WidgetSchemes): Triple<Color, Color, Color> = when (ink) {
     // White over the scrimmed gradient: the §3.6 numbers, reused as-is.
-    WidgetInk.OVER_SKY -> WidgetPalette(
-        primary = FixedColorProvider(Color.White),
-        secondary = FixedColorProvider(Color.White.copy(alpha = 0.75f)),
-        stale = FixedColorProvider(Color.White.copy(alpha = 0.85f)),
-        darkGround = ink.darkGround,
-        dress = schemes.dress
+    WidgetInk.OVER_SKY -> Triple(Color.White, Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.85f))
+    WidgetInk.ON_LIGHT -> Triple(
+        schemes.light.onSurface,
+        schemes.light.onSurfaceVariant,
+        schemes.dress.lightColors.freshness.ink
     )
-    WidgetInk.ON_LIGHT -> WidgetPalette(
-        primary = FixedColorProvider(schemes.light.onSurface),
-        secondary = FixedColorProvider(schemes.light.onSurfaceVariant),
-        stale = FixedColorProvider(schemes.dress.lightColors.freshness.ink),
-        darkGround = ink.darkGround,
-        dress = schemes.dress
-    )
-    WidgetInk.ON_DARK -> WidgetPalette(
-        primary = FixedColorProvider(schemes.dark.onSurface),
-        secondary = FixedColorProvider(schemes.dark.onSurfaceVariant),
-        stale = FixedColorProvider(schemes.dress.darkColors.freshness.ink),
-        darkGround = ink.darkGround,
-        dress = schemes.dress
+    WidgetInk.ON_DARK -> Triple(
+        schemes.dark.onSurface,
+        schemes.dark.onSurfaceVariant,
+        schemes.dress.darkColors.freshness.ink
     )
 }
 
@@ -313,7 +327,9 @@ fun WidgetCard(
     val alpha = look.opacityPct / 100f
     val context = LocalContext.current
     val night = isNight(context)
-    val resolved = resolveWidgetPalette(context, look, schemes, hasSky = skyBitmap != null)
+    val ink = resolveWidgetInk(context, look, schemes, hasSky = skyBitmap != null)
+    val resolved = palette(ink, schemes)
+    val finished = widgetFinishedGround(look, effectiveBackground, schemes, night)
     Box(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -343,6 +359,8 @@ fun WidgetCard(
                 contentScale = ContentScale.FillBounds,
                 modifier = GlanceModifier.fillMaxSize()
             )
+        } else if (finished != null) {
+            FinishedGround(finished, alpha)
         } else {
             val fill = FixedColorProvider(
                 widgetCardFill(effectiveBackground, schemes, night, alpha, look.cardColor)
@@ -381,16 +399,139 @@ fun resolveWidgetPalette(
     look: WidgetLook,
     schemes: WidgetSchemes,
     hasSky: Boolean
-): WidgetPalette {
+): WidgetPalette = palette(resolveWidgetInk(context, look, schemes, hasSky), schemes)
+
+/** Which ink [resolveWidgetPalette] dresses: [widgetInk]'s answer for this card, now. */
+fun resolveWidgetInk(
+    context: Context,
+    look: WidgetLook,
+    schemes: WidgetSchemes,
+    hasSky: Boolean
+): WidgetInk {
     val effectiveBackground = effectiveWidgetBackground(look, hasSky)
     val night = isNight(context)
     val delegatesInk = effectiveBackground == WidgetBackground.SKY ||
         effectiveBackground == WidgetBackground.SYSTEM
     val wallpaperCarriesDarkInk = look.opacityPct < InkTrustFloorPct && delegatesInk &&
         wallpaperWantsDarkInk(context)
-    val ink = widgetInk(effectiveBackground, look.opacityPct, night, wallpaperCarriesDarkInk)
-    return palette(ink, schemes)
+    return widgetInk(effectiveBackground, look.opacityPct, night, wallpaperCarriesDarkInk)
 }
+
+/**
+ * A plain card's ground with the reader's finish (DESIGN §2.7, 1 dic 2026), at full strength,
+ * every colour it paints legible (4.6:1) under the ink, the quiet ink and the freshness ink
+ * this ground carries when it is solid. Those inks at any opacity: a see-through card may
+ * write in others (the wallpaper's say), which no ground can answer for, and a finish computed
+ * for them changed its colours as the opacity crossed [InkTrustFloorPct], under the reader's
+ * finger and unlike its tile in the settings. So a finish is one picture, and the opacity only
+ * thins it. The light and dark surfaces take the scheme's own hue for their tints.
+ *
+ * Null for a flat card; for the sky, which is a light of its own; and for a card with no
+ * ground left to finish: at no opacity a finish would be bitmaps of nothing, sent at every
+ * repaint.
+ */
+fun widgetFinishedGround(
+    look: WidgetLook,
+    background: WidgetBackground,
+    schemes: WidgetSchemes,
+    night: Boolean
+): WidgetGround? {
+    if (background == WidgetBackground.SKY || look.finish == WidgetFinish.FLAT) return null
+    if (look.opacityPct <= 0) return null
+    val base = widgetCardFill(background, schemes, night, 1f, look.cardColor)
+    val ink = widgetInk(background, FullOpacityPct, night, wallpaperCarriesDarkInk = false)
+    val appHue = oklchHue((if (ink.darkGround) schemes.dark else schemes.light).primary)
+    return widgetGround(look.finish, base, inkColors(ink, schemes).toList(), appHue)
+}
+
+/** A card that is all its own ground: the opacity [widgetFinishedGround] reads a ground's inks at. */
+private const val FullOpacityPct = 100
+
+/**
+ * A finished ground under the card's content: the ground painted for the size the launcher
+ * granted ([GroundPainter]), and the glass's thread on its edge, its two ends as painted and
+ * the run between them stretched across the card. The card's corner clips both, as it clips a
+ * flat card's colour.
+ */
+@Composable
+private fun FinishedGround(ground: WidgetGround, alpha: Float) {
+    val context = LocalContext.current
+    val size = LocalSize.current
+    val density = context.resources.displayMetrics.density
+    val widthPx = (size.width.value * density).roundToInt()
+    val heightPx = (size.height.value * density).roundToInt()
+    val bitmap = remember(ground, widthPx, heightPx, alpha) {
+        GroundPainter.paintGround(ground, widthPx, heightPx, alpha)
+    }
+    Image(
+        provider = ImageProvider(bitmap),
+        contentDescription = null,
+        contentScale = ContentScale.FillBounds,
+        modifier = GlanceModifier.fillMaxSize()
+    )
+    val edge = ground.edge ?: return
+    val radiusPx = context.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
+    val strokePx = WidgetEdgeStroke.value * density
+    val corner = if (edge.top) Alignment.TopStart else Alignment.BottomStart
+    if (cardReadsRightToLeft(context)) {
+        // A row runs from the right there and would set each end of the thread in the other's
+        // corner, turned the wrong way: the whole strip, which reads the same from either side.
+        val strip = remember(edge, widthPx, radiusPx, strokePx, alpha) {
+            GroundPainter.paintEdge(edge, widthPx, radiusPx, strokePx, alpha)
+        }
+        Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = corner) {
+            Image(
+                provider = ImageProvider(strip),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = GlanceModifier.fillMaxWidth().height((strip.height / density).dp)
+            )
+        }
+        return
+    }
+    val thread = remember(edge, widthPx, radiusPx, strokePx, alpha) {
+        GroundPainter.paintThread(edge, widthPx, radiusPx, strokePx, alpha)
+    }
+    Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = corner) {
+        // Each end at its own pixels, so the thread stays as sharp as it was painted.
+        val end = GlanceModifier.width((thread.start.width / density).dp).fillMaxHeight()
+        Row(modifier = GlanceModifier.fillMaxWidth().height((thread.start.height / density).dp)) {
+            Image(
+                provider = ImageProvider(thread.start),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = end
+            )
+            Image(
+                provider = ImageProvider(thread.run),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = GlanceModifier.defaultWeight().fillMaxHeight()
+            )
+            Image(
+                provider = ImageProvider(thread.end),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = end
+            )
+        }
+    }
+}
+
+/**
+ * Whether a card may be laid out from the right. Glance composes it in the direction of the
+ * app's own language and the launcher inflates it under the phone's: either one reading right
+ * to left is enough to carry what reads the same from both sides.
+ */
+internal fun cardReadsRightToLeft(context: Context): Boolean {
+    val phone = runCatching { context.getSystemService(LocaleManager::class.java)?.systemLocales }.getOrNull()
+    val rightToLeft = phone?.takeIf { !it.isEmpty }?.get(0)?.let(TextUtils::getLayoutDirectionFromLocale)
+    return context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL ||
+        rightToLeft == View.LAYOUT_DIRECTION_RTL
+}
+
+/** The glass's thread: one dp, the finest line a launcher draws the same on every density. */
+val WidgetEdgeStroke = 1.dp
 
 /**
  * A plain card's fill for a background that is not the sky, at the reader's opacity. A

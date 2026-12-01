@@ -62,7 +62,9 @@ full java.time), compile/targetSdk 36.
   opt-in init script: `./gradlew --init-script tools/maven-mirror.init.gradle.kts
   --no-configuration-cache <tasks>`. It also points Robolectric's runtime download of
   `android-all` at the mirror, which a 429 otherwise fails as `LocationProviderTest` and
-  friends. The build files are not changed: CI and local machines keep using Maven Central.
+  friends. The build files are not changed and local machines keep using Maven Central; CI's
+  workflows apply the script to every run of theirs by themselves (copied into Gradle's
+  `init.d`, 1 Dec 2026).
 
 **Modules**: `:core:domain` is **pure Kotlin/JVM** and must stay that way. If a class in
 it needs a `Context` or a `Resources`, it is in the wrong module. `:core:data` is the
