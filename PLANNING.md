@@ -338,13 +338,14 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [ ] **L'icona di «A colpo d'occhio» più dentro, sul telefono** (archivio 15, ««A colpo d'occhio»:
   l'icona cinque dp più dentro», 16 nov 2026): il 4×1 accanto a «In parole» e al widget di
   Passo, con il coperto e con il sole; il 2×1; la scheda delle ore.
-- [ ] **La finitura dei widget, sul telefono** (il registro, «Una finitura per lo sfondo dei
+- [x] **La finitura dei widget, sul telefono** (il registro, «Una finitura per lo sfondo dei
   widget», 1 dic 2026): ogni finitura su «A colpo d'occhio» 4×1 e 4×2 e su «In parole», su un
   colore, su chiaro e scuro e al 60%; il filo del Vetro lungo l'angolo del launcher; i quattro
   riquadri nelle impostazioni, e il gruppo che sparisce scegliendo il cielo. Dopo la revisione
   («Le finiture riviste», 1 dic 2026): l'Aurora su verde, terracotta e ocra, distinta dalla Luce
   a colpo d'occhio; il filo del Vetro senza giunture dove i tre pezzi si incontrano; una card
   sotto il 50% di opacità, la stessa finitura, più tenue; i quattro riquadri su una riga.
+  Fatto dal committente il 1 dic 2026 (il registro, «Le finiture provate sul telefono»).
 - [ ] **La nebbia dei due modelli, dal vivo dopo il 30 novembre** (archivio 15, «La nebbia: due
   modelli», 17 nov 2026): la sonda di dicembre (`Probe provider`) che trova vuota la visibilità
   di ICON in Italia, e l'app che non cambia nulla quel giorno; un mattino di nebbia padana in cui
@@ -1218,3 +1219,20 @@ card l'Aurora era la Luce con una tinta.
   impostazioni di un widget non hanno un'immagine.
 
 DESIGN §2.7; la casella in «Aperto» aggiornata, non spuntata.
+
+## Le finiture provate sul telefono (committente, 1 dic 2026)
+
+L'APK del commit `e629038c` (PR #194). Il committente, dopo la stessa revisione provata in Passo
+e portata sulle altre app della famiglia: «Ho fatto tutte le prove indicate per tutte le app.
+Puoi chiudere tutti i punti dei test sul telefono». Le prove indicate per Chiaro erano quelle
+della casella (ogni finitura su «A colpo d'occhio» e su «In parole», il filo del Vetro lungo
+l'angolo del launcher, i quattro riquadri, il gruppo che sparisce scegliendo il cielo), le
+quattro della revisione (l'Aurora su verde, terracotta e ocra, distinta dalla Luce; il filo
+senza giunture dove i tre pezzi si incontrano; una card sotto il 50% di opacità; i riquadri su
+una riga) e una sua: l'icona del sole, ambra, su una card terracotta con l'Aurora. La casella in
+«Aperto» è spuntata.
+
+Il piano non si archivia. Il committente ha chiesto anche di archiviare i piani oltre la soglia,
+su una mia segnalazione che questo lo fosse. La segnalazione era sbagliata: contava le 1 220
+righe dell'intero file contro le ~1 000 che «Come è fatto» fissa per il solo registro, che con
+questa voce ne ha circa 750. Non si archivia niente, e al committente è stato detto.
