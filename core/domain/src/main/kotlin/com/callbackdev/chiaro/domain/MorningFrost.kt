@@ -15,29 +15,35 @@ import java.time.LocalTime
  * air, freezes under an air at +3 °C.
  *
  * **The rule**: in some hour of the night the air less [CLEAR_CALM_DROP_C] degrees of clear,
- * calm sky is at 0 °C or less — `t − 5 × (1 − cover/100) × calm ≤ 0`, where calm is 1 in a
- * wind of [CALM_KPH] or less and 0 above it. A freezing air is always a frosty night (the rule
- * at any sky); the drop only adds nights to it, never takes one away.
+ * calm sky is at 0 °C or less — `t − 6 × (1 − cover/100) × calm ≤ 0`, where calm is 1 in a
+ * wind of [CALM_KPH] or less and 0 above it, and the cover is the hour's as the app has it, the
+ * mean of three models (STATES rule 6). A freezing air is always a frosty night (the rule at any
+ * sky); the drop only adds nights to it, never takes one away.
  *
  * **Measured** (`tools/measure_frost.py`, `tools/analyze_frost.py`; STATES §11, «The morning's
- * frost»): `best_match`'s forecast against the ground MeteoSwiss observes (the air at 5 cm over
- * grass, the hour's minimum) at 27 stations, the winter 2025-26 to choose the rule and the
- * autumn 2026 to check it. At the edge of the Po plain (Insubria) the air at 0 °C saw one frozen
- * night in four (Heidke 0.29) in the winter and one in eight (0.17) in the autumn; this rule,
- * on `best_match`'s own cover, sees two in three in the winter (0.62) and one in two in the
- * autumn (0.57).
- * The ground is not the glass: the glass of a car is a little warmer than the grass, which is
- * why the drop is the lower of the two that score the same (5, not 6), the one that says the
- * frost less often.
+ * frost»): the forecast as the app reads it — `best_match`'s air and wind, the cover of three
+ * models — against the ground MeteoSwiss observes (the air at 5 cm over grass, the hour's
+ * minimum) at 27 stations, the winter 2025-26 to choose the rule and the autumn 2026 to check
+ * it. At the edge of the Po plain (Insubria) the air at 0 °C saw one frozen night in four
+ * (Heidke 0.29) in the winter and one in eight (0.17) in the autumn; this rule sees two in three
+ * in the winter (0.60) and one in two in the autumn (0.54), and said the evening before it
+ * holds (0.57, 0.55). The ground is not the glass: the glass of a car is a little warmer than
+ * the grass, and the rule says the frost a little less often than the ground freezes (bias 0.86
+ * on the winter's plain and valleys).
  */
 object MorningFrost {
 
     /**
-     * How far under the air a clear, calm night takes the ground, °C. On the plateau the
-     * measurement found: 5 and 6 score the same (Heidke 0.64 / 0.65 on the winter's plain and
-     * valleys), 4 and 7 less, 0 — the air alone, the app's answer until 19.2 — 0.38.
+     * How far under the air a clear, calm night takes the ground, °C, on the cover of three
+     * models. On the winter's plain and valleys 5, 6 and 7 score the same (Heidke 0.63–0.64), 4
+     * and 8 less, 0 — the air alone, the app's answer until 19.2 — 0.38; on the autumn the rule
+     * did not see, 5 falls away in Insubria (0.48) where 6 holds (0.54). Six (committente, 2 dic
+     * 2026): as good or better than 5 everywhere but the mountains' winter (0.71 against 0.73),
+     * and still under the ground's frequency, as the glass is (7 says it as often as the ground
+     * freezes). Five on `best_match`'s own cover, where it was first chosen: the mean of three
+     * models is rarely a cloudless sky, and a clear night reads a little greyer in it.
      */
-    const val CLEAR_CALM_DROP_C = 5.0
+    const val CLEAR_CALM_DROP_C = 6.0
 
     /**
      * The calm in which the ground cools under the air: the wind of the fog's own calm

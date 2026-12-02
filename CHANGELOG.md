@@ -16,6 +16,15 @@ sections are a normal size and live here alone.
 
 ### Added
 
+- **Frost on the glass.** On a clear, calm night the ground freezes and whitens a car's
+  windscreen even while the air stays above zero, which the app never said: it spoke of frost
+  only when the air itself fell to zero. Now Today says «Frosty glass from 05:00, low 1°» (in
+  Italian «Brina sui vetri dalle 05:00, minima 1°»), the widgets and the summaries say it too,
+  the evening summary's night line says «Frost: white glass by morning», and on those nights the
+  window widget's glass turns white from its edges, with the hour written on it (a switch of its
+  own, on). A freezing night still says «Frost around 07:00, low −2°», one sentence a night.
+  Measured against the ground of 27 Swiss stations: at the edge of the Po plain the air at zero
+  caught one frozen night in four, this rule two in three.
 - **A finish for the widgets.** In a widget's settings, under its background, choose how a
   plain card is finished: flat as before, or one of three lights drawn from its own colour.
   *Glow* is a light in the upper-left corner that falls away into a deeper ground; *Glass* takes
@@ -103,6 +112,10 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **«Ice tomorrow morning» watches the glass.** The idea now rings for the frost on the glass in
+  the next twelve hours, the clear, calm nights over zero included, not only for an air below
+  zero; your own alerts can watch «frost on the glass in the next 6 or 12 hours» too. Alerts
+  already made from the idea keep what they were written with.
 - **Today's row is the rest of the day.** Its icon, its chance of rain and what it opens on
   (the rain, the gusts, the UV) are the hours still ahead, the ones its ribbon draws: a night of
   rain no longer puts a rain icon on a day of sun. The bar keeps the whole day's high and low,

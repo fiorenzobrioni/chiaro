@@ -13,8 +13,8 @@ import org.junit.Test
 
 /**
  * The morning's frost (Fase 19.2, 1 dic 2026): some hour of the night, from 18:00 the evening
- * before to 10:00, in which the air less 5 °C of clear, calm sky (a wind of 12 km/h or less) is
- * at 0 °C or less. The rule as `tools/analyze_frost.py --rule 5,12` scored it.
+ * before to 10:00, in which the air less 6 °C of clear, calm sky (a wind of 12 km/h or less) is
+ * at 0 °C or less. The rule as `tools/analyze_frost.py --rule 6,12` scored it.
  */
 class MorningFrostTest {
 
@@ -51,16 +51,16 @@ class MorningFrostTest {
     }
 
     @Test
-    fun `the drop is five degrees of clear sky`() {
-        assertTrue(MorningFrost.freezes(hour(evening, 5.0)))
-        assertFalse(MorningFrost.freezes(hour(evening, 5.1)))
+    fun `the drop is six degrees of clear sky`() {
+        assertTrue(MorningFrost.freezes(hour(evening, 6.0)))
+        assertFalse(MorningFrost.freezes(hour(evening, 6.1)))
     }
 
     @Test
     fun `cloud takes the drop away in its share`() {
-        // Half the sky: 2.5 degrees.
-        assertTrue(MorningFrost.freezes(hour(evening, 2.5, cloud = 50)))
-        assertFalse(MorningFrost.freezes(hour(evening, 2.6, cloud = 50)))
+        // Half the sky: three degrees.
+        assertTrue(MorningFrost.freezes(hour(evening, 3.0, cloud = 50)))
+        assertFalse(MorningFrost.freezes(hour(evening, 3.1, cloud = 50)))
         // Overcast: the air alone.
         assertFalse(MorningFrost.freezes(hour(evening, 0.1, cloud = 100)))
         assertTrue(MorningFrost.freezes(hour(evening, 0.0, cloud = 100)))
@@ -107,8 +107,8 @@ class MorningFrostTest {
     fun `the peak is the hour the rule finds coldest, and its air is the night's arithmetic`() {
         val rows = night(
             9.0,
-            9 to { copy(tempC = 4.0, cloudCoverPct = 20) }, // 4 - 4 = 0: the first
-            11 to { copy(tempC = 2.0, cloudCoverPct = 0) }, // 2 - 5 = -3: the peak
+            9 to { copy(tempC = 4.5, cloudCoverPct = 20) }, // 4.5 - 4.8 < 0: the first
+            11 to { copy(tempC = 2.0, cloudCoverPct = 0) }, // 2 - 6 = -4: the peak
             13 to { copy(tempC = 1.0, cloudCoverPct = 100) } // 1: the coldest air, under cloud
         )
         val frost = MorningFrost.night(rows, morning)!!

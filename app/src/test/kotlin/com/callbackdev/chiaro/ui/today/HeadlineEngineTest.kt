@@ -273,8 +273,8 @@ class HeadlineEngineTest {
 
     @Test
     fun `a clear calm night over zero whitens the glass`() {
-        // 14:00 to 09:00: 6° all night, 1° at 05:00 — the air never freezes, the glass does.
-        val hours = List(20) { i -> Hour(clear, 5, tempC = if (i == 15) 1.0 else 6.0) }
+        // 14:00 to 09:00: 7° all night, 1° at 05:00 — the air never freezes, the glass does.
+        val hours = List(20) { i -> Hour(clear, 5, tempC = if (i == 15) 1.0 else 7.0) }
         val headline = HeadlineEngine.headline(clearAndCalm(report(hours)), now) as Headline.Hoarfrost
         assertEquals(now.plusHours(15), headline.from)
         assertEquals(1.0, headline.lowC, 0.001)
@@ -296,7 +296,7 @@ class HeadlineEngineTest {
     fun `a frost already on the glass is said as now`() {
         // 06:30: the 06:00 hour whitens the glass, the rest of the morning does not.
         val six = now.toLocalDate().plusDays(1).atTime(6, 0)
-        val hours = List(6) { i -> Hour(clear, 5, tempC = if (i == 0) 1.0 else 6.0) }
+        val hours = List(6) { i -> Hour(clear, 5, tempC = if (i == 0) 1.0 else 7.0) }
         val headline = HeadlineEngine.headline(clearAndCalm(report(hours, start = six)), six.plusMinutes(30)) as Headline.Hoarfrost
         assertTrue(headline.ongoing)
         assertEquals(six, headline.from)

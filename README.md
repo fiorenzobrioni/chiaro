@@ -77,7 +77,7 @@ and the launcher are not in the pictures. The command that redraws them is in [B
 
 ## Features
 
-- 🌤️ **Today**: a sky computed from the sun, the clouds and the moon, and one sentence on what is coming.
+- 🌤️ **Today**: a sky computed from the sun, the clouds and the moon, and one sentence on what is coming (the umbrella's hour, a storm, the frost on the glass of a clear, calm night).
 - ☔ **The next two hours**: in northern Italy, the Alps, Germany and the United States, rain and snow a quarter of an hour at a time, and a sentence that says when it starts and stops, in minutes.
 - 🕐 **The next hours**: temperature as a curve, chance of rain, and the rest of the day as one timeline.
 - 📅 **The week**: seven days on one temperature scale. Open a day for its ribbon of light and sky, its shape in one sentence, then its hours.
@@ -88,7 +88,7 @@ and the launcher are not in the pictures. The command that redraws them is in [B
 - 🇮🇹 **Official warnings**: the Protezione Civile bulletin, located by where a place is, offline too.
 - ⚠️ **Alerts**: four ready-made switches, plus your own rules written as sentences: what to watch (now, the next hours, today or tomorrow, the millimetres that will fall included), the hours they may ring in, where they hold (the place you have open, or one saved place whatever you are looking at), and whether each one is true right now.
 - 📍 **Places**: saved places side by side, search as you type, optional coarse location.
-- 🏠 **Three widgets**: At a glance (the next hours and days as it grows), In words, and The window (the sky of this hour with the moon and the stars where they stand, and the moments you follow under it), each configured on its own: the sky, a plain card or one of seven colours, flat or with a finish (Glow, Glass, Aurora).
+- 🏠 **Three widgets**: At a glance (the next hours and days as it grows), In words, and The window (the sky of this hour with the moon and the stars where they stand, the moments you follow under it, and its glass frosted on the nights that freeze it), each configured on its own: the sky, a plain card or one of seven colours, flat or with a finish (Glow, Glass, Aurora).
 - 📖 **The guide**: what each screen answers, and what a screen cannot say out loud.
 - 🎨 **Appearance**: two palettes, three typefaces, two icon families, light or dark.
 - 📴 **Offline, honestly**: the last report is always there, with its real age.
@@ -121,7 +121,7 @@ and the launcher are not in the pictures. The command that redraws them is in [B
 
 The icon and the word of each hour are Chiaro's own reading of the forecast's physical fields
 (amounts, probability, temperature, visibility, humidity, clouds by layer), checked against what
-airports and satellites actually saw. The numbers on screen are the model's, with one exception
+airports, satellites and ground stations actually saw. The numbers on screen are the model's, with one exception
 measured to be worth it: the cloud of each hour is the average of three models, because against
 the satellite it is closer to the sky people saw than any one of them (right in 84% of the summer's
 daylight hours, against 77% for the model alone).
