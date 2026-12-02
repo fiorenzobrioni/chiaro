@@ -108,6 +108,20 @@ class TodayStateBuilderTest {
         assertEquals(null, content(null).warnings)
     }
 
+    /** The morning's ground frost on the week (Fase 19.3, 2 dic 2026): tomorrow's row only, where
+     * the rule is measured; the day after, the same frosty night says nothing. */
+    @Test
+    fun `the frost is said on tomorrow's row and on no other`() {
+        val fetched = LocalDateTime.of(2026, 9, 2, 12, 0)
+        val cold = report(fetched, hours = 72).let { r ->
+            r.copy(hourly = r.hourly.map { it.copy(tempC = 2.0, cloudCoverPct = 0, windKph = 4.0) })
+        }
+        val now = LocalDateTime.of(2026, 9, 2, 12, 30).atZone(zone).toInstant()
+        val content = TodayStateBuilder.build(milan, cold, now, 60, false, null) as TodayUiState.Content
+        val frosty = content.week.filter { it.frost }.map { it.forecast.date }
+        assertEquals(listOf(date.plusDays(1)), frosty)
+    }
+
     @Test
     fun `a fresh report builds content with the strip starting at the next full hour`() {
         val fetched = LocalDateTime.of(2026, 9, 2, 12, 0)

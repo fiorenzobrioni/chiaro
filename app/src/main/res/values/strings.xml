@@ -356,6 +356,8 @@
     <string name="day_sentence_until_evening">through the evening</string>
     <!-- The day's possible storm (Fase 17.5), as a clause: «a chance of thunderstorms in the afternoon». -->
     <string name="storm_possible">a chance of thunderstorms</string>
+    <!-- The morning's ground frost (Fase 19.3): the open day's last clause, tomorrow only, where the rule is measured. -->
+    <string name="open_day_frost">ground frost in the morning</string>
     <string name="day_fact_rain">%1$s of rain</string>
     <string name="day_fact_snow">%1$s of snow</string>
     <string name="day_fact_gust">Gusts up to %1$s</string>

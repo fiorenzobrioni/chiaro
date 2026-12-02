@@ -480,6 +480,9 @@ How the screens say it is §7's.
   ten at 18:00, seen and said alike), an hour that reads oddly and helps nobody. **Never «sui
   vetri»**: the rule is measured on the ground (§10). The widgets' brief register leaves a quiet
   day to the sky's state, the frost with it; the summaries say the quiet sentence or its halves.
+  **Tomorrow's row** says it too, as the open day's last clause, «brina al mattino», and no other
+  row does: the rule is measured on the night ahead and said the day before (Heidke 0.57 in
+  Insubria), and from the day after the cloud and wind it reads are not measured.
   The evening summary's night line says «Brina: possibile sul vetro dell'auto al mattino» where it
   said «Notte fredda», whatever the sentence above it (a low under zero keeps «Gelo: ghiaccio sui
   vetri»). The reader's rules read `next_6h.frost` and `next_12h.frost`, the rule at night and the

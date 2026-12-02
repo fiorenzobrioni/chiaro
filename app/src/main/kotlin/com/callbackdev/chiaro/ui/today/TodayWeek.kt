@@ -316,7 +316,7 @@ private fun WeekRow(
 private fun OpenDayLine(day: WeekDay, timed: Boolean) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val text = remember(day, timed, context) {
-        OpenDaySentenceText.of(context, OpenDaySentence.of(day.forecast.condition.wmoCode, day.hours, timed, day.storm))
+        OpenDaySentenceText.of(context, OpenDaySentence.of(day.forecast.condition.wmoCode, day.hours, timed, day.storm, day.frost))
     } ?: return
     Text(
         text = text,

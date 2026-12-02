@@ -4148,7 +4148,8 @@ notification to remove. What changed is **when** they speak:
   on the night and on the ground. The evening summary's night line says «Brina: possibile sul
   vetro dell'auto al mattino» where it said «Notte fredda, cappotto se esci». Never a notification
   of its own: the reader's idea «Ghiaccio domattina» is the bell, and reads the same frost since
-  that day. **Never a drawing**: the window widget's glass turned white on those nights for a day
+  that day. **On the week, tomorrow's row only**: the open day's last clause, «Sereno tutto il
+  giorno, brina al mattino», where the rule is measured; no other row says it. **Never a drawing**: the window widget's glass turned white on those nights for a day
   (19.4), and stopped (committente, 2 Dec 2026): the sentence says it, and the drawing cost more
   code and more of the sky than it told.
 - **A storm possible on the day is a sentence, not a notification** (Fase 17.5, 19 nov 2026,

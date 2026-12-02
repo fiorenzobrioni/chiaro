@@ -344,6 +344,8 @@
     <string name="day_sentence_until_evening">fino alla sera</string>
     <!-- Il temporale possibile del giorno (Fase 17.5), come clausola: «possibile qualche temporale nel pomeriggio». -->
     <string name="storm_possible">possibile qualche temporale</string>
+    <!-- La brina del mattino (Fase 19.3): l'ultima parte della frase del giorno aperto, solo per domani, dove la regola è misurata. -->
+    <string name="open_day_frost">brina al mattino</string>
     <string name="day_fact_rain">%1$s di pioggia</string>
     <string name="day_fact_snow">%1$s di neve</string>
     <string name="day_fact_gust">Raffiche fino a %1$s</string>

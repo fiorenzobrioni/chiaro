@@ -21,7 +21,8 @@ sections are a normal size and live here alone.
   when the air itself fell to zero. Now, on a quiet evening, Today's sentence says it in its
   second half, «Dry for the next 7 days, ground frost tonight» (in Italian «Asciutto per i
   prossimi 7 giorni, brina stanotte»), where it used to repeat tomorrow's range; and the evening
-  summary's night line says «Ground frost: possibly on the car by morning». Fog, wind and rain
+  summary's night line says «Ground frost: possibly on the car by morning», and tomorrow's row on
+  the week ends its sentence with «ground frost in the morning». Fog, wind and rain
   still come first, and a freezing night still says «Frost around 07:00, low −2°». Measured
   against the ground of 27 Swiss stations: at the edge of the Po plain the air at zero caught one
   frozen night in four, this rule two in three.

@@ -617,3 +617,37 @@ info unite… questa seconda parte è utile o no?».
 tranquilla, il gelo, la brina già a terra), `CalmTextTest` («Asciutto per i prossimi 7 giorni,
 brina stanotte», «Brina adesso»), `AlertNotifierTest` (con la pioggia di domani la pioggia, senza
 «Ground frost tonight»); la suite intera e il lint. STATES §7, DESIGN, la guida, il CHANGELOG.
+
+## La brina sulla riga di domani, Busnago e Cavenago (committente, 2 dic 2026)
+
+**Dal vivo, Busnago, 2 dic 2026 alle 19:35**: la frase di Oggi diceva «Asciutto per i prossimi 7
+giorni, brina adesso», e il committente: «c'era una leggera brina nei campi». La prima conferma
+dal vivo; la casella «La brina, dal vivo» resta aperta per il resto (il mattino, la sintesi della
+sera, l'idea).
+
+**La brina nella frase dei giorni della settimana: solo domani** (committente: «solo domani…
+non sarebbe una previsione per nulla attendibile andare oltre»). La riga di domani chiude la sua
+frase con «brina al mattino» (`WeekDay.frost`, `OpenDaySentence`), quando la notte che finisce
+quel mattino gela il suolo; nessun'altra riga lo dice. È la sola notte su cui la regola è
+misurata detta il giorno prima (Heidke 0,57 in Insubria); dal giorno dopo nuvole e vento, che la
+regola legge, non sono misurati, e per la pioggia la parte del giorno si dice solo fino al terzo.
+Una misura sui giorni dal secondo al sesto è possibile (le corse precedenti di Open-Meteo), e non
+è stata fatta: il committente non la chiede.
+
+**Cavenago di Brianza, la notte fra l'1 e il 2 dic 2026** (il committente: «faceva freddissimo e
+i prati erano brinati, brina anche su alberi e staccionate di legno»). La previsione come l'app la
+leggeva (`best_match`, la copertura dei tre modelli): aria da 3,9° alle 18 a −2,6° alle 7, sereno
+fino a mezzanotte e poi fra il 14 e il 63%, vento sotto i 5 km/h, la rugiada quasi uguale
+all'aria al mattino (−2,8° contro −2,6°: aria satura, la brina spessa anche sul legno). La regola
+dice brina in ogni ora dalle 18 alle 10, e la corsa del giorno prima lo stesso. **L'app ha detto
+«Gelo verso le 07:00, minima −3°»**: il gelo dell'aria viene prima, una frase per notte, come
+prima di questa fase; il mattino, col gelo già in corso, la frase tace (il numero grande lo dice)
+e la frase tranquilla dice la massima. La brina c'era anche per la regola, e nella riga della
+notte della sintesi della sera vince «Gelo: ghiaccio sui vetri al mattino».
+
+### Come è stato verificato
+
+`OpenDaySentenceTextTest` («Sereno tutto il giorno, brina al mattino»), `TodayStateBuilderTest`
+(la brina sulla riga di domani e su nessun'altra); la suite intera e il lint. Le immagini del
+README non cambiano: la notte prima della riga di domani della registrazione (24 novembre) non
+gela.
