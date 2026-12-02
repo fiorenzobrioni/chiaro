@@ -826,7 +826,7 @@ object AlertNotifier {
         // The night: how cold, when, and what that asks of the reader.
         val nightEnd = EveningDetails.nightEnd(tomorrow, zone, coords)
         EveningDetails.night(report.hourly, from = now, until = nightEnd)?.let { night ->
-            // The glass (19.3): the same night as the sentence reads it, to tomorrow at ten; not
+            // The ground frost (19.3): the same night as the sentence reads it, to tomorrow at ten; not
             // where its air freezes (the review of 2 dic 2026): a low under zero after sunrise is
             // the sentence's «Gelo», and the line, whose low ends at sunrise, must not say «Brina».
             val frost = MorningFrost.night(report.hourly, tomorrow, from = now)?.takeUnless { it.airFreezes } != null

@@ -53,8 +53,9 @@ trova più.
 - **Chiusa il 23 nov 2026**: **Fase 18**, più modelli nei numeri e nel cielo (dal 22 nov 2026, sul ramo `claude/chiaro-forecast-engine-review-xg6n57`, PR #189): 18.1 (la misura e la regola dei numeri), 18.3 (il cielo dei tre modelli, entrato), 18.4 (la registrazione del README) e 18.6 (la chiusura); 18.2 (la temperatura dal secondo giorno) non è entrato, 18.5 è caduto con lui. Nello stesso periodo, chiesti dal committente: la verifica di testo e grafica, la riga di oggi come resto della giornata, la tinta del cielo dalla luce, il pareggio al più leggero, «Cosa è cambiato» tolta. Tutto nell'archivio 17 (`docs/planning/17-novembre-19-23.md`): «Fase 18 — Più modelli nei numeri e nel cielo: i passi» e le sezioni che la seguono, fino a «18.6». Il radar ne è fuori, valutato in «Il radar: valutato, da decidere» e in «Da decidere: se e quando».
 - **Nessuna fase attiva** dal 19 al 22 nov 2026, a Fase 17 chiusa, e prima dal 16 al 19 nov 2026: quel che resta in «Aperto» sono una prova sul telefono, una misura che aspetta l'inverno e, dal 17 nov 2026, la nebbia dei due modelli da vedere dal vivo dopo il 30 novembre. Dal 17 nov 2026 anche le caselle della review del motore: due prove dal vivo e «Velato», fatto lo stesso giorno (archivio 16, ««Velato»: fatto») con la sua prova dal vivo; il temporale dedotto fuori dalla famiglia ICON, che era fra le cose «Da decidere: se e quando», è stato fatto dalla Fase 17. Il registro dal 17 al 19 nov 2026 è in `docs/planning/16-novembre-17-19.md` (la sonda, «Velato», le stelle cadenti, la nebbia vista dal vivo, la Fase 17 intera), quello dal 16 al 17 nov 2026 in `docs/planning/15-novembre-16-17.md` (la nebbia dei due modelli, la review del motore, il passo di «Velato»), quello fino al 16 nov 2026 in `docs/planning/14-novembre-12-16.md`.
 - **Chiusa il 2 dic 2026**: **Fase 19**, la brina del mattino (dal 1 dic 2026, sul ramo
-  `claude/youthful-hypatia-xd344l`): 19.1 la misura, 19.2 la regola (k = 6, sulla copertura dei
-  tre modelli), 19.3 le frasi, 19.4 il vetro della «Finestra» e il suo switch, 19.5 la chiusura.
+  `claude/youthful-hypatia-xd344l`, PR #195): 19.1 la misura, 19.2 la regola (k = 6, sulla
+  copertura dei tre modelli), 19.3 le frasi, 19.4 il vetro della «Finestra» (tolto il 2 dic 2026,
+  «La brina senza disegno, generica e in fondo alla scala»), 19.5 la chiusura.
   Nasce dalla valutazione del widget «Parabrezza», che non si fa. Tutto nell'archivio 18
   (`docs/planning/18-novembre-23-dicembre-2.md`), da «Il parabrezza no, la brina sì: la Fase 19»
   a «19.5 — La chiusura della Fase 19». Resta una prova dal vivo.
@@ -466,9 +467,9 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **19.1** La misura della brina: lo strumento, il download sul runner, la tabella; decide se la Fase 19 continua (archivio 18, «Il parabrezza no, la brina sì: la Fase 19», 1 dic 2026). Solo strumenti e documenti. Fatto il 1 dic 2026 (archivio 18, «19.1 — La misura della brina: i numeri»): passa; in Insubria HSS 0,29 → 0,62 d'inverno e 0,17 → 0,60 d'autunno; k = 5 o 6 e la soglia del vento restano al 19.2.
 - [x] **19.2** La regola della brina: STATES, `:core:domain`, i test (Fase 19). Fatto il 2 dic 2026 (archivio 18, «19.2 — La regola della brina»): la misura rifatta sulla copertura dei tre modelli, k = 6 per scelta del committente; Insubria 0,29 → 0,60 d'inverno, 0,17 → 0,54 d'autunno.
 - [x] **19.3** Le frasi: la frase di Oggi, la notifica della sera, l'idea «Ghiaccio domattina», la riga della minima, IT/EN (Fase 19). Fatto il 1 dic 2026 (archivio 18, «19.3 — Le frasi della brina»): una frase per notte, l'idea legge il vetro.
-- [x] **19.4** Il vetro della «Finestra»: lo strato di brina, la scritta nell'immagine, lo switch nelle impostazioni (acceso di default, da confermare) (Fase 19). Fatto il 1 dic 2026 (archivio 18, «19.4 — Il vetro della «Finestra»»): acceso di default, il bianco senza contorno dopo l'osservazione del committente.
+- [x] **19.4** Il vetro della «Finestra»: lo strato di brina, la scritta nell'immagine, lo switch nelle impostazioni (acceso di default, da confermare) (Fase 19). Fatto il 1 dic 2026 (archivio 18, «19.4 — Il vetro della «Finestra»»): acceso di default, il bianco senza contorno dopo l'osservazione del committente. **Tolto** il 2 dic 2026 dal committente («La brina senza disegno, generica e in fondo alla scala»).
 - [x] **19.5** La chiusura della Fase 19: la rilettura, i documenti, la guida, il CHANGELOG. Fatto il 2 dic 2026 (archivio 18, «19.5 — La chiusura della Fase 19»): la Fase 19 è chiusa.
-- [ ] **La brina, dal vivo** (archivio 18, «19.3» e «19.4»): una notte serena e calma con l'aria sopra zero, sul telefono. La sera, la frase di Oggi «Brina sui vetri dalle…, minima…» e la sintesi della sera con «Brina: vetri bianchi al mattino»; la «Finestra» col bordo bianco e «Brina dalle…» (e niente con «Dietro le nuvole», niente con lo switch spento); il mattino, «Brina sui vetri» sulla «Finestra» e il vetro dell'auto che dice se era vero. Una notte di gelo che resta «Gelo verso le…». L'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
+- [ ] **La brina, dal vivo** (archivio 18, «19.3»; «La brina senza disegno, generica e in fondo alla scala», 2 dic 2026): una notte serena e calma con l'aria sopra zero, sul telefono. La sera, se non c'è nebbia, vento o pioggia da dire, la frase di Oggi «Brina dalle…, minima…» e la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; il mattino, «Brina adesso», e il prato o il vetro dell'auto che dicono se era vero. Una sera con la pioggia di domani, che dice la pioggia. Una notte di gelo che resta «Gelo verso le…». L'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
 
 ### Da decidere: se e quando
 
@@ -544,3 +545,41 @@ frase della brina già sul vetro.
 
 `HeadlineEngineTest` (58), `AlertNotifierTest` (31), `WindowFrostTest` (4), poi la suite intera
 e il lint.
+
+## La brina senza disegno, generica e in fondo alla scala (committente, 2 dic 2026)
+
+Dopo il parere sul valore della fase (le frasi valgono il loro peso, il vetro della «Finestra»
+è la parte più debole), il committente:
+
+- **Il vetro della «Finestra» si toglie.** «Lasciamolo come è ora senza modifiche grafiche.» Via
+  il bianco, la grana, la nota «Brina dalle…» con la sua pillola e la sua descrizione per
+  TalkBack, lo switch «Brina sui vetri» e la sua chiave, le stringhe, `WindowFrostTest`, la riga
+  della guida: i quattro file del widget tornano come in `main`, perché il 19.4 non aveva toccato
+  altro. Cambia l'archivio 18, «19.4 — Il vetro della «Finestra»», e la parte del 19.5 e della
+  review che lo riguardano. Una chiave `window_frost_<id>` scritta dagli APK di debug di questi
+  giorni resta dove è, innocua: non è mai uscita in una release.
+- **La frase resta, ma all'ultimo gradino.** Non copre la pioggia né la nebbia: viene dopo la
+  nebbia, il vento, la pioggia possibile di oggi, l'ombrello di domani e il caldo di domani, e
+  prima solo della frase della giornata tranquilla. Il gelo dell'aria resta al suo posto. Cambia
+  la review di controllo (archivio 18), che l'aveva messa subito dopo la nebbia.
+- **Generica, mai «sui vetri».** «Brina dalle 05:00, minima 1°», «Brina adesso»; in inglese
+  «Ground frost from…», perché «Frost» è già il gelo dell'aria, e «ground frost» è il nome che le
+  dà il Met Office. Più onesto anche per la misura, che è sul suolo e non sul vetro. La riga della
+  notte dice «Brina: possibile sul vetro dell'auto al mattino» (il «possibile» è quel che la misura
+  sa del vetro), l'idea «Ghiaccio domattina» «Brina o ghiaccio dalle…», le variabili «la brina
+  nelle prossime 6 / 12 ore».
+- **k resta 6.** Il committente ha chiesto se fosse meglio 5. Sulla copertura che l'app legge, 6
+  vale quanto 5 d'inverno e meglio d'autunno in Insubria (0,54 contro 0,48, su 60 notti viste:
+  una differenza che ha il suo rumore, ma va tutta nello stesso verso in ogni fetta salvo la
+  montagna d'inverno, 0,71 contro 0,73). La ragione di 5, «il vetro è più caldo dell'erba, meglio
+  dirla meno», pesava finché la frase parlava del vetro; ora parla del suolo, che è quel che è
+  stato misurato, e 6 lo dice ancora un po' meno spesso di quanto geli (bias 0,86). In fondo alla
+  scala, un falso allarme costa meno: non nasconde niente.
+
+### Come è stato verificato
+
+`HeadlineEngineTest` (la nebbia, la pioggia possibile e l'ombrello di domani prima della brina),
+`AlertNotifierTest` (con la pioggia di domani la sintesi dice la pioggia e la riga della notte la
+brina; senza, la frase è la brina), i test della «Finestra» come in `main`; la suite intera e il
+lint. STATES §6 e §7, DESIGN, VISION §5.9 (la proposta e il disegno, fuori), la guida, il
+CHANGELOG, il README.

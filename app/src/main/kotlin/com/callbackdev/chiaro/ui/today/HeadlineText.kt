@@ -147,8 +147,9 @@ object HeadlineText {
                 if (brief) context.getString(R.string.headline_frost_brief, t(headline.at))
                 else context.getString(R.string.headline_frost, t(headline.at), low)
             }
-            // The glass (19.3): Frost's shape, the first frosty hour where Frost has the coldest,
-            // because the glass is white from then on; the low says the air does not freeze.
+            // The ground frost (19.3): Frost's shape, the first frosty hour where Frost has the
+            // coldest, because the ground is white from then on; the low says the air does not
+            // freeze. Once it is on the ground, no low: the hours left are not the night's.
             is Headline.Hoarfrost -> {
                 val low = Formats.temperature(headline.lowC, units.temperature, locale)
                 when {

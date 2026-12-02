@@ -158,11 +158,7 @@ internal fun WindowWidgetContent(model: WidgetModel, schemes: WidgetSchemes, sky
         if (picture != null) {
             Image(
                 provider = ImageProvider(picture.bitmap),
-                // The caption says what the picture shows, all but the frost it writes on its
-                // glass (the review of 2 dic 2026): that note is the forecast's, and a reader who
-                // listens must hear it as one who looks reads it.
-                contentDescription = WindowSky.of(model)?.frost?.takeIf { picture.frost }
-                    ?.let { WindowPainter.frostNote(context, it) },
+                contentDescription = null, // the caption says what the picture shows
                 contentScale = ContentScale.FillBounds,
                 modifier = GlanceModifier.fillMaxSize()
             )

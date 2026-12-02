@@ -1251,24 +1251,6 @@ with the parts of it a gradient could not say.
     sky to the next (`SkyTransition`) and this stage does not; and the page is about what is
     behind the clouds, not how fast they go. The stage keeps the slow drift it had, and its
     rain falls nearly straight.
-  - **The frost on the window's glass** (Fase 19.4, 1 Dec 2026, `WindowPainter.drawFrost`): on
-    a night the morning's frost whitens the glass (`MorningFrost`, STATES §6), from the evening
-    until the frost is gone, the window widget's picture turns white from its edges in, as a
-    pane does. Not the shader's: it is painted on the picture's canvas over the sky, so the
-    shader's sky and the fallback's carry the same glass. **The white melts in with no edge to
-    see** (committente, the same day, from the first drawing: «si vede un po' troppo
-    l'ellisse… dovrebbe sfumare in maniera invisibile»): an ellipse the picture's own shape,
-    clear to 0.3 of the way out and then the rest's 2.5th power up to 75% white, so it starts
-    flat, stays faint through the middle and gathers at the frame; a ramp that starts in a
-    straight line has a corner, and the eye draws the corner as an outline. Over it a grain of
-    hairlines one to three dp long, on the same curve squared, the same on every repaint
-    (seeded): **no six-pointed crystals** (they read as flakes falling, which is snow, another
-    state) and no hairline alone in the middle of the sky (it reads as rain). The caption's
-    strip stays clear, the frost fading out above it. «Brina dalle 03:00» is written at the top
-    right, «Brina sui vetri» once it is on the glass, on a pill of the sky's own veil (the corner
-    is the whitest of the glass, where white letters with a halo are not enough). The reader's
-    switch, on by default; «Behind the clouds» takes it away with the hour's weather, and by
-    day there is none.
 - **The cap**: every pixel is held under the luminance of the palette's brightest stop, the
   one §3.6 measured white against. The scene is drawn under the scrims like the gradient, and
   with the cap nothing it draws can cost the text its 4.5:1 — the clouds' colours are capped in
@@ -3356,7 +3338,7 @@ that said which row was which before it was read. Now:
   The three waiting states wear the same card with an info mark. Still the neutral ground, never a
   warning colour for the absence of a warning.
 - **The rule cards** take the same 24dp shape and a drawing of what the first condition watches
-  (frost for a temperature that must fall to zero, and since 19.3 for the white glass,
+  (frost for a temperature that must fall to zero, and since 19.3 for the ground frost,
   `next_Nh.frost`), faded while the rule is off.
 - **The ideas live in the FAB's sheet** (14 ott 2026). They were cards in a sideways row
   (176 × 204dp) at the foot of the page until then, and later only while «I tuoi» was empty.
@@ -4154,15 +4136,19 @@ notification to remove. What changed is **when** they speak:
   day; from 38, out only in the morning and the evening — the thermometer's own range, now,
   and the UV. The two summaries carry the same line when their sentence does not say it. The
   Ministero della Salute's bulletins (three levels, 27 cities) stay out: no open feed per city.
-- **The frost on the glass is a sentence, one a night** (Fase 19.3, 1 Dec 2026, committente;
-  `docs/STATES.md` §6 and §7): where the air itself freezes the Today sentence keeps «Gelo
-  verso le 07:00, minima −2°»; where it stays over zero and a clear, calm night freezes the
-  ground, «Brina sui vetri dalle 05:00, minima +1°», the low saying why the glass is the news,
-  and «Brina sui vetri adesso» once it is on it; the widgets' brief «Brina dalle 05:00». Its rung
-  is after the fog's (the review of 2 Dec 2026): a clear, calm night is the fog's night too, and
-  the fog is the warning that matters on the road. The evening summary's night line says «Brina: vetri bianchi al
-  mattino» where it said «Notte fredda, cappotto se esci». Never a notification of its own:
-  the reader's idea «Ghiaccio domattina» is the bell, and reads the same glass since that day.
+- **The ground frost is a sentence, one a night, and the last** (Fase 19.3, 1–2 Dec 2026,
+  committente; `docs/STATES.md` §6 and §7): where the air itself freezes the Today sentence keeps
+  «Gelo verso le 07:00, minima −2°»; where it stays over zero and a clear, calm night freezes the
+  ground, «Brina dalle 05:00, minima 1°» («Ground frost from 05:00, low 1°»), the low saying why
+  the ground is the news, and «Brina adesso» once it is on it; the widgets' brief «Brina dalle
+  05:00». **Generic, never «sui vetri»**: the rule is measured on the ground. **The ladder's last
+  rung**: it speaks only when the fog, the wind and the rain of today and tomorrow have nothing
+  to say. The evening summary's night line says «Brina: possibile sul vetro dell'auto al
+  mattino» where it said «Notte fredda, cappotto se esci». Never a notification of its own: the
+  reader's idea «Ghiaccio domattina» is the bell, and reads the same frost since that day.
+  **Never a drawing**: the window widget's glass turned white on those nights for a day (19.4),
+  and stopped (committente, 2 Dec 2026): the sentence says it, and the drawing cost more code and
+  more of the sky than it told.
 - **A storm possible on the day is a sentence, not a notification** (Fase 17.5, 19 nov 2026,
   `docs/STATES.md` §7): on a day no hour of which is a storm, CAPE of 500 J/kg or more over an
   hour of measurable, probable rain says «Possibile qualche temporale nel pomeriggio». The Today

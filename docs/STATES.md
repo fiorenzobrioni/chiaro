@@ -383,7 +383,7 @@ storm is possible beside an icon or a strip that says there is one).
 How the screens say it is §7's.
 
 **The morning's frost** (Fase 19.2, 1–2 Dec 2026, `MorningFrost`): a night, from 18:00 the
-evening before to 10:00, **freezes the ground** — and whitens a car's glass — when in some hour
+evening before to 10:00, **freezes the ground** — the grass, the roofs, the cars — when in some hour
 **the air at 2 m less 6 °C of clear, calm sky is at 0 °C or less**:
 `t − 6 × (1 − cover/100) × calm ≤ 0`, calm being a wind of 12 km/h or less (the fog's own calm,
 `FOG_CALM_KPH`), the cover the hour's as the app has it, the mean of three models (rule 6).
@@ -468,20 +468,24 @@ How the screens say it is §7's.
   TIMED_UNTIL_LEAD`); the part was measured on the first day only (§11: in a part named on 91%
   of the days a storm comes), and from the fourth the clause has no when. Over all four parts no
   when either: «tutto il giorno» would read as a storm all day.
-- **The morning's frost is said, one sentence a night** (Fase 19.3, 1 Dec 2026, committente;
-  §6). Where the air itself freezes, Today's sentence keeps «Gelo verso le…, minima…» as it
-  always was; where it does not and the glass whitens, «Brina sui vetri dalle…, minima…» (the
-  first frosty hour, and the night's coldest air, which says why the glass is the news), «Brina
-  sui vetri adesso» once the frost is on it, without a low: the hours left are not the night's.
-  **After the fog** (the review of 2 Dec 2026): the glass takes the rung after «Nebbia verso
-  le…», because a clear, calm night is the fog's night too, and the frost, said on two nights in
-  three of the Po valley's winter, would otherwise hide the warning that matters on the road. The widgets say it in their brief form, the
-  summaries lead with it as with every sentence, and the evening summary's night line says
-  «Brina: vetri bianchi al mattino» where it said «Notte fredda» (a low under zero keeps «Gelo:
-  ghiaccio sui vetri»). The reader's rules read `next_6h.frost` and `next_12h.frost`, the rule
-  at night and the air alone by day (`MorningFrost.frosty`), and the idea «Ghiaccio domattina»
-  reads `next_12h.frost` since that day; the rules already made from it keep the 0 °C they were
-  written with. Never: an hour's icon or word, the day's icon, «Maltempo».
+- **The morning's frost is said, one sentence a night, and last** (Fase 19.3, 1–2 Dec 2026,
+  committente; §6). Where the air itself freezes, Today's sentence keeps «Gelo verso le…,
+  minima…» as it always was; where it does not and the ground freezes, «Brina dalle…, minima…»
+  (in English «Ground frost from…, low…»: «Frost» alone is the air's), the first frosty hour and
+  the night's coldest air, which says why the ground is the news; «Brina adesso» once it is on
+  the ground, without a low, because the hours left are not the night's. **Generic, never «sui
+  vetri»**: the rule is measured on the ground, not on the glass (§10). **The last rung**: it
+  speaks only when nothing else does, after the fog, the wind, the rain possible today and
+  tomorrow's umbrella, because it is said on two nights in three of the Po valley's winter and a
+  clear, calm night is the fog's night too. The widgets say it in their brief form, the summaries
+  lead with it as with every sentence, and the evening summary's night line says «Brina:
+  possibile sul vetro dell'auto al mattino» where it said «Notte fredda», whatever the sentence
+  above it says (a low under zero keeps «Gelo: ghiaccio sui vetri»). The reader's rules read
+  `next_6h.frost` and `next_12h.frost`, the rule at night and the air alone by day
+  (`MorningFrost.frosty`), and the idea «Ghiaccio domattina» reads `next_12h.frost` since that
+  day; the rules already made from it keep the 0 °C they were written with. Never: an hour's
+  icon or word, the day's icon, «Maltempo», a drawing (the window widget drew it for a day, and
+  stopped, committente, 2 Dec 2026).
 - **Every reader inherits the state**: the headline, the alerts, the reader's rules, the
   widgets, the notifications. The engine lives in `:core:domain` and is called by the mapper
   precisely so that no screen reads the raw code and contradicts another.

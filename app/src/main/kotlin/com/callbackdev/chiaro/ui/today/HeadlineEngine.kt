@@ -130,9 +130,11 @@ sealed interface Headline {
     data class Frost(val at: LocalDateTime, val minC: Double) : Headline
 
     /**
-     * The frost on the glass when the air stays over zero (Fase 19.3, 1 dic 2026;
-     * [com.callbackdev.chiaro.domain.MorningFrost]): a clear, calm night freezes the ground,
-     * and a car's windscreen with it, under an air at +1 or +3 °C. **One sentence a night**
+     * The ground frost when the air stays over zero (Fase 19.3, 1 dic 2026;
+     * [com.callbackdev.chiaro.domain.MorningFrost]): a clear, calm night freezes the ground, and
+     * the grass, the roofs and the cars with it, under an air at +1 or +3 °C. Said as «Brina»,
+     * never «sui vetri» (committente, 2 dic 2026): the rule is measured on the ground, not on the
+     * glass. **One sentence a night**
      * (committente, 1 dic 2026): where the air itself freezes it is [Frost], «Gelo verso le…»,
      * as it always was; this only where it does not. [from] is the first frosty hour, [lowC]
      * the night's coldest air from there on — the number that says the air does not freeze,
@@ -237,12 +239,13 @@ sealed interface Headline {
  * 3b. heat today (14.6, 27 Oct 2026): a feels-like of 32 °C ahead, or under way;
  * 4. frost by tomorrow mid-morning;
  * 5. fog inside twelve hours;
- * 5b. where the air stays over zero, the frost on the glass of the night ahead (Fase 19.3,
- *    [Headline.Hoarfrost]) — one sentence a night, after the fog since the review of 2 dic 2026;
  * 6. a strong wind now, or later today (24 set 2026, when the rows gained the wind);
  * 7. rain **possible** today — at least half, under the umbrella bar;
  * 8. rain likely **tomorrow**;
- * 9. heat **tomorrow** (14.6).
+ * 9. heat **tomorrow** (14.6);
+ * 10. where the air stays over zero, the ground frost of the night ahead (Fase 19.3,
+ *    [Headline.Hoarfrost]): one sentence a night, and the last, since 2 dic 2026 (committente),
+ *    so that it never hides the fog, the wind or the rain.
  *
  * Until 9 set 2026 the ladder stopped at step 3 and step 3 looked six hours out, so a
  * dry morning before a wet evening, a dry day before a wet tomorrow, a 60% afternoon
@@ -417,19 +420,6 @@ object HeadlineEngine {
                 ?.let { return Headline.Fog(at = it.time) }
         }
 
-        // The glass (19.3): the night's frost when its air stays over zero. After the fog
-        // (the review of 2 dic 2026): a clear, calm night is the fog's night too, and the frost,
-        // said on two nights in three in the Po valley's winter where the air's frost was said on
-        // one in four, would hide the warning that matters most on the road. Read on the rows
-        // from the hour we are in, so a frost already on the glass is still said; a night whose
-        // air freezes is the frost rung's alone, even by the edge of the hour we are in, which
-        // that rung does not read.
-        if (current.tempC > FROST_C) {
-            MorningFrost.ahead(hours, now)?.takeUnless { it.airFreezes }?.let { night ->
-                return Headline.Hoarfrost(from = night.from, lowC = night.lowC, ongoing = !night.from.isAfter(now))
-            }
-        }
-
         // The hero has no wind on it, and a gale is the day's fact whatever the sky is
         // doing. Now first; then, since the rows carry the wind (24 set 2026), the first
         // hour of the umbrella's horizon that reaches the same bar — until then this was
@@ -472,6 +462,19 @@ object HeadlineEngine {
         ahead.filter { it.time.toLocalDate() == tomorrow && it.isHot }
             .maxByOrNull { it.feelsLikeC!! }
             ?.let { return Headline.HeatTomorrow(peakC = it.feelsLikeC!!, peakAt = it.time) }
+
+        // The ground frost (19.3), the last rung (committente, 2 dic 2026): the night's frost when
+        // its air stays over zero. It speaks only when nothing else does, after the fog, the wind
+        // and the rain of today and tomorrow: said on two nights in three of the Po valley's
+        // winter, a frost higher up would hide them, and a clear, calm night is the fog's night
+        // too. Read on the rows from the hour we are in, so a frost already on the ground is
+        // still said; a night whose air freezes is the frost rung's alone, even by the edge of
+        // the hour we are in, which that rung does not read.
+        if (current.tempC > FROST_C) {
+            MorningFrost.ahead(hours, now)?.takeUnless { it.airFreezes }?.let { night ->
+                return Headline.Hoarfrost(from = night.from, lowC = night.lowC, ongoing = !night.from.isAfter(now))
+            }
+        }
 
         return null
     }

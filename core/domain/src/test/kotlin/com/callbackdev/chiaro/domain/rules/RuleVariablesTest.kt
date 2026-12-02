@@ -106,7 +106,7 @@ class RuleVariablesTest {
         assertEquals(LocalDateTime.of(2023, 10, 27, 20, 0), severe.at)
     }
 
-    /** The white glass ahead (19.3): the morning's frost at night, the air alone by day. */
+    /** The ground frost ahead (19.3): the morning's frost at night, the air alone by day. */
     @Test
     fun `frost is a boolean with the first frosty hour`() {
         assertEquals(0.0, resolve("next_12h.frost")!!.value, 0.0)

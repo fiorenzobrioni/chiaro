@@ -136,7 +136,7 @@ class MorningFrostTest {
     }
 
     @Test
-    fun `by day the glass is white only in a freezing air`() {
+    fun `by day the ground freezes only in a freezing air`() {
         val afternoon = morning.atTime(14, 0)
         assertFalse(MorningFrost.isNight(afternoon))
         assertFalse(MorningFrost.frosty(hour(afternoon, 3.0)))

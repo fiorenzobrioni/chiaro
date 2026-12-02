@@ -296,19 +296,24 @@ class AlertNotifierTest {
         assertEquals("Low -1°, high 9°.", lines[2])
     }
 
-    /** The glass (Fase 19.3): three degrees milder, the same night under a clear sky in a calm
-     * never freezes the air (a low of +2) and still whitens the glass — the sentence says so,
-     * and the night's line says what it asks, one line a night. */
+    /** The ground frost (Fase 19.3): three degrees milder, the same night under a clear sky in a
+     * calm never freezes the air (a low of +2) and still freezes the ground. The night's line says
+     * what it asks; the sentence says it only when nothing else does (committente, 2 dic 2026):
+     * with tomorrow's rain it is the rain, without it the frost. */
     @Test
-    fun `a clear calm night over zero leads with the frosty glass`() {
+    fun `a clear calm night over zero says the ground frost, after tomorrow's rain`() {
         val frosty = report().let { base ->
             base.copy(hourly = base.hourly.mapIndexed { i, h -> h.copy(tempC = nightAndDay[i] + 3.0, cloudCoverPct = 0, windKph = 4.0) })
         }
         post(evening().copy(lowC = 2.0), frosty)
+        assertTrue(collapsed(), collapsed().startsWith("Umbrella tomorrow"))
+        assertTrue(expanded(), expanded().lines().any { it.endsWith("Ground frost: possibly on the car by morning") })
+
+        val dry = frosty.copy(hourly = frosty.hourly.map { it.copy(condition = cloudy, precipChancePct = 10) })
+        post(evening().copy(lowC = 2.0, precipPct = 10), dry)
         val text = collapsed()
-        assertTrue(text, text.startsWith("Frosty glass from "))
+        assertTrue(text, text.startsWith("Ground frost from "))
         assertTrue(text, text.contains("low 2°"))
-        assertTrue(expanded(), expanded().lines().any { it.endsWith("Frost: white glass by morning") })
     }
 
     /** With no sentence to say (a day the ladder and the quiet day's own sentence have

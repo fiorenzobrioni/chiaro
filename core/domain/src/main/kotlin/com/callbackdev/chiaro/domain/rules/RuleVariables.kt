@@ -127,7 +127,7 @@ object RuleVariables {
                     }
                 }
             )
-            // The white glass ahead (Fase 19.3, 1 dic 2026): the morning's frost as Today's
+            // The ground frost ahead (Fase 19.3, 1 dic 2026): the morning's frost as Today's
             // sentence says it — at night the air less six degrees of clear, calm sky, by day
             // the air alone ([MorningFrost.frosty]) — with the first frosty hour as
             // `{trigger.time}`. «Ghiaccio domattina» reads it since then: until 19.3 the idea

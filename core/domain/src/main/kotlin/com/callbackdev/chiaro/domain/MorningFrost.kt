@@ -97,7 +97,7 @@ object MorningFrost {
         !time.toLocalTime().isBefore(EVENING) || time.toLocalTime().isBefore(MORNING)
 
     /**
-     * Whether the glass is white in [hour], at any time of the day (19.3, the rules'
+     * Whether the ground freezes in [hour], at any time of the day (19.3, the rules'
      * `next_Nh.frost`): at night the rule, by day the air alone. A clear, calm afternoon at
      * +3 °C is not a frosty one: the drop is the night sky's, and the sun has had its say.
      */

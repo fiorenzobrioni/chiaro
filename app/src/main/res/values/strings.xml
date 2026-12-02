@@ -62,11 +62,11 @@
     <string name="headline_mixed_tomorrow">Rain and snow tomorrow from %1$s</string>
     <string name="headline_frost">Frost around %1$s, low %2$s</string>
     <string name="headline_frost_brief">Frost around %1$s</string>
-    <!-- The frost on the glass (Fase 19.3): a clear, calm night freezes the ground under an air over zero. The low says the air does not freeze. -->
-    <string name="headline_hoarfrost">Frosty glass from %1$s, low %2$s</string>
-    <string name="headline_hoarfrost_brief">Frosty glass from %1$s</string>
-    <string name="headline_hoarfrost_now">Frosty glass now</string>
-    <string name="headline_hoarfrost_now_brief">Frosty glass</string>
+    <!-- The ground frost (Fase 19.3): a clear, calm night freezes the ground under an air over zero. «Ground frost», as the Met Office says it, never «on the glass»: the rule is measured on the ground. «Frost» alone is the air's. -->
+    <string name="headline_hoarfrost">Ground frost from %1$s, low %2$s</string>
+    <string name="headline_hoarfrost_brief">Ground frost from %1$s</string>
+    <string name="headline_hoarfrost_now">Ground frost now</string>
+    <string name="headline_hoarfrost_now_brief">Ground frost now</string>
     <!-- The heat (14.6, 27 Oct 2026): ahead of it, the day's peak feels-like and its hour; in
          it, when it lets up, with the peak while it is still to come; tomorrow's as the last
          rung. The brief register keeps the hour and drops the peak clause. -->
@@ -264,7 +264,7 @@
     <!-- The night bands (21 set 2026): the only temperature the app talks about
          before anybody is standing in it, so every band is a decision taken tonight. -->
     <string name="night_meaning_freezing">Freezing: ice on the glass by morning</string>
-    <string name="night_meaning_frost">Frost: white glass by morning</string>
+    <string name="night_meaning_frost">Ground frost: possibly on the car by morning</string>
     <string name="night_meaning_cold">A cold night, a coat if you go out</string>
     <string name="night_meaning_cool">A cool night, a sweater is enough</string>
     <string name="night_meaning_ajar">A cool night: leave the window ajar, a sweater if you go out</string>
@@ -621,7 +621,7 @@
     <string name="guide_today_title">Today</string>
     <string name="guide_today_p1">The sky at the top is not a photograph: it is computed for this minute from the height of the sun, the clouds, the rain and the moon, so at three in the morning under a clear sky it is the same deep blue you would see outside. The clouds are as many as this hour has, veils when they are high, their edge toward the sun the brighter one, and the sun and the moon show through a high veil but not behind a thick low deck; the stars come out only when the sky is dark and open, and they are the real ones: the sky in front of you facing south (north, where the noon sun stands in the north), each where it stands, with the Milky Way where it crosses on a dark, moonless night. The sun and the moon are drawn as they really look, but keep a strip of their own between the place name and the big number, so the distance between the moon and a star on the screen is not the one in the sky. Rain and snow fall only when they are really falling, fog is drawn when the hour is in fog, a thunderstorm flashes inside its clouds, and all of it moves with the wind blowing now; on the peak night of a strong meteor shower a trail crosses the dark every so often. The thin ribbon under it is the day from midnight to midnight, with the sky hour by hour: the part already gone is paler, the dot is the hour you are in, and sunrise and sunset are written underneath. Drag the dot along the ribbon, forward or back, and the sky above becomes that hour\'s, with its rain or snow and its temperature: the forecast for the hours to come, and for the hours already gone the models\' estimate, which is not a measurement and says so. Let go and it is now again.</string>
     <string name="guide_today_headline_title">The sentence</string>
-    <string name="guide_today_headline_body">When there is something worth saying — an umbrella around five, a thunderstorm at three, a chance of thunderstorms in the afternoon, frost by morning or frosty glass on a clear, calm night, heat in the afternoon, fog on the way, strong wind later, or tomorrow\'s umbrella — it is written under the big number. The sentence looks ahead: what is happening now, the big number already says. On a quiet day it says when the next rain is due and when it will be warmest: two facts from the forecast, never a filler.</string>
+    <string name="guide_today_headline_body">When there is something worth saying — an umbrella around five, a thunderstorm at three, a chance of thunderstorms in the afternoon, frost by morning, heat in the afternoon, fog on the way, strong wind later, tomorrow\'s umbrella, or ground frost on a clear, calm night when there is nothing else to say — it is written under the big number. The sentence looks ahead: what is happening now, the big number already says. On a quiet day it says when the next rain is due and when it will be warmest: two facts from the forecast, never a filler.</string>
     <string name="guide_today_rain_title">Is it about to rain?</string>
     <string name="guide_today_rain_body">Three places answer that: the sentence at the top, right below it the chances hour by hour, each with its bar, as tall as it is likely, and a line saying when the chance peaks, and in the details how many millimetres are expected today and over how many hours. Chiaro describes rain the way its data arrives — how likely, how much, from when to when.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>
@@ -703,7 +703,7 @@
 
     <string name="guide_widgets_title">The home widgets</string>
     <string name="guide_widgets_all_title">Three of them</string>
-    <string name="guide_widgets_all_body">At a glance: icon, temperature, place and the day\'s sentence, or the sky\'s state when there is nothing to warn about. Make it taller and wider, from three cells by two, and it adds the next hours, and on three rows the next days; resize it and it shows what fits, and its settings can lay the one-row card the other way round. In words: the same facts with nothing drawn on the card at all (no glyph, no pin, no mark), where the temperature is the drawing and the place is printed whole however long its name. The window: the sky of this hour over your place as the Today screen draws it, the moon as it looks and the stars that are there with the names of the brightest, where the window looks and the hour its sky is drawn for (the card repaints on the hour, and the sky moves on in between), and under it tonight\'s verdict or the next moment of light; taller, the moments you follow with their verdicts. Its settings can add the hour\'s temperature and word at the top left, with the next hours under the picture on the tall card, and can draw the sky behind the clouds, the stars and the moon where they stand whatever the weather: then the picture says “Behind the clouds”, and the words keep the forecast. On the nights that freeze the glass, from the evening until the frost is gone, the picture\'s edge turns white and says «Frosty glass from…»; the same settings can turn it off.</string>
+    <string name="guide_widgets_all_body">At a glance: icon, temperature, place and the day\'s sentence, or the sky\'s state when there is nothing to warn about. Make it taller and wider, from three cells by two, and it adds the next hours, and on three rows the next days; resize it and it shows what fits, and its settings can lay the one-row card the other way round. In words: the same facts with nothing drawn on the card at all (no glyph, no pin, no mark), where the temperature is the drawing and the place is printed whole however long its name. The window: the sky of this hour over your place as the Today screen draws it, the moon as it looks and the stars that are there with the names of the brightest, where the window looks and the hour its sky is drawn for (the card repaints on the hour, and the sky moves on in between), and under it tonight\'s verdict or the next moment of light; taller, the moments you follow with their verdicts. Its settings can add the hour\'s temperature and word at the top left, with the next hours under the picture on the tall card, and can draw the sky behind the clouds, the stars and the moon where they stand whatever the weather: then the picture says “Behind the clouds”, and the words keep the forecast.</string>
     <string name="guide_widgets_config_title">Setting one up</string>
     <string name="guide_widgets_config_body">Press and hold a widget to open its own settings: which place it watches (the active one, or a fixed place of its own), its background — including the same computed sky the app draws — how solid that background is, and which weather icons it draws with.</string>
     <string name="guide_widgets_honest_title">They never invent</string>
@@ -1447,8 +1447,8 @@
     <string name="var_next12_temp_min">the low of the next 12 hours</string>
     <string name="var_next12_temp_max">the high of the next 12 hours</string>
     <string name="var_next12_severe">severe weather in the next 12 hours</string>
-    <string name="var_next6_frost">frost on the glass in the next 6 hours</string>
-    <string name="var_next12_frost">frost on the glass in the next 12 hours</string>
+    <string name="var_next6_frost">ground frost in the next 6 hours</string>
+    <string name="var_next12_frost">ground frost in the next 12 hours</string>
     <string name="var_today_high">today\'s high</string>
     <string name="var_today_low">today\'s low</string>
     <string name="var_today_precip">today\'s rain chance</string>
@@ -1480,9 +1480,9 @@
     <string name="tpl_bike_name">Bike</string>
     <string name="tpl_bike_message" formatted="false">Good to ride: {current.temp_c} out, {next_6h.precip_chance_max} rain ahead.</string>
     <string name="tpl_ice_title">Ice tomorrow morning</string>
-    <string name="tpl_ice_desc">When the glass freezes in the next 12 hours: frost or ice.</string>
+    <string name="tpl_ice_desc">When the next 12 hours freeze: ground frost or ice.</string>
     <string name="tpl_ice_name">Ice</string>
-    <string name="tpl_ice_message" formatted="false">White glass: frost or ice from {trigger.time}.</string>
+    <string name="tpl_ice_message" formatted="false">Ground frost or ice from {trigger.time}.</string>
     <string name="tpl_snow_title">Snow tomorrow</string>
     <string name="tpl_snow_desc">When tomorrow\'s snow reaches at least 5 cm.</string>
     <string name="tpl_snow_name">Snow</string>
@@ -1861,10 +1861,6 @@
     <string name="widget_config_window_weather_note">The temperature and the sky\'s word at the top left of the picture, and nothing else; on the tall card, the next hours under the picture in place of the moments. The rest stays the sky\'s: the names and the sentence.</string>
     <string name="widget_config_window_bare">Behind the clouds</string>
     <string name="widget_config_window_bare_note">The sky as it really is, without this hour\'s clouds, veil, rain or snow: the stars, the moon and the sun where they stand. The picture says so, and the words keep the weather.</string>
-    <string name="widget_config_window_frost">Frost on the glass</string>
-    <string name="widget_config_window_frost_note">On the nights that freeze the glass, from the evening until the frost is gone: the picture\'s edge white and «Frosty glass from…» written on it. Not behind the clouds.</string>
-    <string name="window_frost_note">Frosty glass from %1$s</string>
-    <string name="window_frost_note_now">Frosty glass</string>
     <string name="window_form_strip">One row: the sky as a strip, the place and the sentence over it.</string>
     <string name="window_form_narrow">Two cells wide: the window with the place and the sentence, the names of the brightest things on it.</string>
     <string name="window_form_window">Two rows: the window, the place, tonight\'s verdict or the next moment of light, where it looks, and the names of the brightest things in it.</string>

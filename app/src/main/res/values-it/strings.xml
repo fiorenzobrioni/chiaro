@@ -56,11 +56,11 @@
     <string name="headline_mixed_tomorrow">Domani pioggia e neve dalle %1$s</string>
     <string name="headline_frost">Gelo verso le %1$s, minima %2$s</string>
     <string name="headline_frost_brief">Gelo verso le %1$s</string>
-    <!-- La brina sui vetri (Fase 19.3): la notte serena e calma che gela il suolo sotto un'aria sopra zero. La minima dice che l'aria non gela. -->
-    <string name="headline_hoarfrost">Brina sui vetri dalle %1$s, minima %2$s</string>
+    <!-- La brina (Fase 19.3): la notte serena e calma che gela il suolo sotto un'aria sopra zero. Generica, mai «sui vetri»: la regola è misurata sul suolo (committente, 2 dic 2026). La minima dice che l'aria non gela. -->
+    <string name="headline_hoarfrost">Brina dalle %1$s, minima %2$s</string>
     <string name="headline_hoarfrost_brief">Brina dalle %1$s</string>
-    <string name="headline_hoarfrost_now">Brina sui vetri adesso</string>
-    <string name="headline_hoarfrost_now_brief">Brina sui vetri</string>
+    <string name="headline_hoarfrost_now">Brina adesso</string>
+    <string name="headline_hoarfrost_now_brief">Brina adesso</string>
     <!-- Il caldo (14.6, 27 ott 2026): prima, il picco percepito del giorno e la sua ora; dentro,
          fino a quando, con il picco finché deve ancora venire; domani come ultimo gradino. -->
     <string name="headline_heat">Caldo: percepiti %1$s verso le %2$s</string>
@@ -253,7 +253,7 @@
     <!-- Le fasce della notte (21 set 2026): l\'unica temperatura di cui l\'app parla
          prima che qualcuno ci stia dentro, quindi ogni fascia è una decisione di stasera. -->
     <string name="night_meaning_freezing">Gelo: ghiaccio sui vetri al mattino</string>
-    <string name="night_meaning_frost">Brina: vetri bianchi al mattino</string>
+    <string name="night_meaning_frost">Brina: possibile sul vetro dell\'auto al mattino</string>
     <string name="night_meaning_cold">Notte fredda, cappotto se esci</string>
     <string name="night_meaning_cool">Notte fresca, basta una felpa</string>
     <string name="night_meaning_ajar">Notte fresca: finestra socchiusa, felpa se esci</string>
@@ -594,7 +594,7 @@
     <string name="guide_today_title">Oggi</string>
     <string name="guide_today_p1">Il cielo disegnato in cima non è una fotografia: è calcolato per questo minuto dall\'altezza del sole, dalle nuvole, dalla pioggia e dalla luna, così alle tre di notte con il sereno è lo stesso blu profondo che vedresti fuori. Le nuvole sono quante ne prevede quest\'ora, velate quando sono alte, con il bordo verso il sole più chiaro, e il sole e la luna si vedono attraverso un velo alto ma non dietro un banco basso e spesso; le stelle compaiono solo quando il cielo è buio e sgombro, e sono quelle vere: il cielo che hai davanti guardando a sud (a nord, dove a mezzogiorno il sole sta a nord), ognuna dove sta, con la Via Lattea dove passa nelle notti buie e senza luna. Il sole e la luna sono disegnati come sono davvero, ma tengono una striscia loro fra il nome del luogo e il numero grande, quindi la distanza fra la luna e una stella sullo schermo non è quella del cielo. La pioggia e la neve cadono solo quando cadono davvero, la nebbia è disegnata quando l\'ora è nella nebbia, un temporale lampeggia dentro le sue nuvole, e tutto si muove col vento di adesso; nella notte di picco di uno sciame di meteore importante, ogni tanto una scia attraversa il buio. Il nastro sottile sotto è la giornata da mezzanotte a mezzanotte, con il cielo ora per ora: la parte già passata è più tenue, il pallino è l\'ora in cui sei, e sotto ci sono l\'alba e il tramonto. Trascina il pallino lungo il nastro, avanti o indietro, e il cielo sopra diventa quello di quell\'ora, con la sua pioggia o la sua neve e la sua temperatura: la previsione per le ore che vengono, e per quelle già passate la stima dei modelli, che non è una misura e lo dice. Lascialo e torna adesso.</string>
     <string name="guide_today_headline_title">La frase</string>
-    <string name="guide_today_headline_body">Quando c\'è qualcosa che vale la pena dire — ombrello verso le cinque, temporale alle tre, qualche temporale possibile nel pomeriggio, gelo entro domattina o brina sui vetri in una notte serena e calma, caldo nel pomeriggio, nebbia in arrivo, vento forte nel pomeriggio, o l\'ombrello di domani — è scritto sotto il numero grande. La frase anticipa: quello che succede adesso lo dice già il numero grande. Nei giorni tranquilli dice quando è attesa la prossima pioggia e quando farà più caldo: due fatti della previsione, mai una frase di circostanza.</string>
+    <string name="guide_today_headline_body">Quando c\'è qualcosa che vale la pena dire — ombrello verso le cinque, temporale alle tre, qualche temporale possibile nel pomeriggio, gelo entro domattina, caldo nel pomeriggio, nebbia in arrivo, vento forte nel pomeriggio, l\'ombrello di domani, o la brina in una notte serena e calma se non c\'è altro da dire — è scritto sotto il numero grande. La frase anticipa: quello che succede adesso lo dice già il numero grande. Nei giorni tranquilli dice quando è attesa la prossima pioggia e quando farà più caldo: due fatti della previsione, mai una frase di circostanza.</string>
     <string name="guide_today_rain_title">Sta per piovere?</string>
     <string name="guide_today_rain_body">La risposta è in tre punti: la frase in cima, subito sotto le probabilità ora per ora, ciascuna con la sua barra, alta quanto è probabile, e una riga che dice quando la probabilità tocca il massimo, e nei dettagli quanti millimetri sono previsti oggi e per quante ore. Chiaro descrive la pioggia nella lingua in cui arrivano i dati: quanto è probabile, quanta, da che ora a che ora.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>
@@ -676,7 +676,7 @@
 
     <string name="guide_widgets_title">I widget sulla home</string>
     <string name="guide_widgets_all_title">Sono tre</string>
-    <string name="guide_widgets_all_body">A colpo d\'occhio: icona, temperatura, luogo e la frase della giornata, o lo stato del cielo quando non c\'è niente da segnalare. Allargala e alzala, da tre celle per due, e aggiunge le prossime ore, e su tre righe i prossimi giorni; ridimensionala e mostra quello che ci sta, e dalle sue impostazioni la card a una riga si può girare al contrario. In parole: gli stessi fatti senza niente di disegnato sulla card (nessuna icona, nessun segnaposto, nessun marchio), dove il disegno è la temperatura e il nome del luogo è stampato per intero per quanto sia lungo. La finestra: il cielo di quest\'ora sul tuo luogo come lo disegna la schermata Oggi, la luna com\'è e le stelle che ci sono con i nomi delle più luminose, la direzione in cui guarda e l\'ora per cui il cielo è disegnato (la card si ridipinge allo scoccare dell\'ora, e nel frattempo il cielo va avanti), e sotto il verdetto di stanotte o il prossimo momento di luce; più alta, i momenti che segui con i loro verdetti. Dalle sue impostazioni può aggiungere la temperatura e lo stato dell\'ora in alto a sinistra, con le prossime ore sotto l\'immagine sulla card alta, e può disegnare il cielo dietro le nuvole, le stelle e la luna dove stanno qualunque tempo faccia: allora l\'immagine scrive «Dietro le nuvole», e le parole restano quelle della previsione. Nelle notti che gelano il vetro, dalla sera finché la brina se ne va, il bordo dell\'immagine si fa bianco e c\'è scritto «Brina dalle…»; si spegne dalle stesse impostazioni.</string>
+    <string name="guide_widgets_all_body">A colpo d\'occhio: icona, temperatura, luogo e la frase della giornata, o lo stato del cielo quando non c\'è niente da segnalare. Allargala e alzala, da tre celle per due, e aggiunge le prossime ore, e su tre righe i prossimi giorni; ridimensionala e mostra quello che ci sta, e dalle sue impostazioni la card a una riga si può girare al contrario. In parole: gli stessi fatti senza niente di disegnato sulla card (nessuna icona, nessun segnaposto, nessun marchio), dove il disegno è la temperatura e il nome del luogo è stampato per intero per quanto sia lungo. La finestra: il cielo di quest\'ora sul tuo luogo come lo disegna la schermata Oggi, la luna com\'è e le stelle che ci sono con i nomi delle più luminose, la direzione in cui guarda e l\'ora per cui il cielo è disegnato (la card si ridipinge allo scoccare dell\'ora, e nel frattempo il cielo va avanti), e sotto il verdetto di stanotte o il prossimo momento di luce; più alta, i momenti che segui con i loro verdetti. Dalle sue impostazioni può aggiungere la temperatura e lo stato dell\'ora in alto a sinistra, con le prossime ore sotto l\'immagine sulla card alta, e può disegnare il cielo dietro le nuvole, le stelle e la luna dove stanno qualunque tempo faccia: allora l\'immagine scrive «Dietro le nuvole», e le parole restano quelle della previsione.</string>
     <string name="guide_widgets_config_title">Come si imposta</string>
     <string name="guide_widgets_config_body">Tieni premuto un widget per aprire le sue impostazioni: quale luogo guarda (quello attivo, o un luogo fisso suo), lo sfondo — compreso lo stesso cielo calcolato che disegna l\'app — quanto quello sfondo è coprente, e con quali icone del meteo disegna.</string>
     <string name="guide_widgets_honest_title">Non inventano</string>
@@ -1407,8 +1407,8 @@
     <string name="var_next12_temp_min">la minima delle prossime 12 ore</string>
     <string name="var_next12_temp_max">la massima delle prossime 12 ore</string>
     <string name="var_next12_severe">il maltempo nelle prossime 12 ore</string>
-    <string name="var_next6_frost">la brina sui vetri nelle prossime 6 ore</string>
-    <string name="var_next12_frost">la brina sui vetri nelle prossime 12 ore</string>
+    <string name="var_next6_frost">la brina nelle prossime 6 ore</string>
+    <string name="var_next12_frost">la brina nelle prossime 12 ore</string>
     <string name="var_today_high">la massima di oggi</string>
     <string name="var_today_low">la minima di oggi</string>
     <string name="var_today_precip">la pioggia di oggi</string>
@@ -1440,9 +1440,9 @@
     <string name="tpl_bike_name">Bici</string>
     <string name="tpl_bike_message" formatted="false">Si pedala: {current.temp_c} e pioggia al {next_6h.precip_chance_max}.</string>
     <string name="tpl_ice_title">Ghiaccio domattina</string>
-    <string name="tpl_ice_desc">Quando nelle prossime 12 ore il vetro gela: brina o ghiaccio.</string>
+    <string name="tpl_ice_desc">Quando nelle prossime 12 ore gela: brina o ghiaccio.</string>
     <string name="tpl_ice_name">Ghiaccio</string>
-    <string name="tpl_ice_message" formatted="false">Vetri bianchi: brina o ghiaccio dalle {trigger.time}.</string>
+    <string name="tpl_ice_message" formatted="false">Brina o ghiaccio dalle {trigger.time}.</string>
     <string name="tpl_snow_title">Neve domani</string>
     <string name="tpl_snow_desc">Quando la neve di domani arriva almeno a 5 cm.</string>
     <string name="tpl_snow_name">Neve</string>
@@ -1795,10 +1795,6 @@
     <string name="widget_config_window_weather_note">La temperatura e lo stato del cielo in alto a sinistra dell\'immagine, e nient\'altro; sulla card alta, le prossime ore sotto l\'immagine al posto dei momenti. Il resto resta del cielo: i nomi e la frase.</string>
     <string name="widget_config_window_bare">Dietro le nuvole</string>
     <string name="widget_config_window_bare_note">Il cielo com\'è davvero, senza le nuvole, il velo, la pioggia o la neve di quest\'ora: le stelle, la luna e il sole dove stanno. L\'immagine lo scrive, e le parole restano quelle del meteo.</string>
-    <string name="widget_config_window_frost">Brina sui vetri</string>
-    <string name="widget_config_window_frost_note">Nelle notti che gelano il vetro, dalla sera fino a quando la brina se ne va: il bordo dell\'immagine bianco e «Brina dalle…» scritto sopra. Dietro le nuvole non c\'è.</string>
-    <string name="window_frost_note">Brina dalle %1$s</string>
-    <string name="window_frost_note_now">Brina sui vetri</string>
     <string name="window_form_strip">Una riga: il cielo come una striscia, con il luogo e la frase sopra.</string>
     <string name="window_form_narrow">Due celle di larghezza: la finestra con il luogo e la frase, e i nomi delle cose più luminose.</string>
     <string name="window_form_window">Due righe: la finestra, il luogo, il verdetto di stanotte o il prossimo momento di luce, dove guarda, e i nomi delle cose più luminose che inquadra.</string>

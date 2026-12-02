@@ -285,13 +285,22 @@ class HeadlineEngineTest {
         assertNull(HeadlineEngine.headline(report(hours), now))
     }
 
-    /** The review of 2 dic 2026: a clear, calm night is the fog's night too, and the fog on the
-     * way is the warning that matters on the road; the glass waits for a night without it. */
+    /** The ground frost is the last rung (committente, 2 dic 2026): it speaks only when nothing
+     * else does. A clear, calm night is the fog's night too; a rain possible today or likely
+     * tomorrow is worth more than a white lawn. */
     @Test
-    fun `fog on the way outranks the frosty glass`() {
-        val hours = List(20) { i -> if (i == 12) Hour(fog, 5, tempC = 1.0) else Hour(clear, 5, tempC = if (i == 15) 1.0 else 7.0) }
-        val headline = HeadlineEngine.headline(clearAndCalm(report(hours)), now)
-        assertEquals(now.plusHours(12), (headline as Headline.Fog).at)
+    fun `fog, a rain possible today and tomorrow's umbrella all outrank the ground frost`() {
+        val frosty = List(30) { i -> Hour(clear, 5, tempC = if (i == 15) 1.0 else 7.0) }
+        assertTrue(HeadlineEngine.headline(clearAndCalm(report(frosty)), now) is Headline.Hoarfrost)
+
+        val foggy = frosty.mapIndexed { i, h -> if (i == 12) Hour(fog, 5, tempC = 1.0) else h }
+        assertEquals(now.plusHours(12), (HeadlineEngine.headline(clearAndCalm(report(foggy)), now) as Headline.Fog).at)
+
+        val maybe = frosty.mapIndexed { i, h -> if (i == 3) h.copy(pct = 55) else h }
+        assertTrue(HeadlineEngine.headline(clearAndCalm(report(maybe)), now) is Headline.WetMaybe)
+
+        val tomorrow = frosty.mapIndexed { i, h -> if (i == 22) Hour(rain, 90, tempC = 7.0) else h }
+        assertTrue(HeadlineEngine.headline(clearAndCalm(report(tomorrow)), now) is Headline.WetTomorrow)
     }
 
     @Test

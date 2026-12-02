@@ -569,7 +569,7 @@ object RuleText {
         Template(
             R.string.tpl_ice_title, R.string.tpl_ice_desc,
             R.string.tpl_ice_name, R.string.tpl_ice_message,
-            // The white glass, not the air at 0 °C (Fase 19.3, 1 dic 2026): the morning's frost
+            // The ground frost, not the air at 0 °C (Fase 19.3, 1 dic 2026): the morning's frost
             // the sentence says, which takes in the air's frost and the clear, calm nights that
             // freeze the ground over it. The rules already made from the idea keep their text.
             listOf(RuleCondition("next_12h.frost", RuleOp.EQ, 1.0))
