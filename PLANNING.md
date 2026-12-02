@@ -508,3 +508,39 @@ forma che sta in una riga», «Il widget «Le prossime ore» va via».
 ---
 
 ## Registro dal 2 dic 2026, dopo l'archivio 18
+
+## La review di controllo della Fase 19, e le correzioni (committente, 2 dic 2026)
+
+Il committente: «fai una review di controllo dell'implementazione fatta e poi apri una PR». La
+review del ramo contro `main` ha trovato due problemi e quattro cose minori. Cambia due decisioni
+dell'archivio 18 («19.3 — Le frasi della brina»): il posto della brina nella frase di Oggi e la
+frase della brina già sul vetro.
+
+### Cosa ha trovato, e cosa è cambiato
+
+- **La brina nascondeva la nebbia.** Stava nello stesso gradino del gelo, prima della nebbia in
+  arrivo; detta su due notti su tre dell'inverno in Insubria, dove il gelo era detto su una su
+  quattro, e in notti serene e calme, che sono anche quelle della nebbia, avrebbe taciuto
+  l'avviso che conta di più per chi guida. **Ora viene dopo la nebbia**; il gelo dell'aria resta
+  dov'era. Un test nuovo, «la nebbia in arrivo passa davanti alla brina».
+- **TalkBack non sentiva la brina della «Finestra».** La nota è dipinta nell'immagine e
+  l'immagine non aveva descrizione, «la didascalia dice quel che l'immagine mostra»; ma la
+  didascalia di notte è il verdetto del cielo. **Ora la nota della brina è la descrizione
+  dell'immagine**; senza brina resta nessuna. Un test che compone la card e la legge.
+- **La minima della brina già sul vetro era quella delle ore rimaste**, non della notte: alle
+  07:30 poteva dire «minima 2°» dopo una notte a 0,5°. **Ora «Brina sui vetri adesso»**, senza
+  minima.
+- **La riga della notte della sintesi della sera** poteva dire «Brina» sotto una frase «Gelo
+  verso le 08:00», quando l'aria gela solo dopo l'alba (la riga finisce all'alba, la brina legge
+  fino alle 10). Ora la brina della riga è solo quella di una notte la cui aria non gela.
+- **Lo strumento di misura** dice quando il suolo osservato copre meno del 95% delle ore di un
+  periodo, invece di lasciar cadere le notti in silenzio (a gennaio il file del decennio può non
+  avere ancora dicembre).
+- **Lasciato così, e detto**: le regole già fatte da «Ghiaccio domattina» non combaciano più
+  con l'idea, che il foglio offre di nuovo. È voluto: chi vuole il vetro aggiunge l'idea nuova,
+  chi tiene la vecchia tiene lo 0 °C con cui l'ha scritta (CHANGELOG, «Changed»).
+
+### Come è stato verificato
+
+`HeadlineEngineTest` (58), `AlertNotifierTest` (31), `WindowFrostTest` (4), poi la suite intera
+e il lint.

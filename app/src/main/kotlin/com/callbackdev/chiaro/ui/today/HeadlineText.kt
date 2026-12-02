@@ -153,7 +153,7 @@ object HeadlineText {
                 val low = Formats.temperature(headline.lowC, units.temperature, locale)
                 when {
                     headline.ongoing && brief -> context.getString(R.string.headline_hoarfrost_now_brief)
-                    headline.ongoing -> context.getString(R.string.headline_hoarfrost_now, low)
+                    headline.ongoing -> context.getString(R.string.headline_hoarfrost_now)
                     brief -> context.getString(R.string.headline_hoarfrost_brief, t(headline.from))
                     else -> context.getString(R.string.headline_hoarfrost, t(headline.from), low)
                 }

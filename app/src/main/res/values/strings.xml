@@ -65,7 +65,7 @@
     <!-- The frost on the glass (Fase 19.3): a clear, calm night freezes the ground under an air over zero. The low says the air does not freeze. -->
     <string name="headline_hoarfrost">Frosty glass from %1$s, low %2$s</string>
     <string name="headline_hoarfrost_brief">Frosty glass from %1$s</string>
-    <string name="headline_hoarfrost_now">Frosty glass, low %1$s</string>
+    <string name="headline_hoarfrost_now">Frosty glass now</string>
     <string name="headline_hoarfrost_now_brief">Frosty glass</string>
     <!-- The heat (14.6, 27 Oct 2026): ahead of it, the day's peak feels-like and its hour; in
          it, when it lets up, with the peak while it is still to come; tomorrow's as the last

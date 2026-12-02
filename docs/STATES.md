@@ -472,7 +472,10 @@ How the screens say it is §7's.
   §6). Where the air itself freezes, Today's sentence keeps «Gelo verso le…, minima…» as it
   always was; where it does not and the glass whitens, «Brina sui vetri dalle…, minima…» (the
   first frosty hour, and the night's coldest air, which says why the glass is the news), «Brina
-  sui vetri, minima…» once the frost is on it. The widgets say it in their brief form, the
+  sui vetri adesso» once the frost is on it, without a low: the hours left are not the night's.
+  **After the fog** (the review of 2 Dec 2026): the glass takes the rung after «Nebbia verso
+  le…», because a clear, calm night is the fog's night too, and the frost, said on two nights in
+  three of the Po valley's winter, would otherwise hide the warning that matters on the road. The widgets say it in their brief form, the
   summaries lead with it as with every sentence, and the evening summary's night line says
   «Brina: vetri bianchi al mattino» where it said «Notte fredda» (a low under zero keeps «Gelo:
   ghiaccio sui vetri»). The reader's rules read `next_6h.frost` and `next_12h.frost`, the rule

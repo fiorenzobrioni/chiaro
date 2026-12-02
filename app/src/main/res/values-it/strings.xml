@@ -59,7 +59,7 @@
     <!-- La brina sui vetri (Fase 19.3): la notte serena e calma che gela il suolo sotto un'aria sopra zero. La minima dice che l'aria non gela. -->
     <string name="headline_hoarfrost">Brina sui vetri dalle %1$s, minima %2$s</string>
     <string name="headline_hoarfrost_brief">Brina dalle %1$s</string>
-    <string name="headline_hoarfrost_now">Brina sui vetri, minima %1$s</string>
+    <string name="headline_hoarfrost_now">Brina sui vetri adesso</string>
     <string name="headline_hoarfrost_now_brief">Brina sui vetri</string>
     <!-- Il caldo (14.6, 27 ott 2026): prima, il picco percepito del giorno e la sua ora; dentro,
          fino a quando, con il picco finché deve ancora venire; domani come ultimo gradino. -->

@@ -4157,9 +4157,10 @@ notification to remove. What changed is **when** they speak:
 - **The frost on the glass is a sentence, one a night** (Fase 19.3, 1 Dec 2026, committente;
   `docs/STATES.md` §6 and §7): where the air itself freezes the Today sentence keeps «Gelo
   verso le 07:00, minima −2°»; where it stays over zero and a clear, calm night freezes the
-  ground, «Brina sui vetri dalle 05:00, minima +1°» on the same rung, the low saying why the
-  glass is the news, and «Brina sui vetri, minima +1°» once it is on it; the widgets' brief
-  «Brina dalle 05:00». The evening summary's night line says «Brina: vetri bianchi al
+  ground, «Brina sui vetri dalle 05:00, minima +1°», the low saying why the glass is the news,
+  and «Brina sui vetri adesso» once it is on it; the widgets' brief «Brina dalle 05:00». Its rung
+  is after the fog's (the review of 2 Dec 2026): a clear, calm night is the fog's night too, and
+  the fog is the warning that matters on the road. The evening summary's night line says «Brina: vetri bianchi al
   mattino» where it said «Notte fredda, cappotto se esci». Never a notification of its own:
   the reader's idea «Ghiaccio domattina» is the bell, and reads the same glass since that day.
 - **A storm possible on the day is a sentence, not a notification** (Fase 17.5, 19 nov 2026,

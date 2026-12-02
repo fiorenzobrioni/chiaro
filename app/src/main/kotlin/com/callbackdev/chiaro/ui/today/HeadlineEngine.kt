@@ -137,7 +137,8 @@ sealed interface Headline {
      * as it always was; this only where it does not. [from] is the first frosty hour, [lowC]
      * the night's coldest air from there on — the number that says the air does not freeze,
      * which is why the glass is the news. [ongoing] when [from] is the hour we are in: at
-     * 06:00 a frost that started at 03:00 is still on the glass.
+     * 06:00 a frost that started at 03:00 is still on the glass, and the sentence says so
+     * without a low, because the low of the hours left is not the night's.
      */
     data class Hoarfrost(val from: LocalDateTime, val lowC: Double, val ongoing: Boolean) : Headline
 
@@ -234,9 +235,10 @@ sealed interface Headline {
  *    storm, in the parts still ahead — after the umbrella, which names the hour rain comes,
  *    and before the heat, which a storm would break;
  * 3b. heat today (14.6, 27 Oct 2026): a feels-like of 32 °C ahead, or under way;
- * 4. frost by tomorrow mid-morning; where the air stays over zero, the frost on the glass of
- *    the night ahead (Fase 19.3, [Headline.Hoarfrost]) — one sentence a night;
+ * 4. frost by tomorrow mid-morning;
  * 5. fog inside twelve hours;
+ * 5b. where the air stays over zero, the frost on the glass of the night ahead (Fase 19.3,
+ *    [Headline.Hoarfrost]) — one sentence a night, after the fog since the review of 2 dic 2026;
  * 6. a strong wind now, or later today (24 set 2026, when the rows gained the wind);
  * 7. rain **possible** today — at least half, under the umbrella bar;
  * 8. rain likely **tomorrow**;
@@ -405,13 +407,6 @@ object HeadlineEngine {
             if (coldest != null && coldest.tempC <= FROST_C) {
                 return Headline.Frost(at = coldest.time, minC = coldest.tempC)
             }
-            // The glass (19.3): the same night when its air stays over zero. Read on the rows
-            // from the hour we are in, so a frost already on the glass is still said.
-            // A night whose air freezes is the step above's alone, even by the edge of the hour
-            // we are in, which it does not read.
-            MorningFrost.ahead(hours, now)?.takeUnless { it.airFreezes }?.let { night ->
-                return Headline.Hoarfrost(from = night.from, lowC = night.lowC, ongoing = !night.from.isAfter(now))
-            }
         }
 
         // Fog on the way, only while it is not foggy now: "Fog" is the hero's own word
@@ -420,6 +415,19 @@ object HeadlineEngine {
             val fogEnd = now.plusHours(FOG_LOOKAHEAD_HOURS)
             ahead.firstOrNull { !it.time.isAfter(fogEnd) && WmoCode.isFog(it.condition.wmoCode) }
                 ?.let { return Headline.Fog(at = it.time) }
+        }
+
+        // The glass (19.3): the night's frost when its air stays over zero. After the fog
+        // (the review of 2 dic 2026): a clear, calm night is the fog's night too, and the frost,
+        // said on two nights in three in the Po valley's winter where the air's frost was said on
+        // one in four, would hide the warning that matters most on the road. Read on the rows
+        // from the hour we are in, so a frost already on the glass is still said; a night whose
+        // air freezes is the frost rung's alone, even by the edge of the hour we are in, which
+        // that rung does not read.
+        if (current.tempC > FROST_C) {
+            MorningFrost.ahead(hours, now)?.takeUnless { it.airFreezes }?.let { night ->
+                return Headline.Hoarfrost(from = night.from, lowC = night.lowC, ongoing = !night.from.isAfter(now))
+            }
         }
 
         // The hero has no wind on it, and a gale is the day's fact whatever the sky is

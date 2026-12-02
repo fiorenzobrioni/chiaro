@@ -271,6 +271,12 @@ def main():
         info = meta[abbr]
         print(f"{abbr} {info['name']} ({part}, {info['height']:.0f} m)", file=sys.stderr)
         observed = observations(abbr, PERIODS)
+        # Said, not swallowed (the review of 2 dic 2026): a period short of its observations, a
+        # decade file not yet rolled over in January among the causes, drops nights silently.
+        for (start, end), obs in zip(PERIODS, observed):
+            seen = sum(value is not None for value in obs["t5_min"]) / len(obs["t5_min"])
+            if seen < 0.95:
+                print(f"   {start}..{end}: il suolo osservato copre il {seen:.0%} delle ore", file=sys.stderr)
         periods = []
         for (start, end), obs in zip(PERIODS, observed):
             _, count = hours_of(start, end)

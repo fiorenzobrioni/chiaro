@@ -76,6 +76,32 @@ class WindowFrostTest {
         assertNull(WindowSky.of(frosty(hour = 14))?.frost)
     }
 
+    /** The review of 2 dic 2026: the note is painted into the picture, so the picture says it to
+     * a reader who listens; without frost the picture says nothing, as before. */
+    @OptIn(androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi::class)
+    @Test
+    fun `the frost's note is the picture's description, for TalkBack`() {
+        fun descriptions(model: WidgetModel): List<String> {
+            val composed = kotlinx.coroutines.runBlocking {
+                androidx.glance.appwidget.GlanceRemoteViews().compose(app, DpSize(340.dp, 189.dp)) {
+                    WindowWidgetContent(model, com.callbackdev.chiaro.widget.widgetSchemes(app, model.settings.dynamicColor, model.settings.palette), null)
+                }
+            }
+            val view = composed.remoteViews.apply(app, android.widget.FrameLayout(app))
+            val found = ArrayList<String>()
+            fun walk(v: android.view.View) {
+                if (v is android.widget.ImageView) v.contentDescription?.let { found += it.toString() }
+                if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+            }
+            walk(view)
+            return found
+        }
+        val night = frosty(hour = 21)
+        val note = WindowPainter.frostNote(app, checkNotNull(WindowSky.of(night)?.frost))
+        assertTrue(descriptions(night).toString(), note in descriptions(night))
+        assertFalse(note in descriptions(night.copy(look = night.look.copy(windowFrost = false))))
+    }
+
     @Test
     fun `the glass is white at its corners, and the caption's strip stays clear`() {
         val night = frosty(hour = 21)

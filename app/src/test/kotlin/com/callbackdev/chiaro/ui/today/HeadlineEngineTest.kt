@@ -285,6 +285,15 @@ class HeadlineEngineTest {
         assertNull(HeadlineEngine.headline(report(hours), now))
     }
 
+    /** The review of 2 dic 2026: a clear, calm night is the fog's night too, and the fog on the
+     * way is the warning that matters on the road; the glass waits for a night without it. */
+    @Test
+    fun `fog on the way outranks the frosty glass`() {
+        val hours = List(20) { i -> if (i == 12) Hour(fog, 5, tempC = 1.0) else Hour(clear, 5, tempC = if (i == 15) 1.0 else 7.0) }
+        val headline = HeadlineEngine.headline(clearAndCalm(report(hours)), now)
+        assertEquals(now.plusHours(12), (headline as Headline.Fog).at)
+    }
+
     @Test
     fun `one sentence a night - the air's frost keeps its own`() {
         val hours = List(20) { i -> Hour(clear, 5, tempC = if (i == 15) -1.5 else 3.0) }
