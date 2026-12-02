@@ -18,12 +18,13 @@ sections are a normal size and live here alone.
 
 - **Ground frost.** On a clear, calm night the ground freezes, and the grass and the cars go
   white, even while the air stays above zero, which the app never said: it spoke of frost only
-  when the air itself fell to zero. Now, when nothing else is worth saying (fog, wind or rain come
-  first), Today says «Ground frost from 05:00, low 1°» (in Italian «Brina dalle 05:00, minima
-  1°»), the widgets and the summaries say it too, and the evening summary's night line says
-  «Ground frost: possibly on the car by morning». A freezing night still says «Frost around
-  07:00, low −2°», one sentence a night. Measured against the ground of 27 Swiss stations: at the
-  edge of the Po plain the air at zero caught one frozen night in four, this rule two in three.
+  when the air itself fell to zero. Now, on a quiet evening, Today's sentence says it in its
+  second half, «Dry for the next 7 days, ground frost tonight» (in Italian «Asciutto per i
+  prossimi 7 giorni, brina stanotte»), where it used to repeat tomorrow's range; and the evening
+  summary's night line says «Ground frost: possibly on the car by morning». Fog, wind and rain
+  still come first, and a freezing night still says «Frost around 07:00, low −2°». Measured
+  against the ground of 27 Swiss stations: at the edge of the Po plain the air at zero caught one
+  frozen night in four, this rule two in three.
 - **A finish for the widgets.** In a widget's settings, under its background, choose how a
   plain card is finished: flat as before, or one of three lights drawn from its own colour.
   *Glow* is a light in the upper-left corner that falls away into a deeper ground; *Glass* takes

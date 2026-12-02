@@ -468,24 +468,25 @@ How the screens say it is §7's.
   TIMED_UNTIL_LEAD`); the part was measured on the first day only (§11: in a part named on 91%
   of the days a storm comes), and from the fourth the clause has no when. Over all four parts no
   when either: «tutto il giorno» would read as a storm all day.
-- **The morning's frost is said, one sentence a night, and last** (Fase 19.3, 1–2 Dec 2026,
+- **The morning's frost is said in the quiet evening's sentence** (Fase 19.3, 1–2 Dec 2026,
   committente; §6). Where the air itself freezes, Today's sentence keeps «Gelo verso le…,
-  minima…» as it always was; where it does not and the ground freezes, «Brina dalle…, minima…»
-  (in English «Ground frost from…, low…»: «Frost» alone is the air's), the first frosty hour and
-  the night's coldest air, which says why the ground is the news; «Brina adesso» once it is on
-  the ground, without a low, because the hours left are not the night's. **Generic, never «sui
-  vetri»**: the rule is measured on the ground, not on the glass (§10). **The last rung**: it
-  speaks only when nothing else does, after the fog, the wind, the rain possible today and
-  tomorrow's umbrella, because it is said on two nights in three of the Po valley's winter and a
-  clear, calm night is the fog's night too. The widgets say it in their brief form, the summaries
-  lead with it as with every sentence, and the evening summary's night line says «Brina:
-  possibile sul vetro dell'auto al mattino» where it said «Notte fredda», whatever the sentence
-  above it says (a low under zero keeps «Gelo: ghiaccio sui vetri»). The reader's rules read
-  `next_6h.frost` and `next_12h.frost`, the rule at night and the air alone by day
-  (`MorningFrost.frosty`), and the idea «Ghiaccio domattina» reads `next_12h.frost` since that
-  day; the rules already made from it keep the 0 °C they were written with. Never: an hour's
-  icon or word, the day's icon, «Maltempo», a drawing (the window widget drew it for a day, and
-  stopped, committente, 2 Dec 2026).
+  minima…» as it always was. Where it does not and the ground freezes, the frost is no rung of
+  the ladder: it is **the second half of the quiet day's sentence, past the day's peak**, in
+  tomorrow's range's place, which only repeated the week's first row: «Asciutto per i prossimi 7
+  giorni, brina stanotte» («…, ground frost tonight»: «Frost» alone is the air's), «brina
+  adesso» once it is on the ground. By day the peak keeps its place, and anything the ladder says
+  (the fog, the wind, the rain of today and tomorrow) comes first. **No hour**: the rule is
+  measured on the night, and the ground often freezes right after sunset (on four frosty nights in
+  ten at 18:00, seen and said alike), an hour that reads oddly and helps nobody. **Never «sui
+  vetri»**: the rule is measured on the ground (§10). The widgets' brief register leaves a quiet
+  day to the sky's state, the frost with it; the summaries say the quiet sentence or its halves.
+  The evening summary's night line says «Brina: possibile sul vetro dell'auto al mattino» where it
+  said «Notte fredda», whatever the sentence above it (a low under zero keeps «Gelo: ghiaccio sui
+  vetri»). The reader's rules read `next_6h.frost` and `next_12h.frost`, the rule at night and the
+  air alone by day (`MorningFrost.frosty`), and the idea «Ghiaccio domattina» reads
+  `next_12h.frost` since that day; the rules already made from it keep the 0 °C they were written
+  with. Never: an hour's icon or word, the day's icon, «Maltempo», a drawing (the window widget
+  drew it for a day, and stopped, committente, 2 Dec 2026).
 - **Every reader inherits the state**: the headline, the alerts, the reader's rules, the
   widgets, the notifications. The engine lives in `:core:domain` and is called by the mapper
   precisely so that no screen reads the raw code and contradicts another.

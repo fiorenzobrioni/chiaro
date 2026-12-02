@@ -298,8 +298,8 @@ class AlertNotifierTest {
 
     /** The ground frost (Fase 19.3): three degrees milder, the same night under a clear sky in a
      * calm never freezes the air (a low of +2) and still freezes the ground. The night's line says
-     * what it asks; the sentence says it only when nothing else does (committente, 2 dic 2026):
-     * with tomorrow's rain it is the rain, without it the frost. */
+     * what it asks; the sentence says it as a quiet evening's second half (committente, 2 dic
+     * 2026): with tomorrow's rain the sentence is the rain, without it the frost. */
     @Test
     fun `a clear calm night over zero says the ground frost, after tomorrow's rain`() {
         val frosty = report().let { base ->
@@ -311,9 +311,7 @@ class AlertNotifierTest {
 
         val dry = frosty.copy(hourly = frosty.hourly.map { it.copy(condition = cloudy, precipChancePct = 10) })
         post(evening().copy(lowC = 2.0, precipPct = 10), dry)
-        val text = collapsed()
-        assertTrue(text, text.startsWith("Ground frost from "))
-        assertTrue(text, text.contains("low 2°"))
+        assertTrue(collapsed(), collapsed().startsWith("Ground frost tonight"))
     }
 
     /** With no sentence to say (a day the ladder and the quiet day's own sentence have

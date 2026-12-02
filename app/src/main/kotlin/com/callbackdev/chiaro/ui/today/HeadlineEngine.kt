@@ -129,20 +129,6 @@ sealed interface Headline {
      * afternoon is already the hero's number. */
     data class Frost(val at: LocalDateTime, val minC: Double) : Headline
 
-    /**
-     * The ground frost when the air stays over zero (Fase 19.3, 1 dic 2026;
-     * [com.callbackdev.chiaro.domain.MorningFrost]): a clear, calm night freezes the ground, and
-     * the grass, the roofs and the cars with it, under an air at +1 or +3 °C. Said as «Brina»,
-     * never «sui vetri» (committente, 2 dic 2026): the rule is measured on the ground, not on the
-     * glass. **One sentence a night**
-     * (committente, 1 dic 2026): where the air itself freezes it is [Frost], «Gelo verso le…»,
-     * as it always was; this only where it does not. [from] is the first frosty hour, [lowC]
-     * the night's coldest air from there on — the number that says the air does not freeze,
-     * which is why the glass is the news. [ongoing] when [from] is the hour we are in: at
-     * 06:00 a frost that started at 03:00 is still on the glass, and the sentence says so
-     * without a low, because the low of the hours left is not the night's.
-     */
-    data class Hoarfrost(val from: LocalDateTime, val lowC: Double, val ongoing: Boolean) : Headline
 
     /** Fog on the way inside twelve hours, while it is not foggy now. */
     data class Fog(val at: LocalDateTime) : Headline
@@ -188,6 +174,16 @@ sealed interface Headline {
 
             /** Past today's peak: tomorrow's range is the next thing to dress for. */
             data class Tomorrow(val lowC: Double, val highC: Double) : Warmth
+
+            /**
+             * Past today's peak, on a night whose ground freezes under an air that stays over
+             * zero (Fase 19.3, committente, 2 dic 2026; [com.callbackdev.chiaro.domain.MorningFrost]):
+             * «brina stanotte» in [Tomorrow]'s place, which only repeats the week's first row
+             * under it. No hour: the rule is measured on the night, and the ground often
+             * freezes right after sunset, an hour that reads oddly and helps nobody. [ongoing]
+             * when the frost is already on the ground («brina adesso»).
+             */
+            data class Frost(val ongoing: Boolean) : Warmth
         }
     }
 
@@ -242,10 +238,10 @@ sealed interface Headline {
  * 6. a strong wind now, or later today (24 set 2026, when the rows gained the wind);
  * 7. rain **possible** today — at least half, under the umbrella bar;
  * 8. rain likely **tomorrow**;
- * 9. heat **tomorrow** (14.6);
- * 10. where the air stays over zero, the ground frost of the night ahead (Fase 19.3,
- *    [Headline.Hoarfrost]): one sentence a night, and the last, since 2 dic 2026 (committente),
- *    so that it never hides the fog, the wind or the rain.
+ * 9. heat **tomorrow** (14.6).
+ *
+ * The ground frost of a night whose air stays over zero (Fase 19.3) is no rung: it is the
+ * second half of the quiet day's sentence in the evening ([calm], [Headline.Calm.Warmth.Frost]).
  *
  * Until 9 set 2026 the ladder stopped at step 3 and step 3 looked six hours out, so a
  * dry morning before a wet evening, a dry day before a wet tomorrow, a 60% afternoon
@@ -463,19 +459,6 @@ object HeadlineEngine {
             .maxByOrNull { it.feelsLikeC!! }
             ?.let { return Headline.HeatTomorrow(peakC = it.feelsLikeC!!, peakAt = it.time) }
 
-        // The ground frost (19.3), the last rung (committente, 2 dic 2026): the night's frost when
-        // its air stays over zero. It speaks only when nothing else does, after the fog, the wind
-        // and the rain of today and tomorrow: said on two nights in three of the Po valley's
-        // winter, a frost higher up would hide them, and a clear, calm night is the fog's night
-        // too. Read on the rows from the hour we are in, so a frost already on the ground is
-        // still said; a night whose air freezes is the frost rung's alone, even by the edge of
-        // the hour we are in, which that rung does not read.
-        if (current.tempC > FROST_C) {
-            MorningFrost.ahead(hours, now)?.takeUnless { it.airFreezes }?.let { night ->
-                return Headline.Hoarfrost(from = night.from, lowC = night.lowC, ongoing = !night.from.isAfter(now))
-            }
-        }
-
         return null
     }
 
@@ -523,7 +506,9 @@ object HeadlineEngine {
      *   still ahead and at least [CALM_PEAK_MARGIN_C] warmer than the hour we are in (a
      *   peak equal to the hero is the hero again); past it, tomorrow's range. With
      *   [yesterdayHighC] — yesterday's high as the history last wrote it — the peak says
-     *   how far today is from yesterday instead of its hour, from three degrees.
+     *   how far today is from yesterday instead of its hour, from three degrees. Past the
+     *   peak, on a night whose ground freezes under an air over zero, the ground frost in
+     *   tomorrow's range's place (Fase 19.3, 2 dic 2026).
      */
     fun calm(report: WeatherReport, now: LocalDateTime, yesterdayHighC: Double? = null): Headline.Calm? {
         val hours = report.hourly
@@ -574,8 +559,13 @@ object HeadlineEngine {
                 }
                 Headline.Calm.Warmth.Peak(at = peak.time, tempC = peak.tempC, vsYesterdayC = vsYesterday)
             } else {
-                report.daily.firstOrNull { it.date == today.plusDays(1) }
-                    ?.let { Headline.Calm.Warmth.Tomorrow(lowC = it.lowC, highC = it.highC) }
+                // The ground frost before tomorrow's range (19.3, committente, 2 dic 2026): a night
+                // whose air stays over zero and whose ground freezes. A night whose air freezes
+                // has said «Gelo» on the ladder already, and the quiet sentence is not asked.
+                MorningFrost.ahead(hours, now)?.takeUnless { it.airFreezes }
+                    ?.let { Headline.Calm.Warmth.Frost(ongoing = !it.from.isAfter(now)) }
+                    ?: report.daily.firstOrNull { it.date == today.plusDays(1) }
+                        ?.let { Headline.Calm.Warmth.Tomorrow(lowC = it.lowC, highC = it.highC) }
             }
 
         return if (dry == null && warmth == null) null else Headline.Calm(dry, warmth)

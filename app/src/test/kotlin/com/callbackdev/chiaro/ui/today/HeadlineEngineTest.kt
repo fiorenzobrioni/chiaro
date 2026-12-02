@@ -271,27 +271,32 @@ class HeadlineEngineTest {
     private fun clearAndCalm(report: WeatherReport, cloud: Int = 0) =
         report.copy(hourly = report.hourly.map { it.copy(cloudCoverPct = cloud, windKph = 4.0) })
 
+    /** The ground frost (19.3, committente, 2 dic 2026) is the quiet sentence's second half in
+     * the evening, in tomorrow's range's place: no rung of its own, no hour. */
     @Test
-    fun `a clear calm night over zero whitens the glass`() {
-        // 14:00 to 09:00: 7° all night, 1° at 05:00 — the air never freezes, the glass does.
+    fun `past the peak, a clear calm night over zero is the quiet sentence's frost`() {
+        // 14:00 to 09:00: 7° and flat, so the day's peak is behind; 1° at 05:00.
         val hours = List(20) { i -> Hour(clear, 5, tempC = if (i == 15) 1.0 else 7.0) }
-        val headline = HeadlineEngine.headline(clearAndCalm(report(hours)), now) as Headline.Hoarfrost
-        assertEquals(now.plusHours(15), headline.from)
-        assertEquals(1.0, headline.lowC, 0.001)
-        assertFalse(headline.ongoing)
-        // Under cloud the same air is only cold, and the sentence has nothing to say.
-        assertNull(HeadlineEngine.headline(clearAndCalm(report(hours), cloud = 100), now))
-        // Nor in a wind: the rows of the other tests carry none, and keep their sentences.
-        assertNull(HeadlineEngine.headline(report(hours), now))
+        val report = clearAndCalm(report(hours))
+        assertNull(HeadlineEngine.headline(report, now))
+        assertEquals(Headline.Calm.Warmth.Frost(ongoing = false), HeadlineEngine.calm(report, now)?.warmth)
+        // Under cloud the same air is only cold: tomorrow's range keeps its place.
+        assertFalse(HeadlineEngine.calm(clearAndCalm(report(hours), cloud = 100), now)?.warmth is Headline.Calm.Warmth.Frost)
+        // Nor in a wind: the rows of the other tests carry none.
+        assertFalse(HeadlineEngine.calm(report(hours), now)?.warmth is Headline.Calm.Warmth.Frost)
     }
 
-    /** The ground frost is the last rung (committente, 2 dic 2026): it speaks only when nothing
-     * else does. A clear, calm night is the fog's night too; a rain possible today or likely
-     * tomorrow is worth more than a white lawn. */
     @Test
-    fun `fog, a rain possible today and tomorrow's umbrella all outrank the ground frost`() {
+    fun `by day the peak keeps its place, the frost waits for the evening`() {
+        // 14:00 at 5°, 9° at 16:00: the peak is ahead, and the sentence says it.
+        val hours = List(20) { i -> Hour(clear, 5, tempC = when (i) { 0 -> 5.0; 2 -> 9.0; 15 -> 1.0; else -> 7.0 }) }
+        assertTrue(HeadlineEngine.calm(clearAndCalm(report(hours)), now)?.warmth is Headline.Calm.Warmth.Peak)
+    }
+
+    @Test
+    fun `fog, a rain possible today and tomorrow's umbrella all come before the quiet sentence`() {
         val frosty = List(30) { i -> Hour(clear, 5, tempC = if (i == 15) 1.0 else 7.0) }
-        assertTrue(HeadlineEngine.headline(clearAndCalm(report(frosty)), now) is Headline.Hoarfrost)
+        assertNull(HeadlineEngine.headline(clearAndCalm(report(frosty)), now))
 
         val foggy = frosty.mapIndexed { i, h -> if (i == 12) Hour(fog, 5, tempC = 1.0) else h }
         assertEquals(now.plusHours(12), (HeadlineEngine.headline(clearAndCalm(report(foggy)), now) as Headline.Fog).at)
@@ -306,18 +311,16 @@ class HeadlineEngineTest {
     @Test
     fun `one sentence a night - the air's frost keeps its own`() {
         val hours = List(20) { i -> Hour(clear, 5, tempC = if (i == 15) -1.5 else 3.0) }
-        val headline = HeadlineEngine.headline(clearAndCalm(report(hours)), now)
-        assertTrue(headline is Headline.Frost)
+        assertTrue(HeadlineEngine.headline(clearAndCalm(report(hours)), now) is Headline.Frost)
     }
 
     @Test
-    fun `a frost already on the glass is said as now`() {
-        // 06:30: the 06:00 hour whitens the glass, the rest of the morning does not.
+    fun `a frost already on the ground is said as now`() {
+        // 06:30, a flat cold morning (no peak a degree above the hour): the 06:00 hour freezes.
         val six = now.toLocalDate().plusDays(1).atTime(6, 0)
-        val hours = List(6) { i -> Hour(clear, 5, tempC = if (i == 0) 1.0 else 7.0) }
-        val headline = HeadlineEngine.headline(clearAndCalm(report(hours, start = six)), six.plusMinutes(30)) as Headline.Hoarfrost
-        assertTrue(headline.ongoing)
-        assertEquals(six, headline.from)
+        val hours = List(6) { i -> Hour(clear, 5, tempC = if (i == 0) 1.0 else 1.5) }
+        val report = clearAndCalm(report(hours, start = six))
+        assertEquals(Headline.Calm.Warmth.Frost(ongoing = true), HeadlineEngine.calm(report, six.plusMinutes(30))?.warmth)
     }
 
     @Test

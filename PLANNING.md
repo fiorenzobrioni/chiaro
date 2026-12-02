@@ -469,7 +469,7 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **19.3** Le frasi: la frase di Oggi, la notifica della sera, l'idea «Ghiaccio domattina», la riga della minima, IT/EN (Fase 19). Fatto il 1 dic 2026 (archivio 18, «19.3 — Le frasi della brina»): una frase per notte, l'idea legge il vetro.
 - [x] **19.4** Il vetro della «Finestra»: lo strato di brina, la scritta nell'immagine, lo switch nelle impostazioni (acceso di default, da confermare) (Fase 19). Fatto il 1 dic 2026 (archivio 18, «19.4 — Il vetro della «Finestra»»): acceso di default, il bianco senza contorno dopo l'osservazione del committente. **Tolto** il 2 dic 2026 dal committente («La brina senza disegno, generica e in fondo alla scala»).
 - [x] **19.5** La chiusura della Fase 19: la rilettura, i documenti, la guida, il CHANGELOG. Fatto il 2 dic 2026 (archivio 18, «19.5 — La chiusura della Fase 19»): la Fase 19 è chiusa.
-- [ ] **La brina, dal vivo** (archivio 18, «19.3»; «La brina senza disegno, generica e in fondo alla scala», 2 dic 2026): una notte serena e calma con l'aria sopra zero, sul telefono. La sera, se non c'è nebbia, vento o pioggia da dire, la frase di Oggi «Brina dalle…, minima…» e la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; il mattino, «Brina adesso», e il prato o il vetro dell'auto che dicono se era vero. Una sera con la pioggia di domani, che dice la pioggia. Una notte di gelo che resta «Gelo verso le…». L'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
+- [ ] **La brina, dal vivo** (archivio 18, «19.3»; «La brina nella frase tranquilla della sera», 2 dic 2026): una sera serena e calma con l'aria sopra zero, sul telefono. Dopo il picco, se non c'è nebbia, vento o pioggia da dire, la frase di Oggi «Asciutto per i prossimi N giorni, brina stanotte» (o «Prossima pioggia…, brina stanotte»); di giorno, prima del picco, la massima come sempre; la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; il mattino dopo, il prato o il vetro dell'auto che dicono se era vero. Una sera con la pioggia di domani, che dice la pioggia. Una notte di gelo che resta «Gelo verso le…». L'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
 
 ### Da decidere: se e quando
 
@@ -583,3 +583,37 @@ Dopo il parere sul valore della fase (le frasi valgono il loro peso, il vetro de
 brina; senza, la frase è la brina), i test della «Finestra» come in `main`; la suite intera e il
 lint. STATES §6 e §7, DESIGN, VISION §5.9 (la proposta e il disegno, fuori), la guida, il
 CHANGELOG, il README.
+
+## La brina nella frase tranquilla della sera (committente, 2 dic 2026)
+
+Il committente, dal telefono a Busnago: in Oggi la frase diceva «Brina dalle 18:00», dove l'app
+di prima diceva «Asciutto per i prossimi 7 giorni, domani tra 0 e 8». La brina, ultimo gradino
+della scala, prendeva il posto della frase della giornata tranquilla intera. Poi: «sembrano due
+info unite… questa seconda parte è utile o no?».
+
+### Cosa è cambiato
+
+- **La brina non è più un gradino**: è la seconda metà della frase tranquilla, dopo il picco
+  del giorno, al posto dell'escursione di domani, quando la notte gela il suolo con l'aria sopra
+  zero: «Asciutto per i prossimi 7 giorni, brina stanotte», «brina adesso» quando c'è già. Di
+  giorno, prima del picco, resta la massima; dopo mezzanotte la massima del giorno nuovo, come
+  sempre. `Headline.Hoarfrost` e le sue quattro stringhe vanno via; `Headline.Calm.Warmth.Frost`
+  le sostituisce. Cambia «La brina senza disegno, generica e in fondo alla scala» qui sopra.
+- **Perché l'escursione di domani**: delle due metà è la più debole, ripete la prima riga della
+  settimana sotto la frase, ed era lì perché dopo il picco la seconda metà avesse qualcosa da
+  dire. La brina è un fatto che la pagina non dice altrove. L'asciutto e il picco restano.
+- **Senza ora.** «Dalle 18:00» non era un errore: misurato sul file della fase, sulle notti che
+  la regola dice, la prima ora detta e la prima vista coincidono in mediana (quartili −1 e +2
+  ore), e il prato gela alle 18 già in quattro notti di brina su dieci (42% in Insubria). Ma
+  l'ora si legge male e non serve; «stanotte» è quel che la misura dice, la notte che gela.
+- **I widget**: la forma breve lascia la giornata tranquilla allo stato del cielo, e la brina
+  con lei. Le sintesi dicono la frase tranquilla o le sue metà.
+- Le immagini del README non cambiano: la notte della foto notturna (23 novembre) non gela con
+  k = 6; la sola notte di brina della registrazione è quella fra il 28 e il 29.
+
+### Come è stato verificato
+
+`HeadlineEngineTest` (dopo il picco la brina, di giorno il picco, la scala prima della frase
+tranquilla, il gelo, la brina già a terra), `CalmTextTest` («Asciutto per i prossimi 7 giorni,
+brina stanotte», «Brina adesso»), `AlertNotifierTest` (con la pioggia di domani la pioggia, senza
+«Ground frost tonight»); la suite intera e il lint. STATES §7, DESIGN, la guida, il CHANGELOG.
