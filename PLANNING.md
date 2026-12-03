@@ -469,7 +469,8 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **19.3** Le frasi: la frase di Oggi, la notifica della sera, l'idea «Ghiaccio domattina», la riga della minima, IT/EN (Fase 19). Fatto il 1 dic 2026 (archivio 18, «19.3 — Le frasi della brina»): una frase per notte, l'idea legge il vetro.
 - [x] **19.4** Il vetro della «Finestra»: lo strato di brina, la scritta nell'immagine, lo switch nelle impostazioni (acceso di default, da confermare) (Fase 19). Fatto il 1 dic 2026 (archivio 18, «19.4 — Il vetro della «Finestra»»): acceso di default, il bianco senza contorno dopo l'osservazione del committente. **Tolto** il 2 dic 2026 dal committente («La brina senza disegno, generica e in fondo alla scala»).
 - [x] **19.5** La chiusura della Fase 19: la rilettura, i documenti, la guida, il CHANGELOG. Fatto il 2 dic 2026 (archivio 18, «19.5 — La chiusura della Fase 19»): la Fase 19 è chiusa.
-- [ ] **La brina, dal vivo** (archivio 18, «19.3»; «La brina nella frase tranquilla della sera», 2 dic 2026): una sera serena e calma con l'aria sopra zero, sul telefono. Dopo il picco, se non c'è nebbia, vento o pioggia da dire, la frase di Oggi «Asciutto per i prossimi N giorni, brina stanotte» (o «Prossima pioggia…, brina stanotte»); di giorno, prima del picco, la massima come sempre; la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; il mattino dopo, il prato o il vetro dell'auto che dicono se era vero. Una sera con la pioggia di domani, che dice la pioggia. Una notte di gelo che resta «Gelo verso le…». L'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
+- [x] **La brina, dal vivo** (archivio 18, «19.3»; «La brina nella frase tranquilla della sera», 2 dic 2026): una sera serena e calma con l'aria sopra zero, sul telefono. Dopo il picco, se non c'è nebbia, vento o pioggia da dire, la frase di Oggi «Asciutto per i prossimi N giorni, brina stanotte» (o «Prossima pioggia…, brina stanotte»); di giorno, prima del picco, la massima come sempre; la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; il mattino dopo, il prato o il vetro dell'auto che dicono se era vero. Una sera con la pioggia di domani, che dice la pioggia. Una notte di gelo che resta «Gelo verso le…». L'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima. Provata dal committente fra il 2 e il 3 dic 2026 («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): la sera a Busnago «brina adesso» con la brina nei campi, due mattine di gelo con la brina su prati e auto a Cavenago e a Segrate, che l'app aveva dette «Gelo».
+- [ ] **La brina, quel che resta da vedere dal vivo** («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): una sera di sola brina con l'aria che resta sopra zero, e il mattino dopo il vetro dell'auto (le notti provate erano di gelo); la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; una sera con la pioggia di domani, che dice la pioggia; l'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
 
 ### Da decidere: se e quando
 
@@ -651,3 +652,23 @@ notte della sintesi della sera vince «Gelo: ghiaccio sui vetri al mattino».
 (la brina sulla riga di domani e su nessun'altra); la suite intera e il lint. Le immagini del
 README non cambiano: la notte prima della riga di domani della registrazione (24 novembre) non
 gela.
+
+## La brina dal vivo: Busnago, Cavenago, Segrate (committente, 3 dic 2026)
+
+Le prove del committente, con l'APK della PR #195:
+
+- **Busnago, 2 dic alle 19:35**: «Asciutto per i prossimi 7 giorni, brina adesso», e «una leggera
+  brina nei campi».
+- **Cavenago di Brianza, 3 dic alle 6:00 circa**: brina su prati e vetri delle auto, −2 °C. La
+  previsione che l'app leggeva: aria da 3,5° alle 18 a −2,6° alle 6 (−2,8° alle 8), nuvole fra
+  l'1 e il 51%, vento sotto i 5 km/h. Notte di gelo: «Gelo verso le 08:00, minima −3°», e la
+  regola della brina dalle 18; la riga di domani del 2 dic diceva «brina al mattino».
+- **Segrate, 3 dic alle 6:45 circa**: brina su prati e auto. La previsione: aria da 4,5° alle 18 a
+  −1,5° alle 8, sereno fino alle 3, vento 5 km/h. Notte di gelo anche lì, e la brina dalle 18.
+
+Tre notti, tre volte la brina vista dove la regola la diceva; nessun falso allarme ancora. Due
+erano notti di gelo, dove la frase è quella di prima: resta da vedere una notte di sola brina, con
+l'aria sopra zero, e il vetro dell'auto il mattino dopo, quella per cui la regola è nata. La
+casella «La brina, dal vivo» è spuntata e quel che resta passa a una sua.
+
+Il committente: «pronto a mergiare la PR in main».
