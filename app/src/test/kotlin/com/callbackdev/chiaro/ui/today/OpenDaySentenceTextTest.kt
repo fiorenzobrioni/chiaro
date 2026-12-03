@@ -37,6 +37,16 @@ class OpenDaySentenceTextTest {
         assertEquals("Sereno tutto il giorno", text(Sentence(listOf(Sky(WmoCode.CLEAR.code, allDay)), emptyList())))
     }
 
+    /** The morning's ground frost (Fase 19.3, 2 dic 2026): the last clause, tomorrow's row only. */
+    @Test
+    fun `the morning's frost is the last clause`() {
+        assertEquals(
+            "Sereno tutto il giorno, brina al mattino",
+            text(Sentence(listOf(Sky(WmoCode.CLEAR.code, allDay)), emptyList(), frost = true))
+        )
+        assertEquals("Coperto, pioggia nel pomeriggio, brina al mattino", text(Sentence(overcast, listOf(rain(DayPart.AFTERNOON)), frost = true)))
+    }
+
     @Test
     fun `the sky's stretches, each by its parts`() {
         val sky = listOf(Sky(WmoCode.CLEAR.code, listOf(DayPart.MORNING)), Sky(WmoCode.OVERCAST.code, listOf(DayPart.AFTERNOON, DayPart.EVENING)))

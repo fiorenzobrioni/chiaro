@@ -77,7 +77,7 @@ and the launcher are not in the pictures. The command that redraws them is in [B
 
 ## Features
 
-- 🌤️ **Today**: a sky computed from the sun, the clouds and the moon, and one sentence on what is coming.
+- 🌤️ **Today**: a sky computed from the sun, the clouds and the moon, and one sentence on what is coming (the umbrella's hour, a storm, the ground frost of a clear, calm night).
 - ☔ **The next two hours**: in northern Italy, the Alps, Germany and the United States, rain and snow a quarter of an hour at a time, and a sentence that says when it starts and stops, in minutes.
 - 🕐 **The next hours**: temperature as a curve, chance of rain, and the rest of the day as one timeline.
 - 📅 **The week**: seven days on one temperature scale. Open a day for its ribbon of light and sky, its shape in one sentence, then its hours.
@@ -121,7 +121,7 @@ and the launcher are not in the pictures. The command that redraws them is in [B
 
 The icon and the word of each hour are Chiaro's own reading of the forecast's physical fields
 (amounts, probability, temperature, visibility, humidity, clouds by layer), checked against what
-airports and satellites actually saw. The numbers on screen are the model's, with one exception
+airports, satellites and ground stations actually saw. The numbers on screen are the model's, with one exception
 measured to be worth it: the cloud of each hour is the average of three models, because against
 the satellite it is closer to the sky people saw than any one of them (right in 84% of the summer's
 daylight hours, against 77% for the model alone).

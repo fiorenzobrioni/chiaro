@@ -16,6 +16,16 @@ sections are a normal size and live here alone.
 
 ### Added
 
+- **Ground frost.** On a clear, calm night the ground freezes, and the grass and the cars go
+  white, even while the air stays above zero, which the app never said: it spoke of frost only
+  when the air itself fell to zero. Now, on a quiet evening, Today's sentence says it in its
+  second half, «Dry for the next 7 days, ground frost tonight» (in Italian «Asciutto per i
+  prossimi 7 giorni, brina stanotte»), where it used to repeat tomorrow's range; and the evening
+  summary's night line says «Ground frost: possibly on the car by morning», and tomorrow's row on
+  the week ends its sentence with «ground frost in the morning». Fog, wind and rain
+  still come first, and a freezing night still says «Frost around 07:00, low −2°». Measured
+  against the ground of 27 Swiss stations: at the edge of the Po plain the air at zero caught one
+  frozen night in four, this rule two in three.
 - **A finish for the widgets.** In a widget's settings, under its background, choose how a
   plain card is finished: flat as before, or one of three lights drawn from its own colour.
   *Glow* is a light in the upper-left corner that falls away into a deeper ground; *Glass* takes
@@ -103,6 +113,10 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **«Ice tomorrow morning» watches the ground frost.** The idea now rings for the frost of the
+  next twelve hours, the clear, calm nights over zero included, not only for an air below zero;
+  your own alerts can watch «ground frost in the next 6 or 12 hours» too. Alerts already made
+  from the idea keep what they were written with.
 - **Today's row is the rest of the day.** Its icon, its chance of rain and what it opens on
   (the rain, the gusts, the UV) are the hours still ahead, the ones its ribbon draws: a night of
   rain no longer puts a rain icon on a day of sun. The bar keeps the whole day's high and low,

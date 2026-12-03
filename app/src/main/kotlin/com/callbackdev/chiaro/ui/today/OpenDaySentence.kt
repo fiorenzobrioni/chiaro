@@ -33,6 +33,9 @@ import com.callbackdev.chiaro.domain.model.HourlyForecast
  * - **The day's possible storm is its last clause** (Fase 17.5, 19 nov 2026): «possibile qualche
  *   temporale nel pomeriggio», from the day's own field, never from an hour's state — no hour
  *   of such a day is a storm, or the code would have spoken and the field would be empty.
+ * - **The morning's ground frost is its very last clause** (Fase 19.3, committente, 2 dic 2026):
+ *   «brina al mattino», on tomorrow's row only, where the rule is measured
+ *   ([WeekDay.frost]).
  * - **Not today's row and not a closed one**: the caller's to keep (TodayWeek).
  */
 object OpenDaySentence {
@@ -95,7 +98,7 @@ object OpenDaySentence {
 
     /** [sky] is empty when a steady fall takes the whole day; [falls] when nothing falls;
      * [storm] null when no storm is possible beyond what the hours say. */
-    data class Sentence(val sky: List<Sky>, val falls: List<Fall>, val storm: Storm? = null)
+    data class Sentence(val sky: List<Sky>, val falls: List<Fall>, val storm: Storm? = null, val frost: Boolean = false)
 
     /**
      * The sentence of a day whose label is [dayCode] and whose hours are [day] (one local day,
@@ -108,7 +111,13 @@ object OpenDaySentence {
      * Null when it has nothing true to say: no hours, no sky to read, or a label the hours
      * cannot back.
      */
-    fun of(dayCode: Int, day: List<StripHour>, timed: Boolean = true, storm: List<DayPart> = emptyList()): Sentence? {
+    fun of(
+        dayCode: Int,
+        day: List<StripHour>,
+        timed: Boolean = true,
+        storm: List<DayPart> = emptyList(),
+        frost: Boolean = false
+    ): Sentence? {
         if (day.isEmpty()) return null
         val hours = day.map { it.hour }
         val label = WmoCode.of(dayCode)
@@ -125,8 +134,8 @@ object OpenDaySentence {
 
         val sky = if (falls.any { it.register == Register.FULL && it.allDay }) emptyList() else sky(dayCode, day)
         val possibleStorm = storm.takeIf { it.isNotEmpty() }?.let { Storm(it, timed) }
-        if (sky.isEmpty() && falls.isEmpty() && possibleStorm == null) return null
-        return Sentence(sky, falls, possibleStorm)
+        if (sky.isEmpty() && falls.isEmpty() && possibleStorm == null && !frost) return null
+        return Sentence(sky, falls, possibleStorm, frost)
     }
 
     /** How many runs of consecutive hours [wet] makes, by the instant as the ribbon's marks

@@ -55,6 +55,8 @@ object RuleText {
         "next_6h.temp_c_min" -> R.string.var_next6_temp_min
         "next_6h.temp_c_max" -> R.string.var_next6_temp_max
         "next_6h.wmo_severe" -> R.string.var_next6_severe
+        "next_6h.frost" -> R.string.var_next6_frost
+        "next_12h.frost" -> R.string.var_next12_frost
         "next_6h.feels_like_max_c" -> R.string.var_next6_feels_like
         "next_12h.feels_like_max_c" -> R.string.var_next12_feels_like
         "next_12h.precip_chance_max" -> R.string.var_next12_precip
@@ -567,7 +569,10 @@ object RuleText {
         Template(
             R.string.tpl_ice_title, R.string.tpl_ice_desc,
             R.string.tpl_ice_name, R.string.tpl_ice_message,
-            listOf(RuleCondition("next_12h.temp_c_min", RuleOp.LTE, 0.0))
+            // The ground frost, not the air at 0 °C (Fase 19.3, 1 dic 2026): the morning's frost
+            // the sentence says, which takes in the air's frost and the clear, calm nights that
+            // freeze the ground over it. The rules already made from the idea keep their text.
+            listOf(RuleCondition("next_12h.frost", RuleOp.EQ, 1.0))
         ),
         // The snow the day before (15.9, 29 Oct 2026): «neve domani almeno 5 cm» could not be
         // written until the registry read tomorrow's row. Five centimetres is where snow stops

@@ -2,6 +2,7 @@ package com.callbackdev.chiaro.ui.today
 
 import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.DayPart
+import com.callbackdev.chiaro.domain.MorningFrost
 import com.callbackdev.chiaro.domain.NowcastEngine
 import com.callbackdev.chiaro.domain.PossibleStorm
 import com.callbackdev.chiaro.domain.WmoCode
@@ -128,6 +129,7 @@ sealed interface Headline {
      * afternoon is already the hero's number. */
     data class Frost(val at: LocalDateTime, val minC: Double) : Headline
 
+
     /** Fog on the way inside twelve hours, while it is not foggy now. */
     data class Fog(val at: LocalDateTime) : Headline
 
@@ -172,6 +174,16 @@ sealed interface Headline {
 
             /** Past today's peak: tomorrow's range is the next thing to dress for. */
             data class Tomorrow(val lowC: Double, val highC: Double) : Warmth
+
+            /**
+             * Past today's peak, on a night whose ground freezes under an air that stays over
+             * zero (Fase 19.3, committente, 2 dic 2026; [com.callbackdev.chiaro.domain.MorningFrost]):
+             * «brina stanotte» in [Tomorrow]'s place, which only repeats the week's first row
+             * under it. No hour: the rule is measured on the night, and the ground often
+             * freezes right after sunset, an hour that reads oddly and helps nobody. [ongoing]
+             * when the frost is already on the ground («brina adesso»).
+             */
+            data class Frost(val ongoing: Boolean) : Warmth
         }
     }
 
@@ -227,6 +239,9 @@ sealed interface Headline {
  * 7. rain **possible** today — at least half, under the umbrella bar;
  * 8. rain likely **tomorrow**;
  * 9. heat **tomorrow** (14.6).
+ *
+ * The ground frost of a night whose air stays over zero (Fase 19.3) is no rung: it is the
+ * second half of the quiet day's sentence in the evening ([calm], [Headline.Calm.Warmth.Frost]).
  *
  * Until 9 set 2026 the ladder stopped at step 3 and step 3 looked six hours out, so a
  * dry morning before a wet evening, a dry day before a wet tomorrow, a 60% afternoon
@@ -491,7 +506,9 @@ object HeadlineEngine {
      *   still ahead and at least [CALM_PEAK_MARGIN_C] warmer than the hour we are in (a
      *   peak equal to the hero is the hero again); past it, tomorrow's range. With
      *   [yesterdayHighC] — yesterday's high as the history last wrote it — the peak says
-     *   how far today is from yesterday instead of its hour, from three degrees.
+     *   how far today is from yesterday instead of its hour, from three degrees. Past the
+     *   peak, on a night whose ground freezes under an air over zero, the ground frost in
+     *   tomorrow's range's place (Fase 19.3, 2 dic 2026).
      */
     fun calm(report: WeatherReport, now: LocalDateTime, yesterdayHighC: Double? = null): Headline.Calm? {
         val hours = report.hourly
@@ -542,8 +559,13 @@ object HeadlineEngine {
                 }
                 Headline.Calm.Warmth.Peak(at = peak.time, tempC = peak.tempC, vsYesterdayC = vsYesterday)
             } else {
-                report.daily.firstOrNull { it.date == today.plusDays(1) }
-                    ?.let { Headline.Calm.Warmth.Tomorrow(lowC = it.lowC, highC = it.highC) }
+                // The ground frost before tomorrow's range (19.3, committente, 2 dic 2026): a night
+                // whose air stays over zero and whose ground freezes. A night whose air freezes
+                // has said «Gelo» on the ladder already, and the quiet sentence is not asked.
+                MorningFrost.ahead(hours, now)?.takeUnless { it.airFreezes }
+                    ?.let { Headline.Calm.Warmth.Frost(ongoing = !it.from.isAfter(now)) }
+                    ?: report.daily.firstOrNull { it.date == today.plusDays(1) }
+                        ?.let { Headline.Calm.Warmth.Tomorrow(lowC = it.lowC, highC = it.highC) }
             }
 
         return if (dry == null && warmth == null) null else Headline.Calm(dry, warmth)

@@ -48,6 +48,15 @@ class CalmTextTest {
         assertEquals("Asciutto per i prossimi 7 giorni, domani tra 14° e 26°", text(calm))
     }
 
+    /** The ground frost (Fase 19.3, 2 dic 2026): the evening's second half, in tomorrow's range's
+     * place, with no hour and never «sui vetri». */
+    @Test
+    fun `a frosty evening's second half is the frost`() {
+        val frost = Headline.Calm(Headline.Calm.Dry.Days(7), Headline.Calm.Warmth.Frost(ongoing = false))
+        assertEquals("Asciutto per i prossimi 7 giorni, brina stanotte", text(frost))
+        assertEquals("Brina adesso", text(Headline.Calm(null, Headline.Calm.Warmth.Frost(ongoing = true))))
+    }
+
     @Test
     fun `the warmth alone keeps its capital`() {
         assertEquals("Massima 23° verso le 16:00", text(Headline.Calm(null, peak)))

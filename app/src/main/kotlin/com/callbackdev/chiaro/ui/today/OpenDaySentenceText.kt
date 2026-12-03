@@ -25,7 +25,9 @@ object OpenDaySentenceText {
         val locale = Locale.getDefault()
         val clauses = sky(context, sentence.sky, alone = sentence.falls.isEmpty() && sentence.storm == null) +
             sentence.falls.map { fall(context, it) } +
-            listOfNotNull(sentence.storm?.let { storm(context, it.parts, it.timed) })
+            listOfNotNull(sentence.storm?.let { storm(context, it.parts, it.timed) }) +
+            // The morning's ground frost (19.3), the very last clause: «brina al mattino».
+            listOfNotNull(context.getString(R.string.open_day_frost).takeIf { sentence.frost })
         if (clauses.isEmpty()) return null
         return clauses.mapIndexed { i, clause ->
             if (i == 0) clause.replaceFirstChar { it.titlecase(locale) } else clause

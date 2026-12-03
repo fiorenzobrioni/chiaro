@@ -338,6 +338,10 @@ object HeadlineText {
             }
             is Headline.Calm.Warmth.Tomorrow ->
                 context.getString(R.string.headline_tomorrow_range, deg(w.lowC), deg(w.highC))
+            // The ground frost (19.3), in the evening's second half: «brina stanotte».
+            is Headline.Calm.Warmth.Frost -> context.getString(
+                if (w.ongoing) R.string.headline_calm_frost_now else R.string.headline_calm_frost_tonight
+            )
         }
         return when {
             dry != null && warmth != null -> context.getString(

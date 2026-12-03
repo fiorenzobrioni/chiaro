@@ -1,6 +1,7 @@
 package com.callbackdev.chiaro.ui.today
 
 import com.callbackdev.chiaro.domain.DayPart
+import com.callbackdev.chiaro.domain.MorningFrost
 import com.callbackdev.chiaro.domain.NowcastEngine
 import com.callbackdev.chiaro.domain.PossibleStorm
 import com.callbackdev.chiaro.domain.RestOfDay
@@ -246,7 +247,15 @@ data class WeekDay(
      * the day's own field, and on today's row only the parts whose hours are not over
      * ([com.callbackdev.chiaro.domain.PossibleStorm.ahead]). Empty says nothing.
      */
-    val storm: List<DayPart> = emptyList()
+    val storm: List<DayPart> = emptyList(),
+    /**
+     * Whether the night that ends on this day's morning freezes the ground (Fase 19.3,
+     * committente, 2 dic 2026; [com.callbackdev.chiaro.domain.MorningFrost]), **on tomorrow's
+     * row only**: the rule is measured on the night ahead and said the day before (Heidke 0.57 in
+     * Insubria), and from the day after the forecast of cloud and wind it reads is not measured.
+     * The open day's sentence says «brina al mattino».
+     */
+    val frost: Boolean = false
 )
 
 /**
@@ -807,7 +816,8 @@ object TodayStateBuilder {
             hours = hours,
             sky = DaylightPhases.sky(report.hourly, day.date),
             storm = if (day.date == local.toLocalDate()) PossibleStorm.ahead(day, report.hourly, local)
-            else day.possibleStorm.orEmpty()
+            else day.possibleStorm.orEmpty(),
+            frost = day.date == local.toLocalDate().plusDays(1) && MorningFrost.night(report.hourly, day.date) != null
         )
     }
 }

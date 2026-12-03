@@ -6,6 +6,7 @@ import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.domain.settings.Units
 import com.callbackdev.chiaro.domain.settings.WindSpeedUnit
 import com.callbackdev.chiaro.domain.AlertEngine
+import com.callbackdev.chiaro.domain.MorningFrost
 import com.callbackdev.chiaro.domain.WeatherStateEngine
 import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.WeatherReport
@@ -122,6 +123,22 @@ object RuleVariables {
                         null
                     } else {
                         val hit = w.firstOrNull { AlertEngine.isSevere(it, report.location.elevationM) }
+                        if (hit != null) ResolvedValue(1.0, hourOf(hit, now)) else ResolvedValue(0.0)
+                    }
+                }
+            )
+            // The ground frost ahead (Fase 19.3, 1 dic 2026): the morning's frost as Today's
+            // sentence says it — at night the air less six degrees of clear, calm sky, by day
+            // the air alone ([MorningFrost.frosty]) — with the first frosty hour as
+            // `{trigger.time}`. «Ghiaccio domattina» reads it since then: until 19.3 the idea
+            // was the air at 0 °C, which misses most of the nights that whiten a car.
+            add(
+                RuleVariable("next_${hours}h.frost", RuleVariableKind.BOOLEAN) { report, now ->
+                    val w = report.hoursAhead(now, hours)
+                    if (w.isEmpty()) {
+                        null
+                    } else {
+                        val hit = w.firstOrNull(MorningFrost::frosty)
                         if (hit != null) ResolvedValue(1.0, hourOf(hit, now)) else ResolvedValue(0.0)
                     }
                 }

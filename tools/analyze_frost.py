@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""Analisi della brina del mattino (PLANNING, Fase 19, step 19.1) sul file di
+`tools/measure_frost.py`. Nessuna rete: si rifa' con soglie diverse quante volte serve.
+
+**La notte** e' quella che la frase di Oggi guarda gia' («Gelo verso le…», `HeadlineEngine`,
+`FROST_UNTIL`): dalle 18 della sera prima alle 10 del mattino, ora locale (Europe/Zurich). Una
+notte conta solo se l'osservazione ne copre almeno l'80%, e la previsione altrettanto.
+
+**Quel che si e' visto**, due bersagli:
+
+- **A, il suolo gelato**: la minima dell'aria a 5 cm sull'erba a 0 °C o meno in qualche ora
+  della notte. E' quel che MeteoSwiss misura, e l'approssimazione della brina che si usa: non e'
+  il vetro, e lo si scrive;
+- **B, il suolo gelato e saturo**: in una stessa ora il suolo a 0 °C o meno e la rugiada a 2 m
+  non piu' di 1 °C sotto il suolo, cioe' l'aria abbastanza umida da posare ghiaccio. Un
+  controllo di sensibilita': il grado di tolleranza e' una scelta, l'erba e' piu' fredda dei
+  5 cm.
+
+**Le regole** in gara, sulla previsione delle stesse ore:
+
+- **R0, oggi**: l'aria a 2 m a 0 °C o meno (la frase, la riga della minima, l'idea d'allerta);
+- **R1, la superficie del modello**: `soil_temperature_0cm` a 0 °C o meno (solo il giorno 1:
+  le corse precedenti non la portano);
+- **Rk, l'irraggiamento**: in qualche ora `t2 - k * sereno * calmo <= 0`, dove `sereno` e'
+  `1 - copertura/100` e `calmo` e' 1 col vento a `w` km/h o meno, 0 altrimenti; con o senza la
+  condizione d'umidita' `t2 - rugiada <= d`. Con k = 0 e' R0. La griglia si sceglie
+  sull'inverno, in pianura e nelle valli, per l'HSS sul bersaglio A al giorno 1, e si legge
+  poi sull'autunno, che non l'ha vista.
+
+Punteggi: POD (le notti viste che la regola ha detto), FAR (le notti dette che non c'erano),
+CSI, HSS (contro il caso, come per la nebbia, STATES §11), bias (dette / viste).
+
+    python tools/analyze_frost.py
+    python tools/analyze_frost.py tools/measurements/frost-2025-10-01-2026-11-30.json.gz
+"""
+
+import argparse
+import datetime as dt
+import glob
+import gzip
+import itertools
+import json
+import os
+import sys
+from zoneinfo import ZoneInfo
+
+LOCAL = ZoneInfo("Europe/Zurich")
+UTC = dt.timezone.utc
+EVENING, MORNING = 18, 10
+COVERAGE = 0.8
+SATURATION_TOLERANCE = 1.0
+
+LOWLAND = ("insubria", "plateau", "valleys")
+SLICES = [("insubria", ("insubria",)), ("altopiano", ("plateau",)), ("valli", ("valleys",)),
+          ("montagna", ("mountains",)), ("pianura e valli", LOWLAND)]
+PERIOD_NAMES = ["inverno 2025-26", "autunno 2026"]
+
+# Up to 10: the first run (1 Dec 2026) stopped at 6 and chose 6, a value on the grid's edge.
+GRID_K = list(range(0, 11))
+# 12 km/h is the calm the fog already reads (STATES, `FOG_CALM_KPH`).
+GRID_WIND = [5, 10, 12, 15, 20, None]
+GRID_DEW = [None, 2, 3, 5]
+
+
+def nights(period):
+    """(morning date, hour indices) for every night wholly inside the period."""
+    first = dt.datetime.fromisoformat(period["start"]).replace(tzinfo=UTC)
+    day = dt.date.fromisoformat(period["start"]) + dt.timedelta(days=1)
+    last = dt.date.fromisoformat(period["end"])
+    while day <= last:
+        start = dt.datetime.combine(day - dt.timedelta(days=1), dt.time(EVENING), LOCAL)
+        end = dt.datetime.combine(day, dt.time(MORNING), LOCAL)
+        a = int((start - first).total_seconds() // 3600)
+        b = int((end - first).total_seconds() // 3600)
+        if a >= 0 and b <= period["hours"]:
+            yield day, range(a, b)
+        day += dt.timedelta(days=1)
+
+
+def covered(series, hours):
+    return series is not None and sum(series[i] is not None for i in hours) >= COVERAGE * len(hours)
+
+
+def observed(obs, hours):
+    """(A, B, air) for one night, or None when the station saw too little of it."""
+    t5, td, t2 = obs["t5_min"], obs["td"], obs["t2_min"]
+    if not covered(t5, hours):
+        return None
+    ground = any(t5[i] is not None and t5[i] <= 0 for i in hours)
+    saturated = None
+    if covered(td, hours):
+        saturated = any(t5[i] is not None and td[i] is not None and t5[i] <= 0
+                        and td[i] - t5[i] >= -SATURATION_TOLERANCE for i in hours)
+    air = any(t2[i] is not None and t2[i] <= 0 for i in hours) if covered(t2, hours) else None
+    return ground, saturated, air
+
+
+def radiative(k, wind_cap, dew_gap):
+    """The rule Rk: some hour where the air less k degrees of clear, calm sky is at 0 °C or
+    under, and (with a dew gap) the air is that close to its dew point."""
+    def rule(fc, hours):
+        t2, cc, wind, td = fc.get("t2"), fc.get("cc"), fc.get("wind"), fc.get("td")
+        needed = [t2] + ([cc, wind] if k else []) + ([td] if dew_gap is not None else [])
+        if not all(covered(series, hours) for series in needed):
+            return None
+        for i in hours:
+            if t2[i] is None:
+                continue
+            cooling = 0.0
+            if k:
+                if cc[i] is None or wind[i] is None:
+                    continue
+                calm = wind_cap is None or wind[i] <= wind_cap
+                cooling = k * (1 - cc[i] / 100) * (1 if calm else 0)
+            if t2[i] - cooling > 0:
+                continue
+            if dew_gap is not None and (td[i] is None or t2[i] - td[i] > dew_gap):
+                continue
+            return True
+        return False
+    return rule
+
+
+def surface(fc, hours):
+    soil = fc.get("soil0")
+    if not covered(soil, hours):
+        return None
+    return any(soil[i] is not None and soil[i] <= 0 for i in hours)
+
+
+def rule_name(k, wind_cap, dew_gap):
+    if k == 0 and dew_gap is None:
+        return "R0 aria <= 0"
+    parts = [f"k={k}"]
+    if k:
+        parts.append(f"vento<={wind_cap}" if wind_cap is not None else "vento qualsiasi")
+    if dew_gap is not None:
+        parts.append(f"t2-rugiada<={dew_gap}")
+    return "Rk " + ", ".join(parts)
+
+
+def grid():
+    seen = set()
+    for k, wind_cap, dew_gap in itertools.product(GRID_K, GRID_WIND, GRID_DEW):
+        key = (k, wind_cap if k else None, dew_gap)
+        if key in seen:
+            continue
+        seen.add(key)
+        yield key
+
+
+class Table:
+    """The contingency counts of one rule on one set of nights."""
+
+    def __init__(self):
+        self.a = self.b = self.c = self.d = 0
+
+    def add(self, said, seen):
+        if said and seen:
+            self.a += 1
+        elif said:
+            self.b += 1
+        elif seen:
+            self.c += 1
+        else:
+            self.d += 1
+
+    @property
+    def n(self):
+        return self.a + self.b + self.c + self.d
+
+    def scores(self):
+        a, b, c, d = self.a, self.b, self.c, self.d
+        pod = a / (a + c) if a + c else float("nan")
+        far = b / (a + b) if a + b else float("nan")
+        csi = a / (a + b + c) if a + b + c else float("nan")
+        den = (a + c) * (c + d) + (a + b) * (b + d)
+        hss = 2 * (a * d - b * c) / den if den else float("nan")
+        bias = (a + b) / (a + c) if a + c else float("nan")
+        return pod, far, csi, hss, bias
+
+
+def evaluate(document, rule, lead, target, period_index, parts):
+    """The table of [rule] at [lead] against [target] (0 = A, 1 = B) on the nights of one
+    period at the stations of [parts]."""
+    table = Table()
+    for station in document["stations"]:
+        if station["slice"] not in parts:
+            continue
+        period = station["periods"][period_index]
+        fc = period.get(lead) or {}
+        for _, hours in nights(period):
+            seen = observed(period["obs"], hours)
+            if seen is None or seen[target] is None:
+                continue
+            said = rule(fc, hours)
+            if said is None:
+                continue
+            table.add(said, seen[target])
+    return table
+
+
+def row(label, table):
+    pod, far, csi, hss, bias = table.scores()
+    return (f"| {label} | {table.n} | {table.a + table.c} | {table.a + table.b} | {table.a} | "
+            f"{pod:.2f} | {far:.2f} | {csi:.2f} | {hss:.2f} | {bias:.2f} |")
+
+
+HEADER = ("| | notti | viste | dette | colpite | POD | FAR | CSI | HSS | bias |\n"
+          "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+
+
+def base_rates(document):
+    print("## Le notti viste: il suolo e l'aria (osservati)\n")
+    print("| fetta | periodo | notti | suolo <= 0 | saturo | aria <= 0 |")
+    print("|---|---|---:|---:|---:|---:|")
+    for name, parts in SLICES:
+        for p, period_name in enumerate(PERIOD_NAMES):
+            n = ground = saturated = air = 0
+            for station in document["stations"]:
+                if station["slice"] not in parts:
+                    continue
+                period = station["periods"][p]
+                for _, hours in nights(period):
+                    seen = observed(period["obs"], hours)
+                    if seen is None:
+                        continue
+                    n += 1
+                    ground += seen[0]
+                    saturated += bool(seen[1])
+                    air += bool(seen[2])
+            print(f"| {name} | {period_name} | {n} | {ground} | {saturated} | {air} |")
+    print()
+
+
+def use_mean_cloud(document):
+    """Replaces every forecast's cover with the mean of `best_match`'s and the witnesses' that
+    have the hour, rounded to the percent: the cover an hour of the app carries since 22 Nov
+    2026 (`ModelMean.sky`). `best_match`'s missing leaves the hour missing, as in the app.
+    False when the file has no witnesses (a file from before 19.2)."""
+    found = False
+    for station in document["stations"]:
+        for period in station["periods"]:
+            for lead in ("day0", "day1"):
+                fc = period.get(lead) or {}
+                witnesses = [s for s in (fc.get("witness_cc") or {}).values() if s]
+                if fc.get("cc") is None or not witnesses:
+                    continue
+                found = True
+                mean = []
+                for i, own in enumerate(fc["cc"]):
+                    if own is None:
+                        mean.append(None)
+                        continue
+                    values = [own] + [s[i] for s in witnesses if s[i] is not None]
+                    mean.append(int(sum(values) / len(values) + 0.5))
+                fc["cc"] = mean
+    return found
+
+
+def has_forecasts(document):
+    return any(period.get("day0") for station in document["stations"]
+               for period in station["periods"])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("file", nargs="?", help="il file di measure_frost.py (l'ultimo se manca)")
+    parser.add_argument("--top", type=int, default=8, help="quante regole della griglia stampare")
+    parser.add_argument("--cloud", choices=("mean", "best"), default="mean",
+                        help="la copertura dell'app, la media dei tre modelli (di norma), o "
+                             "quella del solo best_match, su cui e' stato misurato il 19.1")
+    parser.add_argument("--rule", help="la regola da leggere al posto della scelta della "
+                                       "griglia: k,vento (es. 5,12; vento 'any' per nessuna soglia)")
+    args = parser.parse_args()
+    path = args.file or sorted(glob.glob(os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "measurements", "frost-*.json.gz")))[-1]
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        document = json.load(handle)
+    cloud = "best_match"
+    if args.cloud == "mean":
+        cloud = "la media dei tre modelli" if use_mean_cloud(document) else \
+            "best_match (il file non ha i testimoni)"
+    print(f"# {os.path.basename(path)}, {len(document['stations'])} stazioni, "
+          f"copertura: {cloud}\n")
+
+    base_rates(document)
+    if not has_forecasts(document):
+        print("Nessuna previsione nel file: solo le osservazioni.")
+        return
+
+    # The grid, chosen on the winter, lowland and valleys, target A, day 1.
+    ranked = []
+    for key in grid():
+        table = evaluate(document, radiative(*key), "day0", 0, 0, LOWLAND)
+        ranked.append((table.scores()[3], key, table))
+    # A tie goes to the rule with fewer conditions: a wind cap or a dew gap that changes no
+    # night is a threshold with no reason.
+    ranked.sort(key=lambda item: (-round(item[0], 4),
+                                  (item[1][1] is not None) + (item[1][2] is not None),
+                                  item[1][0]))
+    print("## La griglia sull'inverno (pianura e valli, suolo gelato, giorno 1), per HSS\n")
+    print(HEADER)
+    for _, key, table in ranked[:args.top]:
+        print(row(rule_name(*key), table))
+    r0 = next(table for _, key, table in ranked if key == (0, None, None))
+    print(row(rule_name(0, None, None) + " (oggi)", r0))
+    print()
+    best = ranked[0][1]
+    chosen = "scelta"
+    if args.rule:
+        k, wind = args.rule.split(",")
+        best = (int(k), None if wind == "any" else int(wind), None)
+        chosen = "regola dell'app"
+
+    # The curve: for every k its best wind cap and dew gap on the winter, and what that rule
+    # does on the autumn it did not see. A peak inside the grid, not on its edge, is a choice.
+    print("## La curva di k (pianura e valli, suolo gelato, giorno 1)\n")
+    print("| k | la migliore sull'inverno | HSS inverno | HSS autunno | HSS autunno, Insubria |")
+    print("|---:|---|---:|---:|---:|")
+    for k in GRID_K:
+        top = next(item for item in ranked if item[1][0] == k)
+        rule = radiative(*top[1])
+        autumn = evaluate(document, rule, "day0", 0, 1, LOWLAND).scores()[3]
+        insubria = evaluate(document, rule, "day0", 0, 1, ("insubria",)).scores()[3]
+        print(f"| {k} | {rule_name(*top[1])} | {top[0]:.2f} | {autumn:.2f} | {insubria:.2f} |")
+    print()
+
+    contenders = [("R0 aria <= 0 (oggi)", radiative(0, None, None), ("day0", "day1")),
+                  ("R1 superficie del modello <= 0", surface, ("day0",)),
+                  (rule_name(*best) + f" ({chosen})", radiative(*best), ("day0", "day1"))]
+    for target, target_name in ((0, "A, suolo gelato"), (1, "B, suolo gelato e saturo")):
+        for p, period_name in enumerate(PERIOD_NAMES):
+            print(f"## {target_name}: {period_name}\n")
+            print(HEADER)
+            for name, parts in SLICES:
+                for label, rule, leads in contenders:
+                    for lead in leads:
+                        day = "giorno 1" if lead == "day0" else "un giorno prima"
+                        table = evaluate(document, rule, lead, target, p, parts)
+                        if table.n:
+                            print(row(f"{name} · {label} · {day}", table))
+            print()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

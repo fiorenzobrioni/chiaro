@@ -3338,7 +3338,8 @@ that said which row was which before it was read. Now:
   The three waiting states wear the same card with an info mark. Still the neutral ground, never a
   warning colour for the absence of a warning.
 - **The rule cards** take the same 24dp shape and a drawing of what the first condition watches
-  (frost for a temperature that must fall to zero), faded while the rule is off.
+  (frost for a temperature that must fall to zero, and since 19.3 for the ground frost,
+  `next_Nh.frost`), faded while the rule is off.
 - **The ideas live in the FAB's sheet** (14 ott 2026). They were cards in a sideways row
   (176 × 204dp) at the foot of the page until then, and later only while «I tuoi» was empty.
 
@@ -4135,6 +4136,22 @@ notification to remove. What changed is **when** they speak:
   day; from 38, out only in the morning and the evening — the thermometer's own range, now,
   and the UV. The two summaries carry the same line when their sentence does not say it. The
   Ministero della Salute's bulletins (three levels, 27 cities) stay out: no open feed per city.
+- **The ground frost is the quiet evening's second half** (Fase 19.3, 1–2 Dec 2026, committente;
+  `docs/STATES.md` §6 and §7): where the air itself freezes the Today sentence keeps «Gelo verso
+  le 07:00, minima −2°»; where it stays over zero and a clear, calm night freezes the ground, the
+  quiet day's sentence, past the day's peak, says «Asciutto per i prossimi 7 giorni, brina
+  stanotte» («Dry for the next 7 days, ground frost tonight») where it said «domani tra 0° e 8°»,
+  the week's first row again; «brina adesso» once it is on the ground. **One sentence, two facts,
+  as the quiet day's always was**: the frost takes the weakest half's place, and only in the
+  evening, never the dry spell's and never the day's peak. **No hour** (the ground often freezes
+  right after sunset, and «dalle 18:00» read oddly) and **never «sui vetri»**: the rule is measured
+  on the night and on the ground. The evening summary's night line says «Brina: possibile sul
+  vetro dell'auto al mattino» where it said «Notte fredda, cappotto se esci». Never a notification
+  of its own: the reader's idea «Ghiaccio domattina» is the bell, and reads the same frost since
+  that day. **On the week, tomorrow's row only**: the open day's last clause, «Sereno tutto il
+  giorno, brina al mattino», where the rule is measured; no other row says it. **Never a drawing**: the window widget's glass turned white on those nights for a day
+  (19.4), and stopped (committente, 2 Dec 2026): the sentence says it, and the drawing cost more
+  code and more of the sky than it told.
 - **A storm possible on the day is a sentence, not a notification** (Fase 17.5, 19 nov 2026,
   `docs/STATES.md` §7): on a day no hour of which is a storm, CAPE of 500 J/kg or more over an
   hour of measurable, probable rain says «Possibile qualche temporale nel pomeriggio». The Today

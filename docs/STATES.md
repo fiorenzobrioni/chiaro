@@ -34,6 +34,7 @@ Where it lives:
 | The veiled sky (§3, rule 6) | `tools/analyze_against_metar.py --veiled` | `tools/measurements/metar-*.json.gz` |
 | The sky of three models (§3, rule 6; §11) | `core/domain/.../ModelMean.kt`; `Witnesses.skyAt` and `withMeanSky` in the mapper; `tools/analyze_against_metar.py --sky-blend` | `ModelMeanTest`, `WitnessesTest`, `WeatherReportMapperTest`; `tools/measurements/metar-*.json.gz` |
 | Showers (§3, rule 3; §11) | `tools/measure_hazards.py`, `tools/analyze_against_metar.py --showers` | `tools/measurements/hazards-*.json.gz` (the winter's since 19 Nov 2026) |
+| The morning's frost (§6; §11) | `core/domain/.../MorningFrost.kt`; `tools/measure_frost.py`, `tools/analyze_frost.py`, workflow `Measure frost` | `MorningFrostTest`, `RuleVariablesTest`; `tools/measurements/frost-*.json.gz` |
 
 ---
 
@@ -94,6 +95,8 @@ What the app cannot do, said plainly: with no observations and no history it can
 | `VEILED_COVER_PCT` / `VEILED_LIGHT_PCT` | 80% / 50% | «Velato» (17 Nov 2026, rule 6): a cover from which the sky has no gap (Open-Meteo's own «overcast» bucket), under cloud that takes less than half the light (where rule 6's words of sun end). Measured against the satellite: the sun dominates in 73% of those hours (§10). At 90% of cover 308 hours instead of 368, sun in 70%: the provider's step kept. |
 | Layer opacity | low 1, middle 0.8, high 0.3 | What each layer takes of the light, against a low one's whole (the WMO cloud atlas: a high veil never stops the sun from casting shadows). The canvas uses the same numbers (`CloudLayers.lightTaken`). |
 | Wet day | 1 mm or 3 hours | The Met Office's «wet day»; three hours keeps a long soft drizzle (§6). |
+| `CLEAR_CALM_DROP_C` / `CALM_KPH` | 6 °C / 12 km/h | The morning's frost (§6): how far under the air a clear, calm night takes the ground, on the cover of three models, and the calm it needs, the fog's own. Measured against the ground MeteoSwiss observes at 5 cm (§11, «The morning's frost»): 5, 6 and 7 score the same on the winter, 6 holds the autumn in Insubria where 5 falls away, and says the frost a little less often than the ground freezes; any cap from 10 km/h scores within 0.01 of none. |
+| The frost's night | 18:00–10:00 | The night the frost is said for, from the evening before to where «by morning» has always ended for the frost sentence. |
 
 ## 3. The hour
 
@@ -379,6 +382,29 @@ storm is possible beside an icon or a strip that says there is one).
 
 How the screens say it is §7's.
 
+**The morning's frost** (Fase 19.2, 1–2 Dec 2026, `MorningFrost`): a night, from 18:00 the
+evening before to 10:00, **freezes the ground** — the grass, the roofs, the cars — when in some hour
+**the air at 2 m less 6 °C of clear, calm sky is at 0 °C or less**:
+`t − 6 × (1 − cover/100) × calm ≤ 0`, calm being a wind of 12 km/h or less (the fog's own calm,
+`FOG_CALM_KPH`), the cover the hour's as the app has it, the mean of three models (rule 6).
+
+- **A statement about a night, never a state.** No hour's icon or word, not the day's label, not
+  a hazard. Its first frosty hour is when the glass whitens; the night's coldest air says whether
+  the air itself freezes, the «Gelo» the app always said. A freezing air is always a frosty night,
+  at any sky and in any wind: the drop only adds nights to it.
+- **Why**: until 19.2 the app's only answer to «will I have to scrape the windscreen?» was the air
+  at 0 °C, which a clear, calm night beats by several degrees: the ground radiates its heat to a
+  cloudless sky and, with no wind to mix the air, freezes under +3 °C. At the edge of the Po plain
+  the air at 0 °C saw one frozen night in four in the winter and one in eight in the autumn; this
+  rule two in three and one in two (§11).
+- **By day the drop is not the sky's**: the rules' `next_Nh.frost` reads the rule at night and the
+  air alone by day (`MorningFrost.frosty`): a clear, calm afternoon at +3 °C is not a frosty one.
+- **No humidity, no surface of the model**: a condition on the dew point never scored, and the
+  model's own surface temperature (`soil_temperature_0cm`) scored under the rule and would cost a
+  tenth of a call (§11). The rule reads what the app already asks for.
+
+How the screens say it is §7's.
+
 ## 7. How the screens use the states
 
 - **The probability is printed from 20%** (`PROBABLE_PCT`), the floor under which the app never
@@ -442,6 +468,28 @@ How the screens say it is §7's.
   TIMED_UNTIL_LEAD`); the part was measured on the first day only (§11: in a part named on 91%
   of the days a storm comes), and from the fourth the clause has no when. Over all four parts no
   when either: «tutto il giorno» would read as a storm all day.
+- **The morning's frost is said in the quiet evening's sentence** (Fase 19.3, 1–2 Dec 2026,
+  committente; §6). Where the air itself freezes, Today's sentence keeps «Gelo verso le…,
+  minima…» as it always was. Where it does not and the ground freezes, the frost is no rung of
+  the ladder: it is **the second half of the quiet day's sentence, past the day's peak**, in
+  tomorrow's range's place, which only repeated the week's first row: «Asciutto per i prossimi 7
+  giorni, brina stanotte» («…, ground frost tonight»: «Frost» alone is the air's), «brina
+  adesso» once it is on the ground. By day the peak keeps its place, and anything the ladder says
+  (the fog, the wind, the rain of today and tomorrow) comes first. **No hour**: the rule is
+  measured on the night, and the ground often freezes right after sunset (on four frosty nights in
+  ten at 18:00, seen and said alike), an hour that reads oddly and helps nobody. **Never «sui
+  vetri»**: the rule is measured on the ground (§10). The widgets' brief register leaves a quiet
+  day to the sky's state, the frost with it; the summaries say the quiet sentence or its halves.
+  **Tomorrow's row** says it too, as the open day's last clause, «brina al mattino», and no other
+  row does: the rule is measured on the night ahead and said the day before (Heidke 0.57 in
+  Insubria), and from the day after the cloud and wind it reads are not measured.
+  The evening summary's night line says «Brina: possibile sul vetro dell'auto al mattino» where it
+  said «Notte fredda», whatever the sentence above it (a low under zero keeps «Gelo: ghiaccio sui
+  vetri»). The reader's rules read `next_6h.frost` and `next_12h.frost`, the rule at night and the
+  air alone by day (`MorningFrost.frosty`), and the idea «Ghiaccio domattina» reads
+  `next_12h.frost` since that day; the rules already made from it keep the 0 °C they were written
+  with. Never: an hour's icon or word, the day's icon, «Maltempo», a drawing (the window widget
+  drew it for a day, and stopped, committente, 2 Dec 2026).
 - **Every reader inherits the state**: the headline, the alerts, the reader's rules, the
   widgets, the notifications. The engine lives in `:core:domain` and is called by the mapper
   precisely so that no screen reads the raw code and contradicts another.
@@ -578,6 +626,17 @@ differences are the intended rounding tolerance (`measurable` accepts 0.0999… 
   in the Po valley. What it does not have is **a lead day past the first**, because the archive
   is the first hours of every run: the part of the day is said up to the third day, as a
   fall's is (17.5, §7), on the falls' measure and not its own.
+- **The morning's frost, measured on the ground, not on the glass** (1–2 Dec 2026, §11). No
+  network observes the frost on a car: MeteoSwiss's air at 5 cm over grass is the nearest
+  observation kept hour by hour, the DWD's real hoar frost (`REIF`) ended with its manual
+  observations (the last station in 2011), and the METARs say neither. The glass is a little
+  warmer than the grass, and the rule says the frost a little less often than the ground freezes
+  (bias 0.86 on the winter's plain and valleys); how much less the glass freezes is not measured.
+  **Where it does not hold**: the mountains' winter on the stricter target (the ground frozen with
+  the air near saturation), Heidke 0.43 against 0.40 for the air alone, saying it a fifth too
+  often: up there a dry air leaves the ground frozen with nothing on it. **Measured in
+  Switzerland**: the Insubric stations stand for the Po plain, ten kilometres from it; the plain
+  itself has no free ground observation.
 - **Out, for now**: hail (no Open-Meteo model forecasts it), ground ice after rain (a sentence
   or an alert, not an icon).
 - **«Maltempo» by the hour does not lose the big totals** (measured in the review of 19 Nov 2026,
@@ -1077,6 +1136,52 @@ mean of each number of `best_match`, IFS and UKMO, a model counting only whole a
 - **Against the METAR's okta**, the number of the tile and of the Sky's verdict: 2.77 → 2.22 okta
   by day and 2.92 → 2.22 by night, the class right 22% → 34% and 26% → 34% (summer).
 
+### The morning's frost (1–2 Dec 2026)
+
+Fase 19.1 and 19.2, `tools/measure_frost.py` (workflow `Measure frost`) and
+`tools/analyze_frost.py`, the file `tools/measurements/frost-2025-10-01-2026-11-30.json.gz`.
+27 MeteoSwiss stations in four slices (Insubria, the edge of the Po plain, under 400 m: Stabio,
+Magadino, Lugano, Locarno-Monti, Grono; the plateau, 300–600 m, twelve; the inner valleys under
+700 m, six; the mountains over 1 000 m, four). The night from 18:00 to 10:00, local time. Seen:
+**A**, the air at 5 cm over grass at 0 °C or less in some hour (`tre005hn`); **B**, the same with
+the dew point at 2 m no more than 1 °C under it, the air wet enough to lay ice. The forecast as
+the app reads it: `best_match`'s air and wind, the cover of three models (`best_match`, IFS,
+UKMO), the archive's first hours of every run («day 1») and the runs of the day before
+(`previous_day1`). The rule chosen on the winter 2025-26 (October to April), read on the autumn
+2026 (October and November).
+
+The nights seen (A, and the air at 2 m at 0 °C or less): Insubria 379 and 193 of 1 055 in the
+winter, 60 and 20 of 300 in the autumn; the plateau 1 263 and 703 of 2 531, 134 and 61 of 720; the
+valleys 678 and 387 of 1 266, 84 and 35 of 358; the mountains 710 and 623 of 844, 156 and 117 of
+240. In Insubria the ground freezes twice as many nights as the air in the winter, three times in
+the autumn.
+
+| Target A, Heidke (POD / FAR) | The air at 0 °C (the app until 19.2) | **The rule, day 1** | The rule, the day before |
+|---|---|---|---|
+| Insubria, winter | 0.29 (0.24 / 0.00) | **0.60** (0.68 / 0.21) | 0.57 |
+| Insubria, autumn | 0.17 (0.12 / 0.00) | **0.54** (0.52 / 0.24) | 0.55 |
+| The plateau, winter | 0.46 (0.48 / 0.04) | **0.68** (0.80 / 0.13) | 0.63 |
+| The plateau, autumn | 0.50 (0.39 / 0.02) | **0.74** (0.73 / 0.16) | 0.59 |
+| The valleys, winter | 0.25 (0.27 / 0.02) | **0.58** (0.68 / 0.10) | 0.55 |
+| The valleys, autumn | 0.25 (0.18 / 0.00) | **0.56** (0.56 / 0.23) | 0.53 |
+| The mountains, winter | 0.50 (0.76 / 0.00) | **0.71** (0.94 / 0.04) | 0.71 |
+| The mountains, autumn | 0.46 (0.56 / 0.02) | **0.71** (0.85 / 0.07) | 0.72 |
+
+- **Target B** goes the same way on the plain and the valleys (winter 0.34 → 0.60, autumn
+  0.33 → 0.62) and does not in the mountains' winter (0.40 → 0.43, bias 1.20): §10.
+- **The drop** (plain and valleys, day 1, winter → autumn, each with its best wind cap): 0 → 0.38 / 0.36, 2 → 0.47 / 0.46,
+  4 → 0.60 / 0.55, **5 → 0.64 / 0.62, 6 → 0.64 / 0.64, 7 → 0.64 / 0.66**, 8 → 0.63 / 0.60,
+  10 → 0.60 / 0.56; Insubria's autumn 0.48 at 5, 0.54 at 6, 0.62 at 7. Five was chosen first on
+  `best_match`'s own cover (19.1: 0.64 / 0.65 at 5 and 6 on the winter) and fell away in
+  Insubria's autumn on the cover the app reads, which is rarely cloudless; six by the
+  committente (2 Dec 2026), as good or better everywhere but the mountains' winter (0.71 against
+  0.73), and still under the ground's frequency (bias 0.86), where seven says the frost as often
+  as the ground freezes.
+- **The wind**: a cap from 10 km/h up scores within 0.01 of none; the fog's 12 km/h is kept, one
+  physics for both. **The dew point**: a condition `t − dew point ≤ d` never entered the best
+  rules. **The model's surface** (`soil_temperature_0cm`, day 1 only: the runs of the day before do
+  not carry it): Insubria 0.49 / 0.44, the plain and valleys 0.47 / 0.45, under the rule.
+
 ## 12. The witnesses
 
 Since 26 Oct 2026 every fetch asks Open-Meteo, beside the forecast, for the same hours from
@@ -1155,6 +1260,8 @@ dell'app», with its code review the same day. «Velato» was measured and propo
 `docs/planning/15-novembre-16-17.md` («La review del motore, punto 5») and built on 17 Nov 2026
 (`PLANNING.md`, «Velato»). The day's possible storm was measured in the review of 19 Nov 2026
 and built the same day (`PLANNING.md`, «Fase 17 — Il motore dopo la review esterna», point 3,
-and «17.4»). The day's rules were inherited from tweather's
+and «17.4»). The morning's frost was measured and built in the Fase 19 (`PLANNING.md`, «Il
+parabrezza no, la brina sì: la Fase 19» and the sections after it, 1–2 Dec 2026), born of a
+proposal for a windscreen widget that did not ship. The day's rules were inherited from tweather's
 phases 13b, 13c and 26 and refined on 24 Sep 2026 (`04-verso-1.1.0.md`, «La soglia del
 maltempo», «Neve a 0%»). The index of every archived section is `docs/planning/README.md`.

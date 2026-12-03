@@ -296,6 +296,24 @@ class AlertNotifierTest {
         assertEquals("Low -1°, high 9°.", lines[2])
     }
 
+    /** The ground frost (Fase 19.3): three degrees milder, the same night under a clear sky in a
+     * calm never freezes the air (a low of +2) and still freezes the ground. The night's line says
+     * what it asks; the sentence says it as a quiet evening's second half (committente, 2 dic
+     * 2026): with tomorrow's rain the sentence is the rain, without it the frost. */
+    @Test
+    fun `a clear calm night over zero says the ground frost, after tomorrow's rain`() {
+        val frosty = report().let { base ->
+            base.copy(hourly = base.hourly.mapIndexed { i, h -> h.copy(tempC = nightAndDay[i] + 3.0, cloudCoverPct = 0, windKph = 4.0) })
+        }
+        post(evening().copy(lowC = 2.0), frosty)
+        assertTrue(collapsed(), collapsed().startsWith("Umbrella tomorrow"))
+        assertTrue(expanded(), expanded().lines().any { it.endsWith("Ground frost: possibly on the car by morning") })
+
+        val dry = frosty.copy(hourly = frosty.hourly.map { it.copy(condition = cloudy, precipChancePct = 10) })
+        post(evening().copy(lowC = 2.0, precipPct = 10), dry)
+        assertTrue(collapsed(), collapsed().startsWith("Ground frost tonight"))
+    }
+
     /** With no sentence to say (a day the ladder and the quiet day's own sentence have
      * nothing on), the factual line stays — and its rain clause only from the headline's
      * «possible» floor: «rain 10%» and «rain 0%» are numbers nobody acts on. */

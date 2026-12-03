@@ -1489,6 +1489,8 @@ internal fun ruleIcon(rule: NotificationRule): ImageVector {
         temperature && (first.op == RuleOp.LT || first.op == RuleOp.LTE) && first.threshold <= 0.0 ->
             ChiaroIcons.frost
         temperature -> ChiaroIcons.dewPoint
+        // The ground frost (19.3), the drawing of the idea that reads it.
+        "frost" in id -> ChiaroIcons.frost
         "precip" in id || "rain" in id -> ChiaroIcons.precipitation
         "snow" in id -> ChiaroIcons.snowfall
         "uv" in id -> ChiaroIcons.uv

@@ -1123,3 +1123,67 @@ per nome e leggere dal punto giusto. Il registro del periodo corrente non c'è: 
 - L990: Le tre cose del 23 nov 2026: la riga di oggi, la tinta del cielo, il pareggio della frase (committente, 23 nov 2026)
 - L1094: «Cosa è cambiato» esce dall'app (committente, 23 nov 2026)
 - L1138: 18.6 — La chiusura della Fase 18 (committente, 23 nov 2026)
+
+## [18-novembre-23-dicembre-2.md](18-novembre-23-dicembre-2.md): PLANNING, archivio 18: 23 novembre-2 dicembre 2026: il nastro trascinato indietro, il sole e la luna dell'hero, le finiture dei widget, e la Fase 19
+
+- L15: Il nastro di Oggi si trascina anche indietro (committente, 23 nov 2026)
+  - L34: Serve una misura? No, e perché
+  - L53: Cosa è cambiato
+  - L76: Decisioni e deviazioni
+  - L96: Come è stato verificato
+- L117: Il piede di Oggi va a capo sul punto (committente, 23 nov 2026)
+  - L126: Cosa è cambiato
+  - L139: Decisioni e deviazioni
+  - L149: Come è stato verificato
+- L158: La review del nastro a due versi, e le correzioni (committente, 23 nov 2026)
+  - L164: Cosa è cambiato
+  - L192: Decisioni e deviazioni
+  - L203: Come è stato verificato
+- L213: Il sole e la luna dell'hero: la review e tre correzioni (committente, 24 nov 2026)
+  - L226: Cosa ha trovato la review
+  - L247: Cosa è cambiato
+  - L281: Decisioni e deviazioni
+  - L313: Come è stato verificato
+- L331: La review di controllo del sole e della luna, e le correzioni (committente, 24 nov 2026)
+  - L341: Cosa ha trovato
+  - L375: Cosa è cambiato
+  - L404: Decisioni e deviazioni
+  - L421: Come è stato verificato
+- L435: La review finale delle correzioni, e il piede di Oggi (committente, 24 nov 2026)
+  - L441: La review finale
+  - L454: Il piede di Oggi: lo spazio c'era
+  - L473: Come è stato verificato
+- L483: Lo snackbar di Oggi e il piede di Cielo: una regola per i tre tab (committente, 24 nov 2026)
+- L512: Il nastro di Cielo indietro: le prime ore della notte erano sereno (committente, 24 nov 2026)
+- L566: La review di controllo del nastro di Cielo indietro (committente, 24 nov 2026)
+- L607: «Stanotte» è stanotte: l'hero del Cielo resta sulla notte di fuori (committente, 27 nov 2026)
+- L648: Una finitura per lo sfondo dei widget (committente, 1 dic 2026)
+- L679: Le finiture riviste: l'Aurora due luci, il filo in tre pezzi (committente, 1 dic 2026)
+- L746: Le finiture provate sul telefono (committente, 1 dic 2026)
+- L763: La CI passa dal mirror di Google (committente, 1 dic 2026)
+- L783: I widget seguono le loro impostazioni (committente, 1 dic 2026)
+  - L794: Cosa è cambiato
+  - L807: Decisioni e deviazioni
+  - L815: Come è stato verificato
+- L823: I widget che seguono le impostazioni, provati sul telefono (committente, 1 dic 2026)
+- L833: Il parabrezza no, la brina sì: la Fase 19 (committente, 1 dic 2026)
+  - L842: La valutazione
+  - L861: Le decisioni del committente
+  - L877: Fase 19 — La brina: i passi
+  - L902: 19.1 — La misura: le fonti e lo strumento
+- L936: 19.1 — La misura della brina: i numeri (committente, 1 dic 2026)
+  - L947: Le notti viste
+  - L960: Le regole
+  - L989: Decisioni e deviazioni
+  - L1009: Come è stato verificato
+- L1016: Le prove sul telefono di fine novembre, chiuse (committente, 1 dic 2026)
+- L1034: 19.2 — La regola della brina (committente, 1–2 dic 2026)
+  - L1043: Cosa è cambiato rispetto al 19.1
+  - L1062: Decisioni e deviazioni
+- L1074: 19.3 — Le frasi della brina (committente, 1 dic 2026)
+  - L1085: Decisioni e deviazioni
+  - L1102: Come è stato verificato
+- L1108: 19.4 — Il vetro della «Finestra» (committente, 1 dic 2026)
+  - L1117: Decisioni e deviazioni
+  - L1136: Come è stato verificato
+- L1143: 19.5 — La chiusura della Fase 19 (committente, 2 dic 2026)

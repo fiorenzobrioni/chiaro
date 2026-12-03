@@ -168,10 +168,17 @@ object WeatherText {
      * on 14-15° wakes up near 16); under 21 it is the night a window can stay open on;
      * above it, the night that does not cool down, which is the only reason the number
      * matters at all.
+     *
+     * [frost] is the morning's frost of the same night (Fase 19.3, 1 dic 2026,
+     * `MorningFrost`): a clear, calm night freezes the ground under an air that stays over
+     * zero, and «a cold night, a coat if you go out» under a low of +2 was the line saying
+     * nothing of the windscreen. One line a night, as the sentence has it: the air at zero
+     * keeps its own, the glass takes the cold band's place.
      */
     @StringRes
-    fun nightMeaning(lowC: Double): Int = when {
+    fun nightMeaning(lowC: Double, frost: Boolean = false): Int = when {
         lowC <= 0 -> R.string.night_meaning_freezing
+        frost -> R.string.night_meaning_frost
         lowC < 5 -> R.string.night_meaning_cold
         lowC < 13 -> R.string.night_meaning_cool
         lowC < 16 -> R.string.night_meaning_ajar
