@@ -672,3 +672,25 @@ l'aria sopra zero, e il vetro dell'auto il mattino dopo, quella per cui la regol
 casella «La brina, dal vivo» è spuntata e quel che resta passa a una sua.
 
 Il committente: «pronto a mergiare la PR in main».
+
+## La sonda del 3 dic 2026: il bollettino senza allerte (committente, 3 dic 2026)
+
+La sonda mensile (workflow `Probe provider`, 3 dic 2026 alle 5:10) è uscita rossa, e il
+committente ha chiesto di verificare. **Il provider non c'entra**: i 46 luoghi, i modelli e il peso
+(9,1 chiamate a fetch) sono quelli di prima. È scattato il canale della Protezione Civile: «il CAP
+non ha blocchi info» e «nessuna area con il geocodice Zona di Allerta».
+
+**Il bollettino non è rotto: è un bollettino senza allerte.** `Cap_20261202_1409.xml` è di 353
+byte, un `<alert>` CAP 1.2 senza blocchi `info`, con la sola nota «Per la giornata di oggi:
+nessuna / Per la giornata di domani: nessuna»: nessuna criticità in tutta Italia per il 2 e il 3
+dicembre. **L'app lo legge giusto**: `DpcBulletinReader.toBulletin` prende i due giorni dalla
+data di invio, e senza blocchi nessuna zona ha un livello, cioè «Nessuna allerta» dappertutto; la
+nota non nomina regioni e non si mostra. Lo fissa già un test di `DpcBulletinReaderTest` («the
+bulletin always covers the day it was sent and the next, even when green»).
+
+**La sonda era troppo stretta**: voleva almeno un blocco e una zona, e in un giorno senza allerte
+non ce ne sono. Ora (`tools/probe_dpc.py`) un CAP senza blocchi passa se la nota dice «nessuna»
+per oggi e per domani; senza blocchi e senza quella nota scatta come prima, e così un CAP con
+blocchi ma senza zone. La riga della tabella dice «nessuna allerta oggi e domani». Provato sul
+bollettino del 2 dic e sui tre casi della sentinella. La prossima sonda è quella del 2 gennaio, o
+a mano dal tab Actions.

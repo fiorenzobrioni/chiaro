@@ -15,7 +15,11 @@ Python la scoperta dell'app alla lettera:
    5:23 del mattino quello di ieri deve esserci. Oltre [MAX_AGE_HOURS] la sentinella scatta;
 3. `files/xml/<stamp>.zip` e dentro `Cap_<stamp>.xml`: deve essere un CAP 1.2 con almeno un
    blocco `info` e aree con il geocodice «Zona di Allerta» (`DpcBulletinReader.ZONE_GEOCODE`),
-   cioe' il formato che il lettore dell'app sa leggere;
+   cioe' il formato che il lettore dell'app sa leggere; **oppure un bollettino senza allerte**,
+   senza blocchi e con la nota che dice «nessuna» per oggi e per domani (3 dic 2026: quello del
+   2 dic alle 14:09 e' cosi', 353 byte, e l'app lo legge giusto, «Nessuna allerta» ovunque:
+   `DpcBulletinReader.toBulletin` prende i due giorni dall'invio, e senza blocchi nessuna zona ha
+   un livello);
 4. `files/all/latest_all.zip`, il ripiego dell'app sulle reti non a consumo: una HEAD sola, per
    sapere che c'e' ancora e quanto pesa.
 
@@ -112,6 +116,17 @@ def stamp_time(stamp):
     return dt.datetime.strptime(stamp, "%Y%m%d_%H%M").replace(tzinfo=ROME)
 
 
+# «Per la giornata di oggi: nessuna» e «Per la giornata di domani: nessuna»: il bollettino che
+# non ha allerte da nessuna parte, senza blocchi `info` (3 dic 2026).
+ALL_CLEAR_DAYS = ("oggi", "domani")
+
+
+def all_clear(note):
+    """Se la nota del CAP dice «nessuna» per oggi e per domani."""
+    text = " ".join(note.lower().split())
+    return all(re.search(r"giornata di %s\s*:\s*nessuna" % day, text) for day in ALL_CLEAR_DAYS)
+
+
 def read_cap(zip_bytes):
     """Il `Cap_<stamp>.xml` dentro lo zip, letto quanto basta a sapere che e' il formato atteso."""
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as z:
@@ -130,10 +145,12 @@ def read_cap(zip_bytes):
             if (g.findtext(CAP_NS + "valueName") or "").strip() == ZONE_GEOCODE and (g.findtext(CAP_NS + "value") or "").strip():
                 zoned += 1
                 break
+    note = root.findtext(CAP_NS + "note") or ""
     return {
         "file": names[0].rsplit("/", 1)[-1],
         "identifier": root.findtext(CAP_NS + "identifier"),
         "sent": root.findtext(CAP_NS + "sent"),
+        "all_clear": all_clear(note),
         "infos": len(infos),
         "areas": len(areas),
         "zoned_areas": zoned,
@@ -184,9 +201,11 @@ def trips(result):
     if "error" in cap:
         out.append("bollettino DPC: il CAP non si legge (%s)" % cap["error"])
     elif cap:
-        if cap["infos"] == 0:
-            out.append("bollettino DPC: il CAP non ha blocchi info")
-        if cap["zoned_areas"] == 0:
+        # Senza blocchi, un bollettino senza allerte e' una risposta (3 dic 2026); senza blocchi
+        # e senza quella nota, e' un formato che il lettore dell'app non conosce.
+        if cap["infos"] == 0 and not cap.get("all_clear"):
+            out.append("bollettino DPC: il CAP non ha blocchi info, e la nota non dice «nessuna» per oggi e domani")
+        if cap["infos"] > 0 and cap["zoned_areas"] == 0:
             out.append("bollettino DPC: nessuna area con il geocodice «%s»" % ZONE_GEOCODE)
     fb = result.get("fallback") or {}
     if fb.get("status") != 200:
@@ -203,6 +222,8 @@ def line(result):
     if cap and "error" not in cap:
         parts.append("CAP %d KB, %d info, %d aree (%d con zona)"
                      % (cap["cap_bytes"] // 1024, cap["infos"], cap["areas"], cap["zoned_areas"]))
+        if cap.get("all_clear") and cap["infos"] == 0:
+            parts.append("nessuna allerta oggi e domani")
     elif cap:
         parts.append("CAP: %s" % cap["error"])
     else:

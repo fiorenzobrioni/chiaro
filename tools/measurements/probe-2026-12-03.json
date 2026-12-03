@@ -62,23 +62,23 @@
      },
      "2": {
       "model": null,
-      "share": 0.792
+      "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -91,24 +91,24 @@
       "share": 1.0
      },
      "2": {
-      "model": "icon_d2",
-      "share": 0.917
+      "model": null,
+      "share": null
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -181,24 +181,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_d2",
+      "share": 0.917
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -265,7 +265,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -288,11 +288,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -320,23 +320,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -383,24 +383,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.833
+      "model": "icon_d2",
+      "share": 0.958
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.75
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -414,19 +414,19 @@
      },
      "2": {
       "model": "icon_d2",
-      "share": 0.958
+      "share": 1.0
      },
      "3": {
-      "model": null,
-      "share": null
+      "model": "icon_eu",
+      "share": 0.917
      },
      "4": {
-      "model": null,
-      "share": null
+      "model": "icon_eu",
+      "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 1.0
      },
      "6": {
       "model": "icon_global",
@@ -503,24 +503,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_d2",
+      "share": 0.958
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -587,7 +587,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -610,11 +610,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -642,23 +642,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -703,20 +703,20 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.875
+      "model": "icon_d2",
+      "share": 0.958
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.75
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
@@ -734,19 +734,19 @@
      },
      "2": {
       "model": "icon_d2",
-      "share": 0.917
+      "share": 1.0
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.833
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
@@ -823,24 +823,24 @@
       "share": 1.0
      },
      "2": {
-      "model": "icon_d2",
-      "share": 0.917
+      "model": null,
+      "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.792
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -907,7 +907,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -930,11 +930,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -965,12 +965,12 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -1016,24 +1016,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.875
+      "model": "icon_d2",
+      "share": 0.958
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -1046,24 +1046,24 @@
       "share": null
      },
      "2": {
-      "model": "icon_d2",
-      "share": 0.958
+      "model": null,
+      "share": null
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.875
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -1136,20 +1136,20 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_d2",
+      "share": 0.958
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
@@ -1220,7 +1220,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -1243,11 +1243,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -1271,23 +1271,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -1334,23 +1334,23 @@
      },
      "2": {
       "model": "icon_d2",
-      "share": 0.917
+      "share": 1.0
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -1363,24 +1363,24 @@
       "share": 1.0
      },
      "2": {
-      "model": "icon_d2",
-      "share": 0.958
-     },
-     "3": {
-      "model": "icon_eu",
-      "share": 1.0
-     },
-     "4": {
       "model": null,
       "share": null
      },
-     "5": {
+     "3": {
       "model": null,
-      "share": 0.792
+      "share": 0.75
+     },
+     "4": {
+      "model": "icon_eu",
+      "share": 1.0
+     },
+     "5": {
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -1454,23 +1454,23 @@
      },
      "2": {
       "model": "icon_d2",
-      "share": 0.917
+      "share": 1.0
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.792
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.958
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -1537,7 +1537,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -1560,11 +1560,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -1588,23 +1588,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -1650,23 +1650,23 @@
      },
      "2": {
       "model": "icon_d2",
-      "share": 0.917
+      "share": 1.0
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -1679,24 +1679,24 @@
       "share": 1.0
      },
      "2": {
-      "model": "icon_d2",
-      "share": 0.958
+      "model": null,
+      "share": null
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.792
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -1770,23 +1770,23 @@
      },
      "2": {
       "model": "icon_d2",
-      "share": 0.917
+      "share": 1.0
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -1853,7 +1853,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -1876,11 +1876,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -1911,12 +1911,12 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -1973,12 +1973,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -1999,12 +1999,12 @@
       "share": null
      },
      "4": {
-      "model": null,
-      "share": null
+      "model": "icon_eu",
+      "share": 1.0
      },
      "5": {
-      "model": "icon_global",
-      "share": 1.0
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
@@ -2093,12 +2093,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -2165,7 +2165,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -2188,7 +2188,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -2212,23 +2212,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -2285,12 +2285,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -2307,20 +2307,20 @@
       "share": 1.0
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": "icon_global",
-      "share": 1.0
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -2405,12 +2405,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.958
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -2477,7 +2477,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -2500,7 +2500,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -2524,23 +2524,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -2595,12 +2595,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -2625,12 +2625,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -2715,12 +2715,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -2787,7 +2787,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -2810,7 +2810,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -2834,23 +2834,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -2896,12 +2896,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -2918,20 +2918,20 @@
       "share": 1.0
      },
      "3": {
-      "model": null,
-      "share": null
+      "model": "icon_eu",
+      "share": 1.0
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -3016,12 +3016,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -3088,7 +3088,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -3111,7 +3111,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -3142,12 +3142,12 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -3192,12 +3192,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -3222,12 +3222,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.75
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -3244,8 +3244,8 @@
       "share": null
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "4": {
       "model": "icon_eu",
@@ -3312,12 +3312,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -3384,7 +3384,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -3407,7 +3407,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -3434,12 +3434,12 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -3483,12 +3483,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -3513,8 +3513,8 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
@@ -3543,8 +3543,8 @@
       "share": null
      },
      "5": {
-      "model": "icon_global",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "6": {
       "model": null,
@@ -3603,12 +3603,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -3675,7 +3675,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -3698,7 +3698,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -3771,12 +3771,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -3801,12 +3801,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.958
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -3891,12 +3891,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -3963,7 +3963,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -3986,7 +3986,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -4010,11 +4010,11 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
@@ -4057,24 +4057,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_d2",
+      "share": 0.958
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -4088,7 +4088,7 @@
      },
      "2": {
       "model": "icon_d2",
-      "share": 0.917
+      "share": 0.958
      },
      "3": {
       "model": "icon_eu",
@@ -4099,12 +4099,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -4177,24 +4177,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_d2",
+      "share": 0.917
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -4261,7 +4261,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -4284,11 +4284,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -4316,23 +4316,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -4380,20 +4380,20 @@
       "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.792
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -4406,24 +4406,24 @@
       "share": 1.0
      },
      "2": {
-      "model": "icon_d2",
-      "share": 0.917
+      "model": null,
+      "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.75
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -4496,24 +4496,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.833
+      "model": "icon_d2",
+      "share": 0.917
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.792
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -4580,7 +4580,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -4603,11 +4603,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -4634,12 +4634,12 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -4686,23 +4686,23 @@
      },
      "2": {
       "model": null,
-      "share": 0.833
+      "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.75
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -4716,7 +4716,7 @@
      },
      "2": {
       "model": "icon_d2",
-      "share": 1.0
+      "share": 0.958
      },
      "3": {
       "model": "icon_eu",
@@ -4727,8 +4727,8 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 1.0
      },
      "6": {
       "model": "icon_global",
@@ -4805,24 +4805,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.833
+      "model": "icon_d2",
+      "share": 1.0
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.875
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -4889,7 +4889,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -4912,11 +4912,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -4940,23 +4940,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -5000,340 +5000,38 @@
      },
      "2": {
       "model": null,
-      "share": 0.833
+      "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
-     },
-     "4": {
-      "model": "icon_eu",
-      "share": 1.0
-     },
-     "5": {
-      "model": null,
-      "share": 0.833
-     },
-     "6": {
-      "model": "icon_global",
-      "share": 1.0
-     },
-     "7": {
-      "model": "icon_global",
-      "share": 1.0
-     }
-    },
-    "cloud_cover": {
-     "1": {
-      "model": "icon_d2",
-      "share": 1.0
-     },
-     "2": {
-      "model": "icon_d2",
-      "share": 1.0
-     },
-     "3": {
-      "model": "icon_eu",
-      "share": 1.0
-     },
-     "4": {
-      "model": "icon_eu",
-      "share": 1.0
-     },
-     "5": {
-      "model": null,
-      "share": null
-     },
-     "6": {
-      "model": "icon_global",
-      "share": 1.0
-     },
-     "7": {
-      "model": null,
-      "share": null
-     }
-    },
-    "precipitation": {
-     "1": {
-      "model": "icon_d2",
-      "share": 1.0
-     },
-     "2": {
-      "model": null,
-      "share": null
-     },
-     "3": {
-      "model": null,
-      "share": null
-     },
-     "4": {
-      "model": null,
-      "share": null
-     },
-     "5": {
-      "model": null,
-      "share": null
-     },
-     "6": {
-      "model": "icon_global",
-      "share": 1.0
-     },
-     "7": {
-      "model": "icon_global",
-      "share": 1.0
-     }
-    },
-    "visibility": {
-     "1": {
-      "model": "icon_eu",
-      "share": 1.0
-     },
-     "2": {
-      "model": "icon_eu",
-      "share": 1.0
-     },
-     "3": {
-      "model": null,
-      "share": 0.458
-     },
-     "4": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
-     },
-     "5": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
-     },
-     "6": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
-     },
-     "7": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
-     }
-    },
-    "relative_humidity_2m": {
-     "1": {
-      "model": "icon_d2",
-      "share": 1.0
-     },
-     "2": {
-      "model": null,
-      "share": 0.833
-     },
-     "3": {
-      "model": "icon_eu",
-      "share": 0.958
-     },
-     "4": {
-      "model": "icon_eu",
-      "share": 1.0
-     },
-     "5": {
       "model": null,
       "share": 0.708
      },
-     "6": {
-      "model": "icon_global",
-      "share": 1.0
-     },
-     "7": {
-      "model": "icon_global",
-      "share": 1.0
-     }
-    }
-   },
-   "quarters": {
-    "who": {
-     "temperature_2m": {
-      "model": "icon_d2",
-      "share": 1.0
-     },
-     "precipitation": {
-      "model": "icon_d2",
-      "share": 1.0
-     }
-    },
-    "model": "icon_d2",
-    "wet_hours": 1,
-    "flat": false,
-    "computed": true
-   },
-   "nulls": {
-    "current": {
-     "temperature_2m": 0.0,
-     "relative_humidity_2m": 0.0,
-     "apparent_temperature": 0.0,
-     "dew_point_2m": 0.0,
-     "precipitation": 0.0,
-     "weather_code": 0.0,
-     "pressure_msl": 0.0,
-     "wind_speed_10m": 0.0,
-     "wind_direction_10m": 0.0,
-     "wind_gusts_10m": 0.0,
-     "visibility": 0.0,
-     "cloud_cover": 0.0,
-     "uv_index": 0.0,
-     "cloud_cover_low": 0.0,
-     "cloud_cover_mid": 0.0,
-     "cloud_cover_high": 0.0,
-     "snowfall": 0.0,
-     "showers": 0.0
-    },
-    "hourly": {
-     "temperature_2m": 0.0,
-     "weather_code": 0.0,
-     "precipitation": 0.0,
-     "precipitation_probability": 0.0,
-     "is_day": 0.0,
-     "visibility": 0.0,
-     "cloud_cover": 0.0,
-     "apparent_temperature": 0.0,
-     "relative_humidity_2m": 0.0,
-     "dew_point_2m": 0.0,
-     "pressure_msl": 0.0,
-     "wind_speed_10m": 0.0,
-     "wind_direction_10m": 0.0,
-     "wind_gusts_10m": 0.0,
-     "uv_index": 0.0,
-     "cloud_cover_low": 0.0,
-     "cloud_cover_mid": 0.0,
-     "cloud_cover_high": 0.0,
-     "snowfall": 0.0,
-     "showers": 0.0,
-     "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
-     "cape": 0.0
-    },
-    "daily": {
-     "weather_code": 0.0,
-     "temperature_2m_max": 0.0,
-     "temperature_2m_min": 0.0,
-     "precipitation_probability_max": 0.0,
-     "uv_index_max": 0.0,
-     "precipitation_sum": 0.0,
-     "snowfall_sum": 0.0,
-     "wind_gusts_10m_max": 0.0,
-     "rain_sum": 0.0,
-     "showers_sum": 0.0
-    },
-    "minutely_15": {
-     "precipitation": 0.0,
-     "snowfall": 0.0
-    }
-   },
-   "witness_nulls": {
-    "icon_d2": {
-     "visibility": 1.0,
-     "relative_humidity_2m": 0.708
-    },
-    "icon_eu": {
-     "visibility": 0.637,
-     "relative_humidity_2m": 0.315
-    },
-    "icon_global": {
-     "visibility": 1.0,
-     "relative_humidity_2m": 0.0
-    },
-    "ecmwf_ifs": {
-     "visibility": 0.0,
-     "relative_humidity_2m": 0.0
-    },
-    "ecmwf_ifs025": {
-     "visibility": 1.0,
-     "relative_humidity_2m": 0.0
-    },
-    "gfs_global": {
-     "visibility": 0.0,
-     "relative_humidity_2m": 0.0
-    },
-    "ukmo_global_deterministic_10km": {
-     "visibility": 0.065,
-     "relative_humidity_2m": 0.065
-    },
-    "meteofrance_arome_france_hd": {
-     "visibility": 1.0,
-     "relative_humidity_2m": 0.69
-    },
-    "meteofrance_arome_france": {
-     "visibility": 1.0,
-     "relative_humidity_2m": 0.69
-    },
-    "meteofrance_arpege_europe": {
-     "visibility": 1.0,
-     "relative_humidity_2m": 0.387
-    },
-    "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
-    },
-    "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
-    }
-   }
-  },
-  {
-   "name": "Praga",
-   "country": "CZ",
-   "lat": 50.0755,
-   "lon": 14.4378,
-   "elevation": 251.0,
-   "models_present": [
-    "icon_d2",
-    "icon_eu",
-    "icon_global",
-    "ecmwf_ifs",
-    "ecmwf_ifs025",
-    "gfs_global",
-    "ukmo_global_deterministic_10km",
-    "meteofrance_arome_france_hd",
-    "meteofrance_arome_france",
-    "meteofrance_arpege_europe",
-    "knmi_harmonie_arome_europe",
-    "dmi_harmonie_arome_europe"
-   ],
-   "best_match_is": {
-    "temperature_2m": {
-     "1": {
-      "model": "icon_d2",
-      "share": 1.0
-     },
-     "2": {
-      "model": "icon_d2",
-      "share": 1.0
-     },
-     "3": {
-      "model": "icon_eu",
-      "share": 1.0
-     },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
-     },
-     "6": {
-      "model": "icon_global",
-      "share": 1.0
-     },
-     "7": {
-      "model": "icon_global",
-      "share": 1.0
-     }
-    },
-    "cloud_cover": {
-     "1": {
-      "model": "icon_d2",
-      "share": 1.0
-     },
-     "2": {
-      "model": "icon_d2",
+      "model": "icon_eu",
       "share": 0.917
      },
+     "6": {
+      "model": "icon_global",
+      "share": 0.958
+     },
+     "7": {
+      "model": "icon_global",
+      "share": 1.0
+     }
+    },
+    "cloud_cover": {
+     "1": {
+      "model": "icon_d2",
+      "share": 1.0
+     },
+     "2": {
+      "model": null,
+      "share": null
+     },
      "3": {
       "model": "icon_eu",
       "share": 1.0
@@ -5343,22 +5041,22 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.958
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
-      "model": "icon_global",
-      "share": 1.0
+      "model": null,
+      "share": null
      }
     },
     "precipitation": {
      "1": {
-      "model": null,
-      "share": null
+      "model": "icon_d2",
+      "share": 1.0
      },
      "2": {
       "model": null,
@@ -5377,8 +5075,8 @@
       "share": null
      },
      "6": {
-      "model": null,
-      "share": null
+      "model": "icon_global",
+      "share": 1.0
      },
      "7": {
       "model": "icon_global",
@@ -5422,23 +5120,23 @@
      },
      "2": {
       "model": null,
-      "share": 0.833
+      "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.75
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -5505,7 +5203,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -5528,11 +5226,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -5556,23 +5254,325 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
+    }
+   }
+  },
+  {
+   "name": "Praga",
+   "country": "CZ",
+   "lat": 50.0755,
+   "lon": 14.4378,
+   "elevation": 251.0,
+   "models_present": [
+    "icon_d2",
+    "icon_eu",
+    "icon_global",
+    "ecmwf_ifs",
+    "ecmwf_ifs025",
+    "gfs_global",
+    "ukmo_global_deterministic_10km",
+    "meteofrance_arome_france_hd",
+    "meteofrance_arome_france",
+    "meteofrance_arpege_europe",
+    "knmi_harmonie_arome_europe",
+    "dmi_harmonie_arome_europe"
+   ],
+   "best_match_is": {
+    "temperature_2m": {
+     "1": {
+      "model": "icon_d2",
+      "share": 1.0
+     },
+     "2": {
+      "model": "icon_d2",
+      "share": 0.958
+     },
+     "3": {
+      "model": null,
+      "share": 0.708
+     },
+     "4": {
+      "model": "icon_eu",
+      "share": 1.0
+     },
+     "5": {
+      "model": "icon_eu",
+      "share": 0.917
+     },
+     "6": {
+      "model": "icon_global",
+      "share": 0.958
+     },
+     "7": {
+      "model": "icon_global",
+      "share": 1.0
+     }
+    },
+    "cloud_cover": {
+     "1": {
+      "model": "icon_d2",
+      "share": 1.0
+     },
+     "2": {
+      "model": "icon_d2",
+      "share": 0.917
+     },
+     "3": {
+      "model": "icon_eu",
+      "share": 0.917
+     },
+     "4": {
+      "model": "icon_eu",
+      "share": 1.0
+     },
+     "5": {
+      "model": "icon_eu",
+      "share": 1.0
+     },
+     "6": {
+      "model": "icon_global",
+      "share": 1.0
+     },
+     "7": {
+      "model": "icon_global",
+      "share": 1.0
+     }
+    },
+    "precipitation": {
+     "1": {
+      "model": null,
+      "share": null
+     },
+     "2": {
+      "model": null,
+      "share": null
+     },
+     "3": {
+      "model": null,
+      "share": null
+     },
+     "4": {
+      "model": null,
+      "share": null
+     },
+     "5": {
+      "model": null,
+      "share": null
+     },
+     "6": {
+      "model": null,
+      "share": null
+     },
+     "7": {
+      "model": "icon_global",
+      "share": 1.0
+     }
+    },
+    "visibility": {
+     "1": {
+      "model": "icon_eu",
+      "share": 1.0
+     },
+     "2": {
+      "model": "icon_eu",
+      "share": 1.0
+     },
+     "3": {
+      "model": null,
+      "share": 0.458
+     },
+     "4": {
+      "model": "ecmwf_ifs",
+      "share": 1.0
+     },
+     "5": {
+      "model": "ecmwf_ifs",
+      "share": 1.0
+     },
+     "6": {
+      "model": "ecmwf_ifs",
+      "share": 1.0
+     },
+     "7": {
+      "model": "ecmwf_ifs",
+      "share": 1.0
+     }
+    },
+    "relative_humidity_2m": {
+     "1": {
+      "model": "icon_d2",
+      "share": 1.0
+     },
+     "2": {
+      "model": null,
+      "share": 0.875
+     },
+     "3": {
+      "model": null,
+      "share": 0.708
+     },
+     "4": {
+      "model": "icon_eu",
+      "share": 1.0
+     },
+     "5": {
+      "model": "icon_eu",
+      "share": 0.917
+     },
+     "6": {
+      "model": "icon_global",
+      "share": 0.958
+     },
+     "7": {
+      "model": "icon_global",
+      "share": 1.0
+     }
+    }
+   },
+   "quarters": {
+    "who": {
+     "temperature_2m": {
+      "model": "icon_d2",
+      "share": 1.0
+     },
+     "precipitation": {
+      "model": null,
+      "share": null
+     }
+    },
+    "model": "icon_d2",
+    "wet_hours": 0,
+    "flat": false,
+    "computed": true
+   },
+   "nulls": {
+    "current": {
+     "temperature_2m": 0.0,
+     "relative_humidity_2m": 0.0,
+     "apparent_temperature": 0.0,
+     "dew_point_2m": 0.0,
+     "precipitation": 0.0,
+     "weather_code": 0.0,
+     "pressure_msl": 0.0,
+     "wind_speed_10m": 0.0,
+     "wind_direction_10m": 0.0,
+     "wind_gusts_10m": 0.0,
+     "visibility": 0.0,
+     "cloud_cover": 0.0,
+     "uv_index": 0.0,
+     "cloud_cover_low": 0.0,
+     "cloud_cover_mid": 0.0,
+     "cloud_cover_high": 0.0,
+     "snowfall": 0.0,
+     "showers": 0.0
+    },
+    "hourly": {
+     "temperature_2m": 0.0,
+     "weather_code": 0.0,
+     "precipitation": 0.0,
+     "precipitation_probability": 0.0,
+     "is_day": 0.0,
+     "visibility": 0.0,
+     "cloud_cover": 0.0,
+     "apparent_temperature": 0.0,
+     "relative_humidity_2m": 0.0,
+     "dew_point_2m": 0.0,
+     "pressure_msl": 0.0,
+     "wind_speed_10m": 0.0,
+     "wind_direction_10m": 0.0,
+     "wind_gusts_10m": 0.0,
+     "uv_index": 0.0,
+     "cloud_cover_low": 0.0,
+     "cloud_cover_mid": 0.0,
+     "cloud_cover_high": 0.0,
+     "snowfall": 0.0,
+     "showers": 0.0,
+     "freezing_level_height": 0.0,
+     "snowfall_height": 0.274,
+     "cape": 0.0
+    },
+    "daily": {
+     "weather_code": 0.0,
+     "temperature_2m_max": 0.0,
+     "temperature_2m_min": 0.0,
+     "precipitation_probability_max": 0.0,
+     "uv_index_max": 0.0,
+     "precipitation_sum": 0.0,
+     "snowfall_sum": 0.0,
+     "wind_gusts_10m_max": 0.0,
+     "rain_sum": 0.0,
+     "showers_sum": 0.0
+    },
+    "minutely_15": {
+     "precipitation": 0.0,
+     "snowfall": 0.0
+    }
+   },
+   "witness_nulls": {
+    "icon_d2": {
+     "visibility": 1.0,
+     "relative_humidity_2m": 0.673
+    },
+    "icon_eu": {
+     "visibility": 0.637,
+     "relative_humidity_2m": 0.28
+    },
+    "icon_global": {
+     "visibility": 1.0,
+     "relative_humidity_2m": 0.0
+    },
+    "ecmwf_ifs": {
+     "visibility": 0.0,
+     "relative_humidity_2m": 0.0
+    },
+    "ecmwf_ifs025": {
+     "visibility": 1.0,
+     "relative_humidity_2m": 0.0
+    },
+    "gfs_global": {
+     "visibility": 0.0,
+     "relative_humidity_2m": 0.0
+    },
+    "ukmo_global_deterministic_10km": {
+     "visibility": 0.065,
+     "relative_humidity_2m": 0.065
+    },
+    "meteofrance_arome_france_hd": {
+     "visibility": 1.0,
+     "relative_humidity_2m": 0.673
+    },
+    "meteofrance_arome_france": {
+     "visibility": 1.0,
+     "relative_humidity_2m": 0.673
+    },
+    "meteofrance_arpege_europe": {
+     "visibility": 1.0,
+     "relative_humidity_2m": 0.387
+    },
+    "knmi_harmonie_arome_europe": {
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
+    },
+    "dmi_harmonie_arome_europe": {
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     }
    }
   },
@@ -5606,23 +5606,23 @@
      },
      "2": {
       "model": null,
-      "share": 0.792
+      "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -5639,20 +5639,20 @@
       "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.75
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -5725,24 +5725,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_d2",
+      "share": 0.958
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.75
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.75
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -5809,7 +5809,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -5832,11 +5832,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -5867,12 +5867,12 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -5924,7 +5924,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.542
+      "share": 0.667
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -5954,7 +5954,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.875
+      "share": 0.667
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -5979,8 +5979,8 @@
       "share": 1.0
      },
      "2": {
-      "model": "meteofrance_arpege_europe",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "3": {
       "model": null,
@@ -6014,7 +6014,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.5
+      "share": 0.625
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -6044,7 +6044,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.5
+      "share": 0.625
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -6076,7 +6076,7 @@
      }
     },
     "model": "knmi_harmonie_arome_netherlands",
-    "wet_hours": 6,
+    "wet_hours": 4,
     "flat": false,
     "computed": false
    },
@@ -6123,7 +6123,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -6146,11 +6146,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -6178,27 +6178,27 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_netherlands": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "meteoswiss_icon_ch1": {
      "visibility": 1.0,
@@ -6244,20 +6244,20 @@
       "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -6271,23 +6271,23 @@
      },
      "2": {
       "model": null,
-      "share": 0.792
+      "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.792
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -6296,12 +6296,12 @@
     },
     "precipitation": {
      "1": {
-      "model": "icon_d2",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "2": {
-      "model": "icon_d2",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "3": {
       "model": null,
@@ -6360,24 +6360,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.875
+      "model": "icon_d2",
+      "share": 0.917
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.833
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -6444,7 +6444,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -6467,11 +6467,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -6499,23 +6499,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "meteoswiss_icon_ch1": {
      "visibility": 1.0,
@@ -6558,24 +6558,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_d2",
+      "share": 0.958
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.75
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -6588,24 +6588,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.875
+      "model": "icon_d2",
+      "share": 0.917
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.792
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -6678,24 +6678,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.833
+      "model": "icon_d2",
+      "share": 0.917
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.792
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -6762,7 +6762,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -6785,11 +6785,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -6817,23 +6817,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -6875,7 +6875,7 @@
     "temperature_2m": {
      "1": {
       "model": null,
-      "share": 0.542
+      "share": 0.458
      },
      "2": {
       "model": "meteofrance_arome_france_hd",
@@ -6883,7 +6883,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.833
+      "share": 0.708
      },
      "4": {
       "model": "meteofrance_arpege_europe",
@@ -6913,7 +6913,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.833
+      "share": 0.75
      },
      "4": {
       "model": "meteofrance_arpege_europe",
@@ -6950,16 +6950,16 @@
       "share": null
      },
      "5": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "6": {
       "model": null,
       "share": null
      },
      "7": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      }
     },
     "visibility": {
@@ -6995,7 +6995,7 @@
     "relative_humidity_2m": {
      "1": {
       "model": null,
-      "share": 0.708
+      "share": 0.583
      },
      "2": {
       "model": "meteofrance_arome_france_hd",
@@ -7003,7 +7003,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.833
+      "share": 0.708
      },
      "4": {
       "model": "meteofrance_arpege_europe",
@@ -7027,7 +7027,7 @@
     "who": {
      "temperature_2m": {
       "model": null,
-      "share": 0.125
+      "share": 0.167
      },
      "precipitation": {
       "model": null,
@@ -7105,7 +7105,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -7129,23 +7129,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -7191,19 +7191,19 @@
      },
      "2": {
       "model": null,
-      "share": 0.833
+      "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
@@ -7221,23 +7221,23 @@
      },
      "2": {
       "model": null,
-      "share": 0.833
+      "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.833
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.75
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -7255,7 +7255,7 @@
      },
      "3": {
       "model": "icon_eu",
-      "share": 0.958
+      "share": 0.917
      },
      "4": {
       "model": null,
@@ -7315,19 +7315,19 @@
      },
      "3": {
       "model": "icon_eu",
-      "share": 0.958
+      "share": 1.0
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -7394,7 +7394,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -7417,11 +7417,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -7445,23 +7445,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "meteoswiss_icon_ch1": {
      "visibility": 1.0,
@@ -7500,24 +7500,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.875
+      "model": "icon_d2",
+      "share": 1.0
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -7530,24 +7530,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.875
+      "model": "icon_d2",
+      "share": 1.0
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
-      "model": null,
-      "share": null
+      "model": "icon_eu",
+      "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -7564,8 +7564,8 @@
       "share": null
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "4": {
       "model": null,
@@ -7621,23 +7621,23 @@
      },
      "2": {
       "model": "icon_d2",
-      "share": 0.917
+      "share": 1.0
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.75
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.75
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -7704,7 +7704,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -7727,11 +7727,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -7755,23 +7755,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     }
    }
   },
@@ -7806,23 +7806,23 @@
      },
      "2": {
       "model": "icon_d2",
-      "share": 0.917
+      "share": 1.0
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -7835,24 +7835,24 @@
       "share": 1.0
      },
      "2": {
-      "model": "icon_d2",
-      "share": 0.958
-     },
-     "3": {
-      "model": "icon_eu",
-      "share": 0.958
-     },
-     "4": {
       "model": null,
       "share": null
      },
+     "3": {
+      "model": "icon_eu",
+      "share": 0.917
+     },
+     "4": {
+      "model": "icon_eu",
+      "share": 1.0
+     },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -7926,23 +7926,23 @@
      },
      "2": {
       "model": "icon_d2",
-      "share": 0.917
+      "share": 1.0
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -8009,7 +8009,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -8032,11 +8032,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -8060,23 +8060,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -8126,7 +8126,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.5
+      "share": 0.625
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -8151,20 +8151,20 @@
       "share": null
      },
      "2": {
-      "model": "knmi_harmonie_arome_netherlands",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "3": {
-      "model": "ecmwf_ifs",
-      "share": 0.917
+      "model": null,
+      "share": null
      },
      "4": {
       "model": "ecmwf_ifs",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": null
+      "model": "ecmwf_ifs",
+      "share": 1.0
      },
      "6": {
       "model": "ecmwf_ifs",
@@ -8181,8 +8181,8 @@
       "share": 1.0
      },
      "2": {
-      "model": "knmi_harmonie_arome_netherlands",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "3": {
       "model": null,
@@ -8216,7 +8216,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.5
+      "share": 0.625
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -8246,7 +8246,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.5
+      "share": 0.667
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -8278,7 +8278,7 @@
      }
     },
     "model": "knmi_harmonie_arome_netherlands",
-    "wet_hours": 6,
+    "wet_hours": 3,
     "flat": false,
     "computed": false
    },
@@ -8325,7 +8325,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -8348,11 +8348,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -8380,27 +8380,27 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_netherlands": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     }
    }
   },
@@ -8438,7 +8438,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.5
+      "share": 0.625
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -8463,12 +8463,12 @@
       "share": 1.0
      },
      "2": {
-      "model": "knmi_harmonie_arome_netherlands",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "3": {
       "model": null,
-      "share": 0.625
+      "share": 0.708
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -8497,8 +8497,8 @@
       "share": 1.0
      },
      "3": {
-      "model": null,
-      "share": null
+      "model": "icon_eu",
+      "share": 0.917
      },
      "4": {
       "model": null,
@@ -8528,7 +8528,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.5
+      "share": 0.625
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -8558,7 +8558,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.5
+      "share": 0.625
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -8637,7 +8637,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -8660,11 +8660,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -8692,27 +8692,27 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_netherlands": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     }
    }
   },
@@ -8765,7 +8765,7 @@
      },
      "7": {
       "model": null,
-      "share": 0.667
+      "share": 0.542
      }
     },
     "cloud_cover": {
@@ -8824,7 +8824,7 @@
       "share": 1.0
      },
      "7": {
-      "model": "ecmwf_ifs",
+      "model": "gfs_global",
       "share": 1.0
      }
     },
@@ -8901,7 +8901,7 @@
      }
     },
     "model": "ukmo_uk_deterministic_2km",
-    "wet_hours": 5,
+    "wet_hours": 2,
     "flat": false,
     "computed": false
    },
@@ -8971,11 +8971,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -9003,23 +9003,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     }
    }
   },
@@ -9277,7 +9277,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -9305,23 +9305,23 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     }
    }
   },
@@ -9356,7 +9356,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.458
+      "share": 0.583
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -9386,7 +9386,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.75
+      "share": 0.875
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -9423,16 +9423,16 @@
       "share": null
      },
      "5": {
-      "model": null,
-      "share": null
+      "model": "ecmwf_ifs",
+      "share": 1.0
      },
      "6": {
       "model": "ecmwf_ifs",
       "share": 1.0
      },
      "7": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      }
     },
     "visibility": {
@@ -9476,7 +9476,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.458
+      "share": 0.583
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -9578,11 +9578,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -9609,16 +9609,16 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
+    },
+    "dmi_harmonie_arome_europe": {
      "visibility": 0.625,
      "relative_humidity_2m": 0.625
     },
-    "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
-    },
     "metno_nordic": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.631
+     "relative_humidity_2m": 0.613
     }
    }
   },
@@ -9656,7 +9656,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.458
+      "share": 0.583
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -9685,16 +9685,16 @@
       "share": 1.0
      },
      "3": {
-      "model": null,
-      "share": null
+      "model": "ecmwf_ifs",
+      "share": 1.0
      },
      "4": {
       "model": "ecmwf_ifs",
       "share": 1.0
      },
      "5": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "6": {
       "model": "ecmwf_ifs",
@@ -9723,16 +9723,16 @@
       "share": null
      },
      "5": {
-      "model": null,
-      "share": null
+      "model": "ecmwf_ifs",
+      "share": 1.0
      },
      "6": {
       "model": "ecmwf_ifs",
       "share": 1.0
      },
      "7": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      }
     },
     "visibility": {
@@ -9776,7 +9776,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.542
+      "share": 0.583
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -9878,11 +9878,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -9917,20 +9917,20 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_netherlands": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "metno_nordic": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.631
+     "relative_humidity_2m": 0.613
     }
    }
   },
@@ -9965,7 +9965,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.458
+      "share": 0.583
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -10024,12 +10024,12 @@
       "share": null
      },
      "3": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "4": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "5": {
       "model": null,
@@ -10187,7 +10187,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -10218,16 +10218,16 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
+    },
+    "dmi_harmonie_arome_europe": {
      "visibility": 0.625,
      "relative_humidity_2m": 0.625
     },
-    "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
-    },
     "metno_nordic": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.631
+     "relative_humidity_2m": 0.613
     }
    }
   },
@@ -10261,7 +10261,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.458
+      "share": 0.583
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -10290,8 +10290,8 @@
       "share": 1.0
      },
      "3": {
-      "model": null,
-      "share": 0.875
+      "model": "ecmwf_ifs",
+      "share": 0.917
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -10332,8 +10332,8 @@
       "share": null
      },
      "6": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "7": {
       "model": "ecmwf_ifs",
@@ -10381,7 +10381,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.5
+      "share": 0.583
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -10483,7 +10483,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -10510,16 +10510,16 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
+    },
+    "dmi_harmonie_arome_europe": {
      "visibility": 0.625,
      "relative_humidity_2m": 0.625
     },
-    "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
-    },
     "metno_nordic": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.631
+     "relative_humidity_2m": 0.613
     }
    }
   },
@@ -10553,7 +10553,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.458
+      "share": 0.625
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -10583,7 +10583,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.708
+      "share": 0.875
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -10628,8 +10628,8 @@
       "share": 1.0
      },
      "7": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      }
     },
     "visibility": {
@@ -10673,7 +10673,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.458
+      "share": 0.583
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -10700,12 +10700,12 @@
       "share": 1.0
      },
      "precipitation": {
-      "model": "metno_nordic",
-      "share": 1.0
+      "model": null,
+      "share": null
      }
     },
     "model": "metno_nordic",
-    "wet_hours": 1,
+    "wet_hours": 0,
     "flat": false,
     "computed": false
    },
@@ -10775,7 +10775,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -10802,16 +10802,16 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
+    },
+    "dmi_harmonie_arome_europe": {
      "visibility": 0.625,
      "relative_humidity_2m": 0.625
     },
-    "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
-    },
     "metno_nordic": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.631
+     "relative_humidity_2m": 0.613
     }
    }
   },
@@ -10885,8 +10885,8 @@
       "share": null
      },
      "6": {
-      "model": null,
-      "share": null
+      "model": "ecmwf_ifs",
+      "share": 1.0
      },
      "7": {
       "model": "ecmwf_ifs",
@@ -10903,24 +10903,24 @@
       "share": null
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.875
      },
      "4": {
-      "model": null,
-      "share": null
+      "model": "ecmwf_ifs",
+      "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": null
+      "model": "ecmwf_ifs",
+      "share": 1.0
      },
      "6": {
       "model": "ecmwf_ifs",
       "share": 1.0
      },
      "7": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      }
     },
     "visibility": {
@@ -10991,12 +10991,12 @@
       "share": 1.0
      },
      "precipitation": {
-      "model": "dmi_harmonie_arome_europe",
-      "share": 1.0
+      "model": null,
+      "share": null
      }
     },
     "model": "dmi_harmonie_arome_europe",
-    "wet_hours": 2,
+    "wet_hours": 0,
     "flat": false,
     "computed": false
    },
@@ -11043,7 +11043,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -11066,7 +11066,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -11093,12 +11093,12 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     }
    }
   },
@@ -11128,23 +11128,23 @@
      },
      "2": {
       "model": null,
-      "share": 0.792
+      "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.75
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -11157,8 +11157,8 @@
       "share": 1.0
      },
      "2": {
-      "model": "icon_d2",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "3": {
       "model": "icon_eu",
@@ -11169,12 +11169,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -11183,16 +11183,16 @@
     },
     "precipitation": {
      "1": {
-      "model": null,
-      "share": null
+      "model": "icon_d2",
+      "share": 1.0
      },
      "2": {
       "model": null,
       "share": null
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": null
      },
      "4": {
       "model": null,
@@ -11251,20 +11251,20 @@
       "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": "icon_global",
-      "share": 0.917
+      "model": "icon_eu",
+      "share": 0.958
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -11279,12 +11279,12 @@
       "share": 1.0
      },
      "precipitation": {
-      "model": null,
-      "share": null
+      "model": "icon_d2",
+      "share": 1.0
      }
     },
     "model": "icon_d2",
-    "wet_hours": 0,
+    "wet_hours": 1,
     "flat": false,
     "computed": true
    },
@@ -11331,7 +11331,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -11354,11 +11354,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -11385,12 +11385,12 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     }
    }
   },
@@ -11454,7 +11454,7 @@
      },
      "3": {
       "model": null,
-      "share": 0.542
+      "share": 0.5
      },
      "4": {
       "model": "ecmwf_ifs",
@@ -11623,7 +11623,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -11646,7 +11646,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -11673,12 +11673,12 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -11715,24 +11715,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.875
+      "model": "icon_d2",
+      "share": 0.958
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.75
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -11746,23 +11746,23 @@
      },
      "2": {
       "model": "icon_d2",
-      "share": 1.0
+      "share": 0.958
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.792
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -11835,24 +11835,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.833
+      "model": "icon_d2",
+      "share": 0.917
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -11919,7 +11919,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -11942,11 +11942,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -11977,12 +11977,12 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -12025,23 +12025,23 @@
      },
      "2": {
       "model": null,
-      "share": 0.792
+      "share": 0.875
      },
      "3": {
-      "model": "icon_eu",
-      "share": 1.0
+      "model": null,
+      "share": 0.833
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.958
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -12054,24 +12054,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_d2",
+      "share": 1.0
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -12144,24 +12144,24 @@
       "share": 1.0
      },
      "2": {
-      "model": null,
-      "share": 0.875
+      "model": "icon_d2",
+      "share": 0.917
      },
      "3": {
-      "model": "icon_eu",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": "icon_eu",
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -12228,7 +12228,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -12251,11 +12251,11 @@
    "witness_nulls": {
     "icon_d2": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.708
+     "relative_humidity_2m": 0.673
     },
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -12282,12 +12282,12 @@
      "relative_humidity_2m": 0.387
     },
     "knmi_harmonie_arome_europe": {
-     "visibility": 0.625,
-     "relative_humidity_2m": 0.625
+     "visibility": 0.607,
+     "relative_humidity_2m": 0.607
     },
     "dmi_harmonie_arome_europe": {
-     "visibility": 0.643,
-     "relative_humidity_2m": 0.643
+     "visibility": 0.625,
+     "relative_humidity_2m": 0.625
     },
     "italia_meteo_arpae_icon_2i": {
      "visibility": 1.0,
@@ -12331,12 +12331,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -12361,12 +12361,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.792
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -12451,12 +12451,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -12523,7 +12523,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.31,
+     "snowfall_height": 0.274,
      "cape": 0.0
     },
     "daily": {
@@ -12546,7 +12546,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -12570,11 +12570,11 @@
     },
     "meteofrance_arome_france_hd": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arome_france": {
      "visibility": 1.0,
-     "relative_humidity_2m": 0.69
+     "relative_humidity_2m": 0.673
     },
     "meteofrance_arpege_europe": {
      "visibility": 1.0,
@@ -12617,12 +12617,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -12647,8 +12647,8 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": null
+      "model": "icon_eu",
+      "share": 1.0
      },
      "6": {
       "model": null,
@@ -12737,12 +12737,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -12809,7 +12809,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.315,
+     "snowfall_height": 0.28,
      "cape": 0.0
     },
     "daily": {
@@ -12832,7 +12832,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -12898,12 +12898,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.708
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -12928,12 +12928,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.667
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -13018,12 +13018,12 @@
       "share": 1.0
      },
      "5": {
-      "model": null,
-      "share": 0.75
+      "model": "icon_eu",
+      "share": 0.917
      },
      "6": {
       "model": "icon_global",
-      "share": 1.0
+      "share": 0.958
      },
      "7": {
       "model": "icon_global",
@@ -13090,7 +13090,7 @@
      "snowfall": 0.0,
      "showers": 0.0,
      "freezing_level_height": 0.0,
-     "snowfall_height": 0.304,
+     "snowfall_height": 0.268,
      "cape": 0.0
     },
     "daily": {
@@ -13113,7 +13113,7 @@
    "witness_nulls": {
     "icon_eu": {
      "visibility": 0.637,
-     "relative_humidity_2m": 0.315
+     "relative_humidity_2m": 0.28
     },
     "icon_global": {
      "visibility": 1.0,
@@ -13230,8 +13230,8 @@
       "share": 1.0
      },
      "4": {
-      "model": null,
-      "share": null
+      "model": "gfs_global",
+      "share": 1.0
      },
      "5": {
       "model": "gfs_global",
@@ -13242,8 +13242,8 @@
       "share": null
      },
      "7": {
-      "model": null,
-      "share": null
+      "model": "gfs_global",
+      "share": 1.0
      }
     },
     "visibility": {
@@ -13253,11 +13253,11 @@
      },
      "2": {
       "model": "gfs_hrrr",
-      "share": 0.917
+      "share": 1.0
      },
      "3": {
-      "model": "gfs_global",
-      "share": 0.958
+      "model": null,
+      "share": 0.708
      },
      "4": {
       "model": null,
@@ -13404,7 +13404,7 @@
      "relative_humidity_2m": 0.0
     },
     "gfs_hrrr": {
-     "visibility": 0.708,
+     "visibility": 0.673,
      "relative_humidity_2m": 0.708
     },
     "ukmo_global_deterministic_10km": {
@@ -13489,8 +13489,8 @@
     },
     "precipitation": {
      "1": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "2": {
       "model": "ecmwf_ifs",
@@ -13501,16 +13501,16 @@
       "share": 1.0
      },
      "4": {
-      "model": null,
-      "share": null
+      "model": "ecmwf_ifs",
+      "share": 1.0
      },
      "5": {
       "model": "ecmwf_ifs",
       "share": 1.0
      },
      "6": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "7": {
       "model": "ecmwf_ifs",
@@ -13585,12 +13585,12 @@
       "share": 1.0
      },
      "precipitation": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      }
     },
     "model": "ecmwf_ifs",
-    "wet_hours": 2,
+    "wet_hours": 0,
     "flat": false,
     "computed": false
    },
@@ -13747,8 +13747,8 @@
       "share": null
      },
      "6": {
-      "model": "ecmwf_ifs",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "7": {
       "model": null,
@@ -13757,8 +13757,8 @@
     },
     "precipitation": {
      "1": {
-      "model": "jma_msm",
-      "share": 1.0
+      "model": null,
+      "share": null
      },
      "2": {
       "model": null,
@@ -13769,8 +13769,8 @@
       "share": null
      },
      "4": {
-      "model": "ecmwf_ifs",
-      "share": 0.917
+      "model": null,
+      "share": 0.875
      },
      "5": {
       "model": "ecmwf_ifs",
@@ -13853,12 +13853,12 @@
       "share": 1.0
      },
      "precipitation": {
-      "model": "jma_msm",
-      "share": 1.0
+      "model": null,
+      "share": null
      }
     },
     "model": "jma_msm",
-    "wet_hours": 1,
+    "wet_hours": 0,
     "flat": false,
     "computed": false
    },
@@ -13955,18 +13955,19 @@
  ],
  "bulletin": {
   "repo": "pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica",
-  "checked_at": "2026-12-03T05:10:17+00:00",
+  "checked_at": "2026-12-03T07:55:04+00:00",
   "stamp": "20261202_1409",
   "commit": "a2d102dc563e431303921c942071c65365068b50",
   "feed_etag": "\"d77191e22142623bf404ff41ec2415ad\"",
   "issued_at": "2026-12-02T14:09:00+01:00",
-  "age_hours": 16.0,
+  "age_hours": 18.8,
   "zip_status": 200,
   "zip_bytes": 4184,
   "cap": {
    "file": "Cap_20261202_1409.xml",
    "identifier": "DPC_BULLETIN_2026_12_02_9478",
    "sent": "2026-12-02T14:09:00+01:00",
+   "all_clear": true,
    "infos": 0,
    "areas": 0,
    "zoned_areas": 0,
@@ -13977,8 +13978,5 @@
    "bytes": 4612010
   }
  },
- "sentinel": [
-  "bollettino DPC: il CAP non ha blocchi info",
-  "bollettino DPC: nessuna area con il geocodice «Zona di Allerta»"
- ]
+ "sentinel": []
 }
