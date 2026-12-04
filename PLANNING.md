@@ -65,6 +65,10 @@ trova più.
   come allerta. 20.1 (la fonte, il modello, la riga su Oggi con il suo foglio, la guida, le
   fonti) è fatto; 20.2–20.6 sono caselle aperte. Tutto in «Fase 20 — I livelli dell'Aeronautica
   Militare: la decisione del 9 settembre cambia», qui sotto nel registro.
+- **Pianificata il 4 dic 2026, non iniziata**: **Fase 21**, «La giornata», la panoramica del
+  giorno su Oggi: otto step, uno per chat, scritti perché ciascuno si possa fare in una sessione
+  sua. Parte con il via del committente, dopo 20.2 e 20.3. Tutto in «Fase 21 — «La giornata»: la
+  panoramica del giorno su Oggi», nel registro.
 - **Da decidere: se e quando** (dal 16 nov 2026). Non è una fase attiva e non è lavoro da fare: sono le funzioni che il committente non ha ancora deciso se fare, tutte o alcune, né quando. Stanno in fondo ad «Aperto», sotto il loro titolo; nessuna si comincia senza il suo via, e una che parte torna fra le caselle con la sua fase o il suo step.
 
 ## Aperto
@@ -484,6 +488,14 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [ ] **20.4** I widget: se e come un arancione o un rosso dell'Aeronautica sta su un widget, accanto al segno dell'allerta (Fase 20, «I passi»). Da decidere con il committente prima di disegnare.
 - [ ] **20.5** La sonda e la misura: il feed nella sonda mensile, accanto al bollettino (`tools/probe_dpc.py`), e tre o quattro settimane registrate per contare quanti giorni un giallo per nebbia è acceso per regione e quante volte i METAR della regione gli danno ragione, il nord Italia per primo (Fase 20, «I passi», «Quel che non è misurato»).
 - [ ] **20.6** La chiusura: le condizioni d'uso di MeteoAlarm rilette prima della release, il testo dell'emittente per livello nel foglio (se regge), le immagini del README se c'è qualcosa da mostrare, la rilettura (Fase 20, «I passi»).
+- [ ] **21.1** Il conto e la misura: quante righe avrebbe la card, giorno per giorno, e se la frase di oggi regge. Nessuna riga di codice dell'app (Fase 21, «21.1»).
+- [ ] **21.2** Il motore: `DayBrief` in `:core:domain`, uno per la card e per le due sintesi; i testi delle notifiche non cambiano di un carattere (Fase 21, «21.2»).
+- [ ] **21.3** Le tavole: la card disegnata sulla pagina vera nei suoi stati, due impaginazioni a confronto, approvate dal committente prima che entri una riga (Fase 21, «21.3»).
+- [ ] **21.4** La card a schermo, di giorno: il composable, le parole, il movimento, l'accessibilità, i documenti, le immagini del README (Fase 21, «21.4»).
+- [ ] **21.5** La sera: «stanotte e domani», dallo stesso motore della sintesi della sera (Fase 21, «21.5»).
+- [ ] **21.6** Il giallo dell'Aeronautica entra nella card; arancione e rosso restano fuori (Fase 21, «21.6»). Dopo la 20.1 fusa, meglio dopo la 20.3.
+- [ ] **21.7** La settimana che svolta: una riga solo se la misura regge (Fase 21, «21.7»). Si può saltare.
+- [ ] **21.8** La chiusura: la rilettura, una settimana dal vivo, i documenti (Fase 21, «21.8»).
 
 ### Da decidere: se e quando
 
@@ -510,19 +522,10 @@ alcune, né quando. Niente qui si comincia senza il suo via.
   LibreWXR (segnalato dal committente lo stesso giorno, valutato nella stessa sezione) si fa da
   qualunque macchina; con l'API della Protezione Civile solo dall'Italia, perché da un container
   cloud risponde «Access Denied».
-- **«La giornata»: una card su Oggi sotto l'hero, con la panoramica del giorno** (proposta del
-  4 dic 2026, nata dalla stessa conversazione della Fase 20; al committente «piace molto», il via
-  non c'è ancora). La frase dell'hero resta com'è: è una scala, vince un gradino solo e dice un
-  fatto. Quel che manca è il resto: su Oggi la riga di oggi non ha la frase con la forma della
-  giornata (`OpenDaySentence` non si usa mai per oggi), e la panoramica la compone già la
-  notifica del mattino (`AlertNotifier.dayDetails`), che a schermo non c'è. La proposta: una card
-  sola, non un carosello (Samsung ne ha uno, di tre righe a pagina; quel che sta in una pagina non
-  vista non è stato letto), con la frase della forma della giornata e fino a quattro righe di
-  quel che l'hero non ha detto, un registro per il mattino, uno per il pomeriggio e uno per la
-  sera, e un motore solo con la notifica, così le due non possono dirsi cose diverse. Il giallo
-  dell'Aeronautica, che dalla Fase 20 è una riga sua, è pensato per entrarci come una delle righe.
-  Guardati: Google («Weather Brief», una card generata), Apple («Highlights», solo inglese
-  americano), Samsung (il carosello, descritto dal committente).
+Uscita da questa lista il 4 dic 2026, lo stesso giorno in cui c'era entrata, perché pianificata:
+**«La giornata»**, la card su Oggi con la panoramica del giorno, ora Fase 21 con i suoi otto step
+(«Fase 21 — «La giornata»: la panoramica del giorno su Oggi»). Il via a cominciarla resta del
+committente.
 
 Uscito da questa lista il 19 nov 2026, perché fatto: **il temporale dedotto dalla CAPE** (archivio
 15, «La review del motore, punto 4»), partito lo stesso giorno come step 17.4 e 17.5 della Fase
@@ -724,7 +727,7 @@ a mano dal tab Actions.
 ## Fase 20 — I livelli dell'Aeronautica Militare: la decisione del 9 settembre cambia (committente, 4 dic 2026)
 
 Nasce da una conversazione su Oggi (la frase dell'hero, la panoramica della giornata; la proposta
-che ne è uscita, «La giornata», è in «Da decidere: se e quando»). Il committente ha chiesto se
+che ne è uscita, «La giornata», è la Fase 21, pianificata lo stesso giorno, più sotto). Il committente ha chiesto se
 leggere anche le segnalazioni dell'Aeronautica Militare, che le altre app mostrano e che per la
 nebbia sono le sole: «anche se alcune generiche per località, sono molto utili, soprattutto se ci
 si mette in viaggio. Si ha l'idea generale della situazione». E ha deciso: «Modifichiamo pure la
@@ -933,3 +936,305 @@ triangolo, disegnato sotto.
 
 Verificato sul disegno della riga vera, di giorno e di notte, con i cinque stati; non ancora sul
 telefono. DESIGN §8.13b riscritto.
+
+## Fase 21 — «La giornata»: la panoramica del giorno su Oggi (committente, 4 dic 2026)
+
+**Pianificata, non iniziata.** Il committente, a brainstorming chiuso: «mettiamo in planning "La
+giornata", con i singoli punti ben dettagliati in modo che possano essere implementati in nuove
+sessioni separate. Così chiudiamo il brainstorming e proseguiamo con la Fase 20». E, mentre si
+scriveva: «Pianifica implementazioni di livello premium per UI/UX. L'app deve restare a livello
+premium». Parte con il suo via, dopo 20.2 e 20.3.
+
+### Da dove nasce
+
+La richiesta (4 dic 2026): la frase dell'hero piace e resta com'è, ma dice un paio di cose fra
+quelle disponibili; al mattino serve da qualche parte la panoramica della giornata, e «tutte le
+info, non solo un paio», in una card sotto l'hero, magari a pagine come il meteo di Samsung, con
+grafica o icone. Guardati: Google (Pixel, «Weather Brief»: una card, una descrizione breve e
+alcuni punti, testo generato), Apple (iOS 27, «Highlights»: un riassunto scritto, solo in inglese
+americano), Samsung (un carosello, una pagina di tre righe con il titolo, le allerte fra le
+pagine; descritto dal committente, non trovato documentato).
+
+**Il parere dato, e accolto** («mi piace molto»; sulla forma, «valuta tu»):
+
+- **Vale**: la panoramica dentro l'app, e in alto il secondo e il terzo fatto del giorno.
+- **È rumore**: le pagine a tema fisso (l'aria, la settimana: nella maggior parte dei giorni
+  direbbero «aria buona», «settimana stabile», e una sezione senza niente da dire non si disegna);
+  «tutte le info», che è la griglia dei Dettagli; le emoji, che il progetto vieta; il testo
+  generato, che non si misura.
+- **Una card, non un carosello.** Lo scorrimento orizzontale su Oggi cambia già il luogo e scorre
+  già le ore: un terzo gesto orizzontale è un conflitto, e quel che sta nella seconda pagina chi
+  non scorre non lo legge. Da Samsung si prende l'idea delle segnalazioni dentro il riepilogo.
+
+### Quel che Oggi dice già (letto nel codice il 4 dic 2026)
+
+| Dove | Cosa dice | Da dove |
+|---|---|---|
+| La frase dell'hero | **un** fatto: una scala di 13 gradini, vince il primo che scatta | `HeadlineEngine.headline` |
+| La frase del giorno quieto | due metà: l'asciutto, e il caldo che cambia con l'ora | `HeadlineEngine.calm` |
+| La pioggia nelle prossime due ore | i quarti d'ora, dove un modello li calcola | il nowcast |
+| Prossime ore | la striscia delle ore | `NextHours` |
+| Il resto della giornata | l'alba, l'ora d'oro, il tramonto, l'ora blu, il buio, **l'inizio e la fine della pioggia**, l'arcobaleno, le regole del lettore, con il verdetto del cielo | `TodayStateBuilder.timeline`, `TimelineKind` |
+| La settimana, riga di oggi | il resto della giornata in numeri, **senza frase** (`sentence = !isToday`) | `RestOfDay`, `TodayWeek` |
+| Dettagli | la griglia, con **una** tessera in evidenza | `notableDetail` |
+| La sintesi del mattino | la panoramica: adesso, la finestra della pioggia, il temporale possibile, il caldo, l'UV, il vento, il tramonto con la luce rispetto a ieri, l'aria | `AlertNotifier.dayDetails` |
+| La sintesi della sera | la notte e quel che di domani chiede qualcosa stasera | `AlertNotifier.eveningDetails`, `EveningDetails` |
+
+**Quel che manca**, quindi: (1) la forma di oggi a parole (`OpenDaySentence` c'è per i giorni
+aperti della settimana, mai per oggi); (2) il secondo e il terzo fatto che la scala scarta, con la
+loro ora, in vista senza scendere alla griglia: con l'ombrello alle 17, il vento forte e l'aria
+scadente, oggi esce solo l'ombrello; (3) la panoramica esiste, ma solo in una notifica, per chi
+l'ha accesa e finché non la scarta.
+
+**Due correzioni alla proposta della chat, dopo la rilettura del codice.** Il disegno mostrato al
+committente aveva una riga per il tramonto e una per l'ora d'oro: **escono**, perché «Il resto
+della giornata» le dice già, con il verdetto del cielo, e dirle due volte è il rumore che la card
+vuole togliere. E il nome «Il resto di oggi» per il pomeriggio non si può usare: «Il resto della
+giornata» è già il titolo di una sezione. Il nome della card si decide alle tavole (21.3).
+
+### La decisione che cambia
+
+**Cambia** la regola 4 di «La frase del giorno aperto» (archivio 10, `docs/planning/10-verso-2.0.0.md`,
+31 ott 2026): «Non sulla riga di oggi: la frase di oggi è già in cima alla pagina, e "Il resto
+della giornata" elenca i cambi del tempo». Resta vera per la **riga** di oggi nella settimana, che
+non prende la frase; cambia perché oggi ha una frase sulla sua forma, nella card. La ragione di
+allora diventa una regola di adesso: la card non ripete quel che l'hero e «Il resto della
+giornata» dicono già.
+
+### La misura che c'è già, e quella che manca
+
+Dalla stessa sezione dell'archivio 10 (26 aeroporti, inverno 2025-26 e ottobre 2026): **al giorno
+0 «nel pomeriggio» è vero l'82% delle volte, il 90% con la soglia del 20%** (1 192 e 980 corse);
+in ore, 70% e 81%. Le cadute per parti del giorno, oggi, passano i due terzi con margine.
+
+Non è misurato: il **cielo** per parti al giorno 0 («Nuvoloso al mattino, schiarite nel
+pomeriggio»; il pareggio delle parti è misurato al giorno 1, archivio 17, «Le tre cose del 23 nov
+2026»), la frase letta **sulle sole ore che restano**, e **quante righe** la card avrebbe in un
+giorno qualunque. È lo step 21.1, e viene prima di ogni disegno.
+
+### Le regole comuni
+
+1. **La frase dell'hero non si tocca.** Né le parole né la scala.
+2. **Niente detto due volte.** La card non dice quel che l'hero ha detto (oggi il notificatore lo
+   sa con `saysRain`, `saysHeat`, `saysStorm`: diventa una tabella sola, dal gradino ai fatti
+   detti), né quel che «Il resto della giornata» elenca (il sole, il cielo, l'inizio e la fine
+   della pioggia), né i quarti d'ora del nowcast.
+3. **Una riga solo sopra la sua soglia**, e le soglie sono quelle che l'app ha già: il vento forte
+   da 39 km/h e la burrasca da 62, l'UV da 6, l'aria da «scadente per i sensibili», il polline da
+   «alto» (`notableDetail`), il caldo dalla soglia della frase (`EveningDetails.heatPeak`), la
+   pioggia dalla soglia dell'ombrello e dal pavimento del «possibile», il temporale possibile
+   (`PossibleStorm`), la brina (`MorningFrost`). Una soglia nuova entra con la sua misura e con la
+   sua riga in `docs/STATES.md`, o non entra.
+4. **Al più quattro righe sotto la frase**, nell'ordine di `notableDetail`: prima quel che cambia
+   la giornata a tutti, poi quel che un corpo deve badare, poi il comfort. La quinta non si
+   disegna: sta nei Dettagli, dove c'è già.
+5. **Niente di vero, niente a schermo.** Senza righe resta la frase; senza frase e senza righe la
+   card non c'è. Mai una riga con un trattino, mai «aria buona» per riempire.
+6. **Ogni riga dice che farne**, come ogni tessera: il numero, la sua ora e la conseguenza
+   (`WeatherText.*Meaning`). Una riga senza una seconda metà onesta non è una riga della card.
+7. **Un motore solo**, in `:core:domain`, Kotlin puro: la card e le due sintesi leggono gli stessi
+   fatti, e non possono dirsi cose diverse. Le parole stanno in `:app`.
+8. **I numeri sono del modello**, dal report che la pagina ha in mano: nessuna richiesta in più,
+   niente di nuovo sul disco, nessun lavoro in più nel job. La card si ricalcola dove si ricalcola
+   la pagina (`push()`, il tick del minuto).
+9. **Tutto in italiano e in inglese, senza gergo**, e nessuna emoji: i disegni sono della famiglia
+   (`tools/shipped_icons.py` per quelli che una schermata nuova nomina).
+10. **Si misura il nord Italia per primo**, poi l'Europa e il mondo; un caso che resta e si dice
+    «raro» si conta, su un mese e su un anno.
+11. **Un passo per chat**, sul suo ramo, con la sua PR; ogni passo scrive qui la sua sezione, con
+    quel che è verificato e quel che è solo implementato, e aggiorna la sua casella.
+
+### Il livello: premium (committente, 4 dic 2026)
+
+Vale per ogni passo che tocca lo schermo (21.3–21.6), ed è il criterio con cui una tavola si
+approva e un passo si chiude. Non è un elenco di effetti: è quel che distingue una card disegnata
+da una lista di righe.
+
+- **Una gerarchia sola, letta in un colpo d'occhio.** La frase è la voce della card
+  (`titleMedium`, `onSurface`); le righe stanno sotto, più quiete (`bodyMedium`), con il numero e
+  l'ora in evidenza e la conseguenza in `onSurfaceVariant`. Niente grassetti sparsi, niente
+  maiuscole, nessun colore che non sia un ruolo (`NoRawColorTest`).
+- **Disegni della famiglia, non glifi.** Ogni riga porta il suo disegno Meteocons alla misura
+  delle righe di Avvisi (`WeatherIconSize.Timeline`), fermo o con la sua animazione dove la pagina
+  già le usa, e ferma con «riduci animazioni». Un livello o un verdetto è un segno e una parola
+  prima di essere un colore (DESIGN §2.3).
+- **Il ritmo della pagina.** Il raggio, il margine e l'aria delle card di Oggi (`GroupCorner`,
+  `PagePadding`, la spaziatura delle righe del «Resto della giornata»), così la card nuova non si
+  riconosce come nuova. Le colonne allineate: i disegni su una, il testo sull'altra, a ogni
+  larghezza.
+- **Una riga sta in una riga.** A 360 dp e con il carattere al 130% ogni riga ha una forma più
+  corta pronta (come le righe delle notifiche, `NotificationFit`): mai i puntini, mai un numero
+  che va a capo da solo. Al 200% la riga va a capo intera e la card cresce, senza tagli.
+- **Il movimento dice cosa è cambiato.** La card entra con il movimento della pagina
+  (`ChiaroMotion`), una riga che compare o va via si apre e si chiude senza far saltare «Prossime
+  ore» sotto il dito, e il passaggio dal giorno alla sera è una dissolvenza, non uno scatto. Con
+  «riduci animazioni» tutto arriva fermo.
+- **Si tocca come si legge.** Una riga che porta altrove (la tessera nei Dettagli, il giorno
+  nella settimana, il foglio) ha un bersaglio di almeno 48 dp, la pressione ritagliata sul raggio,
+  e dice dove porta; una riga che non porta da nessuna parte non finge.
+- **TalkBack la legge come una frase**: la frase, poi le righe, ciascuna un elemento con la sua
+  conseguenza, e la card annunciata una volta sola. Il contrasto misurato, di giorno e di notte,
+  con la tavolozza dell'app e con i colori dinamici.
+- **Mai uno scheletro che sembra un dato, mai uno spinner.** La card arriva con il report che la
+  pagina ha già; se il dato è vecchio, vale la riga di freschezza della pagina, e la card non
+  aggiunge la sua.
+- **Il pieghevole e il tablet.** Con due colonne la card ha il suo posto nella colonna di
+  sinistra, deciso alle tavole, e non si allarga a tutta la larghezza.
+- **Provata come le altre**: ogni stato disegnato da un test (di giorno, di notte, 360 e 384 dp,
+  due scale del carattere) e guardato, prima del telefono; poi sul telefono, anche su One UI.
+
+### Gli step
+
+Uno per chat, in quest'ordine. Ogni step dice cosa fa, dove, come si verifica e cosa lascia fuori.
+
+#### 21.1 — Il conto e la misura
+
+*Scopo*: sapere, prima di disegnare, se la card ha qualcosa da dire e se la frase di oggi regge.
+Nessuna riga di codice dell'app entra.
+
+- **Il conto.** Con il motore com'è, rigirato sugli archivi della misura contro i METAR (il
+  metodo di 14.2: il motore Kotlin sui report registrati), per ogni luogo e giorno alle 7, alle 13
+  e alle 19: quale gradino prende l'hero, quali fatti restano sopra soglia tolto quel che l'hero e
+  «Il resto della giornata» dicono, e quante righe fanno (0, 1, 2, 3, 4 e più). Il nord Italia
+  per primo, poi l'Europa e il mondo; l'inverno e l'estate.
+- **Il criterio, scritto prima dei numeri.** La card entra se in almeno un giorno su tre ha una
+  riga oltre la frase, **oppure** se la frase dice più dell'icona del giorno (due tratti di cielo,
+  o una caduta con la sua parte) in almeno un giorno su due. Se in più di due giorni su tre è una
+  parola sola («Sereno»), la card è rumore: la frase va sulla riga di oggi della settimana, la
+  fase si chiude lì, e lo si scrive.
+- **La frase di oggi.** Le cadute per parti sono misurate (82%, 90%). Da misurare, con
+  `tools/analyze_against_metar.py`: il cielo per parti al giorno 0 contro il satellite (lo
+  strumento di `--sky-ties`, a giorno 0), e la frase letta sulle ore che restano (alle 13 non dice
+  il mattino). Stessa soglia di allora: due volte su tre, in ciascun periodo.
+- **Ore o parti.** Al giorno 0 con il 20% le ore sono vere l'81% delle volte: potrebbero dirsi.
+  La proposta è restare alle parti, come la settimana, perché le ore le dicono già l'hero e «Il
+  resto della giornata»; la tabella lo conferma o lo cambia.
+- *Esce con*: la tabella qui in PLANNING, un sì o un no per ogni tipo di riga, i numeri in
+  `tools/measurements/`.
+
+#### 21.2 — Il motore: `DayBrief`
+
+*Scopo*: una funzione pura in `:core:domain` che dal report (letto come lo legge la pagina:
+`CurrentEstimate`, `WeatherRecency.trim`), dall'ora e dal gradino dell'hero dà la forma del giorno
+e i fatti in ordine. Nessuno schermo cambia.
+
+- `DayBrief(shape, facts)`; `DayFact` sigillato: la finestra della pioggia, la pioggia possibile,
+  il temporale possibile, il caldo, l'UV, il vento, l'aria, il polline, la brina. Ogni fatto porta
+  il numero, l'ora e se è **notevole** (sopra la soglia della regola 3).
+- **Si spostano in `:core:domain`**, perché sono già puri o lo diventano: `EveningDetails` (oggi
+  in `:app`, `notifications`, senza Android), le soglie di `notableDetail`
+  (`ui/today/DetailsNotable.kt`) in una tabella sola che leggono la tessera in evidenza e il
+  motore, e `OpenDaySentence` se regge senza i tipi dello schermo (`StripHour`: da verificare
+  aprendo il file; se no, il motore prende le ore e la frase resta dov'è).
+- **Chi ha detto cosa**: una funzione dal gradino (`Headline`) ai fatti che la frase ha già
+  detto, al posto dei tre booleani del notificatore.
+- **La sintesi del mattino diventa una lettrice del motore** (`AlertNotifier.dayDetails`): prende
+  tutti i fatti, la card (in 21.4) solo i notevoli. **I suoi testi non cambiano di un carattere**:
+  i test del notificatore passano senza essere toccati, e `notification-summary.png` rigenerata è
+  uguale a quella di prima.
+- *Si verifica con*: test a tabella per ogni fatto; un test che i fatti della card sono un
+  sottoinsieme di quelli della sintesi; la suite intera.
+- *Fuori*: la sera (21.5), il giallo dell'Aeronautica (21.6).
+
+#### 21.3 — Le tavole
+
+*Scopo*: la card disegnata sulla pagina vera, approvata dal committente prima che una riga entri
+nell'app. È il passo in cui si decide il livello.
+
+- **Gli stati**, dalla registrazione di Milano del README e da report costruiti: il giorno quieto
+  (la sola frase); il giorno pieno (la frase e quattro righe); l'hero che ha preso la pioggia e le
+  righe che dicono il vento e l'UV; la sera; con il giallo dell'Aeronautica; niente da dire
+  (nessuna card). Di giorno e di notte, a 360 e 384 dp, con il carattere al 100% e al 130%; la
+  pagina intera in un'immagine (il metodo della review a pagina intera, un test usa e getta).
+- **Due impaginazioni a confronto.** (A) Una card sua, fra le segnalazioni e «Prossime ore»: è
+  quel che il committente ha chiesto, in vista senza scorrere. (B) La testa di «Il resto della
+  giornata»: la frase e i fatti sopra i momenti, una sezione invece di due, ma sotto le ore. La
+  proposta è la A; la B si disegna lo stesso, perché è il modo più pulito di non avere due
+  sezioni sul giorno, e si sceglie guardando.
+- **Da decidere sulle tavole**: A o B; il nome della card, se ne ha uno, e le sue parole per
+  l'ora (non «Il resto di oggi»); il disegno di ogni riga (i nomi Meteocons da aggiungere a
+  `shipped_icons.py`); dove porta ogni riga; il posto sul pieghevole; da che ora comincia la sera
+  (la proposta: dal tramonto).
+- *Si verifica con*: il criterio «Il livello: premium», voce per voce, su ogni tavola.
+- *Esce con*: le tavole approvate e le decisioni, scritte qui. Niente entra nell'app.
+
+#### 21.4 — La card a schermo, di giorno
+
+*Scopo*: la card sulla pagina, dal mattino al tramonto, come nelle tavole approvate.
+
+- `DayBriefCard` e `DayBriefText` in `ui/today`; `TodayUiState.Content.brief`, costruito da
+  `TodayStateBuilder` con il resto della pagina; l'elemento nella lista di `TodayScreen` al posto
+  deciso, anche nel ramo a due colonne; `opensThePaper` aggiornato.
+- Le parole in italiano e in inglese, con la forma corta di ogni riga; i disegni in
+  `shipped_icons.py` e l'importatore rilanciato (mai a mano).
+- Il movimento, i bersagli, TalkBack e il carattere grande come in «Il livello: premium».
+- I documenti: DESIGN (una sezione nuova fra i componenti, con ogni valore misurato), VISION
+  §5.2, la guida, il CHANGELOG; la regola 4 dell'archivio 10 che cambia è già scritta qui sopra.
+- **Le immagini del README**: quelle di Oggi cambiano, si rigenerano nello stesso passo e si
+  guardano una per una.
+- *Si verifica con*: `TodayStateBuilderTest`, i test delle parole, `NoRawColorTest`,
+  `MeteoconsSetsTest`; i disegni degli stati; poi il telefono, con la sua casella.
+- *Fuori*: la sera (dopo il tramonto la card, in questo passo, non si disegna), il giallo
+  dell'Aeronautica.
+
+#### 21.5 — La sera: «stanotte e domani»
+
+*Scopo*: dal tramonto la card parla della notte e di domani, come la sintesi della sera.
+
+- Il motore prende i fatti di `eveningDetails`: la minima della notte e la sua ora, la pioggia
+  della notte, la brina, la finestra della pioggia di domani, il caldo di domani, la quota neve,
+  l'alba. La frase è quella di domani (`OpenDaySentence` a un giorno, già misurata).
+- Non ripete la seconda metà della frase quieta dell'hero, che la sera è già «Domani tra X e Y» o
+  «brina stanotte».
+- **La sintesi della sera diventa una lettrice del motore**, con i testi che non cambiano di un
+  carattere, come il mattino in 21.2.
+- Il passaggio dal giorno alla sera a schermo: la dissolvenza, e l'ora decisa in 21.3.
+- *Si verifica con*: i test del motore e del notificatore, i disegni della sera, il telefono una
+  sera.
+
+#### 21.6 — Il giallo dell'Aeronautica entra nella card
+
+*Scopo*: nei giorni di giallo, una card invece di due sotto l'hero. Dipende dalla 20.1 fusa;
+meglio dopo la 20.3, che decide arancione e rosso.
+
+- La riga gialla (`AwarenessBanner`, DESIGN §8.13b) diventa l'ultima riga della card, separata da
+  un filo, con il suo segno (`LevelSign`), la regione e «Aeronautica Militare»: resta la voce di
+  un altro, e toccarla apre lo stesso foglio.
+- **Non conta nelle quattro righe e non si taglia mai**: una segnalazione non cade perché la
+  giornata ha altro da dire. Lo stesso per «non leggibili».
+- Se la card non ha altro da dire, la riga resta com'è oggi, da sola: non nasce una card per
+  una riga.
+- **Arancione e rosso restano fuori**, sulla loro superficie colorata sopra la card, come
+  l'allerta della Protezione Civile.
+- *Si verifica con*: i test delle due forme, i disegni con e senza la card, il telefono in un
+  giorno di giallo.
+
+#### 21.7 — La settimana che svolta (solo se la misura regge)
+
+*Scopo*: una riga quando la settimana cambia («da giovedì pioggia e 6° in meno»). È una regola
+nuova, e «Cosa è cambiato» è stata tolta il 23 nov 2026 proprio perché riportava il rumore dei
+modelli (archivio 17).
+
+- **Prima la misura**: con le corse precedenti (`previous_dayN`), quante volte una svolta
+  annunciata a tre, quattro e cinque giorni arriva davvero. Il criterio prima dei numeri: due
+  volte su tre, in ciascun periodo, il nord Italia per primo.
+- Se non regge non si fa, e lo si scrive. Non blocca nessun altro passo: si può saltare o
+  rimandare.
+
+#### 21.8 — La chiusura
+
+- La rilettura dei passi, come ogni fase.
+- **Una settimana dal vivo**: la card guardata al mattino, al pomeriggio e alla sera, in due o
+  tre luoghi, il nord Italia per primo; i giorni contati contro il conto di 21.1.
+- Da decidere, non da fare: se il widget «In parole» prende la frase della forma del giorno, e se
+  la sintesi del mattino, toccata, apre Oggi sulla card.
+- La guida, il README, il CHANGELOG; l'archivio se il registro ha passato le 1 000 righe.
+
+### L'ordine con la Fase 20, e quel che non entra
+
+Detto dal committente il 4 dic 2026: prima 20.2 e 20.3, poi questa. I passi 21.1–21.5 non
+dipendono dalla Fase 20 e, se cambiasse idea, possono partire prima; il 21.6 no.
+
+**Non entra**, per quel che si è detto in chat: il carosello; le pagine a tema fisso; una seconda
+lista di tutto (è la griglia dei Dettagli); le emoji; il testo generato; il tramonto e l'ora d'oro
+nella card (sono in «Il resto della giornata»).
