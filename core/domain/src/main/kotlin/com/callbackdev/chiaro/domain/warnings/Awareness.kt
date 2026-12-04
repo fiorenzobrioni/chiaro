@@ -2,7 +2,9 @@ package com.callbackdev.chiaro.domain.warnings
 
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.ZoneId
 
 // The Aeronautica Militare's awareness levels (committente, 4 dic 2026; PLANNING, «Fase 20»),
 // read from MeteoAlarm's Italian feed. A second voice beside the Protezione Civile's and
@@ -149,6 +151,17 @@ sealed interface AwarenessAnswer {
 }
 
 /**
+ * The levels of a region worth a notification (20.3), and what the store burns once it has
+ * been shown: one token per phenomenon and day at its level ([AwarenessEngine.toldTokens]).
+ * [awareness] holds only the phenomena at or above the level the reader asked to be told
+ * from; the page and the sheet keep the rest.
+ */
+data class AwarenessNotification(
+    val awareness: PlaceAwareness,
+    val told: List<String>
+)
+
+/**
  * The Italian regions as MeteoAlarm codes them, keyed by the name the warning zones carry
  * ([WarningZone.region]): the join between a place the app has already put in a zone and a
  * feed that speaks in `EMMA_ID`s.
@@ -271,6 +284,70 @@ object AwarenessEngine {
             stale = Duration.between(checked, now) > StaleAfter
         )
     }
+
+    /**
+     * The notification [awareness] earns (20.3), or null: nothing at [minLevel] or above, or
+     * every phenomenon and day of it already told at the same level or higher. The rule is
+     * the Protezione Civile's ([OfficialWarningEngine.notificationFor]): a day the reader
+     * has not heard about, or a level that went up, is news; the same night said again by
+     * the next day's issue, or a level that came down, is the page's.
+     *
+     * Keyed by [areaCode] and not by place: the level is the region's, and two places in
+     * Lombardia are told once. [notified] is the store's ring of burnt tokens.
+     */
+    fun notificationFor(
+        awareness: PlaceAwareness,
+        areaCode: String,
+        minLevel: WarningLevel,
+        notified: Set<String>,
+        now: Instant
+    ): AwarenessNotification? {
+        val from = maxOf(minLevel, WarningLevel.YELLOW)
+        val worth = awareness.hazards.filter { it.level >= from }
+        if (worth.isEmpty()) return null
+        val told = toldTokens(areaCode, worth, from, now)
+        if (told.all { covered(it, notified) }) return null
+        return AwarenessNotification(awareness.copy(hazards = worth), told)
+    }
+
+    /**
+     * `"$areaCode:$HAZARD:$day:$LEVEL"` for every day, from today on, that a window of
+     * [hazards] at [minLevel] or above touches: what a notification tells, one phenomenon
+     * and day at a time. The days are the issuer's ([IssuerZone]), which for an Italian
+     * region are the place's; a window closed at midnight does not touch the day after.
+     */
+    fun toldTokens(
+        areaCode: String,
+        hazards: List<HazardAwareness>,
+        minLevel: WarningLevel,
+        now: Instant
+    ): List<String> {
+        val today = now.atZone(IssuerZone).toLocalDate()
+        return hazards.flatMap { hazard ->
+            hazard.windows.filter { it.level >= minLevel }.flatMap { window ->
+                val first = maxOf(window.onset.atZone(IssuerZone).toLocalDate(), today)
+                val last = window.expires.minusSeconds(1).atZone(IssuerZone).toLocalDate()
+                generateSequence(first) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }
+                    .map { day -> "$areaCode:${hazard.hazard.name}:$day:${window.level.name}" }
+                    .toList()
+            }
+        }.distinct()
+    }
+
+    /** Whether [token] is covered by one burnt for the same area, phenomenon and day at the
+     * same level or higher. */
+    private fun covered(token: String, notified: Set<String>): Boolean {
+        val stem = token.substringBeforeLast(':')
+        val level = WarningLevel.valueOf(token.substringAfterLast(':'))
+        return notified.any { burnt ->
+            burnt.substringBeforeLast(':') == stem &&
+                WarningLevel.entries.firstOrNull { it.name == burnt.substringAfterLast(':') }
+                    ?.let { it >= level } == true
+        }
+    }
+
+    /** The issuer's calendar, which is every Italian region's. */
+    val IssuerZone: ZoneId = ZoneId.of("Europe/Rome")
 
     /**
      * How old the last look may be before «nothing reported» stops being an answer: six

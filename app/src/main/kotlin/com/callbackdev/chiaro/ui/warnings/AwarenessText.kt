@@ -53,6 +53,13 @@ object AwarenessText {
         else -> R.string.awareness_phrase_yellow
     }
 
+    /** «Livello arancione», for a title or the hero's sentence (20.3). */
+    fun phrase(context: Context, level: WarningLevel): String = context.getString(phraseRes(level))
+
+    /** «vento e nebbia» — phenomena as they go inside a sentence, in the order given. */
+    fun hazards(context: Context, hazards: List<AwarenessHazard>): String =
+        list(context, hazards.map { context.getString(hazardRes(it)) })
+
     /**
      * «Livello arancione per vento, giallo per neve e ghiaccio e nebbia» — every phenomenon
      * still ahead, a clause a level, the highest first; or, when the region has entries and

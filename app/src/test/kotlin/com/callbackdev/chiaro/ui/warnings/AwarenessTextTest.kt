@@ -10,8 +10,12 @@ import com.callbackdev.chiaro.domain.warnings.AwarenessWindow
 import com.callbackdev.chiaro.domain.warnings.HazardAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
+import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.domain.warnings.WarningLevel.ORANGE
+import com.callbackdev.chiaro.domain.warnings.WarningLevel.RED
 import com.callbackdev.chiaro.domain.warnings.WarningLevel.YELLOW
+import com.callbackdev.chiaro.ui.today.Headline
+import com.callbackdev.chiaro.ui.today.HeadlineText
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -173,5 +177,47 @@ class AwarenessTextTest {
             "Oggi 01:00 – domani 13:00",
             AwarenessText.range(context, window("2026-12-04T00:00:00Z", "2026-12-05T11:59:00Z"), today, rome, clock, it)
         )
+    }
+
+    // ------------------------------------------------------------ the hero's sentence (20.3)
+
+    private fun headline(level: WarningLevel, today: Boolean, brief: Boolean = false, vararg hazards: AwarenessHazard) =
+        HeadlineText.of(
+            context,
+            Headline.Awareness(level, hazards.toList().ifEmpty { listOf(WIND) }, "Lombardia", today),
+            clock, UnitSettings(), brief = brief
+        )!!
+
+    @Test
+    fun `the hero's sentence leads with the region, and says the level, what for and which day`() {
+        assertEquals("Lombardia: livello arancione per vento, oggi", headline(ORANGE, today = true))
+        assertEquals("Lombardia: livello rosso per vento, domani", headline(RED, today = false))
+        assertEquals(
+            "Lombardia: livello arancione per vento e neve e ghiaccio, oggi",
+            headline(ORANGE, true, false, WIND, SNOW_ICE)
+        )
+        // The brief one keeps the region and drops the day.
+        assertEquals("Lombardia: livello arancione per vento", headline(ORANGE, today = true, brief = true))
+    }
+
+    @Test
+    fun `the hero's sentence does not say allerta, and neither do the switch and its channels`() {
+        listOf(ORANGE, RED).forEach { level ->
+            listOf(true, false).forEach { brief ->
+                assertFalse(headline(level, today = true, brief = brief).contains("allerta", ignoreCase = true))
+            }
+        }
+        listOf(
+            com.callbackdev.chiaro.R.string.alerts_group_awareness,
+            com.callbackdev.chiaro.R.string.awareness_switch_title,
+            com.callbackdev.chiaro.R.string.awareness_switch_desc,
+            com.callbackdev.chiaro.R.string.awareness_switch_when,
+            com.callbackdev.chiaro.R.string.awareness_from_yellow,
+            com.callbackdev.chiaro.R.string.awareness_from_orange,
+            com.callbackdev.chiaro.R.string.notif_channel_awareness_high,
+            com.callbackdev.chiaro.R.string.notif_channel_awareness_yellow,
+            com.callbackdev.chiaro.R.string.notif_awareness_collapsed,
+            com.callbackdev.chiaro.R.string.notif_awareness_window
+        ).forEach { assertFalse(context.getString(it).contains("allerta", ignoreCase = true)) }
     }
 }

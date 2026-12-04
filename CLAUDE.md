@@ -307,7 +307,13 @@ says why a value is what it is, not which sister has it too.
   its own CAP says it is not the official alert. So the two are never merged into one level,
   an awareness is **never called «allerta»** on any surface (`AwarenessTextTest` fails over
   it), and it always carries its region and its issuer. A yellow is a quiet row, an orange or
-  a red takes the level's colour. The source **fails closed**: a region with entries the app
+  a red takes the level's colour. Since 20.3 (4 Dec 2026) the levels have a notification and a
+  switch of their own in Alerts, on and from yellow like the alert's (the committente), keyed
+  by region and on channels of their own, each a step quieter than the alert's: a yellow makes
+  no sound and nothing of theirs rings at night. An orange or a red is also a step of the
+  hero's sentence, **after** the place's own severe hour and with the region first; that
+  sentence is the one surface where the issuer is not in the words, and it is on the row right
+  under it. The source **fails closed**: a region with entries the app
   could not read is «not readable» on screen, never a silence; level and phenomenon are read
   only from the CAP's `awareness_level` and `awareness_type` numbers, never from the Atom's
   prose. One look an hour at most, in the shared job, and only with a place in Italy

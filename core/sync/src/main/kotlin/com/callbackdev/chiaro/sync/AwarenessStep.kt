@@ -4,6 +4,10 @@ import android.content.Context
 import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.data.warnings.AwarenessFetchResult
 import com.callbackdev.chiaro.domain.model.City
+import com.callbackdev.chiaro.domain.settings.NotificationSettings
+import com.callbackdev.chiaro.domain.warnings.AwarenessAnswer
+import com.callbackdev.chiaro.domain.warnings.AwarenessAreas
+import com.callbackdev.chiaro.domain.warnings.AwarenessEngine
 import com.callbackdev.chiaro.domain.warnings.AwarenessFetchPolicy
 import java.time.Instant
 import kotlinx.coroutines.flow.first
@@ -12,20 +16,31 @@ import kotlinx.coroutines.flow.first
  * The Aeronautica Militare's awareness levels' leg of the periodic job (Fase 20, 4 dic
  * 2026): one look at MeteoAlarm's Italian feed when the hour's pace says so, for the regions
  * of the reader's places. One step per device, **inert** when no place is in Italy (and
- * then the reading kept for the places that were leaves the disk), and
- * silent: it writes a document the screens read and posts nothing. A notification for an
- * orange or a red is a later step of the phase, with its own switch.
+ * then the reading kept for the places that were leaves the disk). It writes a document
+ * the screens read, and since 20.3 it may say what is new in it for the active place's
+ * region, behind a switch of its own.
  *
  * It never throws to the worker: a look that fails keeps the reading in hand, whose notices
  * hold until their own expiry.
  */
 class AwarenessStep(private val context: Context) {
 
+    /** Who may speak, and of which place: the job's, never a screen's. */
+    class Speak(val place: City, val settings: NotificationSettings, val notifiers: SyncNotifiers)
+
     /**
      * @param places the active place and the saved ones: every region among them is read
      * @param force skip the pace (a pull to refresh)
+     * @param speak the active place and who posts, or **null for a run that does not speak**:
+     *   what a screen asking for the levels passes ([WarningRefresh]), as it does for the
+     *   bulletin. A silent run burns nothing, so the job can still say it.
      */
-    suspend fun run(places: List<City>, force: Boolean = false, now: Instant = Instant.now()) {
+    suspend fun run(
+        places: List<City>,
+        force: Boolean = false,
+        now: Instant = Instant.now(),
+        speak: Speak? = null
+    ) {
         val reader = ServiceLocator.awarenessReader(context)
         val wanted = places.mapNotNull { runCatching { reader.areaOf(it) }.getOrNull() }.toSet()
         val store = ServiceLocator.warningStore(context)
@@ -38,15 +53,47 @@ class AwarenessStep(private val context: Context) {
         }
 
         val lastAttempt = store.awarenessAttempt.first()
-        if (!force && !AwarenessFetchPolicy.shouldFetch(now, held, wanted, lastAttempt)) return
+        if (force || AwarenessFetchPolicy.shouldFetch(now, held, wanted, lastAttempt)) {
+            store.markAwarenessAttempt(now)
+            when (val result = ServiceLocator.awarenessSource(context).fetch(held, wanted, now)) {
+                is AwarenessFetchResult.Fresh -> store.setAwareness(result.feed)
+                // The same stamp: nothing to rewrite, and the answer is as fresh as this look.
+                AwarenessFetchResult.Unchanged -> store.markAwarenessChecked(now)
+                // Nothing to record: the reading in hand stays, with its own hours.
+                is AwarenessFetchResult.Failed -> Unit
+            }
+        }
 
-        store.markAwarenessAttempt(now)
-        when (val result = ServiceLocator.awarenessSource(context).fetch(held, wanted, now)) {
-            is AwarenessFetchResult.Fresh -> store.setAwareness(result.feed)
-            // The same stamp: nothing to rewrite, and the answer is as fresh as this look.
-            AwarenessFetchResult.Unchanged -> store.markAwarenessChecked(now)
-            // Nothing to record: the reading in hand stays, with its own hours.
-            is AwarenessFetchResult.Failed -> Unit
+        if (speak != null) announce(speak, now)
+    }
+
+    /**
+     * What is new for the active place's region, said once (20.3). Read on every run and not
+     * only after a look that brought something: a channel muted this morning keeps its
+     * chance, as the bulletin's does. Never from a stale reading: a level told from a look
+     * of last night may have been withdrawn since, and the page says «not up to date» of the
+     * same reading for the same reason.
+     */
+    private suspend fun announce(speak: Speak, now: Instant) {
+        if (!speak.settings.awarenessNotices) return
+        val reader = ServiceLocator.awarenessReader(context)
+        val region = runCatching { reader.regionOf(speak.place) }.getOrNull() ?: return
+        val area = AwarenessAreas.codeOf(region) ?: return
+        val store = ServiceLocator.warningStore(context)
+        val read = AwarenessEngine.answer(
+            store.awareness.first(), region, store.awarenessChecked.first(), now
+        ) as? AwarenessAnswer.Read ?: return
+        if (read.stale) return
+        val notification = AwarenessEngine.notificationFor(
+            awareness = read.awareness,
+            areaCode = area,
+            minLevel = speak.settings.awarenessFrom,
+            notified = store.awarenessNotified.first(),
+            now = now
+        ) ?: return
+        // Burns only on a successful post: a muted channel keeps its chance.
+        if (speak.notifiers.notifyAwareness(notification, now)) {
+            store.recordAwarenessNotified(notification.told)
         }
     }
 }

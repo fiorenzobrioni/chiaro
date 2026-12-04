@@ -201,7 +201,9 @@ fun AlertsRoute(
             setEveningSummary = alertsViewModel::setEveningSummary,
             update = alertsViewModel::update,
             addFromTemplate = alertsViewModel::addFromTemplate,
-            choosePlace = alertsViewModel::choosePlace
+            choosePlace = alertsViewModel::choosePlace,
+            setAwarenessNotices = alertsViewModel::setAwarenessNotices,
+            setAwarenessFrom = alertsViewModel::setAwarenessFrom
         ),
         onEdit = { editingRuleId = it },
         onOpenPlaces = { placesOpen = true },
@@ -356,7 +358,10 @@ internal class AlertsActions(
     val update: (NotificationRule) -> Unit,
     val addFromTemplate: (RuleText.Template, (NotificationRule) -> Unit) -> Unit,
     /** Where a rule holds: a saved place, or the active one with null (15.12). */
-    val choosePlace: (NotificationRule, City?) -> Unit = { _, _ -> }
+    val choosePlace: (NotificationRule, City?) -> Unit = { _, _ -> },
+    /** The Aeronautica Militare's levels (20.3): their switch and the level it starts from. */
+    val setAwarenessNotices: (Boolean) -> Unit = {},
+    val setAwarenessFrom: (WarningLevel) -> Unit = {}
 )
 
 @Composable
@@ -574,6 +579,40 @@ private fun AlertsContent(
                         WarningFromRow(
                             from = content.notifications.officialWarningsFrom,
                             onChange = actions.setOfficialWarningsFrom
+                        )
+                    }
+                }
+            }
+        )
+    }
+    // The Aeronautica Militare's levels (20.3, 4 dic 2026): the second voice has a switch of
+    // its own, in a group of its own under its issuer's name. Not a row of the group above:
+    // that title says «Allerte ufficiali», and these are not one. A setting like the
+    // other, so it stays put when the place is abroad; and no hours over it, because the
+    // issuer has no window the app has measured (three mornings seen are not one).
+    blocks.left { SectionTitle(stringResource(R.string.alerts_group_awareness)) }
+    blocks.left {
+        SegmentedGroup(
+            segments = buildList<@Composable () -> Unit> {
+                add {
+                    AlertRow(
+                        icon = ChiaroIcons.warning,
+                        iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        title = stringResource(R.string.awareness_switch_title),
+                        description = stringResource(R.string.awareness_switch_desc),
+                        cadence = stringResource(R.string.awareness_switch_when),
+                        checked = content.notifications.awarenessNotices,
+                        muted = awarenessRowMuted(channels, muted),
+                        onChange = { actions.setAwarenessNotices(it); if (it) somethingTurnedOn() }
+                    )
+                }
+                if (content.notifications.awarenessNotices) {
+                    add {
+                        WarningFromRow(
+                            from = content.notifications.awarenessFrom,
+                            onChange = actions.setAwarenessFrom,
+                            yellowRes = R.string.awareness_from_yellow,
+                            orangeRes = R.string.awareness_from_orange
                         )
                     }
                 }
@@ -1244,7 +1283,13 @@ private fun NextWindowRow(window: AlertWindow, whenever: NextWhen) {
  * group, so it reads as the switch's own setting. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WarningFromRow(from: WarningLevel, onChange: (WarningLevel) -> Unit) {
+private fun WarningFromRow(
+    from: WarningLevel,
+    onChange: (WarningLevel) -> Unit,
+    // The level's word agrees with what it grades: «Gialla» is an alert, «Giallo» a level.
+    @androidx.annotation.StringRes yellowRes: Int = R.string.warning_from_yellow,
+    @androidx.annotation.StringRes orangeRes: Int = R.string.warning_from_orange
+) {
     // A flow, from the group's own inset: at the row's text indent «Arancione» broke in
     // two inside its chip on a 360dp screen (rendered and looked at).
     FlowRow(
@@ -1259,8 +1304,8 @@ private fun WarningFromRow(from: WarningLevel, onChange: (WarningLevel) -> Unit)
             modifier = Modifier.align(Alignment.CenterVertically)
         )
         listOf(
-            WarningLevel.YELLOW to R.string.warning_from_yellow,
-            WarningLevel.ORANGE to R.string.warning_from_orange
+            WarningLevel.YELLOW to yellowRes,
+            WarningLevel.ORANGE to orangeRes
         ).forEach { (level, labelRes) ->
             FilterChip(
                 selected = from == level,
@@ -2990,5 +3035,5 @@ private fun ValuePickerDialog(
 internal fun notificationsPromised(content: AlertsUiState.Content): Boolean =
     with(content.notifications) {
         severeWeatherAlerts || precipitationWarning || dailySummary || eveningSummary ||
-            officialWarnings || content.rules.any { it.canRing }
+            officialWarnings || awarenessNotices || content.rules.any { it.canRing }
     }

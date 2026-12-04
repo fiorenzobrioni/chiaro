@@ -7,6 +7,7 @@ import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.NowcastEngine
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.ui.format.Formats
+import com.callbackdev.chiaro.ui.warnings.AwarenessText
 import com.callbackdev.chiaro.ui.warnings.WarningText
 import java.time.Duration
 import java.time.LocalDateTime
@@ -58,6 +59,22 @@ object HeadlineText {
                         hazards
                     )
                 }
+            }
+            // The Aeronautica Militare's orange or red (20.3): the region first, because the
+            // level is the region's and every other sentence here is the place's. Never the
+            // alert's phrase. The brief one drops the day, as the alert's does.
+            is Headline.Awareness -> {
+                val phrase = AwarenessText.phrase(context, headline.level)
+                    .replaceFirstChar { it.lowercase(locale) }
+                val hazards = AwarenessText.hazards(context, headline.hazards)
+                context.getString(
+                    when {
+                        brief -> R.string.headline_awareness_brief
+                        headline.today -> R.string.headline_awareness_today
+                        else -> R.string.headline_awareness_tomorrow
+                    },
+                    headline.region, phrase, hazards
+                )
             }
             is Headline.Severe -> when (headline.bucket) {
                 AlertEngine.SevereBucket.THUNDER -> context.getString(R.string.headline_severe_thunder, t(headline.at))

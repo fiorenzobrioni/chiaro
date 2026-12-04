@@ -304,7 +304,13 @@ object TodayStateBuilder {
          * long after it stopped being true. Off, the state has no section and the sentence is
          * the hourly ladder's, as it was before the quarters.
          */
-        readQuarters: Boolean = true
+        readQuarters: Boolean = true,
+        /**
+         * The Aeronautica Militare's levels for the place's region (Fase 20), as the reader
+         * holds them now: the row under the hero, and since 20.3 a step of the sentence when
+         * it is an orange or a red. The widgets pass none.
+         */
+        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null
     ): TodayUiState {
         val zone = placeZone(report, city)
         // The report as every screen reads it for now (`WeatherNow`, 15.1, 28 Oct 2026): the
@@ -359,7 +365,8 @@ object TodayStateBuilder {
             // sentence (12 ott 2026) — still the model's facts, never a filler.
             headline = HeadlineEngine.headline(
                 trimmed, local, graded,
-                nextRain = HeadlineEngine.nextRain(nowcast, zone, trimmed.current.condition.wmoCode)
+                nextRain = HeadlineEngine.nextRain(nowcast, zone, trimmed.current.condition.wmoCode),
+                awareness = awareness
             ) ?: HeadlineEngine.calm(trimmed, local, yesterdayHighC),
             strip = trimmed.hourly.drop(1).take(STRIP_HOURS).map { stripHour(it, zone, coords) },
             timeline = timeline(
@@ -378,6 +385,7 @@ object TodayStateBuilder {
             userRefreshing = userRefreshing,
             error = error,
             warnings = graded,
+            awareness = awareness,
             nowcast = nowcast?.takeIf { it.wet }
         )
     }

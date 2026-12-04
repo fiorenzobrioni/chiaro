@@ -38,7 +38,10 @@ interface SyncNotifiers {
          * sentence, and the sentence's first step is an orange or red warning — the same
          * ladder Oggi and the widgets read, which must not stop one step short here.
          */
-        warnings: PlaceWarnings? = null
+        warnings: PlaceWarnings? = null,
+        /** The Aeronautica Militare's levels for the place's region (20.3): an orange or a
+         * red of theirs is a step of the same sentence, after the place's own severe hour. */
+        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null
     ): Boolean
 
     fun notifyRule(
@@ -62,6 +65,17 @@ interface SyncNotifiers {
         notification: com.callbackdev.chiaro.domain.warnings.WarningNotification,
         city: com.callbackdev.chiaro.domain.model.City,
         today: java.time.LocalDate
+    ): Boolean
+
+    /**
+     * A level of the Aeronautica Militare for a region (20.3). Not an official warning and
+     * never worded as one: the app's side owns the words, and its test holds them. [now] is
+     * the instant the windows are told from. Returns whether it posted: the tokens burn only
+     * on `true`.
+     */
+    fun notifyAwareness(
+        notification: com.callbackdev.chiaro.domain.warnings.AwarenessNotification,
+        now: java.time.Instant
     ): Boolean
 }
 

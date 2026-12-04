@@ -63,8 +63,8 @@ trova più.
   della Protezione Civile (sul ramo `claude/aeronautica-avvisi-4dic`): il feed italiano di
   MeteoAlarm, che il 9 set 2026 si era deciso di non leggere, si legge, come seconda voce e mai
   come allerta. 20.1 (la fonte, il modello, la riga su Oggi con il suo foglio, la guida, le
-  fonti) e 20.2 (Avvisi li dice sempre, anche quando non ce ne sono) sono fatti; 20.3–20.6 sono
-  caselle aperte. Tutto in «Fase 20 — I livelli dell'Aeronautica Militare: la decisione del 9
+  fonti), 20.2 (Avvisi li dice sempre, anche quando non ce ne sono) e 20.3 (la notifica con il
+  suo interruttore, il gradino nella frase dell'hero) sono fatti; 20.4–20.6 sono caselle aperte. Tutto in «Fase 20 — I livelli dell'Aeronautica Militare: la decisione del 9
   settembre cambia» e in «20.2 — Avvisi dice anche i livelli dell'Aeronautica, e la loro
   assenza», qui sotto nel registro.
 - **Pianificata il 4 dic 2026, non iniziata**: **Fase 21**, «La giornata», la panoramica del
@@ -486,8 +486,9 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **20.1** La fonte, il modello e Oggi: il feed italiano di MeteoAlarm letto per le regioni dei luoghi, i livelli dell'Aeronautica Militare come seconda voce, la riga su Oggi sotto l'allerta con il suo foglio, la guida, le fonti, la privacy (Fase 20). Fatto il 4 dic 2026 («Fase 20 — I livelli dell'Aeronautica Militare», «20.1»).
 - [ ] **20.1, sul telefono** («Fase 20», «Come è stato verificato»): un luogo in Lombardia, Piemonte, Veneto o Emilia-Romagna in un giorno di giallo per nebbia mostra la riga sotto l'hero, «Livello giallo per nebbia», con la regione, l'ora e «Aeronautica Militare»; il foglio con le finestre e «Cosa vuol dire»; un luogo in una regione senza segnalazioni non mostra niente; un luogo fuori dall'Italia non mostra niente; la riga va via da sola all'ora della scadenza. Il distintivo giallo sul fondo della card, di giorno e di notte, e su One UI. **Visto dal committente il 4 dic 2026** con l'APK della CI (PR #197), per un luogo in Lombardia: la riga «Livello giallo per nebbia» con «Lombardia, dalle 18:00…» («La riga dell'Aeronautica vista sul telefono», 4 dic 2026). Restano il foglio, una regione senza segnalazioni e un luogo all'estero, il distintivo di giorno e di notte, la riga che va via alla scadenza. **Tutti i punti verificati dal committente lo stesso giorno**, «tutto ok» («Il segno al posto del distintivo», 4 dic 2026); resta da vedere sul telefono il segno nuovo, e stasera la riga che passa a «fino a domani alle 08:00».
 - [x] **20.2** Avvisi: la card della Protezione Civile dice anche i livelli dell'Aeronautica, con l'assenza detta («Nessun fenomeno intenso segnalato per la Lombardia») e l'età quando la lettura è vecchia. Su Oggi l'assenza resta silenzio, come per l'allerta: è Avvisi la pagina che risponde «e oggi?» (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.2 — Avvisi dice anche i livelli dell'Aeronautica, e la loro assenza»): una seconda risposta sotto quella dell'allerta, la regione nell'etichetta e non nella frase, l'età dell'ultimo sguardo.
-- [ ] **20.2, sul telefono** («20.2», «Come è stato verificato»): in Avvisi, per un luogo in Lombardia in un giorno di giallo, sotto la risposta dell'allerta «Lombardia · Aeronautica Militare», «Livello giallo per nebbia» e le sue ore, con il segno giallo; per un luogo in una regione senza segnalazioni «Nessun fenomeno intenso segnalato» e «Letto alle…» con l'ora di un aggiornamento recente; per un luogo all'estero niente sotto l'allerta; il tocco che apre il foglio, e per la regione tranquilla il foglio che dice «Nessun fenomeno intenso segnalato per la regione.»; un luogo in Italia appena aggiunto, che dice «Ancora nessuna lettura» finché non si aggiorna; il filo fra le due risposte, di giorno e di notte; il telefono lasciato senza rete più di sei ore, che dice «Livelli non aggiornati».
-- [ ] **20.3** Arancione e rosso: un gradino nella frase dell'hero, e una notifica con il suo interruttore. Se l'interruttore nasce acceso e da quale livello lo decide il committente; il giallo non suona mai (Fase 20, «I passi»).
+- [x] **20.2, sul telefono** («20.2», «Come è stato verificato»): in Avvisi, per un luogo in Lombardia in un giorno di giallo, sotto la risposta dell'allerta «Lombardia · Aeronautica Militare», «Livello giallo per nebbia» e le sue ore, con il segno giallo; per un luogo in una regione senza segnalazioni «Nessun fenomeno intenso segnalato» e «Letto alle…» con l'ora di un aggiornamento recente; per un luogo all'estero niente sotto l'allerta; il tocco che apre il foglio, e per la regione tranquilla il foglio che dice «Nessun fenomeno intenso segnalato per la regione.»; un luogo in Italia appena aggiunto, che dice «Ancora nessuna lettura» finché non si aggiorna; il filo fra le due risposte, di giorno e di notte; il telefono lasciato senza rete più di sei ore, che dice «Livelli non aggiornati». **Visto dal committente il 4 dic 2026**: «Fatto tutti i test e guardato tutti i punti sul telefono che mi hai indicato ed è tutto ok» («20.3 — La notifica dei livelli e il gradino nella frase»).
+- [ ] **20.3, sul telefono** («20.3», «Come è stato verificato»): in Avvisi il gruppo «Aeronautica Militare» sotto «Allerte ufficiali», con l'interruttore acceso e «Avvisami da» su Giallo, di giorno e di notte; in un giorno di giallo per la regione del luogo attivo, la notifica «Livello giallo · Lombardia» che arriva **senza suono**, con «Nebbia, dalle… · Aeronautica Militare», e aperta le finestre, «Cosa vuol dire» e la fonte; che non si ripeta alla sincronizzazione dopo; il tocco che apre Avvisi; nelle impostazioni del telefono i due canali «Aeronautica Militare: giallo» e «…arancione e rosso»; con «Avvisami da» su Arancione, nessuna notifica per un giallo. **Da decidere dal committente**: se il giallo deve suonare come quello della Protezione Civile. Un arancione o un rosso veri (la frase dell'hero «Lombardia: livello arancione per…», il suono, la sintesi del mattino) si vedono il giorno che l'Aeronautica ne emette uno.
+- [x] **20.3** Arancione e rosso: un gradino nella frase dell'hero, e una notifica con il suo interruttore. Se l'interruttore nasce acceso e da quale livello lo decide il committente; il giallo non suona mai (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.3 — La notifica dei livelli e il gradino nella frase»): acceso e dal giallo per decisione del committente; il giallo arriva senza suono, scelta da confermare.
 - [ ] **20.4** I widget: se e come un arancione o un rosso dell'Aeronautica sta su un widget, accanto al segno dell'allerta (Fase 20, «I passi»). Da decidere con il committente prima di disegnare.
 - [ ] **20.5** La sonda e la misura: il feed nella sonda mensile, accanto al bollettino (`tools/probe_dpc.py`), e tre o quattro settimane registrate per contare quanti giorni un giallo per nebbia è acceso per regione e quante volte i METAR della regione gli danno ragione, il nord Italia per primo (Fase 20, «I passi», «Quel che non è misurato»).
 - [ ] **20.6** La chiusura: le condizioni d'uso di MeteoAlarm rilette prima della release, il testo dell'emittente per livello nel foglio (se regge), le immagini del README se c'è qualcosa da mostrare, la rilettura (Fase 20, «I passi»).
@@ -1319,3 +1320,108 @@ dice «Nessun fenomeno intenso segnalato per la regione.» sopra «Cosa vuol dir
   delle impronte notificate), poi tre giri verdi. È il falso rosso noto di questa macchina.
 - **Non verificato**: la suite intera in locale (la fa la CI); la card su un telefono; uno
   sguardo vero dopo sei ore di fermo; TalkBack sulle due risposte di fila.
+
+## 20.3 — La notifica dei livelli e il gradino nella frase (committente, 4 dic 2026)
+
+Chiesto dal committente il 4 dic 2026, dopo aver provato il 20.2 sul telefono («Fatto tutti i
+test e guardato tutti i punti sul telefono che mi hai indicato ed è tutto ok»): «Implementa il
+punto 20.3. L'interruttore direi di farlo nascere acceso e dal livello giallo, come dovrebbe
+essere l'allerta della protezione civile (dimmi se condividi, altrimenti dimmi la tua con
+motivazione)». Sul ramo `claude/aeronautica-avvisi-4dic` (PR #197).
+
+### La decisione, e dove chi ha scritto il codice si scosta
+
+**Acceso e dal giallo**: è la decisione del committente ed è nel codice
+(`NotificationSettings.awarenessNotices`, `awarenessFrom`). È davvero come nasce l'interruttore
+della Protezione Civile (`officialWarnings = true`, `officialWarningsFrom = YELLOW`: letto nel
+codice, non ricordato). **Cambia** la riga di «Fase 20», «I passi», e la casella 20.3, che
+dicevano «il giallo non suona mai» nel senso di «non si notifica»: si notifica.
+
+**Il giallo arriva senza suono**, e questa è la parte da confermare: il committente ha detto
+«dal giallo, come la Protezione Civile» e non ha detto del suono. Le ragioni:
+
+- Il 4 dic 2026 il feed aveva **quattro regioni** con il giallo per nebbia (Lombardia,
+  Piemonte, Veneto, Emilia-Romagna), ognuna con la notte in corso e, tranne il Veneto, la
+  successiva. Con la regola del «già detto» è **una notifica al giorno** per tutta una serie di
+  nebbie. Un giorno solo di dati: quanti giorni l'anno lo dice il 20.5.
+- L'allerta gialla della Protezione Civile è della zona del luogo (la Lombardia ne ha
+  quattordici) e valuta gli effetti; il livello dell'Aeronautica è dell'intera regione. La
+  seconda voce sta un gradino sotto a ogni livello: giallo `IMPORTANCE_LOW` (nessun suono),
+  arancione e rosso `IMPORTANCE_DEFAULT` (suono, senza prendere lo schermo), dove i canali
+  dell'allerta sono `DEFAULT` e `HIGH`.
+- Un telefono che suona ogni mattina di dicembre è un canale che viene spento, e con lui
+  l'arancione. Senza suono arriva lo stesso, nella tendina, per chi si mette in viaggio.
+
+Se il committente lo vuole sonoro è una costante in `AwarenessNotifier.ensureChannels` (e un
+nome nuovo al canale, perché l'importanza di un canale già creato la cambia solo chi usa il
+telefono; in beta non serve altro).
+
+### Cosa fa
+
+- **La notifica** (`AwarenessNotifier`). Titolo «Livello giallo · Lombardia»: il livello e la
+  **regione**, non il luogo. Riga: «Nebbia, dalle 18:00 · Aeronautica Militare». Aperta: una riga
+  per finestra («Nebbia, livello giallo: oggi 18:00 – domani 09:00»), «Cosa vuol dire» con il
+  paragrafo del foglio, la fonte con l'ora di emissione. Mai «allerta» nel titolo e nella riga
+  (`AwarenessNotifierTest`); la parola sta solo dove dice che questa **non** lo è. Il tocco apre
+  Avvisi. Un id per regione (4001–4020): una nuova emissione sostituisce la notifica.
+- **Cosa è una notizia** (`AwarenessEngine.notificationFor`, `toldTokens`). La regola del
+  bollettino: un gettone per regione, fenomeno, giorno e livello; un giorno non ancora detto o
+  un livello salito suona, lo stesso giorno ridetto dall'emissione dopo o un livello sceso no.
+  **La chiave è la regione, non il luogo**: due luoghi in Lombardia sono detti una volta. I
+  giorni sono quelli di Roma, da oggi in poi; una finestra chiusa a mezzanotte non tocca il
+  giorno dopo.
+- **Per chi** (`AwarenessStep.Speak`). Per la regione del luogo attivo, come l'allerta e gli
+  avvisi pronti; le altre regioni si leggono per le pagine e non parlano. Una lettura chiesta da
+  una schermata non parla e non brucia niente. Un canale silenziato tiene la sua occasione.
+  **Mai da una lettura più vecchia di sei ore**: un livello detto da uno sguardo di ieri sera
+  può essere stato ritirato, ed è la stessa lettura di cui Avvisi dice «non aggiornati».
+- **Di notte niente**, nemmeno un rosso. Il rosso dell'allerta suona di notte perché è «agire
+  ora» per la zona del luogo; quello dell'intensità sulla regione no, e la frase di Avvisi
+  («tranne le allerte rosse e i promemoria del cielo») resta vera.
+- **Un anello suo** di 90 gettoni in `OfficialWarningStore` (`awareness_it_notified`), non
+  quello del bollettino: due o tre gettoni al giorno ne avrebbero spinto fuori le impronte che
+  tengono un arancione di due giorni dal suonare due volte. Va via con l'ultimo luogo in Italia.
+- **L'interruttore** in Avvisi: un gruppo suo sotto il titolo «Aeronautica Militare», subito
+  dopo «Allerte ufficiali» e fatto delle stesse due righe, con «Avvisami da» Giallo /
+  Arancione. Non una riga del gruppo sopra, il cui titolo dice «Allerte ufficiali». Nessuna
+  ora sopra l'interruttore: tre mattine viste (10:14, 10:34, 10:36) non sono una finestra. I
+  suoi due canali sono fra quelli promessi (`promisedChannels`), la riga sbiadisce quando sono
+  silenziati tutti e due, e l'interruttore tiene vivo il job da solo come quello del bollettino.
+- **Il gradino nella frase dell'hero** (`Headline.Awareness`). Arancione e rosso, **dopo**
+  l'ora severa del luogo e prima della pioggia: l'allerta è un'autorità sulla zona del luogo e
+  resta il gradino zero; il livello è su un'intera regione, e dove la previsione del luogo ha
+  un'ora severa quella è più esatta (ha l'ora) e il livello resta sulla sua riga colorata.
+  «Lombardia: livello arancione per vento, oggi»: la regione per prima, perché ogni altra frase
+  lì è del luogo, e senza preposizione («in Lombardia» è «nel Lazio» e «nelle Marche»). Oggi
+  prima di domani, solo i fenomeni al livello più alto; un livello che parte dopodomani non
+  entra, la frase non ha la parola per quel giorno. La frase è **l'unica superficie dove
+  l'emittente non è nelle parole**: è sulla riga subito sotto. CLAUDE.md lo dice.
+- **Le due sintesi** (mattino e sera) leggono la stessa scala e hanno lo stesso gradino. **I
+  widget no**: non passano il livello, ed è il 20.4. Fino ad allora un widget «In parole» può
+  dire la pioggia dove Oggi dice l'arancione della regione.
+
+**Nessuna richiesta in più**: il peso di una sincronizzazione resta 9,1 chiamate.
+
+### La pagina e le immagini
+
+Il gruppo nuovo disegnato fuori dal telefono in italiano, chiaro e scuro, e in inglese, e
+guardato: sta nella famiglia delle righe della pagina. La descrizione era di sette righe ed è
+stata accorciata. `docs/screenshots/alerts.png` **cambia** (il titolo «Aeronautica Militare»
+entra dove c'era «Ready-made») ed è rigenerata.
+
+### Come è stato verificato, e cosa no
+
+- **Verificato**: i test nuovi e quelli toccati, verdi in locale: `AwarenessEngineTest` (cosa
+  è una notizia, i giorni di Roma, il livello che sale e che scende, dall'arancione),
+  `AwarenessStepTest` (detto una volta, una schermata non brucia, il canale silenziato, il
+  luogo attivo soltanto, la lettura vecchia, i gettoni che vanno via), `AwarenessNotifierTest`
+  (le parole, i canali e la loro importanza, un id per regione), `HeadlineEngineTest` (l'ordine
+  dei tre gradini, oggi e domani), `AwarenessTextTest` (la frase, e che niente di nuovo dice
+  «allerta»), `PromisedChannelsTest`, `NotificationsPromisedTest`, `SyncSchedulerTest`,
+  `SettingsStoreTest`. Il testo della notifica stampato e letto, gialla e arancione.
+- **Un rosso non del passo**, ancora: il falso rosso di DataStore su Windows in
+  `OfficialWarningStoreTest`.
+- **Non verificato**: la notifica **disegnata** (fuori dal telefono il modello di sistema non
+  si è disegnato; il testo sì); su One UI se un canale `LOW` finisce fra le «silenziose» in
+  fondo alla tendina; un arancione o un rosso veri, che dipendono dall'Aeronautica; quante
+  notifiche fa un mese (20.5).

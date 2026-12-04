@@ -3918,6 +3918,28 @@ A 1dp `outlineVariant` hair, inset 20dp, separates the two answers when both sit
 ground; a coloured block is its own edge. The tap opens the sheet above, which for a quiet region
 says "Nessun fenomeno intenso segnalato per la regione." in place of the list.
 
+**The switch, the notification and the sentence** (20.3, 4 dic 2026).
+
+- **The switch** is a `SegmentedGroup` of its own on Alerts, right under the official
+  warnings' and built of the same two rows: the `AlertRow` ("Avvisami dei fenomeni intensi",
+  the warning mark in `onSurfaceVariant`) and the "Avvisami da" chips, here "Giallo" and
+  "Arancione" (a level is masculine, an alert is not). Its section title is the issuer's name,
+  "Aeronautica Militare": the title above it says "Allerte ufficiali", and these are not one.
+  No hours over the switch: the issuer has no window the app has measured.
+- **The notification**: the title is the level and the region ("Livello arancione ·
+  Lombardia"), the line the phenomena at that level, the hours of the first and the issuer
+  ("Vento, dalle 12:00 · Aeronautica Militare"). Expanded, a line a window ("Vento, livello
+  arancione: oggi, 12:00 – mezzanotte"), then "Cosa vuol dire" with the sheet's own paragraph,
+  then the source with the hour of issue. Plain text, no picture: the alert's grid is hazards
+  by day, and these are windows of hours with no drawing yet.
+- **How loud**: two channels of its own, each a step under the alert's. Orange and red at
+  `IMPORTANCE_DEFAULT` (a sound, no heads-up), yellow at `IMPORTANCE_LOW` (no sound). Nothing of
+  the levels rings between 22 and 7, a red included.
+- **The hero's sentence** takes an orange or a red after the place's own severe hour: the
+  region, a colon, the level in lower case, what for, the day ("Lombardia: livello arancione
+  per vento, oggi"). The brief register drops the day and keeps the region. The preposition is
+  avoided on purpose: "in Lombardia" is "nel Lazio" and "nelle Marche".
+
 **8.14 NotificationsOffCard** (21 set 2026) — the one card in the kit that is about the app
 rather than about the weather: the screen is promising a notification the phone will not
 deliver, and says so. It wears the app's card corner, 28dp, with 20dp of inner air (§6, 15 ott

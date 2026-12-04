@@ -555,6 +555,10 @@ Three groups, one screen (the first arrived with §12.8, 9 set 2026; the screen 
   Militare's levels for the region, said here even when there are none ("Lombardia · Aeronautica
   Militare", "No intense weather reported", "Read at 09:20"), and "Levels not up to date" when
   the last look is more than six hours old, because an old absence is not an absence. The
+  levels have their own switch under the warnings' (20.3, 4 dic 2026), on and from yellow as
+  that one is: a notification for the region of the active place, once per phenomenon and
+  day, a yellow without a sound; and an orange or a red of theirs is a step of Today's
+  sentence, after the place's own severe hour ("Lombardia: orange level for wind, today"). The
   window the phone may ring in is the place's, not the switch's (15.2, 28 Oct 2026): a place
   outside every zone has no «15–17» on the card nor over the switch, and once today's bulletin
   is in hand its window is spent and the card names the next that can still ring. With no place

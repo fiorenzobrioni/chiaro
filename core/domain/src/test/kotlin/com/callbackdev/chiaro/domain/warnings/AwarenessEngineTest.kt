@@ -290,6 +290,98 @@ class AwarenessEngineTest {
         assertEquals(1, read.awareness.hazards.single().windows.size)
     }
 
+    // --- what is worth a notification (20.3) --------------------------------------------
+
+    private fun worth(
+        feed: AwarenessFeed,
+        from: WarningLevel = WarningLevel.YELLOW,
+        told: Set<String> = emptySet(),
+        at: Instant = noon
+    ) = AwarenessEngine.notificationFor(
+        AwarenessEngine.answer(feed, "Lombardia", at, at).let { (it as AwarenessAnswer.Read).awareness },
+        "IT003", from, told, at
+    )
+
+    @Test
+    fun `a level never told is news, a token for each day it touches from today on`() {
+        val notification = worth(lombardia)!!
+        // Last night's window touches 3 and 4 dic: the 3rd is gone, and is not told.
+        assertEquals(
+            listOf("IT003:FOG:2026-12-04:YELLOW", "IT003:FOG:2026-12-05:YELLOW"),
+            notification.told
+        )
+        assertEquals(AwarenessHazard.FOG, notification.awareness.hazards.single().hazard)
+    }
+
+    @Test
+    fun `told once, the same days are not news, and a new day is`() {
+        val told = worth(lombardia)!!.told.toSet()
+        assertNull(worth(lombardia, told = told))
+        // The next morning's issue: tonight again, and the night after.
+        val next = feed(
+            notice(onset = "2026-12-05T00:00:00Z", expires = "2026-12-05T11:59:00Z"),
+            notice(onset = "2026-12-06T00:00:00Z", expires = "2026-12-06T11:59:00Z")
+        )
+        val tomorrow = Instant.parse("2026-12-05T09:40:00Z")
+        assertEquals(
+            listOf("IT003:FOG:2026-12-05:YELLOW", "IT003:FOG:2026-12-06:YELLOW"),
+            worth(next, told = told, at = tomorrow)!!.told
+        )
+    }
+
+    @Test
+    fun `a level that went up is news, one that came down is not`() {
+        val orange = feed(
+            notice(level = WarningLevel.ORANGE, onset = "2026-12-04T10:00:00Z", expires = "2026-12-04T22:59:00Z")
+        )
+        val yellow = feed(notice(onset = "2026-12-04T10:00:00Z", expires = "2026-12-04T22:59:00Z"))
+        val toldYellow = worth(yellow)!!.told.toSet()
+        assertEquals(listOf("IT003:FOG:2026-12-04:ORANGE"), worth(orange, told = toldYellow)!!.told)
+        val toldOrange = worth(orange)!!.told.toSet()
+        assertNull(worth(yellow, told = toldOrange))
+    }
+
+    @Test
+    fun `from orange a yellow is not said, and is not in what the notification carries`() {
+        assertNull(worth(lombardia, from = WarningLevel.ORANGE))
+        val both = feed(
+            notice(onset = "2026-12-04T10:00:00Z", expires = "2026-12-04T22:59:00Z"),
+            notice(
+                hazard = AwarenessHazard.WIND, level = WarningLevel.ORANGE,
+                onset = "2026-12-04T12:00:00Z", expires = "2026-12-04T22:59:00Z"
+            )
+        )
+        val notification = worth(both, from = WarningLevel.ORANGE)!!
+        assertEquals(listOf(AwarenessHazard.WIND), notification.awareness.hazards.map { it.hazard })
+        assertEquals(listOf("IT003:WIND:2026-12-04:ORANGE"), notification.told)
+        // From yellow both are said, the orange first.
+        assertEquals(
+            listOf(AwarenessHazard.WIND, AwarenessHazard.FOG),
+            worth(both)!!.awareness.hazards.map { it.hazard }
+        )
+    }
+
+    @Test
+    fun `a window closed at midnight does not touch the day after, and the days are Rome's`() {
+        // 23:59 in Rome on the 4th is 22:59 UTC; 00:30 in Rome on the 5th is 23:30 UTC of the 4th.
+        val untilMidnight = feed(notice(onset = "2026-12-04T10:00:00Z", expires = "2026-12-04T22:59:00Z"))
+        assertEquals(listOf("IT003:FOG:2026-12-04:YELLOW"), worth(untilMidnight)!!.told)
+        val pastMidnight = feed(notice(onset = "2026-12-04T23:30:00Z", expires = "2026-12-05T05:00:00Z"))
+        assertEquals(listOf("IT003:FOG:2026-12-05:YELLOW"), worth(pastMidnight)!!.told)
+    }
+
+    @Test
+    fun `a quiet region and one that could not be read earn no notification`() {
+        assertNull(worth(feed()))
+        assertNull(worth(feed(unread = setOf("IT003"))))
+    }
+
+    @Test
+    fun `the level is the region's - a token does not name a place`() {
+        val told = worth(lombardia)!!.told
+        assertTrue(told.all { it.startsWith("IT003:") })
+    }
+
     // --- the table and the pace --------------------------------------------------------
 
     @Test

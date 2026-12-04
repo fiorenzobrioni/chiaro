@@ -663,7 +663,7 @@
     <string name="settings_credit_awareness">Fenomeni intensi</string>
     <string name="settings_credit_awareness_note">Aeronautica Militare, tramite MeteoAlarm</string>
     <string name="guide_alerts_awareness_title">I livelli dell\'Aeronautica Militare</string>
-    <string name="guide_alerts_awareness_body">Per i luoghi in Italia Chiaro legge anche i livelli che il Servizio Meteorologico dell\'Aeronautica Militare pubblica su MeteoAlarm: vento, neve e ghiaccio, temporali, nebbia, caldo e freddo intensi, in giallo, arancione o rosso. Valgono per l\'intera regione e dicono quanto sarà intenso il fenomeno, non che cosa farà al territorio: non sono l\'allerta ufficiale, che resta quella della Protezione Civile. Compaiono in Oggi sotto l\'allerta, con la regione e l\'ora fino a cui valgono. Un giallo sta su una riga discreta, un arancione o un rosso prende il colore del livello; toccando la riga si aprono tutti i fenomeni con le loro ore. In Avvisi la card in alto li dice sempre, sotto l\'allerta: anche «Nessun fenomeno intenso segnalato», con l\'ora dell\'ultima lettura, e «Livelli non aggiornati» quando quella lettura è troppo vecchia per rispondere di adesso. Se ci sono segnalazioni che Chiaro non riesce a leggere, lo dice invece di tacere.</string>
+    <string name="guide_alerts_awareness_body">Per i luoghi in Italia Chiaro legge anche i livelli che il Servizio Meteorologico dell\'Aeronautica Militare pubblica su MeteoAlarm: vento, neve e ghiaccio, temporali, nebbia, caldo e freddo intensi, in giallo, arancione o rosso. Valgono per l\'intera regione e dicono quanto sarà intenso il fenomeno, non che cosa farà al territorio: non sono l\'allerta ufficiale, che resta quella della Protezione Civile. Compaiono in Oggi sotto l\'allerta, con la regione e l\'ora fino a cui valgono. Un giallo sta su una riga discreta, un arancione o un rosso prende il colore del livello; toccando la riga si aprono tutti i fenomeni con le loro ore. In Avvisi la card in alto li dice sempre, sotto l\'allerta: anche «Nessun fenomeno intenso segnalato», con l\'ora dell\'ultima lettura, e «Livelli non aggiornati» quando quella lettura è troppo vecchia per rispondere di adesso. Se ci sono segnalazioni che Chiaro non riesce a leggere, lo dice invece di tacere. Sempre in Avvisi c\'è il loro interruttore, «Avvisami dei fenomeni intensi»: una notifica per fenomeno e per giorno, per la regione del luogo, dal giallo o dall\'arancione. Il titolo dice il livello e la regione; il giallo arriva senza suono, e di notte nessuna di queste suona.</string>
     <string name="guide_alerts_awareness_credit">Fonte: Servizio Meteorologico dell\'Aeronautica Militare, tramite MeteoAlarm (EUMETNET).</string>
     <!-- Le linee delle costellazioni (Fase 16.5): la BSD chiede la nota, che sta in licenses/. -->
     <string name="settings_credit_constellations">Linee delle costellazioni</string>
@@ -1596,6 +1596,19 @@
     <string name="awareness_answer_waiting">Ancora nessuna lettura</string>
     <string name="awareness_answer_waiting_detail">Arriva con il prossimo aggiornamento.</string>
     <string name="awareness_sheet_none">Nessun fenomeno intenso segnalato per la regione.</string>
+    <string name="headline_awareness_today">%1$s: %2$s per %3$s, oggi</string>
+    <string name="headline_awareness_tomorrow">%1$s: %2$s per %3$s, domani</string>
+    <string name="headline_awareness_brief">%1$s: %2$s per %3$s</string>
+    <string name="notif_channel_awareness_high">Aeronautica Militare: arancione e rosso</string>
+    <string name="notif_channel_awareness_yellow">Aeronautica Militare: giallo</string>
+    <string name="notif_awareness_collapsed">%1$s, %2$s · Aeronautica Militare</string>
+    <string name="notif_awareness_window">%1$s, livello %2$s: %3$s</string>
+    <string name="alerts_group_awareness">Aeronautica Militare</string>
+    <string name="awareness_switch_title">Avvisami dei fenomeni intensi</string>
+    <string name="awareness_switch_desc">Quando l\'Aeronautica Militare segnala un livello per la regione del luogo: nebbia, vento, neve, temporali, caldo e freddo.</string>
+    <string name="awareness_switch_when">Una volta per fenomeno e per giorno; il giallo senza suono</string>
+    <string name="awareness_from_yellow">Giallo</string>
+    <string name="awareness_from_orange">Arancione</string>
 
     <string name="alerts_group_warnings">Allerte ufficiali</string>
     <string name="warning_card_none_detail">Bollettino %1$s</string>

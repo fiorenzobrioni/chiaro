@@ -347,10 +347,11 @@ class TodayViewModel(
                             userRefreshing, error,
                             (warningState as? PlaceWarningState.Current)?.warnings,
                             yesterdayHighC,
-                            rules
+                            rules,
+                            awareness = placeAwareness
                         )
                         if (built is TodayUiState.Content) {
-                            built.copy(elsewhereKm = elsewhereKm, awareness = placeAwareness)
+                            built.copy(elsewhereKm = elsewhereKm)
                         } else built
                     }
                 )

@@ -7,7 +7,18 @@ import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.data.warnings.AwarenessSource
 import com.callbackdev.chiaro.data.warnings.OfficialWarningStore
 import com.callbackdev.chiaro.domain.model.City
+import com.callbackdev.chiaro.domain.Alert
 import com.callbackdev.chiaro.domain.model.Coordinates
+import com.callbackdev.chiaro.domain.model.WeatherReport
+import com.callbackdev.chiaro.domain.rules.RuleTrigger
+import com.callbackdev.chiaro.domain.settings.NotificationSettings
+import com.callbackdev.chiaro.domain.settings.UnitSettings
+import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
+import com.callbackdev.chiaro.domain.warnings.AwarenessNotification
+import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
+import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
+import com.callbackdev.chiaro.domain.warnings.WarningLevel
+import com.callbackdev.chiaro.domain.warnings.WarningNotification
 import com.callbackdev.chiaro.domain.warnings.WarningZoneIndex
 import java.io.File
 import java.io.IOException
@@ -163,6 +174,113 @@ class AwarenessStepTest {
         assertEquals(before, held())
         // And the answer is as old as the last look that got through, not as this one.
         assertEquals(morning, runBlocking { store.awarenessChecked.first() })
+    }
+
+    // --- what the job says (20.3) --------------------------------------------------------
+
+    private val notifiers = Notifiers()
+
+    private fun speak(
+        place: City,
+        at: Instant = morning,
+        settings: NotificationSettings = NotificationSettings(),
+        vararg others: City
+    ) = runBlocking {
+        AwarenessStep(context).run(
+            places = listOf(place) + others, now = at,
+            speak = AwarenessStep.Speak(place, settings, notifiers)
+        )
+    }
+
+    @Test
+    fun `the region's level is said once, and not again by the next run`() {
+        speak(milano)
+        val said = notifiers.said.single()
+        assertEquals("Lombardia", said.awareness.region)
+        assertEquals(AwarenessHazard.FOG, said.awareness.hazards.single().hazard)
+        assertEquals(WarningLevel.YELLOW, said.awareness.maxLevel)
+        speak(milano, at = morning.plus(Duration.ofMinutes(61)))
+        speak(milano, at = morning.plus(Duration.ofMinutes(130)))
+        assertEquals(1, notifiers.said.size)
+    }
+
+    @Test
+    fun `a run that does not speak burns nothing, so the job can still say it`() {
+        run(milano)
+        assertTrue(notifiers.said.isEmpty())
+        assertTrue(runBlocking { store.awarenessNotified.first() }.isEmpty())
+        speak(milano, at = morning.plus(Duration.ofMinutes(5)))
+        assertEquals(1, notifiers.said.size)
+    }
+
+    @Test
+    fun `a muted channel keeps its chance`() {
+        notifiers.posts = false
+        speak(milano)
+        assertTrue(runBlocking { store.awarenessNotified.first() }.isEmpty())
+        notifiers.posts = true
+        speak(milano, at = morning.plus(Duration.ofMinutes(20)))
+        assertEquals(2, notifiers.said.size)
+        assertTrue(runBlocking { store.awarenessNotified.first() }.isNotEmpty())
+    }
+
+    @Test
+    fun `the switch off, or from orange on a yellow day, says nothing`() {
+        speak(milano, settings = NotificationSettings(awarenessNotices = false))
+        speak(
+            milano, at = morning.plus(Duration.ofMinutes(5)),
+            settings = NotificationSettings(awarenessFrom = WarningLevel.ORANGE)
+        )
+        assertTrue(notifiers.said.isEmpty())
+        assertTrue(runBlocking { store.awarenessNotified.first() }.isEmpty())
+    }
+
+    @Test
+    fun `it speaks for the active place's region only, and never for a place abroad`() {
+        // Roma is active and Lazio is quiet in the recording; Milano is only saved.
+        speak(roma, others = arrayOf(milano))
+        assertTrue(notifiers.said.isEmpty())
+        speak(lugano, at = morning.plus(Duration.ofMinutes(5)), others = arrayOf(milano))
+        assertTrue(notifiers.said.isEmpty())
+    }
+
+    @Test
+    fun `a reading too old to answer is not announced`() {
+        run(milano)
+        transport.offline = true
+        // Seven hours on, still inside the fog's window, and no look has got through since.
+        speak(milano, at = morning.plus(Duration.ofHours(7)))
+        assertTrue(notifiers.said.isEmpty())
+    }
+
+    @Test
+    fun `what was told leaves the disk with the last place in Italy`() {
+        speak(milano)
+        assertTrue(runBlocking { store.awarenessNotified.first() }.isNotEmpty())
+        run(lugano, at = morning.plus(Duration.ofMinutes(5)))
+        assertTrue(runBlocking { store.awarenessNotified.first() }.isEmpty())
+    }
+
+    private class Notifiers : SyncNotifiers {
+        var posts = true
+        val said = mutableListOf<AwarenessNotification>()
+        override fun notificationsEnabled() = true
+        override fun notifyAlert(
+            alert: Alert, report: WeatherReport, units: UnitSettings, warnings: PlaceWarnings?,
+            awareness: PlaceAwareness?
+        ) = true
+        override fun notifyRule(
+            trigger: RuleTrigger, cityLabel: String, report: WeatherReport,
+            now: java.time.LocalDateTime, units: UnitSettings
+        ) = true
+        override suspend fun rearmSkyReminders() = Unit
+        override fun notifyOfficialWarning(
+            notification: WarningNotification, city: City, today: java.time.LocalDate
+        ) = true
+        override fun notifyAwareness(notification: AwarenessNotification, now: Instant): Boolean {
+            said += notification
+            return posts
+        }
     }
 
     /** The recorded feed, and for every CAP the recorded one re-addressed to Lombardia. */

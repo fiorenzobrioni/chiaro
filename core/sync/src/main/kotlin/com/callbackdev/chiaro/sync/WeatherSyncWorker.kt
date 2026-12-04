@@ -131,9 +131,15 @@ class WeatherSyncWorker(
                 )
             }
 
-            // The Aeronautica Militare's awareness levels (Fase 20): content for Oggi, read
-            // for the regions of every place, at its own pace and without a word.
-            runCatching { AwarenessStep(context).run(places = listOf(city) + saved) }
+            // The Aeronautica Militare's awareness levels (Fase 20): content for Oggi and
+            // Avvisi, read for the regions of every place at its own pace; and what is new
+            // for the active place's region, said behind its own switch (20.3).
+            runCatching {
+                AwarenessStep(context).run(
+                    places = listOf(city) + saved,
+                    speak = AwarenessStep.Speak(city, settings.notifications, notifiers)
+                )
+            }
 
             // A widget-only sync fetches (the repository's commit hook repaints) but
             // must never evaluate or post alerts.
@@ -220,9 +226,19 @@ class WeatherSyncWorker(
         } else {
             runCatching { ServiceLocator.warningReader(context).graded(city) }.getOrNull()
         }
+        // The Aeronautica Militare's levels for the place's region (20.3): an orange or a red
+        // is a step of the same sentence. Read the same way, and missing the same way.
+        val awareness = if (alerts.isEmpty()) {
+            null
+        } else {
+            runCatching {
+                val reader = ServiceLocator.awarenessReader(context)
+                reader.state(reader.regionOf(city), reader.feed.first(), java.time.Instant.now())
+            }.getOrNull()
+        }
         alerts.forEach { alert ->
             // Fingerprint burns only on a successful post (muted channel → retry later)
-            if (notifiers.notifyAlert(alert, report, settings.units, graded)) {
+            if (notifiers.notifyAlert(alert, report, settings.units, graded, awareness)) {
                 stateStore.record(alert)
             }
         }

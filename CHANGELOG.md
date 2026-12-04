@@ -27,8 +27,13 @@ sections are a normal size and live here alone.
   entries the app cannot read, the row says so instead of staying silent. On Alerts the card at
   the top always answers, under the warning: the level and its hours, or «Nessun fenomeno intenso
   segnalato» with the hour it was read, or «Livelli non aggiornati» when that reading is too old
-  to answer about now. Read through MeteoAlarm at most once an hour, and only when one of your
-  places is in Italy.
+  to answer about now. A switch of their own on Alerts, «Avvisami dei fenomeni intensi», sends
+  a notification for the region of the place you are looking at, once per phenomenon and day,
+  from yellow or from orange: «Livello giallo · Lombardia», «Nebbia, dalle 18:00 · Aeronautica
+  Militare». A yellow arrives without a sound, and none of them rings at night. An orange or a
+  red also leads Today's sentence when the place's own forecast has nothing severe to say
+  first: «Lombardia: livello arancione per vento, oggi». Read through MeteoAlarm at most once an
+  hour, and only when one of your places is in Italy.
 - **Ground frost.** On a clear, calm night the ground freezes, and the grass and the cars go
   white, even while the air stays above zero, which the app never said: it spoke of frost only
   when the air itself fell to zero. Now, on a quiet evening, Today's sentence says it in its

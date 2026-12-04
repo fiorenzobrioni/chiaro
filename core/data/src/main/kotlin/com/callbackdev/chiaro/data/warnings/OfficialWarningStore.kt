@@ -133,12 +133,35 @@ class OfficialWarningStore(
         dataStore.edit { prefs -> prefs[AwarenessAttempt] = at.toEpochMilli() }
     }
 
-    /** No place in Italy any more: the reading and its mark leave the disk with their owner. */
+    /**
+     * What the reader has been told of the levels (20.3): the tokens of
+     * `AwarenessEngine.toldTokens`, newest first. A ring of its own and not the bulletin's:
+     * a foggy fortnight burns two or three tokens a day, and in one ring they would push out
+     * the fingerprints that keep a two-day orange of the Protezione Civile from ringing twice.
+     */
+    val awarenessNotified: Flow<Set<String>> = dataStore.data
+        .map { it[AwarenessNotified].toFingerprints() }
+        .distinctUntilChanged()
+
+    /** Called only after a successful post, like [recordNotified]. */
+    suspend fun recordAwarenessNotified(tokens: List<String>) {
+        if (tokens.isEmpty()) return
+        dataStore.edit { prefs ->
+            prefs[AwarenessNotified] = (tokens + prefs[AwarenessNotified].toFingerprints())
+                .distinct()
+                .take(MAX_AWARENESS_TOKENS)
+                .joinToString(SEPARATOR)
+        }
+    }
+
+    /** No place in Italy any more: the reading, its marks and what was told of it leave the
+     * disk with their owner. */
     suspend fun clearAwareness() {
         dataStore.edit { prefs ->
             prefs.remove(Awareness)
             prefs.remove(AwarenessAttempt)
             prefs.remove(AwarenessChecked)
+            prefs.remove(AwarenessNotified)
         }
     }
 
@@ -171,6 +194,11 @@ class OfficialWarningStore(
         private val Awareness = stringPreferencesKey("awareness_it")
         private val AwarenessAttempt = longPreferencesKey("awareness_it_last_attempt")
         private val AwarenessChecked = longPreferencesKey("awareness_it_last_checked")
+        private val AwarenessNotified = stringPreferencesKey("awareness_it_notified")
+
+        /** A token is a region, a phenomenon, a day and a level: three a day covers a month,
+         * and only the days still ahead are ever read back. */
+        private const val MAX_AWARENESS_TOKENS = 90
 
         /** Fingerprints carry the bulletin id and the level; a bulletin a day, a few
          * places, a few levels: forty covers weeks. */

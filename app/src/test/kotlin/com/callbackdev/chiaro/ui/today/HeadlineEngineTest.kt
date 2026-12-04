@@ -7,7 +7,12 @@ import com.callbackdev.chiaro.domain.model.WeatherCondition
 import com.callbackdev.chiaro.domain.model.WeatherReport
 import com.callbackdev.chiaro.domain.model.Wind
 import com.callbackdev.chiaro.domain.sample.sampleWeatherReport
+import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
+import com.callbackdev.chiaro.domain.warnings.AwarenessWindow
+import com.callbackdev.chiaro.domain.warnings.HazardAwareness
+import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
+import com.callbackdev.chiaro.domain.zone
 import com.callbackdev.chiaro.domain.warnings.WarningHazard
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.domain.warnings.WarningZone
@@ -773,5 +778,81 @@ class HeadlineEngineTest {
             Headline.StormPossible(listOf(DayPart.AFTERNOON)),
             HeadlineEngine.headline(stormyRome(romeMorning, storm = emptyList()), romeMorning)
         )
+    }
+
+    // ------------------------------------------------------------ the region's level (20.3)
+
+    /** A level of the Aeronautica Militare over Lombardia, [startsIn] hours from [now] (14:00). */
+    private fun regional(
+        level: WarningLevel,
+        hazard: AwarenessHazard = AwarenessHazard.WIND,
+        startsIn: Long = -1,
+        lastsHours: Long = 6
+    ): HazardAwareness {
+        val onset = now.plusHours(startsIn).atZone(report(quiet()).zone()).toInstant()
+        return HazardAwareness(hazard, listOf(AwarenessWindow(level, onset, onset.plusSeconds(lastsHours * 3600))))
+    }
+
+    private fun region(vararg hazards: HazardAwareness) =
+        PlaceAwareness("Lombardia", hazards.toList(), unread = false, sentAt = null)
+
+    @Test
+    fun `the region's orange leads a day the place's own forecast has nothing severe in`() {
+        // An umbrella hour would otherwise be the sentence.
+        val wet = report(clear at 5, rain at 80, clear at 10)
+        val headline = HeadlineEngine.headline(
+            wet, now, awareness = region(regional(WarningLevel.ORANGE))
+        ) as Headline.Awareness
+        assertEquals(WarningLevel.ORANGE, headline.level)
+        assertEquals(listOf(AwarenessHazard.WIND), headline.hazards)
+        assertEquals("Lombardia", headline.region)
+        assertTrue(headline.today)
+    }
+
+    @Test
+    fun `a yellow of the region never takes the sentence`() {
+        val yellow = region(regional(WarningLevel.YELLOW, AwarenessHazard.FOG))
+        assertNull(HeadlineEngine.headline(report(quiet()), now, awareness = yellow))
+        assertTrue(HeadlineEngine.headline(report(clear at 5, rain at 80), now, awareness = yellow) is Headline.WetSoon)
+    }
+
+    /** The order of the three: the alert for the place's zone, the place's own severe hour,
+     * then the level for the whole region. */
+    @Test
+    fun `the alert and the place's own severe hour both come before the region's level`() {
+        val orange = region(regional(WarningLevel.ORANGE))
+        val stormy = report(clear at 5, storm at 90, clear at 10)
+        assertTrue(HeadlineEngine.headline(stormy, now, awareness = orange) is Headline.Severe)
+        val alert = warnings(today = levels(thunderstorm = WarningLevel.ORANGE))
+        assertTrue(HeadlineEngine.headline(report(quiet()), now, alert, awareness = orange) is Headline.Official)
+        // A yellow alert is no sentence, and leaves the region's orange its place.
+        val yellowAlert = warnings(today = levels(hydraulic = WarningLevel.YELLOW))
+        assertTrue(HeadlineEngine.headline(report(quiet()), now, yellowAlert, awareness = orange) is Headline.Awareness)
+    }
+
+    @Test
+    fun `today before tomorrow, only the phenomena at the peak, and never a day it has no word for`() {
+        val both = region(
+            regional(WarningLevel.RED, AwarenessHazard.WIND, startsIn = 3),
+            regional(WarningLevel.RED, AwarenessHazard.SNOW_ICE, startsIn = 20),
+            regional(WarningLevel.YELLOW, AwarenessHazard.FOG)
+        )
+        val today = HeadlineEngine.headline(report(quiet()), now, awareness = both) as Headline.Awareness
+        assertTrue(today.today)
+        assertEquals(listOf(AwarenessHazard.WIND), today.hazards)
+
+        val later = region(regional(WarningLevel.ORANGE, startsIn = 20))
+        val tomorrow = HeadlineEngine.headline(report(quiet()), now, awareness = later) as Headline.Awareness
+        assertFalse(tomorrow.today)
+
+        // Starting the day after tomorrow: the row says it, the sentence has no word for it.
+        val far = region(regional(WarningLevel.ORANGE, startsIn = 40))
+        assertNull(HeadlineEngine.headline(report(quiet()), now, awareness = far))
+    }
+
+    @Test
+    fun `a level that started yesterday and is still on is today's`() {
+        val since = region(regional(WarningLevel.ORANGE, startsIn = -20, lastsHours = 30))
+        assertTrue((HeadlineEngine.headline(report(quiet()), now, awareness = since) as Headline.Awareness).today)
     }
 }

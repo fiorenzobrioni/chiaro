@@ -378,6 +378,13 @@ class AlertsViewModel(
     fun setOfficialWarningsFrom(level: WarningLevel) =
         mutate { settingsStore.setOfficialWarningsFrom(level) }
 
+    // The Aeronautica Militare's levels (20.3): a switch of their own, beside the alert's.
+    fun setAwarenessNotices(enabled: Boolean) =
+        mutate { settingsStore.setAwarenessNotices(enabled) }
+
+    fun setAwarenessFrom(level: WarningLevel) =
+        mutate { settingsStore.setAwarenessFrom(level) }
+
     // ------------------------------------------------------------- the reader's
 
     /** Creates the template's real rule, already on, and hands it to [onCreated]. The name
