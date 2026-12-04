@@ -9,6 +9,7 @@ import com.callbackdev.chiaro.domain.warnings.AwarenessAnswer
 import com.callbackdev.chiaro.domain.warnings.AwarenessAreas
 import com.callbackdev.chiaro.domain.warnings.AwarenessEngine
 import com.callbackdev.chiaro.domain.warnings.AwarenessFetchPolicy
+import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.flow.first
 
@@ -34,12 +35,15 @@ class AwarenessStep(private val context: Context) {
      * @param speak the active place and who posts, or **null for a run that does not speak**:
      *   what a screen asking for the levels passes ([WarningRefresh]), as it does for the
      *   bulletin. A silent run burns nothing, so the job can still say it.
+     * @param pace how old the last look may be before another: the job's hour, or ten minutes
+     *   when a page asks ([AwarenessFetchPolicy.OnScreen], 20.6)
      */
     suspend fun run(
         places: List<City>,
         force: Boolean = false,
         now: Instant = Instant.now(),
-        speak: Speak? = null
+        speak: Speak? = null,
+        pace: Duration = AwarenessFetchPolicy.Every
     ) {
         val reader = ServiceLocator.awarenessReader(context)
         val wanted = places.mapNotNull { runCatching { reader.areaOf(it) }.getOrNull() }.toSet()
@@ -53,7 +57,7 @@ class AwarenessStep(private val context: Context) {
         }
 
         val lastAttempt = store.awarenessAttempt.first()
-        if (force || AwarenessFetchPolicy.shouldFetch(now, held, wanted, lastAttempt)) {
+        if (force || AwarenessFetchPolicy.shouldFetch(now, held, wanted, lastAttempt, pace)) {
             store.markAwarenessAttempt(now)
             when (val result = ServiceLocator.awarenessSource(context).fetch(held, wanted, now)) {
                 is AwarenessFetchResult.Fresh -> {

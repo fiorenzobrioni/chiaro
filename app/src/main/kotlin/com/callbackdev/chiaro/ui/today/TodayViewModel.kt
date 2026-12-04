@@ -24,6 +24,7 @@ import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.isUnnamed
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.domain.warnings.WarningZone
+import com.callbackdev.chiaro.domain.warnings.AwarenessFetchPolicy
 import com.callbackdev.chiaro.ui.places.GpsError
 import com.callbackdev.chiaro.ui.places.asGpsError
 import java.time.Clock
@@ -509,6 +510,11 @@ class TodayViewModel(
                 }
             }
             launch { fetch(userAsked = false) }
+            // When the page last asked for the official documents: the tick asks again every
+            // ten minutes while the page stays open (20.6), because MeteoAlarm's terms ask
+            // for the levels on screen to be at most that far behind the site. The steps'
+            // own paces decide whether the network is touched.
+            var warningsAskedAt = clock.instant()
             launch { refreshWarnings(userAsked = false) }
             launch {
                 refreshRequests.filter { it == city.cacheKey }.collect {
@@ -546,6 +552,10 @@ class TodayViewModel(
                         }
                     } else if (age != null && age >= WeatherFreshness.ProviderResolution && backoff.isDue(now)) {
                         fetch(userAsked = false)
+                    }
+                    if (Duration.between(warningsAskedAt, now) >= AwarenessFetchPolicy.OnScreen) {
+                        warningsAskedAt = now
+                        refreshWarnings(userAsked = false)
                     }
                     // The bulletin ages with the clock the way the report does: past
                     // midnight yesterday's "tomorrow" is today and the day after it is

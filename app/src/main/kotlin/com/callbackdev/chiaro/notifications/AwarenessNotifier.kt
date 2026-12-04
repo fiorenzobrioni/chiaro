@@ -28,8 +28,10 @@ import java.util.Locale
  * («Livello arancione · Lombardia»), never the place and never «Allerta», which is the
  * Protezione Civile's notification beside this one (`AwarenessNotifierTest` holds the word
  * out of the title and the line). The collapsed line is the phenomenon, its hours and who
- * says it; expanded, every phenomenon with its windows, what such a level is and is not, and
- * the source with the hour of issue.
+ * says it; expanded, every phenomenon with its windows and the source with the hour of issue.
+ * What such a level is and is not stays on the sheet the tap opens (20.6, the committente,
+ * 4 dic 2026): seen on a phone, the paragraph took the shade's whole room and cut the source
+ * off at its end.
  *
  * Two channels, like the alert's, and each a step quieter than its twin. An orange or a red
  * sounds without taking the screen (`IMPORTANCE_DEFAULT`, where the alert's is `HIGH`): it is
@@ -116,7 +118,7 @@ object AwarenessNotifier {
         )
     }
 
-    /** Every phenomenon with its windows, what the level means, and the source last. */
+    /** Every phenomenon with its windows, and the source with its hour of issue last. */
     internal fun expanded(context: Context, awareness: PlaceAwareness, now: Instant): List<String> {
         val locale = Locale.getDefault()
         val today = now.atZone(Zone).toLocalDate()
@@ -136,7 +138,6 @@ object AwarenessNotifier {
                     )
                 }
             }
-            add(context.getString(R.string.notif_warning_meaning, context.getString(R.string.awareness_sheet_meaning)))
             add(
                 awareness.sentAt?.atZone(Zone)?.let { sent ->
                     context.getString(

@@ -246,7 +246,9 @@ Chiaro is one of five focused apps with the same look and the same rules:
 
 Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0); warning zones by the
 Dipartimento della Protezione Civile (CC BY 4.0); intensity levels by the Servizio Meteorologico
-dell'Aeronautica Militare, through [MeteoAlarm](https://meteoalarm.org/) (EUMETNET).
+dell'Aeronautica Militare, through [MeteoAlarm](https://meteoalarm.org/) (EUMETNET). Time
+delays between the app and meteoalarm.org are possible: for the most up to date levels, as the
+national services publish them, see [meteoalarm.org](https://meteoalarm.org/).
 [Google Sans](https://fonts.google.com/specimen/Google+Sans) and
 [Inter](https://github.com/rsms/inter) under the SIL Open Font License 1.1,
 [Meteocons](https://github.com/basmilius/meteocons) under MIT. Constellation lines from

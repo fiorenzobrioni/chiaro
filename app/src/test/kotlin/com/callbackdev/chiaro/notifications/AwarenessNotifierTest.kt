@@ -79,7 +79,7 @@ class AwarenessNotifierTest {
     }
 
     @Test
-    fun `expanded gives each window a line, then what the level is and is not, and the source last`() {
+    fun `expanded gives each window a line and the source last, and leaves the meaning to the sheet`() {
         post(place(hazard(WIND, ORANGE, "2026-12-04T11:00:00Z", "2026-12-04T22:59:00Z"), hazard(FOG)))
         val lines = expanded().lines()
         assertEquals("Livello arancione · Lombardia", title())
@@ -89,11 +89,11 @@ class AwarenessNotifierTest {
         assertTrue(lines[2], lines[2].endsWith(" – mezzanotte"))
         assertTrue(lines[3], lines[3].startsWith("Nebbia, livello giallo: oggi "))
         assertTrue(lines[3], lines[3].contains(" – domani "))
-        // The one place the word may stand: to say this is NOT one.
-        assertTrue(lines[4], lines[4].startsWith("Cosa vuol dire: "))
-        assertTrue(lines[4], lines[4].contains("Non è l'allerta ufficiale"))
+        // Seen on a phone (20.6): the paragraph on what such a level is took the shade's room
+        // and cut the source off. It is the sheet's, a tap away.
+        assertTrue(lines.none { it.startsWith("Cosa vuol dire") })
         assertTrue(lines.last(), lines.last().startsWith("Servizio Meteorologico dell'Aeronautica Militare, tramite MeteoAlarm · emesso il "))
-        assertEquals(6, lines.size)
+        assertEquals(5, lines.size)
     }
 
     @Test

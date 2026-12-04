@@ -316,7 +316,13 @@ says why a value is what it is, not which sister has it too.
   under it. Since 20.4 the widgets' sentence takes the same step, in a brief register with the
   region **last** («Livello arancione per vento · Lombardia», so a narrow card cuts the region
   and keeps what the level is for), and the levels have **no chip** on a widget: a chip there
-  is the place's alert, and a yellow is never on a card. The source **fails closed**: a region with entries the app
+  is the place's alert, and a yellow is never on a card. MeteoAlarm's terms (15 Mar 2024, §5)
+  are the contract the levels come under, and 20.6 met them: the issuer's own `description` and
+  `instruction` go unchanged in the sheet beside the app's words (never its `event` and
+  `headline`, which say «Allerta»), with the time of issue, the link to meteoalarm.org and the
+  terms' disclaimer on delays, and a page that shows the levels re-reads the feed every ten
+  minutes (`AwarenessFetchPolicy.OnScreen`, the terms' longest delay) while the shared job keeps
+  its hour. The source **fails closed**: a region with entries the app
   could not read is «not readable» on screen, never a silence; level and phenomenon are read
   only from the CAP's `awareness_level` and `awareness_type` numbers, never from the Atom's
   prose. One look an hour at most, in the shared job, and only with a place in Italy

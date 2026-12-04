@@ -115,6 +115,23 @@ class AwarenessSourceTest {
         assertEquals(Instant.parse("2026-12-05T11:59:00Z"), notice.expires)
     }
 
+    /** The issuer's own words travel with the notice, unchanged, one per language (20.6). */
+    @Test
+    fun `the recorded CAP's description and instruction are kept as written, in both its languages`() {
+        val cap = CapParser.parse(resource("cap_fog_emilia_20261203.xml").inputStream())
+        val texts = AwarenessEngine.notices(cap)!!.single().texts
+        assertEquals(listOf("en", "it"), texts.map { it.language })
+        val it = texts.single { it.language == "it" }
+        assertTrue(it.description!!, it.description!!.startsWith("Sono previsti fenomeni meteorologici di moderata intensità"))
+        assertTrue(it.description!!, it.description!!.contains("non rappresentano i messaggi di Allerta Ufficiali"))
+        assertEquals(
+            "STARE (RIMANERE) ATTENTI. Tenersi aggiornati con le previsioni del tempo più recenti. " +
+                "Aspettarsi alcuni disagi minori per le attività all'aria aperta.",
+            it.instruction
+        )
+        assertTrue(texts.single { it.language == "en" }.instruction!!.startsWith("BE AWARE"))
+    }
+
     @Test
     fun `a first look - the feed, and the CAPs of the reader's region only`() {
         serveTheFourth()

@@ -10,6 +10,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.callbackdev.chiaro.domain.warnings.AwarenessFeed
 import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
 import com.callbackdev.chiaro.domain.warnings.AwarenessNotice
+import com.callbackdev.chiaro.domain.warnings.IssuerText
 import com.callbackdev.chiaro.domain.warnings.WarningBulletin
 import com.callbackdev.chiaro.domain.warnings.WarningHazard
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
@@ -283,7 +284,17 @@ private data class StoredNoticeDto(
     val level: String,
     val onset: String,
     val expires: String,
-    val sent: String
+    val sent: String,
+    /** The issuer's words (20.6): a few hundred characters a language, for the regions of the
+     * reader's places and only until the notice ends, like the rest of the document. */
+    val texts: List<StoredTextDto> = emptyList()
+)
+
+@Serializable
+private data class StoredTextDto(
+    val language: String,
+    val description: String? = null,
+    val instruction: String? = null
 )
 
 private fun AwarenessFeed.toDto() = StoredAwarenessDto(
@@ -294,7 +305,8 @@ private fun AwarenessFeed.toDto() = StoredAwarenessDto(
     notices = notices.map {
         StoredNoticeDto(
             it.id, it.areaCode, it.hazard.name, it.level.name,
-            it.onset.toString(), it.expires.toString(), it.sent.toString()
+            it.onset.toString(), it.expires.toString(), it.sent.toString(),
+            it.texts.map { text -> StoredTextDto(text.language, text.description, text.instruction) }
         )
     }
 )
@@ -317,7 +329,8 @@ private fun StoredAwarenessDto.toFeed(): AwarenessFeed {
             level = level,
             onset = Instant.parse(row.onset),
             expires = Instant.parse(row.expires),
-            sent = Instant.parse(row.sent)
+            sent = Instant.parse(row.sent),
+            texts = row.texts.map { IssuerText(it.language, it.description, it.instruction) }
         )
     }
     return AwarenessFeed(

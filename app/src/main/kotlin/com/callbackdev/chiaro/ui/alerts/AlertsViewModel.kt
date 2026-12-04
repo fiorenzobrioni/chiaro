@@ -37,6 +37,7 @@ import com.callbackdev.chiaro.domain.settings.NotificationSettings
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.domain.sky.AstronomyEngine
 import com.callbackdev.chiaro.domain.warnings.AwarenessAnswer
+import com.callbackdev.chiaro.domain.warnings.AwarenessFetchPolicy
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.sync.SyncScheduler
 import com.callbackdev.chiaro.ui.today.KeptReport
@@ -48,12 +49,14 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -215,8 +218,30 @@ class AlertsViewModel(
     private val warningReader: OfficialWarningReader?,
     private val clock: Clock = Clock.systemUTC(),
     private val powerSave: PowerSaveState = PowerSaveState.Off,
-    private val awarenessReader: AwarenessReader? = null
+    private val awarenessReader: AwarenessReader? = null,
+    /** The official documents asked for by this page ([com.callbackdev.chiaro.sync.WarningRefresh]). */
+    private val refreshWarnings: (suspend () -> Unit)? = null
 ) : ViewModel() {
+
+    /**
+     * The page asks for the documents when it is watched, and again every ten minutes while it
+     * is (20.6): MeteoAlarm's terms ask for the levels on screen to be at most that far behind
+     * the site, and Alerts is the page that answers for them. Silent, and nothing under battery
+     * saver once a reading is in hand; the steps' own paces decide whether the network is
+     * touched. Emits once per ask, so the page re-reads its answer after it; with nobody to
+     * ask (a test), once, and no clock running behind it.
+     */
+    private val asking = refreshWarnings?.let { ask ->
+        flow {
+            while (true) {
+                if (!powerSave.isOn() || awarenessReader?.feed?.first() == null) {
+                    runCatching { ask() }
+                }
+                emit(Unit)
+                delay(AwarenessFetchPolicy.OnScreen.toMillis())
+            }
+        }
+    } ?: flowOf(Unit)
 
     /** The awareness reading in hand and when a look last reached the feed (20.2). */
     private val awarenessHeld = awarenessReader
@@ -317,8 +342,9 @@ class AlertsViewModel(
         page,
         keeper.follow(cityStore.activeSource.map { it.cityOrNull() }),
         boundFetched,
-        awarenessHeld
-    ) { page, kept, _, held ->
+        awarenessHeld,
+        asking
+    ) { page, kept, _, held, _ ->
         val now = clock.instant()
         val city = checkNotNull(page.city.takeIf { page.content != null } ?: return@combine AlertsUiState.NoPlace)
         // Read at the minute of reading, like the rules: a window ends at its own hour and a
@@ -628,7 +654,8 @@ class AlertsViewModel(
                     repository = ServiceLocator.weatherRepository(app),
                     warningReader = ServiceLocator.warningReader(app),
                     powerSave = PowerSaveState.of(app),
-                    awarenessReader = ServiceLocator.awarenessReader(app)
+                    awarenessReader = ServiceLocator.awarenessReader(app),
+                    refreshWarnings = { com.callbackdev.chiaro.sync.WarningRefresh.run(app) }
                 )
             }
         }

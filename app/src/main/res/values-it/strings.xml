@@ -664,7 +664,7 @@
     <string name="settings_credit_awareness_note">Aeronautica Militare, tramite MeteoAlarm</string>
     <string name="guide_alerts_awareness_title">I livelli dell\'Aeronautica Militare</string>
     <string name="guide_alerts_awareness_body">Per i luoghi in Italia Chiaro legge anche i livelli che il Servizio Meteorologico dell\'Aeronautica Militare pubblica su MeteoAlarm: vento, neve e ghiaccio, temporali, nebbia, caldo e freddo intensi, in giallo, arancione o rosso. Valgono per l\'intera regione e dicono quanto sarà intenso il fenomeno, non che cosa farà al territorio: non sono l\'allerta ufficiale, che resta quella della Protezione Civile. Compaiono in Oggi sotto l\'allerta, con la regione e l\'ora fino a cui valgono. Un giallo sta su una riga discreta, un arancione o un rosso prende il colore del livello; toccando la riga si aprono tutti i fenomeni con le loro ore. In Avvisi la card in alto li dice sempre, sotto l\'allerta: anche «Nessun fenomeno intenso segnalato», con l\'ora dell\'ultima lettura, e «Livelli non aggiornati» quando quella lettura è troppo vecchia per rispondere di adesso. Se ci sono segnalazioni che Chiaro non riesce a leggere, lo dice invece di tacere. Sempre in Avvisi c\'è il loro interruttore, «Avvisami dei fenomeni intensi»: una notifica per fenomeno e per giorno, per la regione del luogo, dal giallo o dall\'arancione. Il titolo dice il livello e la regione; il giallo arriva senza suono, e di notte nessuna di queste suona. Un arancione o un rosso diventa anche la frase della giornata, in Oggi e sui widget, quando la previsione del luogo non ha di suo un\'ora più grave da dire.</string>
-    <string name="guide_alerts_awareness_credit">Fonte: Servizio Meteorologico dell\'Aeronautica Militare, tramite MeteoAlarm (EUMETNET).</string>
+    <string name="guide_alerts_awareness_credit">Fonte: Servizio Meteorologico dell\'Aeronautica Militare, tramite MeteoAlarm (EUMETNET). Sono possibili ritardi tra questa app e il sito www.meteoalarm.org: per le informazioni più aggiornate consulta www.meteoalarm.org.</string>
     <!-- Le linee delle costellazioni (Fase 16.5): la BSD chiede la nota, che sta in licenses/. -->
     <string name="settings_credit_constellations">Linee delle costellazioni</string>
     <string name="settings_credit_constellations_note">d3-celestial di Olaf Frohn, BSD a 3 clausole, adattate per Chiaro</string>
@@ -1581,7 +1581,9 @@
     <string name="awareness_sheet_unread_all">Ci sono segnalazioni per la regione, ma non è stato possibile leggerle. Si trovano sulla pagina dell\'emittente.</string>
     <string name="awareness_sheet_unread_some">Ci sono altre segnalazioni per la regione che non è stato possibile leggere. Si trovano sulla pagina dell\'emittente.</string>
     <string name="awareness_sheet_meaning_title">Cosa vuol dire</string>
-    <string name="awareness_sheet_meaning">Dice quanto sarà intenso il fenomeno sull\'intera regione, non in un punto preciso, e non valuta i suoi effetti sul territorio. Non è l\'allerta ufficiale, che in Italia è quella della Protezione Civile.</string>
+    <string name="awareness_sheet_meaning">Quanto sarà intenso il fenomeno sull\'intera regione. Non è l\'allerta ufficiale, che è quella della Protezione Civile.</string>
+    <string name="awareness_sheet_issuer_title">Il testo dell\'Aeronautica Militare</string>
+    <string name="awareness_sheet_delay">Sono possibili ritardi tra questa app e il sito www.meteoalarm.org. Per le informazioni più aggiornate pubblicate dai servizi meteorologici nazionali che vi partecipano, consulta www.meteoalarm.org.</string>
     <string name="awareness_sheet_source">Servizio Meteorologico dell\'Aeronautica Militare, tramite MeteoAlarm</string>
     <string name="awareness_sheet_source_issued">Servizio Meteorologico dell\'Aeronautica Militare, tramite MeteoAlarm · emesso il %1$s, %2$s</string>
     <string name="awareness_sheet_open">Apri MeteoAlarm</string>

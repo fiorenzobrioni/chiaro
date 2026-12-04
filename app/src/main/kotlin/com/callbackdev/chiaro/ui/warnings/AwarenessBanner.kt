@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.domain.warnings.LevelIssuerText
 import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.ui.components.ChiaroSheet
@@ -131,9 +132,16 @@ fun AwarenessBanner(
 
 /**
  * What stands behind the row: every phenomenon with its level as a word and each of its
- * windows whole, what such a level is and is not (the issuer's own caveat, in the app's
- * words: a region, an intensity, never the official alert), who says it and when, and the
- * way to the issuer's own page.
+ * windows whole, what such a level is and is not in one short line of the app's own (a
+ * region, an intensity, never the official alert), and under the divider what MeteoAlarm's
+ * terms ask of whoever shows its information (20.6, 4 dic 2026): the issuer's own words
+ * unchanged, who says it and when, the disclaimer on delays, and the way to the site.
+ *
+ * The order is the reader's: what holds and when comes first, the paragraph a contract asks
+ * for comes last and small. The meaning used to be three lines, read at every opening (the
+ * committente, 4 dic 2026: «troppo verbosa»); the issuer's text now says the same at length,
+ * in its own caveat, so the app's line keeps only the two things that are its rule: the whole
+ * region, and not the official alert.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -144,108 +152,126 @@ fun AwarenessSheet(
     timeFmt: DateTimeFormatter,
     onDismiss: () -> Unit
 ) {
+    ChiaroSheet(onDismissRequest = onDismiss) {
+        AwarenessSheetBody(awareness, now, zone, timeFmt)
+    }
+}
+
+/** The sheet's content, apart from its window: what a render check can draw (20.6). */
+@Composable
+internal fun AwarenessSheetBody(
+    awareness: PlaceAwareness,
+    now: Instant,
+    zone: ZoneId,
+    timeFmt: DateTimeFormatter
+) {
     val context = LocalContext.current
     val locale = currentLocale()
     val today = now.atZone(zone).toLocalDate()
     val dateFmt = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)
-    ChiaroSheet(onDismissRequest = onDismiss) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.awareness_sheet_title),
-                style = MaterialTheme.typography.titleLarge
-            )
-            Text(
-                text = stringResource(R.string.awareness_sheet_where, awareness.region),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.awareness_sheet_title),
+            style = MaterialTheme.typography.titleLarge
+        )
+        Text(
+            text = stringResource(R.string.awareness_sheet_where, awareness.region),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
-            awareness.hazards.forEach { hazard ->
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = stringResource(AwarenessText.hazardRes(hazard.hazard))
-                                .replaceFirstChar { it.titlecase(locale) },
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        AwarenessLevelChip(hazard.level)
-                    }
-                    hazard.windows.forEach { window ->
-                        // The level beside a window only when the phenomenon has more than one.
-                        val range = AwarenessText.range(context, window, today, zone, timeFmt, locale)
-                        Text(
-                            text = if (hazard.windows.any { it.level != hazard.level }) {
-                                stringResource(
-                                    R.string.awareness_sheet_window_level,
-                                    range, stringResource(WarningText.levelWordRes(window.level))
-                                )
-                            } else {
-                                range
-                            },
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
+        awareness.hazards.forEach { hazard ->
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(AwarenessText.hazardRes(hazard.hazard))
+                            .replaceFirstChar { it.titlecase(locale) },
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    AwarenessLevelChip(hazard.level)
+                }
+                hazard.windows.forEach { window ->
+                    // The level beside a window only when the phenomenon has more than one.
+                    val range = AwarenessText.range(context, window, today, zone, timeFmt, locale)
+                    Text(
+                        text = if (hazard.windows.any { it.level != hazard.level }) {
+                            stringResource(
+                                R.string.awareness_sheet_window_level,
+                                range, stringResource(WarningText.levelWordRes(window.level))
+                            )
+                        } else {
+                            range
+                        },
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
             }
-            if (awareness.quiet) {
-                // Opened from Alerts on a quiet region (20.2): the sheet is then what such a
-                // level is, with the answer said once more over it.
-                Text(
-                    text = stringResource(R.string.awareness_sheet_none),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-            if (awareness.unread) {
-                Text(
-                    text = stringResource(
-                        if (awareness.hazards.isEmpty()) R.string.awareness_sheet_unread_all
-                        else R.string.awareness_sheet_unread_some
-                    ),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = stringResource(R.string.awareness_sheet_meaning_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = stringResource(R.string.awareness_sheet_meaning),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-
-            HorizontalDivider()
+        }
+        if (awareness.quiet) {
+            // Opened from Alerts on a quiet region (20.2): the sheet is then what such a
+            // level is, with the answer said once more over it.
             Text(
-                text = awareness.sentAt?.atZone(zone)?.let { sent ->
-                    stringResource(
-                        R.string.awareness_sheet_source_issued,
-                        sent.toLocalDate().format(dateFmt), sent.toLocalTime().format(timeFmt)
-                    )
-                } ?: stringResource(R.string.awareness_sheet_source),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = stringResource(R.string.awareness_sheet_none),
+                style = MaterialTheme.typography.bodyMedium
             )
-            TextButton(
-                onClick = {
-                    // No browser: nothing happens, which beats a crash for a link that
-                    // states its destination anyway.
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, IssuerUrl.toUri())) }
-                },
-                modifier = Modifier.padding(top = 4.dp)
-            ) {
-                Text(stringResource(R.string.awareness_sheet_open))
-            }
+        }
+        if (awareness.unread) {
+            Text(
+                text = stringResource(
+                    if (awareness.hazards.isEmpty()) R.string.awareness_sheet_unread_all
+                    else R.string.awareness_sheet_unread_some
+                ),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = stringResource(R.string.awareness_sheet_meaning_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = stringResource(R.string.awareness_sheet_meaning),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
+        HorizontalDivider()
+        IssuerTexts(awareness.issuerTexts, locale.language)
+        Text(
+            text = awareness.sentAt?.atZone(zone)?.let { sent ->
+                stringResource(
+                    R.string.awareness_sheet_source_issued,
+                    sent.toLocalDate().format(dateFmt), sent.toLocalTime().format(timeFmt)
+                )
+            } ?: stringResource(R.string.awareness_sheet_source),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        // The disclaimer MeteoAlarm's terms ask every redistributor to publish (§5).
+        Text(
+            text = stringResource(R.string.awareness_sheet_delay),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        TextButton(
+            onClick = {
+                // No browser: nothing happens, which beats a crash for a link that
+                // states its destination anyway.
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, IssuerUrl.toUri())) }
+            },
+            modifier = Modifier.padding(top = 4.dp)
+        ) {
+            Text(stringResource(R.string.awareness_sheet_open))
         }
     }
 }
@@ -282,6 +308,42 @@ internal fun LevelSign(palette: VerdictColors, signSize: Dp = SignSize) {
             tint = palette.ink,
             modifier = Modifier.size(signSize)
         )
+    }
+}
+
+/**
+ * The issuer's own words, unchanged, in the app's language when it wrote one (20.6): the
+ * description and the instruction of each level still ahead, the highest first, with the
+ * level's word over each only when there is more than one. Nothing when the issuer wrote
+ * none: a heading over an empty block would be a card with a dash in it.
+ */
+@Composable
+private fun IssuerTexts(levels: List<LevelIssuerText>, language: String) {
+    val shown = levels.mapNotNull { level -> level.inLanguage(language)?.let { level.level to it } }
+    if (shown.isEmpty()) return
+    val locale = currentLocale()
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = stringResource(R.string.awareness_sheet_issuer_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        shown.forEach { (level, text) ->
+            if (shown.size > 1) {
+                Text(
+                    text = stringResource(WarningText.levelWordRes(level)).replaceFirstChar { it.titlecase(locale) },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            listOfNotNull(text.description, text.instruction).forEach { words ->
+                Text(
+                    text = words,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 

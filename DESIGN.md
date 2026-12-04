@@ -3893,10 +3893,35 @@ issuer's 12:59 is "fino alle 13:00", its 23:59 is "fino a mezzanotte" of the day
 The **sheet** (a `ChiaroSheet`): the title "Fenomeni intensi", the region and the issuer; each
 phenomenon as `titleMedium` with its level as a chip (the word on its container, 8dp corner) and
 each of its windows whole on `bodyMedium` ("Oggi, 01:00 – 13:00", "Oggi 20:00 – domani 13:00");
-the note for entries that could not be read; "Cosa vuol dire", `titleSmall` in `primary` over the
-paragraph that says what such a level is and is not; under a divider the source with the time of
-issue at `bodySmall`, and a text button to the issuer's page. No area code, no identifier and no
-acronym reaches either surface.
+the note for entries that could not be read; "Cosa vuol dire", `titleSmall` in `primary` over
+two sentences: the level is the whole region's, and it is not the official alert ("Quanto sarà
+intenso il fenomeno sull'intera regione. Non è l'allerta ufficiale, che è quella della Protezione
+Civile."). Under a divider, everything small, at `bodySmall` in `onSurfaceVariant`: the issuer's
+own text, the source with the time of issue, the disclaimer, then a text button to the issuer's
+page. No area code, no identifier and no acronym reaches either surface.
+
+What sits under the divider is what MeteoAlarm's terms ask of whoever passes the levels on
+(20.6, 4 dic 2026; the terms of 15 mar 2024, §5), placed where it answers the contract without
+standing in the reader's way:
+
+- **The issuer's text, unchanged.** Under "Il testo dell'Aeronautica Militare" at `labelLarge`,
+  the CAP's `description` and `instruction` as written, in the app's language when the CAP has
+  it (Italian and English both are there), else English, else the first: "Sono previsti fenomeni
+  meteorologici di moderata intensità (DISCLAIMER: …)", "STARE (RIMANERE) ATTENTI. …". The
+  terms let an app turn the levels into its own words only if the unmodified information goes
+  with them. One text a level still ahead, the highest first, the newest issue's, with the
+  level's word over each only when there is more than one. The CAP's `event` and `headline` are
+  not shown: both say "Allerta", which this surface never says. No text written, no block: a
+  heading over nothing would be a card with a dash in it.
+- **The disclaimer**, the terms' own sentence with "questa app" for "this website": "Sono
+  possibili ritardi tra questa app e il sito www.meteoalarm.org. Per le informazioni più
+  aggiornate …". It is honest twice over: a page re-reads the feed every ten minutes, the
+  shared job every hour.
+- **"Cosa vuol dire" was three lines** until 20.6 and read at every opening; the committente
+  found it «troppo verbosa». The issuer's caveat now says at length that a level is not the
+  official alert, so the app's own paragraph keeps the two things that are its rule, and only
+  those. It stays above the divider, at reading size: it is the one line of the sheet that is
+  the app speaking about the level, not the contract.
 
 **On Alerts, the second answer of the head card** (20.2, 4 dic 2026). Alerts is the page where an
 absence is an answer (§8.9b, «A hero that always answers»), so there the levels are always said,
@@ -3934,9 +3959,16 @@ says "Nessun fenomeno intenso segnalato per la regione." in place of the list.
 - **The notification**: the title is the level and the region ("Livello arancione ·
   Lombardia"), the line the phenomena at that level, the hours of the first and the issuer
   ("Vento, dalle 12:00 · Aeronautica Militare"). Expanded, a line a window ("Vento, livello
-  arancione: oggi, 12:00 – mezzanotte"), then "Cosa vuol dire" with the sheet's own paragraph,
-  then the source with the hour of issue. Plain text, no picture: the alert's grid is hazards
-  by day, and these are windows of hours with no drawing yet.
+  arancione: oggi, 12:00 – mezzanotte"), then the source with the hour of issue. Plain text,
+  no picture: the alert's grid is hazards by day, and these are windows of hours with no
+  drawing yet. Until 20.6 a "Cosa vuol dire" paragraph sat between the two: on a phone the
+  platform cut the expanded view inside it and the source never showed (the committente's
+  screenshot, 4 dic 2026). The title already says "Livello", never "Allerta", and the sheet
+  says the rest a tap away.
+- **How fresh**: the shared job looks at the feed at most once an hour (`AwarenessFetchPolicy.Every`);
+  a page that shows the levels, Today or Alerts, looks again every ten minutes while it is open
+  (`OnScreen`, 20.6), which is the terms' longest delay for real-time redistribution. Under
+  battery saver neither page looks again once it holds a reading, like Today's other re-reads.
 - **How loud**: two channels of its own, each a step under the alert's. Orange and red at
   `IMPORTANCE_DEFAULT` (a sound, no heads-up), yellow at `IMPORTANCE_LOW` (no sound). Nothing of
   the levels rings between 22 and 7, a red included.

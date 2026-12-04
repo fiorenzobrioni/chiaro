@@ -404,4 +404,42 @@ class AwarenessEngineTest {
         assertTrue(AwarenessFetchPolicy.shouldFetch(noon, lombardia, wanted, noon.minus(Duration.ofHours(1))))
         assertTrue(AwarenessFetchPolicy.shouldFetch(noon, lombardia, wanted, null))
     }
+
+    /** A page asks at ten minutes, MeteoAlarm's own bound on how late a shown level may be (20.6). */
+    @Test
+    fun `a page looks again after ten minutes, the job after an hour`() {
+        val wanted = setOf("IT003")
+        val page = AwarenessFetchPolicy.OnScreen
+        assertFalse(AwarenessFetchPolicy.shouldFetch(noon, lombardia, wanted, noon.minus(Duration.ofMinutes(9)), page))
+        assertTrue(AwarenessFetchPolicy.shouldFetch(noon, lombardia, wanted, noon.minus(Duration.ofMinutes(10)), page))
+        assertFalse(AwarenessFetchPolicy.shouldFetch(noon, lombardia, wanted, noon.minus(Duration.ofMinutes(10))))
+    }
+
+    // ------------------------------------------------------------ the issuer's words (20.6)
+
+    private fun words(language: String, description: String) = IssuerText(language, description, "$description!")
+
+    @Test
+    fun `the issuer's words - one a level, the highest first, the newest issue's`() {
+        val older = notice(id = "a:IT003", onset = "2026-12-04T17:00:00Z", expires = "2026-12-05T07:59:00Z")
+            .copy(texts = listOf(words("it", "vecchio")), sent = Instant.parse("2026-12-03T09:00:00Z"))
+        val newer = notice(id = "b:IT003", onset = "2026-12-05T17:00:00Z", expires = "2026-12-06T07:59:00Z")
+            .copy(texts = listOf(words("it", "giallo"), words("en", "yellow")), sent = Instant.parse("2026-12-04T10:18:00Z"))
+        val orange = notice(id = "c:IT003", hazard = AwarenessHazard.WIND, level = WarningLevel.ORANGE,
+            onset = "2026-12-04T13:00:00Z", expires = "2026-12-04T22:59:00Z")
+            .copy(texts = listOf(words("it", "arancione")))
+        val place = AwarenessEngine.forPlace(feed(older, newer, orange), "Lombardia", noon)!!
+        assertEquals(listOf(WarningLevel.ORANGE, WarningLevel.YELLOW), place.issuerTexts.map { it.level })
+        assertEquals("giallo", place.issuerTexts[1].inLanguage("it")!!.description)
+        assertEquals("yellow", place.issuerTexts[1].inLanguage("en")!!.description)
+        // No German: English, the language every CAP of the feed carries.
+        assertEquals("yellow", place.issuerTexts[1].inLanguage("de")!!.description)
+        // Only Italian written: that, rather than nothing.
+        assertEquals("arancione", place.issuerTexts[0].inLanguage("en")!!.description)
+    }
+
+    @Test
+    fun `no words written, no words to show`() {
+        assertTrue(AwarenessEngine.forPlace(lombardia, "Lombardia", noon)!!.issuerTexts.isEmpty())
+    }
 }

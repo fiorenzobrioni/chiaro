@@ -57,8 +57,34 @@ data class AwarenessNotice(
     val level: WarningLevel,
     val onset: Instant,
     val expires: Instant,
-    val sent: Instant
+    val sent: Instant,
+    /** The issuer's own words, one per language of the CAP (20.6): empty when it wrote none. */
+    val texts: List<IssuerText> = emptyList()
 )
+
+/**
+ * What the issuer wrote under a level, unchanged (20.6, 4 dic 2026): the CAP's `description`
+ * and `instruction` in one of its languages. MeteoAlarm's terms (§5) ask that information
+ * redistributed with changes, as the app's rows and sentences are, travel with the same
+ * information unchanged, and these two are where the issuer's words are. Not its `event` and
+ * `headline`: those are the level, the phenomenon and the region, already on the sheet, and in
+ * Italian they say «Allerta», which these levels are not.
+ */
+data class IssuerText(
+    /** The language's primary subtag, `it` or `en`. */
+    val language: String,
+    val description: String?,
+    val instruction: String?
+)
+
+/** The issuer's words under one level of a region's reading, in every language it wrote. */
+data class LevelIssuerText(val level: WarningLevel, val texts: List<IssuerText>) {
+    /** The text in [language], else in English, else the first: the issuer's, never translated. */
+    fun inLanguage(language: String): IssuerText? =
+        texts.firstOrNull { it.language == language }
+            ?: texts.firstOrNull { it.language == "en" }
+            ?: texts.firstOrNull()
+}
 
 /**
  * The feed as last read, for the areas the reader's places are in. A document with a
@@ -119,7 +145,9 @@ data class PlaceAwareness(
     val hazards: List<HazardAwareness>,
     val unread: Boolean,
     /** When the newest of them was issued; null when nothing could be read. */
-    val sentAt: Instant?
+    val sentAt: Instant?,
+    /** The issuer's words, one entry per level still ahead, the highest first (20.6). */
+    val issuerTexts: List<LevelIssuerText> = emptyList()
 ) {
     val maxLevel: WarningLevel get() = hazards.maxOfOrNull { it.level } ?: WarningLevel.NONE
 
@@ -238,6 +266,14 @@ object AwarenessEngine {
         val expires = instant(info.expires) ?: return null
         val sent = instant(cap.sent) ?: return null
         if (info.areas.isEmpty()) return null
+        val texts = cap.infos.mapNotNull { block ->
+            val language = block.language?.substringBefore('-')?.trim()?.lowercase()
+                ?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            val description = block.description?.trim()?.takeIf { it.isNotEmpty() }
+            val instruction = block.instruction?.trim()?.takeIf { it.isNotEmpty() }
+            if (description == null && instruction == null) null
+            else IssuerText(language, description, instruction)
+        }.distinctBy { it.language }
         return info.areas.map { area ->
             val code = area.geocodes["EMMA_ID"]?.trim()?.takeIf { it.isNotEmpty() } ?: return null
             AwarenessNotice(
@@ -247,7 +283,8 @@ object AwarenessEngine {
                 level = level,
                 onset = onset,
                 expires = expires,
-                sent = sent
+                sent = sent,
+                texts = texts
             )
         }
     }
@@ -368,7 +405,13 @@ object AwarenessEngine {
             region = region,
             hazards = hazards,
             unread = code in feed.unread,
-            sentAt = live.maxOfOrNull { it.sent }
+            sentAt = live.maxOfOrNull { it.sent },
+            // One text a level: the issuer writes the same words under every phenomenon of a
+            // level, and the newest issue's are the ones that stand.
+            issuerTexts = live.filter { it.texts.isNotEmpty() }
+                .groupBy { it.level }
+                .toSortedMap(compareByDescending { it })
+                .map { (level, notices) -> LevelIssuerText(level, notices.maxBy { it.sent }.texts) }
         )
     }
 
@@ -407,13 +450,32 @@ object AwarenessFetchPolicy {
     val Every: Duration = Duration.ofHours(1)
 
     /**
-     * @param held the reading in hand, [wanted] the areas of the reader's places now
+     * The pace when a PAGE asks (20.6, 4 dic 2026): ten minutes. MeteoAlarm's terms
+     * (§5, last updated 15 mar 2024) ask a redistributor for information «in real-time», on
+     * average under five minutes behind the site and never more than ten. A phone cannot poll
+     * every ten minutes in the background without paying for it in battery, so the job keeps
+     * [Every] and its notifications may come up to an hour late, which the disclaimer the same
+     * terms ask for says; but what a reader looks at, on Today or Alerts with the network on,
+     * is never older than this. An unchanged look is the first packet of the feed, read up to
+     * its `<updated>` (2 to 8 KB).
      */
-    fun shouldFetch(now: Instant, held: AwarenessFeed?, wanted: Set<String>, lastAttempt: Instant?): Boolean {
+    val OnScreen: Duration = Duration.ofMinutes(10)
+
+    /**
+     * @param held the reading in hand, [wanted] the areas of the reader's places now
+     * @param every how old the last attempt may be: [Every] for the job, [OnScreen] for a page
+     */
+    fun shouldFetch(
+        now: Instant,
+        held: AwarenessFeed?,
+        wanted: Set<String>,
+        lastAttempt: Instant?,
+        every: Duration = Every
+    ): Boolean {
         if (wanted.isEmpty()) return false
         // A place in a region the reading in hand never covered: nothing true can be said
         // of it until it is read, and the hour's pace is not a reason to wait.
         if (held == null || !held.areas.containsAll(wanted)) return true
-        return lastAttempt == null || Duration.between(lastAttempt, now) >= Every
+        return lastAttempt == null || Duration.between(lastAttempt, now) >= every
     }
 }

@@ -691,7 +691,7 @@
     <string name="settings_credit_awareness_note">Aeronautica Militare, via MeteoAlarm</string>
     <string name="guide_alerts_awareness_title">The Aeronautica Militare\'s levels</string>
     <string name="guide_alerts_awareness_body">For places in Italy Chiaro also reads the levels the Italian Air Force\'s Meteorological Service publishes on MeteoAlarm: wind, snow and ice, thunderstorms, fog, extreme heat and cold, in yellow, orange or red. They cover a whole region and say how intense the phenomenon will be, not what it will do to the ground: they are not the official alert, which stays the Protezione Civile\'s. They appear on Today under the warning, with the region and the hour they hold until. A yellow sits on a quiet row, an orange or a red takes the level\'s colour; tapping the row opens every phenomenon with its hours. On Alerts the card at the top always says them, under the warning: «No intense weather reported» too, with the hour of the last reading, and «Levels not up to date» when that reading is too old to answer about now. If there are notices Chiaro cannot read, it says so instead of staying silent. Alerts also has their switch, «Tell me about intense weather»: one notification per phenomenon and day, for the place\'s region, from yellow or from orange. The title says the level and the region; a yellow arrives without a sound, and at night none of these rings. An orange or a red also becomes the day\'s sentence, on Today and on the widgets, when the place\'s own forecast has no worse hour to tell.</string>
-    <string name="guide_alerts_awareness_credit">Source: Italian Air Force Meteorological Service (Aeronautica Militare), via MeteoAlarm (EUMETNET).</string>
+    <string name="guide_alerts_awareness_credit">Source: Italian Air Force Meteorological Service (Aeronautica Militare), via MeteoAlarm (EUMETNET). Time delays between this app and the www.meteoalarm.org website are possible: for the most up-to-date awareness information, please refer to www.meteoalarm.org.</string>
     <!-- The lines of the constellations (Fase 16.5): BSD asks for the notice, which is in licenses/. -->
     <string name="settings_credit_constellations">Constellation lines</string>
     <string name="settings_credit_constellations_note">d3-celestial by Olaf Frohn, BSD 3-Clause, adapted for Chiaro</string>
@@ -1629,7 +1629,9 @@
     <string name="awareness_sheet_unread_all">There are notices for the region, but they could not be read. They are on the issuer\'s page.</string>
     <string name="awareness_sheet_unread_some">There are more notices for the region that could not be read. They are on the issuer\'s page.</string>
     <string name="awareness_sheet_meaning_title">What it means</string>
-    <string name="awareness_sheet_meaning">It says how intense the phenomenon will be over the whole region, not at one spot, and it does not assess its effects on the ground. It is not the official alert, which in Italy is the Protezione Civile\'s.</string>
+    <string name="awareness_sheet_meaning">How intense the phenomenon will be across the whole region. It is not the official alert, which is the Protezione Civile\'s.</string>
+    <string name="awareness_sheet_issuer_title">The Aeronautica Militare\'s own text</string>
+    <string name="awareness_sheet_delay">Time delays between this app and the www.meteoalarm.org website are possible. For the most up-to-date awareness information as published by the participating National Meteorological and Hydrological Services, please refer to www.meteoalarm.org.</string>
     <string name="awareness_sheet_source">Italian Air Force Meteorological Service (Aeronautica Militare), via MeteoAlarm</string>
     <string name="awareness_sheet_source_issued">Italian Air Force Meteorological Service (Aeronautica Militare), via MeteoAlarm · issued %1$s, %2$s</string>
     <string name="awareness_sheet_open">Open MeteoAlarm</string>

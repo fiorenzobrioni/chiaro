@@ -50,6 +50,9 @@ object CapParser {
         var onset: String? = null
         var expires: String? = null
         var severity: String? = null
+        var language: String? = null
+        var description: String? = null
+        var instruction: String? = null
         val areas = mutableListOf<CapArea>()
         val parameters = mutableMapOf<String, String>()
         parser.children {
@@ -58,6 +61,9 @@ object CapParser {
                 "onset" -> onset = parser.nextText()
                 "expires" -> expires = parser.nextText()
                 "severity" -> severity = parser.nextText()
+                "language" -> language = parser.nextText()
+                "description" -> description = parser.nextText()
+                "instruction" -> instruction = parser.nextText()
                 "area" -> areas += readArea(parser)
                 "parameter" -> readPair(parser)?.let { (name, value) -> parameters[name] = value }
                 else -> parser.skip()
@@ -65,7 +71,8 @@ object CapParser {
         }
         return CapInfo(
             event = event, onset = onset, expires = expires, severity = severity,
-            areas = areas, parameters = parameters
+            areas = areas, parameters = parameters,
+            language = language, description = description, instruction = instruction
         )
     }
 

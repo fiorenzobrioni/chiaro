@@ -1187,3 +1187,64 @@ per nome e leggere dal punto giusto. Il registro del periodo corrente non c'è: 
   - L1117: Decisioni e deviazioni
   - L1136: Come è stato verificato
 - L1143: 19.5 — La chiusura della Fase 19 (committente, 2 dic 2026)
+
+## [19-dicembre-2-4.md](19-dicembre-2-4.md): PLANNING, archivio 19: 2-4 dicembre 2026: la brina rifinita, i livelli dell'Aeronautica Militare (Fase 20), e la Fase 21 pianificata
+
+- L16: La review di controllo della Fase 19, e le correzioni (committente, 2 dic 2026)
+  - L23: Cosa ha trovato, e cosa è cambiato
+  - L47: Come è stato verificato
+- L52: La brina senza disegno, generica e in fondo alla scala (committente, 2 dic 2026)
+  - L82: Come è stato verificato
+- L90: La brina nella frase tranquilla della sera (committente, 2 dic 2026)
+  - L97: Cosa è cambiato
+  - L117: Come è stato verificato
+- L124: La brina sulla riga di domani, Busnago e Cavenago (committente, 2 dic 2026)
+  - L151: Come è stato verificato
+- L158: La brina dal vivo: Busnago, Cavenago, Segrate (committente, 3 dic 2026)
+- L178: La sonda del 3 dic 2026: il bollettino senza allerte (committente, 3 dic 2026)
+- L200: Fase 20 — I livelli dell'Aeronautica Militare: la decisione del 9 settembre cambia (committente, 4 dic 2026)
+  - L209: La decisione che cambia
+  - L238: Le misure (4 dic 2026)
+  - L266: 20.1 — La fonte, il modello e Oggi
+  - L327: Come è stato verificato
+  - L343: Quel che non è misurato
+  - L360: I passi
+- L370: La riga dell'Aeronautica vista sul telefono (committente, 4 dic 2026)
+- L385: Il segno al posto del distintivo (committente, 4 dic 2026)
+- L413: Fase 21 — «La giornata»: la panoramica del giorno su Oggi (committente, 4 dic 2026)
+  - L421: Da dove nasce
+  - L442: Quel che Oggi dice già (letto nel codice il 4 dic 2026)
+  - L468: La decisione che cambia
+  - L477: La misura che c'è già, e quella che manca
+  - L488: Le regole comuni
+  - L520: Il livello: premium (committente, 4 dic 2026)
+  - L559: Gli step
+  - L706: L'ordine con la Fase 20, e quel che non entra
+- L715: 20.2 — Avvisi dice anche i livelli dell'Aeronautica, e la loro assenza (committente, 4 dic 2026)
+  - L722: Cosa si vede
+  - L752: Le decisioni
+  - L780: Come è stato verificato, e cosa no
+- L793: 20.3 — La notifica dei livelli e il gradino nella frase (committente, 4 dic 2026)
+  - L801: La decisione, e dove chi ha scritto il codice si scosta
+  - L828: Cosa fa
+  - L874: La pagina e le immagini
+  - L881: Come è stato verificato, e cosa no
+- L898: 20.4 — I widget (committente, 4 dic 2026)
+  - L904: Il giallo senza suono, confermato
+  - L910: Cosa c'è
+  - L925: La forma breve cambia: la regione in fondo
+  - L945: Come è stato verificato, e cosa no
+- L958: 20.5 — La sonda e la registrazione dei livelli (committente, 4 dic 2026)
+  - L965: Nessun archivio: si registra in avanti
+  - L971: Cosa c'è
+  - L1016: Due errori trovati alla prova, e corretti
+  - L1025: Come è stato verificato
+  - L1041: Quel che resta
+- L1051: 20.6 — La chiusura della Fase 20: le condizioni di MeteoAlarm, il testo dell'emittente, un foglio più corto (committente, 4 dic 2026)
+  - L1058: Le condizioni d'uso, rilette
+  - L1084: Le decisioni del committente
+  - L1110: Cosa c'è
+  - L1145: Il README
+  - L1153: Una correzione al 20.5
+  - L1162: Come è stato verificato, e cosa no
+  - L1183: La Fase 20, chiusa

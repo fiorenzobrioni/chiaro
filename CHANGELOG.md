@@ -33,8 +33,11 @@ sections are a normal size and live here alone.
   Militare». A yellow arrives without a sound, and none of them rings at night. An orange or a
   red also leads Today's sentence when the place's own forecast has nothing severe to say
   first: «Lombardia: livello arancione per vento, oggi», and so does the widgets' sentence, in a
-  shorter form: «Livello arancione per vento · Lombardia». Read through MeteoAlarm at most once an
-  hour, and only when one of your places is in Italy.
+  shorter form: «Livello arancione per vento · Lombardia». The sheet behind the row also carries
+  the Aeronautica Militare's own text, as it wrote it, with the time it was issued. Read through
+  MeteoAlarm only when one of your places is in Italy: every ten minutes while Today or Alerts
+  is open, at most once an hour in the background, so a notification can arrive up to an hour
+  after the level is published.
 - **Ground frost.** On a clear, calm night the ground freezes, and the grass and the cars go
   white, even while the air stays above zero, which the app never said: it spoke of frost only
   when the air itself fell to zero. Now, on a quiet evening, Today's sentence says it in its
