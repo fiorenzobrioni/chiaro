@@ -65,7 +65,8 @@ trova più.
   come allerta. 20.1 (la fonte, il modello, la riga su Oggi con il suo foglio, la guida, le
   fonti), 20.2 (Avvisi li dice sempre, anche quando non ce ne sono), 20.3 (la notifica con il
   suo interruttore, il gradino nella frase dell'hero) e 20.4 (lo stesso gradino nella frase dei
-  widget, nessun chip) sono fatti; 20.5–20.6 sono caselle aperte. Tutto in «Fase 20 — I livelli dell'Aeronautica Militare: la decisione del 9
+  widget, nessun chip) sono fatti; del 20.5 sono fatti la sonda e gli strumenti della misura, che
+  si registra dal giorno del merge; 20.6 è aperto. Tutto in «Fase 20 — I livelli dell'Aeronautica Militare: la decisione del 9
   settembre cambia» e in «20.2 — Avvisi dice anche i livelli dell'Aeronautica, e la loro
   assenza», qui sotto nel registro.
 - **Pianificata il 4 dic 2026, non iniziata**: **Fase 21**, «La giornata», la panoramica del
@@ -492,7 +493,8 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **20.3** Arancione e rosso: un gradino nella frase dell'hero, e una notifica con il suo interruttore. Se l'interruttore nasce acceso e da quale livello lo decide il committente; il giallo non suona mai (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.3 — La notifica dei livelli e il gradino nella frase»): acceso e dal giallo per decisione del committente; il giallo arriva senza suono, confermato dal committente lo stesso giorno («20.4 — I widget»).
 - [x] **20.4** I widget: se e come un arancione o un rosso dell'Aeronautica sta su un widget, accanto al segno dell'allerta (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.4 — I widget»): la frase dei widget prende il gradino di Oggi, nella forma breve con la regione in fondo; nessun chip; il giallo mai su un widget.
 - [ ] **20.4, sul telefono** («20.4», «Come è stato verificato»): il giorno che l'Aeronautica emette un arancione o un rosso per la regione di un luogo con un widget «A colpo d'occhio» o «In parole», la frase della card «Livello arancione per … · Regione», la stessa di Oggi in breve, senza chip; che arrivi senza aprire l'app, alla sincronizzazione che porta la lettura nuova; con l'allerta gialla della Protezione Civile lo stesso giorno, il segno giallo dell'allerta sulla sua riga e la frase dell'Aeronautica; un giallo dell'Aeronautica che non cambia niente su nessuna card.
-- [ ] **20.5** La sonda e la misura: il feed nella sonda mensile, accanto al bollettino (`tools/probe_dpc.py`), e tre o quattro settimane registrate per contare quanti giorni un giallo per nebbia è acceso per regione e quante volte i METAR della regione gli danno ragione, il nord Italia per primo (Fase 20, «I passi», «Quel che non è misurato»).
+- [x] **20.5** La sonda e la misura: il feed nella sonda mensile, accanto al bollettino (`tools/probe_dpc.py`), e tre o quattro settimane registrate per contare quanti giorni un giallo per nebbia è acceso per regione e quante volte i METAR della regione gli danno ragione, il nord Italia per primo (Fase 20, «I passi», «Quel che non è misurato»). Fatti il 4 dic 2026 la sonda e gli strumenti («20.5 — La sonda e la registrazione dei livelli»): `probe_meteoalarm.py` nella sonda mensile, `record_awareness.py` ogni tre ore su un ramo suo, `analyze_awareness.py` contro i METAR. La misura resta nella casella sotto.
+- [ ] **20.5, la misura** («20.5 — La sonda e la registrazione dei livelli», «Quel che resta»): dopo il merge, il primo sguardo del workflow `Record awareness` sul ramo `measurements/awareness-it`; dopo tre settimane almeno, `analyze_awareness.py` sul file, il nord per primo: quanti giorni il giallo per nebbia è acceso per regione, POD, FAR e CSI per ora e per giorno contro i METAR, e le ore del feed. Con quei numeri si rilegge la riga discreta del giallo (se acceso quasi sempre o sbagliato quasi sempre), `AwarenessEngine.StaleAfter` (sei ore, un giudizio) e se l'età di `<updated>` può fare da sentinella nella sonda; poi si decide se il workflow resta o va via.
 - [ ] **20.6** La chiusura: le condizioni d'uso di MeteoAlarm rilette prima della release, il testo dell'emittente per livello nel foglio (se regge), le immagini del README se c'è qualcosa da mostrare, la rilettura (Fase 20, «I passi»).
 - [ ] **21.1** Il conto e la misura: quante righe avrebbe la card, giorno per giorno, e se la frase di oggi regge. Nessuna riga di codice dell'app (Fase 21, «21.1»).
 - [ ] **21.2** Il motore: `DayBrief` in `:core:domain`, uno per la card e per le due sintesi; i testi delle notifiche non cambiano di un carattere (Fase 21, «21.2»).
@@ -1487,3 +1489,96 @@ tocco dalla card.
   delle card del README non passa da `WidgetData.load`.
 - **Non fatto**: il telefono. Un arancione o un rosso veri si vedono il giorno che l'Aeronautica
   ne emette uno.
+
+## 20.5 — La sonda e la registrazione dei livelli (committente, 4 dic 2026)
+
+Chiesto dal committente il 4 dic 2026, con la CI del 20.4 ancora in corsa: «Intanto che la CI
+gira, parti con il passo 20.5». Il passo («Fase 20», «I passi») ha due metà: il feed nella sonda
+mensile, e la misura di tre o quattro settimane. La prima è fatta; la seconda ha i suoi strumenti e
+comincia a registrare il giorno del merge.
+
+### Nessun archivio: si registra in avanti
+
+**MeteoAlarm non ha un archivio libero** (cercato il 4 dic 2026: il feed dice solo l'adesso, e le
+API storiche trovate sono di terzi a pagamento). Le settimane della misura si registrano quindi
+da adesso in poi, e non da ieri indietro.
+
+### Cosa c'è
+
+- **La sonda** (`tools/probe_meteoalarm.py`, nel JSON della sonda mensile sotto `awareness`, e da
+  sola con `python tools/probe_meteoalarm.py`). Rifà in Python la lettura dell'app:
+  - deve essere un Atom con il suo `<updated>`;
+  - ogni voce viva deve stare in una delle venti regioni della tabella dell'app, con un CAP
+    sullo stesso host;
+  - fino a sei CAP, uno per regione, devono portare `awareness_level` e `awareness_type` con un
+    numero che l'app conosce, e un'area con l'`EMMA_ID` della loro voce.
+
+  Ogni mancanza fa scattare la sentinella, come il bollettino. **Un feed senza voci è una
+  risposta**, non un guasto. **L'età di `<updated>` si scrive e non fa scattare niente**: non è
+  misurato se si muove nei giorni senza segnalazioni, e la registrazione lo dirà. Provata il 4
+  dic 2026 contro il feed vero: 12 KB, 8 voci vive, Lombardia, Piemonte, Veneto ed
+  Emilia-Romagna, 4 CAP letti su 4. Provata anche contro il feed e il CAP registrati nei test.
+- **La registrazione** (`tools/record_awareness.py`, workflow `Record awareness`, ogni tre ore
+  ai minuti 41). Uno sguardo legge il feed intero e scarica il CAP solo per gli identificatori
+  nuovi, di tutte le venti regioni. Per ogni segnalazione scrive area, fenomeno, livello,
+  finestra, invio, prima e ultima volta che è stata vista, e l'ora in cui è sparita dal feed
+  prima della scadenza (`gone_at`: sostituita o ritirata). Lo sguardo stesso entra con
+  `<updated>` e il numero di voci. Il file è un JSON solo, con la fonte e i diritti che il feed
+  dichiara, e **nessun testo dell'emittente**. Il costo è di una-quattro richieste a
+  `feeds.meteoalarm.org` a sguardo, nessuna a Open-Meteo.
+  - Il file sta **su un ramo suo, `measurements/awareness-it`**, orfano: otto commit al giorno
+    non sono dell'app e non vanno su `main`. È la prima misura del repo tenuta fuori dall'albero,
+    e la ragione è il ritmo: le altre sono un file per corsa, questa è una corsa ogni tre ore
+    per settimane.
+  - Il workflow di un cron gira solo dal ramo predefinito: **la registrazione comincia quando la
+    PR della Fase 20 è su `main`**.
+  - Provato in locale contro un remoto finto: la prima corsa crea il ramo con il solo file, la
+    seconda aggiunge lo sguardo senza scaricare di nuovo i CAP.
+- **L'analisi** (`tools/analyze_awareness.py`), da lanciare sul file quando le settimane ci sono.
+  - **La nebbia di un METAR**: `FG` o `FZFG`, oppure visibilità a 1 000 m o meno senza
+    precipitazione; un'ora entra solo se un aeroporto della regione ha un rapporto in
+    quell'ora. I METAR vengono dall'archivio IEM, come per le misure del motore.
+  - **Le tavole**, per regione, prima il nord (le otto regioni a nord dell'Appennino) e poi il
+    resto: i giorni con un livello per nebbia in vigore; colpiti, falsi allarmi e mancati per ora
+    e per giorno (ora di Roma), con POD, FAR e CSI. I fenomeni diversi dalla nebbia si contano e
+    non si verificano.
+  - **Le ore del feed**: le emissioni del giorno, i cambi di contenuto, l'intervallo fra gli
+    sguardi, l'età di `<updated>` nei giorni senza voci.
+  - **Gli aeroporti**: 50, scelti per regione e verificati il 4 dic 2026 sull'archivio sui tre
+    giorni prima; rispondono tutti, i militari solo nelle loro ore di servizio. Molise e
+    Basilicata non ne hanno e restano fuori dalla verifica.
+
+### Due errori trovati alla prova, e corretti
+
+- **Le ore prima del primo sguardo**. La prima stesura le contava come «nessun livello». Sulla
+  registrazione di prova del 4 dic, partita alle 14:43, dava undici ore di nebbia «mancate» in
+  Lombardia la mattina, quando il giallo della notte, scaduto alle 07:59, c'era ma il file non
+  poteva averlo. Ora l'analisi conta solo da quando si registra.
+- **Una richiesta per aeroporto**: dieci minuti per quaranta. Ora è una richiesta sola per tutti,
+  in pochi secondi.
+
+### Come è stato verificato
+
+- **Il conteggio**, su una registrazione sintetica di cui si sa la risposta, contro i METAR veri
+  del 2 e 3 dic 2026:
+  - un giallo per nebbia in Lombardia: 27 ore colpite e due giorni su due, perché Linate,
+    Montichiari, Ghedi e Cameri avevano la nebbia;
+  - un arancione inventato in Emilia-Romagna: 48 ore di falso allarme, perché Bologna non l'aveva;
+  - la nebbia di Cameri in Piemonte senza un livello: contata come mancata;
+  - una segnalazione di vento sparita a metà giornata: conta un giorno solo.
+- **Il dato del giorno**: l'emissione del 4 dic è uscita alle 11:18 (`sent` dei CAP), dopo le
+  10:14, 10:34 e 10:36 dei giorni prima. Le ore di emissione sono la prima cosa che la
+  registrazione misura.
+- **Non fatto**: la misura, che chiede le settimane; e la sonda mensile intera, che vale circa 700
+  chiamate a Open-Meteo e si lancia dal suo workflow. La sua parte nuova è provata da sola, e
+  `probe_provider.py` la importa.
+
+### Quel che resta
+
+La casella «20.5, la misura»:
+- tre settimane almeno di registrazione dal merge, poi l'analisi, il nord per primo;
+- con i suoi numeri si rileggono la riga discreta del giallo, le sei ore di
+  `AwarenessEngine.StaleAfter`, e l'età di `<updated>` come sentinella;
+- poi si decide se il workflow resta.
+
+**Nessuna richiesta in più dell'app**: il peso di una sincronizzazione resta 9,1 chiamate.

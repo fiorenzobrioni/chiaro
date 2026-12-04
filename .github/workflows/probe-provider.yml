@@ -4,7 +4,9 @@
 # reference cities, where the quarter of an hour is computed, and whether every variable the
 # engine reads still arrives. Since 30 Oct 2026 it also looks at the app's other feed, the
 # Protezione Civile's bulletin on GitHub (tools/probe_dpc.py): the newest stamp, its age, a CAP
-# that still reads, the fallback still there. Commits the probe to tools/measurements on the
+# that still reads, the fallback still there. Since 4 Dec 2026 also MeteoAlarm's Italian feed with
+# the Aeronautica Militare's levels (tools/probe_meteoalarm.py): an Atom, every entry in one of the
+# twenty regions, CAPs that still read. Commits the probe to tools/measurements on the
 # branch it ran on, where the last twelve stay (17 Nov 2026: a year of monthly probes; an older
 # one is in the history), and FAILS when the sentinel trips: a variable full last month and
 # empty now is the provider changing a feed (DWD takes the visibility out of ICON on 30 Nov

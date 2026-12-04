@@ -337,7 +337,11 @@ says why a value is what it is, not which sister has it too.
   same run also checks the app's other feed, the Protezione Civile's bulletin on GitHub
   (`tools/probe_dpc.py`, field `bulletin`): newest stamp, its age, a CAP that still reads,
   the fallback still there; a bulletin older than two days or unreadable trips the sentinel
-  too, because a dark channel is mute in the same way as «no warning today». A red probe is
+  too, because a dark channel is mute in the same way as «no warning today». Since 4 Dec 2026
+  it also checks the third feed, MeteoAlarm's Italian one with the Aeronautica Militare's levels
+  (`tools/probe_meteoalarm.py`, field `awareness`): an Atom with its `<updated>`, every entry in
+  one of the twenty regions of the app's table, CAPs that still carry the two numbers the app
+  reads; an empty feed is an answer and trips nothing. A red probe is
   the day the provider or the channel changed something: the work starts from its table, in
   `tools/measurements/probe-<date>.json`. The workflow keeps the last twelve probes in the
   tree (17 Nov 2026); an older one, a file a comment cites by date included, is in the
