@@ -157,6 +157,27 @@ object AwarenessText {
         }
     }
 
+    /**
+     * When a look was, from where the reader stands: «alle 10:42», «ieri alle 18:20», «gio 3
+     * alle 18:20». It goes after «Letto» and «Ultima lettura» on Alerts (20.2).
+     */
+    fun at(
+        context: Context,
+        instant: Instant,
+        today: LocalDate,
+        zone: ZoneId,
+        timeFmt: DateTimeFormatter,
+        locale: Locale
+    ): String {
+        val local = LocalDateTime.ofInstant(instant, zone)
+        val time = local.format(timeFmt)
+        return when (local.toLocalDate()) {
+            today -> context.getString(R.string.awareness_at_today, time)
+            today.minusDays(1) -> context.getString(R.string.awareness_at_yesterday, time)
+            else -> context.getString(R.string.awareness_at_day, day(local.toLocalDate(), locale), time)
+        }
+    }
+
     /** Where a window ends: [time] null is the midnight that closes [date]. */
     private class End(val date: LocalDate, val time: LocalTime?)
 

@@ -43,7 +43,8 @@ class AwarenessStep(private val context: Context) {
         store.markAwarenessAttempt(now)
         when (val result = ServiceLocator.awarenessSource(context).fetch(held, wanted, now)) {
             is AwarenessFetchResult.Fresh -> store.setAwareness(result.feed)
-            AwarenessFetchResult.Unchanged -> Unit
+            // The same stamp: nothing to rewrite, and the answer is as fresh as this look.
+            AwarenessFetchResult.Unchanged -> store.markAwarenessChecked(now)
             // Nothing to record: the reading in hand stays, with its own hours.
             is AwarenessFetchResult.Failed -> Unit
         }

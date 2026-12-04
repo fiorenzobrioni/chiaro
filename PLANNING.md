@@ -63,8 +63,10 @@ trova più.
   della Protezione Civile (sul ramo `claude/aeronautica-avvisi-4dic`): il feed italiano di
   MeteoAlarm, che il 9 set 2026 si era deciso di non leggere, si legge, come seconda voce e mai
   come allerta. 20.1 (la fonte, il modello, la riga su Oggi con il suo foglio, la guida, le
-  fonti) è fatto; 20.2–20.6 sono caselle aperte. Tutto in «Fase 20 — I livelli dell'Aeronautica
-  Militare: la decisione del 9 settembre cambia», qui sotto nel registro.
+  fonti) e 20.2 (Avvisi li dice sempre, anche quando non ce ne sono) sono fatti; 20.3–20.6 sono
+  caselle aperte. Tutto in «Fase 20 — I livelli dell'Aeronautica Militare: la decisione del 9
+  settembre cambia» e in «20.2 — Avvisi dice anche i livelli dell'Aeronautica, e la loro
+  assenza», qui sotto nel registro.
 - **Pianificata il 4 dic 2026, non iniziata**: **Fase 21**, «La giornata», la panoramica del
   giorno su Oggi: otto step, uno per chat, scritti perché ciascuno si possa fare in una sessione
   sua. Parte con il via del committente, dopo 20.2 e 20.3. Tutto in «Fase 21 — «La giornata»: la
@@ -483,7 +485,8 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [ ] **La brina, quel che resta da vedere dal vivo** («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): una sera di sola brina con l'aria che resta sopra zero, e il mattino dopo il vetro dell'auto (le notti provate erano di gelo); la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; una sera con la pioggia di domani, che dice la pioggia; l'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
 - [x] **20.1** La fonte, il modello e Oggi: il feed italiano di MeteoAlarm letto per le regioni dei luoghi, i livelli dell'Aeronautica Militare come seconda voce, la riga su Oggi sotto l'allerta con il suo foglio, la guida, le fonti, la privacy (Fase 20). Fatto il 4 dic 2026 («Fase 20 — I livelli dell'Aeronautica Militare», «20.1»).
 - [ ] **20.1, sul telefono** («Fase 20», «Come è stato verificato»): un luogo in Lombardia, Piemonte, Veneto o Emilia-Romagna in un giorno di giallo per nebbia mostra la riga sotto l'hero, «Livello giallo per nebbia», con la regione, l'ora e «Aeronautica Militare»; il foglio con le finestre e «Cosa vuol dire»; un luogo in una regione senza segnalazioni non mostra niente; un luogo fuori dall'Italia non mostra niente; la riga va via da sola all'ora della scadenza. Il distintivo giallo sul fondo della card, di giorno e di notte, e su One UI. **Visto dal committente il 4 dic 2026** con l'APK della CI (PR #197), per un luogo in Lombardia: la riga «Livello giallo per nebbia» con «Lombardia, dalle 18:00…» («La riga dell'Aeronautica vista sul telefono», 4 dic 2026). Restano il foglio, una regione senza segnalazioni e un luogo all'estero, il distintivo di giorno e di notte, la riga che va via alla scadenza. **Tutti i punti verificati dal committente lo stesso giorno**, «tutto ok» («Il segno al posto del distintivo», 4 dic 2026); resta da vedere sul telefono il segno nuovo, e stasera la riga che passa a «fino a domani alle 08:00».
-- [ ] **20.2** Avvisi: la card della Protezione Civile dice anche i livelli dell'Aeronautica, con l'assenza detta («Nessun fenomeno intenso segnalato per la Lombardia») e l'età quando la lettura è vecchia. Su Oggi l'assenza resta silenzio, come per l'allerta: è Avvisi la pagina che risponde «e oggi?» (Fase 20, «I passi»).
+- [x] **20.2** Avvisi: la card della Protezione Civile dice anche i livelli dell'Aeronautica, con l'assenza detta («Nessun fenomeno intenso segnalato per la Lombardia») e l'età quando la lettura è vecchia. Su Oggi l'assenza resta silenzio, come per l'allerta: è Avvisi la pagina che risponde «e oggi?» (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.2 — Avvisi dice anche i livelli dell'Aeronautica, e la loro assenza»): una seconda risposta sotto quella dell'allerta, la regione nell'etichetta e non nella frase, l'età dell'ultimo sguardo.
+- [ ] **20.2, sul telefono** («20.2», «Come è stato verificato»): in Avvisi, per un luogo in Lombardia in un giorno di giallo, sotto la risposta dell'allerta «Lombardia · Aeronautica Militare», «Livello giallo per nebbia» e le sue ore, con il segno giallo; per un luogo in una regione senza segnalazioni «Nessun fenomeno intenso segnalato» e «Letto alle…» con l'ora di un aggiornamento recente; per un luogo all'estero niente sotto l'allerta; il tocco che apre il foglio, e per la regione tranquilla il foglio che dice «Nessun fenomeno intenso segnalato per la regione.»; un luogo in Italia appena aggiunto, che dice «Ancora nessuna lettura» finché non si aggiorna; il filo fra le due risposte, di giorno e di notte; il telefono lasciato senza rete più di sei ore, che dice «Livelli non aggiornati».
 - [ ] **20.3** Arancione e rosso: un gradino nella frase dell'hero, e una notifica con il suo interruttore. Se l'interruttore nasce acceso e da quale livello lo decide il committente; il giallo non suona mai (Fase 20, «I passi»).
 - [ ] **20.4** I widget: se e come un arancione o un rosso dell'Aeronautica sta su un widget, accanto al segno dell'allerta (Fase 20, «I passi»). Da decidere con il committente prima di disegnare.
 - [ ] **20.5** La sonda e la misura: il feed nella sonda mensile, accanto al bollettino (`tools/probe_dpc.py`), e tre o quattro settimane registrate per contare quanti giorni un giallo per nebbia è acceso per regione e quante volte i METAR della regione gli danno ragione, il nord Italia per primo (Fase 20, «I passi», «Quel che non è misurato»).
@@ -1238,3 +1241,81 @@ dipendono dalla Fase 20 e, se cambiasse idea, possono partire prima; il 21.6 no.
 **Non entra**, per quel che si è detto in chat: il carosello; le pagine a tema fisso; una seconda
 lista di tutto (è la griglia dei Dettagli); le emoji; il testo generato; il tramonto e l'ora d'oro
 nella card (sono in «Il resto della giornata»).
+
+## 20.2 — Avvisi dice anche i livelli dell'Aeronautica, e la loro assenza (committente, 4 dic 2026)
+
+Chiesto dal committente il 4 dic 2026 («Parti con 20.2»), sul ramo `claude/aeronautica-avvisi-4dic`
+(PR #197). È il passo che la sezione «Fase 20», «I passi», aveva lasciato aperto: su Oggi una
+regione senza segnalazioni è silenzio, come per l'allerta; Avvisi è la pagina dove l'assenza è la
+risposta, e fino a oggi dell'Aeronautica non diceva niente.
+
+### Cosa si vede
+
+La card in testa ad Avvisi ha una **seconda risposta sotto quella della Protezione Civile**,
+con lo stesso scheletro (`AnswerBlock`: il segno, l'etichetta, la risposta, quel che la regge) e
+un gradino sotto nel peso: la risposta è `titleMedium`, dove «Nessuna allerta» è `headlineSmall`.
+Due voci, mai fuse: l'allerta resta la prima e la più grande, e la parola «allerta» nella seconda
+non c'è (`AwarenessTextTest` lo tiene, anche per le parole nuove). L'etichetta è sempre
+«Lombardia · Aeronautica Militare»: la regione e chi lo dice. Gli stati, uno per volta:
+
+- **Un livello**: «Livello giallo per nebbia» e sotto le sue ore («Dalle 18:00», «Fino a domani
+  alle 08:00»). Il giallo sta sul fondo della card con il segno a 24 dp (lo stesso di Oggi, più
+  piccolo perché qui sta accanto alle icone della card); l'arancione e il rosso dipingono il
+  blocco nel colore del livello, come fa l'allerta in vigore.
+- **Niente**: «Nessun fenomeno intenso segnalato», con la spunta nel colore dell'app e «Letto alle
+  09:20». L'ora è parte della risposta: «nessuno» vale per quando si è guardato.
+- **Lettura vecchia**: «Livelli non aggiornati» e «Ultima lettura ieri alle 13:40», al posto di
+  «Nessun fenomeno…»: un'assenza vecchia non è un'assenza. Un livello letto e non ancora scaduto
+  resta (le sue ore sono dell'emittente e valgono finché finiscono), con «Ultima lettura…» in
+  più, perché nel frattempo può esserne arrivato uno più alto.
+- **Non leggibile**: «Segnalazioni non leggibili», con il segno senza colore. La fonte chiude in
+  errore anche qui.
+- **Mai letto** (un luogo in Italia appena aggiunto): «Ancora nessuna lettura» / «Arriva con il
+  prossimo aggiornamento.», senza tocco. Non «nessun fenomeno»: non lo si sa.
+- **Fuori dall'Italia**: niente. I livelli lì non esistono, e la risposta sopra ha già detto che
+  le allerte ufficiali sono per i luoghi in Italia.
+
+Un filo fra le due risposte quando sono tutte e due sul fondo della card; un blocco colorato è
+già il suo bordo. Il tocco apre lo stesso foglio di Oggi, che per una regione senza segnalazioni
+dice «Nessun fenomeno intenso segnalato per la regione.» sopra «Cosa vuol dire» e la fonte.
+
+### Le decisioni
+
+- **La seconda risposta, non una riga nella prima.** Il testo della casella diceva «la card della
+  Protezione Civile dice anche…»: letto alla lettera sarebbe una riga dentro la risposta
+  dell'allerta, cioè le due voci in una frase. Sono due blocchi con due etichette.
+- **«per la Lombardia» non è nella frase.** La casella proponeva «Nessun fenomeno intenso
+  segnalato per la Lombardia»: la regione è già nell'etichetta sopra, e a 360 dp la frase con la
+  regione va su tre righe per «Friuli Venezia Giulia» e «Trentino-Alto Adige».
+- **L'età è dell'ultimo sguardo arrivato al feed, non dell'ultima lettura cambiata.** Il job
+  guarda una volta l'ora e, se il timbro del feed è lo stesso, non riscrive niente: con la sola
+  ora della lettura, una regione tranquilla da ieri direbbe «Letto ieri alle 13:40» con il feed
+  guardato dieci minuti fa. Un segno nuovo in `OfficialWarningStore`
+  (`awareness_it_last_checked`), scritto a ogni sguardo riuscito, tolto con la lettura quando
+  l'ultimo luogo in Italia va via: un numero, del proprietario della lettura. Uno sguardo
+  fallito non lo muove (`AwarenessStepTest`).
+- **Vecchia dopo sei ore** (`AwarenessEngine.StaleAfter`). È un giudizio, non una misura: il job
+  guarda ogni ora quando gira, e sei ore sono il telefono rimasto fermo una notte corta o senza
+  rete un pomeriggio. Si rilegge a 20.5, con le settimane registrate che dicono ogni quanto il
+  feed cambia davvero.
+- **La risposta è del dominio** (`AwarenessAnswer`: `NotCovered`, `Waiting`, `Read`), come
+  `PlaceWarningState` per l'allerta: la schermata non decide cosa è vecchio né cosa è assente.
+  `forPlace`, quello di Oggi, è la stessa lettura senza il caso tranquillo, e un test tiene che
+  le due pagine non possano dire due cose.
+- **Nessuna richiesta in più**, quindi nessun peso nuovo: Avvisi legge quel che il job ha già
+  scritto. Nessuna immagine del README cambia: la registrazione di Milano è di un giorno senza
+  lettura dell'Aeronautica e `ReadmeScreenshots` non dà un lettore alla pagina, quindi
+  `alerts.png` resta com'è; se ne riparla a 20.6.
+
+### Come è stato verificato, e cosa no
+
+- **Verificato**: i test del passo, verdi in locale (`AwarenessEngineTest` 21, `AwarenessStepTest`
+  7, `AwarenessTextTest` 10, `AlertsViewModelTest` con il caso nuovo: in attesa, letto, tranquillo
+  in un'altra regione della stessa lettura, niente all'estero; `NoRawColorTest`, i test della
+  guida). La card disegnata fuori dal telefono in otto stati (tranquillo, giallo, arancione,
+  lettura vecchia, non leggibile, mai letto; giallo e arancione di notte) e guardata uno per uno.
+- **Un rosso non del passo**: `OfficialWarningStoreTest`, due volte di fila
+  `AccessDeniedException` di DataStore su Windows in un test che il passo non tocca (l'anello
+  delle impronte notificate), poi tre giri verdi. È il falso rosso noto di questa macchina.
+- **Non verificato**: la suite intera in locale (la fa la CI); la card su un telefono; uno
+  sguardo vero dopo sei ore di fermo; TalkBack sulle due risposte di fila.

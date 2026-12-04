@@ -126,6 +126,27 @@ class AwarenessTextTest {
     }
 
     @Test
+    fun `when a look was, from where the reader stands`() {
+        val today = now.atZone(rome).toLocalDate()
+        fun at(instant: String) = AwarenessText.at(context, Instant.parse(instant), today, rome, clock, it)
+        assertEquals("alle 09:42", at("2026-12-04T08:42:00Z"))
+        assertEquals("ieri alle 18:20", at("2026-12-03T17:20:00Z"))
+        assertEquals("mer 2 alle 18:20", at("2026-12-02T17:20:00Z"))
+    }
+
+    @Test
+    fun `the answers of Alerts do not say allerta either`() {
+        listOf(
+            com.callbackdev.chiaro.R.string.awareness_answer_none,
+            com.callbackdev.chiaro.R.string.awareness_answer_stale,
+            com.callbackdev.chiaro.R.string.awareness_answer_unread,
+            com.callbackdev.chiaro.R.string.awareness_answer_waiting,
+            com.callbackdev.chiaro.R.string.awareness_answer_waiting_detail,
+            com.callbackdev.chiaro.R.string.awareness_sheet_none
+        ).forEach { assertFalse(context.getString(it).contains("allerta", ignoreCase = true)) }
+    }
+
+    @Test
     fun `to come - from its hour`() {
         assertEquals(
             "dalle 20:00",

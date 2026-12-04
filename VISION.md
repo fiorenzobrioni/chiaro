@@ -550,7 +550,11 @@ Three groups, one screen (the first arrived with §12.8, 9 set 2026; the screen 
   may ring in next and the day of windows under it — and the three states the banner
   never has to draw, because here the absence *is* the answer: "No warning for *Nodo idraulico di
   Milano* · bulletin of 15:19", "Yesterday's bulletin; the next one usually lands by 16:00", and
-  "Official warnings are available for places in Italy" until MeteoAlarm lands (Fase 12). The
+  "Official warnings are available for places in Italy" until MeteoAlarm lands (Fase 12). Under
+  that answer, in Italy, a second one in a block of its own (20.2, 4 dic 2026): the Aeronautica
+  Militare's levels for the region, said here even when there are none ("Lombardia · Aeronautica
+  Militare", "No intense weather reported", "Read at 09:20"), and "Levels not up to date" when
+  the last look is more than six hours old, because an old absence is not an absence. The
   window the phone may ring in is the place's, not the switch's (15.2, 28 Oct 2026): a place
   outside every zone has no «15–17» on the card nor over the switch, and once today's bulletin
   is in hand its window is spent and the card names the next that can still ring. With no place

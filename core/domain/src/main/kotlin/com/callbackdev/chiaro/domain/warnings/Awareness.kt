@@ -107,18 +107,45 @@ data class HazardAwareness(
 /**
  * What the feed says about one place: its region, every phenomenon still ahead, and whether
  * something for the region could not be read. Produced by [AwarenessEngine.forPlace], which
- * answers null rather than an empty one of these when there is nothing to draw.
+ * answers null rather than a [quiet] one of these when there is nothing to draw, and by
+ * [AwarenessEngine.answer], for the page where a quiet region is the answer.
  */
 data class PlaceAwareness(
     /** The region as the app names it («Emilia-Romagna»), not as the feed spells it. */
     val region: String,
-    /** Highest level first, then in the profile's order. Empty only when [unread]. */
+    /** Highest level first, then in the profile's order. */
     val hazards: List<HazardAwareness>,
     val unread: Boolean,
     /** When the newest of them was issued; null when nothing could be read. */
     val sentAt: Instant?
 ) {
     val maxLevel: WarningLevel get() = hazards.maxOfOrNull { it.level } ?: WarningLevel.NONE
+
+    /** A region that was read, whole, and has nothing ahead: «nothing reported». */
+    val quiet: Boolean get() = hazards.isEmpty() && !unread
+}
+
+/**
+ * What Alerts answers about the Aeronautica Militare's levels for a place (Fase 20.2): the
+ * page where an absence is a value, so every state is one and none is a silence. Today draws
+ * only what [AwarenessEngine.forPlace] gives; this is the same reading with its absences.
+ */
+sealed interface AwarenessAnswer {
+
+    /** The place is not in Italy: the levels do not exist for it, and nothing is drawn. */
+    data object NotCovered : AwarenessAnswer
+
+    /** In Italy, and its region has never been read: no answer yet, and the page says so. */
+    data class Waiting(val region: String) : AwarenessAnswer
+
+    /**
+     * The region as last read. [awareness] may be [PlaceAwareness.quiet]: nothing reported.
+     * [checkedAt] is the last look that reached the feed, whether it brought something new
+     * or found the same stamp. [stale] is that look older than [AwarenessEngine.StaleAfter]:
+     * «nothing reported» then is not an answer about now, and what is in hand, which holds
+     * until its own hours, is shown with the age of the look.
+     */
+    data class Read(val awareness: PlaceAwareness, val checkedAt: Instant, val stale: Boolean) : AwarenessAnswer
 }
 
 /**
@@ -225,16 +252,45 @@ object AwarenessEngine {
         if (feed == null) return null
         val code = AwarenessAreas.codeOf(region) ?: return null
         if (code !in feed.areas) return null
+        return read(feed, code, region, now).takeUnless { it.quiet }
+    }
+
+    /**
+     * The answer for Alerts (20.2): [forPlace] with its absences said. [region] is null for a
+     * place outside Italy. [checkedAt] is the last look that reached the feed (the store's
+     * mark); a reading written before the mark existed is as old as itself.
+     */
+    fun answer(feed: AwarenessFeed?, region: String?, checkedAt: Instant?, now: Instant): AwarenessAnswer {
+        val code = region?.let(AwarenessAreas::codeOf) ?: return AwarenessAnswer.NotCovered
+        if (feed == null || code !in feed.areas) return AwarenessAnswer.Waiting(region)
+        // Never older than the reading it confirms: a mark behind the reading is a clock set back.
+        val checked = maxOf(checkedAt ?: feed.readAt, feed.readAt)
+        return AwarenessAnswer.Read(
+            awareness = read(feed, code, region, now),
+            checkedAt = checked,
+            stale = Duration.between(checked, now) > StaleAfter
+        )
+    }
+
+    /**
+     * How old the last look may be before «nothing reported» stops being an answer: six
+     * hours, six looks of the job's pace missed. One or two missed are a phone asleep; six
+     * are a phone offline or a channel that does not answer, and the issuer writes once a
+     * day, in the morning (10:14, 10:34 and 10:36 on 2, 3 and 4 dic 2026), so half a day
+     * without a look can be the day's issue missed. A judgement, not a measurement: step
+     * 20.5 records the feed's hours and this is read again against them.
+     */
+    val StaleAfter: Duration = Duration.ofHours(6)
+
+    private fun read(feed: AwarenessFeed, code: String, region: String, now: Instant): PlaceAwareness {
         val live = feed.notices.filter { it.areaCode == code && now.isBefore(it.expires) }
-        val unread = code in feed.unread
-        if (live.isEmpty() && !unread) return null
         val hazards = live.groupBy { it.hazard }
             .map { (hazard, notices) -> HazardAwareness(hazard, windows(notices)) }
             .sortedWith(compareByDescending<HazardAwareness> { it.level }.thenBy { it.hazard.ordinal })
         return PlaceAwareness(
             region = region,
             hazards = hazards,
-            unread = unread,
+            unread = code in feed.unread,
             sentAt = live.maxOfOrNull { it.sent }
         )
     }

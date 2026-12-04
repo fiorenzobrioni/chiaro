@@ -3893,6 +3893,31 @@ paragraph that says what such a level is and is not; under a divider the source 
 issue at `bodySmall`, and a text button to the issuer's page. No area code, no identifier and no
 acronym reaches either surface.
 
+**On Alerts, the second answer of the head card** (20.2, 4 dic 2026). Alerts is the page where an
+absence is an answer (§8.9b, «A hero that always answers»), so there the levels are always said,
+in a block of their own under the warnings' answer: the same skeleton (a 24dp mark, the label at
+`labelLarge`, the answer, what backs it at `bodyMedium`) and one step down in weight, the answer
+at `titleMedium` where «Nessuna allerta» is `headlineSmall`. The alert is the first voice and the
+larger one; the two are never one sentence. The label is always the region and the issuer,
+"Lombardia · Aeronautica Militare", which is why the region is not repeated in the answer.
+
+- **A level**: the sentence of Today's row and its hours under it ("Dalle 18:00"). Yellow stays
+  on the card's ground with the sign at 24dp; orange and red paint the block in the level's
+  container and ink, as a warning in force does above.
+- **Nothing ahead**: "Nessun fenomeno intenso segnalato", a check in `primary`, and "Letto alle
+  09:20": the hour is part of the answer, a "none" holds for when somebody looked.
+- **An old look** (more than six hours): "Livelli non aggiornati" over "Ultima lettura ieri alle
+  13:40", the info mark in `onSurfaceVariant`. It replaces the "none", never a level: a level's
+  hours are the issuer's and hold until they end, and it gains the "Ultima lettura" line.
+- **Not readable**: "Segnalazioni non leggibili", the sign in `unknown`.
+- **Never read**: "Ancora nessuna lettura" over "Arriva con il prossimo aggiornamento.", the one
+  state with no tap.
+- **Abroad**: not drawn.
+
+A 1dp `outlineVariant` hair, inset 20dp, separates the two answers when both sit on the card's
+ground; a coloured block is its own edge. The tap opens the sheet above, which for a quiet region
+says "Nessun fenomeno intenso segnalato per la regione." in place of the list.
+
 **8.14 NotificationsOffCard** (21 set 2026) — the one card in the kit that is about the app
 rather than about the weather: the screen is promising a notification the phone will not
 deliver, and says so. It wears the app's card corner, 28dp, with 20dp of inner air (§6, 15 ott

@@ -108,8 +108,25 @@ class OfficialWarningStore(
         .map { prefs -> prefs[AwarenessAttempt]?.let(Instant::ofEpochMilli) }
         .distinctUntilChanged()
 
+    /**
+     * When a look last REACHED the feed (20.2): a new reading, or the same stamp found again.
+     * The reading's own `readAt` moves only when the feed changes, and on a quiet week it is
+     * days old while the answer is an hour old: this is the age Alerts states.
+     */
+    val awarenessChecked: Flow<Instant?> = dataStore.data
+        .map { prefs -> prefs[AwarenessChecked]?.let(Instant::ofEpochMilli) }
+        .distinctUntilChanged()
+
     suspend fun setAwareness(feed: AwarenessFeed) {
-        dataStore.edit { prefs -> prefs[Awareness] = json.encodeToString(feed.toDto()) }
+        dataStore.edit { prefs ->
+            prefs[Awareness] = json.encodeToString(feed.toDto())
+            prefs[AwarenessChecked] = feed.readAt.toEpochMilli()
+        }
+    }
+
+    /** The feed answered and says what the reading in hand says. */
+    suspend fun markAwarenessChecked(at: Instant) {
+        dataStore.edit { prefs -> prefs[AwarenessChecked] = at.toEpochMilli() }
     }
 
     suspend fun markAwarenessAttempt(at: Instant) {
@@ -121,6 +138,7 @@ class OfficialWarningStore(
         dataStore.edit { prefs ->
             prefs.remove(Awareness)
             prefs.remove(AwarenessAttempt)
+            prefs.remove(AwarenessChecked)
         }
     }
 
@@ -152,6 +170,7 @@ class OfficialWarningStore(
         private val Notified = stringPreferencesKey("notified_fingerprints")
         private val Awareness = stringPreferencesKey("awareness_it")
         private val AwarenessAttempt = longPreferencesKey("awareness_it_last_attempt")
+        private val AwarenessChecked = longPreferencesKey("awareness_it_last_checked")
 
         /** Fingerprints carry the bulletin id and the level; a bulletin a day, a few
          * places, a few levels: forty covers weeks. */

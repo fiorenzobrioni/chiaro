@@ -1,6 +1,7 @@
 package com.callbackdev.chiaro.data.warnings
 
 import com.callbackdev.chiaro.domain.model.City
+import com.callbackdev.chiaro.domain.warnings.AwarenessAnswer
 import com.callbackdev.chiaro.domain.warnings.AwarenessAreas
 import com.callbackdev.chiaro.domain.warnings.AwarenessEngine
 import com.callbackdev.chiaro.domain.warnings.AwarenessFeed
@@ -26,6 +27,9 @@ class AwarenessReader(
     /** The reading in hand, re-emitted whenever the job replaces it. */
     val feed: Flow<AwarenessFeed?> = store.awareness
 
+    /** When a look last reached the feed, new reading or same stamp: the age Alerts states. */
+    val checked: Flow<Instant?> = store.awarenessChecked
+
     /** The region [city] is in, or null outside Italy. Blocking on first call: loads the index. */
     fun regionOf(city: City): String? = index().locate(city.coordinates, city.admin3)?.region
 
@@ -35,4 +39,8 @@ class AwarenessReader(
     /** What [feed] says of a place in [region] at [now]; null when there is nothing to draw. */
     fun state(region: String?, feed: AwarenessFeed?, now: Instant): PlaceAwareness? =
         region?.let { AwarenessEngine.forPlace(feed, it, now) }
+
+    /** The same reading with its absences said, for Alerts (20.2). */
+    fun answer(region: String?, feed: AwarenessFeed?, checked: Instant?, now: Instant): AwarenessAnswer =
+        AwarenessEngine.answer(feed, region, checked, now)
 }

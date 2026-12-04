@@ -24,8 +24,11 @@ sections are a normal size and live here alone.
   picture somebody wants before driving across it; they are not the official alert, which stays
   the Protezione Civile's, and the app never calls them one. A yellow is a quiet row, an orange
   or a red takes the level's colour; a tap opens every phenomenon with its hours. If there are
-  entries the app cannot read, the row says so instead of staying silent. Read through MeteoAlarm
-  at most once an hour, and only when one of your places is in Italy.
+  entries the app cannot read, the row says so instead of staying silent. On Alerts the card at
+  the top always answers, under the warning: the level and its hours, or «Nessun fenomeno intenso
+  segnalato» with the hour it was read, or «Livelli non aggiornati» when that reading is too old
+  to answer about now. Read through MeteoAlarm at most once an hour, and only when one of your
+  places is in Italy.
 - **Ground frost.** On a clear, calm night the ground freezes, and the grass and the cars go
   white, even while the air stays above zero, which the app never said: it spoke of frost only
   when the air itself fell to zero. Now, on a quiet evening, Today's sentence says it in its

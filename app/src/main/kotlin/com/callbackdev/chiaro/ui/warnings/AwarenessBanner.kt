@@ -31,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.callbackdev.chiaro.R
@@ -194,6 +195,14 @@ fun AwarenessSheet(
                     }
                 }
             }
+            if (awareness.quiet) {
+                // Opened from Alerts on a quiet region (20.2): the sheet is then what such a
+                // level is, with the answer said once more over it.
+                Text(
+                    text = stringResource(R.string.awareness_sheet_none),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
             if (awareness.unread) {
                 Text(
                     text = stringResource(
@@ -254,10 +263,10 @@ fun AwarenessSheet(
  * top untouched, so the two cannot drift apart without [SignTriangle] saying where.
  */
 @Composable
-private fun LevelSign(palette: VerdictColors) {
+internal fun LevelSign(palette: VerdictColors, signSize: Dp = SignSize) {
     val fill = palette.container
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(SignSize)) {
-        Canvas(Modifier.size(SignSize)) {
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(signSize)) {
+        Canvas(Modifier.size(signSize)) {
             val unit = size.width / 24f
             val triangle = Path().apply {
                 SignTriangle.forEachIndexed { index, (x, y) ->
@@ -271,7 +280,7 @@ private fun LevelSign(palette: VerdictColors) {
             painter = painterResource(ChiaroIcons.warningMarkRes()),
             contentDescription = null, // the surface's own semantics say it
             tint = palette.ink,
-            modifier = Modifier.size(SignSize)
+            modifier = Modifier.size(signSize)
         )
     }
 }

@@ -690,7 +690,7 @@
     <string name="settings_credit_awareness">Intense weather</string>
     <string name="settings_credit_awareness_note">Aeronautica Militare, via MeteoAlarm</string>
     <string name="guide_alerts_awareness_title">The Aeronautica Militare\'s levels</string>
-    <string name="guide_alerts_awareness_body">For places in Italy Chiaro also reads the levels the Italian Air Force\'s Meteorological Service publishes on MeteoAlarm: wind, snow and ice, thunderstorms, fog, extreme heat and cold, in yellow, orange or red. They cover a whole region and say how intense the phenomenon will be, not what it will do to the ground: they are not the official alert, which stays the Protezione Civile\'s. They appear on Today under the warning, with the region and the hour they hold until. A yellow sits on a quiet row, an orange or a red takes the level\'s colour; tapping the row opens every phenomenon with its hours. If there are notices Chiaro cannot read, the row says so instead of staying silent.</string>
+    <string name="guide_alerts_awareness_body">For places in Italy Chiaro also reads the levels the Italian Air Force\'s Meteorological Service publishes on MeteoAlarm: wind, snow and ice, thunderstorms, fog, extreme heat and cold, in yellow, orange or red. They cover a whole region and say how intense the phenomenon will be, not what it will do to the ground: they are not the official alert, which stays the Protezione Civile\'s. They appear on Today under the warning, with the region and the hour they hold until. A yellow sits on a quiet row, an orange or a red takes the level\'s colour; tapping the row opens every phenomenon with its hours. On Alerts the card at the top always says them, under the warning: «No intense weather reported» too, with the hour of the last reading, and «Levels not up to date» when that reading is too old to answer about now. If there are notices Chiaro cannot read, it says so instead of staying silent.</string>
     <string name="guide_alerts_awareness_credit">Source: Italian Air Force Meteorological Service (Aeronautica Militare), via MeteoAlarm (EUMETNET).</string>
     <!-- The lines of the constellations (Fase 16.5): BSD asks for the notice, which is in licenses/. -->
     <string name="settings_credit_constellations">Constellation lines</string>
@@ -1633,6 +1633,17 @@
     <string name="awareness_sheet_source">Italian Air Force Meteorological Service (Aeronautica Militare), via MeteoAlarm</string>
     <string name="awareness_sheet_source_issued">Italian Air Force Meteorological Service (Aeronautica Militare), via MeteoAlarm · issued %1$s, %2$s</string>
     <string name="awareness_sheet_open">Open MeteoAlarm</string>
+    <string name="awareness_at_today">at %1$s</string>
+    <string name="awareness_at_yesterday">yesterday at %1$s</string>
+    <string name="awareness_at_day">%1$s at %2$s</string>
+    <string name="awareness_answer_none">No intense weather reported</string>
+    <string name="awareness_answer_read">Read %1$s</string>
+    <string name="awareness_answer_last_look">Last read %1$s</string>
+    <string name="awareness_answer_stale">Levels not up to date</string>
+    <string name="awareness_answer_unread">Notices could not be read</string>
+    <string name="awareness_answer_waiting">No reading yet</string>
+    <string name="awareness_answer_waiting_detail">It comes with the next update.</string>
+    <string name="awareness_sheet_none">No intense weather is reported for the region.</string>
 
     <!-- Alerts: the official group, in front of the two the reader owns. Here the
          absence IS the answer somebody came for, so all three quiet states are drawn —

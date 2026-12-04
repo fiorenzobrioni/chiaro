@@ -237,6 +237,59 @@ class AwarenessEngineTest {
         assertEquals(1, partly.hazards.size)
     }
 
+    // --- the answer, for the page where an absence is one (20.2) ------------------------
+
+    @Test
+    fun `outside Italy there is no answer to give, and a region never read is waiting`() {
+        assertEquals(AwarenessAnswer.NotCovered, AwarenessEngine.answer(lombardia, null, noon, noon))
+        assertEquals(AwarenessAnswer.NotCovered, AwarenessEngine.answer(lombardia, "Ticino", noon, noon))
+        assertEquals(AwarenessAnswer.Waiting("Lombardia"), AwarenessEngine.answer(null, "Lombardia", null, noon))
+        assertEquals(AwarenessAnswer.Waiting("Lazio"), AwarenessEngine.answer(lombardia, "Lazio", noon, noon))
+    }
+
+    @Test
+    fun `a region read with nothing ahead is quiet, which Today does not draw and Alerts says`() {
+        val read = AwarenessEngine.answer(feed(), "Lombardia", noon, noon) as AwarenessAnswer.Read
+        assertTrue(read.awareness.quiet)
+        assertFalse(read.stale)
+        assertEquals(noon, read.checkedAt)
+        assertNull(AwarenessEngine.forPlace(feed(), "Lombardia", noon))
+    }
+
+    @Test
+    fun `what is ahead is the same reading Today draws`() {
+        val read = AwarenessEngine.answer(lombardia, "Lombardia", noon, noon) as AwarenessAnswer.Read
+        assertEquals(AwarenessEngine.forPlace(lombardia, "Lombardia", noon), read.awareness)
+        assertFalse(read.awareness.quiet)
+    }
+
+    @Test
+    fun `the answer is as old as the last look that reached the feed, and stale past six hours`() {
+        // The reading is of noon; the same stamp was found again five hours later.
+        val later = noon.plus(Duration.ofHours(5))
+        val evening = noon.plus(Duration.ofHours(11))
+        val fresh = AwarenessEngine.answer(feed(), "Lombardia", later, evening) as AwarenessAnswer.Read
+        assertEquals(later, fresh.checkedAt)
+        assertFalse(fresh.stale)
+        val old = AwarenessEngine.answer(feed(), "Lombardia", later, later.plus(Duration.ofHours(6)).plusSeconds(1))
+        assertTrue((old as AwarenessAnswer.Read).stale)
+        // No mark (a reading written before the mark existed): as old as the reading itself.
+        val unmarked = AwarenessEngine.answer(feed(), "Lombardia", null, evening) as AwarenessAnswer.Read
+        assertEquals(noon, unmarked.checkedAt)
+        assertTrue(unmarked.stale)
+        // A mark behind the reading it confirms is a clock set back: the reading's own hour.
+        val behind = AwarenessEngine.answer(feed(), "Lombardia", noon.minus(Duration.ofDays(1)), noon)
+        assertEquals(noon, (behind as AwarenessAnswer.Read).checkedAt)
+    }
+
+    @Test
+    fun `an old look keeps what it holds, whose hours are the issuer's`() {
+        val nextDay = Instant.parse("2026-12-05T06:00:00Z")
+        val read = AwarenessEngine.answer(lombardia, "Lombardia", noon, nextDay) as AwarenessAnswer.Read
+        assertTrue(read.stale)
+        assertEquals(1, read.awareness.hazards.single().windows.size)
+    }
+
     // --- the table and the pace --------------------------------------------------------
 
     @Test

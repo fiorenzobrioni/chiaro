@@ -131,6 +131,18 @@ class AwarenessStepTest {
         assertTrue(transport.asked.isEmpty())
         assertNull(held())
         assertNull(runBlocking { store.awarenessAttempt.first() })
+        assertNull(runBlocking { store.awarenessChecked.first() })
+    }
+
+    @Test
+    fun `a look that finds the same stamp moves the hour of the answer, not the reading`() {
+        run(milano)
+        val first = held()!!
+        assertEquals(morning, runBlocking { store.awarenessChecked.first() })
+        val later = morning.plus(Duration.ofMinutes(61))
+        run(milano, at = later)
+        assertEquals(first, held())
+        assertEquals(later, runBlocking { store.awarenessChecked.first() })
     }
 
     @Test
@@ -149,6 +161,8 @@ class AwarenessStepTest {
         transport.offline = true
         run(milano, at = morning.plus(Duration.ofHours(2)))
         assertEquals(before, held())
+        // And the answer is as old as the last look that got through, not as this one.
+        assertEquals(morning, runBlocking { store.awarenessChecked.first() })
     }
 
     /** The recorded feed, and for every CAP the recorded one re-addressed to Lombardia. */
