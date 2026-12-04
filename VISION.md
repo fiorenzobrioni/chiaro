@@ -980,6 +980,12 @@ day without a warning, and on a day with one it is the line a reader would least
 leave out. Sky does not offer it —
 that card is about the sky's moments, and a chip about the ground would be a second subject.
 
+**The Aeronautica Militare's levels on a widget** (20.4, 4 dic 2026, the committente) are what
+Today says and nothing more: an orange or a red is the card's sentence when the place has no worse
+hour, in a short form that leads with the level and the phenomenon and ends with the region
+("Livello arancione per vento · Lombardia"). No chip: on a card a chip is the place's alert, and a
+yellow level stays on Today and Alerts.
+
 ---
 
 ## 6. Parity map

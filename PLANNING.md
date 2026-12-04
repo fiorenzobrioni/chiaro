@@ -63,8 +63,9 @@ trova più.
   della Protezione Civile (sul ramo `claude/aeronautica-avvisi-4dic`): il feed italiano di
   MeteoAlarm, che il 9 set 2026 si era deciso di non leggere, si legge, come seconda voce e mai
   come allerta. 20.1 (la fonte, il modello, la riga su Oggi con il suo foglio, la guida, le
-  fonti), 20.2 (Avvisi li dice sempre, anche quando non ce ne sono) e 20.3 (la notifica con il
-  suo interruttore, il gradino nella frase dell'hero) sono fatti; 20.4–20.6 sono caselle aperte. Tutto in «Fase 20 — I livelli dell'Aeronautica Militare: la decisione del 9
+  fonti), 20.2 (Avvisi li dice sempre, anche quando non ce ne sono), 20.3 (la notifica con il
+  suo interruttore, il gradino nella frase dell'hero) e 20.4 (lo stesso gradino nella frase dei
+  widget, nessun chip) sono fatti; 20.5–20.6 sono caselle aperte. Tutto in «Fase 20 — I livelli dell'Aeronautica Militare: la decisione del 9
   settembre cambia» e in «20.2 — Avvisi dice anche i livelli dell'Aeronautica, e la loro
   assenza», qui sotto nel registro.
 - **Pianificata il 4 dic 2026, non iniziata**: **Fase 21**, «La giornata», la panoramica del
@@ -487,9 +488,10 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [ ] **20.1, sul telefono** («Fase 20», «Come è stato verificato»): un luogo in Lombardia, Piemonte, Veneto o Emilia-Romagna in un giorno di giallo per nebbia mostra la riga sotto l'hero, «Livello giallo per nebbia», con la regione, l'ora e «Aeronautica Militare»; il foglio con le finestre e «Cosa vuol dire»; un luogo in una regione senza segnalazioni non mostra niente; un luogo fuori dall'Italia non mostra niente; la riga va via da sola all'ora della scadenza. Il distintivo giallo sul fondo della card, di giorno e di notte, e su One UI. **Visto dal committente il 4 dic 2026** con l'APK della CI (PR #197), per un luogo in Lombardia: la riga «Livello giallo per nebbia» con «Lombardia, dalle 18:00…» («La riga dell'Aeronautica vista sul telefono», 4 dic 2026). Restano il foglio, una regione senza segnalazioni e un luogo all'estero, il distintivo di giorno e di notte, la riga che va via alla scadenza. **Tutti i punti verificati dal committente lo stesso giorno**, «tutto ok» («Il segno al posto del distintivo», 4 dic 2026); resta da vedere sul telefono il segno nuovo, e stasera la riga che passa a «fino a domani alle 08:00».
 - [x] **20.2** Avvisi: la card della Protezione Civile dice anche i livelli dell'Aeronautica, con l'assenza detta («Nessun fenomeno intenso segnalato per la Lombardia») e l'età quando la lettura è vecchia. Su Oggi l'assenza resta silenzio, come per l'allerta: è Avvisi la pagina che risponde «e oggi?» (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.2 — Avvisi dice anche i livelli dell'Aeronautica, e la loro assenza»): una seconda risposta sotto quella dell'allerta, la regione nell'etichetta e non nella frase, l'età dell'ultimo sguardo.
 - [x] **20.2, sul telefono** («20.2», «Come è stato verificato»): in Avvisi, per un luogo in Lombardia in un giorno di giallo, sotto la risposta dell'allerta «Lombardia · Aeronautica Militare», «Livello giallo per nebbia» e le sue ore, con il segno giallo; per un luogo in una regione senza segnalazioni «Nessun fenomeno intenso segnalato» e «Letto alle…» con l'ora di un aggiornamento recente; per un luogo all'estero niente sotto l'allerta; il tocco che apre il foglio, e per la regione tranquilla il foglio che dice «Nessun fenomeno intenso segnalato per la regione.»; un luogo in Italia appena aggiunto, che dice «Ancora nessuna lettura» finché non si aggiorna; il filo fra le due risposte, di giorno e di notte; il telefono lasciato senza rete più di sei ore, che dice «Livelli non aggiornati». **Visto dal committente il 4 dic 2026**: «Fatto tutti i test e guardato tutti i punti sul telefono che mi hai indicato ed è tutto ok» («20.3 — La notifica dei livelli e il gradino nella frase»).
-- [ ] **20.3, sul telefono** («20.3», «Come è stato verificato»): in Avvisi il gruppo «Aeronautica Militare» sotto «Allerte ufficiali», con l'interruttore acceso e «Avvisami da» su Giallo, di giorno e di notte; in un giorno di giallo per la regione del luogo attivo, la notifica «Livello giallo · Lombardia» che arriva **senza suono**, con «Nebbia, dalle… · Aeronautica Militare», e aperta le finestre, «Cosa vuol dire» e la fonte; che non si ripeta alla sincronizzazione dopo; il tocco che apre Avvisi; nelle impostazioni del telefono i due canali «Aeronautica Militare: giallo» e «…arancione e rosso»; con «Avvisami da» su Arancione, nessuna notifica per un giallo. **Da decidere dal committente**: se il giallo deve suonare come quello della Protezione Civile. Un arancione o un rosso veri (la frase dell'hero «Lombardia: livello arancione per…», il suono, la sintesi del mattino) si vedono il giorno che l'Aeronautica ne emette uno.
-- [x] **20.3** Arancione e rosso: un gradino nella frase dell'hero, e una notifica con il suo interruttore. Se l'interruttore nasce acceso e da quale livello lo decide il committente; il giallo non suona mai (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.3 — La notifica dei livelli e il gradino nella frase»): acceso e dal giallo per decisione del committente; il giallo arriva senza suono, scelta da confermare.
-- [ ] **20.4** I widget: se e come un arancione o un rosso dell'Aeronautica sta su un widget, accanto al segno dell'allerta (Fase 20, «I passi»). Da decidere con il committente prima di disegnare.
+- [ ] **20.3, sul telefono** («20.3», «Come è stato verificato»): in Avvisi il gruppo «Aeronautica Militare» sotto «Allerte ufficiali», con l'interruttore acceso e «Avvisami da» su Giallo, di giorno e di notte; in un giorno di giallo per la regione del luogo attivo, la notifica «Livello giallo · Lombardia» che arriva **senza suono**, con «Nebbia, dalle… · Aeronautica Militare», e aperta le finestre, «Cosa vuol dire» e la fonte; che non si ripeta alla sincronizzazione dopo; il tocco che apre Avvisi; nelle impostazioni del telefono i due canali «Aeronautica Militare: giallo» e «…arancione e rosso»; con «Avvisami da» su Arancione, nessuna notifica per un giallo. Il giallo senza suono **confermato dal committente** il 4 dic 2026 («Confermo il giallo senza suono», «20.4»). Un arancione o un rosso veri (la frase dell'hero «Lombardia: livello arancione per…», il suono, la sintesi del mattino) si vedono il giorno che l'Aeronautica ne emette uno.
+- [x] **20.3** Arancione e rosso: un gradino nella frase dell'hero, e una notifica con il suo interruttore. Se l'interruttore nasce acceso e da quale livello lo decide il committente; il giallo non suona mai (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.3 — La notifica dei livelli e il gradino nella frase»): acceso e dal giallo per decisione del committente; il giallo arriva senza suono, confermato dal committente lo stesso giorno («20.4 — I widget»).
+- [x] **20.4** I widget: se e come un arancione o un rosso dell'Aeronautica sta su un widget, accanto al segno dell'allerta (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.4 — I widget»): la frase dei widget prende il gradino di Oggi, nella forma breve con la regione in fondo; nessun chip; il giallo mai su un widget.
+- [ ] **20.4, sul telefono** («20.4», «Come è stato verificato»): il giorno che l'Aeronautica emette un arancione o un rosso per la regione di un luogo con un widget «A colpo d'occhio» o «In parole», la frase della card «Livello arancione per … · Regione», la stessa di Oggi in breve, senza chip; che arrivi senza aprire l'app, alla sincronizzazione che porta la lettura nuova; con l'allerta gialla della Protezione Civile lo stesso giorno, il segno giallo dell'allerta sulla sua riga e la frase dell'Aeronautica; un giallo dell'Aeronautica che non cambia niente su nessuna card.
 - [ ] **20.5** La sonda e la misura: il feed nella sonda mensile, accanto al bollettino (`tools/probe_dpc.py`), e tre o quattro settimane registrate per contare quanti giorni un giallo per nebbia è acceso per regione e quante volte i METAR della regione gli danno ragione, il nord Italia per primo (Fase 20, «I passi», «Quel che non è misurato»).
 - [ ] **20.6** La chiusura: le condizioni d'uso di MeteoAlarm rilette prima della release, il testo dell'emittente per livello nel foglio (se regge), le immagini del README se c'è qualcosa da mostrare, la rilettura (Fase 20, «I passi»).
 - [ ] **21.1** Il conto e la misura: quante righe avrebbe la card, giorno per giorno, e se la frase di oggi regge. Nessuna riga di codice dell'app (Fase 21, «21.1»).
@@ -1425,3 +1427,63 @@ entra dove c'era «Ready-made») ed è rigenerata.
   si è disegnato; il testo sì); su One UI se un canale `LOW` finisce fra le «silenziose» in
   fondo alla tendina; un arancione o un rosso veri, che dipendono dall'Aeronautica; quante
   notifiche fa un mese (20.5).
+
+## 20.4 — I widget (committente, 4 dic 2026)
+
+Chiesto dal committente il 4 dic 2026: «Confermo il giallo senza suono, procedi con 20.4». Due
+domande prima di scrivere, e le sue risposte: la frase dei widget prende **lo stesso gradino di
+Oggi** («Sì, come Oggi»), e i livelli **non hanno un chip** sui widget («Nessun chip»).
+
+### Il giallo senza suono, confermato
+
+La scelta del 20.3 («20.3 — La notifica dei livelli e il gradino nella frase», «Cosa c'è»), il
+canale del giallo a `IMPORTANCE_LOW`, era scritta «da confermare dal committente»: è
+confermata. Niente cambia nel codice.
+
+### Cosa c'è
+
+- **La frase dei widget** (`WidgetData.load`): legge il livello della regione dal deposito, come
+  Oggi, e lo passa a `TodayStateBuilder`; la frase breve delle card è quindi quella di Oggi, con
+  l'arancione o il rosso dopo l'ora severa del luogo e dopo l'allerta arancione o rossa, che
+  resta il gradino zero. Corregge quel che la sezione del 20.3 diceva dei widget («I widget no …
+  un widget "In parole" può dire la pioggia dove Oggi dice l'arancione della regione»): da oggi
+  dicono la stessa cosa.
+- **Nessun chip** dei livelli: `warningSlot` non cambia. Un chip su una card è l'allerta del
+  luogo; un livello arancione nella frase non è l'allerta e non ne prende il posto, e il giallo,
+  che non è mai nella frase, non è mai su una card.
+- **Le card ridisegnate a una lettura nuova** (`AwarenessStep`): una lettura nuova del feed
+  ridisegna i widget, come il bollettino. Una lettura arriva anche in una sincronizzazione il cui
+  meteo viene dalla cache, senza un commit che li ridisegni; una lettura con lo stesso timbro no.
+
+### La forma breve cambia: la regione in fondo
+
+**Deviazione dal 20.3**, che aveva la forma breve «Lombardia: livello arancione per vento». Il
+disegno delle card fuori dal telefono (le tre card del README, con un arancione per temporali e
+vento in Emilia-Romagna, in inglese e in italiano) ha mostrato il problema: sul «In parole» da
+quattro per uno la regione si prendeva da sola la prima riga, e la seconda si tagliava su «per
+t…», cioè la card diceva di chi era il livello e non per che cosa. La forma breve ora è
+«Livello arancione per temporali e vento · Emilia-Romagna», la forma dell'allerta («Allerta
+arancione · temporali») con «Livello» al posto di «Allerta». Ridisegnata: nel caso più lungo (due
+fenomeni, la regione dal nome più lungo fra quelle con un giallo il 4 dic) le card strette perdono
+la regione e tengono il livello e il primo fenomeno, le larghe dicono tutto; con un fenomeno solo
+la frase sta intera. La frase lunga dell'hero resta con la regione per prima. La forma breve la
+usa anche la sintesi del mattino e della sera, quando la frase lunga non sta in una riga: anche lì
+il livello viene prima.
+
+L'emittente non è sulla card, come non è nella frase dell'hero; su Oggi è sulla riga sotto, a un
+tocco dalla card.
+
+**Nessuna richiesta in più**: il peso di una sincronizzazione resta 9,1 chiamate.
+
+### Come è stato verificato, e cosa no
+
+- **Verificato**: verdi in locale `AwarenessStepTest` (una lettura nuova ridisegna i widget, lo
+  stesso timbro no), `TodayStateBuilderTest` (lo stato delle card porta l'arancione della regione
+  nella frase, mai il giallo, e l'allerta arancione resta prima), `AwarenessTextTest` (la forma
+  breve nuova, e senza «allerta»), e i test dei widget, delle notifiche e della frase.
+- **Disegnato e guardato**: le card con la frase più lunga, in inglese e in italiano, con un test
+  provvisorio tolto prima del commit.
+- **Le immagini del README non cambiano**: la registrazione di Milano non ha livelli, e il modello
+  delle card del README non passa da `WidgetData.load`.
+- **Non fatto**: il telefono. Un arancione o un rosso veri si vedono il giorno che l'Aeronautica
+  ne emette uno.

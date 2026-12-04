@@ -313,7 +313,10 @@ says why a value is what it is, not which sister has it too.
   no sound and nothing of theirs rings at night. An orange or a red is also a step of the
   hero's sentence, **after** the place's own severe hour and with the region first; that
   sentence is the one surface where the issuer is not in the words, and it is on the row right
-  under it. The source **fails closed**: a region with entries the app
+  under it. Since 20.4 the widgets' sentence takes the same step, in a brief register with the
+  region **last** («Livello arancione per vento · Lombardia», so a narrow card cuts the region
+  and keeps what the level is for), and the levels have **no chip** on a widget: a chip there
+  is the place's alert, and a yellow is never on a card. The source **fails closed**: a region with entries the app
   could not read is «not readable» on screen, never a silence; level and phenomenon are read
   only from the CAP's `awareness_level` and `awareness_type` numbers, never from the Atom's
   prose. One look an hour at most, in the shared job, and only with a place in Italy

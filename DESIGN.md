@@ -3816,6 +3816,11 @@ the sentence, the window's picture (its top-left corner, over the sky). Never on
 narrow card, the window's strip and its narrow form — and never on the Sky card, whose subject is the
 moments of the sky and where a chip about the ground would be a second one.
 
+An orange or a red **of the Aeronautica Militare** in the sentence (20.4) changes nothing in this
+table: it is not the alert, so it never stands for the alert's chip, and the alert, when there is
+one at orange or red, is the sentence's step zero and comes before it. The levels have no chip of
+their own (§8.13b).
+
 The chip is a **line the card pays for**, and every budget subtracts the same number
 (`warningChipHeight`, 20.52dp at the default font size, plus 4 of air). Where the line is
 not there, the chip is not drawn: on the reference two-by-two Now card with its sentence
@@ -3937,8 +3942,18 @@ says "Nessun fenomeno intenso segnalato per la regione." in place of the list.
   the levels rings between 22 and 7, a red included.
 - **The hero's sentence** takes an orange or a red after the place's own severe hour: the
   region, a colon, the level in lower case, what for, the day ("Lombardia: livello arancione
-  per vento, oggi"). The brief register drops the day and keeps the region. The preposition is
-  avoided on purpose: "in Lombardia" is "nel Lazio" and "nelle Marche".
+  per vento, oggi"). The preposition is avoided on purpose: "in Lombardia" is "nel Lazio" and
+  "nelle Marche".
+- **On the widgets** (20.4, 4 dic 2026, the committente): the same step, in the brief register,
+  which drops the day and puts the region **last**: "Livello arancione per temporali e vento ·
+  Emilia-Romagna", the alert's own shape ("Allerta arancione · temporali") with "Livello" where
+  the alert says "Allerta". Drawn on the reference cards with the region first, the four-by-one
+  "In parole" gave the region its first line and cut the second on "per t…": whose level, and
+  not what for. Region last, the longest case (two phenomena, Emilia-Romagna) loses the region
+  on the narrow cards and keeps the level and the first phenomenon on every one; with one
+  phenomenon the whole sentence fits. **No chip** for the levels on a widget: a chip on a card
+  is the place's alert (`warningSlot`), and a yellow level, which is never in the sentence, is
+  never on a card. The issuer is not on the card; it is on the row under the hero, a tap away.
 
 **8.14 NotificationsOffCard** (21 set 2026) — the one card in the kit that is about the app
 rather than about the weather: the screen is promising a notification the phone will not

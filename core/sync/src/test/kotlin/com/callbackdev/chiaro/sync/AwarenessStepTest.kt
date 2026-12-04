@@ -96,6 +96,7 @@ class AwarenessStepTest {
     @After
     fun tearDown() {
         ServiceLocator.overrideForTests()
+        SyncDependencies.notifiers?.let { SyncDependencies.install(it, widgets = null) }
         scope.cancel()
     }
 
@@ -154,6 +155,22 @@ class AwarenessStepTest {
         run(milano, at = later)
         assertEquals(first, held())
         assertEquals(later, runBlocking { store.awarenessChecked.first() })
+    }
+
+    /** The widgets' sentence carries an orange (20.4): a new reading repaints them, the
+     * same stamp found again does not. */
+    @Test
+    fun `a new reading repaints the widgets, the same stamp does not`() {
+        var repaints = 0
+        SyncDependencies.install(Notifiers(), object : SyncWidgets {
+            override fun hasWidgets() = true
+            override suspend fun repaintAll() { repaints++ }
+            override suspend fun pinnedCities(): List<City> = emptyList()
+        })
+        run(milano)
+        assertEquals(1, repaints)
+        run(milano, at = morning.plus(Duration.ofMinutes(61)))
+        assertEquals(1, repaints)
     }
 
     @Test

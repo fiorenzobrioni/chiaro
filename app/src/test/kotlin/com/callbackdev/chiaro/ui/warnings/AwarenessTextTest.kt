@@ -196,8 +196,9 @@ class AwarenessTextTest {
             "Lombardia: livello arancione per vento e neve e ghiaccio, oggi",
             headline(ORANGE, true, false, WIND, SNOW_ICE)
         )
-        // The brief one keeps the region and drops the day.
-        assertEquals("Lombardia: livello arancione per vento", headline(ORANGE, today = true, brief = true))
+        // The brief one, for the cards (20.4), drops the day and puts the region last, so a
+        // card too narrow for it cuts the region and keeps what the level is for.
+        assertEquals("Livello arancione per vento · Lombardia", headline(ORANGE, today = true, brief = true))
     }
 
     @Test

@@ -62,19 +62,29 @@ object HeadlineText {
             }
             // The Aeronautica Militare's orange or red (20.3): the region first, because the
             // level is the region's and every other sentence here is the place's. Never the
-            // alert's phrase. The brief one drops the day, as the alert's does.
+            // alert's phrase.
+            //
+            // The brief one (20.4, 4 dic 2026) drops the day, as the alert's does, and puts the
+            // region LAST: «Livello arancione per temporali e vento · Emilia-Romagna», the
+            // alert's own shape («Allerta arancione · temporali») with «Livello» where the
+            // alert says «Allerta». Drawn on the cards, the region first took the whole first
+            // line of a four-by-one, and the line under it was cut on «per t…»: the card said
+            // whose level it was and not what it was for. Cut now, it loses the region, and
+            // keeps the level and the phenomenon, which are what to do with it.
             is Headline.Awareness -> {
                 val phrase = AwarenessText.phrase(context, headline.level)
-                    .replaceFirstChar { it.lowercase(locale) }
                 val hazards = AwarenessText.hazards(context, headline.hazards)
-                context.getString(
-                    when {
-                        brief -> R.string.headline_awareness_brief
-                        headline.today -> R.string.headline_awareness_today
-                        else -> R.string.headline_awareness_tomorrow
-                    },
-                    headline.region, phrase, hazards
-                )
+                if (brief) {
+                    context.getString(R.string.headline_awareness_brief, headline.region, phrase, hazards)
+                } else {
+                    context.getString(
+                        if (headline.today) R.string.headline_awareness_today
+                        else R.string.headline_awareness_tomorrow,
+                        headline.region,
+                        phrase.replaceFirstChar { it.lowercase(locale) },
+                        hazards
+                    )
+                }
             }
             is Headline.Severe -> when (headline.bucket) {
                 AlertEngine.SevereBucket.THUNDER -> context.getString(R.string.headline_severe_thunder, t(headline.at))

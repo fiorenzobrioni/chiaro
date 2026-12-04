@@ -56,7 +56,13 @@ class AwarenessStep(private val context: Context) {
         if (force || AwarenessFetchPolicy.shouldFetch(now, held, wanted, lastAttempt)) {
             store.markAwarenessAttempt(now)
             when (val result = ServiceLocator.awarenessSource(context).fetch(held, wanted, now)) {
-                is AwarenessFetchResult.Fresh -> store.setAwareness(result.feed)
+                is AwarenessFetchResult.Fresh -> {
+                    store.setAwareness(result.feed)
+                    // An orange or a red is a step of the widgets' sentence (20.4), and a
+                    // reading can land on a run whose weather came from the cache, with no
+                    // commit to repaint them: the bulletin's own road, for the same reason.
+                    SyncDependencies.widgets?.repaintAll()
+                }
                 // The same stamp: nothing to rewrite, and the answer is as fresh as this look.
                 AwarenessFetchResult.Unchanged -> store.markAwarenessChecked(now)
                 // Nothing to record: the reading in hand stays, with its own hours.
