@@ -494,7 +494,7 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **20.4** I widget: se e come un arancione o un rosso dell'Aeronautica sta su un widget, accanto al segno dell'allerta (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.4 — I widget»): la frase dei widget prende il gradino di Oggi, nella forma breve con la regione in fondo; nessun chip; il giallo mai su un widget.
 - [ ] **20.4, sul telefono** (archivio 19, «20.4», «Come è stato verificato»): il giorno che l'Aeronautica emette un arancione o un rosso per la regione di un luogo con un widget «A colpo d'occhio» o «In parole», la frase della card «Livello arancione per … · Regione», la stessa di Oggi in breve, senza chip; che arrivi senza aprire l'app, alla sincronizzazione che porta la lettura nuova; con l'allerta gialla della Protezione Civile lo stesso giorno, il segno giallo dell'allerta sulla sua riga e la frase dell'Aeronautica; un giallo dell'Aeronautica che non cambia niente su nessuna card.
 - [x] **20.5** La sonda e la misura: il feed nella sonda mensile, accanto al bollettino (`tools/probe_dpc.py`), e tre o quattro settimane registrate per contare quanti giorni un giallo per nebbia è acceso per regione e quante volte i METAR della regione gli danno ragione, il nord Italia per primo (Fase 20, «I passi», «Quel che non è misurato»). Fatti il 4 dic 2026 la sonda e gli strumenti («20.5 — La sonda e la registrazione dei livelli»): `probe_meteoalarm.py` nella sonda mensile, `record_awareness.py` ogni tre ore su un ramo suo, `analyze_awareness.py` contro i METAR. La misura resta nella casella sotto.
-- [ ] **20.5, la misura** (archivio 19, «20.5 — La sonda e la registrazione dei livelli», «Quel che resta»): dopo il merge, il primo sguardo del workflow `Record awareness` sul ramo `measurements/awareness-it`; dopo tre settimane almeno, `analyze_awareness.py` sul file, il nord per primo: quanti giorni il giallo per nebbia è acceso per regione, POD, FAR e CSI per ora e per giorno contro i METAR, e le ore del feed. Con quei numeri si rilegge la riga discreta del giallo (se acceso quasi sempre o sbagliato quasi sempre), `AwarenessEngine.StaleAfter` (sei ore, un giudizio) e se l'età di `<updated>` può fare da sentinella nella sonda; poi si decide se il workflow resta o va via. Prima di leggerla, guardare se `archive.meteoalarm.org/api/v1` dà il passato senza registrazione («20.6», «Una correzione al 20.5»).
+- [ ] **20.5, la misura** (archivio 19, «20.5 — La sonda e la registrazione dei livelli», «Quel che resta»): dopo il merge, il primo sguardo del workflow `Record awareness` sul ramo `measurements/awareness-it`; dopo tre settimane almeno, `analyze_awareness.py` sul file, il nord per primo: quanti giorni il giallo per nebbia è acceso per regione, POD, FAR e CSI per ora e per giorno contro i METAR, e le ore del feed. Con quei numeri si rilegge la riga discreta del giallo (se acceso quasi sempre o sbagliato quasi sempre), `AwarenessEngine.StaleAfter` (sei ore, un giudizio) e se l'età di `<updated>` può fare da sentinella nella sonda; poi si decide se il workflow resta o va via. L'archivio di MeteoAlarm non serve: sta dietro un accesso («L'archivio di MeteoAlarm sta dietro un accesso», 4 dic 2026), e la registrazione in avanti resta la strada.
 - [x] **20.6** La chiusura: le condizioni d'uso di MeteoAlarm rilette prima della release, il testo dell'emittente per livello nel foglio (se regge), le immagini del README se c'è qualcosa da mostrare, la rilettura (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.6 — La chiusura della Fase 20»): il testo dell'Aeronautica nel foglio, la frase sui ritardi, dieci minuti a schermo, «Cosa vuol dire» accorciata nel foglio e tolta dalla notifica; nessuna immagine nuova nel README.
 - [ ] **20.6, sul telefono** (archivio 19, «20.6 — La chiusura della Fase 20», «Come è stato verificato, e cosa no»): il foglio di un giallo per nebbia con «Cosa vuol dire» in due frasi, sotto il divisore il testo dell'Aeronautica in italiano (e in inglese con l'app in inglese), la fonte con l'ora di emissione, la frase sui ritardi, di giorno e di notte; la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti più di dieci minuti in un giorno di emissione che prendono il livello nuovo senza un tocco.
 - [ ] **21.1** Il conto e la misura: quante righe avrebbe la card, giorno per giorno, e se la frase di oggi regge. Nessuna riga di codice dell'app (archivio 19, Fase 21, «21.1»).
@@ -548,3 +548,48 @@ forma che sta in una riga», «Il widget «Le prossime ore» va via».
 ---
 
 ## Registro dal 4 dic 2026, dopo l'archivio 19
+
+## L'archivio di MeteoAlarm sta dietro un accesso (committente, 4 dic 2026)
+
+Chiesto dal committente il 4 dic 2026, dopo il 20.6: «Guarda se archive.meteoalarm.org dà il
+passato senza registrazione». Il 20.6 l'aveva lasciato in sospeso (archivio 19, «20.6», «Una
+correzione al 20.5»). **No**, per quel che si vede senza credenziali. La misura del 20.5 resta
+una registrazione in avanti, dal merge.
+
+### Cosa dice il sito
+
+Il sito è stato letto il 4 dic 2026: la pagina, la configurazione dentro la pagina e il codice
+`assets/index.X7XqSlnj.js`.
+
+- **L'archivio è un servizio a sé**:
+  - `APP_ARCHIVE_API_URL` è `https://archive.meteoalarm.org/api/v1`;
+  - `APP_ARCHIVE_AUTH_URL` è `https://archive.meteoalarm.org/login`.
+- **Ogni chiamata è di un utente**: le quattro che il codice fa sono sotto `current-user/`:
+  - `current-user/stream-buffers` (elenco e creazione);
+  - `current-user/stream-buffers/<uuid>` (lettura);
+  - `current-user/stream-buffers/<uuid>/archive-import` (avvio e stato dell'importazione).
+
+  Il modello è un «flusso» personale in cui l'archivio importa tre giorni attorno a una data
+  (`preset: "3days"`). Il sito poi li mostra sulla sua mappa, non li dà come file.
+- **Il sito chiede l'accesso prima di mostrarlo**: senza il `token` nell'indirizzo o nella
+  sessione rimanda alla pagina di login (`redirectToAuth`). La radice dell'API risponde 404.
+- **Le pagine pubbliche non lo nominano**: FAQ, hub di ridistribuzione, guida del sito, «About».
+  - L'hub offre solo i feed Atom delle segnalazioni **in vigore**: le cancellate sono tolte, non
+    archiviate.
+  - Alla domanda sul passato la FAQ risponde di chiedere al servizio nazionale.
+
+### Cosa non è stato fatto, e perché
+
+**Una richiesta all'API dell'archivio senza credenziali è stata fermata dai permessi di questa
+sessione** (accesso non autorizzato). Il «sì serve l'accesso» viene quindi dal codice del sito e
+dalle sue pagine, non da una risposta 401 vista. Non è stato chiesto un account. Chi può averne
+uno, e a quali condizioni, non è scritto da nessuna parte di pubblico: dalla forma (flussi per
+utente, il collegamento «trace» mostrato solo agli autenticati) sembra uno strumento per i
+servizi che partecipano e per i partner.
+
+### Quel che cambia
+
+- La casella «20.5, la misura» non chiede più di guardare l'archivio: resta la registrazione in
+  avanti, tre settimane almeno dal merge.
+- Se servisse il passato, la strada sarebbe una richiesta scritta a MeteoAlarm o all'Aeronautica
+  Militare, che è una decisione del committente e non lavoro da fare ora.
