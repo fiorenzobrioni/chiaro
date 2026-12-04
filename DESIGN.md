@@ -3851,6 +3851,44 @@ its data is not drawn anywhere in this app. The noun is inside the string on pur
 Italian wants "in Basilicata" and "nelle Marche", and those two Regions are exactly the
 thirteen.
 
+**8.13b AwarenessBanner** and **AwarenessSheet** (Fase 20, 4 dic 2026) — the Aeronautica
+Militare's levels for the place's region, as they reach Today.
+
+One surface right under the WarningBanner (§8.13), and the same anatomy so the two read as one
+family: the full width of `PagePadding`, the 20dp `GroupCorner`, 56dp minimum height, a mark on
+the left, two lines (`titleMedium` over `bodyMedium`), the chevron. What differs is the weight,
+and it differs by level:
+
+- **Yellow is quiet.** The ground is `surfaceContainer`, the cards' own; the lines are
+  `onSurface` over `onSurfaceVariant`; the level is a **badge**, 28dp with an 8dp corner in the
+  level's container, the warning mark at 16dp in the level's ink. A yellow for fog over a whole
+  region is on for many days of a winter in the plain: a full yellow surface every morning is one
+  nobody reads by February, and it would outshout a day the Protezione Civile says nothing. The
+  yellow is never an ink here: on the card's ground by day it stands at **1.3:1** (#FCC800 on
+  #F1EDE8, 1.34; on the blue scheme's #E6EFF9, 1.35). The badge is the measured pair of §2.3, ink
+  on container (5.7:1 by day, 5.9:1 by night), at the size of a mark; by night the badge's own
+  edge is faint on the card (1.6:1) and it is the mark that carries it.
+- **Orange and red are loud.** The level's container as the ground and its ink for both lines
+  and the mark at 24dp, exactly as §8.13: those are the days the level is rare.
+- **Not readable** (the region has entries, none could be read) draws the quiet row with the
+  badge in `unknown`, the one hueless pair: no level is not a level with a colour.
+
+The first line is the sentence — "Livello giallo per nebbia", and with more than one grade a
+clause a level, the highest first: "Livello arancione per vento, giallo per neve e ghiaccio e
+nebbia". **Never "Allerta"**: that word is the banner's above it (`AwarenessTextTest` holds it).
+The second line is where, when and who: "Lombardia, fino alle 13:00 · Aeronautica Militare". The
+region is always there: the level is the region's. The hour is the one a reader says: the
+issuer's 12:59 is "fino alle 13:00", its 23:59 is "fino a mezzanotte" of the day it covers, never
+"00:00" of the day after. The level is a word before it is a colour, as everywhere (§2.3).
+
+The **sheet** (a `ChiaroSheet`): the title "Fenomeni intensi", the region and the issuer; each
+phenomenon as `titleMedium` with its level as a chip (the word on its container, 8dp corner) and
+each of its windows whole on `bodyMedium` ("Oggi, 01:00 – 13:00", "Oggi 20:00 – domani 13:00");
+the note for entries that could not be read; "Cosa vuol dire", `titleSmall` in `primary` over the
+paragraph that says what such a level is and is not; under a divider the source with the time of
+issue at `bodySmall`, and a text button to the issuer's page. No area code, no identifier and no
+acronym reaches either surface.
+
 **8.14 NotificationsOffCard** (21 set 2026) — the one card in the kit that is about the app
 rather than about the weather: the screen is promising a notification the phone will not
 deliver, and says so. It wears the app's card corner, 28dp, with 20dp of inner air (§6, 15 ott

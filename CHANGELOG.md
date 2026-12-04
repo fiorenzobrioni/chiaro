@@ -16,6 +16,16 @@ sections are a normal size and live here alone.
 
 ### Added
 
+- **The Aeronautica Militare's levels, in Italy.** Fog, wind, snow and ice, thunderstorms, heat
+  and cold: the levels the Servizio Meteorologico dell'Aeronautica Militare publishes for each
+  region now appear on Today, under the Protezione Civile's warning: «Livello giallo per nebbia»
+  with «Lombardia, fino alle 13:00 · Aeronautica Militare» (in English «Yellow level for fog»).
+  They hold for a whole region and say how intense the phenomenon will be, which is the general
+  picture somebody wants before driving across it; they are not the official alert, which stays
+  the Protezione Civile's, and the app never calls them one. A yellow is a quiet row, an orange
+  or a red takes the level's colour; a tap opens every phenomenon with its hours. If there are
+  entries the app cannot read, the row says so instead of staying silent. Read through MeteoAlarm
+  at most once an hour, and only when one of your places is in Italy.
 - **Ground frost.** On a clear, calm night the ground freezes, and the grass and the cars go
   white, even while the air stays above zero, which the app never said: it spoke of frost only
   when the air itself fell to zero. Now, on a quiet evening, Today's sentence says it in its

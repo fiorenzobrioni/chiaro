@@ -1,0 +1,286 @@
+package com.callbackdev.chiaro.domain.warnings
+
+import java.time.Duration
+import java.time.Instant
+import java.time.OffsetDateTime
+
+// The Aeronautica Militare's awareness levels (committente, 4 dic 2026; PLANNING, «Fase 20»),
+// read from MeteoAlarm's Italian feed. A second voice beside the Protezione Civile's and
+// never merged with it: the Dipartimento grades the IMPACT on a zone of a few valleys, the
+// Aeronautica the INTENSITY of a phenomenon over a whole region, and its own CAP says it is
+// not the official alert. Hence a model of its own rather than three more values in
+// [WarningHazard]: a banner that said «Allerta gialla per nebbia» in the Dipartimento's
+// voice would be the one sentence the issuer asks not to be read into its data.
+//
+// «Awareness» is MeteoAlarm's own word (`awareness_level`, `awareness_type`), and it keeps
+// the two words this package already holds apart: a warning is the Dipartimento's, an alert
+// the reader's.
+
+/**
+ * What the awareness is of: MeteoAlarm's `awareness_type`, by the number its CAP profile
+ * gives each. The number is the only field read: the same day (4 dic 2026) twelve producers
+ * wrote fog as «Yellow Fog Warning», «Yellow fog warning» and «Moderate fog warning» in
+ * `event`, and always `4` in the parameter. 11 is not assigned.
+ */
+enum class AwarenessHazard(val type: Int) {
+    WIND(1),
+    SNOW_ICE(2),
+    THUNDERSTORM(3),
+    FOG(4),
+    HEAT(5),
+    COLD(6),
+    COASTAL(7),
+    FOREST_FIRE(8),
+    AVALANCHE(9),
+    RAIN(10),
+    FLOOD(12),
+    RAIN_FLOOD(13);
+
+    companion object {
+        fun ofType(type: Int): AwarenessHazard? = entries.firstOrNull { it.type == type }
+    }
+}
+
+/**
+ * One awareness as issued: a phenomenon at a level, over one area, from [onset] to
+ * [expires]. The hours are the issuer's and are precise, which a day of the Dipartimento's
+ * bulletin is not. [level] is never NONE: MeteoAlarm's green is the absence of a notice.
+ */
+data class AwarenessNotice(
+    /** The CAP identifier, with the area after it: one CAP may name several areas. */
+    val id: String,
+    /** MeteoAlarm's code for the area, `IT003`: for the join, never for the screen. */
+    val areaCode: String,
+    val hazard: AwarenessHazard,
+    val level: WarningLevel,
+    val onset: Instant,
+    val expires: Instant,
+    val sent: Instant
+)
+
+/**
+ * The feed as last read, for the areas the reader's places are in. A document with a
+ * validity of its own, like a bulletin: a notice holds until its [AwarenessNotice.expires]
+ * whether or not anything was fetched since.
+ *
+ * [areas] is what the reading COVERS, and [unread] the areas whose entries could not all be
+ * read. Both exist so that an absence can be told from a failure (the lesson of Fase 12,
+ * where an area that did not join read as «no warning» over seventy-three live ones): a
+ * place whose area is not in [areas] has not been looked at, one in [unread] has something
+ * this build could not read, and only an area in the first and not in the second with no
+ * notice is a quiet one.
+ */
+data class AwarenessFeed(
+    /** The feed's own `<updated>`: a stamp of its content, not of the request. */
+    val stamp: String,
+    val readAt: Instant,
+    val areas: Set<String>,
+    val notices: List<AwarenessNotice>,
+    val unread: Set<String> = emptySet()
+)
+
+/** One stretch of time a phenomenon is graded over, at one level. */
+data class AwarenessWindow(
+    val level: WarningLevel,
+    val onset: Instant,
+    val expires: Instant
+) {
+    fun isOn(now: Instant): Boolean = !onset.isAfter(now) && now.isBefore(expires)
+}
+
+/** A phenomenon over a place's region: its highest level still ahead and when. */
+data class HazardAwareness(
+    val hazard: AwarenessHazard,
+    /** In time order, none over yet, never empty. */
+    val windows: List<AwarenessWindow>
+) {
+    init {
+        require(windows.isNotEmpty()) { "a phenomenon is graded over at least one window" }
+    }
+
+    val level: WarningLevel get() = windows.maxOf { it.level }
+
+    /** The first window at [level]: the one a line with room for one says. */
+    val peak: AwarenessWindow get() = windows.first { it.level == level }
+}
+
+/**
+ * What the feed says about one place: its region, every phenomenon still ahead, and whether
+ * something for the region could not be read. Produced by [AwarenessEngine.forPlace], which
+ * answers null rather than an empty one of these when there is nothing to draw.
+ */
+data class PlaceAwareness(
+    /** The region as the app names it («Emilia-Romagna»), not as the feed spells it. */
+    val region: String,
+    /** Highest level first, then in the profile's order. Empty only when [unread]. */
+    val hazards: List<HazardAwareness>,
+    val unread: Boolean,
+    /** When the newest of them was issued; null when nothing could be read. */
+    val sentAt: Instant?
+) {
+    val maxLevel: WarningLevel get() = hazards.maxOfOrNull { it.level } ?: WarningLevel.NONE
+}
+
+/**
+ * The Italian regions as MeteoAlarm codes them, keyed by the name the warning zones carry
+ * ([WarningZone.region]): the join between a place the app has already put in a zone and a
+ * feed that speaks in `EMMA_ID`s.
+ *
+ * Copied on 4 dic 2026 from `MeteoAlarm_Geocodes_2026_11_13.json` (the project's own
+ * published table, `meteoalarm-pm-group/documents`): twenty areas for Italy, all `EMMA_ID`,
+ * no alias. A table and not a comparison of names on purpose: the feed says «Emilia e
+ * Romagna» and «Trentino Alto Adige» where the zones say «Emilia-Romagna» and
+ * «Trentino-Alto Adige», and a name that stops matching must fail a test
+ * (`AwarenessAreasTest`, against the bundled zones), not a reader.
+ */
+object AwarenessAreas {
+
+    private val byRegion: Map<String, String> = mapOf(
+        "Calabria" to "IT001",
+        "Trentino-Alto Adige" to "IT002",
+        "Lombardia" to "IT003",
+        "Valle d'Aosta" to "IT004",
+        "Piemonte" to "IT005",
+        "Veneto" to "IT006",
+        "Liguria" to "IT007",
+        "Emilia-Romagna" to "IT008",
+        "Toscana" to "IT009",
+        "Umbria" to "IT010",
+        "Marche" to "IT011",
+        "Lazio" to "IT012",
+        "Abruzzo" to "IT013",
+        "Molise" to "IT014",
+        "Puglia" to "IT015",
+        "Campania" to "IT016",
+        "Basilicata" to "IT017",
+        "Sicilia" to "IT018",
+        "Sardegna" to "IT019",
+        "Friuli-Venezia Giulia" to "IT020"
+    )
+
+    val codes: Set<String> = byRegion.values.toSet()
+
+    val regions: Set<String> = byRegion.keys
+
+    /** The area of a zone's region, or null for a region this table does not know. */
+    fun codeOf(region: String): String? = byRegion[region]
+}
+
+/**
+ * Pure reading of the awareness feed: a CAP into notices, the notices into what a place's
+ * region is graded at. No clock and no I/O: the caller hands in the instant.
+ */
+object AwarenessEngine {
+
+    /**
+     * The notices one CAP makes, one for each area it names, or **null when it cannot be
+     * read**: no `awareness_level` or `awareness_type`, a type or level number the profile
+     * does not have, hours that do not parse, an area without an `EMMA_ID`. Null is not an
+     * empty list. An empty list is a CAP that was read and says nothing to draw (level 1,
+     * MeteoAlarm's green); null is one the caller must count as unread.
+     *
+     * The first `<info>` is read: the blocks differ in language only, and the parameters are
+     * numbers.
+     */
+    fun notices(cap: CapAlert): List<AwarenessNotice>? {
+        val info = cap.infos.firstOrNull() ?: return null
+        val levelNumber = number(info.parameters["awareness_level"]) ?: return null
+        val typeNumber = number(info.parameters["awareness_type"]) ?: return null
+        val level = when (levelNumber) {
+            1 -> return emptyList()
+            2 -> WarningLevel.YELLOW
+            3 -> WarningLevel.ORANGE
+            4 -> WarningLevel.RED
+            else -> return null
+        }
+        val hazard = AwarenessHazard.ofType(typeNumber) ?: return null
+        val onset = instant(info.onset) ?: return null
+        val expires = instant(info.expires) ?: return null
+        val sent = instant(cap.sent) ?: return null
+        if (info.areas.isEmpty()) return null
+        return info.areas.map { area ->
+            val code = area.geocodes["EMMA_ID"]?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+            AwarenessNotice(
+                id = "${cap.identifier}:$code",
+                areaCode = code,
+                hazard = hazard,
+                level = level,
+                onset = onset,
+                expires = expires,
+                sent = sent
+            )
+        }
+    }
+
+    /**
+     * What [feed] says about a place in [region] as of [now], or null when there is nothing
+     * to draw: no feed, a region the table does not know, an area this reading did not
+     * cover, or a covered area with nothing still ahead and nothing unread.
+     *
+     * A notice over is dropped. The windows of one phenomenon at one level that touch or
+     * overlap are one window: the issuer writes a night and the morning after it as two
+     * entries, and «fino alle 13» twice is one statement.
+     */
+    fun forPlace(feed: AwarenessFeed?, region: String, now: Instant): PlaceAwareness? {
+        if (feed == null) return null
+        val code = AwarenessAreas.codeOf(region) ?: return null
+        if (code !in feed.areas) return null
+        val live = feed.notices.filter { it.areaCode == code && now.isBefore(it.expires) }
+        val unread = code in feed.unread
+        if (live.isEmpty() && !unread) return null
+        val hazards = live.groupBy { it.hazard }
+            .map { (hazard, notices) -> HazardAwareness(hazard, windows(notices)) }
+            .sortedWith(compareByDescending<HazardAwareness> { it.level }.thenBy { it.hazard.ordinal })
+        return PlaceAwareness(
+            region = region,
+            hazards = hazards,
+            unread = unread,
+            sentAt = live.maxOfOrNull { it.sent }
+        )
+    }
+
+    private fun windows(notices: List<AwarenessNotice>): List<AwarenessWindow> {
+        val merged = mutableListOf<AwarenessWindow>()
+        notices.sortedWith(compareBy({ it.onset }, { it.expires })).forEach { notice ->
+            val last = merged.lastOrNull()
+            if (last != null && last.level == notice.level && !notice.onset.isAfter(last.expires.plus(Touching))) {
+                merged[merged.lastIndex] = last.copy(expires = maxOf(last.expires, notice.expires))
+            } else {
+                merged += AwarenessWindow(notice.level, notice.onset, notice.expires)
+            }
+        }
+        return merged
+    }
+
+    /** The issuer ends a window at :59 and starts the next at :00: a minute apart is touching. */
+    private val Touching: Duration = Duration.ofMinutes(1)
+
+    /** «2; yellow; Moderate» → 2: the number before the first semicolon, and only that. */
+    private fun number(value: String?): Int? = value?.substringBefore(';')?.trim()?.toIntOrNull()
+
+    private fun instant(text: String?): Instant? =
+        text?.let { runCatching { OffsetDateTime.parse(it.trim()).toInstant() }.getOrNull() }
+}
+
+/**
+ * When the job may ask the feed again. The feed answers no conditional request (measured
+ * 11 set 2026, PLANNING «Fase 12»), so an unchanged look is the first packet of the body,
+ * read up to its `<updated>` and dropped; cheap, and still a radio wake-up, hence an hour.
+ * The Aeronautica issued once a day on the two days seen (10:14 and 10:34, 2 and 3 dic
+ * 2026): two days are not a publication hour, so the look has no window.
+ */
+object AwarenessFetchPolicy {
+
+    val Every: Duration = Duration.ofHours(1)
+
+    /**
+     * @param held the reading in hand, [wanted] the areas of the reader's places now
+     */
+    fun shouldFetch(now: Instant, held: AwarenessFeed?, wanted: Set<String>, lastAttempt: Instant?): Boolean {
+        if (wanted.isEmpty()) return false
+        // A place in a region the reading in hand never covered: nothing true can be said
+        // of it until it is read, and the hour's pace is not a reason to wait.
+        if (held == null || !held.areas.containsAll(wanted)) return true
+        return lastAttempt == null || Duration.between(lastAttempt, now) >= Every
+    }
+}

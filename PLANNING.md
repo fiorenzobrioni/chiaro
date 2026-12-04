@@ -59,6 +59,12 @@ trova più.
   Nasce dalla valutazione del widget «Parabrezza», che non si fa. Tutto nell'archivio 18
   (`docs/planning/18-novembre-23-dicembre-2.md`), da «Il parabrezza no, la brina sì: la Fase 19»
   a «19.5 — La chiusura della Fase 19». Resta una prova dal vivo.
+- **Attiva dal 4 dic 2026**: **Fase 20**, i livelli dell'Aeronautica Militare accanto all'allerta
+  della Protezione Civile (sul ramo `claude/aeronautica-avvisi-4dic`): il feed italiano di
+  MeteoAlarm, che il 9 set 2026 si era deciso di non leggere, si legge, come seconda voce e mai
+  come allerta. 20.1 (la fonte, il modello, la riga su Oggi con il suo foglio, la guida, le
+  fonti) è fatto; 20.2–20.6 sono caselle aperte. Tutto in «Fase 20 — I livelli dell'Aeronautica
+  Militare: la decisione del 9 settembre cambia», qui sotto nel registro.
 - **Da decidere: se e quando** (dal 16 nov 2026). Non è una fase attiva e non è lavoro da fare: sono le funzioni che il committente non ha ancora deciso se fare, tutte o alcune, né quando. Stanno in fondo ad «Aperto», sotto il loro titolo; nessuna si comincia senza il suo via, e una che parte torna fra le caselle con la sua fase o il suo step.
 
 ## Aperto
@@ -471,6 +477,13 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **19.5** La chiusura della Fase 19: la rilettura, i documenti, la guida, il CHANGELOG. Fatto il 2 dic 2026 (archivio 18, «19.5 — La chiusura della Fase 19»): la Fase 19 è chiusa.
 - [x] **La brina, dal vivo** (archivio 18, «19.3»; «La brina nella frase tranquilla della sera», 2 dic 2026): una sera serena e calma con l'aria sopra zero, sul telefono. Dopo il picco, se non c'è nebbia, vento o pioggia da dire, la frase di Oggi «Asciutto per i prossimi N giorni, brina stanotte» (o «Prossima pioggia…, brina stanotte»); di giorno, prima del picco, la massima come sempre; la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; il mattino dopo, il prato o il vetro dell'auto che dicono se era vero. Una sera con la pioggia di domani, che dice la pioggia. Una notte di gelo che resta «Gelo verso le…». L'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima. Provata dal committente fra il 2 e il 3 dic 2026 («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): la sera a Busnago «brina adesso» con la brina nei campi, due mattine di gelo con la brina su prati e auto a Cavenago e a Segrate, che l'app aveva dette «Gelo».
 - [ ] **La brina, quel che resta da vedere dal vivo** («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): una sera di sola brina con l'aria che resta sopra zero, e il mattino dopo il vetro dell'auto (le notti provate erano di gelo); la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; una sera con la pioggia di domani, che dice la pioggia; l'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
+- [x] **20.1** La fonte, il modello e Oggi: il feed italiano di MeteoAlarm letto per le regioni dei luoghi, i livelli dell'Aeronautica Militare come seconda voce, la riga su Oggi sotto l'allerta con il suo foglio, la guida, le fonti, la privacy (Fase 20). Fatto il 4 dic 2026 («Fase 20 — I livelli dell'Aeronautica Militare», «20.1»).
+- [ ] **20.1, sul telefono** («Fase 20», «Come è stato verificato»): un luogo in Lombardia, Piemonte, Veneto o Emilia-Romagna in un giorno di giallo per nebbia mostra la riga sotto l'hero, «Livello giallo per nebbia», con la regione, l'ora e «Aeronautica Militare»; il foglio con le finestre e «Cosa vuol dire»; un luogo in una regione senza segnalazioni non mostra niente; un luogo fuori dall'Italia non mostra niente; la riga va via da sola all'ora della scadenza. Il distintivo giallo sul fondo della card, di giorno e di notte, e su One UI.
+- [ ] **20.2** Avvisi: la card della Protezione Civile dice anche i livelli dell'Aeronautica, con l'assenza detta («Nessun fenomeno intenso segnalato per la Lombardia») e l'età quando la lettura è vecchia. Su Oggi l'assenza resta silenzio, come per l'allerta: è Avvisi la pagina che risponde «e oggi?» (Fase 20, «I passi»).
+- [ ] **20.3** Arancione e rosso: un gradino nella frase dell'hero, e una notifica con il suo interruttore. Se l'interruttore nasce acceso e da quale livello lo decide il committente; il giallo non suona mai (Fase 20, «I passi»).
+- [ ] **20.4** I widget: se e come un arancione o un rosso dell'Aeronautica sta su un widget, accanto al segno dell'allerta (Fase 20, «I passi»). Da decidere con il committente prima di disegnare.
+- [ ] **20.5** La sonda e la misura: il feed nella sonda mensile, accanto al bollettino (`tools/probe_dpc.py`), e tre o quattro settimane registrate per contare quanti giorni un giallo per nebbia è acceso per regione e quante volte i METAR della regione gli danno ragione, il nord Italia per primo (Fase 20, «I passi», «Quel che non è misurato»).
+- [ ] **20.6** La chiusura: le condizioni d'uso di MeteoAlarm rilette prima della release, il testo dell'emittente per livello nel foglio (se regge), le immagini del README se c'è qualcosa da mostrare, la rilettura (Fase 20, «I passi»).
 
 ### Da decidere: se e quando
 
@@ -497,6 +510,19 @@ alcune, né quando. Niente qui si comincia senza il suo via.
   LibreWXR (segnalato dal committente lo stesso giorno, valutato nella stessa sezione) si fa da
   qualunque macchina; con l'API della Protezione Civile solo dall'Italia, perché da un container
   cloud risponde «Access Denied».
+- **«La giornata»: una card su Oggi sotto l'hero, con la panoramica del giorno** (proposta del
+  4 dic 2026, nata dalla stessa conversazione della Fase 20; al committente «piace molto», il via
+  non c'è ancora). La frase dell'hero resta com'è: è una scala, vince un gradino solo e dice un
+  fatto. Quel che manca è il resto: su Oggi la riga di oggi non ha la frase con la forma della
+  giornata (`OpenDaySentence` non si usa mai per oggi), e la panoramica la compone già la
+  notifica del mattino (`AlertNotifier.dayDetails`), che a schermo non c'è. La proposta: una card
+  sola, non un carosello (Samsung ne ha uno, di tre righe a pagina; quel che sta in una pagina non
+  vista non è stato letto), con la frase della forma della giornata e fino a quattro righe di
+  quel che l'hero non ha detto, un registro per il mattino, uno per il pomeriggio e uno per la
+  sera, e un motore solo con la notifica, così le due non possono dirsi cose diverse. Il giallo
+  dell'Aeronautica, che dalla Fase 20 è una riga sua, è pensato per entrarci come una delle righe.
+  Guardati: Google («Weather Brief», una card generata), Apple («Highlights», solo inglese
+  americano), Samsung (il carosello, descritto dal committente).
 
 Uscito da questa lista il 19 nov 2026, perché fatto: **il temporale dedotto dalla CAPE** (archivio
 15, «La review del motore, punto 4»), partito lo stesso giorno come step 17.4 e 17.5 della Fase
@@ -694,3 +720,173 @@ per oggi e per domani; senza blocchi e senza quella nota scatta come prima, e co
 blocchi ma senza zone. La riga della tabella dice «nessuna allerta oggi e domani». Provato sul
 bollettino del 2 dic e sui tre casi della sentinella. La prossima sonda è quella del 2 gennaio, o
 a mano dal tab Actions.
+
+## Fase 20 — I livelli dell'Aeronautica Militare: la decisione del 9 settembre cambia (committente, 4 dic 2026)
+
+Nasce da una conversazione su Oggi (la frase dell'hero, la panoramica della giornata; la proposta
+che ne è uscita, «La giornata», è in «Da decidere: se e quando»). Il committente ha chiesto se
+leggere anche le segnalazioni dell'Aeronautica Militare, che le altre app mostrano e che per la
+nebbia sono le sole: «anche se alcune generiche per località, sono molto utili, soprattutto se ci
+si mette in viaggio. Si ha l'idea generale della situazione». E ha deciso: «Modifichiamo pure la
+decisione presa da me il 9 settembre».
+
+### La decisione che cambia
+
+**Cambia** la decisione del 9 set 2026 nell'archivio 02 (`docs/planning/02-settembre-8-18.md`,
+«Fase 12 — Allerte ufficiali, secondo strato: MeteoAlarm», «Decisioni già prese»): «il feed
+italiano di MeteoAlarm non si legge», e con lei VISION §12.8 («in Italy the Protezione Civile is
+the only voice»). Da oggi il feed italiano si legge.
+
+**Non cambia la sua ragione**, che resta vera e diventa la regola della fase: il CAP
+dell'Aeronautica dice di sé che i suoi livelli «non rappresentano i messaggi di Allerta Ufficiali
+che vengono emessi dal Servizio Nazionale di Protezione Civile». Quindi:
+
+- **Due voci, mai una somma.** L'allerta resta della Protezione Civile, con il suo modello, il suo
+  banner e la sua notifica. I livelli dell'Aeronautica sono un modello a parte (`Awareness*` in
+  `:core:domain`, la parola è quella di MeteoAlarm) e non entrano in `WarningHazard`: un rosso
+  dell'una e un giallo dell'altra non si fondono in un livello solo e nessuna copre l'altra.
+- **Mai la parola «allerta».** A schermo è «Livello giallo per nebbia», con la regione, l'ora e
+  «Aeronautica Militare». Lo fissa un test (`AwarenessTextTest`, «nothing here says allerta»). Il
+  foglio lo dice in chiaro, in «Cosa vuol dire»: quanto sarà intenso il fenomeno sull'intera
+  regione, non in un punto e non i suoi effetti sul territorio; l'allerta ufficiale è l'altra.
+- **Un giallo è un fatto del giorno, non l'allarme della pagina.** Un giallo per nebbia in pianura
+  d'inverno è di molti giorni: una superficie gialla piena ogni mattina a febbraio non la legge
+  più nessuno. Sta su una riga sul fondo delle card, con il solo distintivo nel colore del
+  livello. Un arancione o un rosso prende il colore del livello, come il banner dell'allerta.
+
+Resta quel che il 9 e l'11 settembre si era deciso per il resto d'Europa: gli avvisi fuori
+dall'Italia sono in «Da decidere: se e quando» e questa fase non li tocca. Il lettore del feed è
+scritto per l'Italia (la tabella delle regioni è italiana); il formato è quello di ogni paese di
+MeteoAlarm, ma niente qui è una promessa su di loro.
+
+### Le misure (4 dic 2026)
+
+- **Il feed**: `https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-italy`, 11 KB, 7 voci,
+  tutte giallo per nebbia su Piemonte, Lombardia, Veneto ed Emilia-Romagna, oggi e domani. L'area
+  è la regione intera, con il codice `EMMA_ID`; il mittente è il CNMCA dell'Aeronautica; i
+  diritti dichiarati sono «terms equivalent to CC BY 4.0».
+- **Il CAP**: 3,9 KB l'uno, in due lingue (en-GB, it-IT). I soli campi codificati sono i due
+  parametri `awareness_level` («2; yellow; Moderate») e `awareness_type` («4; Fog»); il testo è
+  generico e uguale per ogni voce, più l'avvertenza. Le finestre finiscono al minuto 59.
+- **Le regioni**: la tabella dei geocodici di MeteoAlarm del 13 nov 2026
+  (`MeteoAlarm_Geocodes_2026_11_13.json`, sul loro GitLab) ha per l'Italia venti aree, da IT001
+  Calabria a IT020 Friuli Venezia Giulia, una per regione e senza alias. Sono le stesse venti
+  regioni delle zone della Protezione Civile che l'app ha già: il luogo trova la sua regione dalla
+  sua zona d'allerta, senza una geometria in più.
+- **Dodici paesi campionati**: `cap:event` nell'Atom è prosa, in molte forme; il numero in
+  `awareness_type` è stabile (visti 1, 2, 3, 4, 6, 10, 12). È la regola dello spike dell'11 set
+  2026 e resta: livello e fenomeno si leggono solo dai parametri del CAP, dal numero prima del
+  primo punto e virgola.
+- **Le richieste**, contate con la fonte vera contro il feed vero: 3 al primo sguardo per un
+  luogo in Lombardia (il feed e i due CAP della regione), **1 quando niente è cambiato**, 6 per
+  tutta l'Italia di oggi. Il feed non ha ETag né richieste condizionali (spike dell'11 set 2026):
+  l'app legge la testa della risposta fino al suo `<updated>` e si ferma lì se è quello che ha.
+- **L'`<updated>` si muove anche a voci ferme**: fra le 08:36 e le 09:05 UTC è cambiato con le
+  stesse sette voci. Allora si rilegge il feed intero, ma nessun CAP: quelli in mano si tengono
+  per identificatore.
+- **Le ore di emissione** viste: 10:14 il 2 dic, 10:34 il 3 dic, ora italiana. Un'emissione al
+  giorno, a metà mattina; la cadenza di un'ora la prende entro un'ora.
+
+### 20.1 — La fonte, il modello e Oggi
+
+**Il modello** (`:core:domain`, `warnings/Awareness.kt`, Kotlin puro). `AwarenessHazard` con il
+numero di MeteoAlarm (vento 1, neve e ghiaccio 2, temporali 3, nebbia 4, caldo 5, freddo 6,
+mareggiate 7, incendi 8, valanghe 9, pioggia 10, allagamenti 12, pioggia e allagamenti 13);
+`AwarenessNotice` (un fenomeno, un livello, una regione, una finestra); `AwarenessFeed` (lo
+stampo del feed, le aree lette, le segnalazioni, le aree **non lette**); `AwarenessAreas`, la
+tabella regione → `EMMA_ID`, esplicita e non dedotta, confrontata da un test con le venti regioni
+dell'asset delle zone; `AwarenessEngine` (dal CAP alle segnalazioni, e dal feed al luogo: via
+quel che è scaduto, le finestre di un fenomeno allo stesso livello che si toccano unite in una, il
+livello più alto per primo); `AwarenessFetchPolicy` (un'ora; subito se una regione dei luoghi non
+è mai stata letta).
+
+**La fonte** (`:core:data`, `AwarenessSource`, `AwarenessFeedParser`; `CapParser` legge ora anche
+i `<parameter>`). **Chiude sul sicuro**: una voce senza area, o con un'area che la tabella delle
+venti regioni non ha (il giorno che MeteoAlarm tagliasse l'Italia in un altro modo), rende non
+lette tutte le regioni chieste; un CAP che non arriva o non si legge, un numero di fenomeno o di
+livello che l'app non conosce, un CAP che parla di un'altra regione rispetto alla sua voce,
+rendono non letta la sua regione; un CAP con l'indirizzo fuori dall'host del feed non si segue; al
+più 40 CAP a sguardo. Gli ultimi due casi sono entrati alla rilettura, lo stesso giorno: la prima
+stesura li saltava in silenzio, che è l'errore dell'11 settembre (VISION §12.8, Lubiana). Un errore di rete fa fallire lo sguardo intero e tiene la lettura
+in mano, le cui segnalazioni valgono fino alla loro scadenza e non oltre. Le voci non `Actual`, i
+`Cancel` e quelle scadute si saltano. Il livello 1 (verde) è una risposta, non un errore.
+
+**Il job** (`:core:sync`, `AwarenessStep`): un passo del job periodico e del tiro a ricaricare,
+inerte senza un luogo in Italia, silenzioso (nessuna notifica: è il 20.3). Non lancia mai al
+worker.
+
+**Il disco**: un documento solo in `OfficialWarningStore` (`awareness_it`), riscritto intero a
+ogni lettura, con le sole regioni dei luoghi e quel che in esse deve ancora finire, più l'ora
+dell'ultimo tentativo. Tolto l'ultimo luogo in Italia, il passo li cancella. Una segnalazione
+salvata con un fenomeno che una versione non conosce rende non letta la sua regione, non sparisce.
+
+**Oggi** (`AwarenessBanner`, `AwarenessSheet`, `AwarenessText`; DESIGN §8.13b). La riga sta sotto
+il banner dell'allerta, due righe come lui: «Livello giallo per nebbia» e «Lombardia, fino alle
+13:00 · Aeronautica Militare». Con più fenomeni una proposizione per livello, il più alto per
+primo («Livello arancione per vento, giallo per neve e ghiaccio e nebbia»). L'ora è quella che il
+lettore dice: il 12:59 dell'emittente è «fino alle 13:00», il 23:59 è «fino a mezzanotte», del
+giorno che copre (il primo disegno diceva «fino a dom 6 alle 00:00» per una finestra del sabato).
+La finestra che finisce toglie la riga al suo minuto, senza una richiesta. Una regione con
+segnalazioni che non si sono potute leggere disegna la riga lo stesso, senza livello:
+«Segnalazioni dell'Aeronautica Militare non leggibili». Il foglio: ogni fenomeno con il livello
+come parola e le sue finestre intere, «Cosa vuol dire», chi lo dice e quando l'ha emesso, e il
+pulsante per la pagina di MeteoAlarm.
+
+**Il giallo come inchiostro non regge**: il giallo del livello sul fondo della card sta a 1,3:1
+di giorno (#FCC800 su #F1EDE8, 1,34). Il distintivo usa la coppia misurata (l'inchiostro del
+livello sul suo contenitore, DESIGN §2.3: 5,7:1 di giorno, 5,9:1 di notte), 28 dp con il segno a
+16 dp; di notte il bordo del distintivo sul fondo è debole (1,6:1) e a portarlo è il segno.
+
+**La guida, le fonti, la privacy**: un paragrafo nella guida dopo le allerte ufficiali; una riga
+nelle fonti delle Impostazioni («Fenomeni intensi — Aeronautica Militare, tramite MeteoAlarm»);
+il testo sulla privacy nomina MeteoAlarm, «che vede al più la regione dei tuoi luoghi in Italia»
+(il feed è lo stesso per tutti; un CAP è di una regione).
+
+**Il costo**: un host nuovo, `feeds.meteoalarm.org`, che non è Open-Meteo: le 9,1 chiamate a
+fetch non cambiano. Verso MeteoAlarm, al più uno sguardo l'ora nel job che gira già, e solo con
+un luogo in Italia: una richiesta, più il feed intero quando lo stampo è cambiato e un CAP da 3,9
+KB per ogni segnalazione nuova delle regioni dei luoghi (oggi due per regione). Nessun timer suo,
+nessuna richiesta all'ora piena in più di quelle del job.
+
+### Come è stato verificato
+
+- **Dal vivo, il 4 dic 2026**: la fonte vera contro il feed vero, da un test usa e getta poi
+  tolto. Primo sguardo per la Lombardia: 3 richieste, due segnalazioni di giallo per nebbia;
+  secondo sguardo: 1 richiesta, «niente di nuovo»; tutta l'Italia: 6 richieste, 20 aree, 7
+  segnalazioni, nessuna regione non letta. Le sette sono quelle che la pagina di MeteoAlarm
+  mostrava per l'Italia.
+- **Sui dati registrati quel giorno** (`core/data/src/test/resources/meteoalarm/`: il feed e un
+  CAP veri): `AwarenessEngineTest`, `AwarenessSourceTest` (anche la tabella delle regioni contro
+  l'asset e l'andata e ritorno sul disco), `AwarenessStepTest`, `AwarenessTextTest`.
+- **A schermo**: la riga e il foglio disegnati da un test usa e getta poi tolto, di giorno e di
+  notte, con un giallo, un arancione, un rosso e la riga «non leggibili». Guardati.
+- **Non verificato**: niente è stato visto su un telefono (la casella «20.1, sul telefono»).
+  Arancione e rosso, e ogni fenomeno diverso dalla nebbia, sono costruiti nei test e non visti
+  nel feed: l'Italia oggi dava solo nebbia in giallo.
+
+### Quel che non è misurato
+
+- **Quanto spesso un giallo è acceso, e quanto ha ragione.** Un giorno di feed non lo dice. La
+  scelta della riga discreta per il giallo è un giudizio, non una misura: il 20.5 conta i giorni
+  per regione su tre o quattro settimane e li mette contro i METAR, il nord Italia per primo.
+  Se il giallo per nebbia risultasse acceso quasi sempre o sbagliato quasi sempre, la riga si
+  rilegge.
+- **Il contro-argomento, detto**: una segnalazione per un'intera regione dice «nebbia in
+  Lombardia» a chi sta a Sondrio come a chi sta a Lodi, mentre lo stato dell'ora dell'app è del
+  punto. Le due cose possono non concordare, e non devono: una è la previsione del luogo, l'altra
+  la voce di un'autorità sulla regione, e la riga lo dice con la regione nel testo. È il motivo
+  per cui serve a chi si mette in viaggio, ed è il motivo per cui non entra nella frase dell'hero
+  finché è gialla.
+- **Le condizioni d'uso di MeteoAlarm** sono quelle lette il 9 set 2026 e dichiarate nel feed
+  (equivalenti a CC BY 4.0, il nome dell'emittente e l'ora di emissione, che il foglio stampa):
+  si rileggono prima di una release (20.6).
+
+### I passi
+
+- **20.1** La fonte, il modello e Oggi. Fatto, questa sezione.
+- **20.2** Avvisi: la card dice anche i livelli dell'Aeronautica, con l'assenza detta e l'età.
+- **20.3** Arancione e rosso: il gradino nella frase dell'hero e la notifica con il suo
+  interruttore. Il giallo non suona mai.
+- **20.4** I widget: da decidere con il committente prima di disegnare.
+- **20.5** La sonda mensile per questo feed, e la misura di tre o quattro settimane.
+- **20.6** La chiusura: le condizioni rilette, il testo dell'emittente nel foglio, il README.

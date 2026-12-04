@@ -131,6 +131,10 @@ class WeatherSyncWorker(
                 )
             }
 
+            // The Aeronautica Militare's awareness levels (Fase 20): content for Oggi, read
+            // for the regions of every place, at its own pace and without a word.
+            runCatching { AwarenessStep(context).run(places = listOf(city) + saved) }
+
             // A widget-only sync fetches (the repository's commit hook repaints) but
             // must never evaluate or post alerts.
             if (alertsWanted) {

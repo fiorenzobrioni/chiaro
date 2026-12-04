@@ -92,6 +92,8 @@ class TodayViewModel(
      * held one: the factory binds it, and a test hands in a recorder.
      */
     private val fetchWarnings: (suspend (force: Boolean) -> Unit)? = null,
+    /** The Aeronautica Militare's awareness levels (Fase 20); [fetchWarnings] asks for them too. */
+    private val awareness: com.callbackdev.chiaro.data.warnings.AwarenessReader? = null,
     private val clock: Clock = Clock.systemUTC(),
     private val powerSave: PowerSaveState = PowerSaveState.Off,
     /** The reader's rules, for the rows of the day they hold on (15 ott 2026). */
@@ -323,6 +325,13 @@ class TodayViewModel(
             var bulletin: StoredBulletin? = null
             var zone: WarningZone? = null
             var zoneResolved = false
+            // The Aeronautica Militare's awareness for the place's region (Fase 20). The
+            // region is the zone's, looked up once and only when there is a reading at all:
+            // the step is inert with no place in Italy, and then nothing is ever decoded.
+            var awarenessFeed: com.callbackdev.chiaro.domain.warnings.AwarenessFeed? = null
+            var placeAwareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null
+            var region: String? = null
+            var regionResolved = false
             // On the position page, how far the reader is from [city] while the place they
             // reached waits for its weather (20 ott 2026); and whether one is waiting.
             var elsewhereKm: Int? = null
@@ -341,7 +350,7 @@ class TodayViewModel(
                             rules
                         )
                         if (built is TodayUiState.Content) {
-                            built.copy(elsewhereKm = elsewhereKm)
+                            built.copy(elsewhereKm = elsewhereKm, awareness = placeAwareness)
                         } else built
                     }
                 )
@@ -460,6 +469,19 @@ class TodayViewModel(
                     }
                 }
             }
+            awareness?.let { reader ->
+                launch {
+                    reader.feed.collect { feed ->
+                        if (feed != null && !regionResolved) {
+                            region = runCatching { reader.regionOf(city) }.getOrNull()
+                            regionResolved = true
+                        }
+                        awarenessFeed = feed
+                        placeAwareness = reader.state(region, feed, clock.instant())
+                        push()
+                    }
+                }
+            }
             // The reader's rules (15 ott 2026): a row of the day for each one that is on.
             // Re-read when the rules move. The master switch over them all, which emptied
             // the list, went with 15.6 (28 Oct 2026): a rule's own switch is the whole of it.
@@ -533,6 +555,8 @@ class TodayViewModel(
                         // value that changes once a day is the cost this app does not pay.
                         warningState = reader.state(zone, bulletin, reader.today())
                     }
+                    // A window of the awareness ends at its own hour, with no fetch to say so.
+                    awareness?.let { placeAwareness = it.state(region, awarenessFeed, now) }
                     push()
                 }
             }
@@ -551,6 +575,7 @@ class TodayViewModel(
                     locationProvider = ServiceLocator.locationProvider(app),
                     warnings = ServiceLocator.warningReader(app),
                     fetchWarnings = { force -> WarningRefresh.run(app, force) },
+                    awareness = ServiceLocator.awarenessReader(app),
                     powerSave = PowerSaveState.of(app),
                     ruleStore = ServiceLocator.ruleStore(app),
                     gpsRefix = ServiceLocator.gpsRefix(app)

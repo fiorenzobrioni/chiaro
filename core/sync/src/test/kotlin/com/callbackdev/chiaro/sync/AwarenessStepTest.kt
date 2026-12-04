@@ -1,0 +1,178 @@
+package com.callbackdev.chiaro.sync
+
+import android.content.Context
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.test.core.app.ApplicationProvider
+import com.callbackdev.chiaro.data.ServiceLocator
+import com.callbackdev.chiaro.data.warnings.AwarenessSource
+import com.callbackdev.chiaro.data.warnings.OfficialWarningStore
+import com.callbackdev.chiaro.domain.model.City
+import com.callbackdev.chiaro.domain.model.Coordinates
+import com.callbackdev.chiaro.domain.warnings.WarningZoneIndex
+import java.io.File
+import java.io.IOException
+import java.time.Duration
+import java.time.Instant
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/**
+ * The awareness leg of the job over the feed MeteoAlarm served for Italy on 4 dic 2026 (the
+ * data module's fixture): when it asks the network, for whom, and that a look that fails
+ * leaves the reading as it was. The zone index is the real asset.
+ */
+@RunWith(RobolectricTestRunner::class)
+class AwarenessStepTest {
+
+    @get:Rule
+    val tmp = TemporaryFolder()
+
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private lateinit var store: OfficialWarningStore
+    private val transport = Transport()
+
+    private val milano = City(
+        3_173_435, "Milano", "Lombardia", "Italia", Coordinates(45.4643, 9.1895), "Europe/Rome",
+        countryCode = "IT", admin3 = "Comune di Milano"
+    )
+    private val roma = City(
+        3_169_070, "Roma", "Lazio", "Italia", Coordinates(41.8919, 12.5113), "Europe/Rome",
+        countryCode = "IT", admin3 = "Roma"
+    )
+    private val lugano = City(
+        2_659_836, "Lugano", "Ticino", "Svizzera", Coordinates(46.0037, 8.9511), "Europe/Zurich",
+        countryCode = "CH", admin3 = "Lugano"
+    )
+
+    private val morning: Instant = Instant.parse("2026-12-04T08:40:00Z")
+
+    @Before
+    fun setUp() {
+        store = OfficialWarningStore(
+            PreferenceDataStoreFactory.create(scope = scope) {
+                tmp.newFile("warnings-${System.nanoTime()}.preferences_pb")
+            },
+            Json { ignoreUnknownKeys = true }
+        )
+        ServiceLocator.overrideForTests(
+            warningStore = store,
+            warningZoneIndex = WarningZoneIndex.decode(File("../data/src/main/assets/warning_zones_it.json").readText()),
+            awarenessSource = AwarenessSource(OkHttpClient.Builder().addInterceptor(transport).build())
+        )
+    }
+
+    @After
+    fun tearDown() {
+        ServiceLocator.overrideForTests()
+        scope.cancel()
+    }
+
+    private fun run(vararg places: City, at: Instant = morning, force: Boolean = false) =
+        runBlocking { AwarenessStep(context).run(places.toList(), force = force, now = at) }
+
+    private fun held() = runBlocking { store.awareness.first() }
+
+    @Test
+    fun `no place in Italy - not a byte, not a mark`() {
+        run(lugano)
+        assertTrue(transport.asked.isEmpty())
+        assertNull(held())
+        assertNull(runBlocking { store.awarenessAttempt.first() })
+    }
+
+    @Test
+    fun `a place in Lombardia and one in Lazio - both regions read, the quiet one covered`() {
+        run(milano, roma, lugano)
+        val feed = held()!!
+        assertEquals(setOf("IT003", "IT012"), feed.areas)
+        assertEquals(setOf("IT003"), feed.notices.map { it.areaCode }.toSet())
+        assertTrue(feed.unread.isEmpty())
+    }
+
+    @Test
+    fun `inside the hour nothing is asked, past it one request, and a pull always asks`() {
+        run(milano)
+        transport.asked.clear()
+        run(milano, at = morning.plus(Duration.ofMinutes(30)))
+        assertTrue(transport.asked.isEmpty())
+        run(milano, at = morning.plus(Duration.ofMinutes(61)))
+        assertEquals(1, transport.asked.size)
+        transport.asked.clear()
+        run(milano, at = morning.plus(Duration.ofMinutes(70)), force = true)
+        assertEquals(1, transport.asked.size)
+    }
+
+    @Test
+    fun `the last place in Italy removed - the reading leaves the disk, and nothing is asked`() {
+        run(milano)
+        transport.asked.clear()
+        run(lugano, at = morning.plus(Duration.ofMinutes(5)))
+        assertTrue(transport.asked.isEmpty())
+        assertNull(held())
+        assertNull(runBlocking { store.awarenessAttempt.first() })
+    }
+
+    @Test
+    fun `a place added in a region never read is read at once`() {
+        run(milano)
+        transport.asked.clear()
+        run(milano, roma, at = morning.plus(Duration.ofMinutes(5)))
+        assertTrue(transport.asked.isNotEmpty())
+        assertEquals(setOf("IT003", "IT012"), held()!!.areas)
+    }
+
+    @Test
+    fun `a look that fails keeps the reading in hand`() {
+        run(milano)
+        val before = held()
+        transport.offline = true
+        run(milano, at = morning.plus(Duration.ofHours(2)))
+        assertEquals(before, held())
+    }
+
+    /** The recorded feed, and for every CAP the recorded one re-addressed to Lombardia. */
+    private class Transport : Interceptor {
+        val asked = mutableListOf<String>()
+        var offline = false
+        private val feed = File("../data/src/test/resources/meteoalarm/italy_20261204.atom").readBytes()
+        private val cap = File("../data/src/test/resources/meteoalarm/cap_fog_emilia_20261203.xml").readText()
+
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val request = chain.request()
+            asked += request.url.encodedPath
+            if (offline) throw IOException("offline")
+            val body = if (request.url.encodedPath.endsWith("meteoalarm-legacy-atom-italy")) {
+                feed
+            } else {
+                cap.replace("261203103403.014", "261203103403." + request.url.encodedPath.takeLast(6))
+                    .replace("<value>IT008</value>", "<value>IT003</value>")
+                    .toByteArray()
+            }
+            return Response.Builder()
+                .request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                .body(body.toResponseBody(null))
+                .build()
+        }
+    }
+}

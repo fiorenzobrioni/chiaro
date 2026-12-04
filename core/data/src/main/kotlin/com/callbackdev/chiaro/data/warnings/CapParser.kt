@@ -51,6 +51,7 @@ object CapParser {
         var expires: String? = null
         var severity: String? = null
         val areas = mutableListOf<CapArea>()
+        val parameters = mutableMapOf<String, String>()
         parser.children {
             when (parser.name) {
                 "event" -> event = parser.nextText()
@@ -58,10 +59,28 @@ object CapParser {
                 "expires" -> expires = parser.nextText()
                 "severity" -> severity = parser.nextText()
                 "area" -> areas += readArea(parser)
+                "parameter" -> readPair(parser)?.let { (name, value) -> parameters[name] = value }
                 else -> parser.skip()
             }
         }
-        return CapInfo(event = event, onset = onset, expires = expires, severity = severity, areas = areas)
+        return CapInfo(
+            event = event, onset = onset, expires = expires, severity = severity,
+            areas = areas, parameters = parameters
+        )
+    }
+
+    /** A `<parameter>` or a `<geocode>`: `valueName` and `value`, or null without a name. */
+    private fun readPair(parser: XmlPullParser): Pair<String, String>? {
+        var name = ""
+        var value = ""
+        parser.children {
+            when (parser.name) {
+                "valueName" -> name = parser.nextText()
+                "value" -> value = parser.nextText()
+                else -> parser.skip()
+            }
+        }
+        return if (name.isBlank()) null else name.trim() to value
     }
 
     private fun readArea(parser: XmlPullParser): CapArea {
@@ -70,18 +89,7 @@ object CapParser {
         parser.children {
             when (parser.name) {
                 "areaDesc" -> description = parser.nextText()
-                "geocode" -> {
-                    var name = ""
-                    var value = ""
-                    parser.children {
-                        when (parser.name) {
-                            "valueName" -> name = parser.nextText()
-                            "value" -> value = parser.nextText()
-                            else -> parser.skip()
-                        }
-                    }
-                    if (name.isNotBlank()) geocodes[name.trim()] = value
-                }
+                "geocode" -> readPair(parser)?.let { (name, value) -> geocodes[name] = value }
                 else -> parser.skip()
             }
         }

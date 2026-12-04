@@ -1,0 +1,156 @@
+package com.callbackdev.chiaro.ui.warnings
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
+import com.callbackdev.chiaro.domain.warnings.AwarenessHazard.FOG
+import com.callbackdev.chiaro.domain.warnings.AwarenessHazard.SNOW_ICE
+import com.callbackdev.chiaro.domain.warnings.AwarenessHazard.WIND
+import com.callbackdev.chiaro.domain.warnings.AwarenessWindow
+import com.callbackdev.chiaro.domain.warnings.HazardAwareness
+import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
+import com.callbackdev.chiaro.domain.warnings.WarningLevel
+import com.callbackdev.chiaro.domain.warnings.WarningLevel.ORANGE
+import com.callbackdev.chiaro.domain.warnings.WarningLevel.YELLOW
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * The words of the Aeronautica Militare's awareness levels (Fase 20). The claim worth a test
+ * of its own: **no sentence here says «allerta»**, which is the Protezione Civile's word and
+ * the one the issuer's own CAP asks not to be read into its levels.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "it")
+class AwarenessTextTest {
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val rome: ZoneId = ZoneId.of("Europe/Rome")
+    private val clock: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+    private val it: Locale = Locale.ITALIAN
+
+    /** 4 dic 2026, 10:00 in Rome. */
+    private val now: Instant = Instant.parse("2026-12-04T09:00:00Z")
+
+    private fun window(onset: String, expires: String, level: WarningLevel = YELLOW) =
+        AwarenessWindow(level, Instant.parse(onset), Instant.parse(expires))
+
+    private fun hazard(hazard: AwarenessHazard, level: WarningLevel = YELLOW) =
+        HazardAwareness(hazard, listOf(window("2026-12-04T00:00:00Z", "2026-12-04T11:59:00Z", level)))
+
+    private fun place(vararg hazards: HazardAwareness, unread: Boolean = false) =
+        PlaceAwareness("Lombardia", hazards.toList(), unread, sentAt = Instant.parse("2026-12-03T09:34:03Z"))
+
+    @Test
+    fun `one phenomenon, one level`() {
+        assertEquals("Livello giallo per nebbia", AwarenessText.sentence(context, place(hazard(FOG))))
+    }
+
+    @Test
+    fun `a clause a level, the highest first, and a list read as a list`() {
+        assertEquals(
+            "Livello arancione per vento, giallo per neve e ghiaccio e nebbia",
+            AwarenessText.sentence(context, place(hazard(WIND, ORANGE), hazard(SNOW_ICE), hazard(FOG)))
+        )
+        assertEquals(
+            "Livello giallo per vento, temporali e nebbia",
+            AwarenessText.sentence(
+                context, place(hazard(WIND), hazard(AwarenessHazard.THUNDERSTORM), hazard(FOG))
+            )
+        )
+    }
+
+    @Test
+    fun `a region nothing could be read of says so`() {
+        assertEquals(
+            "Segnalazioni dell'Aeronautica Militare non leggibili",
+            AwarenessText.sentence(context, place(unread = true))
+        )
+    }
+
+    @Test
+    fun `nothing here says allerta`() {
+        val all = AwarenessHazard.entries.map { hazard(it, WarningLevel.RED) }
+        listOf(place(*all.toTypedArray()), place(hazard(FOG)), place(unread = true)).forEach {
+            assertFalse(AwarenessText.sentence(context, it).contains("allerta", ignoreCase = true))
+        }
+    }
+
+    @Test
+    fun `under way - until its hour, the fifty-ninth minute said as the hour it means`() {
+        // Until 12:59 in Rome today, the issuer's way of writing 13.
+        assertEquals(
+            "fino alle 13:00",
+            AwarenessText.whenPhrase(context, window("2026-12-03T19:00:00Z", "2026-12-04T11:59:00Z"), now, rome, clock, it)
+        )
+        assertEquals(
+            "fino a domani alle 13:00",
+            AwarenessText.whenPhrase(context, window("2026-12-04T00:00:00Z", "2026-12-05T11:59:00Z"), now, rome, clock, it)
+        )
+        assertEquals(
+            "fino a dom 6 alle 18:30",
+            AwarenessText.whenPhrase(context, window("2026-12-04T00:00:00Z", "2026-12-06T17:30:00Z"), now, rome, clock, it)
+        )
+    }
+
+    @Test
+    fun `a window that ends with its day ends at midnight, of that day`() {
+        // 23:59 in Rome on Saturday the 5th: not «dom 6 alle 00:00».
+        assertEquals(
+            "fino a mezzanotte",
+            AwarenessText.whenPhrase(context, window("2026-12-04T00:00:00Z", "2026-12-04T22:59:00Z"), now, rome, clock, it)
+        )
+        assertEquals(
+            "fino a domani a mezzanotte",
+            AwarenessText.whenPhrase(context, window("2026-12-04T00:00:00Z", "2026-12-05T22:59:00Z"), now, rome, clock, it)
+        )
+        assertEquals(
+            "fino a dom 6 a mezzanotte",
+            AwarenessText.whenPhrase(context, window("2026-12-04T00:00:00Z", "2026-12-06T23:00:00Z"), now, rome, clock, it)
+        )
+        assertEquals(
+            "Oggi, 01:00 – mezzanotte",
+            AwarenessText.range(
+                context, window("2026-12-04T00:00:00Z", "2026-12-04T22:59:00Z"),
+                now.atZone(rome).toLocalDate(), rome, clock, it
+            )
+        )
+    }
+
+    @Test
+    fun `to come - from its hour`() {
+        assertEquals(
+            "dalle 20:00",
+            AwarenessText.whenPhrase(context, window("2026-12-04T19:00:00Z", "2026-12-05T11:59:00Z"), now, rome, clock, it)
+        )
+        assertEquals(
+            "da domani alle 01:00",
+            AwarenessText.whenPhrase(context, window("2026-12-05T00:00:00Z", "2026-12-05T11:59:00Z"), now, rome, clock, it)
+        )
+    }
+
+    @Test
+    fun `a window whole, for the sheet`() {
+        val today = now.atZone(rome).toLocalDate()
+        assertEquals(
+            "Domani, 01:00 – 13:00",
+            AwarenessText.range(context, window("2026-12-05T00:00:00Z", "2026-12-05T11:59:00Z"), today, rome, clock, it)
+        )
+        assertEquals(
+            "Ieri 20:00 – oggi 13:00",
+            AwarenessText.range(context, window("2026-12-03T19:00:00Z", "2026-12-04T11:59:00Z"), today, rome, clock, it)
+        )
+        assertEquals(
+            "Oggi 01:00 – domani 13:00",
+            AwarenessText.range(context, window("2026-12-04T00:00:00Z", "2026-12-05T11:59:00Z"), today, rome, clock, it)
+        )
+    }
+}

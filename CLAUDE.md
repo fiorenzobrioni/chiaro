@@ -299,6 +299,19 @@ says why a value is what it is, not which sister has it too.
   followed; `StoredDataSweep` empties a place no longer followed after a week, and the
   rules' latches of a removed place or a deleted rule go at the next commit. A new thing
   written to disk comes with its bound, or it is a leak.
+- **Two voices on the weather's dangers in Italy, never one** (4 Dec 2026, the committente,
+  Fase 20; it changes his decision of 9 Sep 2026 that MeteoAlarm's Italian feed is not read).
+  The **alert** is the Protezione Civile's (`Warning*`, the bulletin, «Allerta gialla»). The
+  Aeronautica Militare's levels, read from MeteoAlarm's Italian feed, are a separate model
+  (`Awareness*`): a level for a whole region that says how intense a phenomenon will be, and
+  its own CAP says it is not the official alert. So the two are never merged into one level,
+  an awareness is **never called «allerta»** on any surface (`AwarenessTextTest` fails over
+  it), and it always carries its region and its issuer. A yellow is a quiet row, an orange or
+  a red takes the level's colour. The source **fails closed**: a region with entries the app
+  could not read is «not readable» on screen, never a silence; level and phenomenon are read
+  only from the CAP's `awareness_level` and `awareness_type` numbers, never from the Atom's
+  prose. One look an hour at most, in the shared job, and only with a place in Italy
+  (`PLANNING.md`, «Fase 20»; DESIGN §8.13b).
 - **The engines are tested, and they are Chiaro's.** They came from tweather and have been
   this app's own since 23 set 2026: change them here, with their tests, for what Chiaro
   needs. There is no upstream to keep in step with and no shared core to extract.

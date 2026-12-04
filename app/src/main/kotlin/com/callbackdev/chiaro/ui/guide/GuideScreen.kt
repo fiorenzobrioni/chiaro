@@ -270,6 +270,12 @@ private fun GuideContent(onOpenSkyGuide: () -> Unit, modifier: Modifier = Modifi
             stringResource(R.string.guide_alerts_official_body, AlertHours.clock(16, is24h, locale))
         )
         Caption(stringResource(R.string.guide_alerts_official_credit))
+        // The second voice (Fase 20): what it is, what it is not, and its own attribution.
+        Feature(
+            stringResource(R.string.guide_alerts_awareness_title),
+            stringResource(R.string.guide_alerts_awareness_body)
+        )
+        Caption(stringResource(R.string.guide_alerts_awareness_credit))
 
         Chapter(Icons.Outlined.LocationOn, stringResource(R.string.guide_places_title))
         Paragraph(stringResource(R.string.guide_places_p1))

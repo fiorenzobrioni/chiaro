@@ -563,7 +563,7 @@
     <string name="settings_source_code_note">Software libero, GPL-3.0, su GitHub</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_headline">Niente account, niente pubblicità, niente tracciamento.</string>
-    <string name="settings_privacy_body">Chiaro non ha un server suo: luoghi, avvisi e impostazioni restano sul telefono. A Open-Meteo va solo il luogo di cui chiedi il meteo, o che cerchi, arrotondato a circa un chilometro se è la tua posizione; il bollettino delle allerte ufficiali arriva dal repository GitHub della Protezione Civile, senza alcun luogo. Nessun identificativo.</string>
+    <string name="settings_privacy_body">Chiaro non ha un server suo: luoghi, avvisi e impostazioni restano sul telefono. A Open-Meteo va solo il luogo di cui chiedi il meteo, o che cerchi, arrotondato a circa un chilometro se è la tua posizione; il bollettino delle allerte ufficiali arriva dal repository GitHub della Protezione Civile, senza alcun luogo; i livelli dell\'Aeronautica Militare da MeteoAlarm, che vede al più la regione dei tuoi luoghi in Italia. Nessun identificativo.</string>
     <string name="settings_reset">Ripristina le impostazioni predefinite</string>
     <string name="settings_reset_dialog_title">Ripristinare le impostazioni predefinite?</string>
     <string name="settings_reset_dialog_body">Tutto torna come al primo avvio: unità, aspetto, frequenza di aggiornamento, promemoria del cielo e gli interruttori degli avvisi, comprese le allerte ufficiali. Gli avvisi che avevi spento si riaccendono. I tuoi luoghi, gli avvisi che hai scritto e il tuo storico non vengono toccati.</string>
@@ -660,6 +660,11 @@
     <string name="guide_alerts_official_credit">Fonte: Dipartimento della Protezione Civile, CC BY 4.0.</string>
     <string name="settings_credit_warnings">Allerte ufficiali</string>
     <string name="settings_credit_warnings_note">Dipartimento della Protezione Civile, CC BY 4.0</string>
+    <string name="settings_credit_awareness">Fenomeni intensi</string>
+    <string name="settings_credit_awareness_note">Aeronautica Militare, tramite MeteoAlarm</string>
+    <string name="guide_alerts_awareness_title">I livelli dell\'Aeronautica Militare</string>
+    <string name="guide_alerts_awareness_body">Per i luoghi in Italia Chiaro legge anche i livelli che il Servizio Meteorologico dell\'Aeronautica Militare pubblica su MeteoAlarm: vento, neve e ghiaccio, temporali, nebbia, caldo e freddo intensi, in giallo, arancione o rosso. Valgono per l\'intera regione e dicono quanto sarà intenso il fenomeno, non che cosa farà al territorio: non sono l\'allerta ufficiale, che resta quella della Protezione Civile. Compaiono in Oggi sotto l\'allerta, con la regione e l\'ora fino a cui valgono. Un giallo sta su una riga discreta, un arancione o un rosso prende il colore del livello; toccando la riga si aprono tutti i fenomeni con le loro ore. Se ci sono segnalazioni che Chiaro non riesce a leggere, la riga lo dice invece di tacere.</string>
+    <string name="guide_alerts_awareness_credit">Fonte: Servizio Meteorologico dell\'Aeronautica Militare, tramite MeteoAlarm (EUMETNET).</string>
     <!-- Le linee delle costellazioni (Fase 16.5): la BSD chiede la nota, che sta in licenses/. -->
     <string name="settings_credit_constellations">Linee delle costellazioni</string>
     <string name="settings_credit_constellations_note">d3-celestial di Olaf Frohn, BSD a 3 clausole, adattate per Chiaro</string>
@@ -1535,6 +1540,51 @@
     <string name="warning_sheet_note_title">Nota del bollettino</string>
     <string name="warning_sheet_source">Dipartimento della Protezione Civile · bollettino del giorno %1$s, %2$s · CC BY 4.0</string>
     <string name="warning_sheet_open">Apri il bollettino</string>
+    <!-- I livelli dell'Aeronautica Militare (Fase 20, 4 dic 2026), da MeteoAlarm. Mai la parola
+         «allerta»: il CAP dell'emittente dice di non essere l'allerta ufficiale. -->
+    <string name="awareness_phrase_yellow">Livello giallo</string>
+    <string name="awareness_phrase_orange">Livello arancione</string>
+    <string name="awareness_phrase_red">Livello rosso</string>
+    <string name="awareness_hazard_wind">vento</string>
+    <string name="awareness_hazard_snow_ice">neve e ghiaccio</string>
+    <string name="awareness_hazard_thunderstorm">temporali</string>
+    <string name="awareness_hazard_fog">nebbia</string>
+    <string name="awareness_hazard_heat">caldo intenso</string>
+    <string name="awareness_hazard_cold">freddo intenso</string>
+    <string name="awareness_hazard_coastal">mareggiate</string>
+    <string name="awareness_hazard_forest_fire">incendi boschivi</string>
+    <string name="awareness_hazard_avalanche">valanghe</string>
+    <string name="awareness_hazard_rain">pioggia</string>
+    <string name="awareness_hazard_flood">allagamenti</string>
+    <string name="awareness_hazard_rain_flood">pioggia e allagamenti</string>
+    <string name="awareness_unread">Segnalazioni dell\'Aeronautica Militare non leggibili</string>
+    <string name="awareness_until_today">fino alle %1$s</string>
+    <string name="awareness_until_tomorrow">fino a domani alle %1$s</string>
+    <string name="awareness_until_day">fino a %1$s alle %2$s</string>
+    <string name="awareness_until_today_midnight">fino a mezzanotte</string>
+    <string name="awareness_until_tomorrow_midnight">fino a domani a mezzanotte</string>
+    <string name="awareness_until_day_midnight">fino a %1$s a mezzanotte</string>
+    <string name="awareness_midnight">mezzanotte</string>
+    <string name="awareness_from_today">dalle %1$s</string>
+    <string name="awareness_from_tomorrow">da domani alle %1$s</string>
+    <string name="awareness_from_day">da %1$s alle %2$s</string>
+    <string name="awareness_banner_detail">%1$s, %2$s · Aeronautica Militare</string>
+    <string name="awareness_banner_detail_unread">%1$s · Aeronautica Militare</string>
+    <string name="awareness_day_today">oggi</string>
+    <string name="awareness_day_tomorrow">domani</string>
+    <string name="awareness_day_yesterday">ieri</string>
+    <string name="awareness_range_one_day">%1$s, %2$s – %3$s</string>
+    <string name="awareness_range_days">%1$s %2$s – %3$s %4$s</string>
+    <string name="awareness_sheet_title">Fenomeni intensi</string>
+    <string name="awareness_sheet_where">Regione %1$s · Aeronautica Militare</string>
+    <string name="awareness_sheet_window_level">%1$s · %2$s</string>
+    <string name="awareness_sheet_unread_all">Ci sono segnalazioni per la regione, ma non è stato possibile leggerle. Si trovano sulla pagina dell\'emittente.</string>
+    <string name="awareness_sheet_unread_some">Ci sono altre segnalazioni per la regione che non è stato possibile leggere. Si trovano sulla pagina dell\'emittente.</string>
+    <string name="awareness_sheet_meaning_title">Cosa vuol dire</string>
+    <string name="awareness_sheet_meaning">Dice quanto sarà intenso il fenomeno sull\'intera regione, non in un punto preciso, e non valuta i suoi effetti sul territorio. Non è l\'allerta ufficiale, che in Italia è quella della Protezione Civile.</string>
+    <string name="awareness_sheet_source">Servizio Meteorologico dell\'Aeronautica Militare, tramite MeteoAlarm</string>
+    <string name="awareness_sheet_source_issued">Servizio Meteorologico dell\'Aeronautica Militare, tramite MeteoAlarm · emesso il %1$s, %2$s</string>
+    <string name="awareness_sheet_open">Apri MeteoAlarm</string>
 
     <string name="alerts_group_warnings">Allerte ufficiali</string>
     <string name="warning_card_none_detail">Bollettino %1$s</string>

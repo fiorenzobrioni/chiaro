@@ -372,6 +372,18 @@ warning is stated once, on the Alerts screen, where it is the answer somebody ca
 rows carry no marker for it (measured out of room at 360dp, DESIGN §8.5) — the banner names the
 day.
 
+**The Aeronautica Militare's levels** sit right under it, in Italy, on the days the region has one
+(decided 4 dic 2026, §12.8; DESIGN §8.13b): a second voice, never a second alert. Two lines like
+the banner's — "Livello giallo per nebbia", then "Lombardia, fino alle 13:00 · Aeronautica
+Militare" — and a different weight on purpose: a yellow is a row on the cards' own ground with only
+its mark on the level's color, because a yellow for fog over a whole region is a fact of many
+winter days and not the page's alarm; an orange or a red takes the level's color as the banner
+does. The word is never "allerta", which is the Protezione Civile's and the one the issuer's own
+document asks not to be read into its levels; the region is in the sentence because the level is
+the region's and the hour's state on the same page is the place's, and the two need not agree. A
+sheet behind it gives every phenomenon with its hours, what such a level is and is not, who says
+it and when. A region with entries the app could not read says "not readable" rather than nothing.
+
 ### 5.3 Sky
 
 The differentiator with the most engineering already behind it.
@@ -1117,8 +1129,12 @@ civil-protection instruction is a sentence nobody signed.
   kilobytes of CAP a day fetched inside the same periodic job, never on their own timer; elsewhere,
   from Fase 12, MeteoAlarm's per-country Atom and CAP feeds (terms equivalent to CC BY 4.0 plus the
   issuer's name and the time of issue, both of which the banner prints anyway). In Italy the
-  Protezione Civile is the only voice: MeteoAlarm's Italian feed says of itself that it is not the
-  official alert.
+  Protezione Civile is the only *alert*: MeteoAlarm's Italian feed says of itself that it is not
+  the official one. Since 4 dic 2026 that feed is read too, as what it is: the Aeronautica
+  Militare's intensity levels by region, a second voice with its own model and its own row (§5.2,
+  §12.8). One look an hour at most, inside the same periodic job and only with a place in Italy:
+  one request when nothing changed, the feed (11 KB) and a 4 KB document per new entry of the
+  reader's regions when something did. The host sees at most the region of a place.
 - **Privacy**: no account, no analytics, no crash reporting that leaves the device without consent,
   no advertising ID, coarse location only and only when the reader turns it on. The privacy policy
   fits in a paragraph, and that paragraph is a feature on the store page.
@@ -1240,6 +1256,19 @@ The first is settled and recorded here with its reason, as the series does. The 
    match is an uncovered place, not a quiet one — and it needs its country table verified against
    the live feeds rather than against a hand-written list. `PLANNING.md`, Fase 12, carries the
    measurements, the audit and the Slovenian case in full.
+
+   **Changed 4 dic 2026 (the committente, Fase 20): the Italian feed is read.** Not as an alert,
+   and not instead of anything. The reason of 9 set stands — the Aeronautica Militare's document
+   says it is not the official alert — and becomes the rule of how it is shown: a separate model
+   beside the Protezione Civile's, never merged with it and never called "allerta"; a level over a
+   whole region, said with the region and the issuer. What changed is the weighing: fog, wind,
+   heat and cold have no Protezione Civile bulletin at all, the other weather apps carry these
+   levels, and somebody about to drive across a region wants the general picture even when it is
+   not their village's. It returns **failing closed**, as the paragraph above asked: a region
+   with entries that could not be read is "not readable" on screen, and the table of the twenty
+   regions is checked against MeteoAlarm's own geocode list and against the app's bundled zones.
+   Italy only; the rest of Europe stays where §12.9 and `PLANNING.md` left it. Not measured yet:
+   how often a yellow is on and how often the airports agree with it (Fase 20, step 20.5).
 
 9. **Global warnings — examined 11 set 2026, and the answer is that MeteoAlarm is not the thing
    to replace.** Two WMO properties were weighed while Fase 12 was on the bench.

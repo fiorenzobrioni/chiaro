@@ -85,7 +85,7 @@ and the launcher are not in the pictures. The command that redraws them is in [B
 - 🌅 **Sky**: tonight's sky with its verdict and the night as a ribbon to drag, the moments ahead with a compass for where to look, and a catalog of 62, all computed on the phone.
 - 🔭 **Explore the sky**: the night on the whole screen, from the horizon to straight overhead. Drag it, pinch it, change the hour or the night. Tap the moon, a planet or a star to read what it is, where it stands and when it rises and sets. A list says what is worth seeing, the constellations are traced and named, and the sky follows the phone when you point it.
 - 🔔 **Sky reminders**: a bell on any moment, quiet when clouds will hide it.
-- 🇮🇹 **Official warnings**: the Protezione Civile bulletin, located by where a place is, offline too.
+- 🇮🇹 **Official warnings**: the Protezione Civile bulletin, located by where a place is, offline too. Under it, the Aeronautica Militare's levels for the region (fog, wind, snow, heat, cold), said as what they are: a level for a whole region, not the official alert.
 - ⚠️ **Alerts**: four ready-made switches, plus your own rules written as sentences: what to watch (now, the next hours, today or tomorrow, the millimetres that will fall included), the hours they may ring in, where they hold (the place you have open, or one saved place whatever you are looking at), and whether each one is true right now.
 - 📍 **Places**: saved places side by side, search as you type, optional coarse location.
 - 🏠 **Three widgets**: At a glance (the next hours and days as it grows), In words, and The window (the sky of this hour with the moon and the stars where they stand, and the moments you follow under it), each configured on its own: the sky, a plain card or one of seven colours, flat or with a finish (Glow, Glass, Aurora).
@@ -117,6 +117,7 @@ and the launcher are not in the pictures. The command that redraws them is in [B
 | Air quality, pollen *(Europe only)* | Open-Meteo Air Quality API |
 | Place search | Open-Meteo Geocoding API |
 | Official warnings *(Italy only)* | Dipartimento della Protezione Civile |
+| Intensity levels by region *(Italy only)* | Servizio Meteorologico dell'Aeronautica Militare, through MeteoAlarm |
 | Sun, moon, planets, stars, twilight, meteor peaks, the verdicts | computed on the device, offline |
 
 The icon and the word of each hour are Chiaro's own reading of the forecast's physical fields
@@ -244,7 +245,8 @@ Chiaro is one of five focused apps with the same look and the same rules:
 [GPL-3.0](./LICENSE) © 2026 Fiorenzo Brioni
 
 Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0); warning zones by the
-Dipartimento della Protezione Civile (CC BY 4.0).
+Dipartimento della Protezione Civile (CC BY 4.0); intensity levels by the Servizio Meteorologico
+dell'Aeronautica Militare, through [MeteoAlarm](https://meteoalarm.org/) (EUMETNET).
 [Google Sans](https://fonts.google.com/specimen/Google+Sans) and
 [Inter](https://github.com/rsms/inter) under the SIL Open Font License 1.1,
 [Meteocons](https://github.com/basmilius/meteocons) under MIT. Constellation lines from

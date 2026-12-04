@@ -7,6 +7,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.callbackdev.chiaro.domain.warnings.AwarenessFeed
+import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
+import com.callbackdev.chiaro.domain.warnings.AwarenessNotice
 import com.callbackdev.chiaro.domain.warnings.WarningBulletin
 import com.callbackdev.chiaro.domain.warnings.WarningHazard
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
@@ -91,6 +94,39 @@ class OfficialWarningStore(
         }
     }
 
+    /**
+     * The Aeronautica Militare's awareness feed as last read (Fase 20, 4 dic 2026). One
+     * document, replaced whole by each reading and holding only the areas of the reader's
+     * places with what is still ahead in them: its size is bounded by the feed's own day.
+     */
+    val awareness: Flow<AwarenessFeed?> = dataStore.data
+        .map { prefs -> prefs[Awareness]?.let(::decodeAwareness) }
+        .distinctUntilChanged()
+
+    /** When the awareness feed was last asked, success or failure. */
+    val awarenessAttempt: Flow<Instant?> = dataStore.data
+        .map { prefs -> prefs[AwarenessAttempt]?.let(Instant::ofEpochMilli) }
+        .distinctUntilChanged()
+
+    suspend fun setAwareness(feed: AwarenessFeed) {
+        dataStore.edit { prefs -> prefs[Awareness] = json.encodeToString(feed.toDto()) }
+    }
+
+    suspend fun markAwarenessAttempt(at: Instant) {
+        dataStore.edit { prefs -> prefs[AwarenessAttempt] = at.toEpochMilli() }
+    }
+
+    /** No place in Italy any more: the reading and its mark leave the disk with their owner. */
+    suspend fun clearAwareness() {
+        dataStore.edit { prefs ->
+            prefs.remove(Awareness)
+            prefs.remove(AwarenessAttempt)
+        }
+    }
+
+    private fun decodeAwareness(raw: String): AwarenessFeed? =
+        runCatching { json.decodeFromString<StoredAwarenessDto>(raw).toFeed() }.getOrNull()
+
     /** Called only after a successful post — an unposted warning can still fire. */
     suspend fun recordNotified(fingerprint: String) {
         dataStore.edit { prefs ->
@@ -114,6 +150,8 @@ class OfficialWarningStore(
         /** Written by builds before 14 ott 2026 and only ever removed now. */
         private fun failureLoggedKey(sourceId: String) = stringPreferencesKey("failure_logged_$sourceId")
         private val Notified = stringPreferencesKey("notified_fingerprints")
+        private val Awareness = stringPreferencesKey("awareness_it")
+        private val AwarenessAttempt = longPreferencesKey("awareness_it_last_attempt")
 
         /** Fingerprints carry the bulletin id and the level; a bulletin a day, a few
          * places, a few levels: forty covers weeks. */
@@ -178,3 +216,68 @@ private fun StoredBulletinDto.toStored() = StoredBulletin(
         }
     )
 )
+
+// --- the awareness feed: instants as ISO strings ------------------------------------
+
+@Serializable
+private data class StoredAwarenessDto(
+    val stamp: String,
+    val readAt: String,
+    val areas: List<String>,
+    val unread: List<String> = emptyList(),
+    val notices: List<StoredNoticeDto>
+)
+
+@Serializable
+private data class StoredNoticeDto(
+    val id: String,
+    val area: String,
+    val hazard: String,
+    val level: String,
+    val onset: String,
+    val expires: String,
+    val sent: String
+)
+
+private fun AwarenessFeed.toDto() = StoredAwarenessDto(
+    stamp = stamp,
+    readAt = readAt.toString(),
+    areas = areas.sorted(),
+    unread = unread.sorted(),
+    notices = notices.map {
+        StoredNoticeDto(
+            it.id, it.areaCode, it.hazard.name, it.level.name,
+            it.onset.toString(), it.expires.toString(), it.sent.toString()
+        )
+    }
+)
+
+private fun StoredAwarenessDto.toFeed(): AwarenessFeed {
+    // A phenomenon or a level this build does not know is not dropped as a bulletin's row
+    // is: its area becomes unread, because a notice that vanishes reads as a quiet region.
+    val lost = mutableSetOf<String>()
+    val read = notices.mapNotNull { row ->
+        val hazard = AwarenessHazard.entries.firstOrNull { it.name == row.hazard }
+        val level = WarningLevel.entries.firstOrNull { it.name == row.level && it != WarningLevel.NONE }
+        if (hazard == null || level == null) {
+            lost += row.area
+            return@mapNotNull null
+        }
+        AwarenessNotice(
+            id = row.id,
+            areaCode = row.area,
+            hazard = hazard,
+            level = level,
+            onset = Instant.parse(row.onset),
+            expires = Instant.parse(row.expires),
+            sent = Instant.parse(row.sent)
+        )
+    }
+    return AwarenessFeed(
+        stamp = stamp,
+        readAt = Instant.parse(readAt),
+        areas = areas.toSet(),
+        notices = read,
+        unread = unread.toSet() + lost
+    )
+}

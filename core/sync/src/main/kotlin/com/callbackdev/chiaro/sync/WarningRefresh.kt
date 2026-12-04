@@ -69,10 +69,14 @@ object WarningRefresh {
             // Stable identity, not cacheKey — the same rule the worker follows, so the two
             // paths cannot burn different fingerprints for one place.
             val cityKey = city.notificationKey
+            val saved = ServiceLocator.cityStore(context).cities.first()
+            // The Aeronautica Militare's awareness levels with it (Fase 20): the same
+            // screen asks, and a failure of one must not cost the other.
+            runCatching { AwarenessStep(context).run(places = listOf(city) + saved, force = force) }
             OfficialWarningsStep(context).run(
                 active = city,
                 cityKey = cityKey,
-                others = ServiceLocator.cityStore(context).cities.first(),
+                others = saved,
                 settings = ServiceLocator.settingsStore(context).settings.first().notifications,
                 // No notifiers: this run fetches, it does not speak.
                 notifiers = null,

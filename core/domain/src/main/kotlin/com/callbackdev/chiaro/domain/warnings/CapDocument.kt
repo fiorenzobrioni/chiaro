@@ -23,7 +23,13 @@ data class CapInfo(
     val onset: String?,
     val expires: String?,
     val severity: String?,
-    val areas: List<CapArea>
+    val areas: List<CapArea>,
+    /**
+     * `<parameter>`, `valueName → value`: where MeteoAlarm's profile puts the level and the
+     * type of an awareness (`awareness_level`, `awareness_type`). The Dipartimento's CAP has
+     * none.
+     */
+    val parameters: Map<String, String> = emptyMap()
 )
 
 /** One `<area>`: its description and its geocodes, `valueName → value`. */
