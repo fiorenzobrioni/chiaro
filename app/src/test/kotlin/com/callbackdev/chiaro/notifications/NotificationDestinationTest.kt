@@ -18,6 +18,11 @@ import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.domain.sky.SkyJobCatalog
 import com.callbackdev.chiaro.domain.sky.SkyVerdict
 import com.callbackdev.chiaro.domain.sky.SkyVerdictKind
+import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
+import com.callbackdev.chiaro.domain.warnings.AwarenessNotification
+import com.callbackdev.chiaro.domain.warnings.AwarenessWindow
+import com.callbackdev.chiaro.domain.warnings.HazardAwareness
+import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
 import com.callbackdev.chiaro.domain.warnings.WarningHazard
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
@@ -46,14 +51,18 @@ import org.robolectric.Shadows.shadowOf
  * alerts are the weather itself — its hours, its rain, its sentence — and that is Oggi,
  * not the screen carrying the switch that sent them.
  *
- * All four are posted into ONE manager on purpose, and the destinations are read back
+ * The Aeronautica Militare's level (20.3) is a card on Avvisi too, the head card's second
+ * answer, where its sheet opens from.
+ *
+ * All five are posted into ONE manager on purpose, and the destinations are read back
  * afterwards rather than one at a time. Every door into this app is now the same intent
  * ([ShellDestination]) and `PendingIntent` keys its cache on `filterEquals`, which
  * cannot see the extra the destination rides in — so the request code is the only thing
- * telling these four apart, and with `FLAG_UPDATE_CURRENT` a shared one would have the
+ * telling these apart, and with `FLAG_UPDATE_CURRENT` a shared one would have the
  * last notifier rewrite an earlier one's destination under a notification already on
- * the shade. Reading them back after all four exist is what catches that; asserting
- * each in its own test would not.
+ * the shade. Reading them back after all five exist is what catches that; asserting
+ * each in its own test would not. Three of them open Avvisi, where a shared code would
+ * leave every destination right and still be a collision: the codes are read too.
  */
 @RunWith(RobolectricTestRunner::class)
 class NotificationDestinationTest {
@@ -140,6 +149,25 @@ class NotificationDestinationTest {
         today
     )
 
+    private fun postAwareness() = AwarenessNotifier.notify(
+        context,
+        AwarenessNotification(
+            PlaceAwareness(
+                region = "Lombardia",
+                hazards = listOf(
+                    HazardAwareness(
+                        AwarenessHazard.FOG,
+                        listOf(AwarenessWindow(WarningLevel.YELLOW, now, now.plusSeconds(43_200)))
+                    )
+                ),
+                unread = false,
+                sentAt = now.minusSeconds(3_600)
+            ),
+            told = listOf("IT003:FOG:2026-09-21:YELLOW")
+        ),
+        now
+    )
+
     /** The destination a posted notification would open, read off its content intent. */
     private fun destinationOf(notification: Notification): ShellTab? =
         ShellDestination.of(shadowOf(notification.contentIntent).savedIntent)
@@ -148,20 +176,26 @@ class NotificationDestinationTest {
         notification.extras.getString(Notification.EXTRA_TITLE).orEmpty()
 
     @Test
-    fun `each notification opens the screen it is about, with all four on the shade`() {
+    fun `each notification opens the screen it is about, with all five on the shade`() {
         assertTrue("the sky reminder did not post", postSkyReminder())
         assertTrue("the alert did not post", postAlert())
         assertTrue("the rule did not post", postRule())
         assertTrue("the warning did not post", postWarning())
+        assertTrue("the Aeronautica's level did not post", postAwareness())
 
         val posted = shadowOf(manager).allNotifications
-        assertEquals("four notifications, four destinations", 4, posted.size)
+        assertEquals("five notifications, five destinations", 5, posted.size)
+        assertEquals(
+            "five request codes: a shared one rewrites another's destination",
+            5,
+            posted.map { shadowOf(it.contentIntent).requestCode }.toSet().size
+        )
 
         // Keyed by title so a reordering of the posts cannot make this pass by accident.
         val destinations = posted.associate { titleOf(it) to destinationOf(it) }
         val byTab = destinations.values.groupingBy { it }.eachCount()
         assertEquals("the sky reminder must be the only one on Cielo", 1, byTab[ShellTab.SKY])
-        assertEquals("the rule and the warning are both Avvisi", 2, byTab[ShellTab.ALERTS])
+        assertEquals("the rule, the warning and the level are Avvisi", 3, byTab[ShellTab.ALERTS])
         assertEquals("the built-in alert is the weather", 1, byTab[ShellTab.TODAY])
         assertEquals("nothing may open with no screen named", null, byTab[null])
     }
@@ -192,6 +226,12 @@ class NotificationDestinationTest {
     @Test
     fun `an official warning opens Avvisi`() {
         assertTrue(postWarning())
+        assertEquals(ShellTab.ALERTS, destinationOf(shadowOf(manager).allNotifications.single()))
+    }
+
+    @Test
+    fun `a level of the Aeronautica opens Avvisi`() {
+        assertTrue(postAwareness())
         assertEquals(ShellTab.ALERTS, destinationOf(shadowOf(manager).allNotifications.single()))
     }
 }

@@ -35,11 +35,12 @@ enum class ShellTab { TODAY, SKY, ALERTS }
  * cache keys on — cannot see the extra the destination rides in. With
  * `FLAG_UPDATE_CURRENT`, two callers sharing a request code would have the second
  * rewrite the first's destination, under a notification already sitting on the shade.
- * The four notifiers pass their own notification id, and those four id ranges are
- * disjoint and documented where each one is computed (1001-1004 the built-in alerts,
- * 2000-2999 the reader's rules, 3000-3999 the official warnings, 7000+ the sky
- * reminders); `NotificationDestinationTest` posts all four and reads the destinations
- * back, which is what a collision would break. The widgets are out of this: Glance
+ * The five notifiers pass their own notification id, and those five id ranges are
+ * disjoint and documented where each one is computed (1001-1005 the built-in alerts,
+ * 2000-2999 the reader's rules, 3000-3999 the official warnings, 4001-4020 the
+ * Aeronautica Militare's levels, 7000+ the sky reminders); `NotificationDestinationTest`
+ * posts all five, reads the destinations back and checks the request codes are five,
+ * which is what a collision would break. The widgets are out of this: Glance
  * stamps a `data` URI of its own per card, and `data` IS part of `filterEquals`.
  *
  * `FLAG_ACTIVITY_NEW_TASK` is here because a `PendingIntent` starts from outside an
