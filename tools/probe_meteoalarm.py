@@ -19,12 +19,8 @@ bollettino della Protezione Civile (`probe_dpc.py`), rifacendo in Python la lett
 
 **Un feed senza voci e' una risposta**, non un guasto: nessuna regione ha un livello oggi.
 **L'eta' di `<updated>` si scrive e non fa scattare niente**: il 4 dic 2026 si e' mosso anche a voci
-ferme, ma non e' misurato se si muove in un giorno senza segnalazioni; la registrazione del 20.5
-(`record_awareness.py`) lo dira', e allora potra' diventare una sentinella come l'eta' del
-bollettino.
-
-Le funzioni di lettura (`read_feed`, `read_cap`) le usano anche la registrazione e la sua analisi
-(`record_awareness.py`, `analyze_awareness.py`): una lettura sola del formato, in Python.
+ferme, ma non e' noto se si muove in un giorno senza segnalazioni, e una sentinella su un'eta' non
+nota scatterebbe a vuoto. Le righe della sonda, mese dopo mese, lo diranno.
 
 Solo libreria standard di Python 3.9+. Da solo stampa il rapporto e esce con 1 se la sentinella
 scatta; importato da `probe_provider.py` entra nel suo JSON (campo `awareness`) e nella sua

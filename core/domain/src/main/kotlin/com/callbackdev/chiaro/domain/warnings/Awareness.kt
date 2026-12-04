@@ -391,8 +391,9 @@ object AwarenessEngine {
      * hours, six looks of the job's pace missed. One or two missed are a phone asleep; six
      * are a phone offline or a channel that does not answer, and the issuer writes once a
      * day, in the morning (10:14, 10:34 and 10:36 on 2, 3 and 4 dic 2026), so half a day
-     * without a look can be the day's issue missed. A judgement, not a measurement: step
-     * 20.5 records the feed's hours and this is read again against them.
+     * without a look can be the day's issue missed. A judgement, not a measurement: the
+     * levels are shown as the issuer writes them, and nothing of theirs is measured (the
+     * committente, 4 dic 2026, PLANNING «I livelli dell'Aeronautica così come sono»).
      */
     val StaleAfter: Duration = Duration.ofHours(6)
 
