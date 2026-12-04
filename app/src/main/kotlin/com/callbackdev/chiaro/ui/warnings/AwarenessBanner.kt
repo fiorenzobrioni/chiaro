@@ -1,7 +1,7 @@
 package com.callbackdev.chiaro.ui.warnings
 
 import android.content.Intent
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +25,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -39,6 +40,7 @@ import com.callbackdev.chiaro.ui.components.ChiaroSheet
 import com.callbackdev.chiaro.ui.format.currentLocale
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import com.callbackdev.chiaro.ui.theme.GroupCorner
+import com.callbackdev.chiaro.ui.theme.VerdictColors
 import com.callbackdev.chiaro.ui.warnings.WarningText.colors
 import java.time.Instant
 import java.time.ZoneId
@@ -51,9 +53,9 @@ import java.time.format.FormatStyle
  *
  * The same two lines as [WarningBanner] — what and how much, then where, when and who — and
  * a different weight on purpose. **A yellow sits on the page's own card ground**, with only
- * its mark on the level's colour: a level over a whole region, yellow for fog on many days of a
- * winter in the plain, is a fact of the day and not the page's alarm, and a full yellow
- * surface every morning is one nobody reads by February. **An orange or a red takes the
+ * its sign in the level's colours ([LevelSign]): a level over a whole region, yellow for fog on
+ * many days of a winter in the plain, is a fact of the day and not the page's alarm, and a full
+ * yellow surface every morning is one nobody reads by February. **An orange or a red takes the
  * level's container**, as the Dipartimento's banner does: those are the days it is rare.
  *
  * A region with entries none of which could be read draws too, on the card ground and with
@@ -107,22 +109,8 @@ fun AwarenessBanner(
                     modifier = Modifier.size(24.dp)
                 )
             } else {
-                // The level's own pair, ink on container, at the size of a mark: the yellow
-                // is measured as a ground for its ink (DESIGN §2.3), never as an ink on the
-                // card, where it stands 1.3:1 by day. No level (unread) wears `unknown`.
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(28.dp)
-                        .background(palette.container, RoundedCornerShape(8.dp))
-                ) {
-                    Icon(
-                        painter = painterResource(ChiaroIcons.warningMarkRes()),
-                        contentDescription = null,
-                        tint = palette.ink,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
+                // No level (unread) wears `unknown`.
+                LevelSign(palette)
             }
             Column(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -252,6 +240,47 @@ fun AwarenessSheet(
         }
     }
 }
+
+/**
+ * The warning mark as the sign on a road: the triangle **filled** with the level's container,
+ * its edge and its stroke in the level's ink (committente, 4 dic 2026: the mark alone, in the
+ * level's colour, in place of the first drawing's badge, a rounded square that read as a
+ * button). The fill is what makes it the level's colour, and the edge is what makes it a
+ * shape: a mark drawn in the yellow alone stands 1.3:1 on the card's ground by day, and the
+ * yellow is measured as a ground for its ink (DESIGN §2.3), never as an ink. By night the
+ * pair turns over, a bright edge on a dark fill, and the sign is still the same sign.
+ *
+ * The fill is the path of `ic_warning`'s triangle, on its 24 box; the drawing itself goes on
+ * top untouched, so the two cannot drift apart without [SignTriangle] saying where.
+ */
+@Composable
+private fun LevelSign(palette: VerdictColors) {
+    val fill = palette.container
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(SignSize)) {
+        Canvas(Modifier.size(SignSize)) {
+            val unit = size.width / 24f
+            val triangle = Path().apply {
+                SignTriangle.forEachIndexed { index, (x, y) ->
+                    if (index == 0) moveTo(x * unit, y * unit) else lineTo(x * unit, y * unit)
+                }
+                close()
+            }
+            drawPath(triangle, fill)
+        }
+        Icon(
+            painter = painterResource(ChiaroIcons.warningMarkRes()),
+            contentDescription = null, // the surface's own semantics say it
+            tint = palette.ink,
+            modifier = Modifier.size(SignSize)
+        )
+    }
+}
+
+/** The sign stands at a row's icon, not at a banner's mark: 32dp leaves the fill room to be seen. */
+private val SignSize = 32.dp
+
+/** The triangle of `ic_warning.xml`, «M12,4 L21,19.4 L3,19.4 Z», on its 24 box. */
+private val SignTriangle = listOf(12f to 4f, 21f to 19.4f, 3f to 19.4f)
 
 /** MeteoAlarm's own page for Italy, the address every CAP of the feed gives in `<web>` (4 dic 2026). */
 private const val IssuerUrl = "https://meteoalarm.org/it/live/region/IT"

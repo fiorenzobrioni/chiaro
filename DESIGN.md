@@ -3860,18 +3860,22 @@ the left, two lines (`titleMedium` over `bodyMedium`), the chevron. What differs
 and it differs by level:
 
 - **Yellow is quiet.** The ground is `surfaceContainer`, the cards' own; the lines are
-  `onSurface` over `onSurfaceVariant`; the level is a **badge**, 28dp with an 8dp corner in the
-  level's container, the warning mark at 16dp in the level's ink. A yellow for fog over a whole
-  region is on for many days of a winter in the plain: a full yellow surface every morning is one
-  nobody reads by February, and it would outshout a day the Protezione Civile says nothing. The
-  yellow is never an ink here: on the card's ground by day it stands at **1.3:1** (#FCC800 on
-  #F1EDE8, 1.34; on the blue scheme's #E6EFF9, 1.35). The badge is the measured pair of §2.3, ink
-  on container (5.7:1 by day, 5.9:1 by night), at the size of a mark; by night the badge's own
-  edge is faint on the card (1.6:1) and it is the mark that carries it.
+  `onSurface` over `onSurfaceVariant`; the level is a **sign**, 32dp: the warning mark as it
+  stands on a road, its triangle filled with the level's container, its edge and its stroke in
+  the level's ink. A yellow for fog over a whole region is on for many days of a winter in the
+  plain: a full yellow surface every morning is one nobody reads by February, and it would
+  outshout a day the Protezione Civile says nothing. The yellow is never an ink here: a mark
+  drawn in the yellow alone stands at **1.3:1** on the card's ground by day (#FCC800 on #F1EDE8,
+  1.34; on the blue scheme's #E6EFF9, 1.35). So the fill carries the hue and the edge carries
+  the shape: the ink on the card (#5C4700, 7.7:1 by day; #F4C100, 9.8:1 by night) and on its own fill (5.7:1), the
+  measured pair of §2.3. By night the pair turns over, a bright edge (#F4C100) around a dark
+  fill, and it is the same sign. The first drawing (4 dic 2026, the same day) was a badge, a
+  28dp rounded square in the container with the mark at 16dp: on a phone it read as a button,
+  and the committente asked for the mark alone, as the rows of Alerts carry theirs.
 - **Orange and red are loud.** The level's container as the ground and its ink for both lines
   and the mark at 24dp, exactly as §8.13: those are the days the level is rare.
 - **Not readable** (the region has entries, none could be read) draws the quiet row with the
-  badge in `unknown`, the one hueless pair: no level is not a level with a colour.
+  sign in `unknown`, the one hueless pair: no level is not a level with a colour.
 
 The first line is the sentence — "Livello giallo per nebbia", and with more than one grade a
 clause a level, the highest first: "Livello arancione per vento, giallo per neve e ghiaccio e

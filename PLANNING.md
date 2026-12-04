@@ -478,7 +478,7 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **La brina, dal vivo** (archivio 18, «19.3»; «La brina nella frase tranquilla della sera», 2 dic 2026): una sera serena e calma con l'aria sopra zero, sul telefono. Dopo il picco, se non c'è nebbia, vento o pioggia da dire, la frase di Oggi «Asciutto per i prossimi N giorni, brina stanotte» (o «Prossima pioggia…, brina stanotte»); di giorno, prima del picco, la massima come sempre; la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; il mattino dopo, il prato o il vetro dell'auto che dicono se era vero. Una sera con la pioggia di domani, che dice la pioggia. Una notte di gelo che resta «Gelo verso le…». L'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima. Provata dal committente fra il 2 e il 3 dic 2026 («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): la sera a Busnago «brina adesso» con la brina nei campi, due mattine di gelo con la brina su prati e auto a Cavenago e a Segrate, che l'app aveva dette «Gelo».
 - [ ] **La brina, quel che resta da vedere dal vivo** («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): una sera di sola brina con l'aria che resta sopra zero, e il mattino dopo il vetro dell'auto (le notti provate erano di gelo); la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; una sera con la pioggia di domani, che dice la pioggia; l'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
 - [x] **20.1** La fonte, il modello e Oggi: il feed italiano di MeteoAlarm letto per le regioni dei luoghi, i livelli dell'Aeronautica Militare come seconda voce, la riga su Oggi sotto l'allerta con il suo foglio, la guida, le fonti, la privacy (Fase 20). Fatto il 4 dic 2026 («Fase 20 — I livelli dell'Aeronautica Militare», «20.1»).
-- [ ] **20.1, sul telefono** («Fase 20», «Come è stato verificato»): un luogo in Lombardia, Piemonte, Veneto o Emilia-Romagna in un giorno di giallo per nebbia mostra la riga sotto l'hero, «Livello giallo per nebbia», con la regione, l'ora e «Aeronautica Militare»; il foglio con le finestre e «Cosa vuol dire»; un luogo in una regione senza segnalazioni non mostra niente; un luogo fuori dall'Italia non mostra niente; la riga va via da sola all'ora della scadenza. Il distintivo giallo sul fondo della card, di giorno e di notte, e su One UI. **Visto dal committente il 4 dic 2026** con l'APK della CI (PR #197), per un luogo in Lombardia: la riga «Livello giallo per nebbia» con «Lombardia, dalle 18:00…» («La riga dell'Aeronautica vista sul telefono», 4 dic 2026). Restano il foglio, una regione senza segnalazioni e un luogo all'estero, il distintivo di giorno e di notte, la riga che va via alla scadenza.
+- [ ] **20.1, sul telefono** («Fase 20», «Come è stato verificato»): un luogo in Lombardia, Piemonte, Veneto o Emilia-Romagna in un giorno di giallo per nebbia mostra la riga sotto l'hero, «Livello giallo per nebbia», con la regione, l'ora e «Aeronautica Militare»; il foglio con le finestre e «Cosa vuol dire»; un luogo in una regione senza segnalazioni non mostra niente; un luogo fuori dall'Italia non mostra niente; la riga va via da sola all'ora della scadenza. Il distintivo giallo sul fondo della card, di giorno e di notte, e su One UI. **Visto dal committente il 4 dic 2026** con l'APK della CI (PR #197), per un luogo in Lombardia: la riga «Livello giallo per nebbia» con «Lombardia, dalle 18:00…» («La riga dell'Aeronautica vista sul telefono», 4 dic 2026). Restano il foglio, una regione senza segnalazioni e un luogo all'estero, il distintivo di giorno e di notte, la riga che va via alla scadenza. **Tutti i punti verificati dal committente lo stesso giorno**, «tutto ok» («Il segno al posto del distintivo», 4 dic 2026); resta da vedere sul telefono il segno nuovo, e stasera la riga che passa a «fino a domani alle 08:00».
 - [ ] **20.2** Avvisi: la card della Protezione Civile dice anche i livelli dell'Aeronautica, con l'assenza detta («Nessun fenomeno intenso segnalato per la Lombardia») e l'età quando la lettura è vecchia. Su Oggi l'assenza resta silenzio, come per l'allerta: è Avvisi la pagina che risponde «e oggi?» (Fase 20, «I passi»).
 - [ ] **20.3** Arancione e rosso: un gradino nella frase dell'hero, e una notifica con il suo interruttore. Se l'interruttore nasce acceso e da quale livello lo decide il committente; il giallo non suona mai (Fase 20, «I passi»).
 - [ ] **20.4** I widget: se e come un arancione o un rosso dell'Aeronautica sta su un widget, accanto al segno dell'allerta (Fase 20, «I passi»). Da decidere con il committente prima di disegnare.
@@ -905,3 +905,31 @@ la regione dal luogo, la riga. La casella «20.1, sul telefono» resta aperta pe
 stato ancora guardato: il foglio, una regione senza segnalazioni e un luogo all'estero, il
 distintivo di giorno e di notte, la riga che cambia in «fino a domani alle 08:00» alle 18:00 e va
 via alla scadenza.
+
+## Il segno al posto del distintivo (committente, 4 dic 2026)
+
+Il committente ha verificato sul telefono tutti i punti della casella «20.1, sul telefono» (il
+foglio, una regione senza segnalazioni, un luogo all'estero, la guida, le impostazioni): «tutto
+ok». Il distintivo giallo si vede bene con il tema chiaro e con lo scuro, ma **non gli piace
+com'è disegnato**: vorrebbe il solo simbolo di pericolo, senza il riquadro, come lo portano le
+righe di Avvisi, nel colore dell'allerta.
+
+**Sul riquadro ha ragione**: un quadrato arrotondato con un segno dentro, a schermo, è un
+pulsante o l'icona di un'app, e nessun'altra riga della pagina porta il suo disegno in una
+scatola. **Sul solo giallo no, ed è una misura**: il segno disegnato nel giallo del livello sta a
+1,3:1 sul fondo della card di giorno (#FCC800 su #E6EFF9, 1,35), sotto il 3:1 che un segno deve
+avere; il giallo qui è misurato come fondo del suo inchiostro, non come inchiostro (DESIGN §2.3).
+
+Disegnati i quattro modi sulla stessa riga, di giorno e di notte, e guardati: il distintivo; il
+segno nel solo giallo (di giorno si perde); il segno nel solo inchiostro (regge, ma è bruno e non
+dice «giallo»); **il segno come il cartello di una strada**, il triangolo pieno del giallo del
+livello con il bordo e il tratto nel suo inchiostro. È entrato l'ultimo (`LevelSign` in
+`AwarenessBanner.kt`), a 32 dp: il pieno porta il colore, il bordo porta la forma (7,7:1 sul
+fondo, 5,7:1 sul suo pieno). Di notte la coppia si rovescia, bordo giallo acceso e pieno scuro, ed
+è il segno che il committente chiedeva. La riga «non leggibili» porta lo stesso segno in
+`unknown`. Arancione e rosso non cambiano: lì è la superficie a portare il colore, con il segno a
+24 dp come il banner dell'allerta. Il disegno `ic_warning` non è toccato: il pieno è il suo
+triangolo, disegnato sotto.
+
+Verificato sul disegno della riga vera, di giorno e di notte, con i cinque stati; non ancora sul
+telefono. DESIGN §8.13b riscritto.

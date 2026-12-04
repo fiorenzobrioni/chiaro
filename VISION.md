@@ -376,7 +376,7 @@ day.
 (decided 4 dic 2026, §12.8; DESIGN §8.13b): a second voice, never a second alert. Two lines like
 the banner's — "Livello giallo per nebbia", then "Lombardia, fino alle 13:00 · Aeronautica
 Militare" — and a different weight on purpose: a yellow is a row on the cards' own ground with only
-its mark on the level's color, because a yellow for fog over a whole region is a fact of many
+its sign in the level's colors, because a yellow for fog over a whole region is a fact of many
 winter days and not the page's alarm; an orange or a red takes the level's color as the banner
 does. The word is never "allerta", which is the Protezione Civile's and the one the issuer's own
 document asks not to be read into its levels; the region is in the sentence because the level is
