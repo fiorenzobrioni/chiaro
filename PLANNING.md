@@ -496,7 +496,7 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **20.5** La sonda e la misura: il feed nella sonda mensile, accanto al bollettino (`tools/probe_dpc.py`), e tre o quattro settimane registrate per contare quanti giorni un giallo per nebbia è acceso per regione e quante volte i METAR della regione gli danno ragione, il nord Italia per primo (Fase 20, «I passi», «Quel che non è misurato»). Fatti il 4 dic 2026 la sonda e gli strumenti («20.5 — La sonda e la registrazione dei livelli»): `probe_meteoalarm.py` nella sonda mensile, `record_awareness.py` ogni tre ore su un ramo suo, `analyze_awareness.py` contro i METAR. La misura è caduta il 4 dic 2026 per decisione del committente («I livelli dell'Aeronautica così come sono»): gli strumenti della registrazione sono stati tolti, la sonda resta.
 - [x] **20.5, la misura** (archivio 19, «20.5 — La sonda e la registrazione dei livelli», «Quel che resta»): dopo il merge, il primo sguardo del workflow `Record awareness` sul ramo `measurements/awareness-it`; dopo tre settimane almeno, `analyze_awareness.py` sul file, il nord per primo: quanti giorni il giallo per nebbia è acceso per regione, POD, FAR e CSI per ora e per giorno contro i METAR, e le ore del feed. Con quei numeri si rilegge la riga discreta del giallo (se acceso quasi sempre o sbagliato quasi sempre), `AwarenessEngine.StaleAfter` (sei ore, un giudizio) e se l'età di `<updated>` può fare da sentinella nella sonda; poi si decide se il workflow resta o va via. L'archivio di MeteoAlarm non serve: sta dietro un accesso («L'archivio di MeteoAlarm sta dietro un accesso», 4 dic 2026), e la registrazione in avanti resta la strada. **Non si fa** (4 dic 2026, il committente: «Non farei un check con misure per la nebbia»; «I livelli dell'Aeronautica così come sono»): i livelli si mostrano così come l'emittente li scrive, la registrazione e l'analisi sono tolte, la sonda resta.
 - [x] **20.6** La chiusura: le condizioni d'uso di MeteoAlarm rilette prima della release, il testo dell'emittente per livello nel foglio (se regge), le immagini del README se c'è qualcosa da mostrare, la rilettura (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.6 — La chiusura della Fase 20»): il testo dell'Aeronautica nel foglio, la frase sui ritardi, dieci minuti a schermo, «Cosa vuol dire» accorciata nel foglio e tolta dalla notifica; nessuna immagine nuova nel README.
-- [ ] **20.6, sul telefono** (archivio 19, «20.6 — La chiusura della Fase 20», «Come è stato verificato, e cosa no»): il foglio di un giallo per nebbia con «Cosa vuol dire» in due frasi, sotto il divisore il testo dell'Aeronautica in italiano (e in inglese con l'app in inglese), la fonte con l'ora di emissione, la frase sui ritardi, di giorno e di notte; la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti più di dieci minuti in un giorno di emissione che prendono il livello nuovo senza un tocco.
+- [ ] **20.6, sul telefono** (archivio 19, «20.6 — La chiusura della Fase 20», «Come è stato verificato, e cosa no»): il foglio di un giallo per nebbia con «Cosa vuol dire» in due frasi, sotto il divisore il testo dell'Aeronautica in italiano (e in inglese con l'app in inglese), la fonte con l'ora di emissione, la frase sui ritardi, di giorno e di notte; la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti più di dieci minuti in un giorno di emissione che prendono il livello nuovo senza un tocco; e la riga dell'Aeronautica su Oggi a ogni rientro, da un'altra schermata e dopo aver chiuso l'app, senza refresh («Oggi perdeva la riga dell'Aeronautica al rientro», 4 dic 2026).
 - [ ] **21.1** Il conto e la misura: quante righe avrebbe la card, giorno per giorno, e se la frase di oggi regge. Nessuna riga di codice dell'app (archivio 19, Fase 21, «21.1»).
 - [ ] **21.2** Il motore: `DayBrief` in `:core:domain`, uno per la card e per le due sintesi; i testi delle notifiche non cambiano di un carattere (archivio 19, Fase 21, «21.2»).
 - [ ] **21.3** Le tavole: la card disegnata sulla pagina vera nei suoi stati, due impaginazioni a confronto, approvate dal committente prima che entri una riga (archivio 19, Fase 21, «21.3»).
@@ -645,3 +645,49 @@ Il committente, il 4 dic 2026: «Si pusha tutto. Poi provo l'apk che viene creat
 test vecchi di questa fase segnali come fatti.» Segnate fatte le caselle «20.1, sul telefono»,
 «20.3, sul telefono» e «20.4, sul telefono». Resta aperta «20.6, sul telefono», che il committente
 prova con l'APK della CI di questo push.
+
+## Oggi perdeva la riga dell'Aeronautica al rientro: due preparazioni della pagina in gara (committente, 4 dic 2026)
+
+Il committente, il 4 dic 2026, con l'APK della CI del 20.6: «Quando rientro nell'app, se è passato
+tempo o se è stata chiusa non vedo più in Oggi la scheda con l'allerta del servizio
+dell'Aeronautica, mentre se passo nella schermata avvisi, lì vedo l'allerta attiva. Questo sia se
+la location è GPS o è un paese fisso […]. Se forzo refresh compare la scheda.» Lo stesso, meno
+preciso, l'aveva visto il giorno stesso con l'APK del 20.5: allora non era stato riprodotto.
+
+### La causa
+
+La pagina di Oggi è un flusso che gira su `Dispatchers.Default`. I suoi raccoglitori la rifanno
+(`push()`) da più thread insieme. Quando la pagina torna a schermo rispondono subito in due:
+- il bollettino della Protezione Civile;
+- i livelli dell'Aeronautica.
+
+Una costruzione della pagina (`TodayStateBuilder.build`) dura decine di millisecondi. Il push del
+bollettino poteva leggere i livelli quando ancora non c'erano, farsi sorpassare dal push dei
+livelli e spedire per ultimo. La pagina restava allora senza la riga fino al tick del minuto, o
+fino a un tocco. Avvisi non ne soffre: la sua pagina viene da un `combine`, che costruisce una
+volta sola.
+
+La gara c'era anche prima della Fase 20, fra il bollettino e le regole del lettore. Con una
+voce sola che entra di rado, però, non si era mai vista.
+
+### La correzione
+
+I push sono messi in fila (`Mutex` in `TodayViewModel.cityStates`): la costruzione che spedisce per
+ultima è anche l'ultima a leggere. Nient'altro cambia.
+
+### Come è stato verificato
+
+`TodayViewModelPushTest`, un test nuovo. Usa negozi veri su file, la Milano registrata del README
+come previsione (in cache dal primo giro, come un telefono che rientra), un thread vero per
+`viewModelScope` e una nebbia gialla in mano. La stessa pagina esce e rientra sedici volte, e la
+riga deve esserci ogni volta.
+- **Senza la correzione fallisce**: nella prova esplorativa la riga si perdeva in due rientri su
+  otto.
+- **Con la correzione passa.**
+- Dura circa due minuti: deve aspettare davvero i cinque secondi dopo cui la pagina smette di
+  ascoltare.
+
+Una pagina nuova a ogni giro non basta a riprodurla: il test lo ha mostrato, passando anche senza
+la correzione. Per questo il test fa uscire e rientrare la stessa pagina.
+
+Sul telefono va vista con l'APK della CI di questo push: è nella casella «20.6, sul telefono».

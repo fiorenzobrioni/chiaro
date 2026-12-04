@@ -48,6 +48,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * One page of the Today pager (VISION §5.1: swiping left/right moves between saved
@@ -337,7 +339,17 @@ class TodayViewModel(
             // reached waits for its weather (20 ott 2026); and whether one is waiting.
             var elsewhereKm: Int? = null
 
-            suspend fun push() {
+            // One page built at a time (4 dic 2026). This flow runs on Dispatchers.Default and
+            // its collectors push from several threads at once: the bulletin's and the
+            // awareness' both answer the moment the page comes back. A build takes tens of
+            // milliseconds, so the bulletin's push could read the awareness as still null, be
+            // overtaken by the awareness' own push, and send last: the page kept a state with
+            // no row of the Aeronautica until the minute tick or a pull (the committente, on
+            // the phone, on every return to Today; reproduced in TodayViewModelPushTest, two
+            // returns in eight). In line, the last build to send is the last to read.
+            val pushLock = Mutex()
+
+            suspend fun push() = pushLock.withLock {
                 val current = report
                 send(
                     if (current == null) {
