@@ -663,7 +663,7 @@
     <string name="settings_credit_awareness">Fenomeni intensi</string>
     <string name="settings_credit_awareness_note">Aeronautica Militare, tramite MeteoAlarm</string>
     <string name="guide_alerts_awareness_title">I livelli dell\'Aeronautica Militare</string>
-    <string name="guide_alerts_awareness_body">Per i luoghi in Italia Chiaro legge anche i livelli che il Servizio Meteorologico dell\'Aeronautica Militare pubblica su MeteoAlarm: vento, neve e ghiaccio, temporali, nebbia, caldo e freddo intensi, in giallo, arancione o rosso. Valgono per l\'intera regione e dicono quanto sarà intenso il fenomeno, non che cosa farà al territorio: non sono l\'allerta ufficiale, che resta quella della Protezione Civile. Compaiono in Oggi sotto l\'allerta, con la regione e l\'ora fino a cui valgono. Un giallo sta su una riga discreta, un arancione o un rosso prende il colore del livello; toccando la riga si aprono tutti i fenomeni con le loro ore. In Avvisi la card in alto li dice sempre, sotto l\'allerta: anche «Nessun fenomeno intenso segnalato», con l\'ora dell\'ultima lettura, e «Livelli non aggiornati» quando quella lettura è troppo vecchia per rispondere di adesso. Se ci sono segnalazioni che Chiaro non riesce a leggere, lo dice invece di tacere. Sempre in Avvisi c\'è il loro interruttore, «Avvisami dei fenomeni intensi»: una notifica per fenomeno e per giorno, per la regione del luogo, dal giallo o dall\'arancione. Il titolo dice il livello e la regione; il giallo arriva senza suono, e di notte nessuna di queste suona. Un arancione o un rosso diventa anche la frase della giornata, in Oggi e sui widget, quando la previsione del luogo non ha di suo un\'ora più grave da dire.</string>
+    <string name="guide_alerts_awareness_body">Per i luoghi in Italia Chiaro legge anche i livelli che il Servizio Meteorologico dell\'Aeronautica Militare pubblica su MeteoAlarm: vento, neve e ghiaccio, temporali, nebbia, caldo e freddo intensi, in giallo, arancione o rosso. Valgono per l\'intera regione e dicono quanto sarà intenso il fenomeno, non che cosa farà al territorio: non sono l\'allerta ufficiale, che resta quella della Protezione Civile. Compaiono in Oggi sotto l\'allerta, con la regione e l\'ora fino a cui valgono. Ogni livello prende il suo colore, come l\'allerta, e la riga dice sempre «Livello» e «Aeronautica Militare» dove l\'allerta dice «Allerta» e «Protezione Civile»; toccando la riga si aprono tutti i fenomeni con le loro ore. In Avvisi la card in alto li dice sempre, sotto l\'allerta: anche «Nessun fenomeno intenso segnalato», con l\'ora dell\'ultima lettura, e «Livelli non aggiornati» quando quella lettura è troppo vecchia per rispondere di adesso. Se ci sono segnalazioni che Chiaro non riesce a leggere, lo dice invece di tacere. Sempre in Avvisi c\'è il loro interruttore, «Avvisami dei fenomeni intensi»: una notifica per fenomeno e per giorno, per la regione del luogo, dal giallo o dall\'arancione. Il titolo dice il livello e la regione; il giallo arriva senza suono, e di notte nessuna di queste suona. Un arancione o un rosso diventa anche la frase della giornata, in Oggi e sui widget, quando la previsione del luogo non ha di suo un\'ora più grave da dire.</string>
     <string name="guide_alerts_awareness_credit">Fonte: Servizio Meteorologico dell\'Aeronautica Militare, tramite MeteoAlarm (EUMETNET). Sono possibili ritardi tra questa app e il sito www.meteoalarm.org: per le informazioni più aggiornate consulta www.meteoalarm.org.</string>
     <!-- Le linee delle costellazioni (Fase 16.5): la BSD chiede la nota, che sta in licenses/. -->
     <string name="settings_credit_constellations">Linee delle costellazioni</string>
@@ -1526,7 +1526,18 @@
     <string name="warning_day_tomorrow_short">domani</string>
     <string name="warning_zone_unnamed">una zona della regione %1$s</string>
     <string name="warning_banner_detail">%1$s · %2$s</string>
+    <string name="warning_banner_detail_stacked">%1$s\n%2$s</string>
     <string name="warning_banner_source">Protezione Civile, bollettino %1$s</string>
+    <string name="warning_banner_source_stacked">Protezione Civile,\nbollettino %1$s</string>
+    <!-- L'emittente e la sua ora sulle card dove la frase intera non sta su una riga
+         (5 dic 2026): l'emittente, una virgola e l'ora nel registro breve qui sotto, perché
+         la riga resti una riga invece di spezzarsi al suo interno. -->
+    <string name="warning_banner_source_short">Protezione Civile, %1$s</string>
+    <!-- Il registro breve di un'ora di emissione, per le due card: l'ora sola oggi, il
+         giorno solo se non è oggi, come fa la frase intera. -->
+    <string name="issued_short_today">ore %1$s</string>
+    <string name="issued_short_yesterday">ieri ore %1$s</string>
+    <string name="issued_short_day">%1$s, %2$s</string>
     <!-- Quando il bollettino è stato emesso, con la sua preposizione dentro: il giorno
          si dice solo se non è oggi (committente, 11 set 2026). La sola ora, che era
          quel che stampavamo, faceva leggere «delle 15:07» a mezzogiorno per un
@@ -1557,7 +1568,7 @@
     <string name="awareness_hazard_rain">pioggia</string>
     <string name="awareness_hazard_flood">allagamenti</string>
     <string name="awareness_hazard_rain_flood">pioggia e allagamenti</string>
-    <string name="awareness_unread">Segnalazioni dell\'Aeronautica Militare non leggibili</string>
+    <string name="awareness_unread">Segnalazioni non leggibili</string>
     <string name="awareness_until_today">fino alle %1$s</string>
     <string name="awareness_until_tomorrow">fino a domani alle %1$s</string>
     <string name="awareness_until_day">fino a %1$s alle %2$s</string>
@@ -1568,8 +1579,19 @@
     <string name="awareness_from_today">dalle %1$s</string>
     <string name="awareness_from_tomorrow">da domani alle %1$s</string>
     <string name="awareness_from_day">da %1$s alle %2$s</string>
-    <string name="awareness_banner_detail">%1$s, %2$s · Aeronautica Militare</string>
+    <string name="awareness_banner_detail">%1$s, %2$s · %3$s</string>
+    <string name="awareness_banner_detail_stacked">%1$s, %2$s\n%3$s</string>
+    <string name="awareness_banner_detail_split">%1$s,\n%2$s\n%3$s</string>
+    <string name="awareness_banner_issuer">Aeronautica Militare</string>
+    <string name="awareness_banner_source">Aeronautica Militare, %1$s</string>
+    <string name="awareness_banner_source_stacked">Aeronautica Militare,\n%1$s</string>
+    <!-- Quando i livelli sono stati emessi, sulla card dopo l'emittente: il giorno solo se
+         non è oggi, come la card della Protezione Civile dice quello del suo bollettino. -->
+    <string name="awareness_card_issued_today">emesso alle %1$s</string>
+    <string name="awareness_card_issued_yesterday">emesso ieri alle %1$s</string>
+    <string name="awareness_card_issued_day">emesso %1$s alle %2$s</string>
     <string name="awareness_banner_detail_unread">%1$s · Aeronautica Militare</string>
+    <string name="awareness_banner_detail_unread_stacked">%1$s\nAeronautica Militare</string>
     <string name="awareness_day_today">oggi</string>
     <string name="awareness_day_tomorrow">domani</string>
     <string name="awareness_day_yesterday">ieri</string>
@@ -1577,6 +1599,10 @@
     <string name="awareness_range_days">%1$s %2$s – %3$s %4$s</string>
     <string name="awareness_sheet_title">Fenomeni intensi</string>
     <string name="awareness_sheet_where">Regione %1$s · Aeronautica Militare</string>
+    <string name="awareness_sheet_where_stacked">Regione %1$s\nAeronautica Militare</string>
+    <string name="awareness_issued_today">Emesso oggi alle %1$s</string>
+    <string name="awareness_issued_yesterday">Emesso ieri alle %1$s</string>
+    <string name="awareness_issued_day">Emesso %1$s alle %2$s</string>
     <string name="awareness_sheet_window_level">%1$s · %2$s</string>
     <string name="awareness_sheet_unread_all">Ci sono segnalazioni per la regione, ma non è stato possibile leggerle. Si trovano sulla pagina dell\'emittente.</string>
     <string name="awareness_sheet_unread_some">Ci sono altre segnalazioni per la regione che non è stato possibile leggere. Si trovano sulla pagina dell\'emittente.</string>

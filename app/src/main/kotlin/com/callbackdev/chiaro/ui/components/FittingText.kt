@@ -16,6 +16,11 @@ import androidx.compose.ui.text.rememberTextMeasurer
  * never wraps — a wrap would make the row a line taller. When not even the last fits (a huge
  * type size), the last is drawn anyway and wraps, which keeps its words (§10).
  *
+ * A candidate may hold line breaks of its own (5 dic 2026): the warnings' cards break their
+ * second line where its phrases meet, «Oggi fino a mezzanotte» over «Protezione Civile, …»,
+ * rather than wherever the width falls. Every line of it is measured, and it fits when the
+ * widest does.
+ *
  * Only the drawing is chosen: what is spoken is the caller's to say, and should be the longest.
  */
 @Composable
@@ -31,7 +36,7 @@ fun FittingText(
         val max = constraints.maxWidth
         val chosen = remember(candidates, style, max, measurer) {
             candidates.firstOrNull { text ->
-                measurer.measure(text = text, style = style, maxLines = 1, softWrap = false).size.width <= max
+                measurer.measure(text = text, style = style, softWrap = false).size.width <= max
             } ?: candidates.last()
         }
         Text(text = chosen, style = style, color = color)

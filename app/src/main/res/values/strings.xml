@@ -690,7 +690,7 @@
     <string name="settings_credit_awareness">Intense weather</string>
     <string name="settings_credit_awareness_note">Aeronautica Militare, via MeteoAlarm</string>
     <string name="guide_alerts_awareness_title">The Aeronautica Militare\'s levels</string>
-    <string name="guide_alerts_awareness_body">For places in Italy Chiaro also reads the levels the Italian Air Force\'s Meteorological Service publishes on MeteoAlarm: wind, snow and ice, thunderstorms, fog, extreme heat and cold, in yellow, orange or red. They cover a whole region and say how intense the phenomenon will be, not what it will do to the ground: they are not the official alert, which stays the Protezione Civile\'s. They appear on Today under the warning, with the region and the hour they hold until. A yellow sits on a quiet row, an orange or a red takes the level\'s colour; tapping the row opens every phenomenon with its hours. On Alerts the card at the top always says them, under the warning: «No intense weather reported» too, with the hour of the last reading, and «Levels not up to date» when that reading is too old to answer about now. If there are notices Chiaro cannot read, it says so instead of staying silent. Alerts also has their switch, «Tell me about intense weather»: one notification per phenomenon and day, for the place\'s region, from yellow or from orange. The title says the level and the region; a yellow arrives without a sound, and at night none of these rings. An orange or a red also becomes the day\'s sentence, on Today and on the widgets, when the place\'s own forecast has no worse hour to tell.</string>
+    <string name="guide_alerts_awareness_body">For places in Italy Chiaro also reads the levels the Italian Air Force\'s Meteorological Service publishes on MeteoAlarm: wind, snow and ice, thunderstorms, fog, extreme heat and cold, in yellow, orange or red. They cover a whole region and say how intense the phenomenon will be, not what it will do to the ground: they are not the official alert, which stays the Protezione Civile\'s. They appear on Today under the warning, with the region and the hour they hold until. Each level takes its colour, as the warning does, and the row always says «level» and «Aeronautica Militare» where the warning says «warning» and «Protezione Civile»; tapping the row opens every phenomenon with its hours. On Alerts the card at the top always says them, under the warning: «No intense weather reported» too, with the hour of the last reading, and «Levels not up to date» when that reading is too old to answer about now. If there are notices Chiaro cannot read, it says so instead of staying silent. Alerts also has their switch, «Tell me about intense weather»: one notification per phenomenon and day, for the place\'s region, from yellow or from orange. The title says the level and the region; a yellow arrives without a sound, and at night none of these rings. An orange or a red also becomes the day\'s sentence, on Today and on the widgets, when the place\'s own forecast has no worse hour to tell.</string>
     <string name="guide_alerts_awareness_credit">Source: Italian Air Force Meteorological Service (Aeronautica Militare), via MeteoAlarm (EUMETNET). Time delays between this app and the www.meteoalarm.org website are possible: for the most up-to-date awareness information, please refer to www.meteoalarm.org.</string>
     <!-- The lines of the constellations (Fase 16.5): BSD asks for the notice, which is in licenses/. -->
     <string name="settings_credit_constellations">Constellation lines</string>
@@ -1575,7 +1575,18 @@
          code; a code must never reach a screen, so those print their region instead. -->
     <string name="warning_zone_unnamed">a zone in the %1$s region</string>
     <string name="warning_banner_detail">%1$s · %2$s</string>
+    <string name="warning_banner_detail_stacked">%1$s\n%2$s</string>
     <string name="warning_banner_source">Protezione Civile, bulletin %1$s</string>
+    <string name="warning_banner_source_stacked">Protezione Civile,\nbulletin %1$s</string>
+    <!-- The cards' issuer and its time where the whole phrase does not fit on one line
+         (5 Dec 2026): the issuer, a comma, and the time in the short register below, so
+         the line stays one line instead of breaking inside it. -->
+    <string name="warning_banner_source_short">Protezione Civile, %1$s</string>
+    <!-- The short register of an issue time, for both cards: the hour alone today, the day
+         only when it is not today, as the whole phrase does. -->
+    <string name="issued_short_today">%1$s</string>
+    <string name="issued_short_yesterday">yesterday %1$s</string>
+    <string name="issued_short_day">%1$s, %2$s</string>
     <!-- When the bulletin was issued, preposition included: the day is said only when
          it is not today. The hour alone read as today's to a reader meeting the
          previous afternoon's bulletin, which is the normal morning case. -->
@@ -1605,7 +1616,7 @@
     <string name="awareness_hazard_rain">rain</string>
     <string name="awareness_hazard_flood">flooding</string>
     <string name="awareness_hazard_rain_flood">rain and flooding</string>
-    <string name="awareness_unread">Notices from the Aeronautica Militare could not be read</string>
+    <string name="awareness_unread">Notices could not be read</string>
     <string name="awareness_until_today">until %1$s</string>
     <string name="awareness_until_tomorrow">until tomorrow at %1$s</string>
     <string name="awareness_until_day">until %1$s at %2$s</string>
@@ -1616,8 +1627,19 @@
     <string name="awareness_from_today">from %1$s</string>
     <string name="awareness_from_tomorrow">from tomorrow at %1$s</string>
     <string name="awareness_from_day">from %1$s at %2$s</string>
-    <string name="awareness_banner_detail">%1$s, %2$s · Aeronautica Militare</string>
+    <string name="awareness_banner_detail">%1$s, %2$s · %3$s</string>
+    <string name="awareness_banner_detail_stacked">%1$s, %2$s\n%3$s</string>
+    <string name="awareness_banner_detail_split">%1$s,\n%2$s\n%3$s</string>
+    <string name="awareness_banner_issuer">Aeronautica Militare</string>
+    <string name="awareness_banner_source">Aeronautica Militare, %1$s</string>
+    <string name="awareness_banner_source_stacked">Aeronautica Militare,\n%1$s</string>
+    <!-- When the levels were issued, on the card after the issuer: the day only when it is
+         not today, as the Protezione Civile's card says its bulletin's. -->
+    <string name="awareness_card_issued_today">issued at %1$s</string>
+    <string name="awareness_card_issued_yesterday">issued yesterday at %1$s</string>
+    <string name="awareness_card_issued_day">issued %1$s at %2$s</string>
     <string name="awareness_banner_detail_unread">%1$s · Aeronautica Militare</string>
+    <string name="awareness_banner_detail_unread_stacked">%1$s\nAeronautica Militare</string>
     <string name="awareness_day_today">today</string>
     <string name="awareness_day_tomorrow">tomorrow</string>
     <string name="awareness_day_yesterday">yesterday</string>
@@ -1625,6 +1647,10 @@
     <string name="awareness_range_days">%1$s %2$s – %3$s %4$s</string>
     <string name="awareness_sheet_title">Intense weather</string>
     <string name="awareness_sheet_where">%1$s region · Aeronautica Militare</string>
+    <string name="awareness_sheet_where_stacked">%1$s region\nAeronautica Militare</string>
+    <string name="awareness_issued_today">Issued today at %1$s</string>
+    <string name="awareness_issued_yesterday">Issued yesterday at %1$s</string>
+    <string name="awareness_issued_day">Issued %1$s at %2$s</string>
     <string name="awareness_sheet_window_level">%1$s · %2$s</string>
     <string name="awareness_sheet_unread_all">There are notices for the region, but they could not be read. They are on the issuer\'s page.</string>
     <string name="awareness_sheet_unread_some">There are more notices for the region that could not be read. They are on the issuer\'s page.</string>

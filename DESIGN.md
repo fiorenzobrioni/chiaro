@@ -3879,7 +3879,22 @@ banner opens the bulletin as the card does; it was `titleSmall` over `bodySmall`
 arancione per temporali", and with more than one grade "Allerta arancione per temporali,
 gialla per rischio idrogeologico", ordered by level and then by the issuer's own tie-break
 — over `bodySmall`: "Oggi fino a mezzanotte · Protezione Civile, bollettino delle 15:19".
-**One** TalkBack announcement for the whole thing, never four. It is drawn only when the
+**Where a line does not fit, it breaks where its phrases meet, never inside one** (the
+committente, 5 dic 2026: «attenzionare agli a capo indesiderati»). The title is set
+`balanced()`, lines of about one width: "Allerta gialla per / rischio idraulico", not
+"Allerta gialla per rischio / idraulico". The second line is a `FittingText` of four forms, the
+first that fits: on one line; the days over the source ("Oggi fino a mezzanotte" / "Protezione
+Civile, bollettino delle 07:40"); the days over the source in the **short register** ("Protezione
+Civile, ore 07:40", "…, ieri ore 15:07", "…, sab 5, 15:07": `WarningText.issuedShort`, the day
+only when it is not today, as the whole phrase); and only where even that does not fit (a large
+font), the source itself in two ("Protezione Civile," / "bollettino delle 07:40"). It had read
+"… · Protezione / Civile, …", and at 360dp left "07:40" alone. **The issuer and its time are one
+line** on every phone at the system's font (the committente, 5 dic 2026: «tutto su una riga»):
+"Protezione Civile, bollettino delle 07:40" is 256dp and the line at 360dp is 232, where "…, ore
+07:40" is 181 and "…, ieri ore 15:07" 201. The whole phrase wherever it fits, the short one only
+where it does not, so a reader at 412dp still reads "bollettino di ieri alle 15:07" (282 of 284).
+The AwarenessBanner under it breaks the same way, with the same short register (§8.13b). **One** TalkBack announcement for the
+whole thing, never four, which reads the line whole whatever form is drawn. It is drawn only when the
 highest level over the days still ahead is at least yellow and the bulletin has not
 expired; green is not announced here at all (§1.1), it is answered in Avvisi where somebody
 came to ask.
@@ -3968,46 +3983,76 @@ thirteen.
 **8.13b AwarenessBanner** and **AwarenessSheet** (Fase 20, 4 dic 2026) — the Aeronautica
 Militare's levels for the place's region, as they reach Today.
 
-One surface right under the WarningBanner (§8.13), and the same anatomy so the two read as one
-family: the full width of `PagePadding`, the 20dp `GroupCorner`, 56dp minimum height, a mark on
-the left, two lines (`titleMedium` over `bodyMedium`), the chevron. What differs is the weight,
-and it differs by level:
+One surface right under the WarningBanner (§8.13), **drawn as it is, at every level** (the
+committente, 5 dic 2026: «uniformarle», the Protezione Civile's card the model): the full width of
+`PagePadding`, the 20dp `GroupCorner`, 56dp minimum height, the warning mark at 24dp in the level's
+ink, two lines (`titleMedium`, set `balanced()`, over `bodyMedium`) in the same ink, the chevron,
+all on the level's container. A yellow is the banner's yellow, an orange its orange. What keeps the
+two voices apart is what they say, and it is never the same: «Livello» and «Aeronautica Militare»
+here, «Allerta» and «Protezione Civile» there, the alert's always first.
 
-- **Yellow is quiet.** The ground is `surfaceContainer`, the cards' own; the lines are
-  `onSurface` over `onSurfaceVariant`; the level is a **sign**, 32dp: the warning mark as it
-  stands on a road, its triangle filled with the level's container, its edge and its stroke in
-  the level's ink. A yellow for fog over a whole region is on for many days of a winter in the
-  plain: a full yellow surface every morning is one nobody reads by February, and it would
-  outshout a day the Protezione Civile says nothing. The yellow is never an ink here: a mark
-  drawn in the yellow alone stands at **1.3:1** on the card's ground by day (#FCC800 on #F1EDE8,
-  1.34; on the blue scheme's #E6EFF9, 1.35). So the fill carries the hue and the edge carries
-  the shape: the ink on the card (#5C4700, 7.7:1 by day; #F4C100, 9.8:1 by night) and on its own fill (5.7:1), the
-  measured pair of §2.3. By night the pair turns over, a bright edge (#F4C100) around a dark
-  fill, and it is the same sign. The first drawing (4 dic 2026, the same day) was a badge, a
-  28dp rounded square in the container with the mark at 16dp: on a phone it read as a button,
-  and the committente asked for the mark alone, as the rows of Alerts carry theirs.
-- **Orange and red are loud.** The level's container as the ground and its ink for both lines
-  and the mark at 24dp, exactly as §8.13: those are the days the level is rare.
-- **Not readable** (the region has entries, none could be read) draws the quiet row with the
-  sign in `unknown`, the one hueless pair: no level is not a level with a colour.
+- **Until 5 dic 2026 a yellow was quiet**: the cards' `surfaceContainer` with a **sign** of its
+  own, the mark's triangle filled with the yellow and edged in its ink (`LevelSign`; drawn yellow
+  alone, a mark stands at 1.3:1 on that ground, so the fill carried the hue and the edge the
+  shape). The reason was frequency: a yellow for fog over a whole region is on for many days of a
+  winter in the plain, and a full yellow surface every morning may stop being read. Stacked under
+  the WarningBanner the two read as two families, one icon 8dp wider than the other, two grounds,
+  two inks; the committente chose the one family, and the cost is that reason. If the winter shows
+  it, the road back is here.
+- **Not readable** (the region has entries, none could be read) draws the same card in `unknown`,
+  the one hueless pair: no level is not a level with a colour. Its title is «Segnalazioni non
+  leggibili»; the issuer is on its second line, where it was not split by a phone's width.
+- **On Alerts** (below) the same rule: every level on its container with the mark, and two
+  coloured answers stand **2dp apart**, as a group's segments do, the card's ground between them:
+  two yellows that touched read as one answer, and they are two voices.
 
 The first line is the sentence — "Livello giallo per nebbia", and with more than one grade a
 clause a level, the highest first: "Livello arancione per vento, giallo per neve e ghiaccio e
 nebbia". **Never "Allerta"**: that word is the banner's above it (`AwarenessTextTest` holds it).
-The second line is where, when and who: "Lombardia, fino alle 13:00 · Aeronautica Militare". The
-region is always there: the level is the region's. The hour is the one a reader says: the
-issuer's 12:59 is "fino alle 13:00", its 23:59 is "fino a mezzanotte" of the day it covers, never
-"00:00" of the day after. The level is a word before it is a colour, as everywhere (§2.3).
+The second line is where, when, who and **when it was issued**: "Lombardia, fino alle 13:00 ·
+Aeronautica Militare, emesso alle 10:33", as the banner above says its bulletin's (the committente,
+5 dic 2026: «aggiungi anche l'ora di emissione»; `AwarenessText.cardIssued`, the day only when it is
+not today: "emesso ieri alle 18:20", "emesso gio 3 alle 18:20"). The region is always there: the
+level is the region's. Where the card is too narrow for it, which on a phone is most days, a
+`FittingText` takes the first form that fits, fewer lines first and the whole phrase before the
+short one at the same count:
 
-The **sheet** (a `ChiaroSheet`): the title "Fenomeni intensi", the region and the issuer; each
-phenomenon as `titleMedium` with its level as a chip (the word on its container, 8dp corner) and
+1. on one line (a tablet);
+2. the region and the hour over the issuer and its time ("Lombardia, dalle 12:40" / "Aeronautica
+   Militare, emesso alle 10:33", from about 384dp);
+3. the same with the time in the **short register** of the banner above ("Aeronautica Militare,
+   ore 10:33", "…, ieri ore 18:20", "…, gio 3, 18:20"; `AwarenessText.issuedShort`), at 360dp,
+   where the whole phrase is 254dp of a 232dp line and the short one 199;
+4. and 5. for a long region and a long hour, the region over the hour ("Friuli-Venezia Giulia," /
+   "fino a domani alle 13:00"), with the whole time and then the short one;
+6. and 7. only where neither register fits (a large font on a narrow phone, or English at 360dp,
+   whose "yesterday 18:20" is 240dp), the time under the issuer ("Aeronautica Militare," /
+   "emesso ieri alle 18:20"), the region and its hour split only if they must too.
+
+**The issuer and its time are one line** in all but the last two, as the banner's, so that the
+two cards read alike (the committente: «uniformità e pulizia visiva»). The short register drops
+"emesso", never the day: "ore 10:33" is today's, any other day says itself. The line had wrapped
+wherever the width fell, "Aeronautica / Militare". A region nothing could be read of has no time to
+say: "Lombardia · Aeronautica Militare", or the issuer under the region at a large font. TalkBack
+reads the whole line, the issue time whole, whatever form is drawn. The
+hour is the one a reader says: the issuer's 12:59 is "fino alle 13:00", its 23:59 is "fino a
+mezzanotte" of the day it covers, never "00:00" of the day after. The level is a word before it is a colour, as everywhere (§2.3).
+
+The **sheet** (a `ChiaroSheet`): the title "Fenomeni intensi"; under it, at `bodyMedium` in
+`onSurfaceVariant`, the region and the issuer ("Regione Lombardia · Aeronautica Militare", or the
+issuer on a line of its own where a long region does not fit: "Friuli-Venezia Giulia", a phone,
+a large type) and **the time of issue**, the day always said ("Emesso oggi alle 10:33", "Emesso
+ieri alle 18:20", "Emesso gio 3 alle 18:20"). The time stood near the foot, in the credits' small
+type, until 5 dic 2026, when the committente asked for it higher up: how old a reading is comes
+before what it says. Each phenomenon as `titleMedium` with its level as a chip (the word on its container, 8dp corner) and
 each of its windows whole on `bodyMedium` ("Oggi, 01:00 – 13:00", "Oggi 20:00 – domani 13:00");
 the note for entries that could not be read; "Cosa vuol dire", `titleSmall` in `primary` over
 two sentences: the level is the whole region's, and it is not the official alert ("Quanto sarà
 intenso il fenomeno sull'intera regione. Non è l'allerta ufficiale, che è quella della Protezione
 Civile."). Under a divider, everything small, at `bodySmall` in `onSurfaceVariant`: the issuer's
-own text, the source with the time of issue, the disclaimer, then a text button to the issuer's
-page. No area code, no identifier and no acronym reaches either surface.
+own text, the source (who, in full: the time is under the title, and said once), the
+disclaimer, then a text button to the issuer's page. No area code, no identifier and no
+acronym reaches either surface.
 
 What sits under the divider is what MeteoAlarm's terms ask of whoever passes the levels on
 (20.6, 4 dic 2026; the terms of 15 mar 2024, §5), placed where it answers the contract without

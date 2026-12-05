@@ -29,9 +29,11 @@ import androidx.compose.ui.unit.sp
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
+import com.callbackdev.chiaro.ui.components.FittingText
 import com.callbackdev.chiaro.ui.format.currentLocale
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import com.callbackdev.chiaro.ui.theme.GroupCorner
+import com.callbackdev.chiaro.ui.theme.balanced
 import com.callbackdev.chiaro.ui.warnings.WarningText.colors
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -61,13 +63,29 @@ fun WarningBanner(
     val context = LocalContext.current
     val palette = warnings.maxLevel.colors
     val headline = WarningText.sentence(context, warnings)
-    val detail = stringResource(
-        R.string.warning_banner_detail,
-        WarningText.days(context, warnings.peakDays.map { it.date }, today)
-            .replaceFirstChar { it.titlecase(currentLocale()) },
+    val days = WarningText.days(context, warnings.peakDays.map { it.date }, today)
+        .replaceFirstChar { it.titlecase(currentLocale()) }
+    val issued = WarningText.issued(context, warnings.issuedAt, today, timeFmt)
+    val source = stringResource(R.string.warning_banner_source, issued)
+    val sourceShort = stringResource(
+        R.string.warning_banner_source_short,
+        WarningText.issuedShort(context, warnings.issuedAt, today, timeFmt, currentLocale())
+    )
+    val detail = stringResource(R.string.warning_banner_detail, days, source)
+    // Where the line does not fit, it breaks where its phrases meet and never inside one
+    // (committente, 5 dic 2026): on a phone it read «Oggi fino a mezzanotte · Protezione /
+    // Civile, bollettino delle 07:40», and at 360dp left «07:40» alone on a third line. So the
+    // days over the source; then the source in the short register, «Protezione Civile, ore
+    // 07:40», so the issuer and its time stay one line as on the Aeronautica Militare's card
+    // under it; and only where even that does not fit (a large font), the source in two.
+    // Drawn only: TalkBack reads [detail], the whole phrase.
+    val details = listOf(
+        detail,
+        stringResource(R.string.warning_banner_detail_stacked, days, source),
+        stringResource(R.string.warning_banner_detail_stacked, days, sourceShort),
         stringResource(
-            R.string.warning_banner_source,
-            WarningText.issued(context, warnings.issuedAt, today, timeFmt)
+            R.string.warning_banner_detail_stacked, days,
+            stringResource(R.string.warning_banner_source_stacked, issued)
         )
     )
     // The groups' corner (DESIGN §6, review of Today, 15 ott 2026): a banner of one statement
@@ -103,8 +121,8 @@ fun WarningBanner(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                Text(headline, style = MaterialTheme.typography.titleMedium, color = palette.ink)
-                Text(detail, style = MaterialTheme.typography.bodyMedium, color = palette.ink)
+                Text(headline, style = MaterialTheme.typography.titleMedium.balanced(), color = palette.ink)
+                FittingText(details, style = MaterialTheme.typography.bodyMedium, color = palette.ink)
             }
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,

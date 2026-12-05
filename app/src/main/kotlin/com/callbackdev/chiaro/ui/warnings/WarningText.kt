@@ -168,6 +168,33 @@ object WarningText {
     }
 
     /**
+     * The same moment in the short register, for a card too narrow for the whole phrase:
+     * «ore 15:07», «ieri ore 15:07», «sab 5, 15:07» (committente, 5 dic 2026). It goes
+     * after the issuer and a comma, «Protezione Civile, ore 07:40», so that the issuer and
+     * its time stay on ONE line: the whole phrase at 360dp broke inside it, «Protezione
+     * Civile, / bollettino delle 07:40». The rule of [issued] holds: the day only when it
+     * is not today. Both cards say their time this way, the Aeronautica Militare's too
+     * ([AwarenessText.issuedShort]).
+     */
+    fun issuedShort(
+        context: Context,
+        issuedAt: LocalDateTime,
+        today: LocalDate,
+        timeFmt: DateTimeFormatter,
+        locale: Locale
+    ): String {
+        val day = issuedAt.toLocalDate()
+        val time = issuedAt.toLocalTime().format(timeFmt)
+        return when (day) {
+            today -> context.getString(R.string.issued_short_today, time)
+            today.minusDays(1) -> context.getString(R.string.issued_short_yesterday, time)
+            else -> context.getString(
+                R.string.issued_short_day, day.format(DateTimeFormatter.ofPattern("EEE d", locale)), time
+            )
+        }
+    }
+
+    /**
      * What a zone is called inside a sentence ("Allerta per …", "Nessuna allerta per …").
      * Thirteen zones have no name of their own — the Region never gave them one and the
      * file repeats the code — and a code is the one thing that must never reach a screen

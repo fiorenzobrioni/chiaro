@@ -6,11 +6,13 @@ import com.callbackdev.chiaro.ui.components.SegmentGap
 import com.callbackdev.chiaro.ui.components.SegmentedGroup
 import com.callbackdev.chiaro.ui.components.segmentShape
 import com.callbackdev.chiaro.ui.theme.tabular
+import com.callbackdev.chiaro.ui.theme.balanced
 import com.callbackdev.chiaro.ui.warnings.WarningText.colors
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
@@ -944,14 +946,19 @@ private fun AlertsHero(
         if (content.awareness != AwarenessAnswer.NotCovered) {
             val alertOnGround = (content.warnings as? PlaceWarningState.Current)
                 ?.warnings?.maxLevel?.let { it == WarningLevel.NONE } ?: true
-            val loud = (content.awareness as? AwarenessAnswer.Read)
-                ?.awareness?.maxLevel?.let { it >= WarningLevel.ORANGE } ?: false
-            // A hair between two answers on the same ground; a coloured one is its own edge.
-            if (alertOnGround && !loud) {
+            // Every level is on its own container since 5 dic 2026, a yellow too.
+            val levelOnGround = (content.awareness as? AwarenessAnswer.Read)
+                ?.awareness?.hazards?.isEmpty() ?: true
+            // A hair between two answers on the same ground; one coloured answer is its own
+            // edge; two coloured ones stand 2dp apart, as a group's segments do (DESIGN §8.0),
+            // because two yellows that touch read as one answer, and they are two voices.
+            if (alertOnGround && levelOnGround) {
                 HorizontalDivider(
                     color = MaterialTheme.colorScheme.outlineVariant,
                     modifier = Modifier.padding(horizontal = 20.dp)
                 )
+            } else if (!alertOnGround && !levelOnGround) {
+                Spacer(Modifier.height(2.dp))
             }
             AwarenessAnswerBlock(
                 answer = content.awareness,
@@ -1100,29 +1107,24 @@ private fun AwarenessAnswerBlock(
             val lastLook = AnswerLine(stringResource(R.string.awareness_answer_last_look, lookedAt), body)
             when {
                 awareness.hazards.isNotEmpty() -> {
-                    val level = awareness.maxLevel
-                    val loud = level >= WarningLevel.ORANGE
-                    val palette = level.colors
+                    // Every level on its own container with its ink, as the warning's answer
+                    // above it and as Today's card (committente, 5 dic 2026): a yellow was a
+                    // quiet line with a sign of its own until that day.
+                    val palette = awareness.maxLevel.colors
                     val whenever = AwarenessText
                         .whenPhrase(context, awareness.hazards.first().peak, now, zone, timeFmt, locale)
                         .replaceFirstChar { it.titlecase(locale) }
                     AnswerBlock(
-                        mark = {
-                            if (loud) {
-                                Icon(painterResource(ChiaroIcons.warningMarkRes()), null, tint = palette.ink, modifier = Modifier.size(24.dp))
-                            } else {
-                                LevelSign(palette, 24.dp)
-                            }
-                        },
+                        mark = { Icon(painterResource(ChiaroIcons.warningMarkRes()), null, tint = palette.ink, modifier = Modifier.size(24.dp)) },
                         label = label,
                         answer = AwarenessText.sentence(context, awareness),
                         answerStyle = MaterialTheme.typography.titleMedium,
                         // The hours are the issuer's and hold until they end; an old look is
                         // said beside them, because a higher level may have come since.
                         lines = listOfNotNull(AnswerLine(whenever, body), lastLook.takeIf { answer.stale }),
-                        ink = if (loud) palette.ink else MaterialTheme.colorScheme.onSurface,
-                        labelInk = if (loud) palette.ink else quiet,
-                        ground = if (loud) palette.container else Color.Transparent,
+                        ink = palette.ink,
+                        labelInk = palette.ink,
+                        ground = palette.container,
                         onClick = onOpen
                     )
                 }
@@ -1226,9 +1228,10 @@ private fun AnswerBlock(
                 )
             }
         }
+        // Balanced (5 dic 2026): «Allerta gialla per rischio / idraulico» left a word alone.
         Text(
             text = answer,
-            style = answerStyle,
+            style = answerStyle.balanced(),
             color = ink,
             modifier = Modifier.padding(top = 4.dp, end = 8.dp)
         )

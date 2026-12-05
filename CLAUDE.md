@@ -306,8 +306,11 @@ says why a value is what it is, not which sister has it too.
   (`Awareness*`): a level for a whole region that says how intense a phenomenon will be, and
   its own CAP says it is not the official alert. So the two are never merged into one level,
   an awareness is **never called «allerta»** on any surface (`AwarenessTextTest` fails over
-  it), and it always carries its region and its issuer. A yellow is a quiet row, an orange or
-  a red takes the level's colour. Since 20.3 (4 Dec 2026) the levels have a notification and a
+  it), and it always carries its region and its issuer. Since 5 Dec 2026 (the committente) its
+  card is drawn as the alert's at every level, a yellow included: the level's container, its ink,
+  the same mark; what keeps the two voices apart is the words («Livello», «Aeronautica
+  Militare»), and on Alerts two coloured answers stand 2dp apart so they never read as one
+  (until that day a yellow was a quiet row). Since 20.3 (4 Dec 2026) the levels have a notification and a
   switch of their own in Alerts, on and from yellow like the alert's (the committente), keyed
   by region and on channels of their own, each a step quieter than the alert's: a yellow makes
   no sound and nothing of theirs rings at night. An orange or a red is also a step of the
@@ -319,7 +322,8 @@ says why a value is what it is, not which sister has it too.
   is the place's alert, and a yellow is never on a card. MeteoAlarm's terms (15 Mar 2024, §5)
   are the contract the levels come under, and 20.6 met them: the issuer's own `description` and
   `instruction` go unchanged in the sheet beside the app's words (never its `event` and
-  `headline`, which say «Allerta»), with the time of issue, the link to meteoalarm.org and the
+  `headline`, which say «Allerta»), with the time of issue (under the sheet's title since
+  5 Dec 2026), the link to meteoalarm.org and the
   terms' disclaimer on delays, and a page that shows the levels re-reads the feed every ten
   minutes (`AwarenessFetchPolicy.OnScreen`, the terms' longest delay) while the shared job keeps
   its hour. The source **fails closed**: a region with entries the app

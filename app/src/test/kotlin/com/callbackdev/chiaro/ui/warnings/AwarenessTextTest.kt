@@ -75,7 +75,9 @@ class AwarenessTextTest {
     @Test
     fun `a region nothing could be read of says so`() {
         assertEquals(
-            "Segnalazioni dell'Aeronautica Militare non leggibili",
+            // The issuer is on the card's second line (5 dic 2026): in the title its name was
+            // where a phone broke the line, «dell'Aeronautica / Militare».
+            "Segnalazioni non leggibili",
             AwarenessText.sentence(context, place(unread = true))
         )
     }
@@ -139,6 +141,37 @@ class AwarenessTextTest {
     }
 
     @Test
+    fun `when the levels were issued, the day always said`() {
+        // The sheet's line under its title (5 dic 2026): «oggi» spelled out, unlike [at].
+        val today = now.atZone(rome).toLocalDate()
+        fun issued(instant: String) = AwarenessText.issued(context, Instant.parse(instant), today, rome, clock, it)
+        assertEquals("Emesso oggi alle 09:42", issued("2026-12-04T08:42:00Z"))
+        assertEquals("Emesso ieri alle 18:20", issued("2026-12-03T17:20:00Z"))
+        assertEquals("Emesso mer 2 alle 18:20", issued("2026-12-02T17:20:00Z"))
+        // The place's midnight, not UTC's: 00:30 in Rome is today there.
+        assertEquals("Emesso oggi alle 00:30", issued("2026-12-03T23:30:00Z"))
+    }
+
+    @Test
+    fun `the card says when the levels were issued, whole and short, the day only when not today`() {
+        // The card's line after the issuer (5 dic 2026), as the Protezione Civile's card says
+        // its bulletin's: «Aeronautica Militare, emesso alle 09:42», or where that does not
+        // fit, «Aeronautica Militare, ore 09:42».
+        val today = now.atZone(rome).toLocalDate()
+        fun whole(instant: String) = AwarenessText.cardIssued(context, Instant.parse(instant), today, rome, clock, it)
+        fun short(instant: String) = AwarenessText.issuedShort(context, Instant.parse(instant), today, rome, clock, it)
+        assertEquals("emesso alle 09:42", whole("2026-12-04T08:42:00Z"))
+        assertEquals("emesso ieri alle 18:20", whole("2026-12-03T17:20:00Z"))
+        assertEquals("emesso mer 2 alle 18:20", whole("2026-12-02T17:20:00Z"))
+        assertEquals("ore 09:42", short("2026-12-04T08:42:00Z"))
+        assertEquals("ieri ore 18:20", short("2026-12-03T17:20:00Z"))
+        assertEquals("mer 2, 18:20", short("2026-12-02T17:20:00Z"))
+        // The place's midnight, not UTC's.
+        assertEquals("emesso alle 00:30", whole("2026-12-03T23:30:00Z"))
+        assertEquals("ore 00:30", short("2026-12-03T23:30:00Z"))
+    }
+
+    @Test
     fun `the answers of Alerts do not say allerta either`() {
         listOf(
             com.callbackdev.chiaro.R.string.awareness_answer_none,
@@ -146,7 +179,12 @@ class AwarenessTextTest {
             com.callbackdev.chiaro.R.string.awareness_answer_unread,
             com.callbackdev.chiaro.R.string.awareness_answer_waiting,
             com.callbackdev.chiaro.R.string.awareness_answer_waiting_detail,
-            com.callbackdev.chiaro.R.string.awareness_sheet_none
+            com.callbackdev.chiaro.R.string.awareness_sheet_none,
+            com.callbackdev.chiaro.R.string.awareness_banner_issuer,
+            com.callbackdev.chiaro.R.string.awareness_banner_source,
+            com.callbackdev.chiaro.R.string.awareness_card_issued_today,
+            com.callbackdev.chiaro.R.string.awareness_card_issued_yesterday,
+            com.callbackdev.chiaro.R.string.awareness_card_issued_day
         ).forEach { assertFalse(context.getString(it).contains("allerta", ignoreCase = true)) }
     }
 
