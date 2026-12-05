@@ -47,6 +47,7 @@ import argparse
 import concurrent.futures
 import datetime as dt
 import gzip
+from http.client import IncompleteRead
 import json
 import math
 import os
@@ -246,7 +247,8 @@ def http(url, body=None, attempts=6):
             if error.code in (400, 403, 404) or attempt == attempts - 1:
                 raise
             wait = min(2 ** (attempt + 1), 60)
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+        except (urllib.error.URLError, IncompleteRead, TimeoutError, ConnectionError) as error:
+            # a body cut short by S3 or the proxy (5 Dec 2026, a few in a thousand) is a network error
             if attempt == attempts - 1:
                 raise
             wait = min(2 ** (attempt + 1), 60)
@@ -429,6 +431,33 @@ def metar_minutes(data):
 
 # ------------------------------------------------------------------------------- il radar
 
+def wettest_days(ground_data, count):
+    """The [count] days with the most wet reports, a quarter in each of the Po valley's summer
+    (May to September) and autumn and the rest of Italy's, so that the delay is measured where
+    the gate is and on both kinds of rain: chosen by what the stations saw, never by what the
+    radar or the model said."""
+    import collections
+    north = {"LIML", "LIMC", "LIME", "LIMF", "LIPX", "LIPE", "LIPZ"}
+    tokens = ("DZ", "RA", "SN", "SG", "PL", "GR", "GS", "UP")
+    wet = collections.defaultdict(collections.Counter)
+    for st in ground_data["stations"]:
+        for r in st["metar"]:
+            wx = r.get("wxcodes") or ""
+            if wx != "null" and any(p in t for t in wx.split() if not t.startswith(("VC", "RE")) for p in tokens):
+                day = r["valid"][:10]
+                wet[(st["icao"] in north, int(day[5:7]) <= 9)][day] += 1
+    chosen = set()
+    for group in sorted(wet):
+        picked = 0
+        for day, _ in wet[group].most_common():
+            if picked >= count // 4:
+                break
+            if day not in chosen:
+                chosen.add(day)
+                picked += 1
+    return sorted(dt.date.fromisoformat(d) for d in chosen)
+
+
 def sample(tiff, where):
     """For each airport: the pixels of its square no radar sees, and the wet ones as
     [index, mm/h], the index running over the square by rows (0 is the north-west corner, the
@@ -456,7 +485,9 @@ def sample(tiff, where):
     return out
 
 
-def radar(path, start, end, minutes, resume):
+def radar(path, start, end, minutes, resume, days=None):
+    """The images of every day from [start] to [end] (or of [days] only) at [minutes] past
+    each hour, sampled around the airports, into [path]."""
     where = []
     for icao, name, lat, lon in STATIONS:
         col, row, _, _ = pixel_of(lat, lon)
@@ -467,21 +498,20 @@ def radar(path, start, end, minutes, resume):
         "source": "Radar-DPC (Dipartimento della Protezione Civile), CC BY-SA 4.0",
         "grid": {"crs": "transverse Mercator WGS84, origin 42N 12.5E, k 1", "x0": X0, "y0": Y0,
                  "step_m": STEP, "width": WIDTH, "height": HEIGHT},
-        "half": HALF, "minutes": minutes,
+        "half": HALF, "minutes": minutes, "days": [d.isoformat() for d in days] if days else None,
         "stations": [{"icao": icao, "name": name, "lat": lat, "lon": lon, "col": c, "row": r}
                      for (icao, name, lat, lon), (c, r) in zip(STATIONS, where)],
         "images": {}, "missing": [],
     }
     done = set(data["images"]) | set(data["missing"])
     wanted = []
-    day = start
-    while day <= end:
+    every = days or [start + dt.timedelta(days=k) for k in range((end - start).days + 1)]
+    for day in every:
         for hour in range(24):
             for minute in minutes:
                 at = dt.datetime.combine(day, dt.time(hour, minute))
                 if at.strftime("%Y-%m-%dT%H:%M") not in done:
                     wanted.append(at)
-        day += dt.timedelta(days=1)
     print(f"Radar: {len(wanted)} immagini da scaricare ({len(done)} gia' nel file), ai minuti {minutes}")
     if not wanted:
         return data
@@ -636,6 +666,8 @@ def main():
     parser.add_argument("--verify", action="store_true", help="verifica la griglia contro GetFeatureInfo")
     parser.add_argument("--add-model", action="store_true",
                         help="aggiunge al file dei METAR l'ora del modello che manca (per il runner)")
+    parser.add_argument("--lag-days", type=int, metavar="N",
+                        help="every image (ogni 5 minuti) of the N wettest days, for the radar's delay")
     parser.add_argument("--no-model", action="store_true",
                         help="non chiede il modello a Open-Meteo (da un indirizzo che risponde 429)")
     args = parser.parse_args()
@@ -660,6 +692,13 @@ def main():
         if args.add_model:
             print(f"Fatto: modello per {13 - len(missing)} aeroporti su 13, mancano {missing}")
             return 0 if not missing else 1
+        if args.lag_days:
+            days = wettest_days(ground_data, args.lag_days)
+            print(f"Il ritardo: ogni immagine di {len(days)} giorni, {', '.join(d.isoformat() for d in days)}")
+            lag_path = os.path.join(here, f"radar-lag-{period}.json.gz")
+            data = radar(lag_path, args.start, args.end, list(range(0, 60, 5)), args.resume, days)
+            print(f"\nFatto: {len(data['images'])} immagini, {len(data['missing'])} mancanti, {lag_path}")
+            return 0
         minutes = metar_minutes(ground_data)
         data = radar(radar_path, args.start, args.end, minutes, args.resume)
         print(f"\nFatto: {len(data['images'])} immagini, {len(data['missing'])} mancanti, "

@@ -179,9 +179,9 @@ def wet_hour(mm, snow, pop):
     return measurable and (probable or snow >= HEAVY_SNOW_CM)
 
 
-def rows(radar, ground):
+def rows(radar, ground, lags=LAGS):
     """One row per routine METAR at a radar minute: what was seen, what the model said, the
-    radar's cells at the same minute and half an hour earlier."""
+    radar's cells at the same minute and [lags] minutes earlier."""
     half = radar["half"]
     minutes = set(radar["minutes"])
     images = radar["images"]
@@ -192,8 +192,9 @@ def rows(radar, ground):
         if g is None:
             continue
         hours, quarters, shaped = model_series(g)
+        days = set(radar.get("days") or [])
         for at, o in aam.observations(g["metar"]):
-            if at.minute not in minutes:
+            if at.minute not in minutes or (days and at.date().isoformat() not in days):
                 continue
             key = at.strftime("%Y-%m-%dT%H:%M")
             hour = at.replace(minute=0).strftime("%Y-%m-%dT%H:%M")
@@ -210,7 +211,7 @@ def rows(radar, ground):
                 else:
                     hero_wet = model_wet
             cells = {}
-            for lag in LAGS:
+            for lag in lags:
                 lk = (at - dt.timedelta(minutes=lag)).strftime("%Y-%m-%dT%H:%M")
                 rec = images.get(lk)
                 cells[lag] = radar_cell(rec[k] if rec else None, half)
@@ -330,7 +331,7 @@ def main(path):
         return 0
 
     # 3. the gate
-    print("\n3. IL CANCELLO: meta' B, radar con la coppia scelta su A contro l'ora del modello")
+    print(f"\n3. IL CANCELLO: meta' B, radar ({t_best} mm/h, {w_best} km) contro l'ora del modello")
     verdicts = {}
     for lag in LAGS:
         label = "senza ritardo" if lag == 0 else f"immagine di {lag} minuti prima"
@@ -402,6 +403,26 @@ def main(path):
         print(f"   {st['icao']} {st['name']:<24} muto {silent / len(mine) if mine else 0:4.0%}  bagnate {rd.seen:>4}  "
               f"radar POD {rd.pod:4.0%} FAR {rd.far:4.0%} CSI {rd.csi:4.2f}   "
               f"modello POD {md.pod:4.0%} FAR {md.far:4.0%} CSI {md.csi:4.2f}")
+
+    # 6. the delay
+    lag_path = os.path.join(os.path.dirname(path), base.replace("radar-", "radar-lag-", 1))
+    if not os.path.exists(lag_path):
+        print("\n6. IL RITARDO: manca il file delle immagini ogni 5 minuti (measure_radar.py --lag-days)")
+        return 0
+    with gzip.open(lag_path, "rt", encoding="utf-8") as f:
+        lagged = json.load(f)
+    lags = tuple(range(-10, 50, 5))
+    lr = rows(lagged, ground, lags)
+    print(f"\n6. IL RITARDO: {len(lagged['days'])} giorni bagnati, ogni immagine; il radar dell'immagine di "
+          f"N minuti prima del METAR ({t_best} mm/h, {w_best} km)")
+    for s_name, members in SLICES:
+        for season, keep in (("estate", lambda r: r["summer"]), ("autunno", lambda r: not r["summer"])):
+            line = []
+            for lag in lags:
+                rd, md = compare(lr, half, t_best, w_best, lag,
+                                 lambda r, m=members, k=keep: r["icao"] in m and k(r))
+                line.append(f"{lag:+d}:{rd.csi:4.2f}")
+            print(f"  {s_name:<16} {season:<8} bagnate {md.seen:>4}  modello CSI {md.csi:4.2f}  radar " + " ".join(line))
     return 0
 
 
