@@ -788,7 +788,15 @@ and at 85% **4.3:1**, both under the floor, and higher up the canvas, where the 
 lower still. So every line on the canvas is `SkyPalette.Ink` at full strength and a
 secondary line is set apart by its size (`bodyLarge`, `bodyMedium`, `labelSmall` under a
 22sp word and an 88sp figure). The one translucent white left is the pager's other dots
-(`SkyPalette.InkQuiet`), a mark and not text. `ScrimContractTest` pins both halves: the thinner
+(`SkyPalette.InkQuiet`), a mark and not text. **The names over the sky's picture** (the moon and
+its phase, the planets, the stars, «Behind the clouds», on the Sky page's stage and on the window
+widget) joined the one ink on 5 dic 2026 (committente, asked whether to: «tu cosa consigli
+onestamente?»). They were white at 85% with the halo, and the moon's name stands on the brightest
+ground a name has, the moon's glow on a lit cloud: measured on the recorded Milan, Y 0.198, where
+85% reads **3.57:1** before its halo and full white **4.23:1**; seen side by side, the full white
+name is crisper and still does not outshine the disc it names. The radiant's ring beside a shower's
+name keeps 85%: a point of the sky marked, a mark like the pager's dots (`WindowPainterTest` holds
+the name's full white; at 85% it fails). `ScrimContractTest` pins both halves: the thinner
 whites fail, and no line under `ui/today/` names a white of its own.
 
 **A halo under every line, and the scrim as it is** (step 7 of the sky review, 19 ott 2026,

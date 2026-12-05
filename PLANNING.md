@@ -841,3 +841,29 @@ si vede abbastanza, è un numero solo da decidere insieme.
 Piatta), `WindowPainterTest` (il filo più chiaro del cielo sul bordo, e nessun pixel cambiato sotto
 la striscia dell'angolo, di giorno e di notte). Le immagini con e senza filo, guardate. Nessuna foto
 del README cambia: la finestra lì è piatta.
+
+## I nomi sul cielo in bianco pieno, nell'app e nella finestra (committente, 5 dic 2026)
+
+Il committente, dopo che gli ho detto che i nomi disegnati sul cielo («Moon 99%», i pianeti, le
+stelle) sono al bianco 85% con l'alone nella pagina Cielo e nella finestra: «Tu cosa consigli
+onestamente? Mettere anche i nomi in bianco pieno in tutti e due? Se sì fallo, altrimenti fermati qui
+e dimmi la motivazione».
+
+**Il consiglio: sì, misurato prima di darlo.** Il nome della luna sta sul fondo più chiaro che un nome
+trovi, il bagliore della luna su una nuvola illuminata: sulla Milano registrata Y 0,198, dove il
+bianco all'85% legge **3,57:1** prima dell'alone e il bianco pieno **4,23:1**. È la ragione per cui il
+15 ott 2026 l'hero è passato a un solo inchiostro (§3.6: l'85% degli orari del nastro era sotto la
+soglia), e la percentuale della luna come distintivo era già passata da 72% a bianco pieno in Fase 16.
+L'obiezione possibile, un nome più luminoso della cosa che nomina, l'ho guardata sull'immagine: il
+nome in bianco pieno è più nitido e non supera il disco della luna.
+
+**Cosa cambia.** `TonightSky` (lo stage della pagina Cielo): i nomi in `SkyPalette.Ink`; `LabelAlpha`
+diventa `RingAlpha` e resta solo all'anello del radiante, a 0,85: un punto del cielo segnato, un
+segno e non una parola, come i puntini del pager, l'unico bianco tenue che §3.6 già ammetteva.
+`WindowPainter`: i nomi e la nota «Dietro le nuvole» in `SkyPalette.Ink`, l'anello in `RingInk` a
+0,85. La mappa «Esplora» del cielo non cambia: è una carta con molti nomi e la sua gerarchia (le
+figure più tenui delle stelle) è una convenzione da carta celeste, su un fondo quasi nero. Test:
+`WindowPainterTest` (il nome della luna arriva al bianco pieno nel cuore dei glifi: con l'inchiostro
+all'85% il test fallisce, 225 su 255, provato). README: `widget-window.png` rigenerata, cambia solo
+«Moon 99%»; `widgets.png` è uscita di nuovo diversa di pochi pixel in un'icona delle 10:00 e di nuovo
+non l'ho inclusa.

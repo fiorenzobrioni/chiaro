@@ -120,6 +120,9 @@ sections are a normal size and live here alone.
   average, and by day the card is a little lighter than it was. Everything on it is written in
   full white, as on the app's own sky, so the names and hours under the temperature are as easy to
   read as the temperature itself.
+- **The names on the sky in full white.** The moon, the planets and the stars named over the sky
+  on the Sky page and on the window widget are now written in full white, like every other word
+  there, and read more easily over a lit cloud.
 - **The window widget takes the Glass finish.** In its settings, «Finish» now offers Flat and
   Glass: a thin line of light along the top edge, the glass of the window, over a picture that is
   otherwise left as the sky is.

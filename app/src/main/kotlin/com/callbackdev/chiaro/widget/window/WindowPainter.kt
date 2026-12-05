@@ -519,7 +519,7 @@ internal object WindowPainter {
             )
         }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = LabelInk
+            color = SkyPalette.Ink.toArgb()
             textSize = WindowLabelSp * fontScale(context) * density
             typeface = Typeface.create("sans-serif", Typeface.NORMAL)
             setShadowLayer(3f * density, 0f, 1f * density, LabelHalo)
@@ -548,7 +548,7 @@ internal object WindowPainter {
         }
         if (labels.isEmpty()) return emptyList()
         val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = LabelInk
+            color = RingInk
             style = Paint.Style.STROKE
             strokeWidth = 1f * density
             setShadowLayer(2f * density, 0f, 0f, LabelHalo)
@@ -649,8 +649,15 @@ internal object WindowPainter {
     internal fun rowsGround(gradient: SkyGradient): Color =
         widgetSky(SkyGradient(gradient.bottom, gradient.bottom, gradient.bottom), SkyInks, SkyInkContrast).bottom
 
-    /** The names' ink and its halo (§3.6's halo, in a bitmap). */
-    private const val LabelInk = 0xD9FFFFFF.toInt()
+    /**
+     * The names over the picture (the moon and its phase, the planets, the stars, «Behind the
+     * clouds») are written in the canvas' one ink, [SkyPalette.Ink], full white, since 5 dic 2026
+     * (committente; §3.6): at 85% the moon's name on the glow of a lit cloud stood at 3.57:1
+     * before its halo, in full white at 4.23. The radiant's ring keeps 85%: a point of the sky
+     * marked, not a word, as the hero's pager dots are the one white left quiet. And the halo
+     * under both (§3.6's halo, in a bitmap).
+     */
+    private const val RingInk = 0xD9FFFFFF.toInt()
     private const val LabelHalo = 0xB3000000.toInt()
 
     /** The scrim under the hour's weather at the top: half the caption's, over 56 dp. */

@@ -178,6 +178,35 @@ class WindowPainterTest {
     }
 
     /**
+     * The names in the canvas' one ink (committente, 5 dic 2026, §3.6): the moon's name reaches
+     * full white in its glyphs' cores. At 85% it could not, over any ground: 0.85 of white and
+     * 0.15 of the night is under 0.94 in every channel.
+     */
+    @Test
+    fun `the moon's name is written in full white`() {
+        val at = MilanRecording.night
+        val model = MilanRecording.widget(app, WidgetKind.WINDOW, at)
+        val plan = windowPlan(size, 1f, model.moments.size, warning = false)
+        val picture = checkNotNull(WindowPainter.paint(app, model, size, plan, at))
+        assertTrue(picture.moonNamed)
+        val bitmap = picture.bitmap
+        val moonAltitude = AstronomyEngine.moonAltitude(picture.drawnAt, MilanRecording.city.coordinates)
+        val (mx, my) = starPlace(StarMark(0f, moonAltitude.toFloat(), 1f, 0f, 0f), bitmap.width, bitmap.height)!!
+        val density = app.resources.displayMetrics.density
+        // The name's line beside the disc, the disc itself left out.
+        val clear = 2f * BodyRadius.value * density
+        var brightest = 0
+        for (y in (my - 12f * density).roundToInt()..(my + 12f * density).roundToInt()) {
+            for (x in 0 until bitmap.width) {
+                if (kotlin.math.abs(x - mx) < clear) continue
+                val p = bitmap.getPixel(x, y.coerceIn(0, bitmap.height - 1))
+                brightest = maxOf(brightest, minOf((p shr 16) and 0xFF, (p shr 8) and 0xFF, p and 0xFF))
+            }
+        }
+        assertTrue("the name's brightest pixel is $brightest of 255", brightest >= 245)
+    }
+
+    /**
      * The window's Glass (committente, 5 dic 2026, DESIGN §2.8): the thread along the top edge,
      * lighter than the picture under it, and not one pixel repainted under the corner's strip.
      */
