@@ -1304,3 +1304,55 @@ Che cosa ne segue, come proposta:
   per ultima, con la sua misura.
 - **Prima di R2**: scrivere alla Protezione Civile. Non dichiara limiti, ma sconsiglia di
   interrogare la REST a ripetizione, e un'app pubblicata è un traffico che conviene annunciare.
+
+### R1: quanto dura, e se nell'app comparirebbe l'immagine (committente, 5 dic 2026)
+
+Due domande del committente, per sapere se far partire R1 subito. Le risposte, da tenere:
+
+- **Quanto dura: due o tre ore, di cui meno di una di scaricamento.** È una stima, lo script non
+  c'è ancora. Quel che c'è: `tools/measure_against_metar.py` scarica i METAR (Iowa Mesonet) e le
+  previsioni passate (`historical-forecast-api`) dei 13 aeroporti italiani, e
+  `analyze_against_metar.py` ha già le due fette (pianura padana, resto d'Italia). I file in
+  `tools/measurements` finiscono al 25 ott: i 30 giorni del radar vanno scaricati apposta, ma
+  solo i 13 italiani, solo `best_match` e solo la precipitazione con la sua probabilità (poche
+  decine di chiamate pesate). Quel che è da scrivere: lo scaricamento del radar (720 immagini
+  orarie, o 1 440 sui minuti 20 e 50 dei METAR italiani; a una richiesta al secondo fra 25 e 50
+  minuti, da 30 MB per righe a 240–480 MB a file interi, che è la strada più semplice), la
+  posizione dei 13 punti sulla griglia verificata con `GetFeatureInfo` sulle immagini degli
+  ultimi due giorni, e l'analisi (soglia e intorno, POD, falsi allarmi, CSI e HSS contro i METAR
+  e contro l'ora del modello, nord e resto separati, metà dei giorni per scegliere la soglia e
+  metà per verificarla).
+- **Che cosa serve dal committente**: il PC acceso e in rete per quelle ore (l'API risponde dal
+  suo indirizzo, non da un container) e i permessi alle richieste. Nient'altro.
+- **Che cosa dirà e che cosa no.** I 30 giorni sono dal 5 nov al 4 dic: pioggia stratiforme,
+  pioviggine, i falsi echi sotto l'anticiclone. Mancano i temporali estivi, dove ci si aspetta
+  che il radar vinca di più sulla cella del modello. Il verdetto vale per la stagione fredda;
+  l'estate vuole la sua misura in estate. Il primo numero da stampare è quante ore di pioggia
+  ci sono nel campione: se sono poche, la misura lo dice e non conclude.
+- **L'archivio è una finestra che scorre**: «almeno 30 giorni», il limite vero è il primo passo
+  di R1. Quel che non si scarica in tempo non c'è più. Se l'idea resta viva, una raccolta
+  mensile dei soli punti (pochi MB) è quel che tiene misurabile l'estate.
+- **Dove farla**: in una chat nuova, con questa sezione come consegna. Può partire anche subito.
+
+**L'immagine del radar nell'app.** Con R1 no (è una misura, nell'app non entra niente) e con R2
+nemmeno: R2 è una frase, «Piove adesso», nell'hero. L'immagine è il terzo passo dell'ordine
+proposto sopra, ed è quel che un lettore chiama «il radar»:
+
+- **Che cosa sarebbe**: una sezione di Oggi con il riquadro intorno al luogo (200 km circa),
+  l'ultima ora in dodici immagini che scorrono, il punto del luogo, i confini presi da quel che
+  l'app ha già (`warning_zones_it.json`, i poligoni delle zone della Protezione Civile: da
+  verificare che bastino a dare le regioni e la costa), i colori dell'app su una scala a una
+  tinta, l'età detta («10 minuti fa») e «Radar-DPC» scritto sotto. Meno di 100 KB per un'ora
+  intera (da una a quattro tile per immagine). Solo con la pagina aperta e un luogo in Italia;
+  fuori copertura o senza immagini la sezione non si disegna.
+- **Non dipende dal cancello di R1, solo dalla sua soglia.** L'immagine non dice «piove da te»:
+  mostra quel che il radar ha visto, con la sua età e la sua fonte. Se R1 dicesse che sul punto
+  il radar non batte il modello, R2 cade e l'immagine si può fare lo stesso. Le serve però la
+  soglia sotto cui un eco non si disegna, o sotto l'alta pressione mostrerebbe il Piemonte
+  bagnato (3 727 pixel contro 212).
+- **Non è una previsione**: è l'ora passata. Dove va la pioggia è R3.
+- **Che cosa costa**: la sezione e la sua regola in DESIGN (la scala, la frase per chi non vede
+  l'immagine, che cosa si disegna quando nel riquadro non cade niente), la risposta sulla CC
+  BY-SA per un'immagine ricolorata, un'immagine del radar registrata per il README (nessun dato
+  inventato). Senza spostamento né zoom: una mappa da trascinare resta il costo contato in
+  VISION §12.5.
