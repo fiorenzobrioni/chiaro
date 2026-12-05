@@ -25,6 +25,12 @@ della Protezione Civile (`probe_dpc.py`, nel campo `bulletin` del JSON): lo stam
 sua eta', che il CAP si legga ancora e che il ripiego ci sia. Anche quello fa scattare la
 sentinella, perche' un canale spento e' muto come «nessuna allerta oggi».
 
+**Dal 4 dic 2026 guarda anche il terzo**, il feed italiano di MeteoAlarm con i livelli
+dell'Aeronautica Militare (`probe_meteoalarm.py`, nel campo `awareness` del JSON, Fase 20, passo
+20.5): che sia un Atom con il suo `<updated>`, che ogni voce stia in una delle venti regioni della
+tabella dell'app e che qualche CAP porti ancora i due numeri da cui l'app legge livello e
+fenomeno. Anche quello fa scattare la sentinella; un feed senza voci no, e' una risposta.
+
 Il peso in chiamate delle richieste dell'app sta nella tabella: Open-Meteo conta una chiamata ogni
 dieci variabili e ogni due settimane per luogo (pagina dei prezzi), per indirizzo e per
 applicazione, senza chiave: e' il vincolo scritto in CLAUDE.md.
@@ -52,6 +58,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import probe_dpc  # noqa: E402  (accanto a questo file: il bollettino della Protezione Civile)
+import probe_meteoalarm  # noqa: E402  (accanto a questo file: i livelli dell'Aeronautica Militare)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.open-meteo.com/v1/forecast"
@@ -465,6 +472,9 @@ def main():
     print("Bollettino DPC…", end=" ", flush=True)
     bulletin = probe_dpc.probe()
     print("ok" if "error" not in bulletin else "fallito")
+    print("Feed MeteoAlarm…", end=" ", flush=True)
+    awareness = probe_meteoalarm.probe()
+    print("ok" if "error" not in awareness else "fallito")
     result = {
         "date": today,
         "forecast_days": int(k["FORECAST_DAYS"]),
@@ -475,11 +485,14 @@ def main():
         "weights": weights(k),
         "cities": cities,
         "bulletin": bulletin,
+        "awareness": awareness,
     }
-    # Il bollettino non si confronta con la sonda precedente: la sua regola e' assoluta (c'e',
-    # e' di oggi o di ieri, si legge), quindi scatta anche con --no-sentinel.
+    # Il bollettino e il feed dei livelli non si confrontano con la sonda precedente: le loro
+    # regole sono assolute (c'e', e' di oggi o di ieri, si legge), quindi scattano anche con
+    # --no-sentinel.
     trips = [] if args.no_sentinel else sentinel(previous_probe(out_path), result)
     trips += probe_dpc.trips(bulletin)
+    trips += probe_meteoalarm.trips(awareness)
     result["sentinel"] = trips
     os.makedirs(OUT_DIR, exist_ok=True)
     with io.open(out_path, "w", encoding="utf-8", newline="\n") as f:
@@ -494,6 +507,7 @@ def main():
           % (w["forecast"]["calls"], w["forecast"]["variables"], w["forecast"]["days"],
              w["witnesses"]["calls"], w["air_quality"]["calls"], w["per_fetch"]))
     print(probe_dpc.line(bulletin))
+    print(probe_meteoalarm.line(awareness))
     print("Scritto %s" % os.path.relpath(out_path, ROOT))
     if trips:
         print()

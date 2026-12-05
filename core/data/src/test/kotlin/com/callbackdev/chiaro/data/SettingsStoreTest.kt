@@ -83,6 +83,24 @@ class SettingsStoreTest {
         assertEquals(com.callbackdev.chiaro.domain.warnings.WarningLevel.ORANGE, edited.officialWarningsFrom)
     }
 
+    /** 20.3 (committente, 4 dic 2026): on by default and from yellow, like the alert's. */
+    @Test
+    fun `the Aeronautica's levels default to on from yellow and round-trip`() = runBlocking {
+        val store = SettingsStore(dataStore())
+        val defaults = store.settings.first().notifications
+        assertEquals(true, defaults.awarenessNotices)
+        assertEquals(com.callbackdev.chiaro.domain.warnings.WarningLevel.YELLOW, defaults.awarenessFrom)
+
+        store.setAwarenessNotices(false)
+        store.setAwarenessFrom(com.callbackdev.chiaro.domain.warnings.WarningLevel.ORANGE)
+        val edited = store.settings.first().notifications
+        assertEquals(false, edited.awarenessNotices)
+        assertEquals(com.callbackdev.chiaro.domain.warnings.WarningLevel.ORANGE, edited.awarenessFrom)
+        // The alert's own switch and level are another pair of keys.
+        assertEquals(true, edited.officialWarnings)
+        assertEquals(com.callbackdev.chiaro.domain.warnings.WarningLevel.YELLOW, edited.officialWarningsFrom)
+    }
+
     @Test
     fun `choices round-trip`() = runBlocking {
         val store = SettingsStore(dataStore())

@@ -82,5 +82,16 @@ data class NotificationSettings(
      */
     val officialWarnings: Boolean = true,
     val officialWarningsFrom: com.callbackdev.chiaro.domain.warnings.WarningLevel =
+        com.callbackdev.chiaro.domain.warnings.WarningLevel.YELLOW,
+    /**
+     * The Aeronautica Militare's levels (20.3, 4 dic 2026): whether a level for the active
+     * place's region is announced, and from which. **On by default and from yellow**
+     * (committente, 4 dic 2026), as the Protezione Civile's switch is. What differs is how
+     * loud a yellow is, and that is the notifier's: a yellow for fog over a whole region is
+     * on most days of a winter in the plain (four regions on 4 dic 2026, each with the
+     * night's and the next), so it arrives without a sound.
+     */
+    val awarenessNotices: Boolean = true,
+    val awarenessFrom: com.callbackdev.chiaro.domain.warnings.WarningLevel =
         com.callbackdev.chiaro.domain.warnings.WarningLevel.YELLOW
 )

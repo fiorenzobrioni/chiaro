@@ -5,6 +5,7 @@ import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.AlertKind
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.notifications.AlertNotifier
+import com.callbackdev.chiaro.notifications.AwarenessNotifier
 import com.callbackdev.chiaro.notifications.OfficialWarningNotifier
 import com.callbackdev.chiaro.notifications.RuleNotifier
 
@@ -27,6 +28,9 @@ internal class PromisedChannel(val id: String, @StringRes val nameRes: Int)
  * - The official warnings carry the orange-and-red channel always, and the yellow one only
  *   while the switch starts from yellow: from orange up the app never posts a yellow, so a
  *   muted yellow channel silences nothing the screen promised.
+ * - The Aeronautica Militare's levels (20.3) follow the same shape on their own two
+ *   channels: the orange-and-red one always, the yellow one while the switch starts from
+ *   yellow.
  * - A channel is created by the first `notify` on it, so most of these do not exist on a
  *   fresh install; [com.callbackdev.chiaro.notifications.NotificationPermission.mutedChannels]
  *   reads a channel that was never created as not muted.
@@ -44,6 +48,12 @@ internal fun promisedChannels(content: AlertsUiState.Content): List<PromisedChan
             add(PromisedChannel(OfficialWarningNotifier.CHANNEL_HIGH, R.string.notif_channel_warning_high))
             if (officialWarningsFrom <= WarningLevel.YELLOW) {
                 add(PromisedChannel(OfficialWarningNotifier.CHANNEL_YELLOW, R.string.notif_channel_warning_yellow))
+            }
+        }
+        if (awarenessNotices) {
+            add(PromisedChannel(AwarenessNotifier.CHANNEL_HIGH, R.string.notif_channel_awareness_high))
+            if (awarenessFrom <= WarningLevel.YELLOW) {
+                add(PromisedChannel(AwarenessNotifier.CHANNEL_YELLOW, R.string.notif_channel_awareness_yellow))
             }
         }
         if (content.rules.any { it.canRing }) {
@@ -70,6 +80,14 @@ internal fun rowMuted(muted: Set<String>, vararg kinds: AlertKind): Boolean =
 internal fun warningsRowMuted(channels: List<PromisedChannel>, muted: Set<String>): Boolean {
     val own = channels.filter {
         it.id == OfficialWarningNotifier.CHANNEL_HIGH || it.id == OfficialWarningNotifier.CHANNEL_YELLOW
+    }
+    return own.isNotEmpty() && own.all { it.id in muted }
+}
+
+/** [warningsRowMuted] for the Aeronautica Militare's switch, on its own two channels. */
+internal fun awarenessRowMuted(channels: List<PromisedChannel>, muted: Set<String>): Boolean {
+    val own = channels.filter {
+        it.id == AwarenessNotifier.CHANNEL_HIGH || it.id == AwarenessNotifier.CHANNEL_YELLOW
     }
     return own.isNotEmpty() && own.all { it.id in muted }
 }

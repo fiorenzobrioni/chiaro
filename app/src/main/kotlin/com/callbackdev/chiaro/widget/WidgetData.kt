@@ -148,6 +148,17 @@ object WidgetData {
         val warning = runCatching {
             ServiceLocator.warningReader(context).graded(city)
         }.getOrNull()
+        // The Aeronautica Militare's level for the place's region (20.4, 4 dic 2026), for the
+        // same reason: an orange or a red is a step of the day's sentence on Today, after the
+        // place's own severe hour, and a card that left it out would tell the morning a
+        // different story than the page under it. It reaches the card ONLY through that
+        // sentence: no chip of its own (the committente, 4 dic 2026), because a chip on a
+        // card is the place's alert, and a yellow, which is never in the sentence, is never
+        // on a card. Read from the store, never fails the card.
+        val awareness = runCatching {
+            val reader = ServiceLocator.awarenessReader(context)
+            reader.state(reader.regionOf(city), reader.feed.first(), now)
+        }.getOrNull()
         // A card on the position that stays on the place it has weather for while the
         // reader is elsewhere says so on its marker line (20 ott 2026), as the page does.
         // The position is the card's place whether it follows the app there or is pinned to
@@ -162,7 +173,8 @@ object WidgetData {
                 city, it, now, settings.updateFrequencyMin,
                 userRefreshing = false, error = null, warnings = warning,
                 // No quarter-hour sentence on a card that is repainted once a sync.
-                readQuarters = false
+                readQuarters = false,
+                awareness = awareness
             ) as? TodayUiState.Content)?.copy(elsewhereKm = elsewhereKm)
         }
         return WidgetModel(

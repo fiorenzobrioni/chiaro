@@ -1,0 +1,195 @@
+package com.callbackdev.chiaro.notifications
+
+import android.app.PendingIntent
+import android.content.Context
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.callbackdev.chiaro.MainActivity
+import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.domain.warnings.AwarenessAreas
+import com.callbackdev.chiaro.domain.warnings.AwarenessEngine
+import com.callbackdev.chiaro.domain.warnings.AwarenessNotification
+import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
+import com.callbackdev.chiaro.domain.warnings.WarningLevel
+import com.callbackdev.chiaro.ui.shell.ShellDestination
+import com.callbackdev.chiaro.ui.shell.ShellTab
+import com.callbackdev.chiaro.ui.warnings.AwarenessText
+import com.callbackdev.chiaro.ui.warnings.WarningText
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+
+/**
+ * A level of the Aeronautica Militare as a system notification (20.3, 4 dic 2026). The
+ * second voice, and built to sound like one: the title is the level and the **region**
+ * («Livello arancione · Lombardia»), never the place and never «Allerta», which is the
+ * Protezione Civile's notification beside this one (`AwarenessNotifierTest` holds the word
+ * out of the title and the line). The collapsed line is the phenomenon, its hours and who
+ * says it; expanded, every phenomenon with its windows and the source with the hour of issue.
+ * What such a level is and is not stays on the sheet the tap opens (20.6, the committente,
+ * 4 dic 2026): seen on a phone, the paragraph took the shade's whole room and cut the source
+ * off at its end.
+ *
+ * Two channels, like the alert's, and each a step quieter than its twin. An orange or a red
+ * sounds without taking the screen (`IMPORTANCE_DEFAULT`, where the alert's is `HIGH`): it is
+ * a level for a whole region, not a warning for the place's zone. **A yellow makes no
+ * sound** (`IMPORTANCE_LOW`): a yellow for fog is on most days of a winter in the plain, and
+ * a phone that rings every morning of December is one whose channel gets switched off, the
+ * orange with it. It still arrives, in the shade, for whoever is about to drive.
+ *
+ * **Nothing here rings at night**, a red included. The alert's red does, because it is the
+ * one level the Dipartimento means as «act now» for the place's zone; a red of the region's
+ * intensity is said in the morning's shade, and Alerts' own sentence («tranne le allerte
+ * rosse») stays true.
+ *
+ * One fixed id per region: a new issue replaces the notification, never stacks.
+ */
+object AwarenessNotifier {
+
+    const val CHANNEL_HIGH = "awareness_high"
+    const val CHANNEL_YELLOW = "awareness_yellow"
+
+    /**
+     * Posts the level; false when notifications are off or the channel is muted, and the
+     * caller must then NOT burn the tokens. [now] is the instant the windows are told from.
+     */
+    fun notify(context: Context, notification: AwarenessNotification, now: Instant): Boolean {
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return false
+        val awareness = notification.awareness
+        val level = awareness.maxLevel
+        if (level == WarningLevel.NONE) return false
+        val channel = channelFor(level)
+        ensureChannels(context, manager)
+        if (manager.getNotificationChannelCompat(channel)?.importance ==
+            NotificationManagerCompat.IMPORTANCE_NONE
+        ) {
+            return false
+        }
+
+        val title = title(context, awareness)
+        val headline = collapsed(context, awareness, now)
+        val id = notificationId(awareness.region)
+        val builder = NotificationCompat.Builder(context, channel)
+            .setSmallIcon(R.drawable.ic_stat_chiaro)
+            .setColor(NotificationViews.accent(context))
+            .setContentTitle(title)
+            .setContentText(headline)
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText(headline + "\n\n" + expanded(context, awareness, now).joinToString("\n"))
+            )
+            .setContentIntent(openApp(context, id))
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+        NotificationViews.quietAtNight(builder)
+        return try {
+            manager.notify(id, builder.build())
+            true
+        } catch (e: SecurityException) {
+            false // POST_NOTIFICATIONS revoked between the check and the post
+        }
+    }
+
+    /** «Livello arancione · Lombardia»: the level is the region's, and the title says whose. */
+    internal fun title(context: Context, awareness: PlaceAwareness): String =
+        context.getString(
+            R.string.notif_warning_title,
+            AwarenessText.phrase(context, awareness.maxLevel),
+            awareness.region
+        )
+
+    /**
+     * «Nebbia, dalle 18:00 · Aeronautica Militare»: the phenomena at the highest level, the
+     * hours of the first of them, and the issuer.
+     */
+    internal fun collapsed(context: Context, awareness: PlaceAwareness, now: Instant): String {
+        val level = awareness.maxLevel
+        val top = awareness.hazards.filter { it.level == level }
+        val locale = Locale.getDefault()
+        return context.getString(
+            R.string.notif_awareness_collapsed,
+            AwarenessText.hazards(context, top.map { it.hazard })
+                .replaceFirstChar { it.titlecase(locale) },
+            AwarenessText.whenPhrase(context, top.first().peak, now, Zone, clockFormat(context), locale)
+        )
+    }
+
+    /** Every phenomenon with its windows, and the source with its hour of issue last. */
+    internal fun expanded(context: Context, awareness: PlaceAwareness, now: Instant): List<String> {
+        val locale = Locale.getDefault()
+        val today = now.atZone(Zone).toLocalDate()
+        val timeFmt = clockFormat(context)
+        return buildList {
+            awareness.hazards.forEach { hazard ->
+                hazard.windows.forEach { window ->
+                    add(
+                        context.getString(
+                            R.string.notif_awareness_window,
+                            context.getString(AwarenessText.hazardRes(hazard.hazard))
+                                .replaceFirstChar { it.titlecase(locale) },
+                            context.getString(WarningText.levelWordRes(window.level)),
+                            AwarenessText.range(context, window, today, Zone, timeFmt, locale)
+                                .replaceFirstChar { it.lowercase(locale) }
+                        )
+                    )
+                }
+            }
+            add(
+                awareness.sentAt?.atZone(Zone)?.let { sent ->
+                    context.getString(
+                        R.string.awareness_sheet_source_issued,
+                        sent.toLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
+                        sent.toLocalTime().format(timeFmt)
+                    )
+                } ?: context.getString(R.string.awareness_sheet_source)
+            )
+        }
+    }
+
+    internal fun channelFor(level: WarningLevel): String =
+        if (level >= WarningLevel.ORANGE) CHANNEL_HIGH else CHANNEL_YELLOW
+
+    /**
+     * One id per region, `4001`–`4020` from the area's own number (`IT003` is 4003): a new
+     * issue for Lombardia replaces Lombardia's notification, and the alert's ids (3000–3999)
+     * are never touched.
+     */
+    internal fun notificationId(region: String): Int =
+        4000 + (AwarenessAreas.codeOf(region)?.removePrefix("IT")?.toIntOrNull() ?: 0)
+
+    private fun ensureChannels(context: Context, manager: NotificationManagerCompat) {
+        manager.createNotificationChannel(
+            NotificationChannelCompat.Builder(CHANNEL_HIGH, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(context.getString(R.string.notif_channel_awareness_high))
+                .build()
+        )
+        manager.createNotificationChannel(
+            NotificationChannelCompat.Builder(CHANNEL_YELLOW, NotificationManagerCompat.IMPORTANCE_LOW)
+                .setName(context.getString(R.string.notif_channel_awareness_yellow))
+                .build()
+        )
+    }
+
+    /** The hours are the region's, which are the issuer's. */
+    private val Zone: ZoneId get() = AwarenessEngine.IssuerZone
+
+    private fun clockFormat(context: Context): DateTimeFormatter =
+        DateTimeFormatter.ofPattern(
+            if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
+        )
+
+    private fun openApp(context: Context, requestCode: Int): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            requestCode,
+            // Avvisi, whose head card answers for the region and opens the sheet with every
+            // phenomenon and its hours (20.2). The request code is the notification's own id,
+            // 4001–4020: see [ShellDestination] for why it must differ from every other.
+            ShellDestination.intent(context, MainActivity::class.java, ShellTab.ALERTS),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+}

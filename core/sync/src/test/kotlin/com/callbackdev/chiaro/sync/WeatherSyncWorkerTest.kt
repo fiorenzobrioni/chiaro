@@ -174,7 +174,13 @@ class WeatherSyncWorkerTest {
         /** Each rule that spoke, with the place its notification named. */
         val rules = mutableListOf<Pair<String, String>>()
         override fun notificationsEnabled() = true
-        override fun notifyAlert(alert: Alert, report: WeatherReport, units: UnitSettings, warnings: PlaceWarnings?) = true
+        override fun notifyAlert(
+            alert: Alert, report: WeatherReport, units: UnitSettings, warnings: PlaceWarnings?,
+            awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness?
+        ) = true
+        override fun notifyAwareness(
+            notification: com.callbackdev.chiaro.domain.warnings.AwarenessNotification, now: java.time.Instant
+        ) = true
         override fun notifyRule(
             trigger: RuleTrigger,
             cityLabel: String,
@@ -272,6 +278,7 @@ class WeatherSyncWorkerTest {
         settingsStore.setEveningSummary(false)
         settingsStore.setPrecipitationWarning(false)
         settingsStore.setOfficialWarnings(false)
+        settingsStore.setAwarenessNotices(false)
     }
 
     private fun periodicStates(): List<WorkInfo.State> = WorkManager.getInstance(context)

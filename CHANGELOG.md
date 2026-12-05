@@ -16,6 +16,28 @@ sections are a normal size and live here alone.
 
 ### Added
 
+- **The Aeronautica Militare's levels, in Italy.** Fog, wind, snow and ice, thunderstorms, heat
+  and cold: the levels the Servizio Meteorologico dell'Aeronautica Militare publishes for each
+  region now appear on Today, under the Protezione Civile's warning: «Livello giallo per nebbia»
+  with «Lombardia, fino alle 13:00 · Aeronautica Militare» (in English «Yellow level for fog»).
+  They hold for a whole region and say how intense the phenomenon will be, which is the general
+  picture somebody wants before driving across it; they are not the official alert, which stays
+  the Protezione Civile's, and the app never calls them one. A yellow is a quiet row, an orange
+  or a red takes the level's colour; a tap opens every phenomenon with its hours. If there are
+  entries the app cannot read, the row says so instead of staying silent. On Alerts the card at
+  the top always answers, under the warning: the level and its hours, or «Nessun fenomeno intenso
+  segnalato» with the hour it was read, or «Livelli non aggiornati» when that reading is too old
+  to answer about now. A switch of their own on Alerts, «Avvisami dei fenomeni intensi», sends
+  a notification for the region of the place you are looking at, once per phenomenon and day,
+  from yellow or from orange: «Livello giallo · Lombardia», «Nebbia, dalle 18:00 · Aeronautica
+  Militare». A yellow arrives without a sound, and none of them rings at night. An orange or a
+  red also leads Today's sentence when the place's own forecast has nothing severe to say
+  first: «Lombardia: livello arancione per vento, oggi», and so does the widgets' sentence, in a
+  shorter form: «Livello arancione per vento · Lombardia». The sheet behind the row also carries
+  the Aeronautica Militare's own text, as it wrote it, with the time it was issued. Read through
+  MeteoAlarm only when one of your places is in Italy: every ten minutes while Today or Alerts
+  is open, at most once an hour in the background, so a notification can arrive up to an hour
+  after the level is published.
 - **Ground frost.** On a clear, calm night the ground freezes, and the grass and the cars go
   white, even while the air stays above zero, which the app never said: it spoke of frost only
   when the air itself fell to zero. Now, on a quiet evening, Today's sentence says it in its
@@ -279,6 +301,10 @@ sections are a normal size and live here alone.
 
 ### Fixed
 
+- **Today keeps its warnings when you come back to it.** Back on Today from another screen,
+  or after the app had been closed, the row of an official warning could be missing until a
+  pull to refresh or the next minute, while Alerts showed it. Two parts of the page were being
+  prepared at the same moment, and the one without the warning could be drawn last.
 - **A widget keeps up with its settings.** A choice made just before leaving a widget's
   settings, a place, a colour, the opacity, what the card shows, now always reaches the widget,
   which is drawn once more as the settings close. It could stay as it was until something else

@@ -8,9 +8,12 @@ import com.callbackdev.chiaro.domain.PossibleStorm
 import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.WeatherReport
+import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
+import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
 import com.callbackdev.chiaro.domain.warnings.WarningHazard
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
+import com.callbackdev.chiaro.domain.zone
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -59,6 +62,27 @@ sealed interface Headline {
         val bucket: AlertEngine.SevereBucket,
         val at: LocalDateTime,
         val gustKph: Double? = null
+    ) : Headline
+
+    /**
+     * An orange or a red of the Aeronautica Militare for the place's region (20.3, 4 dic
+     * 2026). Not step zero: it comes **after the place's own severe hour**. The alert above
+     * is an authority grading the place's zone; this is one grading a whole region, and
+     * where the forecast for the place itself has a severe hour, that hour is the more exact
+     * thing to say and the level stays on its row, in its colour. With no such hour it is
+     * the day's largest fact and leads, [region] first, because the sentence is otherwise
+     * read as the place's.
+     *
+     * Yellow never gets here, for the reason it does not for the alert, and more so: a
+     * yellow for fog over a region is on most days of a winter in the plain.
+     */
+    data class Awareness(
+        val level: WarningLevel,
+        /** At [level], in the order the row says them. */
+        val hazards: List<AwarenessHazard>,
+        val region: String,
+        /** Whether the level is on or starts in the day the reader is in; else tomorrow. */
+        val today: Boolean
     ) : Headline
 
     /**
@@ -316,7 +340,12 @@ object HeadlineEngine {
          * Today's reading of the quarters ([nextRain]), or null — the widgets pass none: a
          * card repainted once an hour cannot say «in about 20 minutes».
          */
-        nextRain: Headline.NextRain? = null
+        nextRain: Headline.NextRain? = null,
+        /**
+         * The Aeronautica Militare's levels for the place's region, or null: abroad, never
+         * read, nothing ahead. The widgets pass none until their own step of the phase.
+         */
+        awareness: PlaceAwareness? = null
     ): Headline? {
         official(warnings, now)?.let { return it }
 
@@ -341,6 +370,8 @@ object HeadlineEngine {
                     }
                 )
             }
+
+        regional(awareness, now, report.zone())?.let { return it }
 
         nextRain?.let { return it }
 
@@ -644,6 +675,29 @@ object HeadlineEngine {
         val hazards = WarningHazard.displayOrder.filter { day.levels[it] == level }
         if (hazards.isEmpty()) return null
         return Headline.Official(level = level, hazards = hazards, today = day.date == today)
+    }
+
+    /**
+     * The region's orange or red, for today before tomorrow as the alert's is. The day is the
+     * one the first window at the level starts in, in the place's own calendar; a level that
+     * starts later than tomorrow is the row's to say, the sentence has no word for that day.
+     */
+    private fun regional(awareness: PlaceAwareness?, now: LocalDateTime, zone: ZoneId): Headline.Awareness? {
+        if (awareness == null) return null
+        val level = awareness.maxLevel
+        if (level < WarningLevel.ORANGE) return null
+        val today = now.toLocalDate()
+        val starts = awareness.hazards.filter { it.level == level }
+            .map { it.hazard to LocalDateTime.ofInstant(it.peak.onset, zone).toLocalDate() }
+        val todays = starts.filter { !it.second.isAfter(today) }
+        val said = todays.ifEmpty { starts.filter { it.second == today.plusDays(1) } }
+        if (said.isEmpty()) return null
+        return Headline.Awareness(
+            level = level,
+            hazards = said.map { it.first },
+            region = awareness.region,
+            today = todays.isNotEmpty()
+        )
     }
 
     /** Something falls in this hour, by the app's own state of it (a likely hour does not). */

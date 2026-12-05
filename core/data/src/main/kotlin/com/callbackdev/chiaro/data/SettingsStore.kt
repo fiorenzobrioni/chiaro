@@ -189,7 +189,9 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
                     eveningSummary = prefs[EveningSummary] ?: true,
                     precipitationWarning = prefs[PrecipWarning] ?: true,
                     officialWarnings = prefs[OfficialWarnings] ?: true,
-                    officialWarningsFrom = enumOrDefault(prefs[OfficialWarningsFrom], WarningLevel.YELLOW)
+                    officialWarningsFrom = enumOrDefault(prefs[OfficialWarningsFrom], WarningLevel.YELLOW),
+                    awarenessNotices = prefs[AwarenessNotices] ?: true,
+                    awarenessFrom = enumOrDefault(prefs[AwarenessFrom], WarningLevel.YELLOW)
                 ),
                 themeMode = enumOrDefault(prefs[Theme], ThemeMode.SYSTEM),
                 dynamicColor = prefs[DynamicColor] ?: false,
@@ -218,6 +220,8 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
     suspend fun setPrecipitationWarning(enabled: Boolean) = set(PrecipWarning, enabled)
     suspend fun setOfficialWarnings(enabled: Boolean) = set(OfficialWarnings, enabled)
     suspend fun setOfficialWarningsFrom(level: WarningLevel) = set(OfficialWarningsFrom, level.name)
+    suspend fun setAwarenessNotices(enabled: Boolean) = set(AwarenessNotices, enabled)
+    suspend fun setAwarenessFrom(level: WarningLevel) = set(AwarenessFrom, level.name)
     suspend fun setThemeMode(mode: ThemeMode) = set(Theme, mode.name)
     suspend fun setDynamicColor(enabled: Boolean) = set(DynamicColor, enabled)
     suspend fun setPalette(palette: AppPalette) = set(Palette, palette.name)
@@ -261,6 +265,8 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         // until 15.6 (28 Oct 2026) and is read by nothing now: a value left in the file.
         private val OfficialWarnings = booleanPreferencesKey("notif_official_warnings")
         private val OfficialWarningsFrom = stringPreferencesKey("notif_official_warnings_from")
+        private val AwarenessNotices = booleanPreferencesKey("notif_awareness")
+        private val AwarenessFrom = stringPreferencesKey("notif_awareness_from")
         private val Theme = stringPreferencesKey("appearance_theme_mode")
         private val DynamicColor = booleanPreferencesKey("appearance_dynamic_color")
         private val Palette = stringPreferencesKey("appearance_palette")

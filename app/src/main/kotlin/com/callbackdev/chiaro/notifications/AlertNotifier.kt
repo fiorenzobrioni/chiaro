@@ -84,7 +84,8 @@ object AlertNotifier {
         alert: Alert,
         report: WeatherReport,
         units: UnitSettings,
-        warnings: PlaceWarnings? = null
+        warnings: PlaceWarnings? = null,
+        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null
     ): Boolean {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return false
@@ -95,7 +96,7 @@ object AlertNotifier {
             return false
         }
 
-        val day = daySentence(context, alert, report, units, warnings)
+        val day = daySentence(context, alert, report, units, warnings, awareness)
         val facts = body(context, alert, report, units)
         val headline = day?.collapsed ?: facts
         val title = context.getString(titleRes(alert), alert.cityLabel)
@@ -171,7 +172,8 @@ object AlertNotifier {
         alert: Alert,
         report: WeatherReport,
         units: UnitSettings,
-        warnings: PlaceWarnings?
+        warnings: PlaceWarnings?,
+        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness?
     ): DaySentence? {
         if (alert.kind != AlertKind.DAILY_SUMMARY && alert.kind != AlertKind.EVENING_SUMMARY) return null
         val now = report.location.localTime
@@ -181,7 +183,7 @@ object AlertNotifier {
         val timeFmt = clockFormat(context)
         fun say(headline: Headline, brief: Boolean = false): String? =
             HeadlineText.of(context, headline, timeFmt, units, brief)?.let(::sentence)
-        val ladder = HeadlineEngine.headline(read, now, warnings)
+        val ladder = HeadlineEngine.headline(read, now, warnings, awareness = awareness)
         val forms: List<String> = if (ladder != null) {
             listOfNotNull(say(ladder), say(ladder, brief = true))
         } else {

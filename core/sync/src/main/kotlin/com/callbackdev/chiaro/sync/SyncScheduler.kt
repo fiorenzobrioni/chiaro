@@ -47,7 +47,7 @@ object SyncScheduler {
             (
                 settings.severeWeatherAlerts || settings.dailySummary ||
                     settings.eveningSummary || settings.precipitationWarning ||
-                    settings.officialWarnings || hasEnabledRules
+                    settings.officialWarnings || settings.awarenessNotices || hasEnabledRules
                 )
 
     /**

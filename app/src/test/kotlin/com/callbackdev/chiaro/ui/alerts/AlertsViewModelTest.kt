@@ -12,6 +12,8 @@ import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.data.SettingsStore
 import com.callbackdev.chiaro.data.WeatherRepository
 import com.callbackdev.chiaro.data.local.ChiaroDatabase
+import com.callbackdev.chiaro.data.warnings.AwarenessReader
+import com.callbackdev.chiaro.data.warnings.OfficialWarningStore
 import com.callbackdev.chiaro.data.local.WeatherHistoryEntry
 import com.callbackdev.chiaro.data.remote.OpenMeteoAirQualityApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoForecastApi
@@ -29,6 +31,12 @@ import com.callbackdev.chiaro.domain.rules.RuleOp
 import com.callbackdev.chiaro.domain.rules.RulePlace
 import com.callbackdev.chiaro.domain.rules.RuleTrigger
 import com.callbackdev.chiaro.domain.rules.RuleWindow
+import com.callbackdev.chiaro.domain.warnings.AwarenessAnswer
+import com.callbackdev.chiaro.domain.warnings.AwarenessFeed
+import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
+import com.callbackdev.chiaro.domain.warnings.AwarenessNotice
+import com.callbackdev.chiaro.domain.warnings.WarningLevel
+import com.callbackdev.chiaro.domain.warnings.WarningZoneIndex
 import java.io.IOException
 import java.time.Clock
 import java.time.Instant
@@ -158,7 +166,8 @@ class AlertsViewModelTest {
     private fun viewModel(
         forecast: OpenMeteoForecastApi = NoForecast,
         at: Instant = now,
-        repository: WeatherRepository = repository(forecast, at)
+        repository: WeatherRepository = repository(forecast, at),
+        awarenessReader: AwarenessReader? = null
     ) = AlertsViewModel(
         appContext = context,
         settingsStore = settingsStore,
@@ -167,7 +176,8 @@ class AlertsViewModelTest {
         cityStore = cityStore,
         repository = repository,
         warningReader = null,
-        clock = Clock.fixed(at, ZoneOffset.UTC)
+        clock = Clock.fixed(at, ZoneOffset.UTC),
+        awarenessReader = awarenessReader
     )
 
     private suspend fun rule(name: String) = checkNotNull(ruleStore.add(name, warm, "m"))
@@ -179,6 +189,56 @@ class AlertsViewModelTest {
         withTimeout(10_000) {
             while (!condition()) kotlinx.coroutines.delay(20)
         }
+    }
+
+    // ------------------------------------------------------------------ the second voice (20.2)
+
+    @Test
+    fun `the Aeronautica's answer follows the place - waiting, read, quiet, and none abroad`() = runBlocking {
+        val store = OfficialWarningStore(prefs("warnings.preferences_pb"), Json { ignoreUnknownKeys = true })
+        val reader = AwarenessReader(store) {
+            WarningZoneIndex.decode(java.io.File("../core/data/src/main/assets/warning_zones_it.json").readText())
+        }
+        val lugano = City(
+            id = 2659836, name = "Lugano", region = "Ticino", country = "Svizzera",
+            coordinates = Coordinates(46.0037, 8.9511), timezone = "Europe/Zurich"
+        )
+        cityStore.add(milan)
+        val viewModel = viewModel(awarenessReader = reader)
+        suspend fun answer() = (viewModel.state.first { it is AlertsUiState.Content } as AlertsUiState.Content).awareness
+        suspend fun awaitAnswer(condition: (AwarenessAnswer) -> Boolean) = await { condition(answer()) }
+
+        // In Italy and never read: an answer of its own, not a silence.
+        awaitAnswer { it == AwarenessAnswer.Waiting("Lombardia") }
+
+        // Read, with a yellow fog ahead in Lombardia and nothing in Piemonte.
+        store.setAwareness(
+            AwarenessFeed(
+                stamp = "s", readAt = now.minusSeconds(600), areas = setOf("IT003", "IT005"),
+                notices = listOf(
+                    AwarenessNotice(
+                        id = "a:IT003", areaCode = "IT003", hazard = AwarenessHazard.FOG, level = WarningLevel.YELLOW,
+                        onset = now.plusSeconds(3_600), expires = now.plusSeconds(36_000), sent = now.minusSeconds(7_200)
+                    )
+                )
+            )
+        )
+        awaitAnswer { it is AwarenessAnswer.Read }
+        val read = answer() as AwarenessAnswer.Read
+        assertEquals(AwarenessHazard.FOG, read.awareness.hazards.single().hazard)
+        assertFalse(read.stale)
+        assertEquals(now.minusSeconds(600), read.checkedAt)
+
+        // Another region of the same reading: read, and quiet.
+        cityStore.add(turin)
+        cityStore.setActive(turin)
+        awaitAnswer { it is AwarenessAnswer.Read && it.awareness.region == "Piemonte" }
+        assertTrue((answer() as AwarenessAnswer.Read).awareness.quiet)
+
+        // Abroad the levels do not exist: nothing to draw.
+        cityStore.add(lugano)
+        cityStore.setActive(lugano)
+        awaitAnswer { it == AwarenessAnswer.NotCovered }
     }
 
     // ------------------------------------------------------------------ the re-arm

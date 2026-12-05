@@ -13,6 +13,8 @@ import com.callbackdev.chiaro.data.remote.OpenMeteoAirQualityApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoForecastApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoWitnessApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoGeocodingApi
+import com.callbackdev.chiaro.data.warnings.AwarenessReader
+import com.callbackdev.chiaro.data.warnings.AwarenessSource
 import com.callbackdev.chiaro.data.warnings.DpcBulletinSource
 import com.callbackdev.chiaro.data.warnings.OfficialWarningReader
 import com.callbackdev.chiaro.data.warnings.OfficialWarningStore
@@ -88,6 +90,27 @@ object ServiceLocator {
 
     @Volatile
     private var warningReader: OfficialWarningReader? = null
+
+    @Volatile
+    private var awarenessSource: AwarenessSource? = null
+
+    @Volatile
+    private var awarenessReader: AwarenessReader? = null
+
+    /** The Aeronautica Militare's awareness levels, from MeteoAlarm (Fase 20). */
+    fun awarenessSource(context: Context): AwarenessSource =
+        awarenessSource ?: synchronized(this) {
+            awarenessSource ?: AwarenessSource(okHttp()).also { awarenessSource = it }
+        }
+
+    /** Their screens' side; the index a supplier, as [warningReader]'s is. */
+    fun awarenessReader(context: Context): AwarenessReader =
+        awarenessReader ?: synchronized(this) {
+            awarenessReader ?: AwarenessReader(
+                store = warningStore(context),
+                index = { warningZoneIndex(context) }
+            ).also { awarenessReader = it }
+        }
 
     // The two things more than one graph node needs (Fase 11 hoisted them out of
     // build(): the warnings source shares the OkHttp client for its User-Agent, the
@@ -238,7 +261,8 @@ object ServiceLocator {
         skyAlertStateStore: SkyAlertStateStore? = null,
         warningStore: OfficialWarningStore? = null,
         warningZoneIndex: WarningZoneIndex? = null,
-        warningSource: WarningSource? = null
+        warningSource: WarningSource? = null,
+        awarenessSource: AwarenessSource? = null
     ) {
         this.repository = repository
         this.cityStore = cityStore
@@ -253,9 +277,18 @@ object ServiceLocator {
         this.warningReader = null
         this.warningZoneIndex = warningZoneIndex
         this.warningSource = warningSource
+        // A test that fakes the bulletin's source has Italian places and no network: the
+        // awareness feed is unreachable for it unless it hands one in, never the real host.
+        this.awarenessSource = awarenessSource ?: warningSource?.let { AwarenessSource(unreachable()) }
+        this.awarenessReader = null
         // Built over the stores above: one left from a previous test holds its stores.
         this.gpsRefix = null
     }
+
+    /** A client every call of which fails as a phone with no network does. */
+    private fun unreachable(): OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor { throw java.io.IOException("no network in this test") }
+        .build()
 
     /**
      * Sent on every API call. Open-Meteo doesn't require it, but rate-limits per IP

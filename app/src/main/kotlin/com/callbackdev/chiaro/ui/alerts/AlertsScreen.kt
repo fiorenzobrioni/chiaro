@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
@@ -143,10 +144,14 @@ import com.callbackdev.chiaro.domain.rules.RuleVariables
 import com.callbackdev.chiaro.domain.rules.RuleWindow
 import com.callbackdev.chiaro.domain.rules.RuleWindowKind
 import com.callbackdev.chiaro.domain.settings.UnitSettings
+import com.callbackdev.chiaro.domain.warnings.AwarenessAnswer
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.ui.places.PlacesSheet
 import com.callbackdev.chiaro.ui.places.PlacesViewModel
 import com.callbackdev.chiaro.ui.warnings.WarningText
+import com.callbackdev.chiaro.ui.warnings.AwarenessSheet
+import com.callbackdev.chiaro.ui.warnings.AwarenessText
+import com.callbackdev.chiaro.ui.warnings.LevelSign
 import com.callbackdev.chiaro.ui.warnings.WarningSheet
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.format.LocalClock
@@ -196,7 +201,9 @@ fun AlertsRoute(
             setEveningSummary = alertsViewModel::setEveningSummary,
             update = alertsViewModel::update,
             addFromTemplate = alertsViewModel::addFromTemplate,
-            choosePlace = alertsViewModel::choosePlace
+            choosePlace = alertsViewModel::choosePlace,
+            setAwarenessNotices = alertsViewModel::setAwarenessNotices,
+            setAwarenessFrom = alertsViewModel::setAwarenessFrom
         ),
         onEdit = { editingRuleId = it },
         onOpenPlaces = { placesOpen = true },
@@ -351,7 +358,10 @@ internal class AlertsActions(
     val update: (NotificationRule) -> Unit,
     val addFromTemplate: (RuleText.Template, (NotificationRule) -> Unit) -> Unit,
     /** Where a rule holds: a saved place, or the active one with null (15.12). */
-    val choosePlace: (NotificationRule, City?) -> Unit = { _, _ -> }
+    val choosePlace: (NotificationRule, City?) -> Unit = { _, _ -> },
+    /** The Aeronautica Militare's levels (20.3): their switch and the level it starts from. */
+    val setAwarenessNotices: (Boolean) -> Unit = {},
+    val setAwarenessFrom: (WarningLevel) -> Unit = {}
 )
 
 @Composable
@@ -402,6 +412,20 @@ private fun AlertsContent(
             timeFmt = issuedFmt,
             onDismiss = { warningSheetOpen = false }
         )
+    }
+    // The Aeronautica Militare's levels (20.2): the sheet Today opens, from the answer here.
+    var awarenessSheetOpen by rememberSaveable { mutableStateOf(false) }
+    val nowInstant = clock.instant()
+    (content.awareness as? AwarenessAnswer.Read)?.let { read ->
+        if (awarenessSheetOpen) {
+            AwarenessSheet(
+                awareness = read.awareness,
+                now = nowInstant,
+                zone = content.zone,
+                timeFmt = issuedFmt,
+                onDismiss = { awarenessSheetOpen = false }
+            )
+        }
     }
     fun add(template: RuleText.Template) {
         actions.addFromTemplate(template) { created ->
@@ -508,6 +532,8 @@ private fun AlertsContent(
             now = placeNow,
             timeFmt = issuedFmt,
             onOpenSheet = { warningSheetOpen = true },
+            nowInstant = nowInstant,
+            onOpenAwareness = { awarenessSheetOpen = true },
             onAnswerPlaced = { top, height -> onAnswerGone(answerUnderBar(top, height, listTop[0])) },
             onAnswerLeft = { onAnswerGone(true) }
         )
@@ -553,6 +579,40 @@ private fun AlertsContent(
                         WarningFromRow(
                             from = content.notifications.officialWarningsFrom,
                             onChange = actions.setOfficialWarningsFrom
+                        )
+                    }
+                }
+            }
+        )
+    }
+    // The Aeronautica Militare's levels (20.3, 4 dic 2026): the second voice has a switch of
+    // its own, in a group of its own under its issuer's name. Not a row of the group above:
+    // that title says «Allerte ufficiali», and these are not one. A setting like the
+    // other, so it stays put when the place is abroad; and no hours over it, because the
+    // issuer has no window the app has measured (three mornings seen are not one).
+    blocks.left { SectionTitle(stringResource(R.string.alerts_group_awareness)) }
+    blocks.left {
+        SegmentedGroup(
+            segments = buildList<@Composable () -> Unit> {
+                add {
+                    AlertRow(
+                        icon = ChiaroIcons.warning,
+                        iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        title = stringResource(R.string.awareness_switch_title),
+                        description = stringResource(R.string.awareness_switch_desc),
+                        cadence = stringResource(R.string.awareness_switch_when),
+                        checked = content.notifications.awarenessNotices,
+                        muted = awarenessRowMuted(channels, muted),
+                        onChange = { actions.setAwarenessNotices(it); if (it) somethingTurnedOn() }
+                    )
+                }
+                if (content.notifications.awarenessNotices) {
+                    add {
+                        WarningFromRow(
+                            from = content.notifications.awarenessFrom,
+                            onChange = actions.setAwarenessFrom,
+                            yellowRes = R.string.awareness_from_yellow,
+                            orangeRes = R.string.awareness_from_orange
                         )
                     }
                 }
@@ -850,6 +910,8 @@ private fun AlertsHero(
     now: java.time.LocalTime,
     timeFmt: DateTimeFormatter,
     onOpenSheet: () -> Unit,
+    nowInstant: java.time.Instant,
+    onOpenAwareness: () -> Unit,
     /** Where the answer stands in the root and how tall it is, px, whenever it is placed. */
     onAnswerPlaced: (Float, Int) -> Unit = { _, _ -> },
     /** The card has left the list: a fling can take it away between two placements. */
@@ -875,6 +937,29 @@ private fun AlertsHero(
                 today = today,
                 timeFmt = timeFmt,
                 onOpenSheet = onOpenSheet
+            )
+        }
+        // The second voice (20.2), under the alert's and never in its place: every state of
+        // it but «not in Italy», which the answer above has already said.
+        if (content.awareness != AwarenessAnswer.NotCovered) {
+            val alertOnGround = (content.warnings as? PlaceWarningState.Current)
+                ?.warnings?.maxLevel?.let { it == WarningLevel.NONE } ?: true
+            val loud = (content.awareness as? AwarenessAnswer.Read)
+                ?.awareness?.maxLevel?.let { it >= WarningLevel.ORANGE } ?: false
+            // A hair between two answers on the same ground; a coloured one is its own edge.
+            if (alertOnGround && !loud) {
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp)
+                )
+            }
+            AwarenessAnswerBlock(
+                answer = content.awareness,
+                now = nowInstant,
+                today = today,
+                zone = content.zone,
+                timeFmt = timeFmt,
+                onOpen = onOpenAwareness
             )
         }
         if (windows.isNotEmpty()) {
@@ -968,6 +1053,111 @@ private fun WarningAnswer(
             title = stringResource(R.string.warning_card_unavailable),
             detail = stringResource(R.string.warning_card_unavailable_detail)
         )
+    }
+}
+
+/**
+ * The Aeronautica Militare's levels for the place's region, as the head's second answer
+ * (Fase 20.2, DESIGN §8.13b): the skeleton of [WarningAnswer], one size down. The label says
+ * whose voice it is and of which region, the answer is `titleMedium` and never
+ * `headlineSmall`: the alert is the card's answer, this is what another authority says of
+ * the region beside it. Never the word «allerta» ([AwarenessText]).
+ *
+ * Every state is one: a level with its hours, «nothing reported» with the hour of the look
+ * that says so, «not up to date» when that look is too old to answer about now, «not
+ * readable», «no reading yet». A yellow sits on the card's ground with the sign; an orange or
+ * a red takes the level's pair, as the alert's answer does.
+ */
+@Composable
+private fun AwarenessAnswerBlock(
+    answer: AwarenessAnswer,
+    now: java.time.Instant,
+    today: LocalDate,
+    zone: ZoneId,
+    timeFmt: DateTimeFormatter,
+    onOpen: () -> Unit
+) {
+    val context = LocalContext.current
+    val locale = currentLocale()
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    val body = MaterialTheme.typography.bodyMedium
+    when (answer) {
+        AwarenessAnswer.NotCovered -> Unit
+        is AwarenessAnswer.Waiting -> AnswerBlock(
+            mark = { Icon(Icons.Outlined.Info, null, tint = quiet, modifier = Modifier.size(24.dp)) },
+            label = stringResource(R.string.awareness_banner_detail_unread, answer.region),
+            answer = stringResource(R.string.awareness_answer_waiting),
+            answerStyle = MaterialTheme.typography.titleMedium,
+            lines = listOf(AnswerLine(stringResource(R.string.awareness_answer_waiting_detail), body)),
+            ink = MaterialTheme.colorScheme.onSurface,
+            labelInk = quiet,
+            onClick = null
+        )
+        is AwarenessAnswer.Read -> {
+            val awareness = answer.awareness
+            val label = stringResource(R.string.awareness_banner_detail_unread, awareness.region)
+            val lookedAt = AwarenessText.at(context, answer.checkedAt, today, zone, timeFmt, locale)
+            val lastLook = AnswerLine(stringResource(R.string.awareness_answer_last_look, lookedAt), body)
+            when {
+                awareness.hazards.isNotEmpty() -> {
+                    val level = awareness.maxLevel
+                    val loud = level >= WarningLevel.ORANGE
+                    val palette = level.colors
+                    val whenever = AwarenessText
+                        .whenPhrase(context, awareness.hazards.first().peak, now, zone, timeFmt, locale)
+                        .replaceFirstChar { it.titlecase(locale) }
+                    AnswerBlock(
+                        mark = {
+                            if (loud) {
+                                Icon(painterResource(ChiaroIcons.warningMarkRes()), null, tint = palette.ink, modifier = Modifier.size(24.dp))
+                            } else {
+                                LevelSign(palette, 24.dp)
+                            }
+                        },
+                        label = label,
+                        answer = AwarenessText.sentence(context, awareness),
+                        answerStyle = MaterialTheme.typography.titleMedium,
+                        // The hours are the issuer's and hold until they end; an old look is
+                        // said beside them, because a higher level may have come since.
+                        lines = listOfNotNull(AnswerLine(whenever, body), lastLook.takeIf { answer.stale }),
+                        ink = if (loud) palette.ink else MaterialTheme.colorScheme.onSurface,
+                        labelInk = if (loud) palette.ink else quiet,
+                        ground = if (loud) palette.container else Color.Transparent,
+                        onClick = onOpen
+                    )
+                }
+                awareness.unread -> AnswerBlock(
+                    mark = { LevelSign(WarningLevel.NONE.colors, 24.dp) },
+                    label = label,
+                    answer = stringResource(R.string.awareness_answer_unread),
+                    answerStyle = MaterialTheme.typography.titleMedium,
+                    lines = listOfNotNull(lastLook.takeIf { answer.stale }),
+                    ink = MaterialTheme.colorScheme.onSurface,
+                    labelInk = quiet,
+                    onClick = onOpen
+                )
+                answer.stale -> AnswerBlock(
+                    mark = { Icon(Icons.Outlined.Info, null, tint = quiet, modifier = Modifier.size(24.dp)) },
+                    label = label,
+                    answer = stringResource(R.string.awareness_answer_stale),
+                    answerStyle = MaterialTheme.typography.titleMedium,
+                    lines = listOf(lastLook),
+                    ink = MaterialTheme.colorScheme.onSurface,
+                    labelInk = quiet,
+                    onClick = onOpen
+                )
+                else -> AnswerBlock(
+                    mark = { Icon(Icons.Outlined.CheckCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp)) },
+                    label = label,
+                    answer = stringResource(R.string.awareness_answer_none),
+                    answerStyle = MaterialTheme.typography.titleMedium,
+                    lines = listOf(AnswerLine(stringResource(R.string.awareness_answer_read, lookedAt), body)),
+                    ink = MaterialTheme.colorScheme.onSurface,
+                    labelInk = quiet,
+                    onClick = onOpen
+                )
+            }
+        }
     }
 }
 
@@ -1093,7 +1283,13 @@ private fun NextWindowRow(window: AlertWindow, whenever: NextWhen) {
  * group, so it reads as the switch's own setting. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WarningFromRow(from: WarningLevel, onChange: (WarningLevel) -> Unit) {
+private fun WarningFromRow(
+    from: WarningLevel,
+    onChange: (WarningLevel) -> Unit,
+    // The level's word agrees with what it grades: «Gialla» is an alert, «Giallo» a level.
+    @androidx.annotation.StringRes yellowRes: Int = R.string.warning_from_yellow,
+    @androidx.annotation.StringRes orangeRes: Int = R.string.warning_from_orange
+) {
     // A flow, from the group's own inset: at the row's text indent «Arancione» broke in
     // two inside its chip on a 360dp screen (rendered and looked at).
     FlowRow(
@@ -1108,8 +1304,8 @@ private fun WarningFromRow(from: WarningLevel, onChange: (WarningLevel) -> Unit)
             modifier = Modifier.align(Alignment.CenterVertically)
         )
         listOf(
-            WarningLevel.YELLOW to R.string.warning_from_yellow,
-            WarningLevel.ORANGE to R.string.warning_from_orange
+            WarningLevel.YELLOW to yellowRes,
+            WarningLevel.ORANGE to orangeRes
         ).forEach { (level, labelRes) ->
             FilterChip(
                 selected = from == level,
@@ -2839,5 +3035,5 @@ private fun ValuePickerDialog(
 internal fun notificationsPromised(content: AlertsUiState.Content): Boolean =
     with(content.notifications) {
         severeWeatherAlerts || precipitationWarning || dailySummary || eveningSummary ||
-            officialWarnings || content.rules.any { it.canRing }
+            officialWarnings || awarenessNotices || content.rules.any { it.canRing }
     }
