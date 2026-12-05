@@ -235,7 +235,11 @@ on the provider's code, as the app did before the engine:
 - fog (rule 5) has **no fallback**: whatever is missing, fewer than two votes is no fog. No
   witnesses (the request failed, a cache entry from before them, a place outside KNMI's and
   DMI's domain from the fourth day on, where two remain) leaves one vote at most: no fog, one
-  model's word. A model with no visibility, no humidity or no wind does not vote; no humidity
+  model's word. Witnesses written on another offset than the forecast's are no witnesses
+  either (5 Dec 2026): the provider writes each response on the offset in force when its
+  request landed, so two requests either side of a clock change give the same labels to hours
+  an hour apart, and a vote on the wrong row is worse than none. The same holds for the mean
+  of the sky below. A model with no visibility, no humidity or no wind does not vote; no humidity
   anywhere leaves the mean nothing to read, and no fog. The provider's code never makes fog
   alone (27 Oct 2026; until then its verdict stood where the visibility was missing, the rule §11
   found worst of every one tried). `best_match`'s visibility missing, or a witness's copy,
