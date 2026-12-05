@@ -73,6 +73,11 @@ trova più.
   sua. Parte con il via del committente, ora che la Fase 20 è chiusa. Tutto in «Fase 21 — «La
   giornata»: la panoramica del giorno su Oggi», nell'archivio 19
   (`docs/planning/19-dicembre-2-4.md`).
+- **Pianificata il 5 dic 2026, con il via al solo primo step**: **Fase 22**, il radar della
+  Protezione Civile: quattro step, uno per chat. 22.1 la misura (nessuna riga dell'app), 22.2
+  «Piove adesso» nell'hero, 22.3 l'immagine del radar intorno al luogo, 22.4 le prossime due
+  ore. Il committente fa partire la 22.1; ciascuno degli altri aspetta il suo via e il suo
+  cancello. Tutto in «Fase 22 — Il radar della Protezione Civile», nel registro.
 - **Da decidere: se e quando** (dal 16 nov 2026). Non è una fase attiva e non è lavoro da fare: sono le funzioni che il committente non ha ancora deciso se fare, tutte o alcune, né quando. Stanno in fondo ad «Aperto», sotto il loro titolo; nessuna si comincia senza il suo via, e una che parte torna fra le caselle con la sua fase o il suo step.
 
 ## Aperto
@@ -513,6 +518,10 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **21.6** Il giallo dell'Aeronautica entra nella card; arancione e rosso restano fuori (archivio 19, Fase 21, «21.6»). Dopo la 20.1 fusa, meglio dopo la 20.3.
 - [ ] **21.7** La settimana che svolta: una riga solo se la misura regge (archivio 19, Fase 21, «21.7»). Si può saltare.
 - [ ] **21.8** La chiusura: la rilettura, una settimana dal vivo, i documenti (archivio 19, Fase 21, «21.8»).
+- [ ] **22.1** La misura: «piove adesso» del radar contro l'ora del modello, sui METAR dei 13 aeroporti italiani e sui 30 giorni dell'archivio; la soglia e l'intorno. Nessuna riga dell'app («Fase 22», «22.1»).
+- [ ] **22.2** «Piove adesso» nell'hero, solo se la 22.1 lo dice; prima, la lettera alla Protezione Civile («Fase 22», «22.2»).
+- [ ] **22.3** L'immagine del radar intorno al luogo, nell'ultima ora: le serve la soglia della 22.1, non il suo cancello; le tavole approvate prima che entri una riga («Fase 22», «22.3»).
+- [ ] **22.4** Le prossime due ore per estrapolazione, solo dopo la 22.2 e con una misura sua. Si può saltare («Fase 22», «22.4»).
 
 ### Da decidere: se e quando
 
@@ -530,18 +539,12 @@ alcune, né quando. Niente qui si comincia senza il suo via.
   Fase 14; archivio 07, «Fase 14 — Il motore contro i motori premium», e archivio 08, «14.12
   resta in attesa», 28 ott 2026). Aspettava una base di lettori in Europa; dal 16 nov 2026 non
   è più uno step di una fase.
-- **Il radar della Protezione Civile: «piove adesso» e le prossime due ore, in Italia** (VISION
-  §12.5, aperta dal 9 set 2026). Valutato il 22 nov 2026 con la Fase 18 e lasciato fuori dalla
-  fase per scelta del committente, perché si decida a parte sul costo in codice e in risorse:
-  il valore, quel che c'è, quel che costa in due pezzi separabili, i passi R1–R3 e
-  l'indipendenza dal resto sono nell'archivio 17, «Fase 18 — Più modelli nei numeri e nel
-  cielo: i passi», «Il radar: valutato, da decidere». Il primo passo, se si fa, è una misura: con
-  LibreWXR (segnalato dal committente lo stesso giorno, valutato nella stessa sezione) si fa da
-  qualunque macchina; con l'API della Protezione Civile solo dall'Italia, perché da un container
-  cloud risponde «Access Denied». Il 5 dic 2026 il committente lo conferma come idea per il
-  futuro, da analizzare bene prima; dal suo PC l'API risponde, e quel che quel giorno si è
-  aggiunto (le tile, la documentazione, la prima domanda: un dato o una mappa) è in «I testimoni
-  scritti su un altro offset non votano, e il radar resta un'idea».
+
+Uscito da questa lista il 5 dic 2026, perché pianificato: **il radar della Protezione Civile**
+(VISION §12.5, aperta dal 9 set 2026; valutato il 22 nov 2026 nell'archivio 17, «Il radar:
+valutato, da decidere»), ora Fase 22 con i suoi quattro step («Fase 22 — Il radar della
+Protezione Civile»). Il committente ha dato il via alla sola misura, la 22.1.
+
 Uscita da questa lista il 4 dic 2026, lo stesso giorno in cui c'era entrata, perché pianificata:
 **«La giornata»**, la card su Oggi con la panoramica del giorno, ora Fase 21 con i suoi otto step
 («Fase 21 — «La giornata»: la panoramica del giorno su Oggi»). Il via a cominciarla resta del
@@ -1356,3 +1359,154 @@ proposto sopra, ed è quel che un lettore chiama «il radar»:
   BY-SA per un'immagine ricolorata, un'immagine del radar registrata per il README (nessun dato
   inventato). Senza spostamento né zoom: una mappa da trascinare resta il costo contato in
   VISION §12.5.
+
+## Fase 22 — Il radar della Protezione Civile (committente, 5 dic 2026)
+
+Il committente, la sera del 5 dic 2026: il piano «pronto per essere letto da una nuova sessione»,
+con il numero della fase e i suoi step; la misura la fa partire lui, da una sessione in cloud, e
+se da lì non riesce in locale un altro giorno. Il radar esce quindi da «Da decidere» e diventa la
+**Fase 22, quattro step, uno per chat**. Il via c'è **solo per la 22.1**; gli altri aspettano
+ciascuno il suo via e il suo cancello.
+
+**Da leggere prima, e basta questo**: le tre sottosezioni sul radar della sezione qui sopra («Il
+radar: resta un'idea», «Il radar misurato dal PC del committente», «R1: quanto dura»), che hanno
+le misure del 5 dic; e nell'archivio 17 (`docs/planning/17-novembre-19-23.md`, riga 610, «Il
+radar: valutato, da decidere») il valore e i rischi. I nomi vecchi: R1 è la 22.1, R2 la 22.2, R3
+la 22.4; la 22.3, l'immagine, è nata il 5 dic.
+
+| Step | Che cosa | Parte se |
+|---|---|---|
+| 22.1 | La misura. Nessuna riga dell'app | via dato il 5 dic 2026 |
+| 22.2 | «Piove adesso» nell'hero | la 22.1 passa il cancello; la lettera alla Protezione Civile è partita |
+| 22.3 | L'immagine del radar intorno al luogo | la 22.1 ha dato la soglia (il cancello non serve) |
+| 22.4 | Le prossime due ore per estrapolazione | la 22.2 è fatta; ha una misura sua. Si può saltare |
+
+### 22.1 — La misura
+
+**La domanda.** Su «sta piovendo adesso, qui?», detto dal METAR, il radar sbaglia meno dell'ora
+del modello? **Il cancello** per la 22.2: sì, in pianura padana e nel resto d'Italia
+separatamente (prima il nord, poi il resto: la regola deve reggere in entrambi), con la soglia e
+l'intorno scelti su metà dei giorni e verificati sull'altra metà. Quel che la misura deve dare
+comunque, anche se il cancello non passa: **la soglia** in mm/h sotto cui un eco non è pioggia e
+**l'intorno** in km (servono alla 22.3), dove il radar sbaglia (la pioviggine, le valli, i radar
+spenti), e quanto indietro va davvero l'archivio.
+
+**Passo 0: da dove si lavora.** Tre richieste, prima di scrivere altro:
+`GET https://radar-api.protezionecivile.it/findLastProductByType?type=SRI`, poi un
+`downloadProduct` (sotto) e la lettura dei primi byte del file su S3; e una
+`GetFeatureInfo` sul servizio delle tile. Il 22 nov 2026 la prima rispondeva **«Access Denied»
+(Akamai, 403) a un container cloud**; dal PC del committente, il 5 dic, 200. Se da questa
+sessione è 403, **non si aggira**: la sessione scrive lo strumento e l'analisi, scarica i METAR e
+il modello, prova lo strumento su quel che risponde, e lo scaricamento del radar diventa **un
+comando solo sul PC del committente** (`python tools/measure_radar.py`, meno di un'ora, senza una
+sessione); l'analisi poi gira ovunque sul file. Lo si scrive nel resoconto, senza darlo per fatto.
+
+**Lo strumento**: `tools/measure_radar.py`, solo libreria standard come gli altri, con
+`--start`, `--end`, `--resume`. Salva **grezzo** in `tools/measurements/radar-<inizio>-<fine>.json.gz`:
+per ogni immagine e aeroporto, i valori SRI nel quadrato di 21×21 km intorno al punto (solo i
+pixel sopra zero, più quanti sono fuori copertura), così soglie e intorni si riprovano senza
+riscaricare. Una richiesta al secondo, un nome di client generico, nessun dato personale.
+
+- **Le chiamate.** `POST https://radar-api.protezionecivile.it/downloadProduct`, corpo JSON
+  `{"productType": "SRI", "productDate": <millisecondi dall'epoca, UTC, sui 5 minuti>}`,
+  `Content-Type: application/json`: risponde un JSON con `url`, un indirizzo S3 firmato valido
+  300 secondi. L'ora dell'ultima immagine è nella risposta di `findLastProductByType?type=SRI`
+  (in millisecondi). Un'ora senza immagine non dà `url`: si salta e si conta.
+- **Il file**: GeoTIFF di 334 KB, float32, 1200×1400 pixel di 1 km, LZW (il predittore è nel tag
+  317), una riga per strip, −9999 dove nessun radar vede, 0 coperto e asciutto, altrimenti mm/h.
+  S3 accetta le richieste parziali (`Range`): l'indice sta nei primi 12 KB, una riga pesa circa
+  230 byte. A file interi sono 240–480 MB per il mese, ed è la strada più semplice.
+- **La griglia**: Mercatore trasversa sull'ellissoide WGS84, origine 42° N 12,5° E, fattore di
+  scala 1, falso est e falso nord 0; dai tag 33550 (passo) e 33922 (aggancio: il pixel 0,0 è a
+  x −600 000, y 650 000). Pixel = ((x − x₀) / passo, (y₀ − y) / passo). **Da verificare** su
+  qualche pixel bagnato degli ultimi due giorni contro `GetFeatureInfo`, che dà lo stesso numero
+  (campo `PALETTE_INDEX`): `https://radar-geowebcache.protezionecivile.it/service/wmts?SERVICE=WMTS&REQUEST=GetFeatureInfo&VERSION=1.0.0&LAYER=radar:sri&STYLE=&TILEMATRIXSET=EPSG:900913&TILEMATRIX=EPSG:900913:8&TILEROW=<r>&TILECOL=<c>&FORMAT=image/png&INFOFORMAT=application/json&I=<0-255>&J=<0-255>&TIME=<2026-12-05T17:45:00.000Z>`.
+- **Quali immagini**: quelle dell'ora dei METAR (in Italia ai minuti 20 e 50: da leggere dal
+  file, non da ricordare), per i 13 aeroporti italiani di `measure_against_metar.py` (i primi
+  tredici di `STATIONS`, da Linate a Catania). 30 giorni: 1 440 immagini.
+- **Il primo passo dello scaricamento**: quanto indietro va l'archivio (il 5 dic: 30 giorni sì,
+  oltre non provato). Si scarica tutto quel che c'è.
+
+**I METAR e il modello**: le funzioni di `tools/measure_against_metar.py` (`metars()` dall'Iowa
+Mesonet, `forecasts()` e `probability()` dall'archivio delle previsioni di Open-Meteo), per gli
+stessi giorni, solo i 13 italiani, solo `best_match`, solo `precipitation`, `snowfall`, `showers`,
+`weather_code` e la probabilità. Sono poche decine di chiamate pesate; da un container l'indirizzo
+è condiviso e può rispondere 429: allora dal PC, o dal runner come le altre misure. «Bagnata»
+per il modello è la regola del motore (≥ 0,1 mm e ≥ 20%, `docs/STATES.md`). Il quarto d'ora che l'hero
+legge oggi: verificare se l'archivio lo conserva; se sì si confronta anche quello, se no lo si
+dice.
+
+**L'analisi**: `tools/analyze_radar.py`, sul file grezzo. Nell'ordine: quante osservazioni e
+quante con precipitazione (RA, DZ, SN, SH, TS nei fenomeni del METAR), per fetta; se sono poche
+**la misura lo dice e non conclude**. Poi, per soglia (da 0,05 a 1 mm/h) e intorno (il pixel, 3,
+5, 11, 21 km): POD, falsi allarmi, CSI, HSS del radar e dell'ora del modello, pianura padana
+(`PO_VALLEY`) e resto (`ITALY_SOUTH`) come in `analyze_against_metar.py`. E la tabella che
+decide il valore della 22.2: le ore in cui radar e modello **non concordano**, e chi aveva
+ragione. A parte: la pioviggine (DZ), la neve, gli aeroporti dove il radar è spento o lontano.
+
+**I limiti, da scrivere nel verdetto**: i giorni sono di fine autunno (stratiforme, pioviggine,
+falsi echi sotto l'anticiclone), senza temporali estivi: vale per la stagione fredda. L'archivio
+scorre: se la fase resta viva, decidere una raccolta mensile dei soli punti perché l'estate
+resti misurabile.
+
+**Che cosa chiude lo step**: i due strumenti, il file della misura, una sezione nel registro con
+i numeri, il verdetto sul cancello, la soglia e l'intorno. Nessuna riga dell'app, niente in
+STATES. Una PR; il committente la fonde.
+
+### 22.2 — «Piove adesso» nell'hero
+
+Solo se la 22.1 passa il cancello. **Prima**: la lettera alla Protezione Civile (la scrive
+l'assistente, la manda il committente): che un'app pubblicata leggerà il radar, quale strada
+preferiscono, se ci sono limiti, come vogliono la citazione, che cosa chiede la CC BY-SA 4.0 per
+un numero derivato.
+
+**Come l'app legge il radar: tre strade, misurate il 5 dic 2026, da scegliere qui** con l'intorno
+che la 22.1 avrà trovato e con la risposta alla lettera:
+
+- **Il numero dal servizio delle tile** (`GetFeatureInfo`): un JSON di 230 byte con i mm/h sul
+  punto, senza leggere un'immagine. La più semplice. Ma è calcolata a ogni richiesta (non è in
+  cache), dice alla Protezione Civile il punto esatto, dà un pixel solo, e non è un'API
+  documentata: è una funzione del server delle mappe.
+- **La tile PNG** (1,2–4 KB): in cache sul server, la stessa per chi sta nello stesso riquadro
+  (200 km a zoom 7), dà il punto e l'intorno, ed è la stessa che serve alla 22.3. Ma è
+  un'immagine: i colori vanno riportati ai mm/h (la legenda ha classi senza numeri, la scala si
+  ricostruisce una volta con `GetFeatureInfo`) e una tavolozza che cambia senza avviso vuole una
+  sentinella.
+- **Il GeoTIFF dell'API documentata**: i mm/h veri, a 1 km. Due richieste per immagine, 12 KB
+  più le righe che servono, e un lettore TIFF e LZW scritto in Kotlin. La documentazione
+  sconsiglia di interrogare la REST a ripetizione.
+
+Il parere del 5 dic: la tile, se l'intorno serve o se la 22.3 si farà; il numero, se basta il
+pixel e la Protezione Civile non ha obiezioni.
+
+**Le regole già decise** (sezione sopra, «La strada delle chiamate»): solo con Oggi aperta e un
+luogo in Italia, mai nel job condiviso; una richiesta per immagine nuova, con il `TIME` esplicito
+perché l'età si possa dire («10 minuti fa»: il radar è indietro di 10–16 minuti); **tre risposte
+che tacciono**, fuori copertura, nessuna immagine, errore: l'app fa quel che fa oggi, mai
+«asciutto» da un radar che non vede. Il radar è un'aggiunta, mai una dipendenza.
+
+**Che cosa tocca**: una fonte nuova in `:core:data`, il suo ingresso nella regola dell'hero (la
+precipitazione viene prima del cielo), il testo della sezione delle due ore quando radar e
+modello non concordano (oggi un hero bagnato su quarti asciutti dice «La pioggia smette a
+momenti»), la regola in `docs/STATES.md` con la misura della 22.1, «Radar-DPC» nel piede e nella
+guida, IT ed EN, e la sentinella: `tools/probe_radar.py` nella sonda mensile, quarta fonte.
+
+### 22.3 — L'immagine del radar intorno al luogo
+
+Com'è descritta nella sezione sopra («L'immagine del radar nell'app»): una sezione di Oggi, il
+riquadro di 200 km circa, l'ultima ora in dodici immagini, il punto del luogo, i confini da quel
+che l'app ha già, i colori dell'app su una scala a una tinta, l'età e la fonte scritte. Le serve
+**la soglia** della 22.1, non il suo cancello: mostra quel che il radar ha visto, non dice «piove
+da te». Come per la 21.3, **prima le tavole**: la sezione disegnata sulla pagina vera nei suoi
+stati (pioggia vicina, niente nel riquadro, fuori copertura), approvate dal committente prima che
+entri una riga. Poi DESIGN (la scala, la frase per chi non vede l'immagine), la risposta sulla
+licenza per un'immagine ricolorata, e un'immagine del radar registrata per il README. Senza
+spostamento né zoom.
+
+### 22.4 — Le prossime due ore
+
+L'estrapolazione delle immagini passate: la stima del moto e lo spostamento delle celle, sul
+telefono, dalle stesse tile o dai GeoTIFF. Solo dopo la 22.2 e con una misura sua, contro la
+persistenza e contro i quarti del modello a 30, 60 e 90 minuti: si fa solo se a 30–60 minuti il
+vantaggio è largo. È il pezzo grande (archivio 17, «Le prossime due ore dal radar») e si può
+saltare senza togliere niente agli altri tre.
