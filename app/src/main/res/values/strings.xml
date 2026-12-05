@@ -310,11 +310,16 @@
     <string name="rain_meaning_umbrella">Take an umbrella</string>
     <string name="rain_meaning_wet">A wet day: dress for it</string>
     <string name="rain_meaning_heavy">Heavy rain: mind underpasses and streams</string>
+    <!-- 5 Dec 2026: the line under the amount is the day's reading, not the model's sum.
+         When the day's hours do not carry it, the rain or snow is said as unlikely. -->
+    <string name="rain_meaning_unlikely_drops">Unlikely: a few drops at most</string>
+    <string name="fall_meaning_unlikely">Unlikely: check again later</string>
     <string name="rain_last_hour">In the last hour %1$s</string>
     <string name="snow_meaning_dusting">A dusting</string>
     <string name="snow_meaning_slippery">Slippery roads: take care</string>
     <string name="snow_meaning_shovel">Snow to shovel: winter tyres needed</string>
     <string name="snow_meaning_heavy">Heavy snow: better not to travel</string>
+    <string name="snow_meaning_unlikely_flakes">Unlikely: a few flakes at most</string>
     <string name="cloud_meaning_open">Open sky, full sun</string>
     <string name="cloud_meaning_veiled">A veiled sun, but it\'s there</string>
     <string name="cloud_meaning_closed">Closed sky, grey light</string>
@@ -1489,7 +1494,7 @@
     <string name="tpl_ice_name">Ice</string>
     <string name="tpl_ice_message" formatted="false">Ground frost or ice from {trigger.time}.</string>
     <string name="tpl_snow_title">Snow tomorrow</string>
-    <string name="tpl_snow_desc">When tomorrow\'s snow reaches at least 5 cm.</string>
+    <string name="tpl_snow_desc" formatted="false">When tomorrow\'s snow reaches at least 5 cm, at a chance of at least 20%.</string>
     <string name="tpl_snow_name">Snow</string>
     <string name="tpl_snow_message" formatted="false">{trigger.value} of snow tomorrow: winter tyres, and an early start.</string>
     <string name="tpl_run_title">A window to run</string>

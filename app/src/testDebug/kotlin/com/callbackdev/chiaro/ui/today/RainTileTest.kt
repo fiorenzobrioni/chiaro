@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.Coordinates
 import com.callbackdev.chiaro.domain.model.DailyForecast
+import com.callbackdev.chiaro.domain.model.FallHours
 import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.WeatherCondition
 import com.callbackdev.chiaro.domain.sample.sampleWeatherReport
@@ -41,7 +42,7 @@ class RainTileTest {
     private val date: LocalDate = LocalDate.of(2026, 9, 2)
     private val cloudy = WeatherCondition(3)
 
-    private fun show(rainMm: Double, precipHours: Int?) {
+    private fun show(rainMm: Double, precipHours: Int?, fallHours: FallHours? = null) {
         val fetched = LocalDateTime.of(2026, 9, 2, 12, 0)
         val sample = sampleWeatherReport()
         val report = sample.copy(
@@ -61,7 +62,8 @@ class RainTileTest {
             daily = (0 until 7).map {
                 DailyForecast(
                     date.plusDays(it.toLong()), 24.0, 14.0, cloudy, 10, 5,
-                    precipMm = rainMm, rainMm = rainMm, precipHours = precipHours.takeIf { _ -> it == 0 }
+                    precipMm = rainMm, rainMm = rainMm, precipHours = precipHours.takeIf { _ -> it == 0 },
+                    fallHours = fallHours
                 )
             },
             systemInfo = sample.systemInfo.copy(lastSync = fetched.atZone(zone).toInstant())
@@ -88,5 +90,17 @@ class RainTileTest {
         show(rainMm = 2.4, precipHours = null)
         compose.onNodeWithText("2.4 mm").assertExists()
         compose.onAllNodesWithText("hours", substring = true).assertCountEquals(0)
+    }
+
+    /**
+     * The tile's line is the day's reading, as the open day's facts (5 dic 2026, `DayAmounts`):
+     * millimetres no hour of the day carries are not «a wet day» under a hero that says dry.
+     */
+    @Test
+    fun `millimetres no hour of the day carries are said unlikely`() {
+        show(rainMm = 12.0, precipHours = null, fallHours = FallHours(rain = 0, snow = 0))
+        compose.onNodeWithText("12 mm").assertExists()
+        compose.onNodeWithText("Unlikely: check again later").assertExists()
+        compose.onAllNodesWithText("A wet day", substring = true).assertCountEquals(0)
     }
 }

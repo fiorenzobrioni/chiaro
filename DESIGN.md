@@ -2764,7 +2764,9 @@ threshold is where the tile's own meaning line turns — snow from 1 cm, rain fr
 from 39 km/h (or a day's gust from 62), air from «unhealthy for the sensitive» (US above 100, EU
 above 60), UV from 6, pollen from «high», the visibility in fog (the state, which is the only
 time the tile exists; the kilometres alone until 27 ott 2026), the dew point from 21° — and
-when two cross, the first of those wins: what changes the day for everyone, then what a body
+the rain and the snow only where the day's hours carry them (5 dic 2026, STATES §7): an amount
+they do not is said «Poco probabile» under its number, and a highlight over that would be the
+emphasis disagreeing with the words. When two cross, the first of those wins: what changes the day for everyone, then what a body
 has to mind, then comfort. Clouds and pressure are never the one. **The grid is never
 reordered** for it: a tile that moved would cost the reader where to look. The emphasis is
 not a fact said by colour alone (§10): the meaning line already says, in words, why the tile

@@ -141,6 +141,16 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **A day's rain says how likely it is.** The millimetres under an open day, and on Today's rain
+  tile, are what the model forecasts for the whole day, every hour at any chance. When the day's
+  hours carry them, the line under them is what it was: «A wet day: dress for it». When no hour
+  of the day is likely enough to be drawn wet, the line says «Unlikely: check again later»
+  where it said «A wet day» under a dry icon and a strip with no drop; when only a few hours are,
+  under a day whose icon is its sky, «Unlikely: a few drops at most». Snow the same way, and the
+  tile is no longer highlighted for an amount the day does not carry.
+- **«Snow tomorrow» needs a chance.** The idea now rings for five centimetres of snow tomorrow
+  at a chance of at least 20%, the same floor under which the app never draws an hour of snow.
+  Alerts already made from the idea keep what they were written with.
 - **The warning's card keeps its words whole.** On a phone the Protezione Civile's card on Today
   broke its second line wherever the width fell: «Oggi fino a mezzanotte · Protezione / Civile,
   bollettino delle 07:40», and on a narrow phone it left «07:40» alone on a line. Now it breaks

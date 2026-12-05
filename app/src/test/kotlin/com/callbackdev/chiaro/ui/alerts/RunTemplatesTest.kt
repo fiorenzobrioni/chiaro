@@ -4,11 +4,14 @@ import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.rules.MaxConditions
 import com.callbackdev.chiaro.domain.rules.NotificationRule
 import com.callbackdev.chiaro.domain.rules.RuleCheck
+import com.callbackdev.chiaro.domain.rules.RuleCondition
 import com.callbackdev.chiaro.domain.rules.RuleEngine
+import com.callbackdev.chiaro.domain.rules.RuleOp
 import com.callbackdev.chiaro.domain.rules.RuleWindow
 import com.callbackdev.chiaro.domain.sample.sampleWeatherReport
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -115,24 +118,45 @@ class RunTemplatesTest {
     @Test
     fun `the snow idea reads tomorrow's row, from five centimetres`() {
         val snow = RuleText.templates.single { it.titleRes == R.string.tpl_snow_title }
-        assertEquals(listOf("tomorrow.snow_cm"), snow.conditions.map { it.variable })
+        assertEquals(listOf("tomorrow.snow_cm", "tomorrow.precip_pct"), snow.conditions.map { it.variable })
         assertEquals(RuleWindow.Always, snow.window)
         val ice = RuleText.templates.single { it.titleRes == R.string.tpl_ice_title }
         assertEquals(listOf("next_12h.frost"), ice.conditions.map { it.variable })
         val base = sampleWeatherReport()
         val rule = NotificationRule(id = 1L, name = "", conditions = snow.conditions, message = "")
-        fun check(todayCm: Double, tomorrowCm: Double?): RuleCheck {
+        fun check(todayCm: Double, tomorrowCm: Double?, tomorrowPct: Int? = 70): RuleCheck {
             val days = base.daily.mapIndexed { i, day -> day.copy(date = now.toLocalDate().plusDays(i.toLong())) }
             val report = base.copy(
-                daily = listOf(days[0].copy(snowCm = todayCm), days[1].copy(snowCm = tomorrowCm)) + days.drop(2)
+                daily = listOf(days[0].copy(snowCm = todayCm), days[1].copy(snowCm = tomorrowCm, precipPct = tomorrowPct)) +
+                    days.drop(2)
             )
             return RuleEngine.check(rule, report, now)
         }
+        // The snow is the rule's subject: its centimetres are the message's value.
         assertEquals(RuleCheck.Fires(5.0, null), check(todayCm = 0.0, tomorrowCm = 5.0))
         assertTrue(check(todayCm = 0.0, tomorrowCm = 4.9) is RuleCheck.Passes)
         assertTrue(check(todayCm = 12.0, tomorrowCm = 0.0) is RuleCheck.Passes)
         // A model that does not carry the snow makes it skip, never read zero.
         assertEquals(RuleCheck.Unavailable("tomorrow.snow_cm"), check(todayCm = 0.0, tomorrowCm = null))
+        // With a chance from 20% (5 dic 2026): five centimetres no hour of tomorrow draws, every
+        // one under the engine's floor, are not snow tomorrow for the row, and do not ring.
+        assertEquals(RuleCheck.Fires(5.0, null), check(todayCm = 0.0, tomorrowCm = 5.0, tomorrowPct = 20))
+        assertTrue(check(todayCm = 0.0, tomorrowCm = 6.0, tomorrowPct = 19) is RuleCheck.Passes)
+    }
+
+    /**
+     * A rule made from the idea before its chance came in (5 dic 2026) still counts as the idea
+     * added: offering it again would make the reader a second rule for the same snow.
+     */
+    @Test
+    fun `a rule made from the snow idea as it was is the idea added`() {
+        val snow = RuleText.templates.single { it.titleRes == R.string.tpl_snow_title }
+        val before = listOf(RuleCondition("tomorrow.snow_cm", RuleOp.GTE, 5.0))
+        assertTrue(snow.addedIn(setOf(before)))
+        assertTrue(snow.addedIn(setOf(snow.conditions)))
+        assertFalse(snow.addedIn(setOf(listOf(RuleCondition("tomorrow.snow_cm", RuleOp.GTE, 10.0)))))
+        // The other ideas have no earlier form.
+        assertTrue(RuleText.templates.filter { it !== snow }.all { it.earlier.isEmpty() })
     }
 
     /**

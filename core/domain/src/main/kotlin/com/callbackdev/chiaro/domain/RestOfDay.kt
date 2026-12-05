@@ -1,6 +1,7 @@
 package com.callbackdev.chiaro.domain
 
 import com.callbackdev.chiaro.domain.model.DailyForecast
+import com.callbackdev.chiaro.domain.model.FallHours
 import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.WeatherCondition
 import kotlin.math.roundToInt
@@ -70,7 +71,9 @@ object RestOfDay {
             // The lowest line of the wet hours, and only under a label that says something falls.
             snowLine = if (WmoCode.of(code)?.isPrecipitation != true) null else SnowLine.lowest(
                 wet.mapNotNull { SnowLine.of(it.snowfallHeightM, it.freezingLevelM) }
-            )
+            ),
+            // What the amounts above mean is read on the same hours (5 dic 2026, [DayAmounts]).
+            fallHours = FallHours.of(hours.map { it.condition.wmoCode })
         )
     }
 }

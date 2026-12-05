@@ -3,6 +3,7 @@ package com.callbackdev.chiaro.ui.today
 import kotlin.math.roundToInt
 import androidx.annotation.StringRes
 import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.domain.AmountBacking
 import com.callbackdev.chiaro.domain.ConditionWord
 import com.callbackdev.chiaro.domain.SnowLine
 import com.callbackdev.chiaro.domain.model.AirQuality
@@ -336,13 +337,30 @@ object WeatherText {
     private fun asPrinted(amount: Double): Double =
         if (amount < 10) Math.round(amount * 10) / 10.0 else Math.round(amount).toDouble()
 
+    /**
+     * What a day's rain means, by its band where the day's own hours back it ([backing],
+     * 5 dic 2026, `DayAmounts`). The millimetres are the model's, every hour at any chance; the
+     * line under them is a verdict on the day, and the day is the app's reading: an umbrella,
+     * «a wet day» or «abundant» over a day whose icon, sentence and strip say no rain was the
+     * page contradicting itself (Cavenago di Brianza, 11 Dec 2026 six days ahead: «15 mm —
+     * Giornata bagnata» under «Nuvoloso tutto il giorno»). Under the umbrella's band the line
+     * already asks nothing of the reader and stays; from it, a rain the label does not carry is
+     * «unlikely, a few drops at most» when some hours fall (the sentence's own «qualche
+     * goccia»), and «unlikely: check again later» when none does.
+     */
     @StringRes
-    fun rainMeaning(mm: Double): Int = when (rainBand(mm)) {
-        0 -> R.string.rain_meaning_none
-        1 -> R.string.rain_meaning_drops
-        2 -> R.string.rain_meaning_umbrella
-        3 -> R.string.rain_meaning_wet
-        else -> R.string.rain_meaning_heavy
+    fun rainMeaning(mm: Double, backing: AmountBacking = AmountBacking.DAY): Int {
+        val band = rainBand(mm)
+        if (backing != AmountBacking.DAY && band >= 2) {
+            return if (backing == AmountBacking.HOURS) R.string.rain_meaning_unlikely_drops else R.string.fall_meaning_unlikely
+        }
+        return when (band) {
+            0 -> R.string.rain_meaning_none
+            1 -> R.string.rain_meaning_drops
+            2 -> R.string.rain_meaning_umbrella
+            3 -> R.string.rain_meaning_wet
+            else -> R.string.rain_meaning_heavy
+        }
     }
 
     /** Snow on the ground by the day's end, in bands of what it does to a journey. */
@@ -357,12 +375,20 @@ object WeatherText {
 
     const val SNOW_BANDS = 4
 
+    /** The snow's line, on [rainMeaning]'s rule (5 dic 2026): a dusting asks nothing and stays;
+     * from «slippery roads» up, snow the day's hours do not carry is said as unlikely. */
     @StringRes
-    fun snowMeaning(cm: Double): Int = when (snowBand(cm)) {
-        0 -> R.string.snow_meaning_dusting
-        1 -> R.string.snow_meaning_slippery
-        2 -> R.string.snow_meaning_shovel
-        else -> R.string.snow_meaning_heavy
+    fun snowMeaning(cm: Double, backing: AmountBacking = AmountBacking.DAY): Int {
+        val band = snowBand(cm)
+        if (backing != AmountBacking.DAY && band >= 1) {
+            return if (backing == AmountBacking.HOURS) R.string.snow_meaning_unlikely_flakes else R.string.fall_meaning_unlikely
+        }
+        return when (band) {
+            0 -> R.string.snow_meaning_dusting
+            1 -> R.string.snow_meaning_slippery
+            2 -> R.string.snow_meaning_shovel
+            else -> R.string.snow_meaning_heavy
+        }
     }
 
     /**

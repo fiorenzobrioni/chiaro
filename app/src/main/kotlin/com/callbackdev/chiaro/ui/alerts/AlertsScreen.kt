@@ -842,7 +842,7 @@ private fun IdeasSheet(
                     icon = templateIcon(template),
                     title = stringResource(template.titleRes),
                     description = stringResource(template.descriptionRes),
-                    added = template.conditions in existing,
+                    added = template.addedIn(existing),
                     addedState = addedState,
                     onPick = { onPick(template) }
                 )

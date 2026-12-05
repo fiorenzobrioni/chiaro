@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.BoxWithConstraints
 import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.domain.AmountBacking
+import com.callbackdev.chiaro.domain.DayAmounts
 import com.callbackdev.chiaro.domain.WeatherStateEngine
 import com.callbackdev.chiaro.domain.model.AqiScale
 import com.callbackdev.chiaro.domain.model.CloudLayers
@@ -98,7 +100,8 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
                     icon = { MetricIcons.rain },
                     label = R.string.metric_rain,
                     value = Formats.millimetres(mm, locale),
-                    meaning = WeatherText.rainMeaning(mm),
+                    // The day's reading, as the open day's facts (5 dic 2026, [DayAmounts]).
+                    meaning = WeatherText.rainMeaning(mm, DayAmounts.rain(today)),
                     track = rainTrack(WeatherText.rainBand(mm), WeatherText.RAIN_BANDS),
                     note = listOfNotNull(
                         hours?.let {
@@ -123,7 +126,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
                     icon = { MetricIcons.snow },
                     label = R.string.metric_snow,
                     value = Formats.centimetres(cm, locale),
-                    meaning = WeatherText.snowMeaning(cm),
+                    meaning = WeatherText.snowMeaning(cm, DayAmounts.snow(today)),
                     track = rainTrack(WeatherText.snowBand(cm), WeatherText.SNOW_BANDS)
                 )
             )
@@ -322,6 +325,8 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
     val notable = notableDetail(
         rainMm = today?.rainMm,
         snowCm = today?.snowCm,
+        rainBacking = today?.let(DayAmounts::rain) ?: AmountBacking.DAY,
+        snowBacking = today?.let(DayAmounts::snow) ?: AmountBacking.DAY,
         windShownKph = current.wind.let {
             if (WeatherText.gustsMaterial(it.speedKph, it.gustKph)) it.gustKph else it.speedKph
         },

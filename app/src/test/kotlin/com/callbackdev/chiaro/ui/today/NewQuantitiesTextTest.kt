@@ -1,6 +1,7 @@
 package com.callbackdev.chiaro.ui.today
 
 import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.domain.AmountBacking
 import com.callbackdev.chiaro.domain.model.AirQuality
 import com.callbackdev.chiaro.domain.model.AqiScale
 import com.callbackdev.chiaro.domain.model.CloudLayers
@@ -25,6 +26,26 @@ class NewQuantitiesTextTest {
     fun `snow bands switch at 1 - 5 - 20 cm`() {
         assertEquals(listOf(0, 1, 1, 2, 3), listOf(0.5, 1.0, 4.9, 5.0, 20.0).map(WeatherText::snowBand))
         assertEquals(R.string.snow_meaning_heavy, WeatherText.snowMeaning(25.0))
+    }
+
+    /**
+     * The line under the amount is the day's reading (5 dic 2026, `DayAmounts`): Cavenago di
+     * Brianza's Friday, 15 mm with no hour the app calls wet, said «Giornata bagnata» under
+     * «Nuvoloso tutto il giorno». Under the umbrella's band (the dusting's, for snow) the line
+     * asks nothing and stays; from it, an amount the day's hours do not carry is unlikely.
+     */
+    @Test
+    fun `an amount the day's hours do not carry is said unlikely`() {
+        assertEquals(R.string.rain_meaning_wet, WeatherText.rainMeaning(15.0, AmountBacking.DAY))
+        assertEquals(R.string.fall_meaning_unlikely, WeatherText.rainMeaning(15.0, AmountBacking.NONE))
+        assertEquals(R.string.rain_meaning_unlikely_drops, WeatherText.rainMeaning(15.0, AmountBacking.HOURS))
+        assertEquals(R.string.fall_meaning_unlikely, WeatherText.rainMeaning(2.0, AmountBacking.NONE))
+        assertEquals(R.string.rain_meaning_drops, WeatherText.rainMeaning(1.9, AmountBacking.NONE))
+        assertEquals(R.string.rain_meaning_drops, WeatherText.rainMeaning(0.6, AmountBacking.HOURS))
+        assertEquals(R.string.snow_meaning_shovel, WeatherText.snowMeaning(6.0, AmountBacking.DAY))
+        assertEquals(R.string.fall_meaning_unlikely, WeatherText.snowMeaning(6.0, AmountBacking.NONE))
+        assertEquals(R.string.snow_meaning_unlikely_flakes, WeatherText.snowMeaning(1.0, AmountBacking.HOURS))
+        assertEquals(R.string.snow_meaning_dusting, WeatherText.snowMeaning(0.5, AmountBacking.NONE))
     }
 
     @Test

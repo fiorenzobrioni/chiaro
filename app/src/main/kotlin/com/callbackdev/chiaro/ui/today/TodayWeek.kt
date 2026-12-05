@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.domain.DayAmounts
 import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.model.DailyForecast
@@ -451,7 +452,8 @@ internal fun DayFacts(
     val facts = buildList {
         rainMm?.let { mm ->
             val amount = stringResource(R.string.day_fact_rain, Formats.millimetres(mm, locale))
-            add(DayFact({ ChiaroIcons.precipitation }, listOfNotNull(amount, hours).joinToString(" "), WeatherText.rainMeaning(mm)))
+            // What the rain means is the day's reading, not the sum's (5 dic 2026, [DayAmounts]).
+            add(DayFact({ ChiaroIcons.precipitation }, listOfNotNull(amount, hours).joinToString(" "), WeatherText.rainMeaning(mm, DayAmounts.rain(forecast))))
         }
         snowCm?.let { cm ->
             val amount = stringResource(R.string.day_fact_snow, Formats.centimetres(cm, locale))
@@ -459,7 +461,7 @@ internal fun DayFacts(
                 DayFact(
                     { ChiaroIcons.snow },
                     listOfNotNull(amount, hours).joinToString(" "),
-                    WeatherText.snowMeaning(cm)
+                    WeatherText.snowMeaning(cm, DayAmounts.snow(forecast))
                 )
             )
         }
