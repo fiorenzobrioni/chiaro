@@ -482,6 +482,16 @@ private fun SettingsList(
                     )
                 },
                 {
+                    // The Aeronautica Militare's levels (Fase 20): MeteoAlarm's terms ask for
+                    // the issuer and the network to be named, here and where one is met.
+                    ValueRow(
+                        label = stringResource(R.string.settings_credit_awareness),
+                        value = stringResource(R.string.settings_credit_awareness_note),
+                        onClick = { openUrl(context, "https://meteoalarm.org/it/live/region/IT") },
+                        external = true
+                    )
+                },
+                {
                     // The lines of the constellations (Fase 16.5): the file ships from the
                     // step that wrote it, so the credit is here before the lines are drawn.
                     ValueRow(

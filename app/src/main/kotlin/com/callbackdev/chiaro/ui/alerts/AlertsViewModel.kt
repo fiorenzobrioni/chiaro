@@ -15,6 +15,7 @@ import com.callbackdev.chiaro.data.RuleStore
 import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.data.SettingsStore
 import com.callbackdev.chiaro.data.WeatherRepository
+import com.callbackdev.chiaro.data.warnings.AwarenessReader
 import com.callbackdev.chiaro.data.warnings.OfficialWarningReader
 import com.callbackdev.chiaro.data.warnings.PlaceWarningState
 import com.callbackdev.chiaro.domain.WeatherException
@@ -35,6 +36,8 @@ import com.callbackdev.chiaro.domain.rules.RuleWindows
 import com.callbackdev.chiaro.domain.settings.NotificationSettings
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.domain.sky.AstronomyEngine
+import com.callbackdev.chiaro.domain.warnings.AwarenessAnswer
+import com.callbackdev.chiaro.domain.warnings.AwarenessFetchPolicy
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.sync.SyncScheduler
 import com.callbackdev.chiaro.ui.today.KeptReport
@@ -46,12 +49,14 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -170,6 +175,14 @@ sealed interface AlertsUiState {
          */
         val warnings: PlaceWarningState = PlaceWarningState.Unavailable,
         /**
+         * The Aeronautica Militare's levels for the place's region (Fase 20.2), under the
+         * warnings' answer and for the same reason drawn in every state but one: «nothing
+         * reported», «not up to date», «not readable» and «no reading yet» are answers here.
+         * [AwarenessAnswer.NotCovered], a place outside Italy, draws nothing: the warnings'
+         * own answer above it already says the page has no authority to quote there.
+         */
+        val awareness: AwarenessAnswer = AwarenessAnswer.NotCovered,
+        /**
          * Today's sunrise and sunset at the active place, on its clock (26 set 2026): what
          * «Con la luce» means today, said beside the choice. Null with no forecast yet or
          * on a day the sun does not both rise and set — the line then says the rule only.
@@ -204,8 +217,48 @@ class AlertsViewModel(
     private val repository: WeatherRepository,
     private val warningReader: OfficialWarningReader?,
     private val clock: Clock = Clock.systemUTC(),
-    private val powerSave: PowerSaveState = PowerSaveState.Off
+    private val powerSave: PowerSaveState = PowerSaveState.Off,
+    private val awarenessReader: AwarenessReader? = null,
+    /** The official documents asked for by this page ([com.callbackdev.chiaro.sync.WarningRefresh]). */
+    private val refreshWarnings: (suspend () -> Unit)? = null
 ) : ViewModel() {
+
+    /**
+     * The page asks for the documents when it is watched, and again every ten minutes while it
+     * is (20.6): MeteoAlarm's terms ask for the levels on screen to be at most that far behind
+     * the site, and Alerts is the page that answers for them. Silent, and nothing under battery
+     * saver once a reading is in hand; the steps' own paces decide whether the network is
+     * touched. Emits once per ask, so the page re-reads its answer after it; with nobody to
+     * ask (a test), once, and no clock running behind it.
+     */
+    private val asking = refreshWarnings?.let { ask ->
+        flow {
+            while (true) {
+                if (!powerSave.isOn() || awarenessReader?.feed?.first() == null) {
+                    runCatching { ask() }
+                }
+                emit(Unit)
+                delay(AwarenessFetchPolicy.OnScreen.toMillis())
+            }
+        }
+    } ?: flowOf(Unit)
+
+    /** The awareness reading in hand and when a look last reached the feed (20.2). */
+    private val awarenessHeld = awarenessReader
+        ?.let { reader -> combine(reader.feed, reader.checked) { feed, checked -> feed to checked } }
+        ?: flowOf(null to null)
+
+    /** The active place's region, looked up once a place: the index does not move under it. */
+    @Volatile
+    private var regionOfPlace: Pair<String, String?>? = null
+
+    private fun regionOf(city: City): String? {
+        val reader = awarenessReader ?: return null
+        regionOfPlace?.takeIf { it.first == city.cacheKey }?.let { return it.second }
+        val region = runCatching { reader.regionOf(city) }.getOrNull()
+        regionOfPlace = city.cacheKey to region
+        return region
+    }
 
     /**
      * The active place's report as this page keeps it (15.1, 28 Oct 2026), on Today's road:
@@ -288,11 +341,18 @@ class AlertsViewModel(
     val state: StateFlow<AlertsUiState> = combine(
         page,
         keeper.follow(cityStore.activeSource.map { it.cityOrNull() }),
-        boundFetched
-    ) { page, kept, _ ->
+        boundFetched,
+        awarenessHeld,
+        asking
+    ) { page, kept, _, held, _ ->
         val now = clock.instant()
-        val content = page.content ?: return@combine AlertsUiState.NoPlace
-        val city = checkNotNull(page.city)
+        val city = checkNotNull(page.city.takeIf { page.content != null } ?: return@combine AlertsUiState.NoPlace)
+        // Read at the minute of reading, like the rules: a window ends at its own hour and a
+        // look grows old with no store to say so.
+        val content = checkNotNull(page.content).copy(
+            awareness = awarenessReader?.answer(regionOf(city), held.first, held.second, now)
+                ?: AwarenessAnswer.NotCovered
+        )
         latest = kept
         // A report of another place, between one place and the next: none, for a tick.
         val report = kept?.takeIf { it.city.cacheKey == city.cacheKey }?.report
@@ -343,6 +403,13 @@ class AlertsViewModel(
 
     fun setOfficialWarningsFrom(level: WarningLevel) =
         mutate { settingsStore.setOfficialWarningsFrom(level) }
+
+    // The Aeronautica Militare's levels (20.3): a switch of their own, beside the alert's.
+    fun setAwarenessNotices(enabled: Boolean) =
+        mutate { settingsStore.setAwarenessNotices(enabled) }
+
+    fun setAwarenessFrom(level: WarningLevel) =
+        mutate { settingsStore.setAwarenessFrom(level) }
 
     // ------------------------------------------------------------- the reader's
 
@@ -586,7 +653,9 @@ class AlertsViewModel(
                     cityStore = ServiceLocator.cityStore(app),
                     repository = ServiceLocator.weatherRepository(app),
                     warningReader = ServiceLocator.warningReader(app),
-                    powerSave = PowerSaveState.of(app)
+                    powerSave = PowerSaveState.of(app),
+                    awarenessReader = ServiceLocator.awarenessReader(app),
+                    refreshWarnings = { com.callbackdev.chiaro.sync.WarningRefresh.run(app) }
                 )
             }
         }

@@ -59,6 +59,20 @@ trova più.
   Nasce dalla valutazione del widget «Parabrezza», che non si fa. Tutto nell'archivio 18
   (`docs/planning/18-novembre-23-dicembre-2.md`), da «Il parabrezza no, la brina sì: la Fase 19»
   a «19.5 — La chiusura della Fase 19». Resta una prova dal vivo.
+- **Chiusa il 4 dic 2026**: **Fase 20**, i livelli dell'Aeronautica Militare accanto all'allerta
+  della Protezione Civile (sul ramo `claude/aeronautica-avvisi-4dic`, PR #197): il feed italiano di
+  MeteoAlarm, che il 9 set 2026 si era deciso di non leggere, si legge, come seconda voce e mai
+  come allerta. 20.1 la fonte, il modello e la riga su Oggi; 20.2 Avvisi che dice anche
+  l'assenza; 20.3 la notifica e il gradino nella frase; 20.4 i widget; 20.5 la sonda e la
+  registrazione; 20.6 la chiusura, con le condizioni di MeteoAlarm. Tutto nell'archivio 19
+  (`docs/planning/19-dicembre-2-4.md`), da «Fase 20 — I livelli dell'Aeronautica Militare: la
+  decisione del 9 settembre cambia» a «20.6 — La chiusura della Fase 20». Resta la prova sul telefono
+  del 20.6 (le altre segnate fatte dal committente il 4 dic 2026); la misura del 20.5 non si fa («I livelli dell'Aeronautica così come sono»).
+- **Pianificata il 4 dic 2026, non iniziata**: **Fase 21**, «La giornata», la panoramica del
+  giorno su Oggi: otto step, uno per chat, scritti perché ciascuno si possa fare in una sessione
+  sua. Parte con il via del committente, ora che la Fase 20 è chiusa. Tutto in «Fase 21 — «La
+  giornata»: la panoramica del giorno su Oggi», nell'archivio 19
+  (`docs/planning/19-dicembre-2-4.md`).
 - **Da decidere: se e quando** (dal 16 nov 2026). Non è una fase attiva e non è lavoro da fare: sono le funzioni che il committente non ha ancora deciso se fare, tutte o alcune, né quando. Stanno in fondo ad «Aperto», sotto il loro titolo; nessuna si comincia senza il suo via, e una che parte torna fra le caselle con la sua fase o il suo step.
 
 ## Aperto
@@ -470,8 +484,28 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **19.4** Il vetro della «Finestra»: lo strato di brina, la scritta nell'immagine, lo switch nelle impostazioni (acceso di default, da confermare) (Fase 19). Fatto il 1 dic 2026 (archivio 18, «19.4 — Il vetro della «Finestra»»): acceso di default, il bianco senza contorno dopo l'osservazione del committente. **Tolto** il 2 dic 2026 dal committente («La brina senza disegno, generica e in fondo alla scala»).
 - [x] **19.5** La chiusura della Fase 19: la rilettura, i documenti, la guida, il CHANGELOG. Fatto il 2 dic 2026 (archivio 18, «19.5 — La chiusura della Fase 19»): la Fase 19 è chiusa.
 - [x] **La brina, dal vivo** (archivio 18, «19.3»; «La brina nella frase tranquilla della sera», 2 dic 2026): una sera serena e calma con l'aria sopra zero, sul telefono. Dopo il picco, se non c'è nebbia, vento o pioggia da dire, la frase di Oggi «Asciutto per i prossimi N giorni, brina stanotte» (o «Prossima pioggia…, brina stanotte»); di giorno, prima del picco, la massima come sempre; la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; il mattino dopo, il prato o il vetro dell'auto che dicono se era vero. Una sera con la pioggia di domani, che dice la pioggia. Una notte di gelo che resta «Gelo verso le…». L'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima. Provata dal committente fra il 2 e il 3 dic 2026 («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): la sera a Busnago «brina adesso» con la brina nei campi, due mattine di gelo con la brina su prati e auto a Cavenago e a Segrate, che l'app aveva dette «Gelo».
-- [ ] **La brina, quel che resta da vedere dal vivo** («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): una sera di sola brina con l'aria che resta sopra zero, e il mattino dopo il vetro dell'auto (le notti provate erano di gelo); la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; una sera con la pioggia di domani, che dice la pioggia; l'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
+- [ ] **La brina, quel che resta da vedere dal vivo** (archivio 19, «La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): una sera di sola brina con l'aria che resta sopra zero, e il mattino dopo il vetro dell'auto (le notti provate erano di gelo); la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; una sera con la pioggia di domani, che dice la pioggia; l'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
 - [ ] **Il cielo dei widget, sul telefono** («Il cielo dei widget più vivo, e la finitura anche lì», 5 dic 2026): «A colpo d'occhio» 4×1 e 4×2 sullo sfondo «Il cielo di adesso» all'80%, accanto ai widget della famiglia, a un mattino sereno, a mezzogiorno, all'ora d'oro, all'ora blu, di notte e con il coperto; i colori più vivi e non più cupi, la scritta che si legge; la Luce e il Vetro sul cielo, distinti dal cielo piatto; i tre riquadri nelle impostazioni, e un'Aurora scelta prima su un colore che sul cielo resta il cielo piatto. Dal pomeriggio («Un solo bianco sul cielo dei widget, e le righe della finestra», 5 dic 2026): tutta la scritta in bianco pieno, le righe tenui comprese, e la gerarchia che regge con la sola misura; l'icona del sole che si stacca dal cielo più chiaro di mezzogiorno; le righe sotto il cielo della «Finestra» alta nella tinta dell'orizzonte. E («La Finitura della finestra: il Vetro come filo», 5 dic 2026) la «Finestra» con la finitura Vetro: il filo sul bordo alto che si vede, di notte e di giorno, con gli angoli che seguono quelli del widget; i due riquadri nelle impostazioni.
+- [x] **20.1** La fonte, il modello e Oggi: il feed italiano di MeteoAlarm letto per le regioni dei luoghi, i livelli dell'Aeronautica Militare come seconda voce, la riga su Oggi sotto l'allerta con il suo foglio, la guida, le fonti, la privacy (Fase 20). Fatto il 4 dic 2026 («Fase 20 — I livelli dell'Aeronautica Militare», «20.1»).
+- [x] **20.1, sul telefono** (archivio 19, «Fase 20», «Come è stato verificato»): un luogo in Lombardia, Piemonte, Veneto o Emilia-Romagna in un giorno di giallo per nebbia mostra la riga sotto l'hero, «Livello giallo per nebbia», con la regione, l'ora e «Aeronautica Militare»; il foglio con le finestre e «Cosa vuol dire»; un luogo in una regione senza segnalazioni non mostra niente; un luogo fuori dall'Italia non mostra niente; la riga va via da sola all'ora della scadenza. Il distintivo giallo sul fondo della card, di giorno e di notte, e su One UI. **Visto dal committente il 4 dic 2026** con l'APK della CI (PR #197), per un luogo in Lombardia: la riga «Livello giallo per nebbia» con «Lombardia, dalle 18:00…» («La riga dell'Aeronautica vista sul telefono», 4 dic 2026). Restano il foglio, una regione senza segnalazioni e un luogo all'estero, il distintivo di giorno e di notte, la riga che va via alla scadenza. **Tutti i punti verificati dal committente lo stesso giorno**, «tutto ok» («Il segno al posto del distintivo», 4 dic 2026); resta da vedere sul telefono il segno nuovo, e stasera la riga che passa a «fino a domani alle 08:00». **Segnata fatta dal committente il 4 dic 2026** («Tutti i test vecchi di questa fase segnali come fatti»; «Le prove vecchie della Fase 20, segnate fatte»).
+- [x] **20.2** Avvisi: la card della Protezione Civile dice anche i livelli dell'Aeronautica, con l'assenza detta («Nessun fenomeno intenso segnalato per la Lombardia») e l'età quando la lettura è vecchia. Su Oggi l'assenza resta silenzio, come per l'allerta: è Avvisi la pagina che risponde «e oggi?» (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.2 — Avvisi dice anche i livelli dell'Aeronautica, e la loro assenza»): una seconda risposta sotto quella dell'allerta, la regione nell'etichetta e non nella frase, l'età dell'ultimo sguardo.
+- [x] **20.2, sul telefono** («20.2», «Come è stato verificato»): in Avvisi, per un luogo in Lombardia in un giorno di giallo, sotto la risposta dell'allerta «Lombardia · Aeronautica Militare», «Livello giallo per nebbia» e le sue ore, con il segno giallo; per un luogo in una regione senza segnalazioni «Nessun fenomeno intenso segnalato» e «Letto alle…» con l'ora di un aggiornamento recente; per un luogo all'estero niente sotto l'allerta; il tocco che apre il foglio, e per la regione tranquilla il foglio che dice «Nessun fenomeno intenso segnalato per la regione.»; un luogo in Italia appena aggiunto, che dice «Ancora nessuna lettura» finché non si aggiorna; il filo fra le due risposte, di giorno e di notte; il telefono lasciato senza rete più di sei ore, che dice «Livelli non aggiornati». **Visto dal committente il 4 dic 2026**: «Fatto tutti i test e guardato tutti i punti sul telefono che mi hai indicato ed è tutto ok» («20.3 — La notifica dei livelli e il gradino nella frase»).
+- [x] **20.3, sul telefono** (archivio 19, «20.3», «Come è stato verificato»): in Avvisi il gruppo «Aeronautica Militare» sotto «Allerte ufficiali», con l'interruttore acceso e «Avvisami da» su Giallo, di giorno e di notte; in un giorno di giallo per la regione del luogo attivo, la notifica «Livello giallo · Lombardia» che arriva **senza suono**, con «Nebbia, dalle… · Aeronautica Militare», e aperta le finestre, «Cosa vuol dire» e la fonte; che non si ripeta alla sincronizzazione dopo; il tocco che apre Avvisi; nelle impostazioni del telefono i due canali «Aeronautica Militare: giallo» e «…arancione e rosso»; con «Avvisami da» su Arancione, nessuna notifica per un giallo. Il giallo senza suono **confermato dal committente** il 4 dic 2026 («Confermo il giallo senza suono», «20.4»). Un arancione o un rosso veri (la frase dell'hero «Lombardia: livello arancione per…», il suono, la sintesi del mattino) si vedono il giorno che l'Aeronautica ne emette uno. **Segnata fatta dal committente il 4 dic 2026** («Tutti i test vecchi di questa fase segnali come fatti»; «Le prove vecchie della Fase 20, segnate fatte»).
+- [x] **20.3** Arancione e rosso: un gradino nella frase dell'hero, e una notifica con il suo interruttore. Se l'interruttore nasce acceso e da quale livello lo decide il committente; il giallo non suona mai (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.3 — La notifica dei livelli e il gradino nella frase»): acceso e dal giallo per decisione del committente; il giallo arriva senza suono, confermato dal committente lo stesso giorno («20.4 — I widget»).
+- [x] **20.4** I widget: se e come un arancione o un rosso dell'Aeronautica sta su un widget, accanto al segno dell'allerta (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.4 — I widget»): la frase dei widget prende il gradino di Oggi, nella forma breve con la regione in fondo; nessun chip; il giallo mai su un widget.
+- [x] **20.4, sul telefono** (archivio 19, «20.4», «Come è stato verificato»): il giorno che l'Aeronautica emette un arancione o un rosso per la regione di un luogo con un widget «A colpo d'occhio» o «In parole», la frase della card «Livello arancione per … · Regione», la stessa di Oggi in breve, senza chip; che arrivi senza aprire l'app, alla sincronizzazione che porta la lettura nuova; con l'allerta gialla della Protezione Civile lo stesso giorno, il segno giallo dell'allerta sulla sua riga e la frase dell'Aeronautica; un giallo dell'Aeronautica che non cambia niente su nessuna card. **Segnata fatta dal committente il 4 dic 2026** («Tutti i test vecchi di questa fase segnali come fatti»; «Le prove vecchie della Fase 20, segnate fatte»).
+- [x] **20.5** La sonda e la misura: il feed nella sonda mensile, accanto al bollettino (`tools/probe_dpc.py`), e tre o quattro settimane registrate per contare quanti giorni un giallo per nebbia è acceso per regione e quante volte i METAR della regione gli danno ragione, il nord Italia per primo (Fase 20, «I passi», «Quel che non è misurato»). Fatti il 4 dic 2026 la sonda e gli strumenti («20.5 — La sonda e la registrazione dei livelli»): `probe_meteoalarm.py` nella sonda mensile, `record_awareness.py` ogni tre ore su un ramo suo, `analyze_awareness.py` contro i METAR. La misura è caduta il 4 dic 2026 per decisione del committente («I livelli dell'Aeronautica così come sono»): gli strumenti della registrazione sono stati tolti, la sonda resta.
+- [x] **20.5, la misura** (archivio 19, «20.5 — La sonda e la registrazione dei livelli», «Quel che resta»): dopo il merge, il primo sguardo del workflow `Record awareness` sul ramo `measurements/awareness-it`; dopo tre settimane almeno, `analyze_awareness.py` sul file, il nord per primo: quanti giorni il giallo per nebbia è acceso per regione, POD, FAR e CSI per ora e per giorno contro i METAR, e le ore del feed. Con quei numeri si rilegge la riga discreta del giallo (se acceso quasi sempre o sbagliato quasi sempre), `AwarenessEngine.StaleAfter` (sei ore, un giudizio) e se l'età di `<updated>` può fare da sentinella nella sonda; poi si decide se il workflow resta o va via. L'archivio di MeteoAlarm non serve: sta dietro un accesso («L'archivio di MeteoAlarm sta dietro un accesso», 4 dic 2026), e la registrazione in avanti resta la strada. **Non si fa** (4 dic 2026, il committente: «Non farei un check con misure per la nebbia»; «I livelli dell'Aeronautica così come sono»): i livelli si mostrano così come l'emittente li scrive, la registrazione e l'analisi sono tolte, la sonda resta.
+- [x] **20.6** La chiusura: le condizioni d'uso di MeteoAlarm rilette prima della release, il testo dell'emittente per livello nel foglio (se regge), le immagini del README se c'è qualcosa da mostrare, la rilettura (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.6 — La chiusura della Fase 20»): il testo dell'Aeronautica nel foglio, la frase sui ritardi, dieci minuti a schermo, «Cosa vuol dire» accorciata nel foglio e tolta dalla notifica; nessuna immagine nuova nel README.
+- [ ] **20.6, sul telefono** (archivio 19, «20.6 — La chiusura della Fase 20», «Come è stato verificato, e cosa no»): il foglio di un giallo per nebbia con «Cosa vuol dire» in due frasi, sotto il divisore il testo dell'Aeronautica in italiano (e in inglese con l'app in inglese), la fonte con l'ora di emissione, la frase sui ritardi, di giorno e di notte; la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti più di dieci minuti in un giorno di emissione che prendono il livello nuovo senza un tocco; e la riga dell'Aeronautica su Oggi a ogni rientro, da un'altra schermata e dopo aver chiuso l'app, senza refresh («Oggi perdeva la riga dell'Aeronautica al rientro», 4 dic 2026).
+- [ ] **21.1** Il conto e la misura: quante righe avrebbe la card, giorno per giorno, e se la frase di oggi regge. Nessuna riga di codice dell'app (archivio 19, Fase 21, «21.1»).
+- [ ] **21.2** Il motore: `DayBrief` in `:core:domain`, uno per la card e per le due sintesi; i testi delle notifiche non cambiano di un carattere (archivio 19, Fase 21, «21.2»).
+- [ ] **21.3** Le tavole: la card disegnata sulla pagina vera nei suoi stati, due impaginazioni a confronto, approvate dal committente prima che entri una riga (archivio 19, Fase 21, «21.3»).
+- [ ] **21.4** La card a schermo, di giorno: il composable, le parole, il movimento, l'accessibilità, i documenti, le immagini del README (archivio 19, Fase 21, «21.4»).
+- [ ] **21.5** La sera: «stanotte e domani», dallo stesso motore della sintesi della sera (archivio 19, Fase 21, «21.5»).
+- [ ] **21.6** Il giallo dell'Aeronautica entra nella card; arancione e rosso restano fuori (archivio 19, Fase 21, «21.6»). Dopo la 20.1 fusa, meglio dopo la 20.3.
+- [ ] **21.7** La settimana che svolta: una riga solo se la misura regge (archivio 19, Fase 21, «21.7»). Si può saltare.
+- [ ] **21.8** La chiusura: la rilettura, una settimana dal vivo, i documenti (archivio 19, Fase 21, «21.8»).
 
 ### Da decidere: se e quando
 
@@ -498,203 +532,166 @@ alcune, né quando. Niente qui si comincia senza il suo via.
   LibreWXR (segnalato dal committente lo stesso giorno, valutato nella stessa sezione) si fa da
   qualunque macchina; con l'API della Protezione Civile solo dall'Italia, perché da un container
   cloud risponde «Access Denied».
+Uscita da questa lista il 4 dic 2026, lo stesso giorno in cui c'era entrata, perché pianificata:
+**«La giornata»**, la card su Oggi con la panoramica del giorno, ora Fase 21 con i suoi otto step
+(«Fase 21 — «La giornata»: la panoramica del giorno su Oggi»). Il via a cominciarla resta del
+committente.
 
 Uscito da questa lista il 19 nov 2026, perché fatto: **il temporale dedotto dalla CAPE** (archivio
 15, «La review del motore, punto 4»), partito lo stesso giorno come step 17.4 e 17.5 della Fase
 17, una possibilità del giorno e non un pericolo dell'ora (archivio 16, «17.4», «17.5» e «17.8»).
 
-Riletto il 2 dic 2026, all'archivio 18, a Fase 19 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 23 nov 2026 rimandano all'archivio 18 (`docs/planning/18-novembre-23-dicembre-2.md`); nessuna fase è attiva; restano aperte una prova sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre modelli d'estate) e una della Fase 19 (la brina, dal vivo, quest'inverno), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge, gli avvisi ufficiali fuori dall'Italia e il radar. Riletto il 23 nov 2026, all'archivio 17, a Fase 18 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 19 nov 2026 rimandano all'archivio 17 (`docs/planning/17-novembre-19-23.md`); nessuna fase è attiva; restano aperte due prove sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile e i rovesci) e una della Fase 18 (il cielo dei tre modelli d'estate e nella nebbia), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge, gli avvisi ufficiali fuori dall'Italia e il radar. Riletto il 19 nov 2026, all'archivio 16, a Fase 17 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 17 nov 2026 rimandano all'archivio 16 (`docs/planning/16-novembre-17-19.md`); nessuna fase è attiva; restano aperte due prove sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), sei prove dal vivo (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile e i rovesci) e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia, e il temporale dedotto dalla CAPE ne è uscito, fatto. Riletto il 17 nov 2026, all'archivio 15, dopo il merge della review del motore (PR #181): le caselle nate dal 16 nov 2026 rimandano all'archivio 15 (`docs/planning/15-novembre-16-17.md`); nessuna fase è attiva; restano aperte una prova sul telefono (l'icona di «A colpo d'occhio» più dentro), tre prove dal vivo (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, il temporale senza la soglia la prossima estate), il cielo d'inverno contro il satellite, che aspetta febbraio 2027, e «Velato», misurato e rimandato a una sessione sua, con il passo scritto nell'archivio 15; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge, gli avvisi ufficiali fuori dall'Italia e, dal 17 nov 2026, il temporale dedotto dalla CAPE. Riletto il 16 nov 2026, all'archivio 14, a registro chiuso: le caselle nate dal 12 nov 2026 rimandano all'archivio 14 (`docs/planning/14-novembre-12-16.md`); la Fase 16 e la Fase 14 sono chiuse e nessuna fase è attiva; restano aperte una prova sul telefono (quel che cade nell'hero del Cielo) e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia, che non sono lavoro finché il committente non lo dice. Riletto il 12 nov 2026, all'archivio 13, all'inizio del 16.11: le caselle nate dal 12 nov 2026 rimandano all'archivio 13 (`docs/planning/13-novembre-12.md`), la descrizione degli step della Fase 16 resta nell'archivio 11 (16.11 aperto: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, 16.8, 16.9, e 16.10 che decide se «Punta il telefono» si tiene), il peso della cifra da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; due proposte non decise, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo, e il fuso della macchina nelle immagini dei widget del README. Riletto il 12 nov 2026, all'archivio 12, all'inizio del 16.8: le caselle nate dal 10 nov 2026 rimandano all'archivio 12 (`docs/planning/12-novembre-10-11.md`), la descrizione degli step della Fase 16 resta nell'archivio 11 (16.8–16.11 aperti: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, le due caselle del 16.4, 16.5, 16.6, 16.7, la notte bianca), il peso della cifra e «Costellazioni» accesa da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; due proposte non decise, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo, e il fuso della macchina nelle immagini dei widget del README. Riletto il 10 nov 2026, all'archivio 11, all'inizio del 16.3: le caselle nate dal 2 nov 2026 rimandano all'archivio 11 (`docs/planning/11-novembre-2-10.md`), dove sta anche la descrizione degli step della Fase 16 (16.3–16.11 aperti: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, 16.1, 16.2), il peso della cifra da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; una proposta non decisa, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo. Riletto il 2 nov 2026, all'archivio 10, con la 2.0.0: le caselle chiuse dal 29 ott 2026 (15.13, 15.14) rimandano all'archivio 10 (`docs/planning/10-verso-2.0.0.md`); restano aperte 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 29 ott 2026, dopo la rilettura della Fase 15: aperte 15.13 e 15.14, la coda; e come prima 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 29 ott 2026, all'archivio 09: le caselle della Fase 15 sono tutte chiuse (in `docs/planning/09-ottobre-28-29.md`), restano aperte 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 28 ott 2026, all'archivio 08, lo stesso giorno dell'apertura della Fase 15: le caselle sopra sono della Fase 14 (14.12 in attesa) e della Fase 15 (in `docs/planning/08-ottobre-27-28.md`), nessuna proposta non decisa. Riletto il 27 ott 2026, all'archivio 07: le caselle della Fase 14, nessuna proposta non decisa. Fino al 26 ott 2026 nessuna casella aperta (riletto il 22 ott 2026, all'archivio 06):
+Riletto il 4 dic 2026, all'archivio 19, a Fase 20 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 2 dic 2026 rimandano all'archivio 19 (`docs/planning/19-dicembre-2-4.md`), dove sta anche la descrizione degli step della Fase 21, pianificata e non iniziata; nessuna fase è attiva; restano aperte la prova sul telefono del 20.6, una prova sul telefono più vecchia (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli, l'hero nelle ore da 0,1 mm, «Velato», la brina, e la prossima estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre modelli), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge, gli avvisi ufficiali fuori dall'Italia e il radar. Riletto il 2 dic 2026, all'archivio 18, a Fase 19 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 23 nov 2026 rimandano all'archivio 18 (`docs/planning/18-novembre-23-dicembre-2.md`); nessuna fase è attiva; restano aperte una prova sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre modelli d'estate) e una della Fase 19 (la brina, dal vivo, quest'inverno), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge, gli avvisi ufficiali fuori dall'Italia e il radar. Riletto il 23 nov 2026, all'archivio 17, a Fase 18 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 19 nov 2026 rimandano all'archivio 17 (`docs/planning/17-novembre-19-23.md`); nessuna fase è attiva; restano aperte due prove sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile e i rovesci) e una della Fase 18 (il cielo dei tre modelli d'estate e nella nebbia), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge, gli avvisi ufficiali fuori dall'Italia e il radar. Riletto il 19 nov 2026, all'archivio 16, a Fase 17 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 17 nov 2026 rimandano all'archivio 16 (`docs/planning/16-novembre-17-19.md`); nessuna fase è attiva; restano aperte due prove sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), sei prove dal vivo (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile e i rovesci) e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia, e il temporale dedotto dalla CAPE ne è uscito, fatto. Riletto il 17 nov 2026, all'archivio 15, dopo il merge della review del motore (PR #181): le caselle nate dal 16 nov 2026 rimandano all'archivio 15 (`docs/planning/15-novembre-16-17.md`); nessuna fase è attiva; restano aperte una prova sul telefono (l'icona di «A colpo d'occhio» più dentro), tre prove dal vivo (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, il temporale senza la soglia la prossima estate), il cielo d'inverno contro il satellite, che aspetta febbraio 2027, e «Velato», misurato e rimandato a una sessione sua, con il passo scritto nell'archivio 15; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge, gli avvisi ufficiali fuori dall'Italia e, dal 17 nov 2026, il temporale dedotto dalla CAPE. Riletto il 16 nov 2026, all'archivio 14, a registro chiuso: le caselle nate dal 12 nov 2026 rimandano all'archivio 14 (`docs/planning/14-novembre-12-16.md`); la Fase 16 e la Fase 14 sono chiuse e nessuna fase è attiva; restano aperte una prova sul telefono (quel che cade nell'hero del Cielo) e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia, che non sono lavoro finché il committente non lo dice. Riletto il 12 nov 2026, all'archivio 13, all'inizio del 16.11: le caselle nate dal 12 nov 2026 rimandano all'archivio 13 (`docs/planning/13-novembre-12.md`), la descrizione degli step della Fase 16 resta nell'archivio 11 (16.11 aperto: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, 16.8, 16.9, e 16.10 che decide se «Punta il telefono» si tiene), il peso della cifra da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; due proposte non decise, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo, e il fuso della macchina nelle immagini dei widget del README. Riletto il 12 nov 2026, all'archivio 12, all'inizio del 16.8: le caselle nate dal 10 nov 2026 rimandano all'archivio 12 (`docs/planning/12-novembre-10-11.md`), la descrizione degli step della Fase 16 resta nell'archivio 11 (16.8–16.11 aperti: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, le due caselle del 16.4, 16.5, 16.6, 16.7, la notte bianca), il peso della cifra e «Costellazioni» accesa da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; due proposte non decise, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo, e il fuso della macchina nelle immagini dei widget del README. Riletto il 10 nov 2026, all'archivio 11, all'inizio del 16.3: le caselle nate dal 2 nov 2026 rimandano all'archivio 11 (`docs/planning/11-novembre-2-10.md`), dove sta anche la descrizione degli step della Fase 16 (16.3–16.11 aperti: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, 16.1, 16.2), il peso della cifra da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; una proposta non decisa, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo. Riletto il 2 nov 2026, all'archivio 10, con la 2.0.0: le caselle chiuse dal 29 ott 2026 (15.13, 15.14) rimandano all'archivio 10 (`docs/planning/10-verso-2.0.0.md`); restano aperte 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 29 ott 2026, dopo la rilettura della Fase 15: aperte 15.13 e 15.14, la coda; e come prima 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 29 ott 2026, all'archivio 09: le caselle della Fase 15 sono tutte chiuse (in `docs/planning/09-ottobre-28-29.md`), restano aperte 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 28 ott 2026, all'archivio 08, lo stesso giorno dell'apertura della Fase 15: le caselle sopra sono della Fase 14 (14.12 in attesa) e della Fase 15 (in `docs/planning/08-ottobre-27-28.md`), nessuna proposta non decisa. Riletto il 27 ott 2026, all'archivio 07: le caselle della Fase 14, nessuna proposta non decisa. Fino al 26 ott 2026 nessuna casella aperta (riletto il 22 ott 2026, all'archivio 06):
 le ultime chiuse quel giorno stanno in `docs/planning/06-ottobre-20-22.md`, «Cielo: la finestra
 reale nella card Stanotte», «Il widget «Momenti del cielo» va via», «Le notifiche: ogni riga nella
 forma che sta in una riga», «Il widget «Le prossime ore» va via».
 
 ---
 
-## Registro dal 2 dic 2026, dopo l'archivio 18
+## Registro dal 4 dic 2026, dopo l'archivio 19
 
-## La review di controllo della Fase 19, e le correzioni (committente, 2 dic 2026)
+## L'archivio di MeteoAlarm sta dietro un accesso (committente, 4 dic 2026)
 
-Il committente: «fai una review di controllo dell'implementazione fatta e poi apri una PR». La
-review del ramo contro `main` ha trovato due problemi e quattro cose minori. Cambia due decisioni
-dell'archivio 18 («19.3 — Le frasi della brina»): il posto della brina nella frase di Oggi e la
-frase della brina già sul vetro.
+Chiesto dal committente il 4 dic 2026, dopo il 20.6: «Guarda se archive.meteoalarm.org dà il
+passato senza registrazione». Il 20.6 l'aveva lasciato in sospeso (archivio 19, «20.6», «Una
+correzione al 20.5»). **No**, per quel che si vede senza credenziali. La misura del 20.5 resta
+una registrazione in avanti, dal merge.
 
-### Cosa ha trovato, e cosa è cambiato
+### Cosa dice il sito
 
-- **La brina nascondeva la nebbia.** Stava nello stesso gradino del gelo, prima della nebbia in
-  arrivo; detta su due notti su tre dell'inverno in Insubria, dove il gelo era detto su una su
-  quattro, e in notti serene e calme, che sono anche quelle della nebbia, avrebbe taciuto
-  l'avviso che conta di più per chi guida. **Ora viene dopo la nebbia**; il gelo dell'aria resta
-  dov'era. Un test nuovo, «la nebbia in arrivo passa davanti alla brina».
-- **TalkBack non sentiva la brina della «Finestra».** La nota è dipinta nell'immagine e
-  l'immagine non aveva descrizione, «la didascalia dice quel che l'immagine mostra»; ma la
-  didascalia di notte è il verdetto del cielo. **Ora la nota della brina è la descrizione
-  dell'immagine**; senza brina resta nessuna. Un test che compone la card e la legge.
-- **La minima della brina già sul vetro era quella delle ore rimaste**, non della notte: alle
-  07:30 poteva dire «minima 2°» dopo una notte a 0,5°. **Ora «Brina sui vetri adesso»**, senza
-  minima.
-- **La riga della notte della sintesi della sera** poteva dire «Brina» sotto una frase «Gelo
-  verso le 08:00», quando l'aria gela solo dopo l'alba (la riga finisce all'alba, la brina legge
-  fino alle 10). Ora la brina della riga è solo quella di una notte la cui aria non gela.
-- **Lo strumento di misura** dice quando il suolo osservato copre meno del 95% delle ore di un
-  periodo, invece di lasciar cadere le notti in silenzio (a gennaio il file del decennio può non
-  avere ancora dicembre).
-- **Lasciato così, e detto**: le regole già fatte da «Ghiaccio domattina» non combaciano più
-  con l'idea, che il foglio offre di nuovo. È voluto: chi vuole il vetro aggiunge l'idea nuova,
-  chi tiene la vecchia tiene lo 0 °C con cui l'ha scritta (CHANGELOG, «Changed»).
+Il sito è stato letto il 4 dic 2026: la pagina, la configurazione dentro la pagina e il codice
+`assets/index.X7XqSlnj.js`.
 
-### Come è stato verificato
+- **L'archivio è un servizio a sé**:
+  - `APP_ARCHIVE_API_URL` è `https://archive.meteoalarm.org/api/v1`;
+  - `APP_ARCHIVE_AUTH_URL` è `https://archive.meteoalarm.org/login`.
+- **Ogni chiamata è di un utente**: le quattro che il codice fa sono sotto `current-user/`:
+  - `current-user/stream-buffers` (elenco e creazione);
+  - `current-user/stream-buffers/<uuid>` (lettura);
+  - `current-user/stream-buffers/<uuid>/archive-import` (avvio e stato dell'importazione).
 
-`HeadlineEngineTest` (58), `AlertNotifierTest` (31), `WindowFrostTest` (4), poi la suite intera
-e il lint.
+  Il modello è un «flusso» personale in cui l'archivio importa tre giorni attorno a una data
+  (`preset: "3days"`). Il sito poi li mostra sulla sua mappa, non li dà come file.
+- **Il sito chiede l'accesso prima di mostrarlo**: senza il `token` nell'indirizzo o nella
+  sessione rimanda alla pagina di login (`redirectToAuth`). La radice dell'API risponde 404.
+- **Le pagine pubbliche non lo nominano**: FAQ, hub di ridistribuzione, guida del sito, «About».
+  - L'hub offre solo i feed Atom delle segnalazioni **in vigore**: le cancellate sono tolte, non
+    archiviate.
+  - Alla domanda sul passato la FAQ risponde di chiedere al servizio nazionale.
 
-## La brina senza disegno, generica e in fondo alla scala (committente, 2 dic 2026)
+### Cosa non è stato fatto, e perché
 
-Dopo il parere sul valore della fase (le frasi valgono il loro peso, il vetro della «Finestra»
-è la parte più debole), il committente:
+**Una richiesta all'API dell'archivio senza credenziali è stata fermata dai permessi di questa
+sessione** (accesso non autorizzato). Il «sì serve l'accesso» viene quindi dal codice del sito e
+dalle sue pagine, non da una risposta 401 vista. Non è stato chiesto un account. Chi può averne
+uno, e a quali condizioni, non è scritto da nessuna parte di pubblico: dalla forma (flussi per
+utente, il collegamento «trace» mostrato solo agli autenticati) sembra uno strumento per i
+servizi che partecipano e per i partner.
 
-- **Il vetro della «Finestra» si toglie.** «Lasciamolo come è ora senza modifiche grafiche.» Via
-  il bianco, la grana, la nota «Brina dalle…» con la sua pillola e la sua descrizione per
-  TalkBack, lo switch «Brina sui vetri» e la sua chiave, le stringhe, `WindowFrostTest`, la riga
-  della guida: i quattro file del widget tornano come in `main`, perché il 19.4 non aveva toccato
-  altro. Cambia l'archivio 18, «19.4 — Il vetro della «Finestra»», e la parte del 19.5 e della
-  review che lo riguardano. Una chiave `window_frost_<id>` scritta dagli APK di debug di questi
-  giorni resta dove è, innocua: non è mai uscita in una release.
-- **La frase resta, ma all'ultimo gradino.** Non copre la pioggia né la nebbia: viene dopo la
-  nebbia, il vento, la pioggia possibile di oggi, l'ombrello di domani e il caldo di domani, e
-  prima solo della frase della giornata tranquilla. Il gelo dell'aria resta al suo posto. Cambia
-  la review di controllo (archivio 18), che l'aveva messa subito dopo la nebbia.
-- **Generica, mai «sui vetri».** «Brina dalle 05:00, minima 1°», «Brina adesso»; in inglese
-  «Ground frost from…», perché «Frost» è già il gelo dell'aria, e «ground frost» è il nome che le
-  dà il Met Office. Più onesto anche per la misura, che è sul suolo e non sul vetro. La riga della
-  notte dice «Brina: possibile sul vetro dell'auto al mattino» (il «possibile» è quel che la misura
-  sa del vetro), l'idea «Ghiaccio domattina» «Brina o ghiaccio dalle…», le variabili «la brina
-  nelle prossime 6 / 12 ore».
-- **k resta 6.** Il committente ha chiesto se fosse meglio 5. Sulla copertura che l'app legge, 6
-  vale quanto 5 d'inverno e meglio d'autunno in Insubria (0,54 contro 0,48, su 60 notti viste:
-  una differenza che ha il suo rumore, ma va tutta nello stesso verso in ogni fetta salvo la
-  montagna d'inverno, 0,71 contro 0,73). La ragione di 5, «il vetro è più caldo dell'erba, meglio
-  dirla meno», pesava finché la frase parlava del vetro; ora parla del suolo, che è quel che è
-  stato misurato, e 6 lo dice ancora un po' meno spesso di quanto geli (bias 0,86). In fondo alla
-  scala, un falso allarme costa meno: non nasconde niente.
+### Quel che cambia
 
-### Come è stato verificato
+- La casella «20.5, la misura» non chiede più di guardare l'archivio: resta la registrazione in
+  avanti, tre settimane almeno dal merge.
+- Se servisse il passato, la strada sarebbe una richiesta scritta a MeteoAlarm o all'Aeronautica
+  Militare, che è una decisione del committente e non lavoro da fare ora.
 
-`HeadlineEngineTest` (la nebbia, la pioggia possibile e l'ombrello di domani prima della brina),
-`AlertNotifierTest` (con la pioggia di domani la sintesi dice la pioggia e la riga della notte la
-brina; senza, la frase è la brina), i test della «Finestra» come in `main`; la suite intera e il
-lint. STATES §6 e §7, DESIGN, VISION §5.9 (la proposta e il disegno, fuori), la guida, il
-CHANGELOG, il README.
+## I livelli dell'Aeronautica così come sono: niente misura (committente, 4 dic 2026)
 
-## La brina nella frase tranquilla della sera (committente, 2 dic 2026)
+Il committente, il 4 dic 2026, dopo aver chiesto a cosa serve la misura del 20.5: «Onestamente mi
+piacerebbe usare le informazioni delle allerte cosi come sono. Penso che le altre app meteo fanno
+cosi. Non farei un check con misure per la nebbia. Voglio comunque avere e vedere le allerte
+quando arrivano, nebbia o altro che siano. […] Aggiungiamo semplicemente questo provider di
+allerte come aggiuntivo a quello della protezione civile ma senza misure?»
 
-Il committente, dal telefono a Busnago: in Oggi la frase diceva «Brina dalle 18:00», dove l'app
-di prima diceva «Asciutto per i prossimi 7 giorni, domani tra 0 e 8». La brina, ultimo gradino
-della scala, prendeva il posto della frase della giornata tranquilla intera. Poi: «sembrano due
-info unite… questa seconda parte è utile o no?».
+**Deciso: sì.** I livelli dell'Aeronautica Militare sono la voce di un servizio ufficiale, come il
+bollettino della Protezione Civile, che non è mai stato misurato contro le osservazioni. La regola
+di CLAUDE.md che chiede la misura vale per gli stati che l'app ricava da sé dai modelli («states
+are the app's»). Un livello non è uno stato dell'app: è un documento dell'emittente, riportato con
+il suo nome e la sua ora. **Cambia** la casella «20.5, la misura» e il passo 20.5 (archivio 19,
+«20.5 — La sonda e la registrazione dei livelli», «Quel che resta»), e la sezione qui sopra
+«L'archivio di MeteoAlarm sta dietro un accesso», dove la registrazione in avanti restava la strada.
 
-### Cosa è cambiato
+### Cosa resta com'era
 
-- **La brina non è più un gradino**: è la seconda metà della frase tranquilla, dopo il picco
-  del giorno, al posto dell'escursione di domani, quando la notte gela il suolo con l'aria sopra
-  zero: «Asciutto per i prossimi 7 giorni, brina stanotte», «brina adesso» quando c'è già. Di
-  giorno, prima del picco, resta la massima; dopo mezzanotte la massima del giorno nuovo, come
-  sempre. `Headline.Hoarfrost` e le sue quattro stringhe vanno via; `Headline.Calm.Warmth.Frost`
-  le sostituisce. Cambia «La brina senza disegno, generica e in fondo alla scala» qui sopra.
-- **Perché l'escursione di domani**: delle due metà è la più debole, ripete la prima riga della
-  settimana sotto la frase, ed era lì perché dopo il picco la seconda metà avesse qualcosa da
-  dire. La brina è un fatto che la pagina non dice altrove. L'asciutto e il picco restano.
-- **Senza ora.** «Dalle 18:00» non era un errore: misurato sul file della fase, sulle notti che
-  la regola dice, la prima ora detta e la prima vista coincidono in mediana (quartili −1 e +2
-  ore), e il prato gela alle 18 già in quattro notti di brina su dieci (42% in Insubria). Ma
-  l'ora si legge male e non serve; «stanotte» è quel che la misura dice, la notte che gela.
-- **I widget**: la forma breve lascia la giornata tranquilla allo stato del cielo, e la brina
-  con lei. Le sintesi dicono la frase tranquilla o le sue metà.
-- Le immagini del README non cambiano: la notte della foto notturna (23 novembre) non gela con
-  k = 6; la sola notte di brina della registrazione è quella fra il 28 e il 29.
+L'app non cambia di una riga. I livelli si vedevano già così come l'Aeronautica li scrive, nessuno
+filtrato o pesato da una misura:
+- la riga su Oggi, ogni fenomeno, dal giallo in su;
+- la risposta di Avvisi;
+- la notifica, accesa e dal giallo;
+- il gradino nella frase per l'arancione e il rosso.
 
-### Come è stato verificato
+La misura non avrebbe deciso **se** mostrarli, ma solo quanto far pesare la riga gialla, le sei ore di
+`AwarenessEngine.StaleAfter` e l'età di `<updated>` nella sonda. Restano come sono, scelte a giudizio:
+- la riga gialla discreta;
+- le sei ore;
+- l'età scritta senza allarme.
 
-`HeadlineEngineTest` (dopo il picco la brina, di giorno il picco, la scala prima della frase
-tranquilla, il gelo, la brina già a terra), `CalmTextTest` («Asciutto per i prossimi 7 giorni,
-brina stanotte», «Brina adesso»), `AlertNotifierTest` (con la pioggia di domani la pioggia, senza
-«Ground frost tonight»); la suite intera e il lint. STATES §7, DESIGN, la guida, il CHANGELOG.
+### Cosa è stato tolto
 
-## La brina sulla riga di domani, Busnago e Cavenago (committente, 2 dic 2026)
+Il workflow `Record awareness` (`.github/workflows/record-awareness.yml`), `tools/record_awareness.py`
+e `tools/analyze_awareness.py`. Non avevano mai girato: il cron parte solo da `main`, e la PR #197
+non c'è ancora. Il ramo `measurements/awareness-it` non esiste. Sono nella storia del ramo (commit
+del 20.5) se un giorno servissero.
 
-**Dal vivo, Busnago, 2 dic 2026 alle 19:35**: la frase di Oggi diceva «Asciutto per i prossimi 7
-giorni, brina adesso», e il committente: «c'era una leggera brina nei campi». La prima conferma
-dal vivo; la casella «La brina, dal vivo» resta aperta per il resto (il mattino, la sintesi della
-sera, l'idea).
+### Cosa resta
 
-**La brina nella frase dei giorni della settimana: solo domani** (committente: «solo domani…
-non sarebbe una previsione per nulla attendibile andare oltre»). La riga di domani chiude la sua
-frase con «brina al mattino» (`WeekDay.frost`, `OpenDaySentence`), quando la notte che finisce
-quel mattino gela il suolo; nessun'altra riga lo dice. È la sola notte su cui la regola è
-misurata detta il giorno prima (Heidke 0,57 in Insubria); dal giorno dopo nuvole e vento, che la
-regola legge, non sono misurati, e per la pioggia la parte del giorno si dice solo fino al terzo.
-Una misura sui giorni dal secondo al sesto è possibile (le corse precedenti di Open-Meteo), e non
-è stata fatta: il committente non la chiede.
+**La sonda** (`tools/probe_meteoalarm.py` nella sonda mensile). Non misura i livelli: controlla che
+il canale funzioni, che il feed sia leggibile e che i CAP portino ancora i due numeri che l'app
+legge. È la stessa guardia del bollettino della Protezione Civile: un feed rotto è muto come un
+giorno senza livelli, e solo la sonda lo distingue.
 
-**Cavenago di Brianza, la notte fra l'1 e il 2 dic 2026** (il committente: «faceva freddissimo e
-i prati erano brinati, brina anche su alberi e staccionate di legno»). La previsione come l'app la
-leggeva (`best_match`, la copertura dei tre modelli): aria da 3,9° alle 18 a −2,6° alle 7, sereno
-fino a mezzanotte e poi fra il 14 e il 63%, vento sotto i 5 km/h, la rugiada quasi uguale
-all'aria al mattino (−2,8° contro −2,6°: aria satura, la brina spessa anche sul legno). La regola
-dice brina in ogni ora dalle 18 alle 10, e la corsa del giorno prima lo stesso. **L'app ha detto
-«Gelo verso le 07:00, minima −3°»**: il gelo dell'aria viene prima, una frase per notte, come
-prima di questa fase; il mattino, col gelo già in corso, la frase tace (il numero grande lo dice)
-e la frase tranquilla dice la massima. La brina c'era anche per la regola, e nella riga della
-notte della sintesi della sera vince «Gelo: ghiaccio sui vetri al mattino».
+## Le prove vecchie della Fase 20, segnate fatte (committente, 4 dic 2026)
+
+Il committente, il 4 dic 2026: «Si pusha tutto. Poi provo l'apk che viene creato dalla CI. Tutti i
+test vecchi di questa fase segnali come fatti.» Segnate fatte le caselle «20.1, sul telefono»,
+«20.3, sul telefono» e «20.4, sul telefono». Resta aperta «20.6, sul telefono», che il committente
+prova con l'APK della CI di questo push.
+
+## Oggi perdeva la riga dell'Aeronautica al rientro: due preparazioni della pagina in gara (committente, 4 dic 2026)
+
+Il committente, il 4 dic 2026, con l'APK della CI del 20.6: «Quando rientro nell'app, se è passato
+tempo o se è stata chiusa non vedo più in Oggi la scheda con l'allerta del servizio
+dell'Aeronautica, mentre se passo nella schermata avvisi, lì vedo l'allerta attiva. Questo sia se
+la location è GPS o è un paese fisso […]. Se forzo refresh compare la scheda.» Lo stesso, meno
+preciso, l'aveva visto il giorno stesso con l'APK del 20.5: allora non era stato riprodotto.
+
+### La causa
+
+La pagina di Oggi è un flusso che gira su `Dispatchers.Default`. I suoi raccoglitori la rifanno
+(`push()`) da più thread insieme. Quando la pagina torna a schermo rispondono subito in due:
+- il bollettino della Protezione Civile;
+- i livelli dell'Aeronautica.
+
+Una costruzione della pagina (`TodayStateBuilder.build`) dura decine di millisecondi. Il push del
+bollettino poteva leggere i livelli quando ancora non c'erano, farsi sorpassare dal push dei
+livelli e spedire per ultimo. La pagina restava allora senza la riga fino al tick del minuto, o
+fino a un tocco. Avvisi non ne soffre: la sua pagina viene da un `combine`, che costruisce una
+volta sola.
+
+La gara c'era anche prima della Fase 20, fra il bollettino e le regole del lettore. Con una
+voce sola che entra di rado, però, non si era mai vista.
+
+### La correzione
+
+I push sono messi in fila (`Mutex` in `TodayViewModel.cityStates`): la costruzione che spedisce per
+ultima è anche l'ultima a leggere. Nient'altro cambia.
 
 ### Come è stato verificato
 
-`OpenDaySentenceTextTest` («Sereno tutto il giorno, brina al mattino»), `TodayStateBuilderTest`
-(la brina sulla riga di domani e su nessun'altra); la suite intera e il lint. Le immagini del
-README non cambiano: la notte prima della riga di domani della registrazione (24 novembre) non
-gela.
+`TodayViewModelPushTest`, un test nuovo. Usa negozi veri su file, la Milano registrata del README
+come previsione (in cache dal primo giro, come un telefono che rientra), un thread vero per
+`viewModelScope` e una nebbia gialla in mano. La stessa pagina esce e rientra sedici volte, e la
+riga deve esserci ogni volta.
+- **Senza la correzione fallisce**: nella prova esplorativa la riga si perdeva in due rientri su
+  otto.
+- **Con la correzione passa.**
+- Dura circa due minuti: deve aspettare davvero i cinque secondi dopo cui la pagina smette di
+  ascoltare.
 
-## La brina dal vivo: Busnago, Cavenago, Segrate (committente, 3 dic 2026)
+Una pagina nuova a ogni giro non basta a riprodurla: il test lo ha mostrato, passando anche senza
+la correzione. Per questo il test fa uscire e rientrare la stessa pagina.
 
-Le prove del committente, con l'APK della PR #195:
-
-- **Busnago, 2 dic alle 19:35**: «Asciutto per i prossimi 7 giorni, brina adesso», e «una leggera
-  brina nei campi».
-- **Cavenago di Brianza, 3 dic alle 6:00 circa**: brina su prati e vetri delle auto, −2 °C. La
-  previsione che l'app leggeva: aria da 3,5° alle 18 a −2,6° alle 6 (−2,8° alle 8), nuvole fra
-  l'1 e il 51%, vento sotto i 5 km/h. Notte di gelo: «Gelo verso le 08:00, minima −3°», e la
-  regola della brina dalle 18; la riga di domani del 2 dic diceva «brina al mattino».
-- **Segrate, 3 dic alle 6:45 circa**: brina su prati e auto. La previsione: aria da 4,5° alle 18 a
-  −1,5° alle 8, sereno fino alle 3, vento 5 km/h. Notte di gelo anche lì, e la brina dalle 18.
-
-Tre notti, tre volte la brina vista dove la regola la diceva; nessun falso allarme ancora. Due
-erano notti di gelo, dove la frase è quella di prima: resta da vedere una notte di sola brina, con
-l'aria sopra zero, e il vetro dell'auto il mattino dopo, quella per cui la regola è nata. La
-casella «La brina, dal vivo» è spuntata e quel che resta passa a una sua.
-
-Il committente: «pronto a mergiare la PR in main».
-
-## La sonda del 3 dic 2026: il bollettino senza allerte (committente, 3 dic 2026)
-
-La sonda mensile (workflow `Probe provider`, 3 dic 2026 alle 5:10) è uscita rossa, e il
-committente ha chiesto di verificare. **Il provider non c'entra**: i 46 luoghi, i modelli e il peso
-(9,1 chiamate a fetch) sono quelli di prima. È scattato il canale della Protezione Civile: «il CAP
-non ha blocchi info» e «nessuna area con il geocodice Zona di Allerta».
-
-**Il bollettino non è rotto: è un bollettino senza allerte.** `Cap_20261202_1409.xml` è di 353
-byte, un `<alert>` CAP 1.2 senza blocchi `info`, con la sola nota «Per la giornata di oggi:
-nessuna / Per la giornata di domani: nessuna»: nessuna criticità in tutta Italia per il 2 e il 3
-dicembre. **L'app lo legge giusto**: `DpcBulletinReader.toBulletin` prende i due giorni dalla
-data di invio, e senza blocchi nessuna zona ha un livello, cioè «Nessuna allerta» dappertutto; la
-nota non nomina regioni e non si mostra. Lo fissa già un test di `DpcBulletinReaderTest` («the
-bulletin always covers the day it was sent and the next, even when green»).
-
-**La sonda era troppo stretta**: voleva almeno un blocco e una zona, e in un giorno senza allerte
-non ce ne sono. Ora (`tools/probe_dpc.py`) un CAP senza blocchi passa se la nota dice «nessuna»
-per oggi e per domani; senza blocchi e senza quella nota scatta come prima, e così un CAP con
-blocchi ma senza zone. La riga della tabella dice «nessuna allerta oggi e domani». Provato sul
-bollettino del 2 dic e sui tre casi della sentinella. La prossima sonda è quella del 2 gennaio, o
-a mano dal tab Actions.
+Sul telefono va vista con l'APK della CI di questo push: è nella casella «20.6, sul telefono».
 
 ## Il cielo dei widget più vivo, e la finitura anche lì (committente, 5 dic 2026)
 

@@ -7,9 +7,12 @@ import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.WeatherReport
 import com.callbackdev.chiaro.domain.rules.RuleTrigger
 import com.callbackdev.chiaro.domain.settings.UnitSettings
+import com.callbackdev.chiaro.domain.warnings.AwarenessNotification
+import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
 import com.callbackdev.chiaro.domain.warnings.WarningNotification
 import com.callbackdev.chiaro.sync.SyncNotifiers
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -28,8 +31,9 @@ class ChiaroNotifiers(private val context: Context) : SyncNotifiers {
         alert: Alert,
         report: WeatherReport,
         units: UnitSettings,
-        warnings: PlaceWarnings?
-    ): Boolean = AlertNotifier.notify(context, alert, report, units, warnings)
+        warnings: PlaceWarnings?,
+        awareness: PlaceAwareness?
+    ): Boolean = AlertNotifier.notify(context, alert, report, units, warnings, awareness)
 
     override fun notifyRule(
         trigger: RuleTrigger,
@@ -48,4 +52,7 @@ class ChiaroNotifiers(private val context: Context) : SyncNotifiers {
         city: City,
         today: LocalDate
     ): Boolean = OfficialWarningNotifier.notify(context, notification, city, today)
+
+    override fun notifyAwareness(notification: AwarenessNotification, now: Instant): Boolean =
+        AwarenessNotifier.notify(context, notification, now)
 }

@@ -440,6 +440,47 @@ class TodayStateBuilderTest {
         assertTrue(content.headline !is Headline.NextRain)
     }
 
+    // ------------------------------------- the Aeronautica's level on the widgets (20.4)
+
+    private fun awareness(level: WarningLevel) = com.callbackdev.chiaro.domain.warnings.PlaceAwareness(
+        region = "Lombardia",
+        hazards = listOf(
+            com.callbackdev.chiaro.domain.warnings.HazardAwareness(
+                com.callbackdev.chiaro.domain.warnings.AwarenessHazard.WIND,
+                listOf(
+                    com.callbackdev.chiaro.domain.warnings.AwarenessWindow(
+                        level,
+                        LocalDateTime.of(2026, 9, 2, 6, 0).atZone(zone).toInstant(),
+                        LocalDateTime.of(2026, 9, 2, 23, 59).atZone(zone).toInstant()
+                    )
+                )
+            )
+        ),
+        unread = false,
+        sentAt = null
+    )
+
+    /** The state a card builds: no quarters, the store's bulletin and the store's level. */
+    private fun widgetState(level: WarningLevel, warnings: PlaceWarnings? = null): TodayUiState.Content {
+        val fetched = LocalDateTime.of(2026, 9, 2, 12, 0)
+        val now = LocalDateTime.of(2026, 9, 2, 12, 30).atZone(zone).toInstant()
+        return TodayStateBuilder.build(
+            milan, report(fetched), now, 60, false, null, warnings,
+            readQuarters = false, awareness = awareness(level)
+        ) as TodayUiState.Content
+    }
+
+    /** The widgets say what Today says (the committente, 4 dic 2026): an orange is the
+     * card's sentence, a yellow never is, and the place's own alert still comes first. */
+    @Test
+    fun `the widgets' state carries the region's orange into the sentence, never its yellow`() {
+        val orange = widgetState(WarningLevel.ORANGE).headline as Headline.Awareness
+        assertEquals("Lombardia", orange.region)
+        assertEquals(WarningLevel.ORANGE, orange.level)
+        assertTrue(widgetState(WarningLevel.YELLOW).headline !is Headline.Awareness)
+        assertTrue(widgetState(WarningLevel.RED, warnings(WarningLevel.ORANGE)).headline is Headline.Official)
+    }
+
     // ------------------------------------------------ the day's possible storm (17.5)
 
     @Test

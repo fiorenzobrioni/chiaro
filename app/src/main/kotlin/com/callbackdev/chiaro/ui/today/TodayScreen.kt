@@ -89,6 +89,8 @@ import com.callbackdev.chiaro.ui.sky.LookTarget
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.theme.SkyPalette
 import com.callbackdev.chiaro.ui.theme.reducedMotion
+import com.callbackdev.chiaro.ui.warnings.AwarenessBanner
+import com.callbackdev.chiaro.ui.warnings.AwarenessSheet
 import com.callbackdev.chiaro.ui.warnings.WarningBanner
 import com.callbackdev.chiaro.ui.warnings.WarningSheet
 import java.time.LocalDateTime
@@ -595,6 +597,20 @@ internal fun ContentState(
         }
     }
 
+    // The awareness' sheet (Fase 20), hoisted for the same reason.
+    var awarenessSheetOpen by rememberSaveable { mutableStateOf(false) }
+    content.awareness?.let { awareness ->
+        if (awarenessSheetOpen) {
+            AwarenessSheet(
+                awareness = awareness,
+                now = content.now.atZone(content.zone).toInstant(),
+                zone = content.zone,
+                timeFmt = timeFmt,
+                onDismiss = { awarenessSheetOpen = false }
+            )
+        }
+    }
+
     // The Sky's page for a moment of the day (review of Today, 15 ott 2026), hoisted here
     // like the warning's sheet: the row that opened it is a lazy item.
     var agendaPage by rememberSaveable { mutableStateOf<String?>(null) }
@@ -692,7 +708,7 @@ internal fun ContentState(
         // pushed down by nothing. With a chip, a banner or the guide card in between, it
         // keeps a section's air to stand apart from them.
         val opensThePaper = content.error == null && !content.isStale &&
-            content.warnings == null && guideCardVisible != true
+            content.warnings == null && content.awareness == null && guideCardVisible != true
         val firstTitleTop = if (opensThePaper) ItemGap else SectionGap
         val restOfDay: @Composable () -> Unit = {
             RestOfDay(content, timeFmt, units, onOpenRainbow = { rainbowItem = it }) { item, job ->
@@ -803,6 +819,22 @@ internal fun ContentState(
                             today = content.now.toLocalDate(),
                             timeFmt = timeFmt,
                             onOpen = { warningSheetOpen = true },
+                            modifier = Modifier.padding(start = 16.dp, top = ItemGap, end = 16.dp)
+                        )
+                    }
+                }
+            }
+            // The Aeronautica Militare's awareness for the region (Fase 20, DESIGN §8.13b):
+            // under the Protezione Civile's banner, which is the official voice and leads.
+            content.awareness?.let { awareness ->
+                item {
+                    Box(paper) {
+                        AwarenessBanner(
+                            awareness = awareness,
+                            now = content.now.atZone(content.zone).toInstant(),
+                            zone = content.zone,
+                            timeFmt = timeFmt,
+                            onOpen = { awarenessSheetOpen = true },
                             modifier = Modifier.padding(start = 16.dp, top = ItemGap, end = 16.dp)
                         )
                     }

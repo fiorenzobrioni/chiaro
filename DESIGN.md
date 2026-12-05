@@ -3925,6 +3925,11 @@ the sentence, the window's picture (its top-left corner, over the sky). Never on
 narrow card, the window's strip and its narrow form — and never on the Sky card, whose subject is the
 moments of the sky and where a chip about the ground would be a second one.
 
+An orange or a red **of the Aeronautica Militare** in the sentence (20.4) changes nothing in this
+table: it is not the alert, so it never stands for the alert's chip, and the alert, when there is
+one at orange or red, is the sentence's step zero and comes before it. The levels have no chip of
+their own (§8.13b).
+
 The chip is a **line the card pays for**, and every budget subtracts the same number
 (`warningChipHeight`, 20.52dp at the default font size, plus 4 of air). Where the line is
 not there, the chip is not drawn: on the reference two-by-two Now card with its sentence
@@ -3959,6 +3964,137 @@ line, which has nothing left to put after the colon, is simply not drawn: a line
 its data is not drawn anywhere in this app. The noun is inside the string on purpose —
 Italian wants "in Basilicata" and "nelle Marche", and those two Regions are exactly the
 thirteen.
+
+**8.13b AwarenessBanner** and **AwarenessSheet** (Fase 20, 4 dic 2026) — the Aeronautica
+Militare's levels for the place's region, as they reach Today.
+
+One surface right under the WarningBanner (§8.13), and the same anatomy so the two read as one
+family: the full width of `PagePadding`, the 20dp `GroupCorner`, 56dp minimum height, a mark on
+the left, two lines (`titleMedium` over `bodyMedium`), the chevron. What differs is the weight,
+and it differs by level:
+
+- **Yellow is quiet.** The ground is `surfaceContainer`, the cards' own; the lines are
+  `onSurface` over `onSurfaceVariant`; the level is a **sign**, 32dp: the warning mark as it
+  stands on a road, its triangle filled with the level's container, its edge and its stroke in
+  the level's ink. A yellow for fog over a whole region is on for many days of a winter in the
+  plain: a full yellow surface every morning is one nobody reads by February, and it would
+  outshout a day the Protezione Civile says nothing. The yellow is never an ink here: a mark
+  drawn in the yellow alone stands at **1.3:1** on the card's ground by day (#FCC800 on #F1EDE8,
+  1.34; on the blue scheme's #E6EFF9, 1.35). So the fill carries the hue and the edge carries
+  the shape: the ink on the card (#5C4700, 7.7:1 by day; #F4C100, 9.8:1 by night) and on its own fill (5.7:1), the
+  measured pair of §2.3. By night the pair turns over, a bright edge (#F4C100) around a dark
+  fill, and it is the same sign. The first drawing (4 dic 2026, the same day) was a badge, a
+  28dp rounded square in the container with the mark at 16dp: on a phone it read as a button,
+  and the committente asked for the mark alone, as the rows of Alerts carry theirs.
+- **Orange and red are loud.** The level's container as the ground and its ink for both lines
+  and the mark at 24dp, exactly as §8.13: those are the days the level is rare.
+- **Not readable** (the region has entries, none could be read) draws the quiet row with the
+  sign in `unknown`, the one hueless pair: no level is not a level with a colour.
+
+The first line is the sentence — "Livello giallo per nebbia", and with more than one grade a
+clause a level, the highest first: "Livello arancione per vento, giallo per neve e ghiaccio e
+nebbia". **Never "Allerta"**: that word is the banner's above it (`AwarenessTextTest` holds it).
+The second line is where, when and who: "Lombardia, fino alle 13:00 · Aeronautica Militare". The
+region is always there: the level is the region's. The hour is the one a reader says: the
+issuer's 12:59 is "fino alle 13:00", its 23:59 is "fino a mezzanotte" of the day it covers, never
+"00:00" of the day after. The level is a word before it is a colour, as everywhere (§2.3).
+
+The **sheet** (a `ChiaroSheet`): the title "Fenomeni intensi", the region and the issuer; each
+phenomenon as `titleMedium` with its level as a chip (the word on its container, 8dp corner) and
+each of its windows whole on `bodyMedium` ("Oggi, 01:00 – 13:00", "Oggi 20:00 – domani 13:00");
+the note for entries that could not be read; "Cosa vuol dire", `titleSmall` in `primary` over
+two sentences: the level is the whole region's, and it is not the official alert ("Quanto sarà
+intenso il fenomeno sull'intera regione. Non è l'allerta ufficiale, che è quella della Protezione
+Civile."). Under a divider, everything small, at `bodySmall` in `onSurfaceVariant`: the issuer's
+own text, the source with the time of issue, the disclaimer, then a text button to the issuer's
+page. No area code, no identifier and no acronym reaches either surface.
+
+What sits under the divider is what MeteoAlarm's terms ask of whoever passes the levels on
+(20.6, 4 dic 2026; the terms of 15 mar 2024, §5), placed where it answers the contract without
+standing in the reader's way:
+
+- **The issuer's text, unchanged.** Under "Il testo dell'Aeronautica Militare" at `labelLarge`,
+  the CAP's `description` and `instruction` as written, in the app's language when the CAP has
+  it (Italian and English both are there), else English, else the first: "Sono previsti fenomeni
+  meteorologici di moderata intensità (DISCLAIMER: …)", "STARE (RIMANERE) ATTENTI. …". The
+  terms let an app turn the levels into its own words only if the unmodified information goes
+  with them. One text a level still ahead, the highest first, the newest issue's, with the
+  level's word over each only when there is more than one. The CAP's `event` and `headline` are
+  not shown: both say "Allerta", which this surface never says. No text written, no block: a
+  heading over nothing would be a card with a dash in it.
+- **The disclaimer**, the terms' own sentence with "questa app" for "this website": "Sono
+  possibili ritardi tra questa app e il sito www.meteoalarm.org. Per le informazioni più
+  aggiornate …". It is honest twice over: a page re-reads the feed every ten minutes, the
+  shared job every hour.
+- **"Cosa vuol dire" was three lines** until 20.6 and read at every opening; the committente
+  found it «troppo verbosa». The issuer's caveat now says at length that a level is not the
+  official alert, so the app's own paragraph keeps the two things that are its rule, and only
+  those. It stays above the divider, at reading size: it is the one line of the sheet that is
+  the app speaking about the level, not the contract.
+
+**On Alerts, the second answer of the head card** (20.2, 4 dic 2026). Alerts is the page where an
+absence is an answer (§8.9b, «A hero that always answers»), so there the levels are always said,
+in a block of their own under the warnings' answer: the same skeleton (a 24dp mark, the label at
+`labelLarge`, the answer, what backs it at `bodyMedium`) and one step down in weight, the answer
+at `titleMedium` where «Nessuna allerta» is `headlineSmall`. The alert is the first voice and the
+larger one; the two are never one sentence. The label is always the region and the issuer,
+"Lombardia · Aeronautica Militare", which is why the region is not repeated in the answer.
+
+- **A level**: the sentence of Today's row and its hours under it ("Dalle 18:00"). Yellow stays
+  on the card's ground with the sign at 24dp; orange and red paint the block in the level's
+  container and ink, as a warning in force does above.
+- **Nothing ahead**: "Nessun fenomeno intenso segnalato", a check in `primary`, and "Letto alle
+  09:20": the hour is part of the answer, a "none" holds for when somebody looked.
+- **An old look** (more than six hours): "Livelli non aggiornati" over "Ultima lettura ieri alle
+  13:40", the info mark in `onSurfaceVariant`. It replaces the "none", never a level: a level's
+  hours are the issuer's and hold until they end, and it gains the "Ultima lettura" line.
+- **Not readable**: "Segnalazioni non leggibili", the sign in `unknown`.
+- **Never read**: "Ancora nessuna lettura" over "Arriva con il prossimo aggiornamento.", the one
+  state with no tap.
+- **Abroad**: not drawn.
+
+A 1dp `outlineVariant` hair, inset 20dp, separates the two answers when both sit on the card's
+ground; a coloured block is its own edge. The tap opens the sheet above, which for a quiet region
+says "Nessun fenomeno intenso segnalato per la regione." in place of the list.
+
+**The switch, the notification and the sentence** (20.3, 4 dic 2026).
+
+- **The switch** is a `SegmentedGroup` of its own on Alerts, right under the official
+  warnings' and built of the same two rows: the `AlertRow` ("Avvisami dei fenomeni intensi",
+  the warning mark in `onSurfaceVariant`) and the "Avvisami da" chips, here "Giallo" and
+  "Arancione" (a level is masculine, an alert is not). Its section title is the issuer's name,
+  "Aeronautica Militare": the title above it says "Allerte ufficiali", and these are not one.
+  No hours over the switch: the issuer has no window the app has measured.
+- **The notification**: the title is the level and the region ("Livello arancione ·
+  Lombardia"), the line the phenomena at that level, the hours of the first and the issuer
+  ("Vento, dalle 12:00 · Aeronautica Militare"). Expanded, a line a window ("Vento, livello
+  arancione: oggi, 12:00 – mezzanotte"), then the source with the hour of issue. Plain text,
+  no picture: the alert's grid is hazards by day, and these are windows of hours with no
+  drawing yet. Until 20.6 a "Cosa vuol dire" paragraph sat between the two: on a phone the
+  platform cut the expanded view inside it and the source never showed (the committente's
+  screenshot, 4 dic 2026). The title already says "Livello", never "Allerta", and the sheet
+  says the rest a tap away.
+- **How fresh**: the shared job looks at the feed at most once an hour (`AwarenessFetchPolicy.Every`);
+  a page that shows the levels, Today or Alerts, looks again every ten minutes while it is open
+  (`OnScreen`, 20.6), which is the terms' longest delay for real-time redistribution. Under
+  battery saver neither page looks again once it holds a reading, like Today's other re-reads.
+- **How loud**: two channels of its own, each a step under the alert's. Orange and red at
+  `IMPORTANCE_DEFAULT` (a sound, no heads-up), yellow at `IMPORTANCE_LOW` (no sound). Nothing of
+  the levels rings between 22 and 7, a red included.
+- **The hero's sentence** takes an orange or a red after the place's own severe hour: the
+  region, a colon, the level in lower case, what for, the day ("Lombardia: livello arancione
+  per vento, oggi"). The preposition is avoided on purpose: "in Lombardia" is "nel Lazio" and
+  "nelle Marche".
+- **On the widgets** (20.4, 4 dic 2026, the committente): the same step, in the brief register,
+  which drops the day and puts the region **last**: "Livello arancione per temporali e vento ·
+  Emilia-Romagna", the alert's own shape ("Allerta arancione · temporali") with "Livello" where
+  the alert says "Allerta". Drawn on the reference cards with the region first, the four-by-one
+  "In parole" gave the region its first line and cut the second on "per t…": whose level, and
+  not what for. Region last, the longest case (two phenomena, Emilia-Romagna) loses the region
+  on the narrow cards and keeps the level and the first phenomenon on every one; with one
+  phenomenon the whole sentence fits. **No chip** for the levels on a widget: a chip on a card
+  is the place's alert (`warningSlot`), and a yellow level, which is never in the sentence, is
+  never on a card. The issuer is not on the card; it is on the row under the hero, a tap away.
 
 **8.14 NotificationsOffCard** (21 set 2026) — the one card in the kit that is about the app
 rather than about the weather: the screen is promising a notification the phone will not

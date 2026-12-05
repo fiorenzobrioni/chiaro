@@ -16,7 +16,8 @@ class SyncSchedulerTest {
         // quietly stopped being all off.
         eveningSummary = false,
         precipitationWarning = false,
-        officialWarnings = false
+        officialWarnings = false,
+        awarenessNotices = false
     )
 
     /** Fase 11: a reader who wants nothing but the Protezione Civile's bulletin keeps
@@ -33,6 +34,13 @@ class SyncSchedulerTest {
                 allOff.copy(officialWarnings = true), notificationsEnabled = false
             )
         )
+    }
+
+    /** 20.3: the Aeronautica Militare's levels are a promise like the bulletin's. */
+    @Test
+    fun `the Aeronautica's levels keep the job alive on their own`() {
+        assertTrue(SyncScheduler.alertsWanted(allOff.copy(awarenessNotices = true), notificationsEnabled = true))
+        assertFalse(SyncScheduler.alertsWanted(allOff.copy(awarenessNotices = true), notificationsEnabled = false))
     }
 
     @Test

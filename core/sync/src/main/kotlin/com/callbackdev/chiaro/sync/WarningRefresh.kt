@@ -4,6 +4,7 @@ import android.content.Context
 import com.callbackdev.chiaro.data.ActiveSource
 import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.domain.model.notificationKey
+import com.callbackdev.chiaro.domain.warnings.AwarenessFetchPolicy
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.flow.first
 
@@ -69,10 +70,22 @@ object WarningRefresh {
             // Stable identity, not cacheKey — the same rule the worker follows, so the two
             // paths cannot burn different fingerprints for one place.
             val cityKey = city.notificationKey
+            val saved = ServiceLocator.cityStore(context).cities.first()
+            // The Aeronautica Militare's awareness levels with it (Fase 20): the same
+            // screen asks, and a failure of one must not cost the other. At a page's pace,
+            // ten minutes, not the job's hour: MeteoAlarm's terms ask for what is shown to
+            // be at most ten minutes behind the site (20.6).
+            runCatching {
+                AwarenessStep(context).run(
+                    places = listOf(city) + saved,
+                    force = force,
+                    pace = AwarenessFetchPolicy.OnScreen
+                )
+            }
             OfficialWarningsStep(context).run(
                 active = city,
                 cityKey = cityKey,
-                others = ServiceLocator.cityStore(context).cities.first(),
+                others = saved,
                 settings = ServiceLocator.settingsStore(context).settings.first().notifications,
                 // No notifiers: this run fetches, it does not speak.
                 notifiers = null,

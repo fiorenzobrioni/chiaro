@@ -51,7 +51,8 @@ class NotificationsPromisedTest {
         dailySummary = false,
         eveningSummary = false,
         precipitationWarning = false,
-        officialWarnings = false
+        officialWarnings = false,
+        awarenessNotices = false
     )
 
     @Test
@@ -66,7 +67,8 @@ class NotificationsPromisedTest {
             { it.copy(precipitationWarning = true) },
             { it.copy(dailySummary = true) },
             { it.copy(eveningSummary = true) },
-            { it.copy(officialWarnings = true) }
+            { it.copy(officialWarnings = true) },
+            { it.copy(awarenessNotices = true) }
         ).forEach { turnOn ->
             assertTrue(notificationsPromised(content(turnOn(allOff))))
         }

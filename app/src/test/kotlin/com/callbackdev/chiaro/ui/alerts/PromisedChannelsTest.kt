@@ -29,7 +29,8 @@ class PromisedChannelsTest {
         dailySummary = false,
         eveningSummary = false,
         precipitationWarning = false,
-        officialWarnings = false
+        officialWarnings = false,
+        awarenessNotices = false
     )
 
     private fun content(
@@ -83,6 +84,23 @@ class PromisedChannelsTest {
             listOf("warning_high"),
             ids(content(allOff.copy(officialWarnings = true, officialWarningsFrom = WarningLevel.ORANGE)))
         )
+    }
+
+    @Test
+    fun `the Aeronautica's levels carry their own two channels, the yellow only from yellow`() {
+        assertEquals(
+            listOf("awareness_high", "awareness_yellow"),
+            ids(content(allOff.copy(awarenessNotices = true)))
+        )
+        assertEquals(
+            listOf("awareness_high"),
+            ids(content(allOff.copy(awarenessNotices = true, awarenessFrom = WarningLevel.ORANGE)))
+        )
+        // Two voices, two pairs of channels: muting one never silences the other.
+        val both = promisedChannels(content(allOff.copy(officialWarnings = true, awarenessNotices = true)))
+        assertTrue(awarenessRowMuted(both, setOf("awareness_high", "awareness_yellow")))
+        assertFalse(warningsRowMuted(both, setOf("awareness_high", "awareness_yellow")))
+        assertFalse(awarenessRowMuted(both, setOf("warning_high", "warning_yellow", "awareness_yellow")))
     }
 
     @Test

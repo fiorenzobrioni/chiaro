@@ -299,6 +299,34 @@ says why a value is what it is, not which sister has it too.
   followed; `StoredDataSweep` empties a place no longer followed after a week, and the
   rules' latches of a removed place or a deleted rule go at the next commit. A new thing
   written to disk comes with its bound, or it is a leak.
+- **Two voices on the weather's dangers in Italy, never one** (4 Dec 2026, the committente,
+  Fase 20; it changes his decision of 9 Sep 2026 that MeteoAlarm's Italian feed is not read).
+  The **alert** is the Protezione Civile's (`Warning*`, the bulletin, «Allerta gialla»). The
+  Aeronautica Militare's levels, read from MeteoAlarm's Italian feed, are a separate model
+  (`Awareness*`): a level for a whole region that says how intense a phenomenon will be, and
+  its own CAP says it is not the official alert. So the two are never merged into one level,
+  an awareness is **never called «allerta»** on any surface (`AwarenessTextTest` fails over
+  it), and it always carries its region and its issuer. A yellow is a quiet row, an orange or
+  a red takes the level's colour. Since 20.3 (4 Dec 2026) the levels have a notification and a
+  switch of their own in Alerts, on and from yellow like the alert's (the committente), keyed
+  by region and on channels of their own, each a step quieter than the alert's: a yellow makes
+  no sound and nothing of theirs rings at night. An orange or a red is also a step of the
+  hero's sentence, **after** the place's own severe hour and with the region first; that
+  sentence is the one surface where the issuer is not in the words, and it is on the row right
+  under it. Since 20.4 the widgets' sentence takes the same step, in a brief register with the
+  region **last** («Livello arancione per vento · Lombardia», so a narrow card cuts the region
+  and keeps what the level is for), and the levels have **no chip** on a widget: a chip there
+  is the place's alert, and a yellow is never on a card. MeteoAlarm's terms (15 Mar 2024, §5)
+  are the contract the levels come under, and 20.6 met them: the issuer's own `description` and
+  `instruction` go unchanged in the sheet beside the app's words (never its `event` and
+  `headline`, which say «Allerta»), with the time of issue, the link to meteoalarm.org and the
+  terms' disclaimer on delays, and a page that shows the levels re-reads the feed every ten
+  minutes (`AwarenessFetchPolicy.OnScreen`, the terms' longest delay) while the shared job keeps
+  its hour. The source **fails closed**: a region with entries the app
+  could not read is «not readable» on screen, never a silence; level and phenomenon are read
+  only from the CAP's `awareness_level` and `awareness_type` numbers, never from the Atom's
+  prose. One look an hour at most, in the shared job, and only with a place in Italy
+  (`PLANNING.md`, «Fase 20»; DESIGN §8.13b).
 - **The engines are tested, and they are Chiaro's.** They came from tweather and have been
   this app's own since 23 set 2026: change them here, with their tests, for what Chiaro
   needs. There is no upstream to keep in step with and no shared core to extract.
@@ -315,7 +343,11 @@ says why a value is what it is, not which sister has it too.
   same run also checks the app's other feed, the Protezione Civile's bulletin on GitHub
   (`tools/probe_dpc.py`, field `bulletin`): newest stamp, its age, a CAP that still reads,
   the fallback still there; a bulletin older than two days or unreadable trips the sentinel
-  too, because a dark channel is mute in the same way as «no warning today». A red probe is
+  too, because a dark channel is mute in the same way as «no warning today». Since 4 Dec 2026
+  it also checks the third feed, MeteoAlarm's Italian one with the Aeronautica Militare's levels
+  (`tools/probe_meteoalarm.py`, field `awareness`): an Atom with its `<updated>`, every entry in
+  one of the twenty regions of the app's table, CAPs that still carry the two numbers the app
+  reads; an empty feed is an answer and trips nothing. A red probe is
   the day the provider or the channel changed something: the work starts from its table, in
   `tools/measurements/probe-<date>.json`. The workflow keeps the last twelve probes in the
   tree (17 Nov 2026); an older one, a file a comment cites by date included, is in the
