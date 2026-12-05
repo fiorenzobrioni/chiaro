@@ -521,9 +521,10 @@ private fun TonightStage(
     ) {
         if (frame != null && labels.isNotEmpty()) {
             val measurer = rememberTextMeasurer()
-            val style = MaterialTheme.typography.labelMedium.copy(color = SkyPalette.Ink.copy(alpha = LabelAlpha), shadow = halo)
+            // The names in the canvas' one ink, full white (5 dic 2026, §3.6); the ring at [RingAlpha].
+            val style = MaterialTheme.typography.labelMedium.copy(color = SkyPalette.Ink, shadow = halo)
             val measured = remember(labels, style) { labels.associateWith { measurer.measure(AnnotatedString(it.text), style) } }
-            val ringColor = SkyPalette.Ink.copy(alpha = LabelAlpha)
+            val ringColor = SkyPalette.Ink.copy(alpha = RingAlpha)
             Canvas(modifier = Modifier.matchParentSize().clearAndSetSemantics { }) {
                 val textSize = style.fontSize.toPx()
                 val placed = WindowScene.place(
@@ -1381,7 +1382,12 @@ private val MeteorClearFoot = FootHeight + 12.dp
 /** The verdict's mark beside its word, as a share of the word's size: the drawing fills
  * ~15/24 of its box, the cap height of the letters next to it. */
 private const val VerdictMarkShare = 0.75f
-private const val LabelAlpha = 0.85f
+/**
+ * The radiant's ring: a point of the sky marked, not a word, so the one white left quiet beside
+ * the pager's dots. The names were at this alpha too until 5 dic 2026 (committente), and are the
+ * canvas' one ink since: at 85% the moon's name over a lit cloud stood at 3.6:1 before its halo.
+ */
+private const val RingAlpha = 0.85f
 /** The chips on the sky: a selected one's white fill, an idle one's scrim. */
 internal const val ChipFill = 0.18f
 internal const val ChipScrim = 0.3f

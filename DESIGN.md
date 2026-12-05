@@ -389,8 +389,9 @@ on the configuration screen (§10: a fill that carries meaning has a word beside
 their inks would be half a decision — and the Sky card measured what the other half costs
 on 4 set, when a bare verdict colour on a card whose ground the app does not control came
 back unreadable from a device. Instead every colour is picked dark enough to carry the pair
-the app already has: **the §3.6 white over the scrimmed sky**, full strength for the ink,
-75% for the quiet one, 85% for the freshness one.
+the app already has: **the white pair the sky card wrote with over its scrimmed sky** (in one
+white since 5 dic 2026, §2.8), full strength for the ink, 75% for the quiet one, 85% for the
+freshness one.
 
 | Card | ground | white ink | quiet 75% | freshness 85% |
 |---|---|---|---|---|
@@ -432,8 +433,8 @@ those two ARE the reader naming an ink (`widgetInk`).
 Since 1 dic 2026 (committente, for the whole family: «meno piatto e più vivace, mantenendo un
 design premium e pulito») a plain card, light, dark, the phone's or one of the seven colours,
 can be **finished**, per widget: **flat**, as every card was and a new card still is, or one of
-three lights drawn from the card's own colour. The sky takes none: it is a light of its own, and
-the choice is not offered on it.
+three lights drawn from the card's own colour. The sky takes two of them since 5 dic 2026, Glow
+and Glass, drawn from its own colours, and no aurora (§2.8).
 
 - **Glow** («Luce»): a light in the upper-left corner, fuller in colour (OKLCH chroma ×1.55),
   over a ground that deepens toward the lower right (−0.13 OKLCH lightness): the light of the
@@ -491,6 +492,106 @@ wrong way: there it carries the whole strip, which reads the same from both side
 background, each the card's own ground so finished, the name under it: four in a row from a
 360 dp phone at the default text size (a tile keeps 64 dp, times the text size), two over two
 beyond. A 44 by 30 dp swatch was too small to tell a gradient from a flat colour.
+
+### 2.8 The sky a card wears
+
+**Since 5 dic 2026** (committente, from the home screen at 80% beside the family's cards: «i colori
+sono un po' spenti, sia ora che durante la giornata… più vivaci, sempre in sintonia con gli altri
+widget della famiglia»; and «il disegno è un po' piatto: abilitare la Finitura anche qui per quanto
+è possibile») the «Il cielo di adesso» card wears the canvas' sky **brought down in its own hues**,
+not under a grey veil (`widgetSky`, `widgetSkyGround` in `ui/theme/WidgetFinish.kt`), and since
+the same afternoon («Sì, prova il bianco pieno su tutto il cielo») it writes in **one ink**, white,
+as the hero does (§3.6).
+
+**What it was.** The canvas' three stops under §3.6's scrim, `#101216` at 0.55, over every pixel
+and at every hour. Grey laid on a colour takes its colour: the golden horizon of the committente's
+morning came out `#716650`, a khaki at 0.03 of OKLCH chroma, beside a terracotta, a green and a
+violet at 0.08 to 0.10; a night came out a greyer night. And it did not even hold the floor: the
+veil was measured for full white (§3.6), and the card's quiet ink, white at 75%, stood at **3.76 to
+4.0:1** on the lower half of a clear day sky.
+
+**The rule.** Every stop comes down in OKLCH lightness, keeping its hue and its chroma (as much of
+it as sRGB holds there), until white reads on it at **4.8:1** (`SkyInkContrast`): the 4.6 a word is
+owed (§2.6) and a little more, because at 4.6 the brightest ground (Y 0.178) left the weather icon's
+sun at 2.9:1, and at 4.8 (Y 0.169) the sun keeps the 3:1 of §13.1. The three come down together, toward the depth the veil took them to, the scrim's own lightness (0.18), by the one
+share the stop with least room needs: so the sky keeps its shape, a zenith deeper than its
+horizon. Pressed toward black instead, a clear day's zenith came out deeper than under the veil and
+a twentieth less colourful, which the depth of the scrim does not do. A stop at or under that
+depth, and a sky every ink already reads on, a night's, are worn as they are: the veil only drew a
+darker panel there, as it did on the hero until §3.6's change of 9 nov 2026. A warm stop turns
+toward red as it deepens, by up to 12° once it has lost half its lightness: a yellow darkened in
+place is an olive (Glow's deep corner, §2.7, turns for the same reason).
+
+**One ink.** The place, the quiet lines and the freshness, all in white: the lines step down in
+size and weight, not in brightness, as on the hero since its one-ink rule (§3.6). The morning's
+first version kept the white pair (the quiet ink at 75%, the freshness at 85%) and held the sky for
+the quiet ink, which cost the day 0.08 of lightness (the horizon at 0.47); one white gives it back.
+
+Measured on the code, every stop of both tables, the sun from −90° to 90° under a clear, a 40%, an
+overcast and a wet sky (`WidgetSkyGroundTest` holds each line):
+
+| Moment (vivid) | horizon under the veil | the white pair's (morning) | horizon now | colour (C) | white on it |
+|---|---|---|---|---|---|
+| clear noon | `#586F7F` | `#33607B` | `#4A7793` | 0.037 → 0.066 | 5.26 → 4.83 |
+| 9°, the committente's morning | `#6F6755` | `#725732` | `#886D47` | 0.029 → 0.064 | 5.60 → 4.86 |
+| golden hour, 2° | `#7C6441` | `#844E00` | `#A0640C` | 0.059 → 0.118 | 5.59 → 4.86 |
+| blue hour, −4° | `#5A4B63` | `#714F7C` | `#886693` | 0.043 → 0.079 | 8.01 → 4.81 |
+| night, −40° | `#10193F` | `#0F2171` | `#0F2171`, the sky | 0.073 → 0.139 | 17.0 → 14.2 |
+
+- **White reads on every colour** the card paints at 4.8:1 or more, plain or finished, at every
+  moment. Under the veil the quiet ink stood at 3.76 to 4.0:1 on the lower half of a day sky.
+- **Every stop with a hue keeps more colour than the veil left it**: 1.17 times at the least (a
+  clear zenith at 12°), **1.73 times on average**.
+- **Lighter, too**: by day the horizon is a little lighter than under the veil (OKLCH 0.53 → 0.55)
+  with nearly twice its colour, and from the blue hour on it is lighter still; the night is the
+  night.
+- **The price, said plainly**: the brightest ground is Y 0.169, over the veiled sky's 0.149, so more
+  of the icon family's colours fall under 3:1 there (§13.1, a declared exception); the sun does not,
+  by construction, and a test holds it.
+- An overcast stays grey: it has no hue to give back, and the table says what it says.
+
+**The window's rows** (the same afternoon, from «hai verificato anche i colori del widget La
+finestra?»). The window's picture is the hero's own sky, the same shader on the same table: nothing
+there was dulled. The rows the tall window lists under it stood on the horizon under black at 45%: a
+khaki under a golden horizon (`#8C6E41` where the rule gives `#A0640C`), a duller blue at noon where
+white stood at 4.46:1 and the rows' quiet ink at 3.3:1, a night darker than the night. They now stand
+on the horizon by this rule (`WindowPainter.rowsGround`), and the window writes in the card's one
+white too (`WindowScrimTest`).
+
+**The window's finish** (the same afternoon, from «Sì, fai il Vetro solo con il filo»). The window
+takes two: **flat**, and **Glass reduced to its thread**, the white hairline the cards' Glass draws
+along their top edge (`skyGlassEdge`, the sky card's own: white at 0.26, at 0.14 on an overcast's
+grey), painted over the picture with the card's corner and nothing under it repainted
+(`WindowFinishes`, `onWindow`, `WindowPainterTest`). The rest of the finishes would repaint a
+picture whose every light stands where it really is: Glow's light in a corner is a light the sky
+does not have (at night a patch that drowns the stars and their names there, by day a second glow
+beside the sun), and Glass's light from above and its deeper foot are already the window's two
+bands for its words, which a lighter top would fight. Measured on the recorded Milan: the thread
+stands at **1.9:1** against a night sky and at **1.2:1** against a pale day sky, a sheen, as glass
+catches the light; it is the family's thread and is not made louder for the window. The tiles in
+the settings show the hour's sky with and without it (`windowGround`); a notification's picture of
+the sky takes no finish.
+
+**The finish on the sky.** Two of §2.7's three, drawn from the sky's own colours, every colour kept
+for the inks as a card's finish keeps it:
+
+- **Glow** («Luce»): the zenith's colour as a light in the upper-left corner, fuller (×1.55) and
+  lighter (+0.12), and the horizon's deepened (−0.13, a warm one turned 12° toward red) in the
+  lower-right. A card's Glow deepens across the whole card with a gradient of its own, which on a
+  sky would paint over the sky, so the depth stays in its corner.
+- **Glass** («Vetro»): the pane's light from above (+0.09 at the top, +0.02 at a third) and its foot
+  (−0.10), laid on the sky's own stops, and the thread along the top edge, the fainter one only on
+  an overcast's grey, as on the dark surface.
+- **No aurora.** Its two corners are hues turned 45 and 50 degrees away from the ground's: on a
+  sky, a violet or a green the sky does not have, which on a card that says «the sky now» reads as
+  weather, and an aurora is a thing a sky can really show. An aurora kept from another ground is
+  worn as the plain sky, and its tile is not offered (`SkyFinishes`, `onSky`).
+
+On the painted card each of the three stands **0.03 or more from the other two** on average,
+pixel by pixel, at dawn, morning, noon, overcast, rain, golden and blue hour, moonlit and dark night,
+both tables, the bar every finish clears (`GroundPainterTest`). The plain sky is painted by the same
+painter as the finished one (`GroundPainter`, at a quarter of a 320-pixel side, stretched by the
+launcher), and the settings show the three as tiles of the sky of this moment.
 
 ### 2.4 Rules for using color
 
@@ -687,7 +788,15 @@ and at 85% **4.3:1**, both under the floor, and higher up the canvas, where the 
 lower still. So every line on the canvas is `SkyPalette.Ink` at full strength and a
 secondary line is set apart by its size (`bodyLarge`, `bodyMedium`, `labelSmall` under a
 22sp word and an 88sp figure). The one translucent white left is the pager's other dots
-(`SkyPalette.InkQuiet`), a mark and not text. `ScrimContractTest` pins both halves: the thinner
+(`SkyPalette.InkQuiet`), a mark and not text. **The names over the sky's picture** (the moon and
+its phase, the planets, the stars, «Behind the clouds», on the Sky page's stage and on the window
+widget) joined the one ink on 5 dic 2026 (committente, asked whether to: «tu cosa consigli
+onestamente?»). They were white at 85% with the halo, and the moon's name stands on the brightest
+ground a name has, the moon's glow on a lit cloud: measured on the recorded Milan, Y 0.198, where
+85% reads **3.57:1** before its halo and full white **4.23:1**; seen side by side, the full white
+name is crisper and still does not outshine the disc it names. The radiant's ring beside a shower's
+name keeps 85%: a point of the sky marked, a mark like the pager's dots (`WindowPainterTest` holds
+the name's full white; at 85% it fails). `ScrimContractTest` pins both halves: the thinner
 whites fail, and no line under `ui/today/` names a white of its own.
 
 **A halo under every line, and the scrim as it is** (step 7 of the sky review, 19 ott 2026,
@@ -1044,7 +1153,7 @@ with the parts of it a gradient could not say.
   all deck, which is what the shader makes of no layers, and the picture never dips between a
   split hour and an unsplit one (`layerShares`). The headline over a scrim from the canvas' own top band
   with the ink halo of §3.6; under it the lines stand on the sky's bottom stop with 45% of
-  black over it, the tall window's ground. **The
+  black over it, the tall window's ground until 5 dic 2026 (§2.8). **The
   Milky Way** (20 ott 2026, `StarField.galacticFrame`, `uMilkyWay`): a band along the galactic
   plane where the plane is for this place and hour, drawn by the shader under the stars from
   two vectors the engine computes once a minute (the north galactic pole and the centre, in
@@ -3825,7 +3934,7 @@ widget's rain row yields first, as it already does to a stale marker. The arc's 
 gives up a row before the drawing gives up a pixel.
 
 **The text widget has no chip**, and says the level as a word instead (19 set 2026). The
-chip exists because a widget's ground is a scrimmed sky or somebody's wallpaper and a bare
+chip exists because a widget's ground is a sky or somebody's wallpaper and a bare
 coloured word on one of those was measured unreadable (the Sky card's verdicts, 4 set); a
 chip answers that by bringing its own measured ground. A card whose whole premise is that
 nothing is drawn on it cannot bring one, so it gives up the colour rather than the
@@ -4905,7 +5014,12 @@ a valid animator and only a person can say the rain falls downward.
    **re-measured on the v3 sets, 11 set 2026**). The widget's **Cielo** card is the
    scrimmed sky, and at its brightest that ground is `#5C6E7B`, **Y 0.149** — a mid-tone.
    An ink clears 3:1 there only at Y ≥ 0.546 or Y ≤ 0.016, with nothing in between, and
-   most of a weather family lives between those two.
+   most of a weather family lives between those two. (Since 5 dic 2026 the card wears the sky
+   brought down in its own hues for one white ink, §2.8, and its brightest ground is **Y 0.169**,
+   a little brighter: on the sets as they ship today, 32 of 56 `mc3n_` colours fall short on
+   `#5C6E7B` and 39 of 56 there, 34 and 40 of 61 `mc3fn_` ones. The sun keeps 3:1, at **3.00** and
+   3.02: the card's white is held at 4.8:1 rather than 4.6 for it, and `IconContrastTest` now
+   asserts it.)
 
    The card uses the dark-ground sets, and the numbers moved a long way when the
    both-surfaces ceiling came off:

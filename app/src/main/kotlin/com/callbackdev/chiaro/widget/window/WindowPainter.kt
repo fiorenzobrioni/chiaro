@@ -44,7 +44,15 @@ import com.callbackdev.chiaro.ui.components.bindSky
 import com.callbackdev.chiaro.ui.components.markRadiusDp
 import com.callbackdev.chiaro.ui.components.skyScene
 import com.callbackdev.chiaro.ui.components.starPlace
+import com.callbackdev.chiaro.ui.theme.WidgetFinish
+import com.callbackdev.chiaro.ui.theme.onWindow
 import com.callbackdev.chiaro.ui.theme.paletteFor
+import com.callbackdev.chiaro.ui.theme.skyGlassEdge
+import com.callbackdev.chiaro.ui.theme.widgetSky
+import com.callbackdev.chiaro.widget.GroundPainter
+import com.callbackdev.chiaro.widget.SkyInkContrast
+import com.callbackdev.chiaro.widget.SkyInks
+import com.callbackdev.chiaro.widget.WidgetEdgeStroke
 import com.callbackdev.chiaro.widget.WidgetModel
 import com.callbackdev.chiaro.widget.fontScale
 import java.time.Duration
@@ -221,7 +229,8 @@ internal object WindowPainter {
                 warning = plan.warning,
                 note = if (sky.bare) context.getString(R.string.window_bare_note) else null
             ),
-            gpu = gpu
+            gpu = gpu,
+            glass = model.look.finish.onWindow() == WidgetFinish.GLASS
         )
     }
 
@@ -229,7 +238,9 @@ internal object WindowPainter {
      * The sky [sky] at [at] in a picture [w] by [h] px whose sky takes the top [skyH] of
      * them, with the names of the brightest things when [names], and [overlay] saying what
      * else is written over it. [density] is the px a dp takes where the picture is shown:
-     * the card's screen, or the width a notification's picture is laid out at.
+     * the card's screen, or the width a notification's picture is laid out at. [glass] draws
+     * the window's Glass, the thread along the card's top edge ([com.callbackdev.chiaro.ui.theme.WindowFinishes]): a card's
+     * finish, never a notification's.
      */
     fun paintSky(
         context: Context,
@@ -241,7 +252,8 @@ internal object WindowPainter {
         density: Float,
         names: Boolean,
         overlay: WindowOverlay = WindowOverlay(),
-        gpu: Boolean = true
+        gpu: Boolean = true,
+        glass: Boolean = false
     ): WindowPicture {
         // «Behind the clouds» (committente, 20 ott 2026): the picture without this hour's
         // clouds, veil, rain and snow, the sky as it really is behind them, and a note in the
@@ -307,9 +319,8 @@ internal object WindowPainter {
         val canvas = Canvas(picture)
         canvas.drawBitmap(skyBitmap, 0f, 0f, null)
         if (h > skyH) {
-            // Under the rows the sky goes on, darkened: the bottom stop at a third.
-            canvas.drawRect(0f, skyH.toFloat(), w.toFloat(), h.toFloat(), Paint().apply { color = gradient.bottom.toArgb() })
-            canvas.drawRect(0f, skyH.toFloat(), w.toFloat(), h.toFloat(), Paint().apply { color = RowsShade })
+            // Under the rows the sky goes on, in its horizon's colour ([rowsGround]).
+            canvas.drawRect(0f, skyH.toFloat(), w.toFloat(), h.toFloat(), Paint().apply { color = rowsGround(gradient).toArgb() })
         }
         // The caption's veil in the sky's own colour (committente, 22 ott 2026, from the
         // device: the band under a clear sky read as grey, detached from the picture). The
@@ -321,6 +332,15 @@ internal object WindowPainter {
         skyBitmap.recycle()
         val scrimAlpha = ground?.let { todaysDarknessIn(it, veil) } ?: 0f
         val written = finish(context, canvas, labels, overlay, w, skyH, density, scrimAlpha, veil)
+        if (glass) {
+            // The glass of the window (committente, 5 dic 2026): the thread the cards' Glass draws
+            // along their top edge, over everything, with the card's own corner, which clips the
+            // picture where the launcher shows it. Nothing under it is repainted.
+            val radius = context.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
+            val strip = GroundPainter.paintEdge(skyGlassEdge(gradient), w, radius, WidgetEdgeStroke.value * density, 1f)
+            canvas.drawBitmap(strip, 0f, 0f, null)
+            strip.recycle()
+        }
         return WindowPicture(
             picture, frame.facingDeg, night, gpu = drawn != null, drawnAt = drawAt,
             moonNamed = moonLabel != null && moonLabel in written,
@@ -499,7 +519,7 @@ internal object WindowPainter {
             )
         }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = LabelInk
+            color = SkyPalette.Ink.toArgb()
             textSize = WindowLabelSp * fontScale(context) * density
             typeface = Typeface.create("sans-serif", Typeface.NORMAL)
             setShadowLayer(3f * density, 0f, 1f * density, LabelHalo)
@@ -528,7 +548,7 @@ internal object WindowPainter {
         }
         if (labels.isEmpty()) return emptyList()
         val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = LabelInk
+            color = RingInk
             style = Paint.Style.STROKE
             strokeWidth = 1f * density
             setShadowLayer(2f * density, 0f, 0f, LabelHalo)
@@ -618,11 +638,26 @@ internal object WindowPainter {
         return Color(sorted[(sorted.size * 95 / 100).coerceAtMost(sorted.size - 1)])
     }
 
-    /** The rows' ground over the sky's bottom colour. */
-    private const val RowsShade = 0x73000000
+    /**
+     * The ground of the rows under the picture (committente, 5 dic 2026): the sky's horizon brought
+     * down in its own hue until white reads on it, by the sky card's rule (DESIGN §2.8), and a
+     * horizon white already reads on, an evening's or a night's, as it is. Until then it was the
+     * horizon under black at 45%: a khaki under a golden horizon (`#8C6E41` for `#A0640C`), a
+     * duller blue at noon, where white stood at 4.46:1 and the rows' quiet ink at 3.3:1, and a
+     * night darker than the night.
+     */
+    internal fun rowsGround(gradient: SkyGradient): Color =
+        widgetSky(SkyGradient(gradient.bottom, gradient.bottom, gradient.bottom), SkyInks, SkyInkContrast).bottom
 
-    /** The names' ink and its halo (§3.6's halo, in a bitmap). */
-    private const val LabelInk = 0xD9FFFFFF.toInt()
+    /**
+     * The names over the picture (the moon and its phase, the planets, the stars, «Behind the
+     * clouds») are written in the canvas' one ink, [SkyPalette.Ink], full white, since 5 dic 2026
+     * (committente; §3.6): at 85% the moon's name on the glow of a lit cloud stood at 3.57:1
+     * before its halo, in full white at 4.23. The radiant's ring keeps 85%: a point of the sky
+     * marked, not a word, as the hero's pager dots are the one white left quiet. And the halo
+     * under both (§3.6's halo, in a bitmap).
+     */
+    private const val RingInk = 0xD9FFFFFF.toInt()
     private const val LabelHalo = 0xB3000000.toInt()
 
     /** The scrim under the hour's weather at the top: half the caption's, over 56 dp. */

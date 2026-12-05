@@ -72,7 +72,7 @@ import java.time.Instant
  * What the words still have to say that a drawing said before:
  *
  * - **the official warning** was a chip, which carries its own measured ground precisely
- *   because a widget's ground is a scrimmed sky or a wallpaper and a bare coloured word on
+ *   because a widget's ground is a sky or a wallpaper and a bare coloured word on
  *   one of those was found unreadable (committente, 4 set, on the Sky card's verdicts).
  *   This card cannot give a chip a ground without drawing one, so it gives up the colour
  *   instead and prints the level as a word in the card's own ink — which DESIGN §2.3 makes

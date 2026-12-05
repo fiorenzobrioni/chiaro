@@ -14,7 +14,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.test.core.app.ApplicationProvider
+import com.callbackdev.chiaro.readme.MilanRecording
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
+import com.callbackdev.chiaro.ui.today.SkySnapshot
 import com.callbackdev.chiaro.ui.theme.WidgetCardColor
 import com.callbackdev.chiaro.ui.theme.WidgetFinish
 import org.junit.Assert.assertEquals
@@ -44,11 +49,11 @@ class WidgetFinishSectionTest {
     private val names = listOf("Flat", "Glow", "Glass", "Aurora")
 
     /** The group as the settings page lays it: the screen's width less the group's margins. */
-    private fun show(screen: Dp) {
+    private fun show(screen: Dp, sky: SkySnapshot? = null, window: Boolean = false) {
         compose.setContent {
             ChiaroTheme(dynamicColor = false) {
                 Box(Modifier.width(screen - 32.dp)) {
-                    FinishSection(look, app = null, onPick = { look = it })
+                    FinishSection(look, app = null, sky = sky, window = window, onPick = { look = it })
                 }
             }
         }
@@ -71,6 +76,43 @@ class WidgetFinishSectionTest {
         assertEquals(40, look.opacityPct)
         compose.onNodeWithText("Glass").performClick()
         assertEquals(WidgetFinish.GLASS, look.finish)
+    }
+
+    /**
+     * The sky takes a finish since 5 dic 2026 (DESIGN §2.8): the flat sky, the glow and the glass,
+     * no aurora; one kept from another ground reads as the flat sky, and a pick keeps the sky.
+     */
+    @Test
+    fun `on the sky three finishes are offered, and an aurora kept from a colour reads as the flat sky`() {
+        val sky = checkNotNull(MilanRecording.widget(ApplicationProvider.getApplicationContext(), WidgetKind.NOW).content).sky
+        look = WidgetLook(background = WidgetBackground.SKY, finish = WidgetFinish.AURORA, opacityPct = 80)
+        show(360.dp, sky)
+        compose.onAllNodesWithText("Aurora").assertCountEquals(0)
+        compose.onNodeWithText("Flat").assertIsSelected()
+        val tops = listOf("Flat", "Glow", "Glass").map { compose.onNodeWithText(it).getUnclippedBoundsInRoot().top }
+        assertEquals(1, tops.toSet().size)
+        compose.onNodeWithText("Glow").performClick()
+        assertEquals(WidgetFinish.GLOW, look.finish)
+        assertEquals(WidgetBackground.SKY, look.background)
+        assertEquals(80, look.opacityPct)
+        compose.onNodeWithText("Glow").assertIsSelected()
+    }
+
+    /**
+     * The window (5 dic 2026, DESIGN §2.8): flat and Glass, the thread over its picture; a glow
+     * stored on it reads as flat, and a pick keeps the rest of the look.
+     */
+    @Test
+    fun `on the window two finishes are offered, flat and glass`() {
+        val sky = checkNotNull(MilanRecording.widget(ApplicationProvider.getApplicationContext(), WidgetKind.WINDOW).content).sky
+        look = WidgetLook(finish = WidgetFinish.GLOW)
+        show(360.dp, sky, window = true)
+        compose.onAllNodesWithText("Glow").assertCountEquals(0)
+        compose.onAllNodesWithText("Aurora").assertCountEquals(0)
+        compose.onNodeWithText("Flat").assertIsSelected()
+        compose.onNodeWithText("Glass").performClick()
+        assertEquals(WidgetFinish.GLASS, look.finish)
+        compose.onNodeWithText("Glass").assertIsSelected()
     }
 
     @Test

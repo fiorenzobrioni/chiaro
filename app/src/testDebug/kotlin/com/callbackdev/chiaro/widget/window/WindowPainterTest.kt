@@ -17,8 +17,11 @@ import com.callbackdev.chiaro.ui.components.EdgeInset
 import com.callbackdev.chiaro.ui.components.StarMark
 import com.callbackdev.chiaro.ui.components.bodyAcross
 import com.callbackdev.chiaro.ui.components.starPlace
+import com.callbackdev.chiaro.ui.theme.WidgetFinish
+import com.callbackdev.chiaro.widget.WidgetEdgeStroke
 import com.callbackdev.chiaro.widget.WidgetKind
 import java.io.File
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -172,6 +175,64 @@ class WindowPainterTest {
         val skyH = (plan.skyHeight.value * density).roundToInt()
         // Under the picture the ground is darker than the sky above it.
         assertTrue(luminanceAt(picture.bitmap, 40, skyH + 20) < luminanceAt(picture.bitmap, 40, 20))
+    }
+
+    /**
+     * The names in the canvas' one ink (committente, 5 dic 2026, §3.6): the moon's name reaches
+     * full white in its glyphs' cores. At 85% it could not, over any ground: 0.85 of white and
+     * 0.15 of the night is under 0.94 in every channel.
+     */
+    @Test
+    fun `the moon's name is written in full white`() {
+        val at = MilanRecording.night
+        val model = MilanRecording.widget(app, WidgetKind.WINDOW, at)
+        val plan = windowPlan(size, 1f, model.moments.size, warning = false)
+        val picture = checkNotNull(WindowPainter.paint(app, model, size, plan, at))
+        assertTrue(picture.moonNamed)
+        val bitmap = picture.bitmap
+        val moonAltitude = AstronomyEngine.moonAltitude(picture.drawnAt, MilanRecording.city.coordinates)
+        val (mx, my) = starPlace(StarMark(0f, moonAltitude.toFloat(), 1f, 0f, 0f), bitmap.width, bitmap.height)!!
+        val density = app.resources.displayMetrics.density
+        // The name's line beside the disc, the disc itself left out.
+        val clear = 2f * BodyRadius.value * density
+        var brightest = 0
+        for (y in (my - 12f * density).roundToInt()..(my + 12f * density).roundToInt()) {
+            for (x in 0 until bitmap.width) {
+                if (kotlin.math.abs(x - mx) < clear) continue
+                val p = bitmap.getPixel(x, y.coerceIn(0, bitmap.height - 1))
+                brightest = maxOf(brightest, minOf((p shr 16) and 0xFF, (p shr 8) and 0xFF, p and 0xFF))
+            }
+        }
+        assertTrue("the name's brightest pixel is $brightest of 255", brightest >= 245)
+    }
+
+    /**
+     * The window's Glass (committente, 5 dic 2026, DESIGN §2.8): the thread along the top edge,
+     * lighter than the picture under it, and not one pixel repainted under the corner's strip.
+     */
+    @Test
+    fun `the window's glass is a thread along its top edge and repaints nothing under it`() {
+        for ((name, at) in listOf("day" to MilanRecording.now, "night" to MilanRecording.night)) {
+            val model = MilanRecording.widget(app, WidgetKind.WINDOW, at)
+            val plan = windowPlan(size, 1f, model.moments.size, warning = false)
+            val flat = checkNotNull(WindowPainter.paint(app, model, size, plan, at)).bitmap
+            val glassModel = model.copy(look = model.look.copy(finish = WidgetFinish.GLASS))
+            val glass = checkNotNull(WindowPainter.paint(app, glassModel, size, plan, at)).bitmap
+            save("widget-window-glass-$name", glass)
+            val middle = flat.width / 2
+            assertTrue(
+                "$name: the thread is lighter than the sky at the top edge",
+                luminanceAt(glass, middle, 0) > luminanceAt(flat, middle, 0)
+            )
+            val density = app.resources.displayMetrics.density
+            val radius = app.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
+            val strip = ceil(radius + WidgetEdgeStroke.value * density).toInt()
+            for (y in strip until flat.height step 3) {
+                for (x in 0 until flat.width step 3) {
+                    assertEquals("$name: the picture at $x, $y", flat.getPixel(x, y), glass.getPixel(x, y))
+                }
+            }
+        }
     }
 
     /** In twilight the stars are out but the sky still moves in minutes: the picture is for now. */

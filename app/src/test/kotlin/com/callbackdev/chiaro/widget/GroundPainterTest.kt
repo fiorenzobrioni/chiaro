@@ -5,6 +5,9 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.Color
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.data.AppPalette
+import com.callbackdev.chiaro.ui.theme.SkyFinishes
+import com.callbackdev.chiaro.ui.theme.SkyGradient
+import com.callbackdev.chiaro.ui.theme.SkyPalette
 import com.callbackdev.chiaro.ui.theme.WidgetCardColor
 import com.callbackdev.chiaro.ui.theme.WidgetFinish
 import com.callbackdev.chiaro.ui.theme.WidgetGround
@@ -12,6 +15,7 @@ import com.callbackdev.chiaro.ui.theme.oklabDistance
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -138,14 +142,60 @@ class GroundPainterTest {
     }
 
     @Test
-    fun `a flat card, the sky and a card with no ground left have nothing to paint`() {
+    fun `a flat card, a sky with nothing to draw and a card with no ground left have nothing to paint`() {
         val card = colours.first()
         assertNull(card.ground(WidgetFinish.FLAT))
+        val dusk = SkyPalette.Vivid.gradient(sunAltitudeDeg = 2.0)
         for (finish in finishes) {
             assertNull(card.ground(finish, opacityPct = 0))
-            // The sky is a light of its own (DESIGN §2.7): the choice is kept and not painted.
-            val sky = WidgetLook(background = WidgetBackground.SKY, finish = finish)
-            assertNull(widgetFinishedGround(sky, WidgetBackground.SKY, card.schemes, night = false))
+            // A sky with no report yet is the system's card, which this look did not finish.
+            val look = WidgetLook(background = WidgetBackground.SKY, finish = finish)
+            assertNull(widgetFinishedGround(look, WidgetBackground.SKY, card.schemes, night = false))
+            // The sky takes Glow and Glass (DESIGN §2.8); an aurora kept from another ground is
+            // the plain sky, which the sky's own bitmap paints.
+            val finished = widgetFinishedGround(look, WidgetBackground.SKY, card.schemes, night = false, sky = dusk)
+            if (finish in SkyFinishes) assertNotNull(finish.name, finished) else assertNull(finish.name, finished)
+        }
+    }
+
+    /** The skies of a day and a night, both tables: what the sky card's finishes are seen on. */
+    private val skies: List<Pair<String, SkyGradient>> = SkyPalette.entries.flatMapIndexed { index, table ->
+        listOf(
+            "dawn" to table.gradient(sunAltitudeDeg = 1.0),
+            "morning" to table.gradient(sunAltitudeDeg = 9.0, cloudPct = 10),
+            "noon" to table.gradient(sunAltitudeDeg = 40.0),
+            "overcast noon" to table.gradient(sunAltitudeDeg = 40.0, cloudPct = 100),
+            "rain" to table.gradient(sunAltitudeDeg = 20.0, cloudPct = 100, precipPct = 100),
+            "golden hour" to table.gradient(sunAltitudeDeg = 2.0),
+            "blue hour" to table.gradient(sunAltitudeDeg = -4.0),
+            "moonlit night" to table.gradient(sunAltitudeDeg = -40.0, moonIllumination = 1.0, moonAltitudeDeg = 40.0),
+            "night" to table.gradient(sunAltitudeDeg = -40.0)
+        ).map { (name, gradient) -> "${if (index == 0) "paper" else "vivid"} $name" to gradient }
+    }
+
+    private fun paintedSky(finish: WidgetFinish, sky: SkyGradient, width: Int, height: Int): IntArray {
+        val look = WidgetLook(background = WidgetBackground.SKY, finish = finish)
+        val ground = widgetFinishedGround(look, WidgetBackground.SKY, colours.first().schemes, night = false, sky = sky)
+            ?: com.callbackdev.chiaro.ui.theme.widgetSkyGround(WidgetFinish.FLAT, sky, SkyInks, SkyInkContrast)
+        return pixels(GroundPainter.paintGround(ground, width, height, alpha = 1f))
+    }
+
+    @Test
+    fun `on the sky the glow and the glass are each a picture of their own`() {
+        // The plain sky, the glow and the glass, two by two: told apart over the whole card, the
+        // bar every card's finishes clear (5 dic 2026, DESIGN §2.8).
+        for ((name, sky) in skies) {
+            for ((width, height) in sizes) {
+                val pictures = SkyFinishes.associateWith { paintedSky(it, sky, width, height) }
+                for (first in SkyFinishes) {
+                    for (second in SkyFinishes.filter { it.ordinal > first.ordinal }) {
+                        val one = pictures.getValue(first)
+                        val other = pictures.getValue(second)
+                        val mean = one.indices.map { oklabDistance(Color(one[it]), Color(other[it])) }.average()
+                        assertTrue("$first and $second on the $name sky, $width by $height, are $mean apart only", mean >= Seen)
+                    }
+                }
+            }
         }
     }
 

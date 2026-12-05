@@ -14,8 +14,11 @@ import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
 import androidx.glance.appwidget.GlanceRemoteViews
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.readme.MilanRecording
+import com.callbackdev.chiaro.ui.theme.SkyFinishes
 import com.callbackdev.chiaro.ui.theme.WidgetCardColor
 import com.callbackdev.chiaro.ui.theme.WidgetFinish
+import com.callbackdev.chiaro.ui.theme.paletteFor
+import com.callbackdev.chiaro.ui.today.SkySnapshot
 import java.io.File
 import kotlin.math.roundToInt
 import kotlinx.coroutines.runBlocking
@@ -57,14 +60,21 @@ class WidgetFinishCardsTest {
         kind: WidgetKind,
         look: WidgetLook,
         size: DpSize,
-        direction: Int = View.LAYOUT_DIRECTION_LOCALE
+        direction: Int = View.LAYOUT_DIRECTION_LOCALE,
+        /** The recorded sky made another moment's, for the sky card. */
+        moment: (SkySnapshot) -> SkySnapshot = { it }
     ): Bitmap = runBlocking {
-        val model = MilanRecording.widget(app, kind).copy(look = look)
+        val recorded = MilanRecording.widget(app, kind)
+        val content = recorded.content?.let { it.copy(sky = moment(it.sky)) }
+        val model = recorded.copy(look = look, content = content)
         val schemes = widgetSchemes(app, model.settings.dynamicColor, model.settings.palette)
+        val sky = model.content?.sky
+            ?.takeIf { look.background == WidgetBackground.SKY }
+            ?.let { skyGradientBitmap(it, look.opacityPct, paletteFor(model.settings.palette).sky) }
         val views = GlanceRemoteViews().compose(app, size) {
             when (kind) {
-                WidgetKind.TEXT -> TextWidgetContent(model, schemes, null)
-                else -> NowWidgetContent(model, schemes, null)
+                WidgetKind.TEXT -> TextWidgetContent(model, schemes, sky)
+                else -> NowWidgetContent(model, schemes, sky)
             }
         }.remoteViews
         val host = FrameLayout(app).apply { layoutDirection = direction }
@@ -125,8 +135,6 @@ class WidgetFinishCardsTest {
      */
     @Test
     fun `every finish, on every kind of ground, drawn to be looked at`() {
-        val density = app.resources.displayMetrics.density
-        fun px(dp: Float) = (dp * density).roundToInt()
         WidgetFinish.entries.forEach { finish ->
             val cards = listOf(
                 drawn(WidgetKind.NOW, colour(WidgetCardColor.GREEN, finish), OneRow),
@@ -139,33 +147,69 @@ class WidgetFinishCardsTest {
                 drawn(WidgetKind.NOW, WidgetLook(background = WidgetBackground.DARK, finish = finish), OneRow),
                 drawn(WidgetKind.NOW, colour(WidgetCardColor.TEAL, finish, opacityPct = 60), OneRow)
             )
-            val margin = px(22f)
-            val gap = px(16f)
-            val board = Bitmap.createBitmap(
-                px(384f),
-                margin * 2 + cards.sumOf { it.height } + gap * (cards.size - 1),
-                Bitmap.Config.ARGB_8888
-            )
-            val canvas = Canvas(board)
-            canvas.drawColor(0xFF14171C.toInt())
-            var top = margin.toFloat()
-            cards.forEach { card ->
-                val left = ((board.width - card.width) / 2).toFloat()
-                // The launcher clips a card to its corner; a view drawn on a plain canvas is not.
-                val corner = app.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
-                val clip = Path().apply {
-                    addRoundRect(left, top, left + card.width, top + card.height, corner, corner, Path.Direction.CW)
-                }
-                canvas.save()
-                canvas.clipPath(clip)
-                canvas.drawBitmap(card, left, top, null)
-                canvas.restore()
-                top += card.height + gap
+            board(cards, "finish-${finish.name.lowercase()}.png")
+        }
+    }
+
+    /**
+     * The sky card (DESIGN §2.8) at the hours of a winter day at Milan, in each finish it takes,
+     * drawn to `build/widget-finishes` to be looked at, at full opacity and at the 80% the
+     * committente's home screen wears it at. Not an assertion: `WidgetSkyGroundTest` and
+     * `GroundPainterTest` pin what the sky card must be.
+     */
+    @Test
+    fun `every finish the sky takes, at the hours of a day, drawn to be looked at`() {
+        val hours: List<(SkySnapshot) -> SkySnapshot> = listOf(
+            { it.copy(sunAltitudeDeg = 1.0, cloudPct = 0, precipPct = 0) },
+            { it.copy(sunAltitudeDeg = 9.0, cloudPct = 10, precipPct = 0) },
+            { it.copy(sunAltitudeDeg = 22.0, cloudPct = 0, precipPct = 0) },
+            { it.copy(sunAltitudeDeg = 22.0, cloudPct = 100, precipPct = 0) },
+            { it.copy(sunAltitudeDeg = 2.0, cloudPct = 0, precipPct = 0) },
+            { it.copy(sunAltitudeDeg = -4.0, cloudPct = 0, precipPct = 0) },
+            { it.copy(sunAltitudeDeg = -10.0, cloudPct = 0, precipPct = 0) },
+            { it.copy(sunAltitudeDeg = -40.0, cloudPct = 0, precipPct = 0, moonIllumination = 0.9, moonAltitudeDeg = 35.0) },
+            { it.copy(sunAltitudeDeg = -40.0, cloudPct = 0, precipPct = 0, moonAltitudeDeg = -20.0) }
+        )
+        for (opacity in listOf(100, 80)) {
+            SkyFinishes.forEach { finish ->
+                val look = WidgetLook(background = WidgetBackground.SKY, finish = finish, opacityPct = opacity)
+                val cards = hours.map { drawn(WidgetKind.NOW, look, OneRow, moment = it) } +
+                    drawn(WidgetKind.NOW, look, TwoRows, moment = hours[1])
+                board(cards, "sky-${finish.name.lowercase()}-$opacity.png", ground = 0xFF1A2A3E.toInt())
             }
-            val dir = File("build/widget-finishes").apply { mkdirs() }
-            File(dir, "finish-${finish.name.lowercase()}.png").outputStream().use {
-                board.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    /** [cards] one under the other on a phone's width, each clipped to the launcher's corner, written to [name]. */
+    private fun board(cards: List<Bitmap>, name: String, ground: Int = 0xFF14171C.toInt()) {
+        val density = app.resources.displayMetrics.density
+        fun px(dp: Float) = (dp * density).roundToInt()
+        val margin = px(22f)
+        val gap = px(16f)
+        val board = Bitmap.createBitmap(
+            px(384f),
+            margin * 2 + cards.sumOf { it.height } + gap * (cards.size - 1),
+            Bitmap.Config.ARGB_8888
+        )
+        val canvas = Canvas(board)
+        canvas.drawColor(ground)
+        var top = margin.toFloat()
+        cards.forEach { card ->
+            val left = ((board.width - card.width) / 2).toFloat()
+            // The launcher clips a card to its corner; a view drawn on a plain canvas is not.
+            val corner = app.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
+            val clip = Path().apply {
+                addRoundRect(left, top, left + card.width, top + card.height, corner, corner, Path.Direction.CW)
             }
+            canvas.save()
+            canvas.clipPath(clip)
+            canvas.drawBitmap(card, left, top, null)
+            canvas.restore()
+            top += card.height + gap
+        }
+        val dir = File("build/widget-finishes").apply { mkdirs() }
+        File(dir, name).outputStream().use {
+            board.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
 }

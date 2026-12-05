@@ -16,22 +16,22 @@ class WidgetInkTest {
 
     @Test
     fun `a solid card is its own ground`() {
-        assertEquals(WidgetInk.OVER_SKY, widgetInk(WidgetBackground.SKY, 85, night = false, wallpaperCarriesDarkInk = false))
+        assertEquals(WidgetInk.ON_SKY, widgetInk(WidgetBackground.SKY, 85, night = false, wallpaperCarriesDarkInk = false))
         assertEquals(WidgetInk.ON_LIGHT, widgetInk(WidgetBackground.LIGHT, 100, night = true, wallpaperCarriesDarkInk = false))
         assertEquals(WidgetInk.ON_DARK, widgetInk(WidgetBackground.DARK, 100, night = false, wallpaperCarriesDarkInk = true))
         assertEquals(WidgetInk.ON_DARK, widgetInk(WidgetBackground.SYSTEM, 100, night = true, wallpaperCarriesDarkInk = true))
         assertEquals(WidgetInk.ON_LIGHT, widgetInk(WidgetBackground.SYSTEM, 100, night = false, wallpaperCarriesDarkInk = false))
-        // A card colour is a ground the card brings itself, like the scrimmed sky, and
-        // every shipped one is dark enough to carry the same white pair (§2.6).
-        assertEquals(WidgetInk.OVER_SKY, widgetInk(WidgetBackground.COLOR, 100, night = false, wallpaperCarriesDarkInk = true))
-        assertEquals(WidgetInk.OVER_SKY, widgetInk(WidgetBackground.COLOR, 100, night = true, wallpaperCarriesDarkInk = false))
+        // A card colour is a ground the card brings itself, like the sky, and every shipped
+        // one is dark enough to carry the white pair (§2.6); the sky carries white alone (§2.8).
+        assertEquals(WidgetInk.ON_COLOR, widgetInk(WidgetBackground.COLOR, 100, night = false, wallpaperCarriesDarkInk = true))
+        assertEquals(WidgetInk.ON_COLOR, widgetInk(WidgetBackground.COLOR, 100, night = true, wallpaperCarriesDarkInk = false))
     }
 
     @Test
     fun `the floor is where the card stops being trusted`() {
         // Exactly at the floor the card still answers; one step under it, it does not.
         assertEquals(
-            WidgetInk.OVER_SKY,
+            WidgetInk.ON_SKY,
             widgetInk(WidgetBackground.SKY, InkTrustFloorPct, night = false, wallpaperCarriesDarkInk = false)
         )
         assertEquals(
@@ -102,6 +102,7 @@ class WidgetInkTest {
     fun `only the light ground is a light ground`() {
         assertEquals(false, WidgetInk.ON_LIGHT.darkGround)
         assertEquals(true, WidgetInk.ON_DARK.darkGround)
-        assertEquals(true, WidgetInk.OVER_SKY.darkGround)
+        assertEquals(true, WidgetInk.ON_SKY.darkGround)
+        assertEquals(true, WidgetInk.ON_COLOR.darkGround)
     }
 }

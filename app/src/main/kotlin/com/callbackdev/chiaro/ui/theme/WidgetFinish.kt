@@ -2,6 +2,7 @@ package com.callbackdev.chiaro.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -114,17 +115,7 @@ fun widgetGround(finish: WidgetFinish, base: Color, inks: List<Color>, appHue: F
                 base,
                 linear = WidgetGround.Linear(135f, listOf(0f to near, 1f to far)),
                 washes = listOf(
-                    WidgetGround.Wash(
-                        lit,
-                        WidgetGround.Corner.TOP_START,
-                        1.2f,
-                        1.7f,
-                        listOf(
-                            0f to 1f,
-                            0.25f to 0.6f,
-                            0.7f to 0f,
-                        ),
-                    ),
+                    WidgetGround.Wash(lit, WidgetGround.Corner.TOP_START, 1.2f, 1.7f, GLOW_ALPHAS),
                 ),
             )
         }
@@ -190,6 +181,185 @@ fun widgetGround(finish: WidgetFinish, base: Color, inks: List<Color>, appHue: F
     }
 }
 
+/**
+ * The finishes a sky card takes (DESIGN.md §2.8, owner, 5 Dec 2026): all but [WidgetFinish.AURORA],
+ * whose turned hues on a sky would be colours that sky does not have, read as weather.
+ */
+val SkyFinishes: List<WidgetFinish> = listOf(WidgetFinish.FLAT, WidgetFinish.GLOW, WidgetFinish.GLASS)
+
+/** This finish as a sky card wears it: one a sky does not take is the plain sky. */
+fun WidgetFinish.onSky(): WidgetFinish = if (this in SkyFinishes) this else WidgetFinish.FLAT
+
+/**
+ * The finishes the window widget takes (DESIGN §2.8, committente, 5 dic 2026): flat, and Glass
+ * reduced to its thread along the top edge, the glass of the window. Its picture is the sky of
+ * this hour with every light where it really stands, so a finish may frame it and never repaint
+ * it: Glow's light in a corner would be a light the sky does not have (a patch that drowns the
+ * stars at night, a second glow beside the sun by day), and Glass's light from above would fight
+ * the band that keeps the hour's words legible at the top.
+ */
+val WindowFinishes: List<WidgetFinish> = listOf(WidgetFinish.FLAT, WidgetFinish.GLASS)
+
+/** This finish as the window wears it: one the window does not take is flat. */
+fun WidgetFinish.onWindow(): WidgetFinish = if (this in WindowFinishes) this else WidgetFinish.FLAT
+
+/**
+ * The glass's thread on a sky, along the top edge: white at 0.26, and at 0.14 where the sky has
+ * no hue, an overcast's grey, the card's own rule (§2.7). The sky card's Glass wears it over
+ * [sky] brought down ([widgetSkyGround]); the window wears it alone over its picture.
+ */
+fun skyGlassEdge(sky: SkyGradient): WidgetGround.Edge = WidgetGround.Edge(
+    Color.White.copy(alpha = if (Oklch.of(sky.mid).c < NEUTRAL_CHROMA) 0.14f else 0.26f),
+    top = true,
+)
+
+/**
+ * The window's finish as its tile in the settings shows it: the hour's sky as the window draws
+ * it, its own colours top to bottom, and for Glass the thread over it ([skyGlassEdge]).
+ */
+fun windowGround(finish: WidgetFinish, sky: SkyGradient): WidgetGround = WidgetGround(
+    sky.mid,
+    linear = WidgetGround.Linear(180f, listOf(0f to sky.top, 0.5f to sky.mid, 1f to sky.bottom)),
+    edge = if (finish.onWindow() == WidgetFinish.GLASS) skyGlassEdge(sky) else null,
+)
+
+/**
+ * The sky a widget card wears (DESIGN.md §2.8, owner, 5 Dec 2026): [sky], the canvas' three stops
+ * for this moment, brought down to where every one of [inks] reads on each of them at [bar], in
+ * its own hue and colour, never under a grey veil.
+ *
+ * Until then the card was the sky under the canvas' neutral scrim at 0.55 (§3.6), over every pixel
+ * and at every hour: grey laid on a golden horizon is khaki, on a night a greyer night, and the
+ * quiet ink still stood at 3.8 to 4.0:1 on the lower half of a day sky. Here the stops come down in
+ * OKLCH lightness, keeping their hue and their chroma (as much of it as sRGB holds there), toward
+ * the depth the veil took them to, the scrim's own lightness, and all three by the one share the
+ * stop with least room needs: the sky keeps its shape, a zenith deeper than its horizon, and every
+ * stop keeps more colour than the veil left it. Pressed toward black instead, the clear zenith of
+ * a day came out deeper than under the veil and a twentieth less colourful. A stop at or under
+ * that depth, and a sky every ink already reads on, a night's, are not touched. A warm stop turns
+ * toward red as it deepens, by up to [SKY_WARM_TURN] degrees, as Glow's deep corner does: a yellow
+ * darkened in place is an olive.
+ *
+ * [inks] are light inks, the white a sky card writes with; for dark ones no lightness under the
+ * sky's own would help, and the sky is returned as it is. [bar] is [MIN_INK_CONTRAST] or more: the
+ * sky card asks a little more of its white, for its weather icon's sake.
+ */
+fun widgetSky(sky: SkyGradient, inks: List<Color>, bar: Float = MIN_INK_CONTRAST): SkyGradient {
+    val stops = sky.stops().map { Oklch.of(it) }
+    val depth = Oklch.of(SkyPalette.ScrimColor).l
+    val share = stops.filter { it.l > depth }
+        .minOfOrNull { stop -> (readableLightness(stop, inks, bar) - depth) / (stop.l - depth) }
+        ?.coerceIn(0.0, 1.0)
+        ?: 1.0
+    if (share >= 1.0) return sky
+    val worn = stops.map { stop ->
+        if (stop.l <= depth) return@map Oklch(readableLightness(stop, inks, bar), stop.c, stop.h).toColor()
+        val lightness = depth + (stop.l - depth) * share
+        val deepened = 1.0 - lightness / stop.l
+        val warm = stop.h in WARM_HUES && stop.c >= NEUTRAL_CHROMA
+        val turn = if (warm) SKY_WARM_TURN * (deepened / SKY_FULL_TURN_AT).coerceAtMost(1.0) else 0.0
+        val moved = Oklch(lightness, stop.c, stop.h + turn)
+        // A turn of hue moves the luminance a little: the stop is held to its inks again.
+        Oklch(readableLightness(moved, inks, bar), moved.c, moved.h).toColor()
+    }
+    return SkyGradient(worn[0], worn[1], worn[2])
+}
+
+/**
+ * The ground a sky card paints for [finish] (DESIGN.md §2.8): [widgetSky]'s three stops from top to
+ * bottom, and over them the light the finish draws from the sky's own colours, each kept legible
+ * for [inks] at [bar] as a card's finish keeps them (§2.7).
+ *
+ * - [WidgetFinish.GLOW]: the zenith's colour as a light in the upper-left corner, fuller and
+ *   lighter, and the horizon's deepened in the lower-right one. A card's Glow deepens across the
+ *   whole card; on a sky that would paint over the sky, so the depth stays in its corner.
+ * - [WidgetFinish.GLASS]: the pane's light from above and its foot, laid on the sky's own stops,
+ *   and the thread along the top edge.
+ * - [WidgetFinish.FLAT], and [WidgetFinish.AURORA], which a sky does not take ([SkyFinishes]): the
+ *   sky alone.
+ */
+fun widgetSkyGround(
+    finish: WidgetFinish,
+    sky: SkyGradient,
+    inks: List<Color>,
+    bar: Float = MIN_INK_CONTRAST
+): WidgetGround {
+    val worn = widgetSky(sky, inks, bar)
+    val plain = WidgetGround.Linear(180f, listOf(0f to worn.top, 0.5f to worn.mid, 1f to worn.bottom))
+    val zenith = Shades(worn.top, inks, bar)
+    val horizon = Shades(worn.bottom, inks, bar)
+    return when (finish.onSky()) {
+        WidgetFinish.GLOW -> {
+            val warm = horizon.hue in WARM_HUES && horizon.chroma >= NEUTRAL_CHROMA
+            WidgetGround(
+                worn.mid,
+                linear = plain,
+                washes = listOf(
+                    WidgetGround.Wash(
+                        zenith.moved(0.12, chromaTimes = 1.55),
+                        WidgetGround.Corner.TOP_START,
+                        1.2f,
+                        1.7f,
+                        GLOW_ALPHAS,
+                    ),
+                    WidgetGround.Wash(
+                        horizon.moved(-0.13, if (warm) -12.0 else 0.0),
+                        WidgetGround.Corner.BOTTOM_END,
+                        1.2f,
+                        1.7f,
+                        GLOW_ALPHAS,
+                    ),
+                ),
+            )
+        }
+
+        WidgetFinish.GLASS -> WidgetGround(
+            worn.mid,
+            linear = WidgetGround.Linear(
+                180f,
+                listOf(
+                    0f to zenith.moved(0.09, chromaTimes = 1.1),
+                    0.32f to Shades(lerp(worn.top, worn.mid, 0.64f), inks, bar).moved(0.02),
+                    0.5f to worn.mid,
+                    1f to horizon.moved(-0.1),
+                ),
+            ),
+            edge = skyGlassEdge(worn),
+        )
+
+        else -> WidgetGround(worn.mid, linear = plain)
+    }
+}
+
+/**
+ * The highest lightness, at [stop]'s own or under it, at which every one of [inks] reads at [bar] on
+ * [stop]'s hue and chroma: [stop]'s own where they already do, and where even black would not help
+ * them (dark inks), [stop]'s own too.
+ */
+private fun readableLightness(stop: Oklch, inks: List<Color>, bar: Float): Double {
+    fun reads(lightness: Double): Boolean {
+        val ground = Oklch(lightness, stop.c, stop.h).toColor()
+        return inks.all { contrastRatio(it.compositeOver(ground), ground) >= bar }
+    }
+    if (reads(stop.l) || !reads(0.0)) return stop.l
+    var good = 0.0
+    var bad = stop.l
+    repeat(SEARCH_STEPS) {
+        val mid = (good + bad) / 2
+        if (reads(mid)) good = mid else bad = mid
+    }
+    return good
+}
+
+/** How far a warm stop of the sky card turns toward red when it loses [SKY_FULL_TURN_AT] of its lightness or more. */
+private const val SKY_WARM_TURN = -12.0
+
+/** The share of its lightness a warm stop of the sky card loses where it has turned all of [SKY_WARM_TURN]. */
+private const val SKY_FULL_TURN_AT = 0.5
+
+/** The light's fall from its corner, the same on a card and on a sky: whole at the corner, gone at 0.7 of the ellipse. */
+private val GLOW_ALPHAS = listOf(0f to 1f, 0.25f to 0.6f, 0.7f to 0f)
+
 /** How far apart two colours are, in OKLab: about 0.02 is the least an eye tells apart side by side. */
 fun oklabDistance(a: Color, b: Color): Float {
     val p = Oklch.of(a)
@@ -235,8 +405,8 @@ private const val OLIVE = 97.0
 /** Up to this hue a colour is a red or a terracotta, with room to turn toward amber before olive. */
 private const val EMBER = 60.0
 
-/** The shades of one ground, each kept legible for its inks. */
-private class Shades(private val base: Color, private val inks: List<Color>) {
+/** The shades of one ground, each kept legible for its inks at [bar]. */
+private class Shades(private val base: Color, private val inks: List<Color>, private val bar: Float = MIN_INK_CONTRAST) {
     private val lch = Oklch.of(base)
     val lightness: Double get() = lch.l
     val chroma: Double get() = lch.c
@@ -244,7 +414,7 @@ private class Shades(private val base: Color, private val inks: List<Color>) {
 
     // What each ink is owed: the bar, or what the flat card gives it where that is already less
     // (no dress has such a card; a wallpaper's scheme may). A finish never costs an ink more.
-    private val owed = inks.map { min(MIN_INK_CONTRAST, contrastRatio(it.compositeOver(base), base)) }
+    private val owed = inks.map { min(bar, contrastRatio(it.compositeOver(base), base)) }
     private val lightInks = inks.isNotEmpty() && inks.first().compositeOver(base).luminance() > base.luminance()
 
     fun moved(dL: Double, dH: Double = 0.0, chromaTimes: Double = 1.0): Color = at(dL, hue + dH, chroma * chromaTimes)
