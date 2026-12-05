@@ -34,11 +34,18 @@ class WitnessesTest {
         cloudCoverPct = List(hours, cloud)
     )
 
+    /** As the app's own (`ServiceLocator`): the provider's response has keys the DTO does not read. */
+    private val lenient = Json { ignoreUnknownKeys = true }
+
     private val ukmo = "ukmo_global_deterministic_10km"
     private val knmi = "knmi_harmonie_arome_europe"
 
     /** A response with one column per (variable, model) as Open-Meteo writes them. */
-    private fun response(time: List<String> = times, columns: Map<String, List<Number?>>): WitnessResponseDto {
+    private fun response(
+        time: List<String> = times,
+        offsetSeconds: Int? = null,
+        columns: Map<String, List<Number?>>
+    ): WitnessResponseDto {
         val body = buildString {
             append("""{"hourly":{"time":[""")
             append(time.joinToString(",") { "\"$it\"" })
@@ -47,7 +54,7 @@ class WitnessesTest {
             append("}}")
         }
         val hourly = Json.parseToJsonElement(body).jsonObject["hourly"] as JsonObject
-        return WitnessResponseDto(hourly)
+        return WitnessResponseDto(hourly, offsetSeconds)
     }
 
     private fun witness(
@@ -113,6 +120,35 @@ class WitnessesTest {
         val voters = Witnesses.of(r, best())
         assertNull(voters.at(instant = 1).single().visibilityM)
         assertEquals(300.0, voters.at(instant = 5).single().visibilityM)
+    }
+
+    @Test
+    fun `witnesses written on another offset than the forecast's are no witness`() {
+        // 25 Oct 2026, 01:00 UTC, Europe/Rome: a forecast that landed before the clock went back
+        // is written on +2, witnesses that landed after it on +1. «10:00» is 08:00 UTC in one
+        // and 09:00 UTC in the other: laid by their labels they would vote an hour late.
+        val r = response(offsetSeconds = 3_600, columns = witness("ecmwf_ifs", { 7.0 }) + witness(ukmo, { 12.0 }))
+        val voters = Witnesses.of(r, best(), bestOffsetSeconds = 7_200)
+        assertTrue(voters.at(instant = 10).isEmpty())
+        assertTrue(voters.skyAt(10).isEmpty())
+    }
+
+    @Test
+    fun `witnesses on the forecast's offset vote, and so do those whose offset nobody recorded`() {
+        val columns = witness("ecmwf_ifs", { 7.0 }) + witness(ukmo, { 12.0 })
+        assertEquals(2, Witnesses.of(response(offsetSeconds = 3_600, columns = columns), best(), 3_600).at(10).size)
+        // A cache entry from before 5 dic 2026 (theirs), or from before 20 set 2026 (the forecast's).
+        assertEquals(2, Witnesses.of(response(columns = columns), best(), 3_600).at(10).size)
+        assertEquals(2, Witnesses.of(response(offsetSeconds = 3_600, columns = columns), best(), null).at(10).size)
+    }
+
+    @Test
+    fun `the response's offset is read from the provider's own field`() {
+        val dto = lenient.decodeFromString(
+            WitnessResponseDto.serializer(),
+            """{"latitude":45.5,"utc_offset_seconds":3600,"timezone":"Europe/Rome","hourly":{"time":[]}}"""
+        )
+        assertEquals(3_600, dto.utcOffsetSeconds)
     }
 
     @Test

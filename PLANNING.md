@@ -538,7 +538,10 @@ alcune, né quando. Niente qui si comincia senza il suo via.
   cielo: i passi», «Il radar: valutato, da decidere». Il primo passo, se si fa, è una misura: con
   LibreWXR (segnalato dal committente lo stesso giorno, valutato nella stessa sezione) si fa da
   qualunque macchina; con l'API della Protezione Civile solo dall'Italia, perché da un container
-  cloud risponde «Access Denied».
+  cloud risponde «Access Denied». Il 5 dic 2026 il committente lo conferma come idea per il
+  futuro, da analizzare bene prima; dal suo PC l'API risponde, e quel che quel giorno si è
+  aggiunto (le tile, la documentazione, la prima domanda: un dato o una mappa) è in «I testimoni
+  scritti su un altro offset non votano, e il radar resta un'idea».
 Uscita da questa lista il 4 dic 2026, lo stesso giorno in cui c'era entrata, perché pianificata:
 **«La giornata»**, la card su Oggi con la panoramica del giorno, ora Fase 21 con i suoi otto step
 («Fase 21 — «La giornata»: la panoramica del giorno su Oggi»). Il via a cominciarla resta del
@@ -1179,3 +1182,125 @@ container aveva finito le chiamate del giorno); nelle due registrazioni di 26 ci
   bagnate e un'etichetta che cade, e l'elenco delle idee non è in nessuna immagine.
 - STATES §7 (la regola e la tabella) e l'indice in testa; CHANGELOG.
 - **Non fatto**: il telefono.
+
+## I testimoni scritti su un altro offset non votano, e il radar resta un'idea (committente, 5 dic 2026)
+
+Il committente ha fatto leggere una proposta esterna di motore a più modelli (tre documenti, non
+committati), da zero e senza le regole del repo. Della proposta **non si tiene niente** (decisione
+sua, lo stesso giorno), e la valutazione non si annota, come questo file chiede. Ne restano due
+cose: un difetto trovato nell'app mentre si verificava l'ora legale, e il radar.
+
+### La guardia
+
+- **Il difetto.** Open-Meteo scrive ogni risposta sull'offset in vigore quando la richiesta arriva
+  (`ForecastResponseDto.utcOffsetSeconds`, 20 set 2026). La previsione e i testimoni partono
+  insieme (`WeatherRepository.fetch`) ma sono due richieste, e i testimoni si posano sulle ore di
+  `best_match` per etichetta: se le due cadono ai due lati dell'istante in cui il fuso cambia ora,
+  due volte l'anno, la stessa etichetta nomina due ore a un'ora di distanza, e i voti sulla nebbia
+  e le nuvole della media stanno sulla riga sbagliata fino al fetch dopo. Non osservato: trovato
+  leggendo il codice.
+- **La regola.** Testimoni scritti su un offset diverso da quello della previsione non sono
+  testimoni: nessun voto, la strada che il motore ha già (niente nebbia con un voto solo, il cielo
+  di `best_match`). Scartati e non riallineati per istante: un fetch senza testimoni è un caso che
+  l'app conosce, una seconda lettura delle etichette sarebbe codice nuovo per due istanti l'anno.
+  Un offset che nessuno ha registrato (una voce della cache di prima) non si confronta con niente.
+- **Dove.** `WitnessResponseDto.utcOffsetSeconds` (il campo `utc_offset_seconds`, che la risposta
+  porta già: nessuna richiesta cambia, il peso resta 9,1), `Witnesses.of`, la chiamata nel mapper.
+  STATES §4.
+- **Come è stato verificato.** `WitnessesTest` (offset diversi: nessun voto e nessun cielo; uguali
+  o non registrati: come prima; il campo letto dalla risposta) e `WeatherReportMapperTest` (la
+  nebbia dei due modelli che c'è con i testimoni sullo stesso offset e non c'è con un'ora di
+  differenza). Il README non cambia: la registrazione di Milano ha lo stesso offset nelle due
+  risposte. Nessuna voce nel CHANGELOG: niente che un lettore abbia potuto vedere.
+- **Lasciato com'è**: i pollini. Sono la media delle ore del giorno della risposta dell'aria, che
+  non si posa sulle ore della previsione: un offset diverso sposterebbe la sua giornata di
+  un'ora, e una media di un giorno non se ne accorge.
+
+### Il radar: resta un'idea, con quel che si è aggiunto oggi
+
+Il committente: «in futuro mi piacerebbe inserire il radar della pioggia, ma dobbiamo analizzare
+bene una soluzione»; in planning «solo come idea». Resta dov'è, in «Da decidere: se e quando»,
+senza step aperti. La valutazione da cui ripartire è nell'archivio 17
+(`docs/planning/17-novembre-19-23.md`, «Il radar: valutato, da decidere»: il valore, le due fonti,
+i costi, i passi R1–R3). Quel che il 5 dic 2026 aggiunge:
+
+- **Dal PC del committente l'API della Protezione Civile risponde** (17:47 UTC):
+  `radar-api.protezionecivile.it/findLastProductByType` dà 200 per VMI e SRI, con e senza
+  l'intestazione `origin` che la documentazione dice obbligatoria; l'ultima immagine è delle
+  17:40, vecchia di 7 minuti. L'«Access Denied» del 22 nov era dell'indirizzo del container, come
+  supposto: R1 con la fonte ufficiale si può fare da qui.
+- **Le tile** (`radar-geowebcache.protezionecivile.it/service/wmts`, capabilities di 248 KB):
+  dodici layer (`vmi`, `sri`, `srt1`/`3`/`6`/`12`/`24`, `hrd`, `ir108`, `temperature`, `radardpc`,
+  `regioni`), PNG e JPEG, EPSG:4326 e EPSG:900913 (31 livelli dichiarati), un indirizzo REST per
+  tile. Nessuna dimensione del tempo è dichiarata, ma il tempo **è rispettato** (sotto): la
+  misura del 9 set, «solo l'ultima immagine», non vale più dopo l'aggiornamento di gennaio.
+- **La documentazione** (`dpc-radar.readthedocs.io`, letta oggi): l'API è cambiata il 12 gen 2026
+  (`findLastProductByType`, e `downloadProduct` che dà un indirizzo S3 valido 900 secondi); per
+  seguire le immagini nuove consiglia il websocket (`wss://radar-wss.protezionecivile.it`) e
+  sconsiglia di interrogare la REST a ripetizione; oltre a VMI e SRI ci sono i fulmini ogni 10
+  minuti (LTG, rete LAMPINET dell'Aeronautica Militare), la probabilità di grandine (POH) e
+  l'indice dei rovesci forti (HRD); **nessun prodotto di previsione**; licenza CC BY-SA 4.0,
+  «citare la fonte Radar-DPC», le opere derivate sotto la stessa licenza; nessun limite di
+  richieste e nessun ritardo di pubblicazione dichiarati.
+- **RainViewer**, la fonte della proposta esterna, non lo è per un'app pubblicata: dal 1 gen 2026
+  solo uso personale o educativo, zoom massimo 7, una tavolozza sola, niente nowcast.
+- **La prima domanda, quando si riprende**: quale radar. L'archivio 17 valuta «piove adesso» sul
+  punto (R2) e le prossime due ore (R3), cioè un dato in più nelle frasi che l'app ha già. Una
+  **mappa da guardare** è un'altra cosa, quella che VISION §12.5 ha contato il 9 set: un
+  componente mappa che Chiaro non ha, una tavolozza non sua, e una mappa di base presa da un
+  terzo che riceverebbe la posizione. Il committente non ha detto quale delle tre, e i costi non
+  si somigliano.
+- **Da verificare allora**: che cosa chiede la CC BY-SA a un'app che mostra una tile ricolorata o
+  un numero derivato dal radar; i fulmini come seconda fonte per il temporale, che oggi è solo il
+  codice del provider (la REST risponde 404 a `LTG`, `HRD`, `SRT_1` e `AMV` con i nomi della
+  documentazione: i nomi veri sono da trovare).
+
+### Il radar misurato dal PC del committente (5 dic 2026, 18:00 UTC circa)
+
+Chiesto dal committente dopo aver saputo che l'API risponde: come potrebbe entrare, le chiamate e
+l'integrazione. **Un'analisi, non una decisione**: niente parte senza il suo via. Le misure, con
+script di lavoro e in una sera di alta pressione (quasi niente pioggia in Italia):
+
+- **Il valore sul punto senza leggere colori.** `GetFeatureInfo` sul WMTS (`radar:sri`, JSON)
+  risponde in 230 byte e 115–160 ms con il numero in mm/h (il campo si chiama `PALETTE_INDEX`):
+  **−9999 fuori copertura, 0 coperto e asciutto, il valore dove cade**, e nessuna feature quando
+  l'immagine di quell'ora non c'è. Sono le tre risposte che R2 chiedeva di distinguere.
+  `radar:srt1` dà allo stesso modo la cumulata dell'ultima ora, `radar:temperature` una
+  temperatura interpolata dalle stazioni.
+- **Il tempo è rispettato**: `TIME` a passi di 5 minuti dà le immagini passate, sul punto e nelle
+  tile, almeno fino a due giorni (a dieci no). Un'ora fuori griglia o futura non dà errore né
+  l'ultima immagine: nessuna feature.
+- **Il ritardo**: alle 18:01 la REST aveva l'immagine delle 17:50 (scritta alle 17:57), il
+  servizio delle tile rispondeva fino alle 17:45. «Adesso» dal radar è 10–16 minuti fa.
+- **Le tile**: 1,2–4 KB, la griglia a 1 km si esaurisce verso lo zoom 7, `Cache-Control:
+  no-store`, servite dalla cache di GeoWebCache (`HIT`); `GetFeatureInfo` invece è calcolato a
+  ogni richiesta. La legenda ha classi senza numeri (Debole, Moderato, Intenso, Forte, Molto
+  forte) e un grigio per l'area coperta. WMS libero, WCS e stili non sono esposti.
+- **Il GeoTIFF** (`downloadProduct`): 334 KB e non 619, float a 1 km (1200×1400, Mercatore
+  trasversa con origine 42° N 12,5° E), LZW, **una riga per strip e richieste parziali
+  accettate**: l'indice (12 KB) più le righe che servono (230 byte l'una) invece del file intero.
+  L'archivio va indietro **almeno 30 giorni**; l'indirizzo firmato vale 300 secondi.
+- **I falsi echi**: dei 3 727 pixel «bagnati» delle 17:50 solo 212 arrivano a 0,1 mm/h; il resto,
+  0,005–0,04 mm/h sul Piemonte sotto l'anticiclone, non è pioggia. Una soglia è obbligatoria, e
+  va misurata.
+- **I radar**: 40 accesi su 50 (spento Linate, fra gli altri); Milano resta coperta dal mosaico.
+
+Che cosa ne segue, come proposta:
+
+- **R1 si può fare in una sera, all'indietro**: 30 giorni di immagini orarie lette per righe sui
+  13 aeroporti sono circa 30 MB, contro i METAR che il repo ha già lo strumento per scaricare.
+  Non serve raccogliere per settimane. Il cancello: il radar, con la sua soglia e il suo intorno,
+  deve battere l'ora del modello su «piove adesso», nel nord e nel resto d'Italia separatamente.
+- **La strada delle chiamate**: le tile, non `GetFeatureInfo`, nell'app. Sono in cache sul
+  server e condivise fra chi sta nello stesso riquadro (a zoom 7 circa 200 km), e dicono alla
+  Protezione Civile un riquadro e non un punto. Una tile per immagine dà il punto e l'intorno;
+  costa ricostruire la scala dei colori una volta (con `GetFeatureInfo`, in R1) e una sentinella
+  nella sonda. Solo con Oggi aperta e un luogo in Italia, mai nel job condiviso; una richiesta
+  per immagine nuova (ogni 5 minuti), con il `TIME` esplicito perché l'età si possa dire; tre
+  risposte che tacciono (fuori copertura, nessuna immagine, errore o 403).
+- **L'ordine**: R1; poi «piove adesso» nell'hero (R2); poi, sulle stesse tile, **l'immagine del
+  radar intorno al luogo** nell'ultima ora, disegnata dall'app sul contorno delle regioni e nei
+  suoi colori, senza un componente mappa e senza un terzo; l'estrapolazione delle due ore (R3)
+  per ultima, con la sua misura.
+- **Prima di R2**: scrivere alla Protezione Civile. Non dichiara limiti, ma sconsiglia di
+  interrogare la REST a ripetizione, e un'app pubblicata è un traffico che conviene annunciare.

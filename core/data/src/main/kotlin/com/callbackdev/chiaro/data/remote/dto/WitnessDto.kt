@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.data.remote.dto
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -13,7 +14,17 @@ import kotlinx.serialization.json.doubleOrNull
  * variable it does not carry, is simply a missing column.
  */
 @Serializable
-data class WitnessResponseDto(val hourly: JsonObject) {
+data class WitnessResponseDto(
+    val hourly: JsonObject,
+    /**
+     * The offset this response's labels are written on (5 dic 2026): one for the whole
+     * series, the one in force when the request landed, as `ForecastResponseDto.utcOffsetSeconds`
+     * says of the forecast's. Read so that the witnesses are laid on `best_match`'s hours only
+     * when both were written on the same one (`Witnesses.of`). Null is a cache entry from
+     * before the field was read.
+     */
+    @SerialName("utc_offset_seconds") val utcOffsetSeconds: Int? = null
+) {
 
     val time: List<String>
         get() = (hourly["time"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty()
