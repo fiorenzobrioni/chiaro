@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -39,6 +40,7 @@ import com.callbackdev.chiaro.domain.warnings.LevelIssuerText
 import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.ui.components.ChiaroSheet
+import com.callbackdev.chiaro.ui.components.FittingText
 import com.callbackdev.chiaro.ui.format.currentLocale
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import com.callbackdev.chiaro.ui.theme.GroupCorner
@@ -47,7 +49,6 @@ import com.callbackdev.chiaro.ui.warnings.WarningText.colors
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /**
  * The Aeronautica Militare's awareness for the place's region, as one surface on Today under
@@ -81,13 +82,18 @@ fun AwarenessBanner(
     val ink = if (loud) palette.ink else MaterialTheme.colorScheme.onSurface
     val quiet = if (loud) palette.ink else MaterialTheme.colorScheme.onSurfaceVariant
     val headline = AwarenessText.sentence(context, awareness)
-    val detail = awareness.hazards.firstOrNull()?.let { first ->
-        stringResource(
-            R.string.awareness_banner_detail,
-            awareness.region,
-            AwarenessText.whenPhrase(context, first.peak, now, zone, timeFmt, locale)
-        )
-    } ?: stringResource(R.string.awareness_banner_detail_unread, awareness.region)
+    val whenPhrase = awareness.hazards.firstOrNull()?.let { first ->
+        AwarenessText.whenPhrase(context, first.peak, now, zone, timeFmt, locale)
+    }
+    val detail = whenPhrase?.let { stringResource(R.string.awareness_banner_detail, awareness.region, it) }
+        ?: stringResource(R.string.awareness_banner_detail_unread, awareness.region)
+    // The same line with the issuer on a line of its own, for a card too narrow for both
+    // (committente, 5 dic 2026): on a phone the line wrapped inside the issuer's name,
+    // «Lombardia, dalle 12:40 · Aeronautica / Militare». Drawn only; what is spoken is [detail].
+    val details = listOfNotNull(
+        detail,
+        whenPhrase?.let { stringResource(R.string.awareness_banner_detail_stacked, awareness.region, it) }
+    )
     Surface(
         onClick = onOpen,
         color = ground,
@@ -111,15 +117,24 @@ fun AwarenessBanner(
                     modifier = Modifier.size(24.dp)
                 )
             } else {
-                // No level (unread) wears `unknown`.
-                LevelSign(palette)
+                // No level (unread) wears `unknown`. The sign is drawn at its 32dp and laid out
+                // in the mark's 24 (committente, 5 dic 2026), centred where the mark is: under
+                // the Protezione Civile's banner the two marks stand on one axis and the two
+                // texts start on one line, where the sign's own width had pushed this one 8dp
+                // to the right of the other.
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.size(24.dp).wrapContentSize(unbounded = true)
+                ) {
+                    LevelSign(palette)
+                }
             }
             Column(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 modifier = Modifier.weight(1f)
             ) {
                 Text(headline, style = MaterialTheme.typography.titleMedium, color = ink)
-                Text(detail, style = MaterialTheme.typography.bodyMedium, color = quiet)
+                FittingText(details, style = MaterialTheme.typography.bodyMedium, color = quiet)
             }
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
@@ -135,10 +150,11 @@ fun AwarenessBanner(
  * windows whole, what such a level is and is not in one short line of the app's own (a
  * region, an intensity, never the official alert), and under the divider what MeteoAlarm's
  * terms ask of whoever shows its information (20.6, 4 dic 2026): the issuer's own words
- * unchanged, who says it and when, the disclaimer on delays, and the way to the site.
+ * unchanged, who says it, the disclaimer on delays, and the way to the site. When it was
+ * issued, which the terms ask too, stands under the title (5 dic 2026).
  *
- * The order is the reader's: what holds and when comes first, the paragraph a contract asks
- * for comes last and small. The meaning used to be three lines, read at every opening (the
+ * The order is the reader's: how old the reading is, then what holds and when, the paragraph
+ * a contract asks for comes last and small. The meaning used to be three lines, read at every opening (the
  * committente, 4 dic 2026: «troppo verbosa»); the issuer's text now says the same at length,
  * in its own caveat, so the app's line keeps only the two things that are its rule: the whole
  * region, and not the official alert.
@@ -168,7 +184,6 @@ internal fun AwarenessSheetBody(
     val context = LocalContext.current
     val locale = currentLocale()
     val today = now.atZone(zone).toLocalDate()
-    val dateFmt = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
@@ -179,11 +194,29 @@ internal fun AwarenessSheetBody(
             text = stringResource(R.string.awareness_sheet_title),
             style = MaterialTheme.typography.titleLarge
         )
-        Text(
-            text = stringResource(R.string.awareness_sheet_where, awareness.region),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        // Where, who and when, under the title (committente, 5 dic 2026): the time of issue
+        // was the sheet's last line but one, in the small type of the credits, and how old a
+        // reading is belongs before what it says. Each line is one thing and never breaks
+        // inside: a region too long for «Regione … · Aeronautica Militare» on a phone
+        // («Friuli-Venezia Giulia», «Trentino-Alto Adige») puts the issuer on a line of its
+        // own, rather than letting the line wrap wherever the width falls.
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            FittingText(
+                candidates = listOf(
+                    stringResource(R.string.awareness_sheet_where, awareness.region),
+                    stringResource(R.string.awareness_sheet_where_stacked, awareness.region)
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            awareness.sentAt?.let { sent ->
+                Text(
+                    text = AwarenessText.issued(context, sent, today, zone, timeFmt, locale),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
 
         awareness.hazards.forEach { hazard ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -247,13 +280,9 @@ internal fun AwarenessSheetBody(
 
         HorizontalDivider()
         IssuerTexts(awareness.issuerTexts, locale.language)
+        // Who, in full, as the terms name it; when is under the title, and said once.
         Text(
-            text = awareness.sentAt?.atZone(zone)?.let { sent ->
-                stringResource(
-                    R.string.awareness_sheet_source_issued,
-                    sent.toLocalDate().format(dateFmt), sent.toLocalTime().format(timeFmt)
-                )
-            } ?: stringResource(R.string.awareness_sheet_source),
+            text = stringResource(R.string.awareness_sheet_source),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

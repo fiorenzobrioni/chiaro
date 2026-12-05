@@ -497,7 +497,11 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **20.5** La sonda e la misura: il feed nella sonda mensile, accanto al bollettino (`tools/probe_dpc.py`), e tre o quattro settimane registrate per contare quanti giorni un giallo per nebbia è acceso per regione e quante volte i METAR della regione gli danno ragione, il nord Italia per primo (Fase 20, «I passi», «Quel che non è misurato»). Fatti il 4 dic 2026 la sonda e gli strumenti («20.5 — La sonda e la registrazione dei livelli»): `probe_meteoalarm.py` nella sonda mensile, `record_awareness.py` ogni tre ore su un ramo suo, `analyze_awareness.py` contro i METAR. La misura è caduta il 4 dic 2026 per decisione del committente («I livelli dell'Aeronautica così come sono»): gli strumenti della registrazione sono stati tolti, la sonda resta.
 - [x] **20.5, la misura** (archivio 19, «20.5 — La sonda e la registrazione dei livelli», «Quel che resta»): dopo il merge, il primo sguardo del workflow `Record awareness` sul ramo `measurements/awareness-it`; dopo tre settimane almeno, `analyze_awareness.py` sul file, il nord per primo: quanti giorni il giallo per nebbia è acceso per regione, POD, FAR e CSI per ora e per giorno contro i METAR, e le ore del feed. Con quei numeri si rilegge la riga discreta del giallo (se acceso quasi sempre o sbagliato quasi sempre), `AwarenessEngine.StaleAfter` (sei ore, un giudizio) e se l'età di `<updated>` può fare da sentinella nella sonda; poi si decide se il workflow resta o va via. L'archivio di MeteoAlarm non serve: sta dietro un accesso («L'archivio di MeteoAlarm sta dietro un accesso», 4 dic 2026), e la registrazione in avanti resta la strada. **Non si fa** (4 dic 2026, il committente: «Non farei un check con misure per la nebbia»; «I livelli dell'Aeronautica così come sono»): i livelli si mostrano così come l'emittente li scrive, la registrazione e l'analisi sono tolte, la sonda resta.
 - [x] **20.6** La chiusura: le condizioni d'uso di MeteoAlarm rilette prima della release, il testo dell'emittente per livello nel foglio (se regge), le immagini del README se c'è qualcosa da mostrare, la rilettura (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.6 — La chiusura della Fase 20»): il testo dell'Aeronautica nel foglio, la frase sui ritardi, dieci minuti a schermo, «Cosa vuol dire» accorciata nel foglio e tolta dalla notifica; nessuna immagine nuova nel README.
-- [ ] **20.6, sul telefono** (archivio 19, «20.6 — La chiusura della Fase 20», «Come è stato verificato, e cosa no»): il foglio di un giallo per nebbia con «Cosa vuol dire» in due frasi, sotto il divisore il testo dell'Aeronautica in italiano (e in inglese con l'app in inglese), la fonte con l'ora di emissione, la frase sui ritardi, di giorno e di notte; la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti più di dieci minuti in un giorno di emissione che prendono il livello nuovo senza un tocco; e la riga dell'Aeronautica su Oggi a ogni rientro, da un'altra schermata e dopo aver chiuso l'app, senza refresh («Oggi perdeva la riga dell'Aeronautica al rientro», 4 dic 2026).
+- [ ] **20.6, sul telefono** (archivio 19, «20.6 — La chiusura della Fase 20», «Come è stato verificato, e cosa no»): il foglio di un giallo per nebbia con «Cosa vuol dire» in due frasi, sotto il divisore il testo dell'Aeronautica in italiano (e in inglese con l'app in inglese), la fonte con l'ora di emissione, la frase sui ritardi, di giorno e di notte; l'ora di emissione sotto il titolo e non più in fondo, il ripiego su due righe di una regione lunga
+(«L'ora di emissione in alto, e la riga dell'Aeronautica allineata», 5 dic 2026), e su Oggi la riga
+dell'Aeronautica sotto quella della Protezione Civile, i due triangoli su un asse e i testi su una
+linea, il dettaglio che va a capo solo prima di «Aeronautica Militare»;
+la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti più di dieci minuti in un giorno di emissione che prendono il livello nuovo senza un tocco; e la riga dell'Aeronautica su Oggi a ogni rientro, da un'altra schermata e dopo aver chiuso l'app, senza refresh («Oggi perdeva la riga dell'Aeronautica al rientro», 4 dic 2026).
 - [ ] **21.1** Il conto e la misura: quante righe avrebbe la card, giorno per giorno, e se la frase di oggi regge. Nessuna riga di codice dell'app (archivio 19, Fase 21, «21.1»).
 - [ ] **21.2** Il motore: `DayBrief` in `:core:domain`, uno per la card e per le due sintesi; i testi delle notifiche non cambiano di un carattere (archivio 19, Fase 21, «21.2»).
 - [ ] **21.3** Le tavole: la card disegnata sulla pagina vera nei suoi stati, due impaginazioni a confronto, approvate dal committente prima che entri una riga (archivio 19, Fase 21, «21.3»).
@@ -864,3 +868,80 @@ figure più tenui delle stelle) è una convenzione da carta celeste, su un fondo
 all'85% il test fallisce, 225 su 255, provato). README: `widget-window.png` rigenerata, cambia solo
 «Moon 99%»; `widgets.png` è uscita di nuovo diversa di pochi pixel in un'icona delle 10:00 e di nuovo
 non l'ho inclusa.
+
+## L'ora di emissione in alto, e la riga dell'Aeronautica allineata (committente, 5 dic 2026)
+
+Il committente, con lo screenshot del foglio di un giallo per nebbia in Lombardia su un tablet:
+«la riga che dice "... emesso il ..." si potrebbe mettere più in evidenza un po' più in alto, in modo
+da sapere subito di quanto tempo fa è il bollettino? Tieni presente che la visualizzazione deve essere
+con layout corretto sia per tablet che per telefono, cerca di evitare stringhe con a capo
+indesiderati». Poi due controlli: se la riga su Oggi è disegnata come quella della Protezione Civile,
+e se lo spazio fra l'hero e la riga è giusto o un po' grande.
+
+### Il foglio: l'ora sotto il titolo
+
+- **Prima**: la fonte con l'ora stava in fondo, dopo il testo dell'Aeronautica, in `bodySmall`:
+  «Servizio Meteorologico dell'Aeronautica Militare, tramite MeteoAlarm · emesso il 5 dicembre 2026,
+  10:33». Per sapere quanto è vecchia la lettura bisognava scorrere oltre il paragrafo più lungo.
+- **Ora**: sotto il titolo, in `bodyMedium` e `onSurfaceVariant`, due righe a 2 dp:
+  «Regione Lombardia · Aeronautica Militare» e «Emesso oggi alle 10:33» («Emesso ieri alle 18:20»,
+  «Emesso gio 3 alle 18:20»; in inglese «Issued today at 10:33»). Il giorno si dice sempre, anche
+  «oggi», a differenza di «Letto alle 10:42» di Avvisi: su una riga sua «Emesso alle 10:33» lascia
+  indovinare il giorno, che è quel che la riga deve dire. `AwarenessText.issued`.
+- **In fondo** resta la fonte senza l'ora («Servizio Meteorologico dell'Aeronautica Militare,
+  tramite MeteoAlarm»): l'ora si dice una volta. Le condizioni di MeteoAlarm chiedono l'ora di
+  emissione (archivio 19, «20.6», «Le condizioni d'uso, rilette»), non dove: sta più in vista di
+  prima. La notifica espansa non cambia, e tiene la fonte con l'ora (`awareness_sheet_source_issued`).
+- **Nessun a capo dentro una riga**: «Regione … · Aeronautica Militare» è un `FittingText` con un
+  ripiego, «Regione Friuli-Venezia Giulia» sopra «Aeronautica Militare», senza il punto. Disegnato:
+  la Lombardia e il Friuli-Venezia Giulia stanno su una riga a 360 dp con Google Sans; il ripiego
+  scatta con il testo al 130% (e con un carattere più largo). «Emesso …» è corta in tutte e due le
+  lingue.
+
+### Oggi: com'è la riga rispetto a quella della Protezione Civile
+
+**Sì, è la stessa famiglia**, ed era scritto così (DESIGN §8.13b): stessa larghezza, angolo di 20 dp
+(`GroupCorner`), altezza minima 56 dp, segno a sinistra, `titleMedium` su `bodyMedium`, la freccia;
+sul tablet le due card sono alte uguali (70 dp). **La differenza voluta** è il peso del giallo: la
+Protezione Civile è tutta gialla, il giallo dell'Aeronautica è una riga quieta sul fondo delle card
+con il triangolo pieno di giallo, perché un giallo per nebbia sulla regione c'è per molti giorni
+d'inverno; arancione e rosso prendono il colore del livello come la Protezione Civile.
+
+**Due differenze non volute, corrette:**
+
+- **I testi non partivano sulla stessa linea.** Il segno è largo 32 dp, il triangolo della
+  Protezione Civile 24: con le due card una sopra l'altra il testo dell'Aeronautica partiva 8 dp più
+  a destra (visto sul tablet disegnato). Ora il segno è disegnato a 32 dp e impaginato nei 24 del
+  triangolo, centrato dove sta l'altro: i due triangoli su un asse, i due testi su una linea.
+- **Sul telefono la seconda riga andava a capo dentro il nome**: «Lombardia, dalle 12:40 ·
+  Aeronautica / Militare», con «Militare» da solo (384 dp; succede su quasi tutti i telefoni). Ora,
+  dove non sta su una riga, va a capo prima dell'emittente e senza il punto: «Lombardia, dalle
+  12:40» sopra «Aeronautica Militare» (`awareness_banner_detail_stacked`, un `FittingText`). TalkBack
+  legge la riga intera in tutti e due i casi. Sul tablet resta una riga.
+
+**Trovato e non toccato**: la riga della Protezione Civile ha lo stesso difetto, ed è più lunga.
+A 384 dp va a capo in «Protezione / Civile», a 360 dp lascia «07:40» da solo sulla terza riga. Il
+ripiego dell'Aeronautica non la aggiusta: «Protezione Civile, bollettino delle 07:40» da sola non
+sta in 232 dp. Serve una parola diversa per la fonte, e la riga della Protezione Civile è stata
+rivista più volte: la scelta è del committente.
+
+### Lo spazio fra l'hero e la riga: giusto, non cambiato
+
+Sono 36 dp di carta: il labbro del foglio sul cielo (24 dp, `SkySheet.lip`) più l'aria di un avviso
+(12 dp, `ItemGap`). È lo stesso spazio della riga della Protezione Civile, e lo stesso a cui sta il
+primo titolo («Prossime ore») quando non c'è nessun avviso: la revisione del 12 ott 2026 lo aveva già
+ridotto da 48 a 36 (il commento di `firstTitleTop`). Misurato sullo screenshot (1,5 px per dp):
+55 px dal bordo della carta alla card, 36 dp: è il valore del codice, nessun errore. Toglierlo solo alla riga dell'Aeronautica la metterebbe più in alto del titolo che la segue quando
+non c'è, e di quella della Protezione Civile quando c'è.
+
+### Come è stato verificato
+
+- `AwarenessTextTest`: «Emesso oggi / ieri / mer 2 alle …», e la mezzanotte del luogo, non di UTC.
+- **Disegnati in Robolectric**, da un test di prova non salvato, sulla Milano registrata con un
+  giallo per nebbia e un giallo idraulico della Protezione Civile costruiti a mano: il foglio a 360 dp
+  (Lombardia, Friuli-Venezia Giulia, in italiano e in inglese, con il testo al 130%), a 412 dp
+  (Trentino-Alto Adige), a 640 dp (il foglio sul tablet); Oggi a 360 e 384 dp e su un tablet di
+  1333 × 834 dp (quello dello screenshot), senza avvisi, con uno e con tutti e due. Guardati.
+- La suite intera e il lint: sotto.
+- **Il README** non cambia: la registrazione di Milano non ha livelli, come al 20.6.
+- **Non fatto**: il telefono. Va nella casella del 20.6, in «Aperto».

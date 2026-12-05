@@ -139,6 +139,18 @@ class AwarenessTextTest {
     }
 
     @Test
+    fun `when the levels were issued, the day always said`() {
+        // The sheet's line under its title (5 dic 2026): «oggi» spelled out, unlike [at].
+        val today = now.atZone(rome).toLocalDate()
+        fun issued(instant: String) = AwarenessText.issued(context, Instant.parse(instant), today, rome, clock, it)
+        assertEquals("Emesso oggi alle 09:42", issued("2026-12-04T08:42:00Z"))
+        assertEquals("Emesso ieri alle 18:20", issued("2026-12-03T17:20:00Z"))
+        assertEquals("Emesso mer 2 alle 18:20", issued("2026-12-02T17:20:00Z"))
+        // The place's midnight, not UTC's: 00:30 in Rome is today there.
+        assertEquals("Emesso oggi alle 00:30", issued("2026-12-03T23:30:00Z"))
+    }
+
+    @Test
     fun `the answers of Alerts do not say allerta either`() {
         listOf(
             com.callbackdev.chiaro.R.string.awareness_answer_none,

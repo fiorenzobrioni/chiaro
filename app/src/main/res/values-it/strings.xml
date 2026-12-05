@@ -1569,6 +1569,7 @@
     <string name="awareness_from_tomorrow">da domani alle %1$s</string>
     <string name="awareness_from_day">da %1$s alle %2$s</string>
     <string name="awareness_banner_detail">%1$s, %2$s · Aeronautica Militare</string>
+    <string name="awareness_banner_detail_stacked">%1$s, %2$s\nAeronautica Militare</string>
     <string name="awareness_banner_detail_unread">%1$s · Aeronautica Militare</string>
     <string name="awareness_day_today">oggi</string>
     <string name="awareness_day_tomorrow">domani</string>
@@ -1577,6 +1578,10 @@
     <string name="awareness_range_days">%1$s %2$s – %3$s %4$s</string>
     <string name="awareness_sheet_title">Fenomeni intensi</string>
     <string name="awareness_sheet_where">Regione %1$s · Aeronautica Militare</string>
+    <string name="awareness_sheet_where_stacked">Regione %1$s\nAeronautica Militare</string>
+    <string name="awareness_issued_today">Emesso oggi alle %1$s</string>
+    <string name="awareness_issued_yesterday">Emesso ieri alle %1$s</string>
+    <string name="awareness_issued_day">Emesso %1$s alle %2$s</string>
     <string name="awareness_sheet_window_level">%1$s · %2$s</string>
     <string name="awareness_sheet_unread_all">Ci sono segnalazioni per la regione, ma non è stato possibile leggerle. Si trovano sulla pagina dell\'emittente.</string>
     <string name="awareness_sheet_unread_some">Ci sono altre segnalazioni per la regione che non è stato possibile leggere. Si trovano sulla pagina dell\'emittente.</string>

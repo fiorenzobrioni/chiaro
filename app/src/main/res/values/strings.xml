@@ -1617,6 +1617,7 @@
     <string name="awareness_from_tomorrow">from tomorrow at %1$s</string>
     <string name="awareness_from_day">from %1$s at %2$s</string>
     <string name="awareness_banner_detail">%1$s, %2$s · Aeronautica Militare</string>
+    <string name="awareness_banner_detail_stacked">%1$s, %2$s\nAeronautica Militare</string>
     <string name="awareness_banner_detail_unread">%1$s · Aeronautica Militare</string>
     <string name="awareness_day_today">today</string>
     <string name="awareness_day_tomorrow">tomorrow</string>
@@ -1625,6 +1626,10 @@
     <string name="awareness_range_days">%1$s %2$s – %3$s %4$s</string>
     <string name="awareness_sheet_title">Intense weather</string>
     <string name="awareness_sheet_where">%1$s region · Aeronautica Militare</string>
+    <string name="awareness_sheet_where_stacked">%1$s region\nAeronautica Militare</string>
+    <string name="awareness_issued_today">Issued today at %1$s</string>
+    <string name="awareness_issued_yesterday">Issued yesterday at %1$s</string>
+    <string name="awareness_issued_day">Issued %1$s at %2$s</string>
     <string name="awareness_sheet_window_level">%1$s · %2$s</string>
     <string name="awareness_sheet_unread_all">There are notices for the region, but they could not be read. They are on the issuer\'s page.</string>
     <string name="awareness_sheet_unread_some">There are more notices for the region that could not be read. They are on the issuer\'s page.</string>

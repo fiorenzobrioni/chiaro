@@ -185,6 +185,30 @@ object AwarenessText {
         }
     }
 
+    /**
+     * When the levels were issued, from where the reader stands: «Emesso oggi alle 10:33»,
+     * «Emesso ieri alle 18:20», «Emesso gio 3 alle 18:20». The sheet's second line under its
+     * title (committente, 5 dic 2026): how old the reading is, before what it says. «Oggi»
+     * is said, unlike in [at]: on a line of its own, «Emesso alle 10:33» leaves the day to
+     * be guessed, and the day is what the line is there for.
+     */
+    fun issued(
+        context: Context,
+        instant: Instant,
+        today: LocalDate,
+        zone: ZoneId,
+        timeFmt: DateTimeFormatter,
+        locale: Locale
+    ): String {
+        val local = LocalDateTime.ofInstant(instant, zone)
+        val time = local.format(timeFmt)
+        return when (local.toLocalDate()) {
+            today -> context.getString(R.string.awareness_issued_today, time)
+            today.minusDays(1) -> context.getString(R.string.awareness_issued_yesterday, time)
+            else -> context.getString(R.string.awareness_issued_day, day(local.toLocalDate(), locale), time)
+        }
+    }
+
     /** Where a window ends: [time] null is the midnight that closes [date]. */
     private class End(val date: LocalDate, val time: LocalTime?)
 

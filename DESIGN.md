@@ -3985,7 +3985,10 @@ and it differs by level:
   measured pair of §2.3. By night the pair turns over, a bright edge (#F4C100) around a dark
   fill, and it is the same sign. The first drawing (4 dic 2026, the same day) was a badge, a
   28dp rounded square in the container with the mark at 16dp: on a phone it read as a button,
-  and the committente asked for the mark alone, as the rows of Alerts carry theirs.
+  and the committente asked for the mark alone, as the rows of Alerts carry theirs. The sign is
+  drawn at 32dp and **laid out in the mark's 24**, centred where §8.13's mark is (5 dic 2026):
+  under the WarningBanner the two marks stand on one axis and the two texts start on one line;
+  laid out at its own width, the sign had pushed this text 8dp to the right of the other's.
 - **Orange and red are loud.** The level's container as the ground and its ink for both lines
   and the mark at 24dp, exactly as §8.13: those are the days the level is rare.
 - **Not readable** (the region has entries, none could be read) draws the quiet row with the
@@ -3995,19 +3998,28 @@ The first line is the sentence — "Livello giallo per nebbia", and with more th
 clause a level, the highest first: "Livello arancione per vento, giallo per neve e ghiaccio e
 nebbia". **Never "Allerta"**: that word is the banner's above it (`AwarenessTextTest` holds it).
 The second line is where, when and who: "Lombardia, fino alle 13:00 · Aeronautica Militare". The
-region is always there: the level is the region's. The hour is the one a reader says: the
-issuer's 12:59 is "fino alle 13:00", its 23:59 is "fino a mezzanotte" of the day it covers, never
+region is always there: the level is the region's. Where the card is too narrow for it, which on
+a phone is most days, the issuer goes on a line of its own, without the dot ("Lombardia, dalle
+12:40" over "Aeronautica Militare", a `FittingText`, 5 dic 2026): the line had wrapped wherever
+the width fell, "Aeronautica / Militare". TalkBack reads the one line either way. The hour is
+the one a reader says: the issuer's 12:59 is "fino alle 13:00", its 23:59 is "fino a mezzanotte" of the day it covers, never
 "00:00" of the day after. The level is a word before it is a colour, as everywhere (§2.3).
 
-The **sheet** (a `ChiaroSheet`): the title "Fenomeni intensi", the region and the issuer; each
-phenomenon as `titleMedium` with its level as a chip (the word on its container, 8dp corner) and
+The **sheet** (a `ChiaroSheet`): the title "Fenomeni intensi"; under it, at `bodyMedium` in
+`onSurfaceVariant`, the region and the issuer ("Regione Lombardia · Aeronautica Militare", or the
+issuer on a line of its own where a long region does not fit: "Friuli-Venezia Giulia", a phone,
+a large type) and **the time of issue**, the day always said ("Emesso oggi alle 10:33", "Emesso
+ieri alle 18:20", "Emesso gio 3 alle 18:20"). The time stood near the foot, in the credits' small
+type, until 5 dic 2026, when the committente asked for it higher up: how old a reading is comes
+before what it says. Each phenomenon as `titleMedium` with its level as a chip (the word on its container, 8dp corner) and
 each of its windows whole on `bodyMedium` ("Oggi, 01:00 – 13:00", "Oggi 20:00 – domani 13:00");
 the note for entries that could not be read; "Cosa vuol dire", `titleSmall` in `primary` over
 two sentences: the level is the whole region's, and it is not the official alert ("Quanto sarà
 intenso il fenomeno sull'intera regione. Non è l'allerta ufficiale, che è quella della Protezione
 Civile."). Under a divider, everything small, at `bodySmall` in `onSurfaceVariant`: the issuer's
-own text, the source with the time of issue, the disclaimer, then a text button to the issuer's
-page. No area code, no identifier and no acronym reaches either surface.
+own text, the source (who, in full: the time is under the title, and said once), the
+disclaimer, then a text button to the issuer's page. No area code, no identifier and no
+acronym reaches either surface.
 
 What sits under the divider is what MeteoAlarm's terms ask of whoever passes the levels on
 (20.6, 4 dic 2026; the terms of 15 mar 2024, §5), placed where it answers the contract without
