@@ -461,3 +461,7 @@ def main(path):
             print(md.row(f"{lag} min, {s_name}: modello"))
             print(f"    -> {'passa' if passes else 'NON passa'}")
     return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

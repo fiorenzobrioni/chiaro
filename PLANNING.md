@@ -77,7 +77,9 @@ trova più.
   Protezione Civile: quattro step, uno per chat. 22.1 la misura (nessuna riga dell'app), 22.2
   «Piove adesso» nell'hero, 22.3 l'immagine del radar intorno al luogo, 22.4 le prossime due
   ore. Il committente fa partire la 22.1; ciascuno degli altri aspetta il suo via e il suo
-  cancello. Tutto in «Fase 22 — Il radar della Protezione Civile», nel registro.
+  cancello. Tutto in «Fase 22 — Il radar della Protezione Civile», nel registro. La 22.1 è fatta
+  il 5 dic 2026 («22.1 — La misura del radar»): il cancello come scritto non passa, all'età
+  dell'immagine che l'app vedrebbe sì; la soglia per la 22.3 c'è.
 - **Da decidere: se e quando** (dal 16 nov 2026). Non è una fase attiva e non è lavoro da fare: sono le funzioni che il committente non ha ancora deciso se fare, tutte o alcune, né quando. Stanno in fondo ad «Aperto», sotto il loro titolo; nessuna si comincia senza il suo via, e una che parte torna fra le caselle con la sua fase o il suo step.
 
 ## Aperto
@@ -518,7 +520,7 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **21.6** Il giallo dell'Aeronautica entra nella card; arancione e rosso restano fuori (archivio 19, Fase 21, «21.6»). Dopo la 20.1 fusa, meglio dopo la 20.3.
 - [ ] **21.7** La settimana che svolta: una riga solo se la misura regge (archivio 19, Fase 21, «21.7»). Si può saltare.
 - [ ] **21.8** La chiusura: la rilettura, una settimana dal vivo, i documenti (archivio 19, Fase 21, «21.8»).
-- [ ] **22.1** La misura: «piove adesso» del radar contro l'ora del modello, sui METAR dei 13 aeroporti italiani e sui 30 giorni dell'archivio; la soglia e l'intorno. Nessuna riga dell'app («Fase 22», «22.1»).
+- [x] **22.1** La misura: «piove adesso» del radar contro l'ora del modello, sui METAR dei 13 aeroporti italiani e sui 207 giorni dell'archivio (dal 12 maggio; il piano diceva 30); la soglia e l'intorno. Nessuna riga dell'app («Fase 22», «22.1»). Fatta il 5 dic 2026 («22.1 — La misura del radar»): soglia 0,5 mm/h su 5 km per «piove adesso», 0,1 mm/h per disegnare; il cancello come scritto non passa (il nord pareggia allo stesso minuto), all'età dell'immagine che l'app vedrebbe passa: la 22.2 aspetta la decisione del committente.
 - [ ] **22.2** «Piove adesso» nell'hero, solo se la 22.1 lo dice; prima, la lettera alla Protezione Civile («Fase 22», «22.2»).
 - [ ] **22.3** L'immagine del radar intorno al luogo, nell'ultima ora: le serve la soglia della 22.1, non il suo cancello; le tavole approvate prima che entri una riga («Fase 22», «22.3»).
 - [ ] **22.4** Le prossime due ore per estrapolazione, solo dopo la 22.2 e con una misura sua. Si può saltare («Fase 22», «22.4»).
@@ -1510,3 +1512,212 @@ telefono, dalle stesse tile o dai GeoTIFF. Solo dopo la 22.2 e con una misura su
 persistenza e contro i quarti del modello a 30, 60 e 90 minuti: si fa solo se a 30–60 minuti il
 vantaggio è largo. È il pezzo grande (archivio 17, «Le prossime due ore dal radar») e si può
 saltare senza togliere niente agli altri tre.
+
+## 22.1 — La misura del radar (committente, 5 dic 2026)
+
+Il committente: «Parti con lo step 22.1 della fase 22. Se il sito della Protezione Civile non
+risponde fermati e riprovo in una sessione locale un altro giorno». Fatta la sera del 5 dic 2026
+in una sessione in cloud, sul ramo `claude/stoic-goldberg-esxt8w`. Nessuna riga dell'app, niente
+in STATES.
+
+### Il passo 0: da qui risponde
+
+Le tre richieste del piano, dal container (18:34 UTC): `findLastProductByType?type=SRI` **200**
+(l'immagine delle 18:25), `downloadProduct` 200 con l'indirizzo S3 firmato, i primi byte del file
+206 (`II*`, un TIFF), `GetFeatureInfo` 200. L'«Access Denied» del 22 nov non si è ripetuto: il
+radar si è scaricato da qui, **il comando sul PC del committente non serve**. Open-Meteo invece
+da qui risponde 429 («Daily API request limit exceeded», l'indirizzo è condiviso), come il piano
+prevedeva: il modello l'ha scaricato un runner (workflow nuovo `Measure radar`, `--add-model`,
+come le altre misure). L'Iowa Mesonet risponde da qui.
+
+### Quel che il file e l'archivio sono davvero (misurato, contro il piano)
+
+- **L'archivio va indietro fino all'11 maggio 2026** (la prima immagine fra le 08 e le 10 UTC),
+  non 30 giorni: 207 giorni interi, **dal 12 maggio al 4 dicembre**, con l'estate dentro. Il
+  piano diceva «si scarica tutto quel che c'è», ed è stato fatto: la misura vale anche per i
+  temporali estivi, che il piano dava per mancanti. Se l'11 maggio sia un inizio fisso o una
+  finestra di sette mesi che scorre, lo dirà un'altra occhiata fra qualche giorno
+  (`measure_radar.py --archive`).
+- **Un'immagine che manca** fa rispondere a `downloadProduct` 500, con l'errore di S3 nel corpo
+  («HeadObject … Forbidden»), non una risposta senza `url`. Nei 207 giorni non ne manca nessuna:
+  9 936 immagini su 9 936.
+- **Il predittore non c'è**: il tag 317 manca nei file letti (il piano lo dava presente). Il
+  resto come descritto: float32, 1200×1400, LZW, una riga per strip in ordine, l'indice in coda
+  (12 KB), −9999 fuori copertura. Il file si legge intero (330 KB, un secondo): la strada più
+  semplice, senza le richieste parziali.
+- **I METAR italiani sono ai minuti 20 e 50**, metà e metà (letti dal file).
+- **Il quarto d'ora l'archivio lo conserva** (`minutely_15`, 19 872 valori per aeroporto, nessuno
+  nullo): l'«hero» si è confrontato.
+
+### La griglia: verificata, ma non come il piano diceva
+
+Il piano: `GetFeatureInfo` «dà lo stesso numero» del file. **Non lo dà**: il servizio ricampiona.
+Su 144 punti di pioggia il 49% ha il valore del pixel, il resto una media dei vicini (4,5 mm/h con
+un bordo asciutto sopra servito come 1,9); né il più vicino né il bilineare lo riproducono. Il
+confronto dei valori non sa dire la griglia meglio di un chilometro o due. Lo sa dire un bordo
+netto: il confine della copertura, −9999 accanto a 0. Otto tratti dritti, quattro verticali e
+quattro orizzontali dalla Sardegna alla Slovenia, attraversati a passi di 0,2 km: il servizio
+cambia valore **entro ±0,4 km** da dove cambia il file (in x da −0,4 a +0,4, in y da −0,2 a 0).
+La proiezione dai tag (Mercatore trasversa WGS84, origine 42° N 12,5° E, angolo del pixel 0,0 a
+x −600 000, y 650 000) è giusta. È la prova di `measure_radar.py --verify`.
+
+### Gli strumenti e i file
+
+- `tools/measure_radar.py`: il radar (libreria standard, lettore TIFF e LZW suo, una richiesta al
+  secondo all'API, il client «radar-measure/1»), i METAR, il modello (`--add-model`), l'archivio
+  (`--archive`), la griglia (`--verify`), i giorni del ritardo (`--lag-days`). Si ferma e lo dice
+  a un 403 di Akamai, senza aggirarlo.
+- `tools/analyze_radar.py`: l'analisi, sui file.
+- `.github/workflows/measure-radar.yml`: il modello sul runner, per i file che non l'hanno.
+- In `tools/measurements`: `radar-2026-05-12-2026-12-04.json.gz` (9,6 MB: per immagine e
+  aeroporto i pixel sopra zero del quadrato di 21×21 km e quelli non visti),
+  `radar-metar-…` (1,6 MB: METAR, l'ora di `best_match`, la probabilità, il quarto d'ora),
+  `radar-lag-…` (le immagini ogni 5 minuti di 16 giorni bagnati, sotto).
+- Peso su Open-Meteo, dal runner: per aeroporto l'ora (4 variabili), la probabilità e il quarto
+  d'ora su 29,6 settimane, circa 15 chiamate l'una: circa 580 in tutto, una volta.
+
+### Il campione
+
+Osservazioni (METAR ai minuti 20 e 50) e quante con precipitazione alla stazione (DZ, RA, SN, SG,
+PL, GR, GS, UP, non VC né RE):
+
+| Fetta | Metà A (sceglie) | Metà B (verifica) |
+|---|---|---|
+| Pianura padana (7) | 34 566, bagnate 1 812 (5,2%) | 34 166, bagnate 1 893 (5,5%) |
+| Resto d'Italia (6) | 29 427, bagnate 697 (2,4%) | 29 043, bagnate 727 (2,5%) |
+
+Abbastanza ovunque (il minimo era 30 per cella). Il radar tace (pixel dell'aeroporto non visto)
+il 26% delle volte a Palermo, il 17% a Catania, il 3% a Bari, mai altrove: i radar siciliani spenti
+a tratti. La neve: 9 osservazioni, niente da dire. È una misura di pioggia, maggio–dicembre.
+
+### La soglia e l'intorno
+
+Scelti su A, una coppia sola per tutta l'Italia: **0,5 mm/h su un quadrato di 5 km** (CSI 0,51 su
+A, 0,46 su B). La griglia è piatta: dal pixel a 5 km e da 0,3 a 0,5 mm/h il CSI su A sta fra 0,49
+e 0,51; da 11 km in su scende (21 km: 0,25–0,43). Da sole, la pianura padana sceglierebbe 0,5 mm/h
+su 3 km, il resto 0,3 su 5.
+
+**Che cosa è pioggia, sul pixel dell'aeroporto** (la soglia della 22.3). Quante volte la stazione
+diceva pioggia, per intensità dell'eco, nella pianura padana / nel resto, immagine dello stesso
+minuto:
+
+| Eco (mm/h) | 0 | sotto 0,1 | 0,1–0,3 | 0,3–0,5 | 0,5–1 | 1–2 | 2–5 | oltre 5 |
+|---|---|---|---|---|---|---|---|---|
+| Pianura padana | 1% | 12–20% | 28–31% | 38% | 59% | 74% | 82% | 89% |
+| Resto d'Italia | 1% | 7–17% | 16–20% | 43% | 55% | 59% | 69% | 83% |
+
+Sotto 0,1 mm/h un eco è pioggia a terra una volta su cinque o meno: **0,1 mm/h è la soglia sotto cui
+un eco non si disegna** (i 3 727 pixel del Piemonte del 5 dic, 0,005–0,04, restano fuori). Da 0,5
+mm/h la pioggia è più probabile del contrario: è la soglia di «piove adesso».
+
+### Il ritardo: la premessa non ha retto
+
+Il piano: l'immagine dello stesso minuto del METAR è la stima ottimista, quella di mezz'ora prima
+la pessimista, l'app (10–16 minuti) in mezzo. **È il contrario**: l'immagine di mezz'ora prima va
+meglio. CSI del radar (0,5 mm/h, 5 km) con l'immagine di N minuti prima del METAR, tutti i giorni:
+
+| | modello | 30 dopo | stesso minuto | 30 prima | 60 prima | 90 prima |
+|---|---|---|---|---|---|---|
+| Pianura padana, estate | 0,33 | 0,33 | 0,48 | **0,52** | 0,37 | 0,27 |
+| Pianura padana, autunno | **0,59** | 0,46 | 0,54 | 0,57 | 0,51 | 0,46 |
+| Resto d'Italia, estate | 0,15 | 0,16 | 0,35 | **0,43** | 0,23 | 0,14 |
+| Resto d'Italia, autunno | 0,29 | 0,32 | 0,44 | **0,50** | 0,39 | 0,31 |
+
+Il picco sta fra lo stesso minuto e mezz'ora prima. Il radar vede la pioggia in quota, e
+probabilmente la vede prima che la stazione la dica a terra. Per l'app è una buona notizia:
+**l'età dell'immagine che vedrebbe (10–16 minuti) non è un costo, è vicina al picco**. Dove sta
+il picco, ogni 5 minuti: sotto, «Il ritardo ogni 5 minuti».
+
+### Il ritardo ogni 5 minuti
+
+Sedici giorni bagnati, scelti dai METAR e non dal radar né dal modello: quattro per ciascuna di
+pianura padana e resto d'Italia, d'estate e d'autunno (14, 15, 16 maggio, 2 giugno, 21 agosto, 9,
+10 e 25 settembre, 9, 10 e 20 ottobre, 2, 12, 22, 25 e 26 novembre); ogni immagine, 4 607 (ne
+manca una, 25 nov 15:05). CSI del radar (0,5 mm/h, 5 km) con l'immagine di N minuti prima del
+METAR, e il modello sulle stesse osservazioni:
+
+| | bagnate | modello | stesso minuto | 10 prima | 15 prima | 25 prima | 60 prima | picco |
+|---|---|---|---|---|---|---|---|---|
+| Pianura padana, estate | 547 | 0,47 | 0,62 | 0,66 | 0,68 | **0,70** | 0,50 | 25 min |
+| Pianura padana, autunno | 916 | **0,80** | 0,71 | 0,73 | 0,74 | 0,74 | 0,71 | 15–35 min |
+| Resto d'Italia, estate | 118 | 0,25 | 0,45 | 0,52 | 0,49 | 0,52 | 0,29 | 10–25 min |
+| Resto d'Italia, autunno | 390 | 0,41 | 0,50 | **0,57** | **0,57** | 0,54 | 0,44 | 10–15 min |
+| Tutta Italia | 1 971 | 0,55 | 0,62 | 0,66 | **0,67** | 0,67 | 0,56 | 15–25 min |
+
+**Il picco sta fra 10 e 25 minuti prima del METAR**, e l'età che l'app vedrebbe (10–16 minuti) ci
+cade dentro. D'estate la curva è una punta (un temporale passa), d'autunno un altopiano (la pioggia
+stratiforme dura ore). La pianura padana d'autunno resta del modello anche al picco (0,80 contro
+0,74): sono giorni di pioggia lunga e diffusa, che il modello prende bene e il radar a 0,5 mm/h
+perde dove è debole.
+
+### Il cancello
+
+**Secondo la regola scritta: non passa.** Sulla metà B, con l'immagine dello stesso minuto, nella
+pianura padana il radar pareggia l'ora del modello (CSI 0,48 e 0,48, HSS 0,63 e 0,63: il margine
+di 0,02 non c'è); nel resto d'Italia vince largo (0,41 contro 0,23, HSS 0,57 contro 0,36). La
+regola chiedeva entrambe le fette e entrambe le immagini.
+
+**All'età che l'app vedrebbe, passa** (la premessa della regola era sbagliata, ed è scritta qui
+perché il committente decida, non per cambiare il cancello dopo averlo visto): con l'immagine di
+mezz'ora prima, metà B, pianura padana radar 0,52 contro 0,48 (HSS 0,66 contro 0,63), resto 0,47
+contro 0,23 (0,63 contro 0,36). Sui sedici giorni, con l'immagine di 10 e di 15 minuti prima, il cancello
+passa nelle due fette: pianura padana radar 0,70 e 0,72 contro 0,64 (HSS 0,76 e 0,77 contro 0,70),
+resto 0,56 e 0,55 contro 0,37 (0,67 contro 0,46). Sono giorni scelti bagnati, e dicono il ritardo,
+non la stagione: il verdetto sull'anno resta quello di mezz'ora prima sui 207 giorni.
+
+L'«hero» com'è oggi (il quarto d'ora dove il modello lo calcola) va peggio dell'ora nella pianura
+padana (CSI 0,43 contro 0,48: prende meno, 49% contro 61%) e coincide con l'ora nel resto, dove i
+quarti sono l'ora divisa in quattro. Il radar lo batte in entrambe le fette a ogni ritardo.
+
+### Dove non concordano, e la stagione
+
+Tutti i giorni, immagine dello stesso minuto:
+
+| | radar bagnato, modello asciutto | pioveva | radar asciutto, modello bagnato | pioveva |
+|---|---|---|---|---|
+| Pianura padana | 1 873 | 40% | 1 230 | 35% |
+| Resto d'Italia | 778 | 43% | 1 565 | 14% |
+
+Nel resto d'Italia il radar asciutto contro un modello bagnato ha ragione 86 volte su 100: il
+modello lì inventa la pioggia (FAR 70%, il radar 46%). Nella pianura padana i disaccordi sono una
+moneta.
+
+**La stagione divide la pianura padana**: d'estate il radar vince largo (CSI 0,48 contro 0,33,
+prende l'81% contro il 53%), **d'autunno vince il modello** (0,59 contro 0,54 allo stesso minuto,
+0,57 a mezz'ora): la pioggia stratiforme e la pioviggine, che il radar a 0,5 mm/h perde. Il
+resto d'Italia va al radar in entrambe (estate 0,35 contro 0,15, autunno 0,44 contro 0,29).
+Insieme, per la 22.2 (non è una regola, è materiale): «bagnato se l'uno o l'altro» è il migliore
+solo nella pianura padana d'autunno (0,61, mezz'ora 0,62); ovunque altrove il radar da solo batte
+sia l'«uno o l'altro» sia l'«entrambi».
+
+### A parte
+
+- **La pioviggine** (DZ sola, 602 osservazioni): il radar ne prende il 31%, il modello il 40%. È
+  il punto debole del radar, ed è la stessa ragione dell'autunno padano.
+- **I temporali** (TS, 481): il radar ne prende il 92%, il modello il 54%.
+- **Gli aeroporti**: il radar vince a Malpensa (0,60 contro 0,43), Bergamo, Bologna, Venezia, Roma (0,45
+  contro 0,30), Napoli (0,46 contro 0,25), Bari, Cagliari, Catania; pareggia a Verona; perde a
+  Linate (0,50 contro 0,52) e a Torino (0,45 contro 0,52, FAR 46%); a Palermo pareggia 0,19 con il
+  radar muto il 26% delle volte e un POD del 24% quando parla: il radar che copre Punta Raisi è
+  lontano o spento.
+
+### I limiti
+
+- Maggio–dicembre: l'inverno vero non c'è (9 osservazioni di neve). La neve va misurata d'inverno.
+- 13 aeroporti, quasi tutti in pianura o sulla costa: le valli e la montagna non sono misurate.
+- Il METAR dice la pioggia a un punto ogni mezz'ora; il radar a 1 km ogni 5 minuti. La soglia e
+  l'intorno sono quelli che meglio prevedono un osservatore a terra, non la verità del radar.
+- L'archivio forse scorre: se l'11 maggio sparisce, quel che non è nel file non si rifà.
+  Il file grezzo è nel repo, e le soglie si riprovano senza riscaricare.
+
+### Che cosa ne segue
+
+- **Per la 22.2**: il cancello come scritto non passa (il nord pareggia allo stesso minuto); all'età
+  dell'app passa nelle due fette. Decide il committente. Se parte, la regola dovrà tenere conto
+  della pianura padana d'autunno, dove il radar da solo perde contro il modello: o il radar con il
+  modello («l'uno o l'altro» là), o il radar solo dove e quando vince. È la 22.2 a sceglierlo, con
+  una misura sua su questi file.
+- **Per la 22.3**: la soglia c'è, **0,1 mm/h** per disegnare; **5 km** è l'intorno in cui il radar
+  dice meglio la pioggia di un punto.
+- **La raccolta mensile** per tenere misurabile l'estate non serve per ora: l'archivio ha sette
+  mesi. Serve se si scopre che scorre.
