@@ -471,6 +471,7 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **19.5** La chiusura della Fase 19: la rilettura, i documenti, la guida, il CHANGELOG. Fatto il 2 dic 2026 (archivio 18, «19.5 — La chiusura della Fase 19»): la Fase 19 è chiusa.
 - [x] **La brina, dal vivo** (archivio 18, «19.3»; «La brina nella frase tranquilla della sera», 2 dic 2026): una sera serena e calma con l'aria sopra zero, sul telefono. Dopo il picco, se non c'è nebbia, vento o pioggia da dire, la frase di Oggi «Asciutto per i prossimi N giorni, brina stanotte» (o «Prossima pioggia…, brina stanotte»); di giorno, prima del picco, la massima come sempre; la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; il mattino dopo, il prato o il vetro dell'auto che dicono se era vero. Una sera con la pioggia di domani, che dice la pioggia. Una notte di gelo che resta «Gelo verso le…». L'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima. Provata dal committente fra il 2 e il 3 dic 2026 («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): la sera a Busnago «brina adesso» con la brina nei campi, due mattine di gelo con la brina su prati e auto a Cavenago e a Segrate, che l'app aveva dette «Gelo».
 - [ ] **La brina, quel che resta da vedere dal vivo** («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): una sera di sola brina con l'aria che resta sopra zero, e il mattino dopo il vetro dell'auto (le notti provate erano di gelo); la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; una sera con la pioggia di domani, che dice la pioggia; l'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
+- [ ] **Il cielo dei widget, sul telefono** («Il cielo dei widget più vivo, e la finitura anche lì», 5 dic 2026): «A colpo d'occhio» 4×1 e 4×2 sullo sfondo «Il cielo di adesso» all'80%, accanto ai widget della famiglia, a un mattino sereno, a mezzogiorno, all'ora d'oro, all'ora blu, di notte e con il coperto; i colori più vivi e non più cupi, la scritta che si legge; la Luce e il Vetro sul cielo, distinti dal cielo piatto; i tre riquadri nelle impostazioni, e un'Aurora scelta prima su un colore che sul cielo resta il cielo piatto.
 
 ### Da decidere: se e quando
 
@@ -694,3 +695,66 @@ per oggi e per domani; senza blocchi e senza quella nota scatta come prima, e co
 blocchi ma senza zone. La riga della tabella dice «nessuna allerta oggi e domani». Provato sul
 bollettino del 2 dic e sui tre casi della sentinella. La prossima sonda è quella del 2 gennaio, o
 a mano dal tab Actions.
+
+## Il cielo dei widget più vivo, e la finitura anche lì (committente, 5 dic 2026)
+
+Il committente, con lo screenshot della home all'80% (Cavenago, sabato 5 dic alle 9:22, «A colpo
+d'occhio» sul cielo accanto ai widget della famiglia): «il disegno è un po' piatto e mi piacerebbe
+poter abilitare la Finitura anche qui per quanto è possibile»; «i colori sono un po' spenti, sia
+ora che durante la giornata… si potrebbero fare più vivaci? … sempre rimanendo in sintonia con gli
+altri widget della famiglia»; «dimmi se onestamente sei d'accordo».
+
+**Perché era spento, misurato.** Il widget metteva sul cielo del canvas lo scrim neutro di §3.6,
+`#101216` a 0,55, su tutti i pixel e a ogni ora: il velo che l'hero ha lasciato il 9 nov 2026
+(archivio 11). Il modello del widget rifà lo screenshot pixel per pixel con il sole a 9° e il 10% di
+nuvole: in alto `#194A72`, in basso `#716650`, un cachi a 0,03 di croma OKLCH, accanto al
+terracotta, al verde e al viola della famiglia a 0,08–0,10. Il grigio sopra l'oro fa il cachi,
+sopra la notte una notte più grigia. E il velo non teneva nemmeno la soglia: misurato per il bianco
+pieno, lasciava l'inchiostro tenue (il bianco al 75%, quello del luogo e delle ore) a 3,76–4,0:1 sulla
+metà bassa di un cielo sereno di giorno.
+
+**La regola nuova (DESIGN §2.8, `widgetSky`).** Ogni tappa del gradiente scende in luminosità
+OKLCH tenendo la sua tinta e il suo croma (quanto ne tiene l'sRGB lì), finché i tre inchiostri
+(§2.6) si leggono a 4,6:1; le tre insieme, verso la profondità a cui le portava il velo (la luminosità
+dello scrim, 0,18), della quota che serve alla tappa con meno margine, così lo zenit resta più
+profondo dell'orizzonte. Una tappa già leggibile, la notte, resta com'è. Una tappa calda gira fino a
+12° verso il rosso scendendo, come l'angolo profondo della Luce: un giallo scurito sul posto è un
+oliva. Provata prima la compressione verso il nero: lo zenit di un sereno di giorno veniva più
+profondo che sotto il velo e un ventesimo meno colorato; verso la profondità dello scrim ogni
+tappa con una tinta tiene più colore del velo, 1,04 volte al minimo e **1,67 in media** (1 917 tappe,
+le due tavole, il sole da −90° a 90°, quattro cieli). Il mattino dello screenshot: l'orizzonte da
+`#6F6755` (croma 0,029) a `#725732` (0,064); l'ora d'oro da `#7C6441` a `#844E00`; la notte da
+`#10193F` al cielo stesso, `#0F2171`.
+
+**Il prezzo, detto onestamente al committente.** Di giorno la card non diventa più chiara: l'orizzonte
+è 0,05 di luminosità più profondo di prima (0,53 → 0,47), perché lì l'inchiostro tenue era sotto la
+soglia. Ritrova il colore, non la luce; dall'ora blu in poi è più chiara di prima. E alla stessa
+luminosità dei widget della famiglia (0,42–0,47 all'80%), che è la sintonia chiesta. Un coperto
+resta grigio: non ha tinta da restituire.
+
+**La finitura sul cielo (DESIGN §2.8, `widgetSkyGround`).** Il 1 dic 2026 il cielo non la prendeva
+(«una luce sua»). Ora ne prende due, disegnate dai colori del cielo stesso e tenute per gli
+inchiostri come quelle delle card: la **Luce** (il colore dello zenit come luce nell'angolo in alto a
+sinistra, più piena e più chiara, e quello dell'orizzonte più profondo nell'angolo opposto: la
+profondità della Luce delle card attraversa tutta la card con un gradiente suo, che sul cielo
+coprirebbe il cielo) e il **Vetro** (la luce dall'alto e il piede del vetro sulle tappe del cielo, e il
+filo sul bordo alto). **Niente Aurora**, ed è il punto su cui non ero d'accordo: i suoi due angoli sono
+tinte girate di 45 e 50 gradi, cioè sul cielo un viola o un verde che quel cielo non ha, e su una
+card che dice «il cielo adesso» si leggono come tempo, un'aurora vera compresa. Un'Aurora scelta su un
+colore resta salvata e sul cielo si vede come il cielo piatto; il suo riquadro non c'è (`SkyFinishes`,
+`onSky`). Sul disegno ognuna delle tre sta a 0,03 o più dalle altre due in media, pixel per pixel,
+in nove cieli delle due tavole (`GroundPainterTest`), la soglia di ogni finitura.
+
+**Cosa cambia nel codice.** `ui/theme/WidgetFinish.kt`: `widgetSky`, `widgetSkyGround`,
+`SkyFinishes`, `onSky`. `widget/WidgetUi.kt`: `skyGradientBitmap` dipinge il cielo piatto nuovo con
+`GroundPainter` (un quarto di un lato di 320 pixel, allargato dal launcher) e non più gradiente più
+scrim; `widgetFinishedGround` prende il cielo del momento e restituisce la Luce e il Vetro sul cielo;
+`WidgetCard` li dipinge come le card finite. `WidgetConfigActivity`: il gruppo «Finitura» compare
+anche sul cielo quando c'è un cielo da disegnare, con tre riquadri del cielo di adesso
+(`finishChoicesFor`). Il widget «La finestra» non cambia: il suo sfondo è la sua immagine. Nessuna
+immagine del README cambia: nessuna usa lo sfondo del cielo. Test: `WidgetSkyGroundTest` (nuovo:
+inchiostri su ogni colore in 5 792 cieli, tinta e colore contro il velo, forma, notte intatta,
+portata delle finiture, niente Aurora), `GroundPainterTest`, `WidgetConfigChoicesTest`,
+`WidgetFinishSectionTest`; `WidgetFinishCardsTest` disegna il cielo nelle tre finiture a nove ore
+del giorno, al 100% e all'80%, in `app/build/widget-finishes/sky-*.png`, da guardare. Le ho guardate.
+La prova sul telefono è una casella in «Aperto».

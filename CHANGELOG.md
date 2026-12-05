@@ -31,8 +31,9 @@ sections are a normal size and live here alone.
   *Glow* is a light in the upper-left corner that falls away into a deeper ground; *Glass* takes
   the light from above, with a thread of light along the top edge; *Aurora*, the liveliest,
   washes two hues in from opposite corners. They work on the light, dark and coloured cards
-  alike, and the words stay as easy to read as on a flat one; the sky, a light of its own, takes
-  none. A new card is flat.
+  alike, and the words stay as easy to read as on a flat one. The sky («The sky now») takes Glow
+  and Glass, drawn from its own colours; not Aurora, whose turned hues would be colours that sky
+  does not have. A new card is flat.
 
 - **«Velato», a sky of its own.** A sky wholly covered by a veil of high cloud, the milky sky
   where the sun still casts shadows, now says «Velato» (in English «High cloud») with its own
@@ -113,6 +114,12 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **A livelier sky on the widgets.** On «The sky now» background a widget no longer lays a grey
+  veil over the sky: each colour is darkened in its own hue, only as far as the words need. A
+  golden hour stays amber, a blue hour violet, a night deep blue, with two thirds more colour
+  on average and the names and hours under the temperature now as easy to read as on the coloured
+  cards. By day the foot of the card is a little deeper than it was, which is what reading those
+  words there takes.
 - **«Ice tomorrow morning» watches the ground frost.** The idea now rings for the frost of the
   next twelve hours, the clear, calm nights over zero included, not only for an air below zero;
   your own alerts can watch «ground frost in the next 6 or 12 hours» too. Alerts already made

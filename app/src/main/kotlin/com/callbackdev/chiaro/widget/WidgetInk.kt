@@ -62,8 +62,9 @@ fun widgetInk(
         }
     }
     return when (background) {
-        // The scrim makes the ground dark whatever the sky above it is doing, and a card
-        // colour is chosen dark for the same reason: both carry the §3.6 white pair.
+        // The sky card is brought down in its own hues until the white pair reads on it
+        // (DESIGN §2.8), whatever the sky above is doing, and a card colour is chosen dark
+        // for the same reason: both carry the §3.6 white pair.
         WidgetBackground.SKY, WidgetBackground.COLOR -> WidgetInk.OVER_SKY
         WidgetBackground.LIGHT -> WidgetInk.ON_LIGHT
         WidgetBackground.DARK -> WidgetInk.ON_DARK

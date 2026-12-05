@@ -63,6 +63,18 @@ class WidgetConfigChoicesTest {
     @Test
     fun `every finish is offered, from the quietest to the liveliest`() {
         assertEquals(WidgetFinish.entries.toList(), WidgetFinishChoices.map { it.first })
+        for (background in WidgetBackground.entries - WidgetBackground.SKY) {
+            assertEquals(WidgetFinishChoices, finishChoicesFor(background))
+        }
+    }
+
+    /** The sky takes all but the aurora (5 dic 2026, DESIGN §2.8): three tiles, in one row from a 360dp phone. */
+    @Test
+    fun `the sky offers the flat sky, the glow and the glass`() {
+        val sky = finishChoicesFor(WidgetBackground.SKY)
+        assertEquals(listOf(WidgetFinish.FLAT, WidgetFinish.GLOW, WidgetFinish.GLASS), sky.map { it.first })
+        assertEquals(3, finishTilesPerRow(sky.size, 360.dp - 32.dp - 24.dp, fontScale = 1f))
+        assertEquals(3, finishTilesPerRow(sky.size, 360.dp - 32.dp - 24.dp, fontScale = 1.3f))
     }
 
     /**

@@ -75,7 +75,10 @@ import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.theme.WidgetCardColor
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.layout.height
+import com.callbackdev.chiaro.ui.theme.SkyFinishes
 import com.callbackdev.chiaro.ui.theme.WidgetFinish
+import com.callbackdev.chiaro.ui.theme.onSky
+import com.callbackdev.chiaro.ui.theme.widgetSkyGround
 import com.callbackdev.chiaro.ui.theme.widgetCardContainer
 import kotlinx.coroutines.flow.map
 import kotlin.math.roundToInt
@@ -290,12 +293,14 @@ internal fun ConfigContent(
                         onDone = { look?.let(::save) }
                     )
                 }
-                // The sky is a light of its own (DESIGN §2.7): on it a finish would change
-                // nothing, and a choice that changes nothing is not offered.
-                if (current.background != WidgetBackground.SKY) {
+                // The sky takes Glow and Glass since 5 dic 2026 (DESIGN §2.8), drawn from the
+                // sky of this moment; with no report yet there is no sky to finish (the card
+                // falls back to the system's), and a choice that changes nothing is not offered.
+                val sky = base?.content?.sky
+                if (current.background != WidgetBackground.SKY || sky != null) {
                     ConfigHeader(stringResource(R.string.widget_config_finish))
                     ConfigGroup {
-                        FinishSection(current, appSettings, onPick = ::save)
+                        FinishSection(current, appSettings, sky, onPick = ::save)
                     }
                 }
             }
@@ -535,39 +540,64 @@ internal val WidgetFinishChoices: List<Pair<WidgetFinish, Int>> = listOf(
     WidgetFinish.AURORA to R.string.widget_finish_aurora
 )
 
+/** The tiles a [background] offers: on the sky, the finishes it takes ([SkyFinishes]), in the same order. */
+internal fun finishChoicesFor(background: WidgetBackground): List<Pair<WidgetFinish, Int>> =
+    if (background == WidgetBackground.SKY) {
+        WidgetFinishChoices.filter { (finish, _) -> finish in SkyFinishes }
+    } else {
+        WidgetFinishChoices
+    }
+
 /**
  * Flat, or one of the three lights over the plain ground picked (DESIGN §2.7, 1 dic 2026), as
  * four tiles side by side, each this card's own ground so finished and large enough to show it
  * (committente: at a swatch's size the four "seem almost the same"), the name under each. Four
  * to a row where a tile keeps its width at the reader's text size, else two over two.
+ *
+ * On the sky (5 dic 2026, DESIGN §2.8) three, flat, Glow and Glass, each drawn on [sky], the
+ * sky of this moment, as the card paints it; an aurora stored from another ground reads as the
+ * plain sky there, and its tile is the one chosen.
  */
 @Composable
-internal fun FinishSection(look: WidgetLook, app: AppSettings?, onPick: (WidgetLook) -> Unit) {
+internal fun FinishSection(
+    look: WidgetLook,
+    app: AppSettings?,
+    sky: SkySnapshot? = null,
+    onPick: (WidgetLook) -> Unit
+) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val dynamic = app?.dynamicColor ?: false
     val dress = app?.palette ?: AppPalette.VIVID
     val schemes = remember(dynamic, dress) { widgetSchemes(context, dynamic, dress) }
     val night = isNight(context)
     val density = androidx.compose.ui.platform.LocalDensity.current
+    val skyCard = look.background == WidgetBackground.SKY
+    val gradient = remember(sky, dress) { sky?.let { skyGradient(it, paletteFor(dress).sky) } }
+    val choices = finishChoicesFor(look.background)
+    val chosen = if (skyCard) look.finish.onSky() else look.finish
     BoxWithConstraints(Modifier.padding(horizontal = FinishGroupInset, vertical = FinishGroupInset)) {
-        val perRow = finishTilesPerRow(WidgetFinishChoices.size, maxWidth, density.fontScale)
+        val perRow = finishTilesPerRow(choices.size, maxWidth, density.fontScale)
         val tileWidth = (maxWidth - FinishTileGap * (perRow - 1)) / perRow
         val pictureSize = androidx.compose.ui.unit.DpSize(tileWidth - FinishTileRing * 2, FinishTileHeight)
         // Rows of equal weights, so rounding can never push the last tile onto a line of its own.
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(FinishTileGap)) {
-            WidgetFinishChoices.chunked(perRow).forEach { row ->
+            choices.chunked(perRow).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(FinishTileGap)) {
                     row.forEach { (finish, label) ->
                         // The finish itself, whole: a tile does not thin with the card's opacity.
                         val shown = look.copy(finish = finish, opacityPct = 100)
                         // Keyed by what is painted: a tile is repainted when its picture
                         // changes, and only then.
-                        val ground = widgetFinishedGround(shown, shown.background, schemes, night)
+                        val ground = if (skyCard && gradient != null) {
+                            widgetSkyGround(finish, gradient, SkyInks)
+                        } else {
+                            widgetFinishedGround(shown, shown.background, schemes, night)
+                        }
                         val fill = widgetCardFill(shown.background, schemes, night, 1f, shown.cardColor)
                         val picture = remember(ground, fill, density.density, pictureSize) {
                             finishSwatch(ground, fill, density.density, pictureSize)
                         }
-                        FinishTile(picture, stringResource(label), look.finish == finish, Modifier.weight(1f)) {
+                        FinishTile(picture, stringResource(label), chosen == finish, Modifier.weight(1f)) {
                             onPick(look.copy(finish = finish))
                         }
                     }
