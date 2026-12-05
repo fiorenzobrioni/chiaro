@@ -18,12 +18,19 @@ sbaglia meno dell'ora di `best_match` come il motore la legge? Nell'ordine:
    bagnate per fetta. Vale sull'immagine dello stesso minuto del METAR (il radar senza ritardo,
    la stima ottimista) e su quella di mezz'ora prima (la pessimista): l'app vedrebbe un'immagine
    vecchia di 10-16 minuti, in mezzo. Se passa nella prima e non nella seconda, il cancello non
-   e' deciso e lo dice.
+   e' deciso e lo dice. **La premessa non ha retto** (5 dic 2026, sui 207 giorni): l'immagine di
+   mezz'ora prima va meglio di quella dello stesso minuto: il radar vede la pioggia in quota, e
+   probabilmente la vede prima che la stazione la dica a terra. Il verdetto si stampa allora due volte: secondo
+   la regola scritta, e all'eta' che l'app vedrebbe davvero.
+3b. **La curva del ritardo** sul campione intero: l'immagine da mezz'ora dopo il METAR a
+   un'ora e mezza prima, per fetta e per stagione.
 4. **Dove non concordano**: le osservazioni in cui radar e modello dicono cose diverse, e chi
    aveva ragione. E' la tabella che decide il valore della 22.2.
 5. **A parte**: la pioviggine (DZ senza RA ne' SN), la neve, i temporali, la stagione (l'estate
    da maggio a settembre contro l'autunno), gli aeroporti uno per uno (quanto il radar non vede,
    quanto prende e quanto inventa).
+6. **Il ritardo ogni 5 minuti**, se c'e' il file delle immagini dei giorni bagnati
+   (`measure_radar.py --lag-days`): dove sta il picco, e il cancello all'eta' dell'app.
 
 «Bagnata» per il modello e' la regola del motore (docs/STATES.md, regola 3): almeno 0,1 mm
 nell'ora e una probabilita' di almeno il 20% (o nessuna), la neve forte (>= 2 cm/h) a ogni
@@ -36,7 +43,7 @@ dell'aeroporto non e' visto da nessun radar; dentro l'intorno conta solo quel ch
 
 Solo libreria standard.
 
-    python tools/analyze_radar.py tools/measurements/radar-2026-05-15-2026-12-04.json.gz
+    python tools/analyze_radar.py tools/measurements/radar-2026-05-12-2026-12-04.json.gz
 """
 
 import collections
@@ -50,7 +57,11 @@ import analyze_against_metar as aam
 
 THRESHOLDS = (0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 0.75, 1.0)
 WINDOWS = (1, 3, 5, 11, 21)
-LAGS = (0, 30)
+LAGS = (-30, 0, 30, 60, 90)
+GATE_LAGS = (0, 30)
+# The age of the image the app would read: 10-16 minutes behind (PLANNING, «Il radar misurato dal
+# PC del committente»).
+APP_LAGS = (10, 15)
 # The gate's margins, written before the numbers (PLANNING, 22.1): the same as ICON-2I's (14.4).
 CSI_MARGIN = 0.02
 MIN_WET = 30
@@ -333,7 +344,7 @@ def main(path):
     # 3. the gate
     print(f"\n3. IL CANCELLO: meta' B, radar ({t_best} mm/h, {w_best} km) contro l'ora del modello")
     verdicts = {}
-    for lag in LAGS:
+    for lag in GATE_LAGS:
         label = "senza ritardo" if lag == 0 else f"immagine di {lag} minuti prima"
         print(f"  {label}:")
         ok = True
@@ -358,7 +369,20 @@ def main(path):
     else:
         verdict = ("NON DECISO: passa senza ritardo e non con mezz'ora; l'app vedrebbe 10-16 minuti: "
                    "serve l'immagine di un quarto d'ora prima")
-    print(f"\n  VERDETTO: {verdict}")
+    print(f"\n  VERDETTO secondo la regola scritta: {verdict}")
+    print(f"  (con l'immagine di mezz'ora prima soltanto: {'passa' if verdicts[30] else 'NON passa'} "
+          f"nel nord e nel resto; all'eta' dell'app, 10-16 minuti, la sezione 6)")
+
+    # 3b. the curve
+    print(f"\n3b. LA CURVA DEL RITARDO, tutti i giorni ({t_best} mm/h, {w_best} km): CSI del radar con "
+          f"l'immagine di N minuti prima del METAR (negativo: dopo)")
+    for s_name, members in SLICES:
+        for season, keep in (("estate", lambda r: r["summer"]), ("autunno", lambda r: not r["summer"])):
+            line = []
+            for lag in LAGS:
+                rd, md = compare(rs, half, t_best, w_best, lag, lambda r, m=members, k=keep: r["icao"] in m and k(r))
+                line.append(f"{lag:+d}: {rd.csi:4.2f}")
+            print(f"  {s_name:<16} {season:<8} modello {md.csi:4.2f}   radar " + "  ".join(line))
 
     # 4. where they disagree
     print("\n4. DOVE NON CONCORDANO (tutti i giorni, coppia scelta, senza ritardo)")
@@ -411,20 +435,29 @@ def main(path):
         return 0
     with gzip.open(lag_path, "rt", encoding="utf-8") as f:
         lagged = json.load(f)
-    lags = tuple(range(-10, 50, 5))
+    lags = tuple(range(-30, 65, 5))
     lr = rows(lagged, ground, lags)
-    print(f"\n6. IL RITARDO: {len(lagged['days'])} giorni bagnati, ogni immagine; il radar dell'immagine di "
-          f"N minuti prima del METAR ({t_best} mm/h, {w_best} km)")
-    for s_name, members in SLICES:
-        for season, keep in (("estate", lambda r: r["summer"]), ("autunno", lambda r: not r["summer"])):
-            line = []
+    print(f"\n6. IL RITARDO ogni 5 minuti: {len(lagged['days'])} giorni bagnati scelti dai METAR, "
+          f"{len(lagged['images'])} immagini ({t_best} mm/h, {w_best} km)")
+    print("   CSI del radar con l'immagine di N minuti prima del METAR; il modello sulle stesse osservazioni")
+    for s_name, members in SLICES + (("tutta Italia", aam.PO_VALLEY | aam.ITALY_SOUTH),):
+        for season, keep in (("estate", lambda r: r["summer"]), ("autunno", lambda r: not r["summer"]),
+                             ("tutto", lambda r: True)):
+            line, peak = [], None
             for lag in lags:
                 rd, md = compare(lr, half, t_best, w_best, lag,
                                  lambda r, m=members, k=keep: r["icao"] in m and k(r))
                 line.append(f"{lag:+d}:{rd.csi:4.2f}")
-            print(f"  {s_name:<16} {season:<8} bagnate {md.seen:>4}  modello CSI {md.csi:4.2f}  radar " + " ".join(line))
+                if peak is None or rd.csi > peak[0]:
+                    peak = (rd.csi, lag)
+            print(f"  {s_name:<16} {season:<8} bagnate {md.seen:>4}  modello {md.csi:4.2f}  picco {peak[1]:+d} min  "
+                  + " ".join(line))
+    print("\n   il cancello all'eta' dell'app, su questi giorni:")
+    for lag in APP_LAGS:
+        for s_name, members in SLICES:
+            rd, md = compare(lr, half, t_best, w_best, lag, lambda r, m=members: r["icao"] in m)
+            passes = rd.csi >= md.csi + CSI_MARGIN and rd.hss > md.hss
+            print(rd.row(f"{lag} min, {s_name}: radar"))
+            print(md.row(f"{lag} min, {s_name}: modello"))
+            print(f"    -> {'passa' if passes else 'NON passa'}")
     return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
