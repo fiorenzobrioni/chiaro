@@ -2,6 +2,7 @@ package com.callbackdev.chiaro.ui.alerts
 
 import android.content.res.Resources
 import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.domain.WeatherStateEngine
 import com.callbackdev.chiaro.domain.rules.RuleBand
 import com.callbackdev.chiaro.domain.rules.RuleCondition
 import com.callbackdev.chiaro.domain.rules.RuleOp
@@ -440,8 +441,16 @@ object RuleText {
          * luce», because an invitation to ride or run is about the daylight too — the
          * Bike idea's rule fired at 21:47. The rest keep any hour: «Ghiaccio domattina»
          * is useful precisely the evening before. */
-        val window: RuleWindow = RuleWindow.Always
-    )
+        val window: RuleWindow = RuleWindow.Always,
+        /** The conditions the idea had before, which count as it already added (5 dic 2026):
+         * a rule made from an earlier version keeps its conditions, and offering the idea
+         * again beside it would make the reader a second rule for the same thing. */
+        val earlier: List<List<RuleCondition>> = emptyList()
+    ) {
+        /** Whether a rule with these [existing] conditions is this idea, now or as it was. */
+        fun addedIn(existing: Set<List<RuleCondition>>): Boolean =
+            conditions in existing || earlier.any { it in existing }
+    }
 
     /**
      * The blank idea (26 set 2026, committente): the first card of the row, for a rule the
@@ -580,10 +589,21 @@ object RuleText {
         // about tomorrow speaks once, from noon of the day before, when there is still an
         // afternoon to act in. «Ghiaccio domattina» stays on the next 12 hours: ice is a
         // question about tonight, not about a date.
+        //
+        // With a chance from 20% (5 dic 2026, the committente): `tomorrow.snow_cm` is the model's
+        // sum, every hour at any chance, and five centimetres the ensemble does not back could ring
+        // «Domani 5 cm di neve» over a row whose icon, sentence and strip said no snow. 20% is
+        // the state engine's own floor (`WeatherStateEngine.PROBABLE_PCT`): under it no hour of
+        // snow is drawn. A heavy snow hour is drawn at any chance, and that is «Maltempo»'s to
+        // say. The rules already made from the idea keep their one condition.
         Template(
             R.string.tpl_snow_title, R.string.tpl_snow_desc,
             R.string.tpl_snow_name, R.string.tpl_snow_message,
-            listOf(RuleCondition("tomorrow.snow_cm", RuleOp.GTE, SnowTomorrowCm))
+            listOf(
+                RuleCondition("tomorrow.snow_cm", RuleOp.GTE, SnowTomorrowCm),
+                RuleCondition("tomorrow.precip_pct", RuleOp.GTE, WeatherStateEngine.PROBABLE_PCT.toDouble())
+            ),
+            earlier = listOf(listOf(RuleCondition("tomorrow.snow_cm", RuleOp.GTE, SnowTomorrowCm)))
         ),
         // The run in two bands (26 set 2026, committente): from 5° it is the plain
         // invitation; between 0 and 5 it still runs, with the cold's precautions; at 0 and

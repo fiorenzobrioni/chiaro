@@ -1094,3 +1094,88 @@ card è larga lo schermo meno 128 dp (32 di margine della pagina, 96 fra triango
   360, 412 e 800, al 130% a 360 e 412, di notte a 393. Guardate tutte.
 - **Il README** non cambia: la registrazione di Milano non ha allerte né livelli.
 - **Non fatto**: il telefono; si aggiunge alla casella del 20.6.
+
+## «15 mm, giornata bagnata» sotto un giorno asciutto: la riga segue gli stati (committente, 5 dic 2026)
+
+Il committente, da uno screenshot di Oggi a Cavenago di Brianza (sabato 5 dic, 15:31): venerdì 11,
+aperto, diceva «Nuvoloso tutto il giorno» sotto l'icona del cielo, nessuna goccia e nessuna
+probabilità nelle ore, e nei fatti «15 mm di pioggia — Giornata bagnata: vestiti di conseguenza».
+Chiesto se è giusto, una review delle icone del giorno, delle ore e delle probabilità orarie, e
+come sistemare; poi «procedi con i punti 1 e 2».
+
+### La causa
+
+Ogni pezzo seguiva la sua regola, e le regole leggono cose diverse. L'icona, la frase, la
+striscia e le probabilità sono gli stati: un'ora è bagnata da 0,1 mm **e** dal 20% (STATES §3,
+regola 3), e la probabilità si stampa dal 20%. I millimetri sono `rain_sum + showers_sum`, la
+somma del modello su ogni ora a qualunque probabilità (a sei giorni, sulla Brianza, ICON global:
+sonda del 3 dic). La riga sotto i millimetri, `WeatherText.rainMeaning`, guardava solo la
+quantità. Che nessuna ora fosse bagnata lo dice lo schermo stesso: manca «in N ore», che
+`precipHours` toglie proprio quando nessuna ora lo è (STATES §7, Torino 22 nov). Il numero da
+solo STATES lo accettava già; la frase «Giornata bagnata» no: è un verdetto sul giorno, e il
+giorno è la lettura dell'app. La previsione di quel venerdì non si è potuta scaricare (il
+container aveva finito le chiamate del giorno); nelle due registrazioni di 26 città (25 set e
+1 ott 2026) i giorni con una riga di pioggia e nessuna ora bagnata sono 20 su 118, 6 da 2 mm
+(Miami, 25 set: 17,5 mm, probabilità massima 15%).
+
+### Punto 1: la riga di conseguenza segue gli stati del giorno
+
+- **Il numero resta il modello**, la riga sotto segue la regola che la frase del giorno aperto
+  ha già (STATES §7: un'ora bagnata sotto un'etichetta di cielo si dice «qualche goccia»), per
+  quel che cade: la pioggia legge le ore di pioggia, la neve quelle di neve.
+  - etichetta che cade (precipitazione o pericolo) e ore di quel tipo: la riga di sempre;
+  - etichetta di cielo e qualche ora di quel tipo: «Poco probabile: al più qualche goccia»
+    («…qualche fiocco»);
+  - nessuna ora di quel tipo: «Poco probabile: ricontrolla più avanti».
+- **Solo dalla fascia che chiede qualcosa**: sotto i 2 mm «Qualche goccia, niente di serio»,
+  sotto 1 cm «Una spolverata» non contraddicono un giorno asciutto e restano.
+- **Tenuto il numero, non tolta la riga**: fra le due strade proposte il committente ha detto
+  «procedi» senza scegliere, ed è entrata la raccomandata. Un modello che vede 15 mm a sei giorni è
+  un'informazione; detta come stima, la regola «una stima dice di esserlo» è rispettata.
+- **Dove**: `DailyForecast.fallHours` (quante ore del giorno cadono, pioggia e neve, `FallHours`),
+  contate dal mapper sugli slot da cui escono l'etichetta e le somme, e da `RestOfDay` sulle ore
+  che restano; `DayAmounts` (`:core:domain`) dà il registro; `WeatherText.rainMeaning` e
+  `snowMeaning` lo prendono. Lo leggono i fatti del giorno aperto, i riquadri pioggia e neve dei
+  dettagli, e la tessera da notare (`notableDetail`): una quantità detta «poco probabile» non è
+  più quella evidenziata. Un giorno senza stati (fuori dalle ore) parla come prima.
+- Stringhe nuove: `rain_meaning_unlikely_drops`, `snow_meaning_unlikely_flakes`,
+  `fall_meaning_unlikely`.
+
+### Punto 2: «Neve domani» con una probabilità
+
+- L'idea legge `tomorrow.snow_cm ≥ 5` **e** `tomorrow.precip_pct ≥ 20`, la soglia del motore
+  (`WeatherStateEngine.PROBABLE_PCT`): cinque centimetri che nessuna ora disegna non suonano più
+  sopra una riga senza neve. La neve resta la prima condizione, il valore del messaggio. Un'ora di
+  neve forte si disegna a qualunque probabilità ed è di «Maltempo». La probabilità del giorno è
+  servita in tutte le 46 città delle sonde del 2 nov e del 3 dic: dove mancasse la regola salterebbe,
+  come ogni regola del registro.
+- **Le regole già fatte dall'idea tengono la loro condizione**, e contano come l'idea già aggiunta
+  (`Template.earlier`, `addedIn`): riproporla accanto a loro avrebbe fatto una seconda «Neve».
+- Le regole del lettore su `precip_mm` e `snow_cm` leggono ancora le somme del modello: in una
+  regola il numero è quello scelto da chi l'ha scritta.
+
+### Quel che la review ha trovato coerente, e quel che resta proposto
+
+- Coerenti, lasciati: le probabilità orarie dal 20%, la stessa soglia dell'icona; una probabilità
+  sotto un'icona asciutta quando l'ora ha meno di 0,1 mm (dal 60% l'icona è «Pioggia possibile»);
+  la probabilità della riga sotto un'etichetta di cielo (56 giorni su 279 nelle registrazioni);
+  il cielo delle ore dalla media dei tre modelli.
+- **Proposto, non chiesto**: la soglia del 20% per ora è misurata solo sul primo giorno (STATES
+  §11), e ai giorni lontani gli scenari si sparpagliano nelle ore. Nelle due registrazioni le ore
+  con un importo che la soglia scarta sono l'8% a domani e il 30% a sei giorni; la probabilità
+  massima tipica dei giorni da 5 mm scende dal 94% al 53%. Da misurare per giorno di anticipo
+  prima di toccarla. E l'etichetta legge gli slot del fornitore, un'ora indietro rispetto alla
+  striscia: una pioggia solo fra le 23 e le 24 conta sul giorno dopo. Raro, annotato.
+
+### Come è stato verificato
+
+- `DayAmountsTest` (i tre registri, per tipo; il pericolo come etichetta che cade; il giorno senza
+  stati), `RestOfDayTest` (le ore che restano), `WeatherReportMapperTest` («the day carries how
+  many of its hours fall…»), `NewQuantitiesTextTest` (le righe per fascia e registro),
+  `DetailsNotableTest`, e in Robolectric `DayFactsTest` (il venerdì: «15 mm of rain» con
+  «Unlikely: check again later», e gli altri due registri) e `RainTileTest`;
+  `RunTemplatesTest` (l'idea con la probabilità, e la regola di prima che conta come aggiunta).
+- **Il README** non cambia: nella registrazione di Milano ogni giorno con pioggia ha le sue ore
+  bagnate e un'etichetta che cade, e l'elenco delle idee non è in nessuna immagine.
+- STATES §7 (la regola e la tabella) e l'indice in testa; CHANGELOG.
+- **Non fatto**: il telefono.

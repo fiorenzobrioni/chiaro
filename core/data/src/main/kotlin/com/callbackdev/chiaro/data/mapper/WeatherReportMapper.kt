@@ -31,6 +31,7 @@ import com.callbackdev.chiaro.domain.model.CloudLayers
 import com.callbackdev.chiaro.domain.model.Coordinates
 import com.callbackdev.chiaro.domain.model.CurrentConditions
 import com.callbackdev.chiaro.domain.model.DailyForecast
+import com.callbackdev.chiaro.domain.model.FallHours
 import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.Location
 import com.callbackdev.chiaro.domain.model.MoonPhase
@@ -619,7 +620,10 @@ object WeatherReportMapper {
                 gustMaxKph = daily.windGustsMaxKph.getOrNull(i),
                 rainMm = rainOf(daily, i),
                 snowLine = snowLineOf(forecast.hourly, slotStates, hours, code),
-                possibleStorm = possibleStormOf(forecast.hourly, rowsByDate[day].orEmpty(), rowStates, code, clock, providerTimes)
+                possibleStorm = possibleStormOf(forecast.hourly, rowsByDate[day].orEmpty(), rowStates, code, clock, providerTimes),
+                // What the amounts mean (5 dic 2026, [DayAmounts]): the states of the slots the
+                // label and the sums are read from, so that the three speak of the same hours.
+                fallHours = FallHours.of(hours.map { slotStates[it] })
             )
         }
     }

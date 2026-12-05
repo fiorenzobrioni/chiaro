@@ -298,11 +298,16 @@
     <string name="rain_meaning_umbrella">Serve l\'ombrello</string>
     <string name="rain_meaning_wet">Giornata bagnata: vestiti di conseguenza</string>
     <string name="rain_meaning_heavy">Pioggia abbondante: occhio a sottopassi e torrenti</string>
+    <!-- 5 dic 2026: la riga sotto i millimetri è la lettura del giorno, non la somma del modello.
+         Quando le ore del giorno non la portano, la pioggia o la neve si dice poco probabile. -->
+    <string name="rain_meaning_unlikely_drops">Poco probabile: al più qualche goccia</string>
+    <string name="fall_meaning_unlikely">Poco probabile: ricontrolla più avanti</string>
     <string name="rain_last_hour">Nell\'ultima ora %1$s</string>
     <string name="snow_meaning_dusting">Una spolverata</string>
     <string name="snow_meaning_slippery">Strade scivolose: prudenza</string>
     <string name="snow_meaning_shovel">Neve da spalare: servono le gomme invernali</string>
     <string name="snow_meaning_heavy">Nevicata forte: meglio non viaggiare</string>
+    <string name="snow_meaning_unlikely_flakes">Poco probabile: al più qualche fiocco</string>
     <string name="cloud_meaning_open">Cielo aperto, sole pieno</string>
     <string name="cloud_meaning_veiled">Sole velato, ma c\'è</string>
     <string name="cloud_meaning_closed">Cielo chiuso, luce grigia</string>
@@ -1449,7 +1454,7 @@
     <string name="tpl_ice_name">Ghiaccio</string>
     <string name="tpl_ice_message" formatted="false">Brina o ghiaccio dalle {trigger.time}.</string>
     <string name="tpl_snow_title">Neve domani</string>
-    <string name="tpl_snow_desc">Quando la neve di domani arriva almeno a 5 cm.</string>
+    <string name="tpl_snow_desc" formatted="false">Quando la neve di domani arriva almeno a 5 cm, con una probabilità di almeno il 20%.</string>
     <string name="tpl_snow_name">Neve</string>
     <string name="tpl_snow_message" formatted="false">Domani {trigger.value} di neve: gomme invernali e partenza in anticipo.</string>
     <string name="tpl_run_title">Una finestra per correre</string>

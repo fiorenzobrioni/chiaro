@@ -469,6 +469,8 @@ data class DailyForecast(
      * [precipHours] is over how many hours that amount falls: the hours of the day the
      * model gives an amount to, so the two are one statement (17 nov 2026). Null on a day
      * with no hour the app calls wet: the hours are not said over a strip that draws none.
+     * What the amounts mean, a line under them, is the app's reading of the day's hours
+     * ([fallHours], [com.callbackdev.chiaro.domain.DayAmounts], 5 dic 2026).
      */
     val precipMm: Double? = null,
     val precipHours: Int? = null,
@@ -501,8 +503,39 @@ data class DailyForecast(
      * storm-coded hour included; null when the response carries no CAPE (a cache entry from
      * before, a model without it), where «no storm» would be a forecast nobody made.
      */
-    val possibleStorm: List<DayPart>? = null
+    val possibleStorm: List<DayPart>? = null,
+    /**
+     * How many of the day's hours the app reads as rain and as snow falling (5 dic 2026,
+     * [com.callbackdev.chiaro.domain.DayAmounts]): the hours behind [condition], counted on
+     * the same hours. [rainMm] and [snowCm] are the model's sums, every hour's amount at any
+     * chance; this says how much of them the app believes, so that what a line says the amount
+     * means agrees with the icon, the sentence and the strip above it. Null when no hour of the
+     * day had a state to read (a date the hourly run does not reach): the amounts then speak
+     * as they always did.
+     */
+    val fallHours: FallHours? = null
 )
+
+/**
+ * The hours of a day whose state is something falling, by what falls (5 dic 2026): [rain] the
+ * liquid, freezing and mixed ones, [snow] the frozen and mixed ones, so that an hour of rain and
+ * snow together counts for both. A possibility (1061, 1071, 1095) is not something falling and
+ * counts for neither, as it never counts as a wet hour for the day's label.
+ */
+data class FallHours(val rain: Int, val snow: Int) {
+    companion object {
+        /** The fall hours of [codes], the day's states; null when none of them is known. */
+        fun of(codes: List<Int?>): FallHours? {
+            val known = codes.filterNotNull()
+            if (known.isEmpty()) return null
+            val falling = known.mapNotNull { WmoCode.of(it)?.takeIf { w -> w.isPrecipitation }?.phase }
+            return FallHours(
+                rain = falling.count { it == WmoCode.Phase.LIQUID || it == WmoCode.Phase.FREEZING || it == WmoCode.Phase.MIXED },
+                snow = falling.count { it == WmoCode.Phase.FROZEN || it == WmoCode.Phase.MIXED }
+            )
+        }
+    }
+}
 
 enum class CacheStatus { HIT, MISS }
 

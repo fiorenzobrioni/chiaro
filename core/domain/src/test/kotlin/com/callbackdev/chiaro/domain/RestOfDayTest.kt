@@ -53,6 +53,8 @@ class RestOfDayTest {
         assertEquals(0.0, rest.rainMm!!, 0.0)
         assertNull("no hours of rain over a strip that draws none", rest.precipHours)
         assertNull(rest.snowLine)
+        // What the amounts mean is read on the hours ahead (5 dic 2026, [DayAmounts]).
+        assertEquals(com.callbackdev.chiaro.domain.model.FallHours(rain = 0, snow = 0), rest.fallHours)
         assertEquals(1, rest.uvIndexMax)
         assertEquals(35.0, rest.gustMaxKph!!, 0.0)
         // The bar keeps the whole day: «now» is drawn on its range.
@@ -72,6 +74,8 @@ class RestOfDayTest {
         assertEquals(1.8, rest.rainMm!!, 1e-9)
         assertEquals(3, rest.precipHours)
         assertEquals(1381, rest.snowLine!!.metres)
+        assertEquals(com.callbackdev.chiaro.domain.model.FallHours(rain = 3, snow = 0), rest.fallHours)
+        assertEquals(AmountBacking.DAY, DayAmounts.rain(rest))
     }
 
     @Test
@@ -85,6 +89,8 @@ class RestOfDayTest {
         assertEquals(WmoCode.PARTLY_CLOUDY.code, rest.condition.wmoCode)
         assertEquals(1, rest.precipHours)
         assertNull("the label is a sky: no snow line", rest.snowLine)
+        // A wet hour under a sky label: its amount is a few drops (5 dic 2026).
+        assertEquals(AmountBacking.HOURS, DayAmounts.rain(rest))
     }
 
     @Test

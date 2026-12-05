@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.ui.today
 
+import com.callbackdev.chiaro.domain.AmountBacking
 import com.callbackdev.chiaro.domain.model.AirQuality
 import com.callbackdev.chiaro.domain.model.AqiScale
 import com.callbackdev.chiaro.domain.model.PollenLevel
@@ -15,8 +16,10 @@ internal enum class DetailKind { RAIN, SNOW, UV, WIND, CLOUD, HUMIDITY, PRESSURE
  * Each threshold is where the tile's own meaning line turns from "nothing to do" to "do
  * something", so the emphasis never disagrees with the words under it:
  *
- * - snow from 1 cm (`snowBand` 1, «a dusting» and up);
- * - rain from 10 mm (`rainBand` 3, the WMO's heavy precipitation day: «a wet day»);
+ * - snow from 1 cm (`snowBand` 1, «slippery roads» and up), and rain from 10 mm (`rainBand` 3,
+ *   the WMO's heavy precipitation day: «a wet day»), each only where the day's hours carry it
+ *   (5 dic 2026, `DayAmounts`): an amount they do not is said «unlikely», and a highlight over
+ *   «unlikely» would be the emphasis disagreeing with the words;
  * - wind from 39 km/h, steady or in the gusts the tile shows (`windMeaning`'s «strong»), or a
  *   day's gust from 62 (its «gale»);
  * - air from «unhealthy for the sensitive» (US above 100, EU above 60, `airMeaning`);
@@ -41,10 +44,12 @@ internal fun notableDetail(
     uvNow: Int?,
     pollen: PollenLevel?,
     fog: Boolean,
-    dewPointC: Double
+    dewPointC: Double,
+    rainBacking: AmountBacking = AmountBacking.DAY,
+    snowBacking: AmountBacking = AmountBacking.DAY
 ): DetailKind? = when {
-    snowCm != null && WeatherText.snowBand(snowCm) >= 1 -> DetailKind.SNOW
-    rainMm != null && WeatherText.rainBand(rainMm) >= 3 -> DetailKind.RAIN
+    snowCm != null && snowBacking == AmountBacking.DAY && WeatherText.snowBand(snowCm) >= 1 -> DetailKind.SNOW
+    rainMm != null && rainBacking == AmountBacking.DAY && WeatherText.rainBand(rainMm) >= 3 -> DetailKind.RAIN
     windShownKph >= StrongWindKph || (dayGustKph ?: 0.0) >= GaleKph -> DetailKind.WIND
     air != null && airIsPoor(air) -> DetailKind.AIR
     uvNow != null && uvNow >= HighUv -> DetailKind.UV

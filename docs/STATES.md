@@ -26,6 +26,7 @@ Where it lives:
 | The states the app adds (68, 69, 1003, 1061, 1071, 1095) | `core/domain/.../WmoCode.kt` | `WmoCodeTest` |
 | The day, the current block, the series | `core/data/.../mapper/WeatherReportMapper.kt` | `WeatherReportMapperTest` |
 | The quarter of an hour | `core/domain/.../NowcastEngine.kt` | `NowcastEngineTest` |
+| What a day's amount means (§7) | `core/domain/.../DayAmounts.kt`; `WeatherText.rainMeaning`, `snowMeaning` | `DayAmountsTest`, `NewQuantitiesTextTest`, `DayFactsTest`, `RainTileTest` |
 | The measurement | `tools/measure_states.py`, `tools/analyze_states.py`, workflow `Measure states` | data in `tools/measurements/` |
 | Against what was seen (§11) | `tools/measure_against_metar.py`, `tools/analyze_against_metar.py` | `tools/measurements/metar-*.json.gz` |
 | The witnesses (§12) | `core/data/.../mapper/Witnesses.kt`, `OpenMeteoWitnessApi` | `WitnessesTest` |
@@ -434,6 +435,36 @@ How the screens say it is §7's.
   is never the app's. What is left, and said here: the count is the model's and the strip's
   wet cells are the app's, and they are two hours or more apart on 16 of 129 notes in the
   north and 26 of 170 elsewhere.
+- **What the amount means is the states', not the sum's** (5 Dec 2026, the committente;
+  `DayAmounts`, `DailyForecast.fallHours`). The line under a day's millimetres or centimetres
+  (the open day's facts, Today's rain and snow tiles) is a verdict on the day, and the day is
+  the app's reading. The amount itself stays the model's sum. Why: Cavenago di Brianza,
+  Friday 11 Dec 2026 seen six days ahead, «15 mm di pioggia — Giornata bagnata: vestiti di
+  conseguenza» under a sky icon, «Nuvoloso tutto il giorno», and a strip with no drop and no
+  chance printed: every hour of the day was under 20%. The rule is the open day's sentence's
+  (above), by what falls, on the hours the label and the sums are read from (the provider's
+  slots; today's row, the hours ahead):
+
+  | The day's hours | The rain's line | The snow's line |
+  |---|---|---|
+  | The label says something falls (precipitation or a hazard) and hours of this kind fall | by the amount, as before | by the amount, as before |
+  | The label is a sky, some hours of this kind fall | «Poco probabile: al più qualche goccia» | «Poco probabile: al più qualche fiocco» |
+  | No hour of this kind falls | «Poco probabile: ricontrolla più avanti» | the same |
+
+  Only from the band that asks something of the reader: under 2 mm the rain's line is «Qualche
+  goccia, niente di serio» and under 1 cm the snow's «Una spolverata», which a day the states
+  call dry does not contradict, and they stay. A day whose hours have no state (a date the hourly
+  run does not reach) speaks as before. The details grid's highlight follows the line: an amount
+  said «unlikely» is not the tile to notice. How often, in the two recordings of 26 cities (25
+  Sep and 1 Oct 2026, 364 days, the engine's floor applied to the hours): of the 118 days with a
+  line of rain, 20 have no wet hour, 6 of them from 2 mm (Miami, 25 Sep: 17.5 mm, the day's
+  highest chance 15%; Bari, 7 Oct: 8.4 mm, 13%).
+
+  The idea «Neve domani» reads the same floor (5 Dec 2026): `tomorrow.snow_cm` ≥ 5 **and**
+  `tomorrow.precip_pct` ≥ 20, so that five centimetres no hour draws do not ring over a row
+  without snow. A heavy-snow hour, drawn at any chance (rule 3), is «Maltempo»'s to say. The
+  reader's own rules on `today/tomorrow.precip_mm` and `snow_cm` keep reading the model's sums:
+  a number in a rule is the number the reader chose.
 - **The open day's sentence reads the same states** (31 Oct 2026, `OpenDaySentence`): the sky
   of a part of the day is step 3 of §6 on that part's hours (the daylight's in the morning and
   the afternoon, all of them in the evening), the stretches by look (sun, with the veil; sun and

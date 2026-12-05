@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.ui.today
 
+import com.callbackdev.chiaro.domain.AmountBacking
 import com.callbackdev.chiaro.domain.model.AirQuality
 import com.callbackdev.chiaro.domain.model.AqiScale
 import com.callbackdev.chiaro.domain.model.PollenLevel
@@ -21,8 +22,10 @@ class DetailsNotableTest {
         uv: Int? = 3,
         pollen: PollenLevel? = PollenLevel.LOW,
         fog: Boolean = false,
-        dew: Double = 12.0
-    ) = notableDetail(rainMm, snowCm, wind, dayGust, air, uv, pollen, fog, dew)
+        dew: Double = 12.0,
+        rainBacking: AmountBacking = AmountBacking.DAY,
+        snowBacking: AmountBacking = AmountBacking.DAY
+    ) = notableDetail(rainMm, snowCm, wind, dayGust, air, uv, pollen, fog, dew, rainBacking, snowBacking)
 
     @Test
     fun `an ordinary day has nothing to notice`() {
@@ -44,6 +47,20 @@ class DetailsNotableTest {
         // The visibility tile exists only in fog, the engine's state (27 ott 2026).
         assertEquals(DetailKind.VISIBILITY, pick(fog = true))
         assertEquals(DetailKind.HUMIDITY, pick(dew = 21.0))
+    }
+
+    /**
+     * An amount the day's hours do not carry is said «unlikely» (5 dic 2026, `DayAmounts`), and
+     * a highlight over it would be the emphasis disagreeing with the words: the next quantity
+     * that asks something takes the tile.
+     */
+    @Test
+    fun `an amount the day does not carry is not the one to notice`() {
+        assertEquals(null, pick(rainMm = 15.0, rainBacking = AmountBacking.NONE))
+        assertEquals(null, pick(rainMm = 15.0, rainBacking = AmountBacking.HOURS))
+        assertEquals(null, pick(snowCm = 6.0, snowBacking = AmountBacking.NONE))
+        assertEquals(DetailKind.UV, pick(rainMm = 15.0, rainBacking = AmountBacking.NONE, uv = 9))
+        assertEquals(DetailKind.RAIN, pick(rainMm = 15.0, snowCm = 6.0, snowBacking = AmountBacking.NONE))
     }
 
     /** The air turns on the scale the place reads: above 100 in the US, above 60 in Europe. */

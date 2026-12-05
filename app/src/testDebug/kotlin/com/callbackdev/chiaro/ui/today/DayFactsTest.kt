@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.SnowLine
 import com.callbackdev.chiaro.domain.model.DailyForecast
+import com.callbackdev.chiaro.domain.model.FallHours
 import com.callbackdev.chiaro.domain.model.WeatherCondition
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
@@ -63,6 +64,45 @@ class DayFactsTest {
         show(wetDay(null).copy(precipMm = 2.4, rainMm = 2.4, precipHours = null), elevationM = 120.0)
         compose.onNodeWithText("2.4 mm of rain").assertExists()
         compose.onAllNodesWithText("over", substring = true).assertCountEquals(0)
+    }
+
+    // What the millimetres mean is the day's reading, not the model's sum (5 dic 2026,
+    // `DayAmounts`): the number stays, the line under it follows the icon and the strip.
+
+    @Test
+    fun `a rain no hour of the day carries is said unlikely`() {
+        // Cavenago di Brianza, Friday 11 Dec 2026 six days ahead: 15 mm, every hour under 20%,
+        // a sky icon, «Nuvoloso tutto il giorno» and a strip with no drop.
+        show(
+            wetDay(null).copy(
+                condition = WeatherCondition(2), precipPct = 15, precipMm = 15.0, rainMm = 15.0,
+                precipHours = null, fallHours = FallHours(rain = 0, snow = 0)
+            ),
+            elevationM = 170.0
+        )
+        compose.onNodeWithText("15 mm of rain").assertExists()
+        compose.onNodeWithText("Unlikely: check again later").assertExists()
+        compose.onAllNodesWithText("A wet day", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a rain a few hours carry under a sky is a few drops at most`() {
+        show(
+            wetDay(null).copy(
+                condition = WeatherCondition(3), precipMm = 15.0, rainMm = 15.0,
+                precipHours = 12, fallHours = FallHours(rain = 2, snow = 0)
+            ),
+            elevationM = 170.0
+        )
+        compose.onNodeWithText("15 mm of rain over 12 hours").assertExists()
+        compose.onNodeWithText("Unlikely: a few drops at most").assertExists()
+    }
+
+    @Test
+    fun `a rain the day's label carries means what its size says`() {
+        show(wetDay(null).copy(precipMm = 15.0, rainMm = 15.0, precipHours = 9, fallHours = FallHours(rain = 9, snow = 0)), elevationM = 170.0)
+        compose.onNodeWithText("15 mm of rain over 9 hours").assertExists()
+        compose.onNodeWithText("A wet day: dress for it").assertExists()
     }
 
     @Test

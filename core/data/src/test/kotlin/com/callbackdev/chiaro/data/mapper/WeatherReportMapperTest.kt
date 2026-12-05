@@ -8,6 +8,8 @@ import com.callbackdev.chiaro.data.remote.dto.ForecastResponseDto
 import com.callbackdev.chiaro.data.remote.dto.HourlyDto
 import com.callbackdev.chiaro.data.remote.dto.Minutely15Dto
 import com.callbackdev.chiaro.data.remote.dto.WitnessResponseDto
+import com.callbackdev.chiaro.domain.AmountBacking
+import com.callbackdev.chiaro.domain.DayAmounts
 import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.SnowLine
 import com.callbackdev.chiaro.domain.WmoCode
@@ -16,6 +18,7 @@ import com.callbackdev.chiaro.domain.model.CacheStatus
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.CloudLayers
 import com.callbackdev.chiaro.domain.model.Coordinates
+import com.callbackdev.chiaro.domain.model.FallHours
 import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.PollenLevel
 import java.time.Duration
@@ -1301,6 +1304,39 @@ class WeatherReportMapperTest {
         // A dry day has none to say either, nor has a day the hours do not reach.
         assertNull(mixed[1].precipHours)
         assertNull(map(forecast = forecast(hourlyCount = 24)).daily[1].precipHours)
+    }
+
+    /**
+     * What the day's amounts mean is read on the states of the slots they are summed from
+     * (5 dic 2026, [DayAmounts]): Cavenago di Brianza's Friday, 15 mm with every hour under 20%,
+     * said «Giornata bagnata» under a sky icon and a strip with no drop.
+     */
+    @Test
+    fun `the day carries how many of its hours fall, on the slots its sums are read from`() {
+        val base = forecast()
+        val n = base.hourly.time.size
+        fun day(mm: (Int) -> Double, chance: (Int) -> Int?) = map(
+            forecast = base.copy(
+                hourly = base.hourly.copy(
+                    weatherCode = List(n) { 3 },
+                    precipitationMm = List(n, mm),
+                    precipitationProbabilityPct = List(n, chance)
+                )
+            )
+        ).daily
+        val mixed = day(
+            mm = { if (it in 9..11) 0.3 else if (it == 14) 2.0 else if (it == 16) 0.5 else 0.0 },
+            chance = { if (it in 9..11) 10 else if (it == 14) 40 else null }
+        )
+        assertEquals(FallHours(rain = 2, snow = 0), mixed[0].fallHours)
+        assertEquals(AmountBacking.DAY, DayAmounts.rain(mixed[0]))
+        val unbacked = day(mm = { if (it in 0..23) 0.6 else 0.0 }, chance = { 15 })
+        assertEquals(FallHours(rain = 0, snow = 0), unbacked[0].fallHours)
+        assertEquals(AmountBacking.NONE, DayAmounts.rain(unbacked[0]))
+        // A day the hours do not reach has nothing to read: its amounts speak as before.
+        val reached = map(forecast = forecast(hourlyCount = 24)).daily
+        assertNull(reached[1].fallHours)
+        assertEquals(AmountBacking.DAY, DayAmounts.rain(reached[1]))
     }
 
     /** A day of pollen by the hour: each species at one value all day unless a test says. */
