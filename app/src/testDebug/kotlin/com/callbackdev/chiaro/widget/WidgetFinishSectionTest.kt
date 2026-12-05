@@ -49,11 +49,11 @@ class WidgetFinishSectionTest {
     private val names = listOf("Flat", "Glow", "Glass", "Aurora")
 
     /** The group as the settings page lays it: the screen's width less the group's margins. */
-    private fun show(screen: Dp, sky: SkySnapshot? = null) {
+    private fun show(screen: Dp, sky: SkySnapshot? = null, window: Boolean = false) {
         compose.setContent {
             ChiaroTheme(dynamicColor = false) {
                 Box(Modifier.width(screen - 32.dp)) {
-                    FinishSection(look, app = null, sky = sky, onPick = { look = it })
+                    FinishSection(look, app = null, sky = sky, window = window, onPick = { look = it })
                 }
             }
         }
@@ -96,6 +96,23 @@ class WidgetFinishSectionTest {
         assertEquals(WidgetBackground.SKY, look.background)
         assertEquals(80, look.opacityPct)
         compose.onNodeWithText("Glow").assertIsSelected()
+    }
+
+    /**
+     * The window (5 dic 2026, DESIGN §2.8): flat and Glass, the thread over its picture; a glow
+     * stored on it reads as flat, and a pick keeps the rest of the look.
+     */
+    @Test
+    fun `on the window two finishes are offered, flat and glass`() {
+        val sky = checkNotNull(MilanRecording.widget(ApplicationProvider.getApplicationContext(), WidgetKind.WINDOW).content).sky
+        look = WidgetLook(finish = WidgetFinish.GLOW)
+        show(360.dp, sky, window = true)
+        compose.onAllNodesWithText("Glow").assertCountEquals(0)
+        compose.onAllNodesWithText("Aurora").assertCountEquals(0)
+        compose.onNodeWithText("Flat").assertIsSelected()
+        compose.onNodeWithText("Glass").performClick()
+        assertEquals(WidgetFinish.GLASS, look.finish)
+        compose.onNodeWithText("Glass").assertIsSelected()
     }
 
     @Test

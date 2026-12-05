@@ -7,6 +7,8 @@ import com.callbackdev.chiaro.widget.SkyInks
 import kotlin.math.abs
 import kotlin.math.min
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -150,6 +152,26 @@ class WidgetSkyGroundTest {
                 oklabDistance(pane.last().second, plain.bottom)
             )
             assertTrue("the glass on ${sky.name} moves the sky by $glassReach only", glassReach >= 0.06f)
+        }
+    }
+
+    @Test
+    fun `the window takes the flat picture and the glass's thread, nothing that repaints it`() {
+        assertEquals(listOf(WidgetFinish.FLAT, WidgetFinish.GLASS), WindowFinishes)
+        assertEquals(WidgetFinish.FLAT, WidgetFinish.GLOW.onWindow())
+        assertEquals(WidgetFinish.FLAT, WidgetFinish.AURORA.onWindow())
+        assertEquals(WidgetFinish.GLASS, WidgetFinish.GLASS.onWindow())
+        for (sky in skies) {
+            // One thread for the sky, on the card and on the window: the sky card's Glass wears it.
+            assertEquals(skyGlassEdge(worn(sky.gradient)), ground(WidgetFinish.GLASS, sky.gradient).edge)
+            // The window's tile is the hour's own sky, unworn, as the window's picture is, and the
+            // thread only on Glass.
+            val glass = windowGround(WidgetFinish.GLASS, sky.gradient)
+            assertEquals(sky.gradient.stops(), glass.linear!!.stops.map { it.second })
+            assertEquals(skyGlassEdge(sky.gradient), glass.edge)
+            assertNotNull(glass.edge)
+            assertNull(windowGround(WidgetFinish.FLAT, sky.gradient).edge)
+            assertNull(windowGround(WidgetFinish.GLOW, sky.gradient).edge)
         }
     }
 

@@ -471,7 +471,7 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **19.5** La chiusura della Fase 19: la rilettura, i documenti, la guida, il CHANGELOG. Fatto il 2 dic 2026 (archivio 18, «19.5 — La chiusura della Fase 19»): la Fase 19 è chiusa.
 - [x] **La brina, dal vivo** (archivio 18, «19.3»; «La brina nella frase tranquilla della sera», 2 dic 2026): una sera serena e calma con l'aria sopra zero, sul telefono. Dopo il picco, se non c'è nebbia, vento o pioggia da dire, la frase di Oggi «Asciutto per i prossimi N giorni, brina stanotte» (o «Prossima pioggia…, brina stanotte»); di giorno, prima del picco, la massima come sempre; la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; il mattino dopo, il prato o il vetro dell'auto che dicono se era vero. Una sera con la pioggia di domani, che dice la pioggia. Una notte di gelo che resta «Gelo verso le…». L'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima. Provata dal committente fra il 2 e il 3 dic 2026 («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): la sera a Busnago «brina adesso» con la brina nei campi, due mattine di gelo con la brina su prati e auto a Cavenago e a Segrate, che l'app aveva dette «Gelo».
 - [ ] **La brina, quel che resta da vedere dal vivo** («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): una sera di sola brina con l'aria che resta sopra zero, e il mattino dopo il vetro dell'auto (le notti provate erano di gelo); la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; una sera con la pioggia di domani, che dice la pioggia; l'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
-- [ ] **Il cielo dei widget, sul telefono** («Il cielo dei widget più vivo, e la finitura anche lì», 5 dic 2026): «A colpo d'occhio» 4×1 e 4×2 sullo sfondo «Il cielo di adesso» all'80%, accanto ai widget della famiglia, a un mattino sereno, a mezzogiorno, all'ora d'oro, all'ora blu, di notte e con il coperto; i colori più vivi e non più cupi, la scritta che si legge; la Luce e il Vetro sul cielo, distinti dal cielo piatto; i tre riquadri nelle impostazioni, e un'Aurora scelta prima su un colore che sul cielo resta il cielo piatto. Dal pomeriggio («Un solo bianco sul cielo dei widget, e le righe della finestra», 5 dic 2026): tutta la scritta in bianco pieno, le righe tenui comprese, e la gerarchia che regge con la sola misura; l'icona del sole che si stacca dal cielo più chiaro di mezzogiorno; le righe sotto il cielo della «Finestra» alta nella tinta dell'orizzonte.
+- [ ] **Il cielo dei widget, sul telefono** («Il cielo dei widget più vivo, e la finitura anche lì», 5 dic 2026): «A colpo d'occhio» 4×1 e 4×2 sullo sfondo «Il cielo di adesso» all'80%, accanto ai widget della famiglia, a un mattino sereno, a mezzogiorno, all'ora d'oro, all'ora blu, di notte e con il coperto; i colori più vivi e non più cupi, la scritta che si legge; la Luce e il Vetro sul cielo, distinti dal cielo piatto; i tre riquadri nelle impostazioni, e un'Aurora scelta prima su un colore che sul cielo resta il cielo piatto. Dal pomeriggio («Un solo bianco sul cielo dei widget, e le righe della finestra», 5 dic 2026): tutta la scritta in bianco pieno, le righe tenui comprese, e la gerarchia che regge con la sola misura; l'icona del sole che si stacca dal cielo più chiaro di mezzogiorno; le righe sotto il cielo della «Finestra» alta nella tinta dell'orizzonte. E («La Finitura della finestra: il Vetro come filo», 5 dic 2026) la «Finestra» con la finitura Vetro: il filo sul bordo alto che si vede, di notte e di giorno, con gli angoli che seguono quelli del widget; i due riquadri nelle impostazioni.
 
 ### Da decidere: se e quando
 
@@ -809,3 +809,35 @@ a 4,8 su ogni colore dei 5 792 cieli, un solo inchiostro), `IconContrastTest` (i
 `WindowScrimTest` (le righe: bianco, tinta, colore contro il nero al 45%, notte intatta). Le card
 del cielo ridisegnate in `app/build/widget-finishes/sky-*.png`: guardate. La prova sul telefono si
 aggiunge alla casella di stamattina in «Aperto».
+
+## La Finitura della finestra: il Vetro come filo (committente, 5 dic 2026)
+
+Il committente: «L'opzione Finitura pensi che è una buona idea metterla anche per il widget "La
+finestra" (con le opzioni uguali all'altro widget con sfondo "Il cielo adesso")?». La mia risposta:
+non le stesse. La Finitura sul cielo rispondeva a un disegno piatto, tre colori; la finestra è
+un'immagine vera, ogni luce dove sta (20 ott 2026). La **Luce** vi metterebbe una luce che il cielo
+non ha: di notte una macchia che spegne le stelle e i loro nomi in quell'angolo, di giorno un
+secondo bagliore accanto al sole. Del **Vetro**, la luce dall'alto e il piede più scuro sono già le
+due bande che tengono leggibile la scritta, e una luce in alto lavorerebbe contro la prima; il
+**filo** sul bordo alto invece non dice niente del cielo, è il vetro della finestra, e tiene la
+finestra in famiglia con le card in Vetro. Il committente: «Sì, fai il Vetro solo con il filo».
+
+**Cosa fa.** Nelle impostazioni della finestra un gruppo «Finitura» con due riquadri, Piatta e
+Vetro, il cielo dell'ora con e senza il filo (`windowGround`); Piatta di partenza. Il filo è quello
+delle card, lo stesso di Vetro sul cielo, ora una funzione sola (`skyGlassEdge`): bianco a 0,26, a
+0,14 su un grigio di coperto. È dipinto nell'immagine della finestra sopra tutto, con l'angolo del
+widget (`android.R.dimen.system_app_widget_background_radius`, lo stesso con cui il launcher la
+ritaglia), solo sulla card e mai nell'immagine di una notifica. Una Luce o un'Aurora salvate sulla
+finestra si vedono piatte (`onWindow`). Misurato sulla Milano registrata: il filo sta a **1,9:1**
+contro il cielo di notte e a **1,2:1** contro un cielo chiaro di giorno, un riflesso più che una
+riga. È il filo della famiglia e non l'ho rinforzato per la finestra; se al telefono di giorno non
+si vede abbastanza, è un numero solo da decidere insieme.
+
+**Codice e test.** `WidgetFinish.kt`: `WindowFinishes`, `onWindow`, `skyGlassEdge`, `windowGround`.
+`WindowPainter.paintSky` prende `glass`, e `paint` lo passa dal look. `WidgetConfigActivity`:
+`finishChoicesFor(background, window)`, `FinishSection(window = …)`. Test: `WidgetSkyGroundTest`
+(le due finiture, un filo solo per card e finestra, il riquadro col cielo dell'ora),
+`WidgetConfigChoicesTest`, `WidgetFinishSectionTest` (due riquadri, una Luce salvata si legge
+Piatta), `WindowPainterTest` (il filo più chiaro del cielo sul bordo, e nessun pixel cambiato sotto
+la striscia dell'angolo, di giorno e di notte). Le immagini con e senza filo, guardate. Nessuna foto
+del README cambia: la finestra lì è piatta.

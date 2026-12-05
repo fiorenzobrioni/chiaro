@@ -44,10 +44,15 @@ import com.callbackdev.chiaro.ui.components.bindSky
 import com.callbackdev.chiaro.ui.components.markRadiusDp
 import com.callbackdev.chiaro.ui.components.skyScene
 import com.callbackdev.chiaro.ui.components.starPlace
+import com.callbackdev.chiaro.ui.theme.WidgetFinish
+import com.callbackdev.chiaro.ui.theme.onWindow
 import com.callbackdev.chiaro.ui.theme.paletteFor
+import com.callbackdev.chiaro.ui.theme.skyGlassEdge
 import com.callbackdev.chiaro.ui.theme.widgetSky
+import com.callbackdev.chiaro.widget.GroundPainter
 import com.callbackdev.chiaro.widget.SkyInkContrast
 import com.callbackdev.chiaro.widget.SkyInks
+import com.callbackdev.chiaro.widget.WidgetEdgeStroke
 import com.callbackdev.chiaro.widget.WidgetModel
 import com.callbackdev.chiaro.widget.fontScale
 import java.time.Duration
@@ -224,7 +229,8 @@ internal object WindowPainter {
                 warning = plan.warning,
                 note = if (sky.bare) context.getString(R.string.window_bare_note) else null
             ),
-            gpu = gpu
+            gpu = gpu,
+            glass = model.look.finish.onWindow() == WidgetFinish.GLASS
         )
     }
 
@@ -232,7 +238,9 @@ internal object WindowPainter {
      * The sky [sky] at [at] in a picture [w] by [h] px whose sky takes the top [skyH] of
      * them, with the names of the brightest things when [names], and [overlay] saying what
      * else is written over it. [density] is the px a dp takes where the picture is shown:
-     * the card's screen, or the width a notification's picture is laid out at.
+     * the card's screen, or the width a notification's picture is laid out at. [glass] draws
+     * the window's Glass, the thread along the card's top edge ([com.callbackdev.chiaro.ui.theme.WindowFinishes]): a card's
+     * finish, never a notification's.
      */
     fun paintSky(
         context: Context,
@@ -244,7 +252,8 @@ internal object WindowPainter {
         density: Float,
         names: Boolean,
         overlay: WindowOverlay = WindowOverlay(),
-        gpu: Boolean = true
+        gpu: Boolean = true,
+        glass: Boolean = false
     ): WindowPicture {
         // «Behind the clouds» (committente, 20 ott 2026): the picture without this hour's
         // clouds, veil, rain and snow, the sky as it really is behind them, and a note in the
@@ -323,6 +332,15 @@ internal object WindowPainter {
         skyBitmap.recycle()
         val scrimAlpha = ground?.let { todaysDarknessIn(it, veil) } ?: 0f
         val written = finish(context, canvas, labels, overlay, w, skyH, density, scrimAlpha, veil)
+        if (glass) {
+            // The glass of the window (committente, 5 dic 2026): the thread the cards' Glass draws
+            // along their top edge, over everything, with the card's own corner, which clips the
+            // picture where the launcher shows it. Nothing under it is repainted.
+            val radius = context.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
+            val strip = GroundPainter.paintEdge(skyGlassEdge(gradient), w, radius, WidgetEdgeStroke.value * density, 1f)
+            canvas.drawBitmap(strip, 0f, 0f, null)
+            strip.recycle()
+        }
         return WindowPicture(
             picture, frame.facingDeg, night, gpu = drawn != null, drawnAt = drawAt,
             moonNamed = moonLabel != null && moonLabel in written,

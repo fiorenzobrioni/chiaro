@@ -191,6 +191,39 @@ val SkyFinishes: List<WidgetFinish> = listOf(WidgetFinish.FLAT, WidgetFinish.GLO
 fun WidgetFinish.onSky(): WidgetFinish = if (this in SkyFinishes) this else WidgetFinish.FLAT
 
 /**
+ * The finishes the window widget takes (DESIGN §2.8, committente, 5 dic 2026): flat, and Glass
+ * reduced to its thread along the top edge, the glass of the window. Its picture is the sky of
+ * this hour with every light where it really stands, so a finish may frame it and never repaint
+ * it: Glow's light in a corner would be a light the sky does not have (a patch that drowns the
+ * stars at night, a second glow beside the sun by day), and Glass's light from above would fight
+ * the band that keeps the hour's words legible at the top.
+ */
+val WindowFinishes: List<WidgetFinish> = listOf(WidgetFinish.FLAT, WidgetFinish.GLASS)
+
+/** This finish as the window wears it: one the window does not take is flat. */
+fun WidgetFinish.onWindow(): WidgetFinish = if (this in WindowFinishes) this else WidgetFinish.FLAT
+
+/**
+ * The glass's thread on a sky, along the top edge: white at 0.26, and at 0.14 where the sky has
+ * no hue, an overcast's grey, the card's own rule (§2.7). The sky card's Glass wears it over
+ * [sky] brought down ([widgetSkyGround]); the window wears it alone over its picture.
+ */
+fun skyGlassEdge(sky: SkyGradient): WidgetGround.Edge = WidgetGround.Edge(
+    Color.White.copy(alpha = if (Oklch.of(sky.mid).c < NEUTRAL_CHROMA) 0.14f else 0.26f),
+    top = true,
+)
+
+/**
+ * The window's finish as its tile in the settings shows it: the hour's sky as the window draws
+ * it, its own colours top to bottom, and for Glass the thread over it ([skyGlassEdge]).
+ */
+fun windowGround(finish: WidgetFinish, sky: SkyGradient): WidgetGround = WidgetGround(
+    sky.mid,
+    linear = WidgetGround.Linear(180f, listOf(0f to sky.top, 0.5f to sky.mid, 1f to sky.bottom)),
+    edge = if (finish.onWindow() == WidgetFinish.GLASS) skyGlassEdge(sky) else null,
+)
+
+/**
  * The sky a widget card wears (DESIGN.md §2.8, owner, 5 Dec 2026): [sky], the canvas' three stops
  * for this moment, brought down to where every one of [inks] reads on each of them at [bar], in
  * its own hue and colour, never under a grey veil.
@@ -291,11 +324,7 @@ fun widgetSkyGround(
                     1f to horizon.moved(-0.1),
                 ),
             ),
-            // The card's own rule: a ground with no hue, an overcast's grey, takes the fainter thread.
-            edge = WidgetGround.Edge(
-                Color.White.copy(alpha = if (Oklch.of(worn.mid).c < NEUTRAL_CHROMA) 0.14f else 0.26f),
-                top = true,
-            ),
+            edge = skyGlassEdge(worn),
         )
 
         else -> WidgetGround(worn.mid, linear = plain)

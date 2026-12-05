@@ -17,8 +17,11 @@ import com.callbackdev.chiaro.ui.components.EdgeInset
 import com.callbackdev.chiaro.ui.components.StarMark
 import com.callbackdev.chiaro.ui.components.bodyAcross
 import com.callbackdev.chiaro.ui.components.starPlace
+import com.callbackdev.chiaro.ui.theme.WidgetFinish
+import com.callbackdev.chiaro.widget.WidgetEdgeStroke
 import com.callbackdev.chiaro.widget.WidgetKind
 import java.io.File
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -172,6 +175,35 @@ class WindowPainterTest {
         val skyH = (plan.skyHeight.value * density).roundToInt()
         // Under the picture the ground is darker than the sky above it.
         assertTrue(luminanceAt(picture.bitmap, 40, skyH + 20) < luminanceAt(picture.bitmap, 40, 20))
+    }
+
+    /**
+     * The window's Glass (committente, 5 dic 2026, DESIGN §2.8): the thread along the top edge,
+     * lighter than the picture under it, and not one pixel repainted under the corner's strip.
+     */
+    @Test
+    fun `the window's glass is a thread along its top edge and repaints nothing under it`() {
+        for ((name, at) in listOf("day" to MilanRecording.now, "night" to MilanRecording.night)) {
+            val model = MilanRecording.widget(app, WidgetKind.WINDOW, at)
+            val plan = windowPlan(size, 1f, model.moments.size, warning = false)
+            val flat = checkNotNull(WindowPainter.paint(app, model, size, plan, at)).bitmap
+            val glassModel = model.copy(look = model.look.copy(finish = WidgetFinish.GLASS))
+            val glass = checkNotNull(WindowPainter.paint(app, glassModel, size, plan, at)).bitmap
+            save("widget-window-glass-$name", glass)
+            val middle = flat.width / 2
+            assertTrue(
+                "$name: the thread is lighter than the sky at the top edge",
+                luminanceAt(glass, middle, 0) > luminanceAt(flat, middle, 0)
+            )
+            val density = app.resources.displayMetrics.density
+            val radius = app.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
+            val strip = ceil(radius + WidgetEdgeStroke.value * density).toInt()
+            for (y in strip until flat.height step 3) {
+                for (x in 0 until flat.width step 3) {
+                    assertEquals("$name: the picture at $x, $y", flat.getPixel(x, y), glass.getPixel(x, y))
+                }
+            }
+        }
     }
 
     /** In twilight the stars are out but the sky still moves in minutes: the picture is for now. */

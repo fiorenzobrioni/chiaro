@@ -120,6 +120,9 @@ sections are a normal size and live here alone.
   average, and by day the card is a little lighter than it was. Everything on it is written in
   full white, as on the app's own sky, so the names and hours under the temperature are as easy to
   read as the temperature itself.
+- **The window widget takes the Glass finish.** In its settings, «Finish» now offers Flat and
+  Glass: a thin line of light along the top edge, the glass of the window, over a picture that is
+  otherwise left as the sky is.
 - **The window widget's list stands on the sky's colour.** Under the picture of the tall window,
   the moments now stand on the horizon's own colour, amber at the golden hour and blue at noon,
   where they stood on a greyed one, and are written in white like the rest of the card.

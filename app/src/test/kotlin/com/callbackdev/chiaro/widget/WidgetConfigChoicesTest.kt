@@ -77,6 +77,15 @@ class WidgetConfigChoicesTest {
         assertEquals(3, finishTilesPerRow(sky.size, 360.dp - 32.dp - 24.dp, fontScale = 1.3f))
     }
 
+    /** The window takes the flat picture and the glass's thread (5 dic 2026, DESIGN §2.8), whatever its stored ground. */
+    @Test
+    fun `the window offers the flat picture and the glass`() {
+        for (background in WidgetBackground.entries) {
+            val window = finishChoicesFor(background, window = true)
+            assertEquals(listOf(WidgetFinish.FLAT, WidgetFinish.GLASS), window.map { it.first })
+        }
+    }
+
     /**
      * The four finishes' tiles (1 dic 2026): one row from the narrowest phone in use at the
      * default text size, where a tile keeps 70 dp, and two over two, never three and one,

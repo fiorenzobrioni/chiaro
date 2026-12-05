@@ -558,6 +558,20 @@ white stood at 4.46:1 and the rows' quiet ink at 3.3:1, a night darker than the 
 on the horizon by this rule (`WindowPainter.rowsGround`), and the window writes in the card's one
 white too (`WindowScrimTest`).
 
+**The window's finish** (the same afternoon, from «Sì, fai il Vetro solo con il filo»). The window
+takes two: **flat**, and **Glass reduced to its thread**, the white hairline the cards' Glass draws
+along their top edge (`skyGlassEdge`, the sky card's own: white at 0.26, at 0.14 on an overcast's
+grey), painted over the picture with the card's corner and nothing under it repainted
+(`WindowFinishes`, `onWindow`, `WindowPainterTest`). The rest of the finishes would repaint a
+picture whose every light stands where it really is: Glow's light in a corner is a light the sky
+does not have (at night a patch that drowns the stars and their names there, by day a second glow
+beside the sun), and Glass's light from above and its deeper foot are already the window's two
+bands for its words, which a lighter top would fight. Measured on the recorded Milan: the thread
+stands at **1.9:1** against a night sky and at **1.2:1** against a pale day sky, a sheen, as glass
+catches the light; it is the family's thread and is not made louder for the window. The tiles in
+the settings show the hour's sky with and without it (`windowGround`); a notification's picture of
+the sky takes no finish.
+
 **The finish on the sky.** Two of §2.7's three, drawn from the sky's own colours, every colour kept
 for the inks as a card's finish keeps it:
 
