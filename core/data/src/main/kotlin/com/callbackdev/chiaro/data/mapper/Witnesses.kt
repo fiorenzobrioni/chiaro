@@ -124,9 +124,20 @@ internal class Witnesses private constructor(private val best: HourlyDto?, priva
          * The witnesses of [dto] aligned on [best]'s hours by their labels, which share the
          * zone of the same `timezone=auto`. No response, or one whose hours do not match,
          * is no witness at all.
+         *
+         * Nor is one written on another offset than [bestOffsetSeconds], the forecast's
+         * (5 dic 2026). The provider writes each response on the offset in force when its
+         * request landed (`ForecastResponseDto.utcOffsetSeconds`), and the two requests leave
+         * together but are two: across the instant a zone changes its clock, twice a year, the
+         * same label would name two hours an hour apart, and every vote and every cloud would
+         * sit on the wrong row until the next fetch. No vote is the answer the engine already
+         * has a road for; a vote an hour late is not. An offset nobody recorded (a cache entry
+         * from before either field was read) is compared with nothing, as before.
          */
-        fun of(dto: WitnessResponseDto?, best: HourlyDto): Witnesses {
+        fun of(dto: WitnessResponseDto?, best: HourlyDto, bestOffsetSeconds: Int? = null): Witnesses {
             dto ?: return NONE
+            val theirs = dto.utcOffsetSeconds
+            if (theirs != null && bestOffsetSeconds != null && theirs != bestOffsetSeconds) return NONE
             val index = dto.time.withIndex().associate { (i, t) -> t to i }
             if (best.time.none { it in index }) return NONE
             fun column(variable: String, model: String): List<Double?>? =

@@ -191,7 +191,7 @@ object WeatherReportMapper {
     ): WeatherReport {
         // The witnesses are read off the response as served: their copy test compares their
         // cloud with `best_match`'s own, before the mean below replaces it.
-        val voters = Witnesses.of(witnesses, forecast.hourly)
+        val voters = Witnesses.of(witnesses, forecast.hourly, forecast.utcOffsetSeconds)
         val (sky, cloudsFromModels) = forecast.withMeanSky(voters)
         return report(city, sky, voters, airQuality, fetchedAt, cacheStatus, pollenHours, cloudsFromModels)
     }

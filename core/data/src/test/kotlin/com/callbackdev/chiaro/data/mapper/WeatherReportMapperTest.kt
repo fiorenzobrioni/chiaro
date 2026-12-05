@@ -483,6 +483,21 @@ class WeatherReportMapperTest {
     }
 
     @Test
+    fun `witnesses written on another offset than the forecast's do not vote`() {
+        // The same morning, had the two requests landed either side of a clock change: the
+        // labels are the same and name hours an hour apart. With no witnesses the own model's
+        // vote is one, and there is no fog (5 dic 2026).
+        val edt = -4 * 3_600
+        val f = closedSky(rh = 98, wind = 3.0, ownVis = 80.0, code = 45).copy(utcOffsetSeconds = edt)
+        val w = witnessesOf(
+            f, "ecmwf_ifs" to sees(5_280.0, 94), "knmi_harmonie_arome_europe" to sees(160.0, 99),
+            "dmi_harmonie_arome_europe" to sees(220.0, 100)
+        )
+        assertEquals(45, map(forecast = f, witnesses = w.copy(utcOffsetSeconds = edt)).current.condition.wmoCode)
+        assertEquals(3, map(forecast = f, witnesses = w.copy(utcOffsetSeconds = edt - 3_600)).current.condition.wmoCode)
+    }
+
+    @Test
     fun `best_match's visibility is no vote — the same fog with ICON's, without it, or with a witness's copy`() {
         // Before 30 Nov 2026, after it, at Oslo, and under a model fog everywhere: the votes
         // are the witnesses' and the own model's air, so the states are the same.
