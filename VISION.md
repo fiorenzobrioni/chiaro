@@ -375,7 +375,8 @@ day.
 **The Aeronautica Militare's levels** sit right under it, in Italy, on the days the region has one
 (decided 4 dic 2026, §12.8; DESIGN §8.13b): a second voice, never a second alert. Two lines like
 the banner's — "Livello giallo per nebbia", then "Lombardia, fino alle 13:00 · Aeronautica
-Militare" — drawn as the banner is, at every level, a yellow included (the committente, 5 dic
+Militare, emesso alle 10:33", the issue time as the banner says its bulletin's, and "ore 10:33"
+where a phone is too narrow, so the issuer and its time stay one line — drawn as the banner is, at every level, a yellow included (the committente, 5 dic
 2026: the two cards one family). Until that day a yellow was a row on the cards' own ground, so that
 a yellow for fog on many winter days would not be the page's alarm; what keeps the two voices apart
 now is what they say, never the same words. The word is never "allerta", which is the Protezione Civile's and the one the issuer's own

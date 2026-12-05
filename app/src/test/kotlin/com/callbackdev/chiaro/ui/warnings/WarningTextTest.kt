@@ -18,6 +18,7 @@ import com.callbackdev.chiaro.ui.today.Headline
 import com.callbackdev.chiaro.ui.today.HeadlineText
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -93,6 +94,20 @@ class WarningTextTest {
         assertTrue(phrase, phrase.startsWith("del "))
         assertTrue(phrase, phrase.endsWith(" alle 15:07"))
         assertTrue(phrase, "set" in phrase)
+    }
+
+    /**
+     * Il registro breve delle card (committente, 5 dic 2026): dove «Protezione Civile,
+     * bollettino delle 07:40» non sta su una riga, «Protezione Civile, ore 07:40». Il giorno
+     * resta detto quando non è oggi: il bollettino di ieri è il caso normale del mattino.
+     */
+    @Test
+    fun `the short issue time keeps the day when it is not today`() {
+        fun short(at: java.time.LocalDateTime) = WarningText.issuedShort(context, at, today, timeFmt, Locale.ITALIAN)
+        assertEquals("ore 15:07", short(today.atTime(15, 7)))
+        assertEquals("ieri ore 15:07", short(today.minusDays(1).atTime(15, 7)))
+        assertEquals("sab 5, 15:07", short(today.minusDays(4).atTime(15, 7)))
+        assertEquals("gio 10, 15:07", short(today.plusDays(1).atTime(15, 7)))
     }
 
     /** Un bollettino datato avanti e' un orologio che non torna, e si mostra invece di

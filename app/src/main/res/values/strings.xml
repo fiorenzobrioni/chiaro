@@ -1578,6 +1578,15 @@
     <string name="warning_banner_detail_stacked">%1$s\n%2$s</string>
     <string name="warning_banner_source">Protezione Civile, bulletin %1$s</string>
     <string name="warning_banner_source_stacked">Protezione Civile,\nbulletin %1$s</string>
+    <!-- The cards' issuer and its time where the whole phrase does not fit on one line
+         (5 Dec 2026): the issuer, a comma, and the time in the short register below, so
+         the line stays one line instead of breaking inside it. -->
+    <string name="warning_banner_source_short">Protezione Civile, %1$s</string>
+    <!-- The short register of an issue time, for both cards: the hour alone today, the day
+         only when it is not today, as the whole phrase does. -->
+    <string name="issued_short_today">%1$s</string>
+    <string name="issued_short_yesterday">yesterday %1$s</string>
+    <string name="issued_short_day">%1$s, %2$s</string>
     <!-- When the bulletin was issued, preposition included: the day is said only when
          it is not today. The hour alone read as today's to a reader meeting the
          previous afternoon's bulletin, which is the normal morning case. -->
@@ -1618,10 +1627,19 @@
     <string name="awareness_from_today">from %1$s</string>
     <string name="awareness_from_tomorrow">from tomorrow at %1$s</string>
     <string name="awareness_from_day">from %1$s at %2$s</string>
-    <string name="awareness_banner_detail">%1$s, %2$s · Aeronautica Militare</string>
-    <string name="awareness_banner_detail_stacked">%1$s, %2$s\nAeronautica Militare</string>
-    <string name="awareness_banner_detail_split">%1$s,\n%2$s\nAeronautica Militare</string>
+    <string name="awareness_banner_detail">%1$s, %2$s · %3$s</string>
+    <string name="awareness_banner_detail_stacked">%1$s, %2$s\n%3$s</string>
+    <string name="awareness_banner_detail_split">%1$s,\n%2$s\n%3$s</string>
+    <string name="awareness_banner_issuer">Aeronautica Militare</string>
+    <string name="awareness_banner_source">Aeronautica Militare, %1$s</string>
+    <string name="awareness_banner_source_stacked">Aeronautica Militare,\n%1$s</string>
+    <!-- When the levels were issued, on the card after the issuer: the day only when it is
+         not today, as the Protezione Civile's card says its bulletin's. -->
+    <string name="awareness_card_issued_today">issued at %1$s</string>
+    <string name="awareness_card_issued_yesterday">issued yesterday at %1$s</string>
+    <string name="awareness_card_issued_day">issued %1$s at %2$s</string>
     <string name="awareness_banner_detail_unread">%1$s · Aeronautica Militare</string>
+    <string name="awareness_banner_detail_unread_stacked">%1$s\nAeronautica Militare</string>
     <string name="awareness_day_today">today</string>
     <string name="awareness_day_tomorrow">tomorrow</string>
     <string name="awareness_day_yesterday">yesterday</string>

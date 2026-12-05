@@ -501,7 +501,9 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 («L'ora di emissione in alto, e la riga dell'Aeronautica allineata», 5 dic 2026), e su Oggi le due
 card della stessa famiglia, gialla anche quella dell'Aeronautica, che vanno a capo solo fra una
 frase e l'altra, e su Avvisi le due risposte gialle separate («Le due card dei pericoli, una famiglia
-sola», 5 dic 2026);
+sola», 5 dic 2026); su Oggi l'ora di emissione anche nella card dell'Aeronautica, con l'emittente e
+la sua ora su una riga, «emesso alle» su un telefono largo e «ore» su uno stretto, e lo stesso nella
+card della Protezione Civile («L'ora di emissione anche sulla card dell'Aeronautica», 5 dic 2026);
 la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti più di dieci minuti in un giorno di emissione che prendono il livello nuovo senza un tocco; e la riga dell'Aeronautica su Oggi a ogni rientro, da un'altra schermata e dopo aver chiuso l'app, senza refresh («Oggi perdeva la riga dell'Aeronautica al rientro», 4 dic 2026).
 - [ ] **21.1** Il conto e la misura: quante righe avrebbe la card, giorno per giorno, e se la frase di oggi regge. Nessuna riga di codice dell'app (archivio 19, Fase 21, «21.1»).
 - [ ] **21.2** Il motore: `DayBrief` in `:core:domain`, uno per la card e per le due sintesi; i testi delle notifiche non cambiano di un carattere (archivio 19, Fase 21, «21.2»).
@@ -1009,4 +1011,86 @@ per quel che dicono, mai le stesse parole («Livello» e «Aeronautica Militare�
 - `AwarenessTextTest` con il titolo nuovo di «non leggibili». La suite intera e il lint: sotto.
 - **Il README** non cambia: la registrazione di Milano non ha allerte né livelli, e la risposta
   «No warnings» di Avvisi sta su una riga.
+- **Non fatto**: il telefono; si aggiunge alla casella del 20.6.
+
+## L'ora di emissione anche sulla card dell'Aeronautica (committente, 5 dic 2026)
+
+Il committente: «Aggiungi anche l'ora di emissione sulla card dell'Aeronautica. Ma cerca di metterla
+in formato compatto dove c'è poco spazio e più estesa altrove. Vorrei che sia tutto su una riga come
+per la Protezione Civile, in modo da tenere uniformità e pulizia visiva.»
+
+Cambia quel che avevo scelto nella sezione «L'ora di emissione in alto, e la riga dell'Aeronautica
+allineata» (sopra): l'ora sulla card no, perché su un telefono non ci stava. Il formato breve risolve
+lo spazio.
+
+### Le misure
+
+Larghezze in `bodyMedium`, misurate con il carattere dell'app in Robolectric; la riga di testo della
+card è larga lo schermo meno 128 dp (32 di margine della pagina, 96 fra triangolo, freccia e spazi):
+232 dp a 360, 256 a 384, 265 a 393, 284 a 412.
+
+| Frase | dp |
+|---|---|
+| «Aeronautica Militare, emesso alle 10:33» | 254 |
+| «Aeronautica Militare, emesso ieri alle 18:20» | 277,5 |
+| «Aeronautica Militare, emesso gio 3 alle 18:20» | 289,5 |
+| «Aeronautica Militare, ore 10:33» | 199 |
+| «Aeronautica Militare, ieri ore 18:20» | 222,5 |
+| «Aeronautica Militare, gio 3 ore 18:20» | 234,5 |
+| «Aeronautica Militare, gio 3, 18:20» | 213 |
+| «Protezione Civile, bollettino delle 07:40» | 256 |
+| «Protezione Civile, bollettino di ieri alle 15:07» | 282,5 |
+| «Protezione Civile, ore 07:40» | 181 |
+| «Protezione Civile, ieri ore 15:07» | 201 |
+| «Aeronautica Militare, yesterday 18:20» | 240,5 |
+
+### Cosa cambia
+
+- **La card dell'Aeronautica dice quando i livelli sono stati emessi**, dopo l'emittente, come quella
+  della Protezione Civile dice il suo bollettino: «Lombardia, fino alle 13:00 · Aeronautica Militare,
+  emesso alle 10:33». Il giorno solo se non è oggi («emesso ieri alle 18:20», «emesso gio 3 alle
+  18:20»), come «bollettino delle 07:40» (`AwarenessText.cardIssued`). Il foglio resta con «Emesso
+  oggi alle», perché lì la riga sta da sola.
+- **Il registro breve**, per tutte e due le card: «ore 10:33», «ieri ore 18:20», «gio 3, 18:20»
+  (`WarningText.issuedShort`, e `AwarenessText.issuedShort` che lo chiama), in inglese «10:33»,
+  «yesterday 18:20», «Thu 3, 18:20». Toglie «emesso» o «bollettino», mai il giorno. Il giorno
+  vecchio è «gio 3, 18:20» e non «gio 3 ore 18:20» perché la seconda frase a 360 dp non ci stava
+  (234,5 dp su 232).
+- **Le forme della seconda riga**: si disegna la prima che sta, prima quelle con meno righe e, a
+  parità di righe, la frase intera prima di quella breve. Per l'Aeronautica: una riga (il tablet);
+  regione e ora sopra emittente e ora di emissione per intero (da circa 384 dp); lo stesso in breve
+  (360 dp); la regione sopra la sua ora, con l'ora di emissione intera e poi breve (una regione
+  lunga); e solo dove nessuna delle due sta, l'ora sotto l'emittente. Per la Protezione Civile la
+  forma breve sta fra «i giorni sopra la fonte» e «la fonte in due», che prima arrivava già a 360 dp
+  («Protezione Civile,» / «bollettino delle 07:40»). **L'emittente e la sua ora stanno su una
+  riga** su ogni telefono col carattere di sistema, e la frase intera resta dove sta: a 412 dp si
+  legge ancora «bollettino di ieri alle 15:07».
+- **La Protezione Civile cambia anche lei**, per l'uniformità chiesta: senza la forma breve, a
+  360 dp le due card una sotto l'altra avrebbero spezzato l'emittente una sì e una no.
+- **«Non leggibili» al 130%** andava a capo dentro «Aeronautica / Militare», ed era così anche
+  prima: ora la regione sta sopra l'emittente.
+- **TalkBack** legge sempre la frase intera, l'ora di emissione per intero.
+- Le stringhe nuove: `awareness_card_issued_*`, `issued_short_*`, `warning_banner_source_short`,
+  `awareness_banner_source(_stacked)`, `awareness_banner_issuer`,
+  `awareness_banner_detail_unread_stacked`; `awareness_banner_detail(_stacked/_split)` prendono
+  l'emittente come argomento. DESIGN §8.13 e §8.13b, CHANGELOG.
+
+### Cosa resta più lungo di una riga
+
+- **Con il testo grande** (130%) a 360 e a 412 dp l'ora va sotto l'emittente, in tutte e due le
+  card: anche la forma breve non ci sta (199 × 1,3 = 259 dp su 232). Va a capo alla virgola, mai
+  dentro un nome.
+- **In inglese a 360 dp**, l'Aeronautica di ieri: «yesterday 18:20» porta la frase a 240,5 dp su
+  232 e l'ora va sotto l'emittente. In italiano non succede. Accorciare «yesterday» vorrebbe dire
+  un'abbreviazione, e non ne usiamo.
+
+### Come è stato verificato
+
+- `AwarenessTextTest` («the card says when the levels were issued, whole and short…», e le stringhe
+  nuove nel controllo «nothing says allerta») e `WarningTextTest` («the short issue time keeps the
+  day when it is not today»).
+- **Disegnate in Robolectric**, da un test di prova non salvato, tutte e due le card (oggi, ieri,
+  un giorno prima, una regione lunga, non leggibili) a 360, 384, 393, 412 e 800 dp, in inglese a
+  360, 412 e 800, al 130% a 360 e 412, di notte a 393. Guardate tutte.
+- **Il README** non cambia: la registrazione di Milano non ha allerte né livelli.
 - **Non fatto**: il telefono; si aggiunge alla casella del 20.6.

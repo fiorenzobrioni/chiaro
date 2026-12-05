@@ -1529,6 +1529,15 @@
     <string name="warning_banner_detail_stacked">%1$s\n%2$s</string>
     <string name="warning_banner_source">Protezione Civile, bollettino %1$s</string>
     <string name="warning_banner_source_stacked">Protezione Civile,\nbollettino %1$s</string>
+    <!-- L'emittente e la sua ora sulle card dove la frase intera non sta su una riga
+         (5 dic 2026): l'emittente, una virgola e l'ora nel registro breve qui sotto, perché
+         la riga resti una riga invece di spezzarsi al suo interno. -->
+    <string name="warning_banner_source_short">Protezione Civile, %1$s</string>
+    <!-- Il registro breve di un'ora di emissione, per le due card: l'ora sola oggi, il
+         giorno solo se non è oggi, come fa la frase intera. -->
+    <string name="issued_short_today">ore %1$s</string>
+    <string name="issued_short_yesterday">ieri ore %1$s</string>
+    <string name="issued_short_day">%1$s, %2$s</string>
     <!-- Quando il bollettino è stato emesso, con la sua preposizione dentro: il giorno
          si dice solo se non è oggi (committente, 11 set 2026). La sola ora, che era
          quel che stampavamo, faceva leggere «delle 15:07» a mezzogiorno per un
@@ -1570,10 +1579,19 @@
     <string name="awareness_from_today">dalle %1$s</string>
     <string name="awareness_from_tomorrow">da domani alle %1$s</string>
     <string name="awareness_from_day">da %1$s alle %2$s</string>
-    <string name="awareness_banner_detail">%1$s, %2$s · Aeronautica Militare</string>
-    <string name="awareness_banner_detail_stacked">%1$s, %2$s\nAeronautica Militare</string>
-    <string name="awareness_banner_detail_split">%1$s,\n%2$s\nAeronautica Militare</string>
+    <string name="awareness_banner_detail">%1$s, %2$s · %3$s</string>
+    <string name="awareness_banner_detail_stacked">%1$s, %2$s\n%3$s</string>
+    <string name="awareness_banner_detail_split">%1$s,\n%2$s\n%3$s</string>
+    <string name="awareness_banner_issuer">Aeronautica Militare</string>
+    <string name="awareness_banner_source">Aeronautica Militare, %1$s</string>
+    <string name="awareness_banner_source_stacked">Aeronautica Militare,\n%1$s</string>
+    <!-- Quando i livelli sono stati emessi, sulla card dopo l'emittente: il giorno solo se
+         non è oggi, come la card della Protezione Civile dice quello del suo bollettino. -->
+    <string name="awareness_card_issued_today">emesso alle %1$s</string>
+    <string name="awareness_card_issued_yesterday">emesso ieri alle %1$s</string>
+    <string name="awareness_card_issued_day">emesso %1$s alle %2$s</string>
     <string name="awareness_banner_detail_unread">%1$s · Aeronautica Militare</string>
+    <string name="awareness_banner_detail_unread_stacked">%1$s\nAeronautica Militare</string>
     <string name="awareness_day_today">oggi</string>
     <string name="awareness_day_tomorrow">domani</string>
     <string name="awareness_day_yesterday">ieri</string>

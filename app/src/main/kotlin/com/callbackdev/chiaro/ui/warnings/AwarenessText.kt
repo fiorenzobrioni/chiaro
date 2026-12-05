@@ -209,6 +209,45 @@ object AwarenessText {
         }
     }
 
+    /**
+     * When the levels were issued, as the card on Today says it after the issuer: «emesso
+     * alle 10:33», «emesso ieri alle 18:20», «emesso gio 3 alle 18:20» (committente, 5 dic
+     * 2026). The day only when it is not today, as the Protezione Civile's card says its
+     * bulletin's («bollettino delle 07:40»): on the card the issuer is the subject and the
+     * hour of today needs no day, where the sheet's line, standing alone, does ([issued]).
+     */
+    fun cardIssued(
+        context: Context,
+        instant: Instant,
+        today: LocalDate,
+        zone: ZoneId,
+        timeFmt: DateTimeFormatter,
+        locale: Locale
+    ): String {
+        val local = LocalDateTime.ofInstant(instant, zone)
+        val time = local.format(timeFmt)
+        return when (local.toLocalDate()) {
+            today -> context.getString(R.string.awareness_card_issued_today, time)
+            today.minusDays(1) -> context.getString(R.string.awareness_card_issued_yesterday, time)
+            else -> context.getString(R.string.awareness_card_issued_day, day(local.toLocalDate(), locale), time)
+        }
+    }
+
+    /**
+     * [cardIssued] in the short register, for a card too narrow for it: «ore 10:33», «ieri
+     * ore 18:20», «gio 3, 18:20», the Protezione Civile's card's ([WarningText.issuedShort]).
+     * At 360dp «Aeronautica Militare, emesso alle 10:33» is 254dp of a 232dp line, and
+     * «Aeronautica Militare, ore 10:33» is 199.
+     */
+    fun issuedShort(
+        context: Context,
+        instant: Instant,
+        today: LocalDate,
+        zone: ZoneId,
+        timeFmt: DateTimeFormatter,
+        locale: Locale
+    ): String = WarningText.issuedShort(context, LocalDateTime.ofInstant(instant, zone), today, timeFmt, locale)
+
     /** Where a window ends: [time] null is the midnight that closes [date]. */
     private class End(val date: LocalDate, val time: LocalTime?)
 

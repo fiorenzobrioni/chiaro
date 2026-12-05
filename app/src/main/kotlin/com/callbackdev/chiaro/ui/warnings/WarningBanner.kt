@@ -67,14 +67,22 @@ fun WarningBanner(
         .replaceFirstChar { it.titlecase(currentLocale()) }
     val issued = WarningText.issued(context, warnings.issuedAt, today, timeFmt)
     val source = stringResource(R.string.warning_banner_source, issued)
+    val sourceShort = stringResource(
+        R.string.warning_banner_source_short,
+        WarningText.issuedShort(context, warnings.issuedAt, today, timeFmt, currentLocale())
+    )
     val detail = stringResource(R.string.warning_banner_detail, days, source)
     // Where the line does not fit, it breaks where its phrases meet and never inside one
     // (committente, 5 dic 2026): on a phone it read «Oggi fino a mezzanotte · Protezione /
     // Civile, bollettino delle 07:40», and at 360dp left «07:40» alone on a third line. So the
-    // days over the source, then the source itself in two. Drawn only: TalkBack reads [detail].
+    // days over the source; then the source in the short register, «Protezione Civile, ore
+    // 07:40», so the issuer and its time stay one line as on the Aeronautica Militare's card
+    // under it; and only where even that does not fit (a large font), the source in two.
+    // Drawn only: TalkBack reads [detail], the whole phrase.
     val details = listOf(
         detail,
         stringResource(R.string.warning_banner_detail_stacked, days, source),
+        stringResource(R.string.warning_banner_detail_stacked, days, sourceShort),
         stringResource(
             R.string.warning_banner_detail_stacked, days,
             stringResource(R.string.warning_banner_source_stacked, issued)

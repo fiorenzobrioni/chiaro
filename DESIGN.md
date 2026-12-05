@@ -3882,11 +3882,18 @@ gialla per rischio idrogeologico", ordered by level and then by the issuer's own
 **Where a line does not fit, it breaks where its phrases meet, never inside one** (the
 committente, 5 dic 2026: «attenzionare agli a capo indesiderati»). The title is set
 `balanced()`, lines of about one width: "Allerta gialla per / rischio idraulico", not
-"Allerta gialla per rischio / idraulico". The second line is a `FittingText` of three forms, the
+"Allerta gialla per rischio / idraulico". The second line is a `FittingText` of four forms, the
 first that fits: on one line; the days over the source ("Oggi fino a mezzanotte" / "Protezione
-Civile, bollettino delle 07:40"); the source itself in two ("Protezione Civile," / "bollettino
-delle 07:40"). It had read "… · Protezione / Civile, …", and at 360dp left "07:40" alone. The
-AwarenessBanner under it breaks the same way (§8.13b). **One** TalkBack announcement for the
+Civile, bollettino delle 07:40"); the days over the source in the **short register** ("Protezione
+Civile, ore 07:40", "…, ieri ore 15:07", "…, sab 5, 15:07": `WarningText.issuedShort`, the day
+only when it is not today, as the whole phrase); and only where even that does not fit (a large
+font), the source itself in two ("Protezione Civile," / "bollettino delle 07:40"). It had read
+"… · Protezione / Civile, …", and at 360dp left "07:40" alone. **The issuer and its time are one
+line** on every phone at the system's font (the committente, 5 dic 2026: «tutto su una riga»):
+"Protezione Civile, bollettino delle 07:40" is 256dp and the line at 360dp is 232, where "…, ore
+07:40" is 181 and "…, ieri ore 15:07" 201. The whole phrase wherever it fits, the short one only
+where it does not, so a reader at 412dp still reads "bollettino di ieri alle 15:07" (282 of 284).
+The AwarenessBanner under it breaks the same way, with the same short register (§8.13b). **One** TalkBack announcement for the
 whole thing, never four, which reads the line whole whatever form is drawn. It is drawn only when the
 highest level over the days still ahead is at least yellow and the bulletin has not
 expired; green is not announced here at all (§1.1), it is answered in Avvisi where somebody
@@ -4002,13 +4009,32 @@ here, «Allerta» and «Protezione Civile» there, the alert's always first.
 The first line is the sentence — "Livello giallo per nebbia", and with more than one grade a
 clause a level, the highest first: "Livello arancione per vento, giallo per neve e ghiaccio e
 nebbia". **Never "Allerta"**: that word is the banner's above it (`AwarenessTextTest` holds it).
-The second line is where, when and who: "Lombardia, fino alle 13:00 · Aeronautica Militare". The
-region is always there: the level is the region's. Where the card is too narrow for it, which on
-a phone is most days, the issuer goes on a line of its own, without the dot ("Lombardia, dalle
-12:40" over "Aeronautica Militare", a `FittingText`, 5 dic 2026), and with a long region and a
-long hour each on its own ("Friuli-Venezia Giulia," / "fino a domani alle 13:00" / "Aeronautica
-Militare"): the line had wrapped wherever the width fell, "Aeronautica / Militare". The
-WarningBanner's line breaks the same way (§8.13). TalkBack reads the one line either way. The
+The second line is where, when, who and **when it was issued**: "Lombardia, fino alle 13:00 ·
+Aeronautica Militare, emesso alle 10:33", as the banner above says its bulletin's (the committente,
+5 dic 2026: «aggiungi anche l'ora di emissione»; `AwarenessText.cardIssued`, the day only when it is
+not today: "emesso ieri alle 18:20", "emesso gio 3 alle 18:20"). The region is always there: the
+level is the region's. Where the card is too narrow for it, which on a phone is most days, a
+`FittingText` takes the first form that fits, fewer lines first and the whole phrase before the
+short one at the same count:
+
+1. on one line (a tablet);
+2. the region and the hour over the issuer and its time ("Lombardia, dalle 12:40" / "Aeronautica
+   Militare, emesso alle 10:33", from about 384dp);
+3. the same with the time in the **short register** of the banner above ("Aeronautica Militare,
+   ore 10:33", "…, ieri ore 18:20", "…, gio 3, 18:20"; `AwarenessText.issuedShort`), at 360dp,
+   where the whole phrase is 254dp of a 232dp line and the short one 199;
+4. and 5. for a long region and a long hour, the region over the hour ("Friuli-Venezia Giulia," /
+   "fino a domani alle 13:00"), with the whole time and then the short one;
+6. and 7. only where neither register fits (a large font on a narrow phone, or English at 360dp,
+   whose "yesterday 18:20" is 240dp), the time under the issuer ("Aeronautica Militare," /
+   "emesso ieri alle 18:20"), the region and its hour split only if they must too.
+
+**The issuer and its time are one line** in all but the last two, as the banner's, so that the
+two cards read alike (the committente: «uniformità e pulizia visiva»). The short register drops
+"emesso", never the day: "ore 10:33" is today's, any other day says itself. The line had wrapped
+wherever the width fell, "Aeronautica / Militare". A region nothing could be read of has no time to
+say: "Lombardia · Aeronautica Militare", or the issuer under the region at a large font. TalkBack
+reads the whole line, the issue time whole, whatever form is drawn. The
 hour is the one a reader says: the issuer's 12:59 is "fino alle 13:00", its 23:59 is "fino a
 mezzanotte" of the day it covers, never "00:00" of the day after. The level is a word before it is a colour, as everywhere (§2.3).
 

@@ -19,7 +19,8 @@ sections are a normal size and live here alone.
 - **The Aeronautica Militare's levels, in Italy.** Fog, wind, snow and ice, thunderstorms, heat
   and cold: the levels the Servizio Meteorologico dell'Aeronautica Militare publishes for each
   region now appear on Today, under the Protezione Civile's warning: «Livello giallo per nebbia»
-  with «Lombardia, fino alle 13:00 · Aeronautica Militare» (in English «Yellow level for fog»).
+  with «Lombardia, fino alle 13:00 · Aeronautica Militare, emesso alle 10:33» (in English «Yellow
+  level for fog»).
   They hold for a whole region and say how intense the phenomenon will be, which is the general
   picture somebody wants before driving across it; they are not the official alert, which stays
   the Protezione Civile's, and the app never calls them one. The row is drawn as the warning's,
@@ -34,8 +35,10 @@ sections are a normal size and live here alone.
   Militare». A yellow arrives without a sound, and none of them rings at night. An orange or a
   red also leads Today's sentence when the place's own forecast has nothing severe to say
   first: «Lombardia: livello arancione per vento, oggi», and so does the widgets' sentence, in a
-  shorter form: «Livello arancione per vento · Lombardia». The sheet behind the row says under
-  its title when the levels were issued, «Emesso oggi alle 10:33», and carries the Aeronautica
+  shorter form: «Livello arancione per vento · Lombardia». The row says when the levels were
+  issued, as the warning's says its bulletin's: «Aeronautica Militare, emesso alle 10:33», or
+  «Aeronautica Militare, ore 10:33» on a narrow phone, on one line. The sheet behind the row says
+  it under its title, «Emesso oggi alle 10:33», and carries the Aeronautica
   Militare's own text, as it wrote it. Read through
   MeteoAlarm only when one of your places is in Italy: every ten minutes while Today or Alerts
   is open, at most once an hour in the background, so a notification can arrive up to an hour
@@ -143,7 +146,8 @@ sections are a normal size and live here alone.
   bollettino delle 07:40», and on a narrow phone it left «07:40» alone on a line. Now it breaks
   where its phrases meet, the days over the source; and its title is set in lines of about one
   width, so «idraulico» no longer stands alone under «Allerta gialla per rischio». The same on
-  Alerts' answer.
+  Alerts' answer. On a narrow phone, where «Protezione Civile, bollettino delle 07:40» does not
+  fit, the card says «Protezione Civile, ore 07:40», so the issuer and its time stay on one line.
 - **A livelier sky on the widgets.** On «The sky now» background a widget no longer lays a grey
   veil over the sky: each colour is darkened in its own hue, only as far as the words need. A
   golden hour stays amber, a blue hour violet, a night deep blue, with nearly twice the colour on

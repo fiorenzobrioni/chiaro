@@ -83,17 +83,54 @@ fun AwarenessBanner(
     val whenPhrase = awareness.hazards.firstOrNull()?.let { first ->
         AwarenessText.whenPhrase(context, first.peak, now, zone, timeFmt, locale)
     }
-    val detail = whenPhrase?.let { stringResource(R.string.awareness_banner_detail, awareness.region, it) }
+    // The issuer with the time it issued the levels (committente, 5 dic 2026), as the
+    // Protezione Civile's card carries its bulletin's: «Aeronautica Militare, emesso alle
+    // 10:33», or «…, ore 10:33» where that does not fit. Null only for a region nothing could
+    // be read of, which has no time to say and keeps the issuer alone.
+    val today = now.atZone(zone).toLocalDate()
+    val sent = awareness.sentAt
+    val source = sent?.let {
+        stringResource(
+            R.string.awareness_banner_source, AwarenessText.cardIssued(context, it, today, zone, timeFmt, locale)
+        )
+    } ?: stringResource(R.string.awareness_banner_issuer)
+    val sources = listOfNotNull(
+        source,
+        sent?.let {
+            stringResource(
+                R.string.awareness_banner_source, AwarenessText.issuedShort(context, it, today, zone, timeFmt, locale)
+            )
+        }
+    )
+    val detail = whenPhrase?.let { stringResource(R.string.awareness_banner_detail, awareness.region, it, source) }
         ?: stringResource(R.string.awareness_banner_detail_unread, awareness.region)
     // Where the line does not fit, it breaks where its phrases meet and never inside one
     // (committente, 5 dic 2026), as [WarningBanner]'s does: on a phone it read «Lombardia,
-    // dalle 12:40 · Aeronautica / Militare». The region and the hour over the issuer, then,
-    // for a long region and a long hour, each on its own line. Drawn only: TalkBack reads
-    // [detail].
-    val details = listOf(detail) + listOfNotNull(
-        whenPhrase?.let { stringResource(R.string.awareness_banner_detail_stacked, awareness.region, it) },
-        whenPhrase?.let { stringResource(R.string.awareness_banner_detail_split, awareness.region, it) }
-    )
+    // dalle 12:40 · Aeronautica / Militare». So the region and the hour over the issuer and
+    // its time, then the time in the short register, then, for a long region and a long
+    // hour, the region over the hour with the same two: fewer lines first, and the whole
+    // phrase before the short one at the same count. The issuer and its time stay one line
+    // in all of them; only where neither register fits (a large font on a narrow phone) does
+    // the time go under the issuer, and the region and its hour split only if they must too.
+    // Drawn only: TalkBack reads [detail], the whole phrase.
+    val details = if (whenPhrase == null) {
+        // At a large font «Lombardia · Aeronautica / Militare»: the region over the issuer.
+        listOf(detail, stringResource(R.string.awareness_banner_detail_unread_stacked, awareness.region))
+    } else {
+        val stacked = R.string.awareness_banner_detail_stacked
+        val split = R.string.awareness_banner_detail_split
+        val sourceInTwo = sent?.let {
+            stringResource(
+                R.string.awareness_banner_source_stacked,
+                AwarenessText.cardIssued(context, it, today, zone, timeFmt, locale)
+            )
+        }
+        listOf(detail) +
+            listOf(stacked, split).flatMap { form -> sources.map { stringResource(form, awareness.region, whenPhrase, it) } } +
+            listOfNotNull(sourceInTwo).flatMap { inTwo ->
+                listOf(stacked, split).map { form -> stringResource(form, awareness.region, whenPhrase, inTwo) }
+            }
+    }
     Surface(
         onClick = onOpen,
         color = palette.container,
