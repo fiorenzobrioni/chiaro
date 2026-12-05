@@ -1,0 +1,61 @@
+# The radar against the METARs and the model's hour (PLANNING, Fase 22, step 22.1).
+#
+# The radar itself is downloaded where the Protezione Civile's API answers (a session, or the
+# committente's PC): tools/measure_radar.py writes it with the METARs under tools/measurements/.
+# What a shared address cannot get is Open-Meteo's archive of best_match, which answers 429 to a
+# container: this runner, with an address of its own, adds the model's hour, its probability and
+# its quarter of an hour to every radar-metar-*.json.gz that lacks them, and commits the file to
+# the branch that asked. Triggered by a push that touches the script or this file, or by hand.
+# It never builds or ships anything: it only downloads a public forecast.
+name: Measure radar
+
+on:
+  push:
+    # Branches only: a tag's commit cannot be pushed back.
+    branches:
+      - "**"
+    paths:
+      - tools/measure_radar.py
+      - .github/workflows/measure-radar.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: measure-radar-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Add the model to the files that lack it
+        run: |
+          status=0
+          for f in tools/measurements/radar-metar-*.json.gz; do
+            [ -e "$f" ] || continue
+            period=$(basename "$f" .json.gz); period=${period#radar-metar-}
+            python3 tools/measure_radar.py --start "${period:0:10}" --end "${period:11:10}" --add-model || status=1
+          done
+          exit $status
+
+      # Committed even when a station failed: what did arrive is kept, and the next run adds the rest.
+      - name: Commit the measurement to this branch
+        if: always() && github.ref_type == 'branch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/measurements
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+          else
+            git commit -m "Measurement of the radar: the model's hour, $(date -u +%Y-%m-%dT%H:%MZ)"
+            # The branch may move while the model downloads: the file is the runner's alone.
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
