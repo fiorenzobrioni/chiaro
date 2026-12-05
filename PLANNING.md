@@ -498,9 +498,10 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **20.5, la misura** (archivio 19, «20.5 — La sonda e la registrazione dei livelli», «Quel che resta»): dopo il merge, il primo sguardo del workflow `Record awareness` sul ramo `measurements/awareness-it`; dopo tre settimane almeno, `analyze_awareness.py` sul file, il nord per primo: quanti giorni il giallo per nebbia è acceso per regione, POD, FAR e CSI per ora e per giorno contro i METAR, e le ore del feed. Con quei numeri si rilegge la riga discreta del giallo (se acceso quasi sempre o sbagliato quasi sempre), `AwarenessEngine.StaleAfter` (sei ore, un giudizio) e se l'età di `<updated>` può fare da sentinella nella sonda; poi si decide se il workflow resta o va via. L'archivio di MeteoAlarm non serve: sta dietro un accesso («L'archivio di MeteoAlarm sta dietro un accesso», 4 dic 2026), e la registrazione in avanti resta la strada. **Non si fa** (4 dic 2026, il committente: «Non farei un check con misure per la nebbia»; «I livelli dell'Aeronautica così come sono»): i livelli si mostrano così come l'emittente li scrive, la registrazione e l'analisi sono tolte, la sonda resta.
 - [x] **20.6** La chiusura: le condizioni d'uso di MeteoAlarm rilette prima della release, il testo dell'emittente per livello nel foglio (se regge), le immagini del README se c'è qualcosa da mostrare, la rilettura (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.6 — La chiusura della Fase 20»): il testo dell'Aeronautica nel foglio, la frase sui ritardi, dieci minuti a schermo, «Cosa vuol dire» accorciata nel foglio e tolta dalla notifica; nessuna immagine nuova nel README.
 - [ ] **20.6, sul telefono** (archivio 19, «20.6 — La chiusura della Fase 20», «Come è stato verificato, e cosa no»): il foglio di un giallo per nebbia con «Cosa vuol dire» in due frasi, sotto il divisore il testo dell'Aeronautica in italiano (e in inglese con l'app in inglese), la fonte con l'ora di emissione, la frase sui ritardi, di giorno e di notte; l'ora di emissione sotto il titolo e non più in fondo, il ripiego su due righe di una regione lunga
-(«L'ora di emissione in alto, e la riga dell'Aeronautica allineata», 5 dic 2026), e su Oggi la riga
-dell'Aeronautica sotto quella della Protezione Civile, i due triangoli su un asse e i testi su una
-linea, il dettaglio che va a capo solo prima di «Aeronautica Militare»;
+(«L'ora di emissione in alto, e la riga dell'Aeronautica allineata», 5 dic 2026), e su Oggi le due
+card della stessa famiglia, gialla anche quella dell'Aeronautica, che vanno a capo solo fra una
+frase e l'altra, e su Avvisi le due risposte gialle separate («Le due card dei pericoli, una famiglia
+sola», 5 dic 2026);
 la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti più di dieci minuti in un giorno di emissione che prendono il livello nuovo senza un tocco; e la riga dell'Aeronautica su Oggi a ogni rientro, da un'altra schermata e dopo aver chiuso l'app, senza refresh («Oggi perdeva la riga dell'Aeronautica al rientro», 4 dic 2026).
 - [ ] **21.1** Il conto e la misura: quante righe avrebbe la card, giorno per giorno, e se la frase di oggi regge. Nessuna riga di codice dell'app (archivio 19, Fase 21, «21.1»).
 - [ ] **21.2** Il motore: `DayBrief` in `:core:domain`, uno per la card e per le due sintesi; i testi delle notifiche non cambiano di un carattere (archivio 19, Fase 21, «21.2»).
@@ -942,6 +943,70 @@ non c'è, e di quella della Protezione Civile quando c'è.
   (Lombardia, Friuli-Venezia Giulia, in italiano e in inglese, con il testo al 130%), a 412 dp
   (Trentino-Alto Adige), a 640 dp (il foglio sul tablet); Oggi a 360 e 384 dp e su un tablet di
   1333 × 834 dp (quello dello screenshot), senza avvisi, con uno e con tutti e due. Guardati.
-- La suite intera e il lint: sotto.
+- La suite intera (3 883 test, nessuno fallito) e il lint: passano.
 - **Il README** non cambia: la registrazione di Milano non ha livelli, come al 20.6.
 - **Non fatto**: il telefono. Va nella casella del 20.6, in «Aperto».
+
+## Le due card dei pericoli, una famiglia sola (committente, 5 dic 2026)
+
+Il committente, guardate le card disegnate nella sezione sopra: «potremmo uniformarle per farle stare
+bene graficamente? Tu cosa ne pensi? Tieni come modello la card delle allerte della Protezione
+Civile e sistema l'altra in modo che siano omogenee l'icona dell'allerta, i colori, la formattazione
+con attenzione agli a capo indesiderati e altro se noti differenze».
+
+**Cambia** la regola della Fase 20 «Un giallo è un fatto del giorno, non l'allarme della pagina»
+(archivio 19, «Fase 20 — I livelli dell'Aeronautica Militare: la decisione del 9 settembre cambia»,
+«La decisione che cambia»), e con lei «Il segno al posto del distintivo» (archivio 19) per Oggi e
+per Avvisi.
+
+### Il parere dato
+
+D'accordo su tutto, con un costo da dire. Le card erano due famiglie: fondo, inchiostro, segno
+(32 dp contro 24) e a capo diversi. Il giallo quieto aveva una ragione, la frequenza: un giallo per
+nebbia sulla pianura c'è per molte mattine d'inverno, e una superficie gialla piena ogni mattina
+può smettere di essere letta. Uniformarle rinuncia a quella ragione. Le due voci restano distinte
+per quel che dicono, mai le stesse parole («Livello» e «Aeronautica Militare» contro «Allerta» e
+«Protezione Civile»), e l'allerta resta prima. Se l'inverno mostra la stanchezza, la strada indietro
+è scritta in DESIGN §8.13b.
+
+### Cosa cambia
+
+- **La card dell'Aeronautica è disegnata come quella della Protezione Civile, a ogni livello**: il
+  contenitore del livello, il suo inchiostro per il triangolo (`ic_warning` a 24 dp, al suo posto),
+  per le due righe e per la freccia. Il giallo è il giallo dell'allerta. «Non leggibili» è la stessa
+  card in `unknown`.
+- **Il titolo di «non leggibili»** diventa «Segnalazioni non leggibili» («Notices could not be
+  read»): l'emittente sta già nella seconda riga, e nel titolo il suo nome era dove il telefono
+  andava a capo («dell'Aeronautica / Militare»).
+- **Gli a capo, in tutte e due le card**:
+  - **i titoli** a righe di larghezza simile (`balanced()`, che l'app usa già per i testi brevi):
+    «Allerta gialla per / rischio idraulico», «Livello rosso per / neve e ghiaccio», dove prima
+    restavano soli «idraulico» e «ghiaccio»;
+  - **la seconda riga** va a capo dove le sue frasi si incontrano: la Protezione Civile in tre forme,
+    la prima che sta (una riga; i giorni sopra la fonte; la fonte in due, «Protezione Civile,» sopra
+    «bollettino delle 07:40»), l'Aeronautica in tre (una riga; la regione e l'ora sopra l'emittente;
+    regione, ora ed emittente ciascuna sulla sua riga, per una regione e un'ora lunghe). Prima la
+    Protezione Civile andava a capo dentro «Protezione / Civile» e a 360 dp lasciava «07:40» da solo.
+  - `FittingText` ora misura ogni riga di un candidato che ne ha più d'una (misurava la prima).
+- **Avvisi**, per la stessa regola: il riquadro dell'Aeronautica nella card in alto prende il colore
+  del livello anche in giallo, con il triangolo dell'allerta. **Due risposte colorate stanno a 2 dp**,
+  il fondo della card fra loro, come i segmenti di un gruppo: disegnato, il giallo dell'allerta e il
+  giallo dell'Aeronautica si toccavano e facevano un blocco giallo solo, cioè due voci lette come
+  una. La risposta grande di Avvisi va a capo bilanciata anche lei («Allerta gialla per / rischio
+  idraulico»).
+- `LevelSign` resta solo per «non leggibili» su Avvisi, dove non c'è un contenitore.
+- **I testi**: la guida in Avvisi («Un giallo sta su una riga discreta…» diventa «Ogni livello
+  prende il suo colore, come l'allerta…»), DESIGN §8.13 e §8.13b, VISION §5.2, CLAUDE.md («Two
+  voices»), CHANGELOG.
+
+### Come è stato verificato
+
+- **Disegnate in Robolectric**, da un test di prova non salvato, tutte e due le card in tutti gli
+  stati (giallo, arancione con il bollettino di ieri, rosso, regione lunga con l'ora di domani, non
+  leggibili) a 360, 393 e 412 dp, a 700 dp, in inglese, con il testo al 130%, di giorno e di notte;
+  Oggi sul telefono di giorno e di notte e sul tablet; Avvisi con le due risposte gialle. Guardate:
+  nessuna parola sola, nessun nome spezzato, i triangoli e i testi allineati.
+- `AwarenessTextTest` con il titolo nuovo di «non leggibili». La suite intera e il lint: sotto.
+- **Il README** non cambia: la registrazione di Milano non ha allerte né livelli, e la risposta
+  «No warnings» di Avvisi sta su una riga.
+- **Non fatto**: il telefono; si aggiunge alla casella del 20.6.

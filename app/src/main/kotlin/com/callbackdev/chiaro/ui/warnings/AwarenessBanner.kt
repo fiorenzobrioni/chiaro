@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -44,6 +43,7 @@ import com.callbackdev.chiaro.ui.components.FittingText
 import com.callbackdev.chiaro.ui.format.currentLocale
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import com.callbackdev.chiaro.ui.theme.GroupCorner
+import com.callbackdev.chiaro.ui.theme.balanced
 import com.callbackdev.chiaro.ui.theme.VerdictColors
 import com.callbackdev.chiaro.ui.warnings.WarningText.colors
 import java.time.Instant
@@ -54,15 +54,17 @@ import java.time.format.DateTimeFormatter
  * The Aeronautica Militare's awareness for the place's region, as one surface on Today under
  * the Protezione Civile's banner (Fase 20, 4 dic 2026; DESIGN §8.13b).
  *
- * The same two lines as [WarningBanner] — what and how much, then where, when and who — and
- * a different weight on purpose. **A yellow sits on the page's own card ground**, with only
- * its sign in the level's colours ([LevelSign]): a level over a whole region, yellow for fog on
- * many days of a winter in the plain, is a fact of the day and not the page's alarm, and a full
- * yellow surface every morning is one nobody reads by February. **An orange or a red takes the
- * level's container**, as the Dipartimento's banner does: those are the days it is rare.
+ * **Drawn as [WarningBanner] is, at every level** (committente, 5 dic 2026): the level's
+ * container as the ground, its ink for the mark, both lines and the chevron, the same 24dp
+ * mark in the same place, the same two lines breaking the same way. Until that day a yellow
+ * sat on the cards' own ground with a sign of its own, so that a yellow for fog on many winter
+ * days would not be a full yellow surface every morning; stacked under the Dipartimento's
+ * banner the two read as two families, and the committente chose the one family. What keeps
+ * the two voices apart is what they say, and it is never the same: «Livello giallo» and
+ * «Aeronautica Militare» here, «Allerta gialla» and «Protezione Civile» there.
  *
- * A region with entries none of which could be read draws too, on the card ground and with
- * no level: «not readable» is the honest form of what would otherwise be a silence.
+ * A region with entries none of which could be read draws too, in `unknown`, with no level:
+ * «not readable» is the honest form of what would otherwise be a silence.
  */
 @Composable
 fun AwarenessBanner(
@@ -75,28 +77,26 @@ fun AwarenessBanner(
 ) {
     val context = LocalContext.current
     val locale = currentLocale()
-    val level = awareness.maxLevel
-    val loud = level >= WarningLevel.ORANGE
-    val palette = level.colors
-    val ground = if (loud) palette.container else MaterialTheme.colorScheme.surfaceContainer
-    val ink = if (loud) palette.ink else MaterialTheme.colorScheme.onSurface
-    val quiet = if (loud) palette.ink else MaterialTheme.colorScheme.onSurfaceVariant
+    // No level (unread) is NONE, whose colours are `unknown`: the one hueless pair.
+    val palette = awareness.maxLevel.colors
     val headline = AwarenessText.sentence(context, awareness)
     val whenPhrase = awareness.hazards.firstOrNull()?.let { first ->
         AwarenessText.whenPhrase(context, first.peak, now, zone, timeFmt, locale)
     }
     val detail = whenPhrase?.let { stringResource(R.string.awareness_banner_detail, awareness.region, it) }
         ?: stringResource(R.string.awareness_banner_detail_unread, awareness.region)
-    // The same line with the issuer on a line of its own, for a card too narrow for both
-    // (committente, 5 dic 2026): on a phone the line wrapped inside the issuer's name,
-    // «Lombardia, dalle 12:40 · Aeronautica / Militare». Drawn only; what is spoken is [detail].
-    val details = listOfNotNull(
-        detail,
-        whenPhrase?.let { stringResource(R.string.awareness_banner_detail_stacked, awareness.region, it) }
+    // Where the line does not fit, it breaks where its phrases meet and never inside one
+    // (committente, 5 dic 2026), as [WarningBanner]'s does: on a phone it read «Lombardia,
+    // dalle 12:40 · Aeronautica / Militare». The region and the hour over the issuer, then,
+    // for a long region and a long hour, each on its own line. Drawn only: TalkBack reads
+    // [detail].
+    val details = listOf(detail) + listOfNotNull(
+        whenPhrase?.let { stringResource(R.string.awareness_banner_detail_stacked, awareness.region, it) },
+        whenPhrase?.let { stringResource(R.string.awareness_banner_detail_split, awareness.region, it) }
     )
     Surface(
         onClick = onOpen,
-        color = ground,
+        color = palette.container,
         shape = RoundedCornerShape(GroupCorner),
         modifier = modifier
             .fillMaxWidth()
@@ -109,37 +109,23 @@ fun AwarenessBanner(
                 .defaultMinSize(minHeight = 56.dp)
                 .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp)
         ) {
-            if (loud) {
-                Icon(
-                    painter = painterResource(ChiaroIcons.warningMarkRes()),
-                    contentDescription = null, // the surface's own semantics say it
-                    tint = palette.ink,
-                    modifier = Modifier.size(24.dp)
-                )
-            } else {
-                // No level (unread) wears `unknown`. The sign is drawn at its 32dp and laid out
-                // in the mark's 24 (committente, 5 dic 2026), centred where the mark is: under
-                // the Protezione Civile's banner the two marks stand on one axis and the two
-                // texts start on one line, where the sign's own width had pushed this one 8dp
-                // to the right of the other.
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(24.dp).wrapContentSize(unbounded = true)
-                ) {
-                    LevelSign(palette)
-                }
-            }
+            Icon(
+                painter = painterResource(ChiaroIcons.warningMarkRes()),
+                contentDescription = null, // the surface's own semantics say it
+                tint = palette.ink,
+                modifier = Modifier.size(24.dp)
+            )
             Column(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                Text(headline, style = MaterialTheme.typography.titleMedium, color = ink)
-                FittingText(details, style = MaterialTheme.typography.bodyMedium, color = quiet)
+                Text(headline, style = MaterialTheme.typography.titleMedium.balanced(), color = palette.ink)
+                FittingText(details, style = MaterialTheme.typography.bodyMedium, color = palette.ink)
             }
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                 contentDescription = null, // the surface's own semantics say it opens
-                tint = quiet
+                tint = palette.ink
             )
         }
     }
@@ -313,6 +299,10 @@ internal fun AwarenessSheetBody(
  * shape: a mark drawn in the yellow alone stands 1.3:1 on the card's ground by day, and the
  * yellow is measured as a ground for its ink (DESIGN §2.3), never as an ink. By night the
  * pair turns over, a bright edge on a dark fill, and the sign is still the same sign.
+ *
+ * Since 5 dic 2026 a level is drawn on its own container everywhere, with the plain mark in
+ * its ink, as the Protezione Civile's is; the sign stays where there is no container to stand
+ * on, the «not readable» answer of Alerts, in `unknown`.
  *
  * The fill is the path of `ic_warning`'s triangle, on its 24 box; the drawing itself goes on
  * top untouched, so the two cannot drift apart without [SignTriangle] saying where.

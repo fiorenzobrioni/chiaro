@@ -75,7 +75,9 @@ class AwarenessTextTest {
     @Test
     fun `a region nothing could be read of says so`() {
         assertEquals(
-            "Segnalazioni dell'Aeronautica Militare non leggibili",
+            // The issuer is on the card's second line (5 dic 2026): in the title its name was
+            // where a phone broke the line, «dell'Aeronautica / Militare».
+            "Segnalazioni non leggibili",
             AwarenessText.sentence(context, place(unread = true))
         )
     }

@@ -3879,7 +3879,15 @@ banner opens the bulletin as the card does; it was `titleSmall` over `bodySmall`
 arancione per temporali", and with more than one grade "Allerta arancione per temporali,
 gialla per rischio idrogeologico", ordered by level and then by the issuer's own tie-break
 — over `bodySmall`: "Oggi fino a mezzanotte · Protezione Civile, bollettino delle 15:19".
-**One** TalkBack announcement for the whole thing, never four. It is drawn only when the
+**Where a line does not fit, it breaks where its phrases meet, never inside one** (the
+committente, 5 dic 2026: «attenzionare agli a capo indesiderati»). The title is set
+`balanced()`, lines of about one width: "Allerta gialla per / rischio idraulico", not
+"Allerta gialla per rischio / idraulico". The second line is a `FittingText` of three forms, the
+first that fits: on one line; the days over the source ("Oggi fino a mezzanotte" / "Protezione
+Civile, bollettino delle 07:40"); the source itself in two ("Protezione Civile," / "bollettino
+delle 07:40"). It had read "… · Protezione / Civile, …", and at 360dp left "07:40" alone. The
+AwarenessBanner under it breaks the same way (§8.13b). **One** TalkBack announcement for the
+whole thing, never four, which reads the line whole whatever form is drawn. It is drawn only when the
 highest level over the days still ahead is at least yellow and the bulletin has not
 expired; green is not announced here at all (§1.1), it is answered in Avvisi where somebody
 came to ask.
@@ -3968,31 +3976,28 @@ thirteen.
 **8.13b AwarenessBanner** and **AwarenessSheet** (Fase 20, 4 dic 2026) — the Aeronautica
 Militare's levels for the place's region, as they reach Today.
 
-One surface right under the WarningBanner (§8.13), and the same anatomy so the two read as one
-family: the full width of `PagePadding`, the 20dp `GroupCorner`, 56dp minimum height, a mark on
-the left, two lines (`titleMedium` over `bodyMedium`), the chevron. What differs is the weight,
-and it differs by level:
+One surface right under the WarningBanner (§8.13), **drawn as it is, at every level** (the
+committente, 5 dic 2026: «uniformarle», the Protezione Civile's card the model): the full width of
+`PagePadding`, the 20dp `GroupCorner`, 56dp minimum height, the warning mark at 24dp in the level's
+ink, two lines (`titleMedium`, set `balanced()`, over `bodyMedium`) in the same ink, the chevron,
+all on the level's container. A yellow is the banner's yellow, an orange its orange. What keeps the
+two voices apart is what they say, and it is never the same: «Livello» and «Aeronautica Militare»
+here, «Allerta» and «Protezione Civile» there, the alert's always first.
 
-- **Yellow is quiet.** The ground is `surfaceContainer`, the cards' own; the lines are
-  `onSurface` over `onSurfaceVariant`; the level is a **sign**, 32dp: the warning mark as it
-  stands on a road, its triangle filled with the level's container, its edge and its stroke in
-  the level's ink. A yellow for fog over a whole region is on for many days of a winter in the
-  plain: a full yellow surface every morning is one nobody reads by February, and it would
-  outshout a day the Protezione Civile says nothing. The yellow is never an ink here: a mark
-  drawn in the yellow alone stands at **1.3:1** on the card's ground by day (#FCC800 on #F1EDE8,
-  1.34; on the blue scheme's #E6EFF9, 1.35). So the fill carries the hue and the edge carries
-  the shape: the ink on the card (#5C4700, 7.7:1 by day; #F4C100, 9.8:1 by night) and on its own fill (5.7:1), the
-  measured pair of §2.3. By night the pair turns over, a bright edge (#F4C100) around a dark
-  fill, and it is the same sign. The first drawing (4 dic 2026, the same day) was a badge, a
-  28dp rounded square in the container with the mark at 16dp: on a phone it read as a button,
-  and the committente asked for the mark alone, as the rows of Alerts carry theirs. The sign is
-  drawn at 32dp and **laid out in the mark's 24**, centred where §8.13's mark is (5 dic 2026):
-  under the WarningBanner the two marks stand on one axis and the two texts start on one line;
-  laid out at its own width, the sign had pushed this text 8dp to the right of the other's.
-- **Orange and red are loud.** The level's container as the ground and its ink for both lines
-  and the mark at 24dp, exactly as §8.13: those are the days the level is rare.
-- **Not readable** (the region has entries, none could be read) draws the quiet row with the
-  sign in `unknown`, the one hueless pair: no level is not a level with a colour.
+- **Until 5 dic 2026 a yellow was quiet**: the cards' `surfaceContainer` with a **sign** of its
+  own, the mark's triangle filled with the yellow and edged in its ink (`LevelSign`; drawn yellow
+  alone, a mark stands at 1.3:1 on that ground, so the fill carried the hue and the edge the
+  shape). The reason was frequency: a yellow for fog over a whole region is on for many days of a
+  winter in the plain, and a full yellow surface every morning may stop being read. Stacked under
+  the WarningBanner the two read as two families, one icon 8dp wider than the other, two grounds,
+  two inks; the committente chose the one family, and the cost is that reason. If the winter shows
+  it, the road back is here.
+- **Not readable** (the region has entries, none could be read) draws the same card in `unknown`,
+  the one hueless pair: no level is not a level with a colour. Its title is «Segnalazioni non
+  leggibili»; the issuer is on its second line, where it was not split by a phone's width.
+- **On Alerts** (below) the same rule: every level on its container with the mark, and two
+  coloured answers stand **2dp apart**, as a group's segments do, the card's ground between them:
+  two yellows that touched read as one answer, and they are two voices.
 
 The first line is the sentence — "Livello giallo per nebbia", and with more than one grade a
 clause a level, the highest first: "Livello arancione per vento, giallo per neve e ghiaccio e
@@ -4000,10 +4005,12 @@ nebbia". **Never "Allerta"**: that word is the banner's above it (`AwarenessText
 The second line is where, when and who: "Lombardia, fino alle 13:00 · Aeronautica Militare". The
 region is always there: the level is the region's. Where the card is too narrow for it, which on
 a phone is most days, the issuer goes on a line of its own, without the dot ("Lombardia, dalle
-12:40" over "Aeronautica Militare", a `FittingText`, 5 dic 2026): the line had wrapped wherever
-the width fell, "Aeronautica / Militare". TalkBack reads the one line either way. The hour is
-the one a reader says: the issuer's 12:59 is "fino alle 13:00", its 23:59 is "fino a mezzanotte" of the day it covers, never
-"00:00" of the day after. The level is a word before it is a colour, as everywhere (§2.3).
+12:40" over "Aeronautica Militare", a `FittingText`, 5 dic 2026), and with a long region and a
+long hour each on its own ("Friuli-Venezia Giulia," / "fino a domani alle 13:00" / "Aeronautica
+Militare"): the line had wrapped wherever the width fell, "Aeronautica / Militare". The
+WarningBanner's line breaks the same way (§8.13). TalkBack reads the one line either way. The
+hour is the one a reader says: the issuer's 12:59 is "fino alle 13:00", its 23:59 is "fino a
+mezzanotte" of the day it covers, never "00:00" of the day after. The level is a word before it is a colour, as everywhere (§2.3).
 
 The **sheet** (a `ChiaroSheet`): the title "Fenomeni intensi"; under it, at `bodyMedium` in
 `onSurfaceVariant`, the region and the issuer ("Regione Lombardia · Aeronautica Militare", or the

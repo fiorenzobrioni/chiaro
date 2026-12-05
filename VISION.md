@@ -375,14 +375,15 @@ day.
 **The Aeronautica Militare's levels** sit right under it, in Italy, on the days the region has one
 (decided 4 dic 2026, §12.8; DESIGN §8.13b): a second voice, never a second alert. Two lines like
 the banner's — "Livello giallo per nebbia", then "Lombardia, fino alle 13:00 · Aeronautica
-Militare" — and a different weight on purpose: a yellow is a row on the cards' own ground with only
-its sign in the level's colors, because a yellow for fog over a whole region is a fact of many
-winter days and not the page's alarm; an orange or a red takes the level's color as the banner
-does. The word is never "allerta", which is the Protezione Civile's and the one the issuer's own
+Militare" — drawn as the banner is, at every level, a yellow included (the committente, 5 dic
+2026: the two cards one family). Until that day a yellow was a row on the cards' own ground, so that
+a yellow for fog on many winter days would not be the page's alarm; what keeps the two voices apart
+now is what they say, never the same words. The word is never "allerta", which is the Protezione Civile's and the one the issuer's own
 document asks not to be read into its levels; the region is in the sentence because the level is
 the region's and the hour's state on the same page is the place's, and the two need not agree. A
-sheet behind it gives every phenomenon with its hours, in two sentences what such a level is and
-is not, then, small, the issuer's own words as it wrote them, who says it and when, and MeteoAlarm's
+sheet behind it says first when the levels were issued ("Emesso oggi alle 10:33"), then every
+phenomenon with its hours, in two sentences what such a level is and is not, then, small, the
+issuer's own words as it wrote them, who says it, and MeteoAlarm's
 caveat on delays (20.6: the terms under which the levels are passed on ask for all three). A region
 with entries the app could not read says "not readable" rather than nothing.
 

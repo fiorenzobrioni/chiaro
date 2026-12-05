@@ -22,8 +22,9 @@ sections are a normal size and live here alone.
   with «Lombardia, fino alle 13:00 · Aeronautica Militare» (in English «Yellow level for fog»).
   They hold for a whole region and say how intense the phenomenon will be, which is the general
   picture somebody wants before driving across it; they are not the official alert, which stays
-  the Protezione Civile's, and the app never calls them one. A yellow is a quiet row, an orange
-  or a red takes the level's colour; a tap opens every phenomenon with its hours. If there are
+  the Protezione Civile's, and the app never calls them one. The row is drawn as the warning's,
+  in the level's colour, and says «Livello» and «Aeronautica Militare» where the warning says
+  «Allerta» and «Protezione Civile»; a tap opens every phenomenon with its hours. If there are
   entries the app cannot read, the row says so instead of staying silent. On Alerts the card at
   the top always answers, under the warning: the level and its hours, or «Nessun fenomeno intenso
   segnalato» with the hour it was read, or «Livelli non aggiornati» when that reading is too old
@@ -137,6 +138,12 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **The warning's card keeps its words whole.** On a phone the Protezione Civile's card on Today
+  broke its second line wherever the width fell: «Oggi fino a mezzanotte · Protezione / Civile,
+  bollettino delle 07:40», and on a narrow phone it left «07:40» alone on a line. Now it breaks
+  where its phrases meet, the days over the source; and its title is set in lines of about one
+  width, so «idraulico» no longer stands alone under «Allerta gialla per rischio». The same on
+  Alerts' answer.
 - **A livelier sky on the widgets.** On «The sky now» background a widget no longer lays a grey
   veil over the sky: each colour is darkened in its own hue, only as far as the words need. A
   golden hour stays amber, a blue hour violet, a night deep blue, with nearly twice the colour on
