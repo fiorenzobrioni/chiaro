@@ -589,7 +589,7 @@ internal fun FinishSection(
                         // Keyed by what is painted: a tile is repainted when its picture
                         // changes, and only then.
                         val ground = if (skyCard && gradient != null) {
-                            widgetSkyGround(finish, gradient, SkyInks)
+                            widgetSkyGround(finish, gradient, SkyInks, SkyInkContrast)
                         } else {
                             widgetFinishedGround(shown, shown.background, schemes, night)
                         }

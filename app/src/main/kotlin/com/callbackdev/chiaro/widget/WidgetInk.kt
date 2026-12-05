@@ -1,14 +1,17 @@
 package com.callbackdev.chiaro.widget
 
 /**
- * Which set of inks a widget writes with. [OVER_SKY] is the white-over-scrim pair the
- * app's own canvas uses (DESIGN §3.6) — and, since 19 set 2026, the pair a coloured card
- * writes with too, because every shipped card colour is picked dark enough to carry it
- * (`WidgetCardPalette`, §2.6); the other two are the schemes' own pairs, named after the
- * GROUND they are written on, not after the mode they come from.
+ * Which set of inks a widget writes with. [ON_SKY] is the sky card's one ink, white on every
+ * line as the app's own canvas writes (DESIGN §3.6, §2.8; since 5 dic 2026, when the card's sky
+ * was lightened to carry white alone, where it wrote the quiet lines at 75% and the freshness one
+ * at 85%). [ON_COLOR] is that white pair, which a coloured card still writes with, because every
+ * shipped card colour is picked dark enough to carry it (`WidgetCardPalette`, §2.6). The other
+ * two are the schemes' own pairs. Each is named after the GROUND it is written on, not after the
+ * mode it comes from.
  */
 enum class WidgetInk {
-    OVER_SKY,
+    ON_SKY,
+    ON_COLOR,
     ON_LIGHT,
     ON_DARK;
 
@@ -62,10 +65,11 @@ fun widgetInk(
         }
     }
     return when (background) {
-        // The sky card is brought down in its own hues until the white pair reads on it
-        // (DESIGN §2.8), whatever the sky above is doing, and a card colour is chosen dark
-        // for the same reason: both carry the §3.6 white pair.
-        WidgetBackground.SKY, WidgetBackground.COLOR -> WidgetInk.OVER_SKY
+        // The sky card is brought down in its own hues until white reads on it (DESIGN
+        // §2.8), whatever the sky above is doing, and a card colour is chosen dark for the
+        // same reason (§2.6): both carry white.
+        WidgetBackground.SKY -> WidgetInk.ON_SKY
+        WidgetBackground.COLOR -> WidgetInk.ON_COLOR
         WidgetBackground.LIGHT -> WidgetInk.ON_LIGHT
         WidgetBackground.DARK -> WidgetInk.ON_DARK
         WidgetBackground.SYSTEM -> if (night) WidgetInk.ON_DARK else WidgetInk.ON_LIGHT

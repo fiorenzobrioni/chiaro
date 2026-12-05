@@ -232,8 +232,10 @@ private fun palette(ink: WidgetInk, schemes: WidgetSchemes): WidgetPalette {
 
 /** The three inks [ink] names, as colours: the ink, the quiet one, the freshness one. */
 private fun inkColors(ink: WidgetInk, schemes: WidgetSchemes): Triple<Color, Color, Color> = when (ink) {
-    // White over the sky card (DESIGN §2.8) and the coloured ones (§2.6), held at 4.6:1 on both.
-    WidgetInk.OVER_SKY -> Triple(SkyInks[0], SkyInks[1], SkyInks[2])
+    // The sky card's one white (DESIGN §2.8), as the app's canvas writes (§3.6).
+    WidgetInk.ON_SKY -> Triple(SkyInk, SkyInk, SkyInk)
+    // The coloured cards' white pair (§2.6), each colour picked to hold it at 4.6:1.
+    WidgetInk.ON_COLOR -> Triple(Color.White, Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.85f))
     WidgetInk.ON_LIGHT -> Triple(
         schemes.light.onSurface,
         schemes.light.onSurfaceVariant,
@@ -447,7 +449,7 @@ fun widgetFinishedGround(
     if (background == WidgetBackground.SKY) {
         val finish = look.finish.onSky()
         if (sky == null || finish == WidgetFinish.FLAT) return null
-        return widgetSkyGround(finish, sky, SkyInks)
+        return widgetSkyGround(finish, sky, SkyInks, SkyInkContrast)
     }
     if (look.finish == WidgetFinish.FLAT) return null
     val base = widgetCardFill(background, schemes, night, 1f, look.cardColor)
@@ -575,20 +577,35 @@ fun skyGradient(sky: SkySnapshot, table: SkyPalette): SkyGradient = table.gradie
     lightPct = sky.lightPct
 )
 
-/** The inks every sky card writes with: [WidgetInk.OVER_SKY]'s, which the colour cards share. */
-internal val SkyInks: List<Color> = listOf(Color.White, Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.85f))
+/**
+ * The sky card's one ink (DESIGN §2.8, committente, 5 dic 2026): white on every line, the
+ * place, the quiet lines and the freshness alike, as the hero writes (§3.6). Until then the card
+ * wrote the white pair, its quiet lines at 75%, and its sky was held deeper to carry them.
+ */
+internal val SkyInk: Color = Color.White
+
+/** [SkyInk] as the list of inks a ground is held for. */
+internal val SkyInks: List<Color> = listOf(SkyInk)
+
+/**
+ * How far every colour the sky card paints keeps [SkyInk]: 4.8:1, past the 4.6 a word is owed,
+ * because the brightest ground white at 4.6 would allow (Y 0.178) drops the weather icon's sun
+ * to 2.9:1, and at 4.8 (Y 0.169) the sun keeps the 3:1 it had on the veiled sky (DESIGN §13.1).
+ * `IconContrastTest` holds the sun to it; `WidgetSkyGroundTest`, the sky.
+ */
+internal const val SkyInkContrast: Float = 4.8f
 
 /**
  * The plain sky, rendered (DESIGN §2.8): the canvas' three stops top-to-bottom, each brought
- * down in its own hue until the white pair reads on it (uniform rule here — every pixel of a
- * widget can carry text), thinned by the widget's opacity so transparency thins the sky, never
+ * down in its own hue until white reads on it at [SkyInkContrast] (uniform rule here — every
+ * pixel of a widget can carry text), thinned by the widget's opacity so transparency thins the sky, never
  * the words. Until 5 dic 2026 it was the stops under the §3.6 scrim, a grey veil at 0.55.
  * Painted by [GroundPainter] like a finished ground, at a quarter of [SkyBitmapSide]: a
  * gradient enlarged by the launcher's filtering stays smooth.
  */
 fun skyGradientBitmap(sky: SkySnapshot, opacityPct: Int, table: SkyPalette): Bitmap =
     GroundPainter.paintGround(
-        widgetSkyGround(WidgetFinish.FLAT, skyGradient(sky, table), SkyInks),
+        widgetSkyGround(WidgetFinish.FLAT, skyGradient(sky, table), SkyInks, SkyInkContrast),
         SkyBitmapSide,
         SkyBitmapSide,
         opacityPct.coerceIn(0, 100) / 100f

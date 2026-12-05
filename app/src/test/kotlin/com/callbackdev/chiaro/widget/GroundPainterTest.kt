@@ -176,7 +176,7 @@ class GroundPainterTest {
     private fun paintedSky(finish: WidgetFinish, sky: SkyGradient, width: Int, height: Int): IntArray {
         val look = WidgetLook(background = WidgetBackground.SKY, finish = finish)
         val ground = widgetFinishedGround(look, WidgetBackground.SKY, colours.first().schemes, night = false, sky = sky)
-            ?: com.callbackdev.chiaro.ui.theme.widgetSkyGround(WidgetFinish.FLAT, sky, SkyInks)
+            ?: com.callbackdev.chiaro.ui.theme.widgetSkyGround(WidgetFinish.FLAT, sky, SkyInks, SkyInkContrast)
         return pixels(GroundPainter.paintGround(ground, width, height, alpha = 1f))
     }
 

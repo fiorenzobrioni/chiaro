@@ -471,7 +471,7 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **19.5** La chiusura della Fase 19: la rilettura, i documenti, la guida, il CHANGELOG. Fatto il 2 dic 2026 (archivio 18, «19.5 — La chiusura della Fase 19»): la Fase 19 è chiusa.
 - [x] **La brina, dal vivo** (archivio 18, «19.3»; «La brina nella frase tranquilla della sera», 2 dic 2026): una sera serena e calma con l'aria sopra zero, sul telefono. Dopo il picco, se non c'è nebbia, vento o pioggia da dire, la frase di Oggi «Asciutto per i prossimi N giorni, brina stanotte» (o «Prossima pioggia…, brina stanotte»); di giorno, prima del picco, la massima come sempre; la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; il mattino dopo, il prato o il vetro dell'auto che dicono se era vero. Una sera con la pioggia di domani, che dice la pioggia. Una notte di gelo che resta «Gelo verso le…». L'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima. Provata dal committente fra il 2 e il 3 dic 2026 («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): la sera a Busnago «brina adesso» con la brina nei campi, due mattine di gelo con la brina su prati e auto a Cavenago e a Segrate, che l'app aveva dette «Gelo».
 - [ ] **La brina, quel che resta da vedere dal vivo** («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): una sera di sola brina con l'aria che resta sopra zero, e il mattino dopo il vetro dell'auto (le notti provate erano di gelo); la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; una sera con la pioggia di domani, che dice la pioggia; l'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
-- [ ] **Il cielo dei widget, sul telefono** («Il cielo dei widget più vivo, e la finitura anche lì», 5 dic 2026): «A colpo d'occhio» 4×1 e 4×2 sullo sfondo «Il cielo di adesso» all'80%, accanto ai widget della famiglia, a un mattino sereno, a mezzogiorno, all'ora d'oro, all'ora blu, di notte e con il coperto; i colori più vivi e non più cupi, la scritta che si legge; la Luce e il Vetro sul cielo, distinti dal cielo piatto; i tre riquadri nelle impostazioni, e un'Aurora scelta prima su un colore che sul cielo resta il cielo piatto.
+- [ ] **Il cielo dei widget, sul telefono** («Il cielo dei widget più vivo, e la finitura anche lì», 5 dic 2026): «A colpo d'occhio» 4×1 e 4×2 sullo sfondo «Il cielo di adesso» all'80%, accanto ai widget della famiglia, a un mattino sereno, a mezzogiorno, all'ora d'oro, all'ora blu, di notte e con il coperto; i colori più vivi e non più cupi, la scritta che si legge; la Luce e il Vetro sul cielo, distinti dal cielo piatto; i tre riquadri nelle impostazioni, e un'Aurora scelta prima su un colore che sul cielo resta il cielo piatto. Dal pomeriggio («Un solo bianco sul cielo dei widget, e le righe della finestra», 5 dic 2026): tutta la scritta in bianco pieno, le righe tenui comprese, e la gerarchia che regge con la sola misura; l'icona del sole che si stacca dal cielo più chiaro di mezzogiorno; le righe sotto il cielo della «Finestra» alta nella tinta dell'orizzonte.
 
 ### Da decidere: se e quando
 
@@ -758,3 +758,54 @@ portata delle finiture, niente Aurora), `GroundPainterTest`, `WidgetConfigChoice
 `WidgetFinishSectionTest`; `WidgetFinishCardsTest` disegna il cielo nelle tre finiture a nove ore
 del giorno, al 100% e all'80%, in `app/build/widget-finishes/sky-*.png`, da guardare. Le ho guardate.
 La prova sul telefono è una casella in «Aperto».
+
+## Un solo bianco sul cielo dei widget, e le righe della finestra (committente, 5 dic 2026)
+
+Il committente, sulla proposta del mattino (la card del cielo in un solo inchiostro, come l'hero):
+«Sì, prova il bianco pieno su tutto il cielo». E: «hai verificato anche i colori del widget "La
+finestra"? Lì dovrebbero essere come nell'hero dell'app e dovrebbero essere già a posto. Comunque
+verifica per vedere se sono un po' spenti anche lì».
+
+**Un solo bianco (DESIGN §2.8).** La card «Il cielo di adesso» scriveva con la coppia bianca delle
+card colorate (§2.6): il bianco, il tenue al 75%, la freschezza all'85%; e la regola del mattino
+teneva il cielo abbastanza profondo per il tenue, cioè 0,08 di luminosità di giorno (l'orizzonte a
+0,47). Ora scrive tutto in bianco pieno, come l'hero dal 15 ott 2026 (§3.6): `WidgetInk.ON_SKY`, tre
+volte bianco; le card colorate tengono la coppia, sotto il nome `ON_COLOR` (era `OVER_SKY`, che
+nominava le due). Il cielo scende solo finché il bianco si legge, e di giorno torna più chiaro di
+com'era sotto il velo: l'orizzonte di mezzogiorno `#586F7F` col velo, `#33607B` stamattina, ora
+`#4A7793` (OKLCH 0,53 → 0,47 → 0,55, croma 0,037 → 0,066); il mattino a 9° `#886D47`, l'ora d'oro
+`#A0640C`, l'ora blu `#886693`; la notte resta la notte. Croma tenuta contro il velo: 1,17 volte al
+minimo, **1,73 in media** (stamattina 1,67).
+
+**Perché 4,8:1 e non 4,6.** Misurato prima di scriverlo: a 4,6 il fondo più chiaro della card
+(Y 0,178) lascia il sole dell'icona (`#FFC25E`, `#FFC362` nel pieno) a 2,9:1, sotto il 3:1 che §13.1
+gli riconosce dal 7 set 2026 come l'unica icona della card che lo tiene. A 4,8 (Y 0,169) lo tiene,
+3,00 e 3,02. Costa al cielo pochissimo (0,01 di luminosità) e `IconContrastTest` ora lo afferma: il
+sole contro il fondo più chiaro che il bianco a `SkyInkContrast` consente. Il resto della famiglia
+di icone resta l'eccezione dichiarata, un po' più larga: sui set di oggi 39 colori di 56 di `mc3n_`
+sotto 3:1 nel punto più chiaro (32 sul `#5C6E7B` del velo), 40 di 61 di `mc3fn_` (34). Detto in
+§13.1, non nascosto.
+
+**La «Finestra», verificata.** Il cielo è quello dell'hero: lo stesso shader, la stessa tavola, lo
+stesso gradiente (`WindowScene.frame`), nessun velo aggiunto nel mezzo; le due bande per la scritta
+(in alto e la didascalia, questa nella tinta del cielo dal 22 ott 2026) sono le sue. Spente erano le
+**righe sotto il cielo** della finestra alta: l'orizzonte con il nero al 45% sopra, cioè un cachi
+sotto un orizzonte d'oro (`#8C6E41` dove la regola dà `#A0640C`), un azzurro più spento a
+mezzogiorno (croma 0,041 contro 0,066) e una notte più scura della notte; e sotto la soglia: il
+bianco a 4,46:1 a mezzogiorno, il tenue delle righe a 3,3:1. Ora le righe stanno sull'orizzonte
+portato giù nella sua tinta con la regola della card (`WindowPainter.rowsGround`): il bianco a 4,8:1
+o più, la notte intatta. E la finestra, che prende l'inchiostro del cielo, scrive anche lei in un
+solo bianco: l'ora, «Aggiornato…», «Domani · 07:34». Nel README la foto della finestra cambia
+(`widget-window.png`, rigenerata e guardata): le righe un po' più azzurre (`#637079` → `#607583`, il
+cielo di Milano lì è quasi grigio), la scritta tutta bianca. Cambia anche un numero che non è di
+questo lavoro: «cloud 64%» → «66%», perché la foto non era stata rifatta dopo un cambio dei dati del
+cielo; rifatta adesso, mostra l'app di oggi. `widgets.png` è uscita diversa di pochi pixel in
+un'icona delle 10:00, senza che questo lavoro la tocchi: non l'ho inclusa.
+
+**Codice e test.** `WidgetInk` (`ON_SKY`, `ON_COLOR`), `WidgetUi` (`SkyInk`, `SkyInks`,
+`SkyInkContrast`), `WidgetFinish` (`widgetSky` e `widgetSkyGround` con la soglia come parametro, e
+così le `Shades`), `WindowPainter.rowsGround`. Test: `WidgetInkTest`, `WidgetSkyGroundTest` (il bianco
+a 4,8 su ogni colore dei 5 792 cieli, un solo inchiostro), `IconContrastTest` (il sole),
+`WindowScrimTest` (le righe: bianco, tinta, colore contro il nero al 45%, notte intatta). Le card
+del cielo ridisegnate in `app/build/widget-finishes/sky-*.png`: guardate. La prova sul telefono si
+aggiunge alla casella di stamattina in «Aperto».

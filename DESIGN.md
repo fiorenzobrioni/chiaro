@@ -389,8 +389,9 @@ on the configuration screen (§10: a fill that carries meaning has a word beside
 their inks would be half a decision — and the Sky card measured what the other half costs
 on 4 set, when a bare verdict colour on a card whose ground the app does not control came
 back unreadable from a device. Instead every colour is picked dark enough to carry the pair
-the app already has: **the §3.6 white over the scrimmed sky**, full strength for the ink,
-75% for the quiet one, 85% for the freshness one.
+the app already has: **the white pair the sky card wrote with over its scrimmed sky** (in one
+white since 5 dic 2026, §2.8), full strength for the ink, 75% for the quiet one, 85% for the
+freshness one.
 
 | Card | ground | white ink | quiet 75% | freshness 85% |
 |---|---|---|---|---|
@@ -498,7 +499,9 @@ beyond. A 44 by 30 dp swatch was too small to tell a gradient from a flat colour
 sono un po' spenti, sia ora che durante la giornata… più vivaci, sempre in sintonia con gli altri
 widget della famiglia»; and «il disegno è un po' piatto: abilitare la Finitura anche qui per quanto
 è possibile») the «Il cielo di adesso» card wears the canvas' sky **brought down in its own hues**,
-not under a grey veil (`widgetSky`, `widgetSkyGround` in `ui/theme/WidgetFinish.kt`).
+not under a grey veil (`widgetSky`, `widgetSkyGround` in `ui/theme/WidgetFinish.kt`), and since
+the same afternoon («Sì, prova il bianco pieno su tutto il cielo») it writes in **one ink**, white,
+as the hero does (§3.6).
 
 **What it was.** The canvas' three stops under §3.6's scrim, `#101216` at 0.55, over every pixel
 and at every hour. Grey laid on a colour takes its colour: the golden horizon of the committente's
@@ -508,8 +511,9 @@ veil was measured for full white (§3.6), and the card's quiet ink, white at 75%
 4.0:1** on the lower half of a clear day sky.
 
 **The rule.** Every stop comes down in OKLCH lightness, keeping its hue and its chroma (as much of
-it as sRGB holds there), until the card's three inks (§2.6) read on it at **4.6:1**. The three come
-down together, toward the depth the veil took them to, the scrim's own lightness (0.18), by the one
+it as sRGB holds there), until white reads on it at **4.8:1** (`SkyInkContrast`): the 4.6 a word is
+owed (§2.6) and a little more, because at 4.6 the brightest ground (Y 0.178) left the weather icon's
+sun at 2.9:1, and at 4.8 (Y 0.169) the sun keeps the 3:1 of §13.1. The three come down together, toward the depth the veil took them to, the scrim's own lightness (0.18), by the one
 share the stop with least room needs: so the sky keeps its shape, a zenith deeper than its
 horizon. Pressed toward black instead, a clear day's zenith came out deeper than under the veil and
 a twentieth less colourful, which the depth of the scrim does not do. A stop at or under that
@@ -518,25 +522,41 @@ darker panel there, as it did on the hero until §3.6's change of 9 nov 2026. A 
 toward red as it deepens, by up to 12° once it has lost half its lightness: a yellow darkened in
 place is an olive (Glow's deep corner, §2.7, turns for the same reason).
 
+**One ink.** The place, the quiet lines and the freshness, all in white: the lines step down in
+size and weight, not in brightness, as on the hero since its one-ink rule (§3.6). The morning's
+first version kept the white pair (the quiet ink at 75%, the freshness at 85%) and held the sky for
+the quiet ink, which cost the day 0.08 of lightness (the horizon at 0.47); one white gives it back.
+
 Measured on the code, every stop of both tables, the sun from −90° to 90° under a clear, a 40%, an
 overcast and a wet sky (`WidgetSkyGroundTest` holds each line):
 
-| Moment (vivid) | horizon under the veil | horizon now | colour (C) | quiet ink |
-|---|---|---|---|---|
-| clear noon | `#586F7F` | `#33607B` | 0.037 → 0.066 | 3.76 → 4.63 |
-| 9°, the committente's morning | `#6F6755` | `#725732` | 0.029 → 0.064 | 3.97 → 4.62 |
-| golden hour, 2° | `#7C6441` | `#844E00` | 0.059 → 0.106 | 3.95 → 4.64 |
-| blue hour, −4° | `#5A4B63` | `#714F7C` | 0.043 → 0.081 | 5.37 → 4.62 |
-| night, −40° | `#10193F` | `#0F2171`, the sky | 0.073 → 0.139 | 9.90 → 8.48 |
+| Moment (vivid) | horizon under the veil | the white pair's (morning) | horizon now | colour (C) | white on it |
+|---|---|---|---|---|---|
+| clear noon | `#586F7F` | `#33607B` | `#4A7793` | 0.037 → 0.066 | 5.26 → 4.83 |
+| 9°, the committente's morning | `#6F6755` | `#725732` | `#886D47` | 0.029 → 0.064 | 5.60 → 4.86 |
+| golden hour, 2° | `#7C6441` | `#844E00` | `#A0640C` | 0.059 → 0.118 | 5.59 → 4.86 |
+| blue hour, −4° | `#5A4B63` | `#714F7C` | `#886693` | 0.043 → 0.079 | 8.01 → 4.81 |
+| night, −40° | `#10193F` | `#0F2171` | `#0F2171`, the sky | 0.073 → 0.139 | 17.0 → 14.2 |
 
-- **Every ink reads on every colour** the card paints, plain or finished, at every moment.
-- **Every stop with a hue keeps more colour than the veil left it**: 1.04 times at the least (a
-  clear zenith at 12°), **1.67 times on average**.
-- **The price, said plainly**: by day the horizon is 0.05 of OKLCH lightness deeper than under the
-  veil (0.53 → 0.47), because that is where the quiet ink was under the bar. The card did not get
-  brighter by day; it got its colour back. From the blue hour on it is lighter than it was, and the
-  night is the night.
+- **White reads on every colour** the card paints at 4.8:1 or more, plain or finished, at every
+  moment. Under the veil the quiet ink stood at 3.76 to 4.0:1 on the lower half of a day sky.
+- **Every stop with a hue keeps more colour than the veil left it**: 1.17 times at the least (a
+  clear zenith at 12°), **1.73 times on average**.
+- **Lighter, too**: by day the horizon is a little lighter than under the veil (OKLCH 0.53 → 0.55)
+  with nearly twice its colour, and from the blue hour on it is lighter still; the night is the
+  night.
+- **The price, said plainly**: the brightest ground is Y 0.169, over the veiled sky's 0.149, so more
+  of the icon family's colours fall under 3:1 there (§13.1, a declared exception); the sun does not,
+  by construction, and a test holds it.
 - An overcast stays grey: it has no hue to give back, and the table says what it says.
+
+**The window's rows** (the same afternoon, from «hai verificato anche i colori del widget La
+finestra?»). The window's picture is the hero's own sky, the same shader on the same table: nothing
+there was dulled. The rows the tall window lists under it stood on the horizon under black at 45%: a
+khaki under a golden horizon (`#8C6E41` where the rule gives `#A0640C`), a duller blue at noon where
+white stood at 4.46:1 and the rows' quiet ink at 3.3:1, a night darker than the night. They now stand
+on the horizon by this rule (`WindowPainter.rowsGround`), and the window writes in the card's one
+white too (`WindowScrimTest`).
 
 **The finish on the sky.** Two of §2.7's three, drawn from the sky's own colours, every colour kept
 for the inks as a card's finish keeps it:
@@ -1111,7 +1131,7 @@ with the parts of it a gradient could not say.
   all deck, which is what the shader makes of no layers, and the picture never dips between a
   split hour and an unsplit one (`layerShares`). The headline over a scrim from the canvas' own top band
   with the ink halo of §3.6; under it the lines stand on the sky's bottom stop with 45% of
-  black over it, the tall window's ground. **The
+  black over it, the tall window's ground until 5 dic 2026 (§2.8). **The
   Milky Way** (20 ott 2026, `StarField.galacticFrame`, `uMilkyWay`): a band along the galactic
   plane where the plane is for this place and hour, drawn by the shader under the stars from
   two vectors the engine computes once a minute (the north galactic pole and the centre, in
@@ -4973,8 +4993,11 @@ a valid animator and only a person can say the rain falls downward.
    scrimmed sky, and at its brightest that ground is `#5C6E7B`, **Y 0.149** — a mid-tone.
    An ink clears 3:1 there only at Y ≥ 0.546 or Y ≤ 0.016, with nothing in between, and
    most of a weather family lives between those two. (Since 5 dic 2026 the card wears the sky
-   brought down in its own hues, §2.8, and its brightest ground is the one where the quiet ink
-   reads at 4.6:1, about Y 0.107: darker, so every count below errs on the safe side.)
+   brought down in its own hues for one white ink, §2.8, and its brightest ground is **Y 0.169**,
+   a little brighter: on the sets as they ship today, 32 of 56 `mc3n_` colours fall short on
+   `#5C6E7B` and 39 of 56 there, 34 and 40 of 61 `mc3fn_` ones. The sun keeps 3:1, at **3.00** and
+   3.02: the card's white is held at 4.8:1 rather than 4.6 for it, and `IconContrastTest` now
+   asserts it.)
 
    The card uses the dark-ground sets, and the numbers moved a long way when the
    both-surfaces ceiling came off:

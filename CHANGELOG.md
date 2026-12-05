@@ -116,10 +116,13 @@ sections are a normal size and live here alone.
 
 - **A livelier sky on the widgets.** On «The sky now» background a widget no longer lays a grey
   veil over the sky: each colour is darkened in its own hue, only as far as the words need. A
-  golden hour stays amber, a blue hour violet, a night deep blue, with two thirds more colour
-  on average and the names and hours under the temperature now as easy to read as on the coloured
-  cards. By day the foot of the card is a little deeper than it was, which is what reading those
-  words there takes.
+  golden hour stays amber, a blue hour violet, a night deep blue, with nearly twice the colour on
+  average, and by day the card is a little lighter than it was. Everything on it is written in
+  full white, as on the app's own sky, so the names and hours under the temperature are as easy to
+  read as the temperature itself.
+- **The window widget's list stands on the sky's colour.** Under the picture of the tall window,
+  the moments now stand on the horizon's own colour, amber at the golden hour and blue at noon,
+  where they stood on a greyed one, and are written in white like the rest of the card.
 - **«Ice tomorrow morning» watches the ground frost.** The idea now rings for the frost of the
   next twelve hours, the clear, calm nights over zero included, not only for an air below zero;
   your own alerts can watch «ground frost in the next 6 or 12 hours» too. Alerts already made

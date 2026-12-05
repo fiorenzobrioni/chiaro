@@ -4,6 +4,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import com.callbackdev.chiaro.ui.theme.SkyPalette
+import com.callbackdev.chiaro.ui.theme.contrastRatio
+import com.callbackdev.chiaro.ui.theme.oklchChroma
+import com.callbackdev.chiaro.ui.theme.oklchHue
+import com.callbackdev.chiaro.ui.theme.oklchLightness
+import com.callbackdev.chiaro.widget.SkyInkContrast
+import kotlin.math.abs
+import kotlin.math.min
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,7 +18,8 @@ import org.junit.Test
 /**
  * The window's caption veil in the sky's own colour (committente, 22 ott 2026): the band of
  * before, as dark as the black veil at 50% was over the same ground, in a deeper shade of
- * the sky's zenith instead of a neutral black.
+ * the sky's zenith instead of a neutral black. And the rows' ground under the picture in the
+ * horizon's own colour (committente, 5 dic 2026), by the sky card's rule (DESIGN §2.8).
  */
 class WindowScrimTest {
 
@@ -51,6 +59,43 @@ class WindowScrimTest {
         val l = veil.copy(alpha = WindowPainter.CaptionScrimMax).compositeOver(ground).luminance()
         val contrast = 1.05f / (l + 0.05f)
         assertTrue("white over the night's veiled foot: $contrast", contrast > 9f)
+    }
+
+    /** Every horizon either table draws: the sun from the nadir to the zenith, clear, veiled, overcast, wet. */
+    private val horizons = SkyPalette.entries.flatMap { table ->
+        (-90..90).flatMap { altitude ->
+            listOf(0 to 0, 40 to 0, 100 to 0, 100 to 100).map { (cloud, rain) ->
+                table.gradient(altitude.toDouble(), cloud, rain, 0.0, -20.0)
+            }
+        }
+    }
+
+    @Test
+    fun `the rows stand on the horizon's own colour, and white reads on it`() {
+        for (sky in horizons) {
+            val horizon = sky.bottom
+            val rows = WindowPainter.rowsGround(sky)
+            val white = contrastRatio(Color.White, rows)
+            assertTrue("white on the rows under $horizon: $white:1", white >= SkyInkContrast - 0.01f)
+            if (oklchChroma(horizon) < 0.04f) continue
+            // Its hue, within the warm stops' turn toward red and a degree for the rounding.
+            val apart = abs(oklchHue(rows) - oklchHue(horizon)).let { min(it, 360f - it) }
+            assertTrue("the rows under $horizon are $apart° off its hue", apart <= 13f)
+            // And more of its colour than the black at 45% it replaces left it.
+            val shaded = Color.Black.copy(alpha = 0x73 / 255f).compositeOver(horizon)
+            assertTrue("the rows under $horizon lost colour", oklchChroma(rows) >= oklchChroma(shaded))
+        }
+    }
+
+    @Test
+    fun `a horizon white already reads on is the rows' ground as it is`() {
+        // The night's: the black at 45% only drew a darker night under it.
+        for (table in SkyPalette.entries) {
+            val night = table.gradient(-40.0, 0, 0, 0.0, -20.0)
+            assertEquals(night.bottom, WindowPainter.rowsGround(night))
+        }
+        // And by day the rows are no lighter than the horizon they come from.
+        assertTrue(oklchLightness(WindowPainter.rowsGround(clear)) < oklchLightness(clear.bottom))
     }
 
     @Test

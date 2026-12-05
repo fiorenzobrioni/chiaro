@@ -5,6 +5,7 @@ import com.callbackdev.chiaro.ui.theme.ChiaroDarkScheme
 import com.callbackdev.chiaro.ui.theme.ChiaroLightScheme
 import com.callbackdev.chiaro.ui.theme.VividDarkScheme
 import com.callbackdev.chiaro.ui.theme.VividLightScheme
+import com.callbackdev.chiaro.widget.SkyInkContrast
 import java.io.File
 import kotlin.math.pow
 import org.junit.Assert.assertTrue
@@ -36,14 +37,15 @@ import org.junit.Test
  * `PaletteContrastTest` asserts the outcome instead of trusting the method: what ships
  * is the file, and a hand edit to a drawable would slip past a table nobody re-runs.
  *
- * **What this does NOT measure, and it is not an oversight**: the widget's Cielo card.
- * That ground is the scrimmed sky, `#5C6E7B` at its brightest — a mid-tone, Y 0.149,
- * where an ink needs Y ≥ 0.546 or Y ≤ 0.016 to clear 3:1 and neither set qualifies
- * (8 of 8 line colors short, 25 of 37 fill-night ones; measured 7 set 2026). It is a
- * declared exception, argued in DESIGN §13.1 with the three fixes that were weighed
- * and why the committente turned them down — the colored icons are much of what makes
- * that widget worth looking at. A test cannot assert an accepted shortfall, so it says
- * so here instead of silently implying a coverage it does not have.
+ * **What this does NOT measure, and it is not an oversight**: the widget's Cielo card,
+ * beyond its sun. That ground is a mid-tone sky, Y 0.169 at its brightest since 5 dic 2026
+ * (`#5C6E7B`, Y 0.149, under the old veil), where an ink needs Y ≥ 0.61 or Y ≤ 0.02 to
+ * clear 3:1 and most of a weather family lives in between. It is a declared exception,
+ * argued in DESIGN §13.1 with the three fixes that were weighed and why the committente
+ * turned them down — the colored icons are much of what makes that widget worth looking
+ * at. A test cannot assert an accepted shortfall, so it says so here instead of silently
+ * implying a coverage it does not have. What it can assert is the one thing the exception
+ * keeps, the sun at 3:1, and the test below does.
  */
 class IconContrastTest {
 
@@ -108,5 +110,24 @@ class IconContrastTest {
                 offenders.joinToString("\n"),
             offenders.isEmpty()
         )
+    }
+
+    @Test
+    fun `the sun clears 3 to 1 on the brightest sky a widget card wears`() {
+        // The sky card keeps its white at [SkyInkContrast] on every colour it paints
+        // (`WidgetSkyGroundTest`), so no colour of it is brighter than the luminance white
+        // keeps that ratio on. The sun of both dark sets must clear 3:1 there (DESIGN §13.1):
+        // the card's one icon that keeps the floor, kept when the sky was lightened for one ink.
+        val brightest = 1.05 / SkyInkContrast - 0.05
+        val suns = listOf("mc3n_clear_day.xml", "mc3fn_clear_day.xml").flatMap { name ->
+            val file = File("src/main/res/drawable", name)
+            assertTrue("$name is missing — run tools/import_meteocons_v3.py", file.exists())
+            colorAttr.findAll(file.readText()).map { Color(0xFF000000 or it.groupValues[1].toLong(16)) }.toList()
+        }
+        assertTrue("no sun colours found", suns.isNotEmpty())
+        for (sun in suns) {
+            val ratio = (luminance(sun) + 0.05) / (brightest + 0.05)
+            assertTrue("the sun $sun is $ratio:1 on the brightest sky card", ratio >= 3.0)
+        }
     }
 }

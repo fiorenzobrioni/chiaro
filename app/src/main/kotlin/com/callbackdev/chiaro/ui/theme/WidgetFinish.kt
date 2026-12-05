@@ -192,8 +192,8 @@ fun WidgetFinish.onSky(): WidgetFinish = if (this in SkyFinishes) this else Widg
 
 /**
  * The sky a widget card wears (DESIGN.md §2.8, owner, 5 Dec 2026): [sky], the canvas' three stops
- * for this moment, brought down to where every one of [inks] reads on each of them at
- * [MIN_INK_CONTRAST], in its own hue and colour, never under a grey veil.
+ * for this moment, brought down to where every one of [inks] reads on each of them at [bar], in
+ * its own hue and colour, never under a grey veil.
  *
  * Until then the card was the sky under the canvas' neutral scrim at 0.55 (§3.6), over every pixel
  * and at every hour: grey laid on a golden horizon is khaki, on a night a greyer night, and the
@@ -207,26 +207,27 @@ fun WidgetFinish.onSky(): WidgetFinish = if (this in SkyFinishes) this else Widg
  * toward red as it deepens, by up to [SKY_WARM_TURN] degrees, as Glow's deep corner does: a yellow
  * darkened in place is an olive.
  *
- * [inks] are light inks, the white pair every sky card writes with; for dark ones no lightness
- * under the sky's own would help, and the sky is returned as it is.
+ * [inks] are light inks, the white a sky card writes with; for dark ones no lightness under the
+ * sky's own would help, and the sky is returned as it is. [bar] is [MIN_INK_CONTRAST] or more: the
+ * sky card asks a little more of its white, for its weather icon's sake.
  */
-fun widgetSky(sky: SkyGradient, inks: List<Color>): SkyGradient {
+fun widgetSky(sky: SkyGradient, inks: List<Color>, bar: Float = MIN_INK_CONTRAST): SkyGradient {
     val stops = sky.stops().map { Oklch.of(it) }
     val depth = Oklch.of(SkyPalette.ScrimColor).l
     val share = stops.filter { it.l > depth }
-        .minOfOrNull { stop -> (readableLightness(stop, inks) - depth) / (stop.l - depth) }
+        .minOfOrNull { stop -> (readableLightness(stop, inks, bar) - depth) / (stop.l - depth) }
         ?.coerceIn(0.0, 1.0)
         ?: 1.0
     if (share >= 1.0) return sky
     val worn = stops.map { stop ->
-        if (stop.l <= depth) return@map Oklch(readableLightness(stop, inks), stop.c, stop.h).toColor()
+        if (stop.l <= depth) return@map Oklch(readableLightness(stop, inks, bar), stop.c, stop.h).toColor()
         val lightness = depth + (stop.l - depth) * share
         val deepened = 1.0 - lightness / stop.l
         val warm = stop.h in WARM_HUES && stop.c >= NEUTRAL_CHROMA
         val turn = if (warm) SKY_WARM_TURN * (deepened / SKY_FULL_TURN_AT).coerceAtMost(1.0) else 0.0
         val moved = Oklch(lightness, stop.c, stop.h + turn)
         // A turn of hue moves the luminance a little: the stop is held to its inks again.
-        Oklch(readableLightness(moved, inks), moved.c, moved.h).toColor()
+        Oklch(readableLightness(moved, inks, bar), moved.c, moved.h).toColor()
     }
     return SkyGradient(worn[0], worn[1], worn[2])
 }
@@ -234,7 +235,7 @@ fun widgetSky(sky: SkyGradient, inks: List<Color>): SkyGradient {
 /**
  * The ground a sky card paints for [finish] (DESIGN.md §2.8): [widgetSky]'s three stops from top to
  * bottom, and over them the light the finish draws from the sky's own colours, each kept legible
- * for [inks] as a card's finish keeps them (§2.7).
+ * for [inks] at [bar] as a card's finish keeps them (§2.7).
  *
  * - [WidgetFinish.GLOW]: the zenith's colour as a light in the upper-left corner, fuller and
  *   lighter, and the horizon's deepened in the lower-right one. A card's Glow deepens across the
@@ -244,11 +245,16 @@ fun widgetSky(sky: SkyGradient, inks: List<Color>): SkyGradient {
  * - [WidgetFinish.FLAT], and [WidgetFinish.AURORA], which a sky does not take ([SkyFinishes]): the
  *   sky alone.
  */
-fun widgetSkyGround(finish: WidgetFinish, sky: SkyGradient, inks: List<Color>): WidgetGround {
-    val worn = widgetSky(sky, inks)
+fun widgetSkyGround(
+    finish: WidgetFinish,
+    sky: SkyGradient,
+    inks: List<Color>,
+    bar: Float = MIN_INK_CONTRAST
+): WidgetGround {
+    val worn = widgetSky(sky, inks, bar)
     val plain = WidgetGround.Linear(180f, listOf(0f to worn.top, 0.5f to worn.mid, 1f to worn.bottom))
-    val zenith = Shades(worn.top, inks)
-    val horizon = Shades(worn.bottom, inks)
+    val zenith = Shades(worn.top, inks, bar)
+    val horizon = Shades(worn.bottom, inks, bar)
     return when (finish.onSky()) {
         WidgetFinish.GLOW -> {
             val warm = horizon.hue in WARM_HUES && horizon.chroma >= NEUTRAL_CHROMA
@@ -280,7 +286,7 @@ fun widgetSkyGround(finish: WidgetFinish, sky: SkyGradient, inks: List<Color>): 
                 180f,
                 listOf(
                     0f to zenith.moved(0.09, chromaTimes = 1.1),
-                    0.32f to Shades(lerp(worn.top, worn.mid, 0.64f), inks).moved(0.02),
+                    0.32f to Shades(lerp(worn.top, worn.mid, 0.64f), inks, bar).moved(0.02),
                     0.5f to worn.mid,
                     1f to horizon.moved(-0.1),
                 ),
@@ -297,14 +303,14 @@ fun widgetSkyGround(finish: WidgetFinish, sky: SkyGradient, inks: List<Color>): 
 }
 
 /**
- * The highest lightness, at [stop]'s own or under it, at which every one of [inks] reads on [stop]'s
- * hue and chroma: [stop]'s own where they already do, and where even black would not help them
- * (dark inks), [stop]'s own too.
+ * The highest lightness, at [stop]'s own or under it, at which every one of [inks] reads at [bar] on
+ * [stop]'s hue and chroma: [stop]'s own where they already do, and where even black would not help
+ * them (dark inks), [stop]'s own too.
  */
-private fun readableLightness(stop: Oklch, inks: List<Color>): Double {
+private fun readableLightness(stop: Oklch, inks: List<Color>, bar: Float): Double {
     fun reads(lightness: Double): Boolean {
         val ground = Oklch(lightness, stop.c, stop.h).toColor()
-        return inks.all { contrastRatio(it.compositeOver(ground), ground) >= MIN_INK_CONTRAST }
+        return inks.all { contrastRatio(it.compositeOver(ground), ground) >= bar }
     }
     if (reads(stop.l) || !reads(0.0)) return stop.l
     var good = 0.0
@@ -370,8 +376,8 @@ private const val OLIVE = 97.0
 /** Up to this hue a colour is a red or a terracotta, with room to turn toward amber before olive. */
 private const val EMBER = 60.0
 
-/** The shades of one ground, each kept legible for its inks. */
-private class Shades(private val base: Color, private val inks: List<Color>) {
+/** The shades of one ground, each kept legible for its inks at [bar]. */
+private class Shades(private val base: Color, private val inks: List<Color>, private val bar: Float = MIN_INK_CONTRAST) {
     private val lch = Oklch.of(base)
     val lightness: Double get() = lch.l
     val chroma: Double get() = lch.c
@@ -379,7 +385,7 @@ private class Shades(private val base: Color, private val inks: List<Color>) {
 
     // What each ink is owed: the bar, or what the flat card gives it where that is already less
     // (no dress has such a card; a wallpaper's scheme may). A finish never costs an ink more.
-    private val owed = inks.map { min(MIN_INK_CONTRAST, contrastRatio(it.compositeOver(base), base)) }
+    private val owed = inks.map { min(bar, contrastRatio(it.compositeOver(base), base)) }
     private val lightInks = inks.isNotEmpty() && inks.first().compositeOver(base).luminance() > base.luminance()
 
     fun moved(dL: Double, dH: Double = 0.0, chromaTimes: Double = 1.0): Color = at(dL, hue + dH, chroma * chromaTimes)

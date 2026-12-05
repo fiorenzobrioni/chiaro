@@ -2,6 +2,8 @@ package com.callbackdev.chiaro.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import com.callbackdev.chiaro.widget.SkyInkContrast
+import com.callbackdev.chiaro.widget.SkyInks
 import kotlin.math.abs
 import kotlin.math.min
 import org.junit.Assert.assertEquals
@@ -11,13 +13,17 @@ import org.junit.Test
 
 /**
  * The sky a widget card wears (DESIGN.md §2.8, owner, 5 Dec 2026): the canvas' stops brought down
- * in their own hues until the white pair reads, where the card used to lay the canvas' grey scrim
+ * in their own hues until its one white reads, where the card used to lay the canvas' grey scrim
  * over every pixel at every hour, and the two finishes a sky takes.
  */
 class WidgetSkyGroundTest {
 
-    /** The white inks a sky card writes with (DESIGN §2.6): the ink, the quiet one at 75%, the freshness one at 85%. */
-    private val whiteInks = listOf(Color.White, Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.85f))
+    /** The quiet ink the sky card wrote with until 5 Dec 2026, white at 75%: the reason it changed. */
+    private val quietInk = Color.White.copy(alpha = 0.75f)
+
+    private fun worn(sky: SkyGradient) = widgetSky(sky, SkyInks, SkyInkContrast)
+
+    private fun ground(finish: WidgetFinish, sky: SkyGradient) = widgetSkyGround(finish, sky, SkyInks, SkyInkContrast)
 
     private class Sky(val name: String, val gradient: SkyGradient)
 
@@ -58,31 +64,37 @@ class WidgetSkyGroundTest {
     }
 
     @Test
-    fun `every ink reads on every colour the sky card paints, plain or finished, at every moment`() {
+    fun `white reads on every colour the sky card paints, plain or finished, at every moment`() {
+        // At the card's own bar, which is the word's 4.6 and a little more for the icon's sun (§13.1).
+        assertTrue(SkyInkContrast >= MIN_INK_CONTRAST)
         for (sky in skies) {
             for (finish in SkyFinishes) {
-                for (color in widgetSkyGround(finish, sky.gradient, whiteInks).colors) {
-                    for (ink in whiteInks) {
-                        val r = ratio(ink, color)
-                        assertTrue("$finish on ${sky.name}: $ink on $color is $r:1", r >= 4.5f)
-                    }
+                for (color in ground(finish, sky.gradient).colors) {
+                    val r = ratio(Color.White, color)
+                    // The search stops a hair under the bar; a hundredth is the rounding.
+                    assertTrue("$finish on ${sky.name}: white on $color is $r:1", r >= SkyInkContrast - 0.01f)
                 }
             }
         }
     }
 
     @Test
+    fun `the sky card is one ink, as the hero is`() {
+        assertEquals(listOf(Color.White), SkyInks)
+    }
+
+    @Test
     fun `the veil left the quiet ink under the bar, which is why the card changed`() {
         // The measurement the change starts from: a clear noon of the vivid sky, under the scrim.
         val noon = SkyPalette.Vivid.gradient(sunAltitudeDeg = 30.0)
-        val quiet = ratio(whiteInks[1], veiled(noon.bottom))
+        val quiet = ratio(quietInk, veiled(noon.bottom))
         assertTrue("the quiet ink on the veiled horizon is $quiet:1", quiet < 4.5f)
     }
 
     @Test
     fun `the sky card keeps each stop's hue, and more of its colour than the veil did`() {
         for (sky in skies) {
-            val worn = widgetSky(sky.gradient, whiteInks)
+            val worn = worn(sky.gradient)
             for ((stop, shown) in sky.gradient.stops().zip(worn.stops())) {
                 // A stop with no hue worth the name, an overcast's grey, has none to keep.
                 if (oklchChroma(stop) < 0.04f) continue
@@ -99,7 +111,7 @@ class WidgetSkyGroundTest {
     @Test
     fun `the sky card keeps the sky's shape, its zenith as deep against its horizon as it was`() {
         for (sky in skies) {
-            val worn = widgetSky(sky.gradient, whiteInks)
+            val worn = worn(sky.gradient)
             val wasDeeper = oklchLightness(sky.gradient.top) < oklchLightness(sky.gradient.bottom) - 0.02f
             if (wasDeeper) {
                 assertTrue(
@@ -115,8 +127,8 @@ class WidgetSkyGroundTest {
         // The night: white stands on it at 8:1 and more, and a veil there only drew a darker panel.
         for (table in SkyPalette.entries) {
             val night = table.gradient(sunAltitudeDeg = -40.0)
-            assertSame(night, widgetSky(night, whiteInks))
-            assertEquals(night.top, widgetSkyGround(WidgetFinish.FLAT, night, whiteInks).linear!!.stops.first().second)
+            assertSame(night, worn(night))
+            assertEquals(night.top, ground(WidgetFinish.FLAT, night).linear!!.stops.first().second)
         }
     }
 
@@ -128,11 +140,11 @@ class WidgetSkyGroundTest {
         // the zenith in its corner and its depth against the horizon, the pane's top and foot
         // against the sky's.
         for (sky in skies) {
-            val plain = widgetSky(sky.gradient, whiteInks)
-            val glow = widgetSkyGround(WidgetFinish.GLOW, sky.gradient, whiteInks).washes
+            val plain = worn(sky.gradient)
+            val glow = ground(WidgetFinish.GLOW, sky.gradient).washes
             val glowReach = maxOf(oklabDistance(glow[0].color, plain.top), oklabDistance(glow[1].color, plain.bottom))
             assertTrue("the glow on ${sky.name} moves the sky by $glowReach only", glowReach >= 0.06f)
-            val pane = widgetSkyGround(WidgetFinish.GLASS, sky.gradient, whiteInks).linear!!.stops
+            val pane = ground(WidgetFinish.GLASS, sky.gradient).linear!!.stops
             val glassReach = maxOf(
                 oklabDistance(pane.first().second, plain.top),
                 oklabDistance(pane.last().second, plain.bottom)
@@ -149,8 +161,8 @@ class WidgetSkyGroundTest {
         assertEquals(WidgetFinish.FLAT, WidgetFinish.AURORA.onSky())
         val dusk = SkyPalette.Vivid.gradient(sunAltitudeDeg = 2.0)
         assertEquals(
-            widgetSkyGround(WidgetFinish.FLAT, dusk, whiteInks),
-            widgetSkyGround(WidgetFinish.AURORA, dusk, whiteInks)
+            ground(WidgetFinish.FLAT, dusk),
+            ground(WidgetFinish.AURORA, dusk)
         )
     }
 }

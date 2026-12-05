@@ -45,6 +45,9 @@ import com.callbackdev.chiaro.ui.components.markRadiusDp
 import com.callbackdev.chiaro.ui.components.skyScene
 import com.callbackdev.chiaro.ui.components.starPlace
 import com.callbackdev.chiaro.ui.theme.paletteFor
+import com.callbackdev.chiaro.ui.theme.widgetSky
+import com.callbackdev.chiaro.widget.SkyInkContrast
+import com.callbackdev.chiaro.widget.SkyInks
 import com.callbackdev.chiaro.widget.WidgetModel
 import com.callbackdev.chiaro.widget.fontScale
 import java.time.Duration
@@ -307,9 +310,8 @@ internal object WindowPainter {
         val canvas = Canvas(picture)
         canvas.drawBitmap(skyBitmap, 0f, 0f, null)
         if (h > skyH) {
-            // Under the rows the sky goes on, darkened: the bottom stop at a third.
-            canvas.drawRect(0f, skyH.toFloat(), w.toFloat(), h.toFloat(), Paint().apply { color = gradient.bottom.toArgb() })
-            canvas.drawRect(0f, skyH.toFloat(), w.toFloat(), h.toFloat(), Paint().apply { color = RowsShade })
+            // Under the rows the sky goes on, in its horizon's colour ([rowsGround]).
+            canvas.drawRect(0f, skyH.toFloat(), w.toFloat(), h.toFloat(), Paint().apply { color = rowsGround(gradient).toArgb() })
         }
         // The caption's veil in the sky's own colour (committente, 22 ott 2026, from the
         // device: the band under a clear sky read as grey, detached from the picture). The
@@ -618,8 +620,16 @@ internal object WindowPainter {
         return Color(sorted[(sorted.size * 95 / 100).coerceAtMost(sorted.size - 1)])
     }
 
-    /** The rows' ground over the sky's bottom colour. */
-    private const val RowsShade = 0x73000000
+    /**
+     * The ground of the rows under the picture (committente, 5 dic 2026): the sky's horizon brought
+     * down in its own hue until white reads on it, by the sky card's rule (DESIGN §2.8), and a
+     * horizon white already reads on, an evening's or a night's, as it is. Until then it was the
+     * horizon under black at 45%: a khaki under a golden horizon (`#8C6E41` for `#A0640C`), a
+     * duller blue at noon, where white stood at 4.46:1 and the rows' quiet ink at 3.3:1, and a
+     * night darker than the night.
+     */
+    internal fun rowsGround(gradient: SkyGradient): Color =
+        widgetSky(SkyGradient(gradient.bottom, gradient.bottom, gradient.bottom), SkyInks, SkyInkContrast).bottom
 
     /** The names' ink and its halo (§3.6's halo, in a bitmap). */
     private const val LabelInk = 0xD9FFFFFF.toInt()
