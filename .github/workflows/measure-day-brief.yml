@@ -27,14 +27,17 @@ concurrency:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    # About 4 100 calls, paced at 4 500 an hour, plus the downloads themselves.
+    # About 4 100 calls, paced at 4 500 an hour, plus the downloads themselves. The first run
+    # (6 Dec 2026) needed the whole 150 minutes for 75 of the 117 files' stations, slow TLS
+    # handshakes included: a run cut by the clock commits what it has, and the next one resumes.
     timeout-minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
       - name: Download the forecasts, the witnesses and the air
-        run: python3 tools/measure_day_brief.py
+        # Unbuffered, so a run cut by the clock still shows how far it went.
+        run: python3 -u tools/measure_day_brief.py
 
       # A run started by hand on a tag still measures, but has no branch to commit to.
       - name: Commit the measurement to this branch
