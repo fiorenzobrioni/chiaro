@@ -505,6 +505,11 @@ sola», 5 dic 2026); su Oggi l'ora di emissione anche nella card dell'Aeronautic
 la sua ora su una riga, «emesso alle» su un telefono largo e «ore» su uno stretto, e lo stesso nella
 card della Protezione Civile («L'ora di emissione anche sulla card dell'Aeronautica», 5 dic 2026);
 la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti più di dieci minuti in un giorno di emissione che prendono il livello nuovo senza un tocco; e la riga dell'Aeronautica su Oggi a ogni rientro, da un'altra schermata e dopo aver chiuso l'app, senza refresh («Oggi perdeva la riga dell'Aeronautica al rientro», 4 dic 2026).
+- [ ] **I rovesci possibili, dal vivo** («I rovesci possibili, e il quarto d'ora dell'hero lasciato
+  com'è» e «Il rovescio possibile ha il suo disegno», 6 dic 2026): un giorno di rovesci leggeri
+  sotto il 60%, la striscia con il sole e due gocce chiare accanto a un'ora di rovescio vero, la
+  stessa ora di sera con la luna, l'hero e i widget su quell'ora, la riga della settimana che dice
+  «Rovesci» e la frase del giorno aperto che li dice possibili, con le parti del giorno.
 - [ ] **21.1** Il conto e la misura: quante righe avrebbe la card, giorno per giorno, e se la frase di oggi regge. Nessuna riga di codice dell'app (archivio 19, Fase 21, «21.1»).
 - [ ] **21.2** Il motore: `DayBrief` in `:core:domain`, uno per la card e per le due sintesi; i testi delle notifiche non cambiano di un carattere (archivio 19, Fase 21, «21.2»).
 - [ ] **21.3** Le tavole: la card disegnata sulla pagina vera nei suoi stati, due impaginazioni a confronto, approvate dal committente prima che entri una riga (archivio 19, Fase 21, «21.3»).
@@ -1298,3 +1303,47 @@ e i tre archivi `hazards-*` del repo.
   classi contate allo stesso modo, non sul 34% da solo. Fuori dall'Europa i METAR sono uno l'ora e
   la regola non è misurata. Un disegno proprio del rovescio possibile (le gocce chiare con il sole)
   è un lavoro dei compositori di icone, se il committente lo vuole.
+
+## Il rovescio possibile ha il suo disegno (committente, 6 dic 2026)
+
+Il committente, letto il resoconto della sezione qui sopra: «Il disegno dell'icona del rovescio è
+sempre con il sole? Se un'icona propria dà un tocco più premium all'app fallo. Fai un bel lavoro di
+design.» Sì: di giorno il rovescio (80, 81) è il «poco nuvoloso» con tre gocce sotto la nuvola
+(`sun-half-cloud-rain-day`), di notte lo stesso con la falce. Il rovescio possibile (1080), nato
+qualche ora prima, prendeva invece la pioggia possibile, la nuvola chiusa della pioviggine: accanto
+a un'ora di rovescio vero l'ora cambiava cielo, il sole spariva, dove cambiava solo quanto è sicura
+la pioggia. Questa sezione cambia il punto «Cosa cambia a schermo» della sezione qui sopra (le gocce
+chiare erano quelle della nuvola chiusa) e il suo «Resta aperto» sul disegno, che si chiude qui.
+
+- **Il disegno.** `sun-half-cloud-rain-possible-day/-night`: il rovescio senza la goccia di mezzo
+  (restano la prima e la terza, simmetriche sotto la nuvola) e con le due rimaste schiarite. È la
+  regola con cui la famiglia disegna già una possibilità (la pioggia possibile è la pioviggine meno
+  la goccia di mezzo, più chiara), sul cielo a cui lo stato appartiene: un rovescio del giorno, una
+  possibilità dell'ora. Sulla scala del cielo 2 → 1080 → 80 aggiunge una cosa alla volta, le gocce e
+  poi la loro certezza. Guardati sul foglio di `tools/icon_filmstrip.py --foglio 32,38,52`, a
+  densità 3, nelle quattro facce, di giorno e di notte, accanto al «poco nuvoloso», al rovescio,
+  alla pioggia possibile e alla pioggia: a 32 dp due gocce chiare contro tre piene si contano e si
+  vedono; l'animazione cade come quella del rovescio, con le gocce che non tornano piene.
+- **La chiarezza è una sola.** Le gocce prendono l'alfa della pioggia possibile, letto da
+  `compose_falls.py` (`alpha_for`: 0,60 sui fondi chiari, 0,65 sugli scuri, il 3:1 di DESIGN §10),
+  e i fotogrammi dell'alfa del gemello animato sono moltiplicati per la stessa funzione, che
+  `compose_falls.py` ora espone (`lightened`) invece di tenerla dentro `targets`: due strumenti, una
+  regola. Rieseguito, `compose_falls.py` riscrive i suoi 33 file identici.
+- **Chi lo disegna.** `compose_sun_cloud.py`, che possiede i rovesci: una ricetta in più con `drop`
+  (la goccia tolta, che deve esistere nella sorgente o lo strumento si ferma, perché non ne tolga
+  un'altra in silenzio) e `light`. Rieseguito, dei suoi file esistenti cambia solo il commento in
+  testa ai sedici dei rovesci di pioggia, «Le gocce sono quelle» al posto di «quelli».
+- **L'app.** `ChiaroIcons`: la 1080 prende `ComposedIcons.showersPossibleDay/Night`, non più
+  `ComposedFalls.rainPossible`. Il peso dell'APK cresce dei sedici disegni nuovi, come per ogni
+  composto.
+- **Come è stato verificato.** `ComposedIconsTest` tiene il composto nuovo alla lettera come gli
+  altri (il sole, la nuvola, le gocce della sorgente meno quella di mezzo, i colori), e un test
+  nuovo tiene la chiarezza delle due gocce, ferme e animate, uguale a quella di `rain-possible`
+  nella stessa faccia: alterato a mano un alfa a 0,7, il test è diventato rosso, e lo strumento ha
+  riscritto il file. `ConditionIconsTest` porta la 1080 al disegno nuovo di giorno e di notte;
+  `ComposedFallsTest` torna ai suoi sei codici. I test di tutti i moduli e il lint passano. Le
+  immagini del README non cambiano: nessuna ora che mostrano è un rovescio possibile (rigenerate
+  nella sezione qui sopra, con il cambio di stato, erano rimaste uguali).
+- **Documenti.** STATES §3 (regola 3) e §8, DESIGN §13.1 (il paragrafo nuovo dopo i rovesci, e la
+  pioggia possibile che non nomina più la 1080), CLAUDE.md (quel che `compose_sun_cloud.py`
+  possiede), il commento di `shipped_icons.py`, il CHANGELOG. In «Aperto» la prova dal vivo.

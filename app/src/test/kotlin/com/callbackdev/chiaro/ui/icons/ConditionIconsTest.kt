@@ -65,13 +65,13 @@ class ConditionIconsTest {
         // erano lo stesso disegno di una possibilità); il temporale su un'ora asciutta il
         // fulmine senza gocce.
         1061 to R.drawable.mc3_rain_possible,
-        // Il rovescio possibile (6 dic 2026) è una possibilità di pioggia come la 1061, e ne
-        // prende il disegno: la nuvola della pioviggine con una goccia in meno.
-        1080 to R.drawable.mc3_rain_possible,
         // Il cielo velato (17 nov 2026): il sereno intatto con due tratti di `haze` sulla
         // calotta del disco, composto.
         1003 to R.drawable.mc3_sun_veiled_day,
         1071 to R.drawable.mc3_snow_possible,
+        // Il rovescio possibile (6 dic 2026): il cielo dei rovesci con una goccia in meno e le
+        // due rimaste più chiare, composto.
+        1080 to R.drawable.mc3_sun_half_cloud_rain_possible_day,
         1095 to R.drawable.mc3_thunderstorms
     )
 
@@ -86,7 +86,8 @@ class ConditionIconsTest {
         80 to R.drawable.mc3_sun_half_cloud_rain_night,
         81 to R.drawable.mc3_sun_half_cloud_rain_night,
         85 to R.drawable.mc3_sun_half_cloud_snow_night,
-        86 to R.drawable.mc3_sun_half_cloud_snow_night
+        86 to R.drawable.mc3_sun_half_cloud_snow_night,
+        1080 to R.drawable.mc3_sun_half_cloud_rain_possible_night
     )
 
     @Test

@@ -165,7 +165,9 @@ object ChiaroIcons {
      * `partly-cloudy-*-rain/-snow` hung from the cloud's floor. They used to take those
      * drawings whole, which carry the sliver of sun behind a full cloud that code 2 had
      * just left: beside the new ladder a shower read as another sky, not as the same sky
-     * raining. Now 2 → 80 changes one thing, the drops.
+     * raining. Now 2 → 80 changes one thing, the drops. The possible shower (1080, 6 dic
+     * 2026) is the same sky with one drop fewer and the two left lighter: 80 → 1080 changes
+     * one thing again, how sure the drops are.
      *
      * **The veiled sky takes `sun-veiled`** (committente, 17 nov 2026, chosen on a board
      * of candidates): `clear-day` or `clear-night` untouched, crossed by two strokes of
@@ -220,9 +222,7 @@ object ChiaroIcons {
         // there are no words, a 60% chance and a drizzle that falls were one drawing. Now it
         // is the drizzle's cloud with one drop fewer and the two left lighter
         // (`tools/compose_falls.py`): the possibility drawn as such.
-        // A possible shower (6 dic 2026) is the same possibility of rain: the shower is the
-        // day's, and the hour, which cannot place it, draws only that rain may come.
-        WmoCode.RAIN_LIKELY, WmoCode.SHOWERS_POSSIBLE -> ComposedFalls.rainPossible
+        WmoCode.RAIN_LIKELY -> ComposedFalls.rainPossible
         // Freezing rain is rain: what falls is liquid, and it freezes on the ground. The
         // family has no drawing of that, so until Fase 14.13 it drew plain rain and drizzle,
         // the one danger of the table without a glyph of its own (`overcast-sleet` — drops AND
@@ -241,6 +241,12 @@ object ChiaroIcons {
         WmoCode.SNOW_LIKELY -> ComposedFalls.snowPossible
         WmoCode.SHOWERS_SLIGHT, WmoCode.SHOWERS_MODERATE ->
             if (night) ComposedIcons.showersNight else ComposedIcons.showersDay
+        // A possible shower (6 dic 2026) is a shower of its day and a possibility of its hour,
+        // and is drawn as both: the showers' sky, where the sun comes back between two cells,
+        // with one drop fewer and the two left lighter, the rule likely rain is drawn by. With
+        // likely rain's closed cloud it changed sky beside a real shower instead of rain.
+        WmoCode.SHOWERS_POSSIBLE ->
+            if (night) ComposedIcons.showersPossibleNight else ComposedIcons.showersPossibleDay
         // A violent shower closes the sky: the rain's drawing, its one cloud (13 ott 2026;
         // `extreme-rain` was the darker double cloud, the back one a crescent again). The
         // word says how hard, as it does for heavy rain.

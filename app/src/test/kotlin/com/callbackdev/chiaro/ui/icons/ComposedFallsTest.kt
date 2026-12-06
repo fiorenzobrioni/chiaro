@@ -47,7 +47,7 @@ class ComposedFallsTest {
 
     private val codes = mapOf(
         56 to "freezing_drizzle", 57 to "freezing_drizzle", 66 to "freezing_rain", 67 to "freezing_rain",
-        1061 to "rain_possible", 1071 to "snow_possible", 1080 to "rain_possible"
+        1061 to "rain_possible", 1071 to "snow_possible"
     )
 
     private val pathData = Regex("""android:pathData="([^"]*)"""")
@@ -249,7 +249,7 @@ class ComposedFallsTest {
     }
 
     /**
-     * I sette codici arrivano al disegno composto per tutte le strade: `conditionLineRes`,
+     * I sei codici arrivano al disegno composto per tutte le strade: `conditionLineRes`,
      * `styledRes` per ogni faccia, `movingRes` per ogni gemello. Una tabella dimenticata non
      * rompe la compilazione: lascia un'icona vuota a chi cambia stile.
      */

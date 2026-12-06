@@ -142,8 +142,8 @@ sections are a normal size and live here alone.
 ### Changed
 
 - **A light shower that is not likely is said as possible.** An hour of light showers under a
-  60% chance now reads «Showers possible» («Rovesci possibili») with the light drops of a
-  possibility, where it said «Showers»: against the airports' reports such an hour saw rain about
+  60% chance now reads «Showers possible» («Rovesci possibili») with a drawing of its own, the
+  showers' sun and cloud with two light drops instead of three, where it said «Showers»: against the airports' reports such an hour saw rain about
   one time in three. The day keeps its showers, which the forecast places far better than the
   hour: its icon, its millimetres and its snow line are as before, and its sentence says when
   they may come, «showers possible in the afternoon». Showers above that chance, and heavier

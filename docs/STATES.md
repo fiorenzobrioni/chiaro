@@ -152,8 +152,8 @@ The rules, in order; **the first that answers decides**:
      no model places: against the METARs of 26 European airports these hours saw rain 34% of the
      time, as often as rule 4's «Pioggia possibile» (39%), against 58% for the other showers and
      55% for a rain that is not a shower at the same chance and under 1 mm. A possibility like
-     rule 4's for the hour (`WmoCode.likely`: not wet, no «it is raining», the drawing of the
-     possible rain), **a shower for the day** (`WmoCode.ofDay`, §6): the days these hours alone
+     rule 4's for the hour (`WmoCode.likely`: not wet, no «it is raining», the showers' sky with
+     the possible rain's lighter drops, §8), **a shower for the day** (`WmoCode.ofDay`, §6): the days these hours alone
      label «Rovesci» saw rain on 45 of 52. With no chance stated it stays a shower: there is
      nothing to read the possibility from. Snow showers are not touched: the rule was measured
      on rain, and snow's showers never were (§10). Heavier showers (81, 82) are said at any
@@ -609,9 +609,13 @@ How the screens say it is §7's.
   chance and a drizzle that falls were one drawing in the hour strip. Lighter is 60% of the
   ink, or as light as 3:1 on the ground allows (DESIGN §10): the flakes on a light ground go
   only to 80–85%, and there the count says it more than the colour.
-- **Showers possible** (6 Dec 2026, rule 3) takes `rain-possible` too: what the hour can say is
-  that rain may come, not where the shower falls, and the word names it a shower. No drawing of
-  its own was made: one would be the work of `tools/compose_falls.py`.
+- **Showers possible** (6 Dec 2026, rule 3) takes `sun-half-cloud-rain-possible` (the committente,
+  the same day; `tools/compose_sun_cloud.py`): the showers' own sky, the sun or the moon with the
+  cloud at 78%, with **one drop fewer and the two left lighter**, by the rule and at the lightness
+  of `rain-possible`. It is a shower of its day and a possibility of its hour, and is drawn as
+  both: beside a real shower it changes one thing, how sure the drops are. For the few hours
+  before it had its drawing it took `rain-possible`, the closed cloud of a likely rain, and
+  beside a shower the hour changed sky, the sun gone, where only the rain's certainty had.
 
 ## 9. The measurement (25 Sep 2026)
 

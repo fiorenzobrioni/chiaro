@@ -4801,6 +4801,21 @@ a valid animator and only a person can say the rain falls downward.
    which is why the step is 95%: the composer refuses a fall that leaves the box further
    than the drawings the family already ships (`fall_room`).
 
+   **The possible shower is the shower with one drop fewer, lighter** (committente, 6 Dec
+   2026; STATES §3, rule 3, and §8): `sun-half-cloud-rain-possible-*` (1080) is
+   `sun-half-cloud-rain` without its middle drop (the first and third stay, symmetric under the
+   cloud) and with the two left at the lightness of `rain-possible`, read from
+   `compose_falls.py` (`alpha_for`: 0.60 on light grounds, 0.65 on dark), their animated alpha
+   frames scaled by it (`lightened`, the same function). It is the rule the family already
+   draws a possibility by, on the sky the state belongs to: a shower of its day, a possibility
+   of its hour. On the ladder 2 → 1080 → 80 adds the drops and then their certainty, one thing
+   at a time; with `rain-possible` in its place, for the hours before it was drawn, a possible
+   shower beside a real one changed sky (the sun gone under a closed cloud) where only the
+   rain's certainty changed. `ComposedIconsTest` holds the drops to the source's paths and
+   colours to the letter, minus the middle one, and their alpha, still and moving, to
+   `rain-possible`'s in the same face. The sheet at 32, 38 and 52 dp, beside the shower and the
+   possible rain, was looked at on both grounds by day and by night.
+
    **And «Velato», the sky the engine added on 17 nov 2026** (STATES §3, rule 6; chosen by
    the committente on a board of candidates beside the four skies, at the strip's 32 dp and
    the hero's 80, in the four faces): `sun-veiled-day` and `-night`, `clear-day` or
@@ -4840,8 +4855,7 @@ a valid animator and only a person can say the rain falls downward.
    family's line (`strokeWidth` / 0.28, as the sky marks do); it rocks 6° in 3 s as
    `snowflake` does on its own, the cloud's own tempo. Until then freezing rain drew plain
    rain, the one danger of the table without a glyph of its own (STATES §8).
-   **`rain-possible`** (1061, and since 6 Dec 2026 the possible shower, 1080, which the hour
-   cannot place: STATES §3, rule 3) and **`snow-possible`** (1071) are the clouds of `drizzle` and
+   **`rain-possible`** (1061) and **`snow-possible`** (1071) are the clouds of `drizzle` and
    `snow` with **one drop or flake fewer** (the middle one goes: the first and third stay,
    symmetric) **and the two left lighter**, the possibility drawn as such; until then a 60%
    chance and a drizzle that falls were one drawing wherever there are no words. Lighter is

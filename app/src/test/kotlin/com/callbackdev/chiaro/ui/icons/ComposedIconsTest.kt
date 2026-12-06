@@ -13,7 +13,8 @@ import org.junit.Test
  * `sun-one-cloud` e' il sereno di Meteocons piu' una nuvoletta nell'angolo, `sun-half-cloud`
  * (13 ott 2026) lo stesso sereno con la nuvola al 78%, `sun-half-cloud-rain` e `-snow` (13 ott
  * 2026, gli acquazzoni) quest'ultimo con le gocce o i fiocchi di `partly-cloudy-*-rain/-snow`
- * appesi al pavimento della nuvola, e la ragione
+ * appesi al pavimento della nuvola, `sun-half-cloud-rain-possible` (6 dic 2026) l'acquazzone con
+ * una goccia in meno e le due rimaste piu' chiare, e la ragione
  * per cui puo' esistere senza che nessuno disegni a mano e' che ogni suo pezzo resta il
  * pezzo originale: il sole e' `clear-day` con i suoi percorsi e la sua scala, la nuvola
  * e' la silhouette di `cloudy`. Lo compone `tools/compose_sun_cloud.py`, e il solo
@@ -47,6 +48,7 @@ class ComposedIconsTest {
         "sun_one_cloud_day" to "clear_day", "sun_one_cloud_night" to "clear_night",
         "sun_half_cloud_day" to "clear_day", "sun_half_cloud_night" to "clear_night",
         "sun_half_cloud_rain_day" to "clear_day", "sun_half_cloud_rain_night" to "clear_night",
+        "sun_half_cloud_rain_possible_day" to "clear_day", "sun_half_cloud_rain_possible_night" to "clear_night",
         "sun_half_cloud_snow_day" to "clear_day", "sun_half_cloud_snow_night" to "clear_night"
     )
 
@@ -54,18 +56,34 @@ class ComposedIconsTest {
     private val falls = mapOf(
         "sun_half_cloud_rain_day" to "partly_cloudy_day_rain",
         "sun_half_cloud_rain_night" to "partly_cloudy_night_rain",
+        "sun_half_cloud_rain_possible_day" to "partly_cloudy_day_rain",
+        "sun_half_cloud_rain_possible_night" to "partly_cloudy_night_rain",
         "sun_half_cloud_snow_day" to "partly_cloudy_day_snow",
         "sun_half_cloud_snow_night" to "partly_cloudy_night_snow"
     )
 
-    /** Quanti percorsi cadono in fondo al disegno [name]: tre gocce o tre fiocchi, o niente. */
+    /** Le possibilita': quale dei tre percorsi che cadono nella sorgente la ricetta toglie (la
+     * goccia di mezzo, come nella pioggia possibile), e con quale disegno di `compose_falls.py`
+     * le due rimaste condividono la chiarezza. */
+    private val possible = mapOf(
+        "sun_half_cloud_rain_possible_day" to "rain_possible",
+        "sun_half_cloud_rain_possible_night" to "rain_possible"
+    )
+    private val droppedIndex = 1
+
+    /** Quanti percorsi cadono in fondo al disegno [name]: tre gocce o tre fiocchi, due nelle
+     * possibilita', o niente. */
     private fun fallCount(name: String) = falls[name]?.let { fallPaths("mc3_", name).size } ?: 0
 
-    /** I percorsi che cadono nella sorgente: quelli con un nome, cioe' quelli che
-     * l'animazione fa svanire (la nuvola e il sole non ne hanno). */
+    /** I percorsi che cadono nella sorgente e che il composto [name] tiene: quelli con un
+     * nome, cioe' quelli che l'animazione fa svanire (la nuvola e il sole non ne hanno), meno
+     * quello che una possibilita' toglie. */
     private fun fallPaths(prefix: String, name: String): List<String> =
-        Regex("""<path android:pathData="([^"]*)"\s+android:name=""")
-            .findAll(text(prefix + falls.getValue(name))).map { it.groupValues[1] }.toList()
+        kept(name, Regex("""<path android:pathData="([^"]*)"\s+android:name=""")
+            .findAll(text(prefix + falls.getValue(name))).map { it.groupValues[1] }.toList())
+
+    private fun <T> kept(name: String, all: List<T>): List<T> =
+        if (name in possible) all.filterIndexed { i, _ -> i != droppedIndex } else all
 
     /** La silhouette senza il tratto dritto in basso, aperta dalla fine di quel tratto:
      * la nuvola dello stile line negli acquazzoni, come quella dei disegni di pioggia di
@@ -181,7 +199,10 @@ class ComposedIconsTest {
         falls.forEach { (name, source) ->
             stillSets.keys.forEach { prefix ->
                 val expected = fallPaths(prefix, name)
-                assertTrue("$prefix$source: nessun percorso che cade", expected.size == 3)
+                assertTrue(
+                    "$prefix$source: non cadono tre percorsi",
+                    expected.size == (if (name in possible) 2 else 3)
+                )
                 assertEquals(
                     "$prefix$name: quel che cade non e' piu' quello di $prefix$source — " +
                         "ri-esegui tools/compose_sun_cloud.py",
@@ -190,8 +211,8 @@ class ComposedIconsTest {
                 )
                 assertEquals(
                     "$prefix$name: quel che cade non porta i colori di $prefix$source",
-                    paint.findAll(text(prefix + source)).map { it.groupValues[1] }.toList().takeLast(3),
-                    paint.findAll(text(prefix + name)).map { it.groupValues[1] }.toList().takeLast(3)
+                    kept(name, paint.findAll(text(prefix + source)).map { it.groupValues[1] }.toList().takeLast(3)),
+                    paint.findAll(text(prefix + name)).map { it.groupValues[1] }.toList().takeLast(expected.size)
                 )
                 val body = text(prefix + name)
                 val scale = fallGroup.find(body)!!.groupValues[1].toDouble()
@@ -269,11 +290,11 @@ class ComposedIconsTest {
      * dimenticata qui non rompe la compilazione — lascia un'icona vuota a chi cambia
      * stile, o una che non si muove a chi accende il movimento. Il codice 2 si è aggiunto
      * il 13 ott 2026, e con lui gli acquazzoni di pioggia e di neve (80, 81, 85, 86); il
-     * velato (1003) il 17 nov 2026.
+     * velato (1003) il 17 nov 2026, il rovescio possibile (1080) il 6 dic 2026.
      */
     @Test
     fun `quasi sereno, velato, poco nuvoloso e acquazzoni si trovano in tutte e quattro le facce, fermi e animati`() {
-        listOf(1, 2, 80, 81, 85, 86, 1003).forEach { code ->
+        listOf(1, 2, 80, 81, 85, 86, 1003, 1080).forEach { code ->
             listOf(false, true).forEach { night ->
                 val line = ChiaroIcons.conditionLineRes(code, night)
                 assertTrue("il codice $code non prende il disegno composto",
@@ -289,6 +310,51 @@ class ComposedIconsTest {
                             ChiaroIcons.movingRes(line, style, dark)
                         )
                     }
+                }
+            }
+        }
+    }
+
+    private val alphaAttr = Regex("""android:(?:strokeAlpha|fillAlpha)="([\d.]+)"""")
+
+    /**
+     * **Il rovescio possibile e' chiaro quanto la pioggia possibile**, faccia per faccia: le due
+     * gocce portano l'alfa che `compose_falls.py` ha dato alle due gocce di `rain-possible` sullo
+     * stesso fondo (il 60%, o quanto il 3:1 chiede; [ComposedFallsTest] lo misura li'), la nuvola
+     * e il sole nessuno. E il gemello animato fa correre l'alfa fino a quella chiarezza e non
+     * oltre: un `objectAnimator` sostituisce l'alfa, e una goccia che tornasse piena appena si
+     * muove direbbe rovescio e non possibilita'.
+     */
+    @Test
+    fun `il rovescio possibile e' chiaro quanto la pioggia possibile, fermo e animato`() {
+        val stillToMoving = stillSets.keys.zip(movingSets).toMap()
+        possible.forEach { (name, twin) ->
+            stillSets.keys.forEach { prefix ->
+                val body = text(prefix + name)
+                val expected = alphaAttr.findAll(text(prefix + twin)).map { it.groupValues[1] }.toSet().single()
+                val falling = body.substringAfter("g7fallplace")
+                assertEquals(
+                    "$prefix$name: le gocce non sono chiare quanto quelle di $prefix$twin",
+                    listOf(expected, expected),
+                    alphaAttr.findAll(falling).map { it.groupValues[1] }.toList()
+                )
+                assertTrue(
+                    "$prefix$name: la nuvola o il sole sono schiariti",
+                    !alphaAttr.containsMatchIn(body.substringBefore("g7fallplace"))
+                )
+                val moving = stillToMoving.getValue(prefix)
+                val targets = Regex("""<target android:name="[^"]*">.*?</target>""", RegexOption.DOT_MATCHES_ALL)
+                    .findAll(text(moving + name)).map { it.value }
+                    .filter { Regex("""android:propertyName="(strokeAlpha|fillAlpha)"""").containsMatchIn(it) }
+                    .toList()
+                assertEquals("$moving$name: quante animazioni dell'alfa", 2, targets.size)
+                targets.forEach { block ->
+                    val values = Regex("""android:value="([\d.]+)"""").findAll(block)
+                        .map { it.groupValues[1].toDouble() }.toList()
+                    assertEquals(
+                        "$moving$name: il fotogramma pieno non e' la chiarezza",
+                        expected.toDouble(), values.max(), 0.001
+                    )
                 }
             }
         }
