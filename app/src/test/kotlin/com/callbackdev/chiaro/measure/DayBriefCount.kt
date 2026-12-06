@@ -431,6 +431,12 @@ class DayBriefCount {
             put("has_air", report.airQuality != null)
             put("has_pollen", report.pollen != null)
             put("witnesses", report.systemInfo.cloudsFromModels)
+            // The wind's two bars apart, all on the hours left: the strongest wind the tile would
+            // show (the gust where it is material), the strongest mean wind, and the gust of
+            // today's row, which [com.callbackdev.chiaro.domain.RestOfDay] reads from those hours.
+            put("wind_shown", windShown)
+            put("wind_speed", todays.maxOfOrNull { it.windKph ?: 0.0 } ?: 0.0)
+            rest?.forecast?.gustMaxKph?.let { put("gust_left", it) }
         }
     }
 
