@@ -50,7 +50,7 @@ trova più.
   `docs/planning/14-novembre-12-16.md`.
 - **Chiusa il 16 nov 2026**: **Fase 14**, il motore contro i motori premium (dal 27 ott 2026): tredici step, uno per chat; i primi quattro (14.1–14.3 con la scadenza del 30 novembre, la visibilità ICON che sparisce; 14.4 la misura di ICON-2I, che ha detto no), il 14.6 (il caldo), il 14.7 (il vento), il 14.8 (la quota neve), il 14.9 (le unità), il 14.10 (la concordanza dei modelli, che ha detto no) e il 14.13 (le icone, prima dell'inverno) sono chiusi; 14.5 e 14.11 non esistono. La revisione, le decisioni, le regole comuni e la descrizione di ogni step sono in `docs/planning/07-ottobre-22-27.md`, «Fase 14 — Il motore contro i motori premium»; gli step chiusi dal 27 ott 2026 e l'attesa di 14.12 sono in `docs/planning/08-ottobre-27-28.md`; il 14.12, l'unico rimasto, è uscito dalla fase il 16 nov 2026 senza essere fatto, ed è in «Da decidere: se e quando» (archivio 14, «Gadgetbridge e gli avvisi fuori dall'Italia escono dalle fasi attive»).
 - **Chiusa il 19 nov 2026**: **Fase 17**, il motore dopo la review esterna (aperta lo stesso giorno, sul ramo `fase-17`, un commit per step): 17.1 (due testi che si contraddicono), 17.4 (la CAPE nel report e il temporale possibile del giorno), 17.5 (il temporale possibile a schermo), 17.6 (i rovesci dalla CAPE e dalla forma) e 17.8 (la chiusura); 17.2, 17.3 e 17.7 sono usciti dalla fase. Nell'archivio 16 (`docs/planning/16-novembre-17-19.md`): «Fase 17 — Il motore dopo la review esterna» (la review, le misure, le regole comuni, gli step), poi «La Fase 17 riordinata» e «La Fase 17 accorciata», che valgono, l'ultima per prima, dove non concordano; la chiusura in «17.8». Restano due prove dal vivo d'estate, il temporale possibile e i rovesci.
-- **Chiusa il 23 nov 2026**: **Fase 18**, più modelli nei numeri e nel cielo (dal 22 nov 2026, sul ramo `claude/chiaro-forecast-engine-review-xg6n57`, PR #189): 18.1 (la misura e la regola dei numeri), 18.3 (il cielo dei tre modelli, entrato), 18.4 (la registrazione del README) e 18.6 (la chiusura); 18.2 (la temperatura dal secondo giorno) non è entrato, 18.5 è caduto con lui. Nello stesso periodo, chiesti dal committente: la verifica di testo e grafica, la riga di oggi come resto della giornata, la tinta del cielo dalla luce, il pareggio al più leggero, «Cosa è cambiato» tolta. Tutto nell'archivio 17 (`docs/planning/17-novembre-19-23.md`): «Fase 18 — Più modelli nei numeri e nel cielo: i passi» e le sezioni che la seguono, fino a «18.6». Il radar ne è fuori, valutato in «Il radar: valutato, da decidere» e in «Da decidere: se e quando».
+- **Chiusa il 23 nov 2026**: **Fase 18**, più modelli nei numeri e nel cielo (dal 22 nov 2026, sul ramo `claude/chiaro-forecast-engine-review-xg6n57`, PR #189): 18.1 (la misura e la regola dei numeri), 18.3 (il cielo dei tre modelli, entrato), 18.4 (la registrazione del README) e 18.6 (la chiusura); 18.2 (la temperatura dal secondo giorno) non è entrato, 18.5 è caduto con lui. Nello stesso periodo, chiesti dal committente: la verifica di testo e grafica, la riga di oggi come resto della giornata, la tinta del cielo dalla luce, il pareggio al più leggero, «Cosa è cambiato» tolta. Tutto nell'archivio 17 (`docs/planning/17-novembre-19-23.md`): «Fase 18 — Più modelli nei numeri e nel cielo: i passi» e le sezioni che la seguono, fino a «18.6».
 - **Nessuna fase attiva** dal 19 al 22 nov 2026, a Fase 17 chiusa, e prima dal 16 al 19 nov 2026: quel che resta in «Aperto» sono una prova sul telefono, una misura che aspetta l'inverno e, dal 17 nov 2026, la nebbia dei due modelli da vedere dal vivo dopo il 30 novembre. Dal 17 nov 2026 anche le caselle della review del motore: due prove dal vivo e «Velato», fatto lo stesso giorno (archivio 16, ««Velato»: fatto») con la sua prova dal vivo; il temporale dedotto fuori dalla famiglia ICON, che era fra le cose «Da decidere: se e quando», è stato fatto dalla Fase 17. Il registro dal 17 al 19 nov 2026 è in `docs/planning/16-novembre-17-19.md` (la sonda, «Velato», le stelle cadenti, la nebbia vista dal vivo, la Fase 17 intera), quello dal 16 al 17 nov 2026 in `docs/planning/15-novembre-16-17.md` (la nebbia dei due modelli, la review del motore, il passo di «Velato»), quello fino al 16 nov 2026 in `docs/planning/14-novembre-12-16.md`.
 - **Chiusa il 2 dic 2026**: **Fase 19**, la brina del mattino (dal 1 dic 2026, sul ramo
   `claude/youthful-hypatia-xd344l`, PR #195): 19.1 la misura, 19.2 la regola (k = 6, sulla
@@ -73,11 +73,6 @@ trova più.
   sua. Parte con il via del committente, ora che la Fase 20 è chiusa. Tutto in «Fase 21 — «La
   giornata»: la panoramica del giorno su Oggi», nell'archivio 19
   (`docs/planning/19-dicembre-2-4.md`).
-- **Pianificata il 5 dic 2026, con il via al solo primo step**: **Fase 22**, il radar della
-  Protezione Civile: quattro step, uno per chat. 22.1 la misura (nessuna riga dell'app), 22.2
-  «Piove adesso» nell'hero, 22.3 l'immagine del radar intorno al luogo, 22.4 le prossime due
-  ore. Il committente fa partire la 22.1; ciascuno degli altri aspetta il suo via e il suo
-  cancello. Tutto in «Fase 22 — Il radar della Protezione Civile», nel registro.
 - **Da decidere: se e quando** (dal 16 nov 2026). Non è una fase attiva e non è lavoro da fare: sono le funzioni che il committente non ha ancora deciso se fare, tutte o alcune, né quando. Stanno in fondo ad «Aperto», sotto il loro titolo; nessuna si comincia senza il suo via, e una che parte torna fra le caselle con la sua fase o il suo step.
 
 ## Aperto
@@ -518,10 +513,6 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **21.6** Il giallo dell'Aeronautica entra nella card; arancione e rosso restano fuori (archivio 19, Fase 21, «21.6»). Dopo la 20.1 fusa, meglio dopo la 20.3.
 - [ ] **21.7** La settimana che svolta: una riga solo se la misura regge (archivio 19, Fase 21, «21.7»). Si può saltare.
 - [ ] **21.8** La chiusura: la rilettura, una settimana dal vivo, i documenti (archivio 19, Fase 21, «21.8»).
-- [ ] **22.1** La misura: «piove adesso» del radar contro l'ora del modello, sui METAR dei 13 aeroporti italiani e sui 30 giorni dell'archivio; la soglia e l'intorno. Nessuna riga dell'app («Fase 22», «22.1»).
-- [ ] **22.2** «Piove adesso» nell'hero, solo se la 22.1 lo dice; prima, la lettera alla Protezione Civile («Fase 22», «22.2»).
-- [ ] **22.3** L'immagine del radar intorno al luogo, nell'ultima ora: le serve la soglia della 22.1, non il suo cancello; le tavole approvate prima che entri una riga («Fase 22», «22.3»).
-- [ ] **22.4** Le prossime due ore per estrapolazione, solo dopo la 22.2 e con una misura sua. Si può saltare («Fase 22», «22.4»).
 
 ### Da decidere: se e quando
 
@@ -539,11 +530,19 @@ alcune, né quando. Niente qui si comincia senza il suo via.
   Fase 14; archivio 07, «Fase 14 — Il motore contro i motori premium», e archivio 08, «14.12
   resta in attesa», 28 ott 2026). Aspettava una base di lettori in Europa; dal 16 nov 2026 non
   è più uno step di una fase.
-
-Uscito da questa lista il 5 dic 2026, perché pianificato: **il radar della Protezione Civile**
-(VISION §12.5, aperta dal 9 set 2026; valutato il 22 nov 2026 nell'archivio 17, «Il radar:
-valutato, da decidere»), ora Fase 22 con i suoi quattro step («Fase 22 — Il radar della
-Protezione Civile»). Il committente ha dato il via alla sola misura, la 22.1.
+- **L'ora bagnata del modello fuori dalla pianura padana** (6 dic 2026, il committente). Un
+  confronto con i METAR dei 13 aeroporti italiani, dal 12 maggio al 4 dicembre 2026 (fatto il 5
+  dic per un'altra domanda; i file non sono nel repo), ha trovato che l'ora che il motore chiama
+  bagnata (≥ 0,1 mm e ≥ 20%, STATES regola 3) a Roma, Napoli, Bari, Palermo, Cagliari e Catania è
+  sbagliata sette volte su dieci: su metà dei giorni detta 1 226 volte, pioveva in 362 (FAR 70%,
+  nella pianura padana 30%). D'estate è sbagliata una volta su due anche nella pianura padana
+  (FAR 53%). Un segnale, non una decisione: se si guarda, si rifà con `measure_against_metar.py`.
+- **Il quarto d'ora dell'hero nella pianura padana** (6 dic 2026, il committente). Dallo stesso
+  confronto: dove il modello calcola il quarto (STATES, «Where the quarter is the hour cut in
+  four»), il quarto appena chiuso prende meno pioggia dell'ora che lo contiene, il 49% delle
+  osservazioni bagnate contro il 61% (CSI 0,43 contro 0,48, metà dei giorni, 1 893 osservazioni
+  bagnate). L'hero che legge il quarto dice «asciutto» più spesso di quanto piova. Un segnale,
+  da rifare con gli strumenti del repo prima di toccare la regola.
 
 Uscita da questa lista il 4 dic 2026, lo stesso giorno in cui c'era entrata, perché pianificata:
 **«La giornata»**, la card su Oggi con la panoramica del giorno, ora Fase 21 con i suoi otto step
@@ -554,7 +553,7 @@ Uscito da questa lista il 19 nov 2026, perché fatto: **il temporale dedotto dal
 15, «La review del motore, punto 4»), partito lo stesso giorno come step 17.4 e 17.5 della Fase
 17, una possibilità del giorno e non un pericolo dell'ora (archivio 16, «17.4», «17.5» e «17.8»).
 
-Riletto il 4 dic 2026, all'archivio 19, a Fase 20 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 2 dic 2026 rimandano all'archivio 19 (`docs/planning/19-dicembre-2-4.md`), dove sta anche la descrizione degli step della Fase 21, pianificata e non iniziata; nessuna fase è attiva; restano aperte la prova sul telefono del 20.6, una prova sul telefono più vecchia (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli, l'hero nelle ore da 0,1 mm, «Velato», la brina, e la prossima estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre modelli), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge, gli avvisi ufficiali fuori dall'Italia e il radar. Riletto il 2 dic 2026, all'archivio 18, a Fase 19 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 23 nov 2026 rimandano all'archivio 18 (`docs/planning/18-novembre-23-dicembre-2.md`); nessuna fase è attiva; restano aperte una prova sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre modelli d'estate) e una della Fase 19 (la brina, dal vivo, quest'inverno), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge, gli avvisi ufficiali fuori dall'Italia e il radar. Riletto il 23 nov 2026, all'archivio 17, a Fase 18 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 19 nov 2026 rimandano all'archivio 17 (`docs/planning/17-novembre-19-23.md`); nessuna fase è attiva; restano aperte due prove sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile e i rovesci) e una della Fase 18 (il cielo dei tre modelli d'estate e nella nebbia), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge, gli avvisi ufficiali fuori dall'Italia e il radar. Riletto il 19 nov 2026, all'archivio 16, a Fase 17 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 17 nov 2026 rimandano all'archivio 16 (`docs/planning/16-novembre-17-19.md`); nessuna fase è attiva; restano aperte due prove sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), sei prove dal vivo (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile e i rovesci) e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia, e il temporale dedotto dalla CAPE ne è uscito, fatto. Riletto il 17 nov 2026, all'archivio 15, dopo il merge della review del motore (PR #181): le caselle nate dal 16 nov 2026 rimandano all'archivio 15 (`docs/planning/15-novembre-16-17.md`); nessuna fase è attiva; restano aperte una prova sul telefono (l'icona di «A colpo d'occhio» più dentro), tre prove dal vivo (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, il temporale senza la soglia la prossima estate), il cielo d'inverno contro il satellite, che aspetta febbraio 2027, e «Velato», misurato e rimandato a una sessione sua, con il passo scritto nell'archivio 15; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge, gli avvisi ufficiali fuori dall'Italia e, dal 17 nov 2026, il temporale dedotto dalla CAPE. Riletto il 16 nov 2026, all'archivio 14, a registro chiuso: le caselle nate dal 12 nov 2026 rimandano all'archivio 14 (`docs/planning/14-novembre-12-16.md`); la Fase 16 e la Fase 14 sono chiuse e nessuna fase è attiva; restano aperte una prova sul telefono (quel che cade nell'hero del Cielo) e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia, che non sono lavoro finché il committente non lo dice. Riletto il 12 nov 2026, all'archivio 13, all'inizio del 16.11: le caselle nate dal 12 nov 2026 rimandano all'archivio 13 (`docs/planning/13-novembre-12.md`), la descrizione degli step della Fase 16 resta nell'archivio 11 (16.11 aperto: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, 16.8, 16.9, e 16.10 che decide se «Punta il telefono» si tiene), il peso della cifra da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; due proposte non decise, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo, e il fuso della macchina nelle immagini dei widget del README. Riletto il 12 nov 2026, all'archivio 12, all'inizio del 16.8: le caselle nate dal 10 nov 2026 rimandano all'archivio 12 (`docs/planning/12-novembre-10-11.md`), la descrizione degli step della Fase 16 resta nell'archivio 11 (16.8–16.11 aperti: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, le due caselle del 16.4, 16.5, 16.6, 16.7, la notte bianca), il peso della cifra e «Costellazioni» accesa da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; due proposte non decise, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo, e il fuso della macchina nelle immagini dei widget del README. Riletto il 10 nov 2026, all'archivio 11, all'inizio del 16.3: le caselle nate dal 2 nov 2026 rimandano all'archivio 11 (`docs/planning/11-novembre-2-10.md`), dove sta anche la descrizione degli step della Fase 16 (16.3–16.11 aperti: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, 16.1, 16.2), il peso della cifra da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; una proposta non decisa, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo. Riletto il 2 nov 2026, all'archivio 10, con la 2.0.0: le caselle chiuse dal 29 ott 2026 (15.13, 15.14) rimandano all'archivio 10 (`docs/planning/10-verso-2.0.0.md`); restano aperte 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 29 ott 2026, dopo la rilettura della Fase 15: aperte 15.13 e 15.14, la coda; e come prima 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 29 ott 2026, all'archivio 09: le caselle della Fase 15 sono tutte chiuse (in `docs/planning/09-ottobre-28-29.md`), restano aperte 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 28 ott 2026, all'archivio 08, lo stesso giorno dell'apertura della Fase 15: le caselle sopra sono della Fase 14 (14.12 in attesa) e della Fase 15 (in `docs/planning/08-ottobre-27-28.md`), nessuna proposta non decisa. Riletto il 27 ott 2026, all'archivio 07: le caselle della Fase 14, nessuna proposta non decisa. Fino al 26 ott 2026 nessuna casella aperta (riletto il 22 ott 2026, all'archivio 06):
+Riletto il 4 dic 2026, all'archivio 19, a Fase 20 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 2 dic 2026 rimandano all'archivio 19 (`docs/planning/19-dicembre-2-4.md`), dove sta anche la descrizione degli step della Fase 21, pianificata e non iniziata; nessuna fase è attiva; restano aperte la prova sul telefono del 20.6, una prova sul telefono più vecchia (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli, l'hero nelle ore da 0,1 mm, «Velato», la brina, e la prossima estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre modelli), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia. Riletto il 2 dic 2026, all'archivio 18, a Fase 19 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 23 nov 2026 rimandano all'archivio 18 (`docs/planning/18-novembre-23-dicembre-2.md`); nessuna fase è attiva; restano aperte una prova sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre modelli d'estate) e una della Fase 19 (la brina, dal vivo, quest'inverno), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia. Riletto il 23 nov 2026, all'archivio 17, a Fase 18 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 19 nov 2026 rimandano all'archivio 17 (`docs/planning/17-novembre-19-23.md`); nessuna fase è attiva; restano aperte due prove sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile e i rovesci) e una della Fase 18 (il cielo dei tre modelli d'estate e nella nebbia), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia. Riletto il 19 nov 2026, all'archivio 16, a Fase 17 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 17 nov 2026 rimandano all'archivio 16 (`docs/planning/16-novembre-17-19.md`); nessuna fase è attiva; restano aperte due prove sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), sei prove dal vivo (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile e i rovesci) e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia, e il temporale dedotto dalla CAPE ne è uscito, fatto. Riletto il 17 nov 2026, all'archivio 15, dopo il merge della review del motore (PR #181): le caselle nate dal 16 nov 2026 rimandano all'archivio 15 (`docs/planning/15-novembre-16-17.md`); nessuna fase è attiva; restano aperte una prova sul telefono (l'icona di «A colpo d'occhio» più dentro), tre prove dal vivo (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, il temporale senza la soglia la prossima estate), il cielo d'inverno contro il satellite, che aspetta febbraio 2027, e «Velato», misurato e rimandato a una sessione sua, con il passo scritto nell'archivio 15; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge, gli avvisi ufficiali fuori dall'Italia e, dal 17 nov 2026, il temporale dedotto dalla CAPE. Riletto il 16 nov 2026, all'archivio 14, a registro chiuso: le caselle nate dal 12 nov 2026 rimandano all'archivio 14 (`docs/planning/14-novembre-12-16.md`); la Fase 16 e la Fase 14 sono chiuse e nessuna fase è attiva; restano aperte una prova sul telefono (quel che cade nell'hero del Cielo) e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia, che non sono lavoro finché il committente non lo dice. Riletto il 12 nov 2026, all'archivio 13, all'inizio del 16.11: le caselle nate dal 12 nov 2026 rimandano all'archivio 13 (`docs/planning/13-novembre-12.md`), la descrizione degli step della Fase 16 resta nell'archivio 11 (16.11 aperto: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, 16.8, 16.9, e 16.10 che decide se «Punta il telefono» si tiene), il peso della cifra da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; due proposte non decise, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo, e il fuso della macchina nelle immagini dei widget del README. Riletto il 12 nov 2026, all'archivio 12, all'inizio del 16.8: le caselle nate dal 10 nov 2026 rimandano all'archivio 12 (`docs/planning/12-novembre-10-11.md`), la descrizione degli step della Fase 16 resta nell'archivio 11 (16.8–16.11 aperti: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, le due caselle del 16.4, 16.5, 16.6, 16.7, la notte bianca), il peso della cifra e «Costellazioni» accesa da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; due proposte non decise, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo, e il fuso della macchina nelle immagini dei widget del README. Riletto il 10 nov 2026, all'archivio 11, all'inizio del 16.3: le caselle nate dal 2 nov 2026 rimandano all'archivio 11 (`docs/planning/11-novembre-2-10.md`), dove sta anche la descrizione degli step della Fase 16 (16.3–16.11 aperti: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, 16.1, 16.2), il peso della cifra da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; una proposta non decisa, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo. Riletto il 2 nov 2026, all'archivio 10, con la 2.0.0: le caselle chiuse dal 29 ott 2026 (15.13, 15.14) rimandano all'archivio 10 (`docs/planning/10-verso-2.0.0.md`); restano aperte 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 29 ott 2026, dopo la rilettura della Fase 15: aperte 15.13 e 15.14, la coda; e come prima 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 29 ott 2026, all'archivio 09: le caselle della Fase 15 sono tutte chiuse (in `docs/planning/09-ottobre-28-29.md`), restano aperte 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 28 ott 2026, all'archivio 08, lo stesso giorno dell'apertura della Fase 15: le caselle sopra sono della Fase 14 (14.12 in attesa) e della Fase 15 (in `docs/planning/08-ottobre-27-28.md`), nessuna proposta non decisa. Riletto il 27 ott 2026, all'archivio 07: le caselle della Fase 14, nessuna proposta non decisa. Fino al 26 ott 2026 nessuna casella aperta (riletto il 22 ott 2026, all'archivio 06):
 le ultime chiuse quel giorno stanno in `docs/planning/06-ottobre-20-22.md`, «Cielo: la finestra
 reale nella card Stanotte», «Il widget «Momenti del cielo» va via», «Le notifiche: ogni riga nella
 forma che sta in una riga», «Il widget «Le prossime ore» va via».
@@ -1186,12 +1185,12 @@ container aveva finito le chiamate del giorno); nelle due registrazioni di 26 ci
 - STATES §7 (la regola e la tabella) e l'indice in testa; CHANGELOG.
 - **Non fatto**: il telefono.
 
-## I testimoni scritti su un altro offset non votano, e il radar resta un'idea (committente, 5 dic 2026)
+## I testimoni scritti su un altro offset non votano (committente, 5 dic 2026)
 
 Il committente ha fatto leggere una proposta esterna di motore a più modelli (tre documenti, non
 committati), da zero e senza le regole del repo. Della proposta **non si tiene niente** (decisione
-sua, lo stesso giorno), e la valutazione non si annota, come questo file chiede. Ne restano due
-cose: un difetto trovato nell'app mentre si verificava l'ora legale, e il radar.
+sua, lo stesso giorno), e la valutazione non si annota, come questo file chiede. Ne resta un
+difetto trovato nell'app mentre si verificava l'ora legale.
 
 ### La guardia
 
@@ -1218,295 +1217,3 @@ cose: un difetto trovato nell'app mentre si verificava l'ora legale, e il radar.
 - **Lasciato com'è**: i pollini. Sono la media delle ore del giorno della risposta dell'aria, che
   non si posa sulle ore della previsione: un offset diverso sposterebbe la sua giornata di
   un'ora, e una media di un giorno non se ne accorge.
-
-### Il radar: resta un'idea, con quel che si è aggiunto oggi
-
-Il committente: «in futuro mi piacerebbe inserire il radar della pioggia, ma dobbiamo analizzare
-bene una soluzione»; in planning «solo come idea». Resta dov'è, in «Da decidere: se e quando»,
-senza step aperti. La valutazione da cui ripartire è nell'archivio 17
-(`docs/planning/17-novembre-19-23.md`, «Il radar: valutato, da decidere»: il valore, le due fonti,
-i costi, i passi R1–R3). Quel che il 5 dic 2026 aggiunge:
-
-- **Dal PC del committente l'API della Protezione Civile risponde** (17:47 UTC):
-  `radar-api.protezionecivile.it/findLastProductByType` dà 200 per VMI e SRI, con e senza
-  l'intestazione `origin` che la documentazione dice obbligatoria; l'ultima immagine è delle
-  17:40, vecchia di 7 minuti. L'«Access Denied» del 22 nov era dell'indirizzo del container, come
-  supposto: R1 con la fonte ufficiale si può fare da qui.
-- **Le tile** (`radar-geowebcache.protezionecivile.it/service/wmts`, capabilities di 248 KB):
-  dodici layer (`vmi`, `sri`, `srt1`/`3`/`6`/`12`/`24`, `hrd`, `ir108`, `temperature`, `radardpc`,
-  `regioni`), PNG e JPEG, EPSG:4326 e EPSG:900913 (31 livelli dichiarati), un indirizzo REST per
-  tile. Nessuna dimensione del tempo è dichiarata, ma il tempo **è rispettato** (sotto): la
-  misura del 9 set, «solo l'ultima immagine», non vale più dopo l'aggiornamento di gennaio.
-- **La documentazione** (`dpc-radar.readthedocs.io`, letta oggi): l'API è cambiata il 12 gen 2026
-  (`findLastProductByType`, e `downloadProduct` che dà un indirizzo S3 valido 900 secondi); per
-  seguire le immagini nuove consiglia il websocket (`wss://radar-wss.protezionecivile.it`) e
-  sconsiglia di interrogare la REST a ripetizione; oltre a VMI e SRI ci sono i fulmini ogni 10
-  minuti (LTG, rete LAMPINET dell'Aeronautica Militare), la probabilità di grandine (POH) e
-  l'indice dei rovesci forti (HRD); **nessun prodotto di previsione**; licenza CC BY-SA 4.0,
-  «citare la fonte Radar-DPC», le opere derivate sotto la stessa licenza; nessun limite di
-  richieste e nessun ritardo di pubblicazione dichiarati.
-- **RainViewer**, la fonte della proposta esterna, non lo è per un'app pubblicata: dal 1 gen 2026
-  solo uso personale o educativo, zoom massimo 7, una tavolozza sola, niente nowcast.
-- **La prima domanda, quando si riprende**: quale radar. L'archivio 17 valuta «piove adesso» sul
-  punto (R2) e le prossime due ore (R3), cioè un dato in più nelle frasi che l'app ha già. Una
-  **mappa da guardare** è un'altra cosa, quella che VISION §12.5 ha contato il 9 set: un
-  componente mappa che Chiaro non ha, una tavolozza non sua, e una mappa di base presa da un
-  terzo che riceverebbe la posizione. Il committente non ha detto quale delle tre, e i costi non
-  si somigliano.
-- **Da verificare allora**: che cosa chiede la CC BY-SA a un'app che mostra una tile ricolorata o
-  un numero derivato dal radar; i fulmini come seconda fonte per il temporale, che oggi è solo il
-  codice del provider (la REST risponde 404 a `LTG`, `HRD`, `SRT_1` e `AMV` con i nomi della
-  documentazione: i nomi veri sono da trovare).
-
-### Il radar misurato dal PC del committente (5 dic 2026, 18:00 UTC circa)
-
-Chiesto dal committente dopo aver saputo che l'API risponde: come potrebbe entrare, le chiamate e
-l'integrazione. **Un'analisi, non una decisione**: niente parte senza il suo via. Le misure, con
-script di lavoro e in una sera di alta pressione (quasi niente pioggia in Italia):
-
-- **Il valore sul punto senza leggere colori.** `GetFeatureInfo` sul WMTS (`radar:sri`, JSON)
-  risponde in 230 byte e 115–160 ms con il numero in mm/h (il campo si chiama `PALETTE_INDEX`):
-  **−9999 fuori copertura, 0 coperto e asciutto, il valore dove cade**, e nessuna feature quando
-  l'immagine di quell'ora non c'è. Sono le tre risposte che R2 chiedeva di distinguere.
-  `radar:srt1` dà allo stesso modo la cumulata dell'ultima ora, `radar:temperature` una
-  temperatura interpolata dalle stazioni.
-- **Il tempo è rispettato**: `TIME` a passi di 5 minuti dà le immagini passate, sul punto e nelle
-  tile, almeno fino a due giorni (a dieci no). Un'ora fuori griglia o futura non dà errore né
-  l'ultima immagine: nessuna feature.
-- **Il ritardo**: alle 18:01 la REST aveva l'immagine delle 17:50 (scritta alle 17:57), il
-  servizio delle tile rispondeva fino alle 17:45. «Adesso» dal radar è 10–16 minuti fa.
-- **Le tile**: 1,2–4 KB, la griglia a 1 km si esaurisce verso lo zoom 7, `Cache-Control:
-  no-store`, servite dalla cache di GeoWebCache (`HIT`); `GetFeatureInfo` invece è calcolato a
-  ogni richiesta. La legenda ha classi senza numeri (Debole, Moderato, Intenso, Forte, Molto
-  forte) e un grigio per l'area coperta. WMS libero, WCS e stili non sono esposti.
-- **Il GeoTIFF** (`downloadProduct`): 334 KB e non 619, float a 1 km (1200×1400, Mercatore
-  trasversa con origine 42° N 12,5° E), LZW, **una riga per strip e richieste parziali
-  accettate**: l'indice (12 KB) più le righe che servono (230 byte l'una) invece del file intero.
-  L'archivio va indietro **almeno 30 giorni**; l'indirizzo firmato vale 300 secondi.
-- **I falsi echi**: dei 3 727 pixel «bagnati» delle 17:50 solo 212 arrivano a 0,1 mm/h; il resto,
-  0,005–0,04 mm/h sul Piemonte sotto l'anticiclone, non è pioggia. Una soglia è obbligatoria, e
-  va misurata.
-- **I radar**: 40 accesi su 50 (spento Linate, fra gli altri); Milano resta coperta dal mosaico.
-
-Che cosa ne segue, come proposta:
-
-- **R1 si può fare in una sera, all'indietro**: 30 giorni di immagini orarie lette per righe sui
-  13 aeroporti sono circa 30 MB, contro i METAR che il repo ha già lo strumento per scaricare.
-  Non serve raccogliere per settimane. Il cancello: il radar, con la sua soglia e il suo intorno,
-  deve battere l'ora del modello su «piove adesso», nel nord e nel resto d'Italia separatamente.
-- **La strada delle chiamate**: le tile, non `GetFeatureInfo`, nell'app. Sono in cache sul
-  server e condivise fra chi sta nello stesso riquadro (a zoom 7 circa 200 km), e dicono alla
-  Protezione Civile un riquadro e non un punto. Una tile per immagine dà il punto e l'intorno;
-  costa ricostruire la scala dei colori una volta (con `GetFeatureInfo`, in R1) e una sentinella
-  nella sonda. Solo con Oggi aperta e un luogo in Italia, mai nel job condiviso; una richiesta
-  per immagine nuova (ogni 5 minuti), con il `TIME` esplicito perché l'età si possa dire; tre
-  risposte che tacciono (fuori copertura, nessuna immagine, errore o 403).
-- **L'ordine**: R1; poi «piove adesso» nell'hero (R2); poi, sulle stesse tile, **l'immagine del
-  radar intorno al luogo** nell'ultima ora, disegnata dall'app sul contorno delle regioni e nei
-  suoi colori, senza un componente mappa e senza un terzo; l'estrapolazione delle due ore (R3)
-  per ultima, con la sua misura.
-- **Prima di R2**: scrivere alla Protezione Civile. Non dichiara limiti, ma sconsiglia di
-  interrogare la REST a ripetizione, e un'app pubblicata è un traffico che conviene annunciare.
-
-### R1: quanto dura, e se nell'app comparirebbe l'immagine (committente, 5 dic 2026)
-
-Due domande del committente, per sapere se far partire R1 subito. Le risposte, da tenere:
-
-- **Quanto dura: due o tre ore, di cui meno di una di scaricamento.** È una stima, lo script non
-  c'è ancora. Quel che c'è: `tools/measure_against_metar.py` scarica i METAR (Iowa Mesonet) e le
-  previsioni passate (`historical-forecast-api`) dei 13 aeroporti italiani, e
-  `analyze_against_metar.py` ha già le due fette (pianura padana, resto d'Italia). I file in
-  `tools/measurements` finiscono al 25 ott: i 30 giorni del radar vanno scaricati apposta, ma
-  solo i 13 italiani, solo `best_match` e solo la precipitazione con la sua probabilità (poche
-  decine di chiamate pesate). Quel che è da scrivere: lo scaricamento del radar (720 immagini
-  orarie, o 1 440 sui minuti 20 e 50 dei METAR italiani; a una richiesta al secondo fra 25 e 50
-  minuti, da 30 MB per righe a 240–480 MB a file interi, che è la strada più semplice), la
-  posizione dei 13 punti sulla griglia verificata con `GetFeatureInfo` sulle immagini degli
-  ultimi due giorni, e l'analisi (soglia e intorno, POD, falsi allarmi, CSI e HSS contro i METAR
-  e contro l'ora del modello, nord e resto separati, metà dei giorni per scegliere la soglia e
-  metà per verificarla).
-- **Che cosa serve dal committente**: il PC acceso e in rete per quelle ore (l'API risponde dal
-  suo indirizzo, non da un container) e i permessi alle richieste. Nient'altro.
-- **Che cosa dirà e che cosa no.** I 30 giorni sono dal 5 nov al 4 dic: pioggia stratiforme,
-  pioviggine, i falsi echi sotto l'anticiclone. Mancano i temporali estivi, dove ci si aspetta
-  che il radar vinca di più sulla cella del modello. Il verdetto vale per la stagione fredda;
-  l'estate vuole la sua misura in estate. Il primo numero da stampare è quante ore di pioggia
-  ci sono nel campione: se sono poche, la misura lo dice e non conclude.
-- **L'archivio è una finestra che scorre**: «almeno 30 giorni», il limite vero è il primo passo
-  di R1. Quel che non si scarica in tempo non c'è più. Se l'idea resta viva, una raccolta
-  mensile dei soli punti (pochi MB) è quel che tiene misurabile l'estate.
-- **Dove farla**: in una chat nuova, con questa sezione come consegna. Può partire anche subito.
-
-**L'immagine del radar nell'app.** Con R1 no (è una misura, nell'app non entra niente) e con R2
-nemmeno: R2 è una frase, «Piove adesso», nell'hero. L'immagine è il terzo passo dell'ordine
-proposto sopra, ed è quel che un lettore chiama «il radar»:
-
-- **Che cosa sarebbe**: una sezione di Oggi con il riquadro intorno al luogo (200 km circa),
-  l'ultima ora in dodici immagini che scorrono, il punto del luogo, i confini presi da quel che
-  l'app ha già (`warning_zones_it.json`, i poligoni delle zone della Protezione Civile: da
-  verificare che bastino a dare le regioni e la costa), i colori dell'app su una scala a una
-  tinta, l'età detta («10 minuti fa») e «Radar-DPC» scritto sotto. Meno di 100 KB per un'ora
-  intera (da una a quattro tile per immagine). Solo con la pagina aperta e un luogo in Italia;
-  fuori copertura o senza immagini la sezione non si disegna.
-- **Non dipende dal cancello di R1, solo dalla sua soglia.** L'immagine non dice «piove da te»:
-  mostra quel che il radar ha visto, con la sua età e la sua fonte. Se R1 dicesse che sul punto
-  il radar non batte il modello, R2 cade e l'immagine si può fare lo stesso. Le serve però la
-  soglia sotto cui un eco non si disegna, o sotto l'alta pressione mostrerebbe il Piemonte
-  bagnato (3 727 pixel contro 212).
-- **Non è una previsione**: è l'ora passata. Dove va la pioggia è R3.
-- **Che cosa costa**: la sezione e la sua regola in DESIGN (la scala, la frase per chi non vede
-  l'immagine, che cosa si disegna quando nel riquadro non cade niente), la risposta sulla CC
-  BY-SA per un'immagine ricolorata, un'immagine del radar registrata per il README (nessun dato
-  inventato). Senza spostamento né zoom: una mappa da trascinare resta il costo contato in
-  VISION §12.5.
-
-## Fase 22 — Il radar della Protezione Civile (committente, 5 dic 2026)
-
-Il committente, la sera del 5 dic 2026: il piano «pronto per essere letto da una nuova sessione»,
-con il numero della fase e i suoi step; la misura la fa partire lui, da una sessione in cloud, e
-se da lì non riesce in locale un altro giorno. Il radar esce quindi da «Da decidere» e diventa la
-**Fase 22, quattro step, uno per chat**. Il via c'è **solo per la 22.1**; gli altri aspettano
-ciascuno il suo via e il suo cancello.
-
-**Da leggere prima, e basta questo**: le tre sottosezioni sul radar della sezione qui sopra («Il
-radar: resta un'idea», «Il radar misurato dal PC del committente», «R1: quanto dura»), che hanno
-le misure del 5 dic; e nell'archivio 17 (`docs/planning/17-novembre-19-23.md`, riga 610, «Il
-radar: valutato, da decidere») il valore e i rischi. I nomi vecchi: R1 è la 22.1, R2 la 22.2, R3
-la 22.4; la 22.3, l'immagine, è nata il 5 dic.
-
-| Step | Che cosa | Parte se |
-|---|---|---|
-| 22.1 | La misura. Nessuna riga dell'app | via dato il 5 dic 2026 |
-| 22.2 | «Piove adesso» nell'hero | la 22.1 passa il cancello; la lettera alla Protezione Civile è partita |
-| 22.3 | L'immagine del radar intorno al luogo | la 22.1 ha dato la soglia (il cancello non serve) |
-| 22.4 | Le prossime due ore per estrapolazione | la 22.2 è fatta; ha una misura sua. Si può saltare |
-
-### 22.1 — La misura
-
-**La domanda.** Su «sta piovendo adesso, qui?», detto dal METAR, il radar sbaglia meno dell'ora
-del modello? **Il cancello** per la 22.2: sì, in pianura padana e nel resto d'Italia
-separatamente (prima il nord, poi il resto: la regola deve reggere in entrambi), con la soglia e
-l'intorno scelti su metà dei giorni e verificati sull'altra metà. Quel che la misura deve dare
-comunque, anche se il cancello non passa: **la soglia** in mm/h sotto cui un eco non è pioggia e
-**l'intorno** in km (servono alla 22.3), dove il radar sbaglia (la pioviggine, le valli, i radar
-spenti), e quanto indietro va davvero l'archivio.
-
-**Passo 0: da dove si lavora.** Tre richieste, prima di scrivere altro:
-`GET https://radar-api.protezionecivile.it/findLastProductByType?type=SRI`, poi un
-`downloadProduct` (sotto) e la lettura dei primi byte del file su S3; e una
-`GetFeatureInfo` sul servizio delle tile. Il 22 nov 2026 la prima rispondeva **«Access Denied»
-(Akamai, 403) a un container cloud**; dal PC del committente, il 5 dic, 200. Se da questa
-sessione è 403, **non si aggira**: la sessione scrive lo strumento e l'analisi, scarica i METAR e
-il modello, prova lo strumento su quel che risponde, e lo scaricamento del radar diventa **un
-comando solo sul PC del committente** (`python tools/measure_radar.py`, meno di un'ora, senza una
-sessione); l'analisi poi gira ovunque sul file. Lo si scrive nel resoconto, senza darlo per fatto.
-
-**Lo strumento**: `tools/measure_radar.py`, solo libreria standard come gli altri, con
-`--start`, `--end`, `--resume`. Salva **grezzo** in `tools/measurements/radar-<inizio>-<fine>.json.gz`:
-per ogni immagine e aeroporto, i valori SRI nel quadrato di 21×21 km intorno al punto (solo i
-pixel sopra zero, più quanti sono fuori copertura), così soglie e intorni si riprovano senza
-riscaricare. Una richiesta al secondo, un nome di client generico, nessun dato personale.
-
-- **Le chiamate.** `POST https://radar-api.protezionecivile.it/downloadProduct`, corpo JSON
-  `{"productType": "SRI", "productDate": <millisecondi dall'epoca, UTC, sui 5 minuti>}`,
-  `Content-Type: application/json`: risponde un JSON con `url`, un indirizzo S3 firmato valido
-  300 secondi. L'ora dell'ultima immagine è nella risposta di `findLastProductByType?type=SRI`
-  (in millisecondi). Un'ora senza immagine non dà `url`: si salta e si conta.
-- **Il file**: GeoTIFF di 334 KB, float32, 1200×1400 pixel di 1 km, LZW (il predittore è nel tag
-  317), una riga per strip, −9999 dove nessun radar vede, 0 coperto e asciutto, altrimenti mm/h.
-  S3 accetta le richieste parziali (`Range`): l'indice sta nei primi 12 KB, una riga pesa circa
-  230 byte. A file interi sono 240–480 MB per il mese, ed è la strada più semplice.
-- **La griglia**: Mercatore trasversa sull'ellissoide WGS84, origine 42° N 12,5° E, fattore di
-  scala 1, falso est e falso nord 0; dai tag 33550 (passo) e 33922 (aggancio: il pixel 0,0 è a
-  x −600 000, y 650 000). Pixel = ((x − x₀) / passo, (y₀ − y) / passo). **Da verificare** su
-  qualche pixel bagnato degli ultimi due giorni contro `GetFeatureInfo`, che dà lo stesso numero
-  (campo `PALETTE_INDEX`): `https://radar-geowebcache.protezionecivile.it/service/wmts?SERVICE=WMTS&REQUEST=GetFeatureInfo&VERSION=1.0.0&LAYER=radar:sri&STYLE=&TILEMATRIXSET=EPSG:900913&TILEMATRIX=EPSG:900913:8&TILEROW=<r>&TILECOL=<c>&FORMAT=image/png&INFOFORMAT=application/json&I=<0-255>&J=<0-255>&TIME=<2026-12-05T17:45:00.000Z>`.
-- **Quali immagini**: quelle dell'ora dei METAR (in Italia ai minuti 20 e 50: da leggere dal
-  file, non da ricordare), per i 13 aeroporti italiani di `measure_against_metar.py` (i primi
-  tredici di `STATIONS`, da Linate a Catania). 30 giorni: 1 440 immagini.
-- **Il primo passo dello scaricamento**: quanto indietro va l'archivio (il 5 dic: 30 giorni sì,
-  oltre non provato). Si scarica tutto quel che c'è.
-
-**I METAR e il modello**: le funzioni di `tools/measure_against_metar.py` (`metars()` dall'Iowa
-Mesonet, `forecasts()` e `probability()` dall'archivio delle previsioni di Open-Meteo), per gli
-stessi giorni, solo i 13 italiani, solo `best_match`, solo `precipitation`, `snowfall`, `showers`,
-`weather_code` e la probabilità. Sono poche decine di chiamate pesate; da un container l'indirizzo
-è condiviso e può rispondere 429: allora dal PC, o dal runner come le altre misure. «Bagnata»
-per il modello è la regola del motore (≥ 0,1 mm e ≥ 20%, `docs/STATES.md`). Il quarto d'ora che l'hero
-legge oggi: verificare se l'archivio lo conserva; se sì si confronta anche quello, se no lo si
-dice.
-
-**L'analisi**: `tools/analyze_radar.py`, sul file grezzo. Nell'ordine: quante osservazioni e
-quante con precipitazione (RA, DZ, SN, SH, TS nei fenomeni del METAR), per fetta; se sono poche
-**la misura lo dice e non conclude**. Poi, per soglia (da 0,05 a 1 mm/h) e intorno (il pixel, 3,
-5, 11, 21 km): POD, falsi allarmi, CSI, HSS del radar e dell'ora del modello, pianura padana
-(`PO_VALLEY`) e resto (`ITALY_SOUTH`) come in `analyze_against_metar.py`. E la tabella che
-decide il valore della 22.2: le ore in cui radar e modello **non concordano**, e chi aveva
-ragione. A parte: la pioviggine (DZ), la neve, gli aeroporti dove il radar è spento o lontano.
-
-**I limiti, da scrivere nel verdetto**: i giorni sono di fine autunno (stratiforme, pioviggine,
-falsi echi sotto l'anticiclone), senza temporali estivi: vale per la stagione fredda. L'archivio
-scorre: se la fase resta viva, decidere una raccolta mensile dei soli punti perché l'estate
-resti misurabile.
-
-**Che cosa chiude lo step**: i due strumenti, il file della misura, una sezione nel registro con
-i numeri, il verdetto sul cancello, la soglia e l'intorno. Nessuna riga dell'app, niente in
-STATES. Una PR; il committente la fonde.
-
-### 22.2 — «Piove adesso» nell'hero
-
-Solo se la 22.1 passa il cancello. **Prima**: la lettera alla Protezione Civile (la scrive
-l'assistente, la manda il committente): che un'app pubblicata leggerà il radar, quale strada
-preferiscono, se ci sono limiti, come vogliono la citazione, che cosa chiede la CC BY-SA 4.0 per
-un numero derivato.
-
-**Come l'app legge il radar: tre strade, misurate il 5 dic 2026, da scegliere qui** con l'intorno
-che la 22.1 avrà trovato e con la risposta alla lettera:
-
-- **Il numero dal servizio delle tile** (`GetFeatureInfo`): un JSON di 230 byte con i mm/h sul
-  punto, senza leggere un'immagine. La più semplice. Ma è calcolata a ogni richiesta (non è in
-  cache), dice alla Protezione Civile il punto esatto, dà un pixel solo, e non è un'API
-  documentata: è una funzione del server delle mappe.
-- **La tile PNG** (1,2–4 KB): in cache sul server, la stessa per chi sta nello stesso riquadro
-  (200 km a zoom 7), dà il punto e l'intorno, ed è la stessa che serve alla 22.3. Ma è
-  un'immagine: i colori vanno riportati ai mm/h (la legenda ha classi senza numeri, la scala si
-  ricostruisce una volta con `GetFeatureInfo`) e una tavolozza che cambia senza avviso vuole una
-  sentinella.
-- **Il GeoTIFF dell'API documentata**: i mm/h veri, a 1 km. Due richieste per immagine, 12 KB
-  più le righe che servono, e un lettore TIFF e LZW scritto in Kotlin. La documentazione
-  sconsiglia di interrogare la REST a ripetizione.
-
-Il parere del 5 dic: la tile, se l'intorno serve o se la 22.3 si farà; il numero, se basta il
-pixel e la Protezione Civile non ha obiezioni.
-
-**Le regole già decise** (sezione sopra, «La strada delle chiamate»): solo con Oggi aperta e un
-luogo in Italia, mai nel job condiviso; una richiesta per immagine nuova, con il `TIME` esplicito
-perché l'età si possa dire («10 minuti fa»: il radar è indietro di 10–16 minuti); **tre risposte
-che tacciono**, fuori copertura, nessuna immagine, errore: l'app fa quel che fa oggi, mai
-«asciutto» da un radar che non vede. Il radar è un'aggiunta, mai una dipendenza.
-
-**Che cosa tocca**: una fonte nuova in `:core:data`, il suo ingresso nella regola dell'hero (la
-precipitazione viene prima del cielo), il testo della sezione delle due ore quando radar e
-modello non concordano (oggi un hero bagnato su quarti asciutti dice «La pioggia smette a
-momenti»), la regola in `docs/STATES.md` con la misura della 22.1, «Radar-DPC» nel piede e nella
-guida, IT ed EN, e la sentinella: `tools/probe_radar.py` nella sonda mensile, quarta fonte.
-
-### 22.3 — L'immagine del radar intorno al luogo
-
-Com'è descritta nella sezione sopra («L'immagine del radar nell'app»): una sezione di Oggi, il
-riquadro di 200 km circa, l'ultima ora in dodici immagini, il punto del luogo, i confini da quel
-che l'app ha già, i colori dell'app su una scala a una tinta, l'età e la fonte scritte. Le serve
-**la soglia** della 22.1, non il suo cancello: mostra quel che il radar ha visto, non dice «piove
-da te». Come per la 21.3, **prima le tavole**: la sezione disegnata sulla pagina vera nei suoi
-stati (pioggia vicina, niente nel riquadro, fuori copertura), approvate dal committente prima che
-entri una riga. Poi DESIGN (la scala, la frase per chi non vede l'immagine), la risposta sulla
-licenza per un'immagine ricolorata, e un'immagine del radar registrata per il README. Senza
-spostamento né zoom.
-
-### 22.4 — Le prossime due ore
-
-L'estrapolazione delle immagini passate: la stima del moto e lo spostamento delle celle, sul
-telefono, dalle stesse tile o dai GeoTIFF. Solo dopo la 22.2 e con una misura sua, contro la
-persistenza e contro i quarti del modello a 30, 60 e 90 minuti: si fa solo se a 30–60 minuti il
-vantaggio è largo. È il pezzo grande (archivio 17, «Le prossime due ore dal radar») e si può
-saltare senza togliere niente agli altri tre.
