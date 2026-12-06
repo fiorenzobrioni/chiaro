@@ -71,7 +71,8 @@ internal object NotificationViews {
         title: String,
         headline: String,
         /** Each line in its forms, long first: the picture's body takes the first that
-         * holds one line ([NotificationFit.fitForms]). */
+         * holds one line, then the first stacked at its seams whose rows each hold one
+         * ([NotificationFit.fitForms], 6 dic 2026). */
         details: List<List<String>>,
         chart: NotificationCharts.Themed?,
         description: String

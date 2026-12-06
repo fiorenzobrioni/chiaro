@@ -7,4 +7,9 @@
          inflation. -->
     <integer name="notif_chart_day_visibility">0</integer>
     <integer name="notif_chart_night_visibility">2</integer>
+
+    <!-- The tallest the picture is drawn (6 dic 2026), NotificationFit.MaxPictureDp: the
+         charts are 65 to 95 dp at a phone's width, and on a tablet's column a picture that
+         kept its proportions took the whole body under the platform's 256 dp ceiling. -->
+    <dimen name="notif_chart_max_height">95dp</dimen>
 </resources>

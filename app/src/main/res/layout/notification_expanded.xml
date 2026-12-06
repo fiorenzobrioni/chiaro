@@ -35,14 +35,18 @@
     <!-- The picture twice, one per ground (30 set 2026): the system inflates this layout
          again when the shade changes between day and night, and the visibilities below
          come from values / values-night at that moment, so the picture on screen is always
-         the one painted for the ground it is on. -->
+         the one painted for the ground it is on. No taller than notif_chart_max_height
+         (6 dic 2026): on a phone the picture spans the column below it; on a tablet's wider
+         column it stops at that height and stands at the start, under the text's own edge,
+         so the lines under it keep their room. -->
     <ImageView
         android:id="@+id/notif_chart_day"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:adjustViewBounds="true"
-        android:scaleType="fitCenter"
+        android:maxHeight="@dimen/notif_chart_max_height"
+        android:scaleType="fitStart"
         android:visibility="@integer/notif_chart_day_visibility" />
 
     <ImageView
@@ -51,7 +55,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:adjustViewBounds="true"
-        android:scaleType="fitCenter"
+        android:maxHeight="@dimen/notif_chart_max_height"
+        android:scaleType="fitStart"
         android:visibility="@integer/notif_chart_night_visibility" />
 
     <TextView

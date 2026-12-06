@@ -26,7 +26,8 @@ class NotificationFitTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     private val short = "Adesso 20° · Coperto"
-    private val long = "Stanotte minima 16° verso le 04:00 · Notte mite, si può lasciare la finestra aperta, " +
+    /** Longer than a row, and with no seam to stack it at: the view wraps it whatever the fit. */
+    private val long = "Stanotte minima 16° verso le 04:00, notte mite, si può lasciare la finestra aperta, " +
         "e domani alba alle 07:15 con tre minuti di luce in meno di oggi"
 
     private fun linesOf(text: String) =
@@ -114,6 +115,103 @@ class NotificationFitTest {
         assertEquals(listOf(short, sunsetShort, long, short), kept)
         // The plain fit is the same with one form a line.
         assertEquals(NotificationFit.fit(context, listOf(short, long), 5), NotificationFit.fitForms(context, listOf(listOf(short), listOf(long)), 5))
+    }
+
+    /** From the device (6 dic 2026, an S24 Ultra): a line with no form on one row wrapped
+     * wherever the width ended, «· Gelo:» over «ghiaccio sui vetri al mattino». It is stacked
+     * where its phrases meet, each a row, the second beginning as a sentence, in the same
+     * visual lines the wrap took. */
+    @Test
+    fun `a line that fits no row is stacked at its seam, a phrase a row`() {
+        val night = "Stanotte minima -1° verso le 04:00 · gelo: ghiaccio sui vetri al mattino"
+        assertTrue(linesOf(night) > 1)
+        val kept = NotificationFit.fitForms(context, listOf(listOf(night), listOf(short)), budget = 3)
+        assertEquals(listOf("Stanotte minima -1° verso le 04:00\nGelo: ghiaccio sui vetri al mattino", short), kept)
+        assertEquals(2, linesOf(kept.first()))
+        // The plain fit stacks too: it is the same with one form a line.
+        assertEquals(kept, NotificationFit.fit(context, listOf(night, short), budget = 3))
+    }
+
+    /** Fewer rows first, and at the same count the whole phrase before the short one: the
+     * order of the banner's forms (5 dic 2026). A short form that holds a row is taken over
+     * the long one stacked, as on 22 ott; where neither holds one, the long one stacked. */
+    @Test
+    fun `fewer rows first, then the whole phrase before the short one`() {
+        val sunset = "Tramonto 18:25 · 3 minuti di luce in meno di ieri"
+        val sunsetShort = "Tramonto 18:25 · 3 min di luce in meno"
+        assertEquals(listOf(sunsetShort), NotificationFit.fitForms(context, listOf(listOf(sunset, sunsetShort)), 5))
+        val sun = "Domani alba 07:47, tramonto 16:38 · 1 minuto di luce in meno di oggi"
+        val sunShort = "Domani alba 07:47, tramonto 16:38 · 1 min di luce in meno"
+        assertTrue(linesOf(sun) > 1 && linesOf(sunShort) > 1)
+        assertEquals(
+            listOf("Domani alba 07:47, tramonto 16:38\n1 minuto di luce in meno di oggi"),
+            NotificationFit.fitForms(context, listOf(listOf(sun, sunShort)), 5)
+        )
+    }
+
+    /** Where a phrase does not fit a row either, the line is the view's to wrap, as it was, and
+     * counted as the lines it takes; stacked only where that costs no line, so that the long
+     * phrase starts a row of its own instead of following the dot at the end of one. */
+    @Test
+    fun `a line whose phrase does not fit a row is stacked only where that costs no line`() {
+        val it = java.util.Locale.ITALY
+        assertEquals(listOf(long), NotificationFit.fitForms(context, listOf(listOf(long)), budget = 10))
+        for (line in listOf("Adesso 16° · $long", "Dalle 11:00 alle 18:00 · Fuori solo la mattina e la sera, acqua spesso e all'ombra")) {
+            val stacked = NotificationFit.stacked(line, it)
+            assertTrue(stacked, !NotificationFit.rowsFit(context, stacked))
+            val expected = if (linesOf(stacked) <= linesOf(line)) stacked else line
+            assertEquals(listOf(expected), NotificationFit.fitForms(context, listOf(listOf(line)), budget = 10))
+        }
+    }
+
+    @Test
+    fun `a stacked phrase begins as a sentence, and a line without a seam stays as it is`() {
+        val it = java.util.Locale.ITALY
+        assertEquals(
+            "Dipartimento della Protezione Civile\nBollettino delle 15:07",
+            NotificationFit.stacked("Dipartimento della Protezione Civile · bollettino delle 15:07", it)
+        )
+        assertEquals("Tramonto 16:38\n1 minuto di luce in meno", NotificationFit.stacked("Tramonto 16:38 · 1 minuto di luce in meno", it))
+        assertEquals(short.replace(" · ", "\n"), NotificationFit.stacked(short, it))
+        assertEquals("Dalle 14:00 alle 17:00", NotificationFit.stacked("Dalle 14:00 alle 17:00", it))
+        assertEquals(listOf("Dalle 14:00 alle 17:00"), NotificationFit.stackings(listOf("Dalle 14:00 alle 17:00"), it))
+        assertTrue(NotificationFit.rowsFit(context, "Adesso 20°\nCoperto"))
+        assertTrue(!NotificationFit.rowsFit(context, "Adesso 20°\n$long"))
+    }
+
+    /** A large screen's text is measured in the narrower of its two shades: the portrait
+     * panel and the half of the landscape's split one (6 dic 2026). A phone keeps its own. */
+    @Test
+    fun `a large screen's text column is the narrower of its portrait panel and its split half`() {
+        fun screen(sw: Int, w: Int, h: Int) = context.createConfigurationContext(
+            android.content.res.Configuration(context.resources.configuration).apply {
+                smallestScreenWidthDp = sw; screenWidthDp = w; screenHeightDp = h
+            }
+        )
+        assertEquals(384 - NotificationFit.TemplateMarginsDp, NotificationFit.textColumnDp(context), 0.01f)
+        // Tab S9-like, 800 × 1280: portrait 800 - 240 - 68 = 492, the split half 1232 / 2 - 100 = 516.
+        assertEquals(492f, NotificationFit.textColumnDp(screen(800, 800, 1280)), 0.01f)
+        assertEquals(492f, NotificationFit.textColumnDp(screen(800, 1280, 800)), 0.01f)
+        // A small tablet, 600 × 960: the split half (356) is narrower than the portrait (404).
+        assertEquals(356f, NotificationFit.textColumnDp(screen(600, 960, 600)), 0.01f)
+        // The picture is still reckoned from the widest column.
+        assertEquals(800 - NotificationFit.TemplateMarginsDp, NotificationFit.contentWidthDp(screen(800, 800, 1280)), 0.01f)
+    }
+
+    /** On a tablet the picture stops at its height, and the body keeps room for lines under
+     * it: at 800 dp the day chart at its proportions was 192 dp and left none (6 dic 2026). */
+    @Test
+    fun `on a tablet the picture is capped and the details keep their room`() {
+        val tablet = context.createConfigurationContext(
+            android.content.res.Configuration(context.resources.configuration).apply {
+                smallestScreenWidthDp = 800; screenWidthDp = 800; screenHeightDp = 1280
+            }
+        )
+        val budget = NotificationFit.detailBudget(tablet, short, NotificationCharts.DayChartHeight, NotificationCharts.WIDTH)
+        val room = NotificationFit.CeilingDp - NotificationFit.TitleDp - NotificationFit.HeadlineLineDp -
+            NotificationFit.PictureGapsDp - NotificationFit.MaxPictureDp
+        assertEquals(kotlin.math.floor(room / NotificationFit.DetailLineDp).toInt().coerceAtMost(NotificationFit.MaxDetailLines), budget)
+        assertTrue("$budget", budget >= 5)
     }
 
     @Test

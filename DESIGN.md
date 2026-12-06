@@ -4346,7 +4346,7 @@ What the review changed:
   its dot, where the curve cannot be, instead of on the first hour's label.
 - **Heights under the ceiling, and the lines measured before the post** (21 ott 2026,
   `NotificationFit`): the platform clips an expanded custom view at 256dp, so the pictures
-  are 65–95dp at a notification's width; how many lines of details fit under this picture
+  are 65–95dp at a phone's width, and no taller on a wider one; how many lines of details fit under this picture
   and this headline at the reader's font scale is arithmetic the notifier does, and which
   lines go in is measured — flowed with a `StaticLayout` at 14sp in the width the system's
   template leaves a custom body (the screen less 92dp, stock Android 12–16, less an 8% maker
@@ -4360,7 +4360,28 @@ What the review changed:
   in the long text, whose every line is kept for the surfaces without a picture.
   `NotificationFitRenderTest` posts every pictured kind in Italian and English at 360, 384
   and 411dp and three font scales and inflates the bodies through the platform's template:
-  no ellipsis anywhere.
+  no ellipsis anywhere; since 6 Dec 2026 also at a tablet's 600 and 800dp.
+- **A line breaks where its phrases meet** (6 Dec 2026, from the S24 Ultra, where «Stanotte
+  minima -1° verso le 04:00 · Gelo:» ended a row over «ghiaccio sui vetri al mattino»). A line
+  with no form on one row is stacked at its seams (` · `): the fact over its consequence, each
+  part a row that begins as a sentence, in the order of the banners' forms — fewer rows first,
+  the whole phrase before the short one at the same count, so a short form on one row still
+  wins. Where no form has every row on one line (a phrase longer than a row: a narrow phone, a
+  large font) the long form is the view's to wrap, as before, stacked only where that costs no
+  line. The Aeronautica Militare's notification, which has no picture and so shows its big
+  text in the shade, lays it out the same way: the line over its issuer, the windows under
+  «Nebbia, livello giallo:» where one of them does not fit a row, the source broken where its
+  name allows («Servizio Meteorologico» / «dell'Aeronautica Militare, tramite MeteoAlarm»),
+  never inside it. The other big texts, kept for the surfaces without the picture, are not
+  stacked. The width a row must fit is the narrowest the shade may give: a phone's portrait
+  column, and on a large screen the narrower of its portrait panel and the half of a split
+  shade (AOSP's `sw600dp`/`sw720dp` margins; 492dp of column at 800×1280); the 8% maker
+  allowance was measured on One UI 8 the same day (269dp of text at 384, where it gives
+  268.6).
+- **The picture stops at 95dp** (`notif_chart_max_height`, 6 Dec 2026) and stands at the
+  column's start, under the text's edge: on a phone it spans the column as before, and on a
+  tablet a picture that kept its proportions grew to 137dp at 600 and 192 at 800, took the body
+  past the ceiling and left no line under it.
 - **The brand's accent** (`notification_accent`, the vivid primary) on the small icon's disc,
   and the small icon itself is the launcher icon's blue hour in one ink (§3.8).
 - **Words**: the morning summary says when it rains today, not only how likely; the night is

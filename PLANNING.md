@@ -510,6 +510,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   sotto il 60%, la striscia con il sole e due gocce chiare accanto a un'ora di rovescio vero, la
   stessa ora di sera con la luna, l'hero e i widget su quell'ora, la riga della settimana che dice
   «Rovesci» e la frase del giorno aperto che li dice possibili, con le parti del giorno.
+- [ ] **Le notifiche che vanno a capo fra le frasi, sul telefono e su un tablet** («Le notifiche
+  vanno a capo dove le frasi si separano», 6 dic 2026): sul S24 Ultra la sintesi della sera aperta,
+  ogni riga intera o divisa al «·» e mai dentro una frase; il giallo per nebbia dell'Aeronautica
+  aperto, con «Nebbia, livello giallo:» sopra le sue finestre e la fonte divisa solo fra
+  «Servizio Meteorologico» e «dell'Aeronautica Militare»; su un tablet, in verticale e in
+  orizzontale, il grafico alto come sul telefono, allineato al testo, e le righe sotto di lui.
 - [ ] **21.1** Il conto e la misura: quante righe avrebbe la card, giorno per giorno, e se la frase di oggi regge. Nessuna riga di codice dell'app (archivio 19, Fase 21, «21.1»).
 - [ ] **21.2** Il motore: `DayBrief` in `:core:domain`, uno per la card e per le due sintesi; i testi delle notifiche non cambiano di un carattere (archivio 19, Fase 21, «21.2»).
 - [ ] **21.3** Le tavole: la card disegnata sulla pagina vera nei suoi stati, due impaginazioni a confronto, approvate dal committente prima che entri una riga (archivio 19, Fase 21, «21.3»).
@@ -1347,3 +1353,115 @@ chiare erano quelle della nuvola chiusa) e il suo «Resta aperto» sul disegno, 
 - **Documenti.** STATES §3 (regola 3) e §8, DESIGN §13.1 (il paragrafo nuovo dopo i rovesci, e la
   pioggia possibile che non nomina più la 1080), CLAUDE.md (quel che `compose_sun_cloud.py`
   possiede), il commento di `shipped_icons.py`, il CHANGELOG. In «Aperto» la prova dal vivo.
+
+## Le notifiche vanno a capo dove le frasi si separano (committente, 6 dic 2026)
+
+Il committente, da uno screenshot del suo Galaxy S24 Ultra (sabato 5 dic, 19:54: la sintesi della
+sera a Cavenago di Brianza e il giallo per nebbia dell'Aeronautica, aperti): «si potrebbero
+formattare in modo da non avere a capo indesiderati? Senza perdere informazioni. […] Se su
+dispositivi più piccoli non si riesce a formattare meglio lascia pure così, ma su telefono come il
+mio di prova e su tablet sistema questa cosa.»
+
+### La causa
+
+- **Sotto il grafico** (la sintesi, la pioggia, il maltempo, il caldo, il vento, l'allerta, il
+  promemoria del cielo) le righe sono «fatto · conseguenza», e `NotificationFit` sceglie la prima
+  forma che sta su una riga, altrimenti la lunga (archivio 06, «Le notifiche: la misura prima di
+  spedire, la frase del giorno, il nastro e la scena» e «Le notifiche: ogni riga nella forma che sta
+  in una riga», 21 e 22 ott 2026). La lunga la spezzava la vista, dove finiva la larghezza: «Stanotte minima -1° verso le 04:00 · Gelo:» sopra
+  «ghiaccio sui vetri al mattino», «Domani alba 07:47, tramonto 16:38 · 1 minuto» sopra «di luce
+  in meno di oggi».
+- **La notifica dell'Aeronautica** non ha grafico: quel che il pannello mostra è il suo testo lungo,
+  che nessuno impaginava. «Nebbia, fino a domani alle 11:00 ·» sopra «Aeronautica Militare», «oggi
+  17:00 – domani» sopra «11:00», «lun 7» sopra «11:00», «Servizio Meteorologico dell'Aeronautica»
+  sopra «Militare, tramite MeteoAlarm · emesso il 5» sopra «dic 2026, 10:33».
+- **Robolectric fa gli stessi a capo** a 384 dp, con le due notifiche ricostruite (una prova non
+  salvata, a 360, 384, 411, 600, 800 dp e a 1280 × 800, in italiano e in inglese).
+- **La larghezza era giusta.** Sullo screenshot il testo di One UI 8 a 384 dp va da 85 a 354 dp,
+  269 dp; la stima (il 92% dei 292 dp del modello di Android) dà 268,6. Il 92% era un'ipotesi
+  dichiarata come tale (archivio 06, 21 ott 2026, la prima delle due sezioni qui sopra): ora è
+  misurato.
+- **Il tablet, trovato dalla stessa prova.** Il grafico è largo quanto la colonna e tiene le sue
+  proporzioni: 137 dp di altezza a 600 dp, 192 a 800, 322 a un 1280 in orizzontale. A 800 il
+  conto delle righe dava zero, e sotto il grafico non c'era niente; a 600 il corpo passava i
+  256 dp e il sistema lo tagliava in fondo, senza puntini. E la larghezza del testo era quella
+  del tablet in verticale (708 dp a 800), dove in orizzontale il pannello è diviso e le notifiche
+  ne hanno metà.
+
+### Cosa cambia
+
+1. **Una riga che non sta si divide al «·»** (`NotificationFit.stackings`): il fatto sopra la
+   sua conseguenza, ogni parte una riga che comincia come una frase («Bollettino delle 15:07»,
+   non «bollettino»). L'ordine delle forme è quello delle card (5 dic 2026, «L'ora di emissione
+   anche sulla card dell'Aeronautica»): meno righe prima, e a parità di righe la frase intera prima
+   di quella breve. Così la forma breve su una riga vince ancora sulla lunga divisa, come deciso
+   il 22 ott (archivio 06, la seconda delle due sezioni qui sopra): nel conto delle righe sotto il grafico una riga in più ne toglie una
+   dopo. Dove nessuna forma ha tutte le righe su una riga (una frase più lunga di una riga: un
+   telefono stretto, un carattere grande) resta la lunga, spezzata dalla vista come prima, divisa
+   al «·» solo se non costa righe: la frase lunga comincia la sua riga invece di seguire il
+   puntino. Vale per ogni corpo con il grafico. Il testo lungo di quelle notifiche (orologio,
+   auto, schermata di blocco) resta com'era, una riga per fatto. Sul S24 la sera diventa
+   «Stanotte minima -1° verso le 04:00» / «Gelo: ghiaccio sui vetri al mattino» / «Domani alba
+   07:47, tramonto 16:38» / «1 minuto di luce in meno di oggi»: le stesse parole, le stesse quattro
+   righe.
+2. **La notifica dell'Aeronautica si impagina** (`AwarenessNotifier.bigText`): la riga sopra la
+   sua emittente («Nebbia, fino a domani alle 11:00» / «Aeronautica Militare»); le finestre una
+   riga ciascuna dove stanno tutte, altrimenti il fenomeno e il livello sopra le sue finestre
+   («Nebbia, livello giallo:» / «Oggi 17:00 – domani 11:00» / «Domani 17:00 – lun 7 11:00», una
+   testata sola per le finestre di seguito dello stesso fenomeno e livello); la fonte intera, poi
+   sopra la sua ora, poi con il nome diviso dove lo consente («Servizio Meteorologico» /
+   «dell'Aeronautica Militare, tramite MeteoAlarm» / «Emesso il 5 dic 2026, 10:33»), poi con
+   «tramite MeteoAlarm» su una riga sua. Mai dentro un nome, una data o un'ora. Le stringhe nuove:
+   `notif_awareness_window_head`, `notif_awareness_source_split` e `_narrow`,
+   `notif_awareness_issued`. La riga chiusa non cambia (il sistema le dà una riga e taglia il
+   resto), il foglio nemmeno. Il caso dello screenshot: nove righe a vista prima, otto ora con il
+   carattere di One UI (una testata sola sopra due finestre), nove con quello di Robolectric, più
+   largo, dove la fonte prende quattro righe.
+3. **La larghezza di un tablet** (`NotificationFit.textColumnDp`): la più stretta delle due, il
+   pannello in verticale e la metà del pannello diviso in orizzontale, con i margini di AOSP
+   (`values-sw600dp-port` 48 e 16 per lato, `values-sw720dp-port` 80 e 40, `values-sw600dp-land`
+   24 e poi 16 per lato della metà; letti il 6 dic 2026): 492 dp di colonna a 800 × 1280, 356 a
+   600 × 960. Una notifica si scrive una volta e si legge in tutte e due le posizioni; sbagliare
+   stretti costa una riga divisa che sarebbe stata intera, mai una riga spezzata dentro una frase.
+   Il telefono non cambia: la sua colonna è quella in verticale, e in orizzontale non è più
+   stretta. Sul tablet la stessa larghezza vale anche per la frase della riga chiusa delle due
+   sintesi (`firstThatFits`), che prima si misurava sui 651 dp della verticale e in orizzontale
+   poteva finire tagliata dal sistema.
+4. **Il grafico si ferma a 95 dp** (`notif_chart_max_height`, `NotificationFit.MaxPictureDp`, il
+   massimo dei 65–95 dp di DESIGN §8.17) e sta all'inizio della colonna, sotto il bordo del testo
+   (`fitStart` al posto di `fitCenter`). Sul telefono è il grafico di prima, largo quanto la
+   colonna; a 800 dp la sintesi della sera passa da nessuna riga a quattro, sotto un grafico alto
+   95 dp e largo 350. Il conto delle righe usa la stessa altezza.
+
+### Quel che resta com'era
+
+- **Un telefono stretto, un carattere grande**: una riga senza «·» più lunga di una riga va a capo
+  come prima («Domani pioggia dalle 21:00 in poi, fino a» sopra «93%» a 360 dp), e così una
+  conseguenza più lunga di una riga, come «Fuori solo la mattina e la sera, acqua spesso» con il
+  carattere di Robolectric a 384 (con quello di One UI, più stretto, ci sta). Come ha detto il
+  committente.
+- **I margini di un tablet di Samsung** non li ho misurati: sono quelli di AOSP, con lo stesso 8%
+  in meno. Un'ipotesi, detta come tale: lo screenshot di un tablet la conferma o la corregge.
+- **Il telefono in orizzontale**: il grafico si ferma a 95 dp anche lì (prima arrivava a 200), e il
+  conto delle righe resta quello della verticale.
+
+### Come è stato verificato
+
+- La prova non salvata qui sopra, prima e dopo, con il testo di ogni riga a vista e le immagini
+  dei corpi a 384 e a 800 dp, guardate.
+- `NotificationFitTest`: sei test nuovi (la riga divisa al «·», l'ordine delle forme, la frase
+  troppo lunga, la maiuscola, la colonna di un tablet, il grafico fermato e le righe che restano).
+  `AwarenessNotifierTest` ora con la grafica nativa (quella vecchia non misura il testo): il test
+  del 20.3 su una larghezza da tablet, due nuovi a 384 dp (ogni riga su una riga, divisa fra le
+  frasi; il caso dello screenshot con una testata sola). `NotificationFitRenderTest`: anche 600 e
+  800 dp nel controllo che nessun corpo finisca con i puntini, e un test nuovo: da 384 dp in su nessuna riga a vista
+  comincia o finisce con il «·», e una riga con il «·» va a capo solo se dividerla costerebbe
+  righe. È lui che ha trovato la riga del caldo, la cui conseguenza da sola è più lunga di una
+  riga: da lì il ripiego del punto 1.
+- Il README: `notification-summary.png` rigenerata. Il testo è lo stesso (le righe del mattino di
+  Milano stanno tutte su una riga), il grafico si sposta di una frazione di pixel (`fitStart`):
+  diverso nei pixel, non a occhio.
+- I test di tutti i moduli (`test :app:testDebugUnitTest`) e il lint passano: 0 errori, nessun avviso nuovo (il `ContentDescription` delle due immagini di `notification_expanded` c'era già: la descrizione la mette il codice).
+- **Non fatto**: il telefono e un tablet. In «Aperto».
+- **Documenti**: DESIGN §8.17, il CHANGELOG.
+

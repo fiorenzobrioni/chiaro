@@ -1637,6 +1637,12 @@
     <string name="notif_channel_awareness_yellow">Aeronautica Militare: giallo</string>
     <string name="notif_awareness_collapsed">%1$s, %2$s · Aeronautica Militare</string>
     <string name="notif_awareness_window">%1$s, livello %2$s: %3$s</string>
+    <!-- Dove le righe non stanno su una riga del telefono (6 dic 2026): il fenomeno e il livello
+         sopra le loro finestre, e la fonte spezzata dove il nome lo consente, mai dentro. -->
+    <string name="notif_awareness_window_head">%1$s, livello %2$s:</string>
+    <string name="notif_awareness_source_split">Servizio Meteorologico\ndell\'Aeronautica Militare, tramite MeteoAlarm</string>
+    <string name="notif_awareness_source_narrow">Servizio Meteorologico\ndell\'Aeronautica Militare,\ntramite MeteoAlarm</string>
+    <string name="notif_awareness_issued">emesso il %1$s, %2$s</string>
     <string name="alerts_group_awareness">Aeronautica Militare</string>
     <string name="awareness_switch_title">Avvisami dei fenomeni intensi</string>
     <string name="awareness_switch_desc">Quando l\'Aeronautica Militare segnala un livello per la regione del luogo: nebbia, vento, neve, temporali, caldo e freddo.</string>

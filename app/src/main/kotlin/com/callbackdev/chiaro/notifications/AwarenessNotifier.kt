@@ -9,7 +9,9 @@ import com.callbackdev.chiaro.MainActivity
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.warnings.AwarenessAreas
 import com.callbackdev.chiaro.domain.warnings.AwarenessEngine
+import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
 import com.callbackdev.chiaro.domain.warnings.AwarenessNotification
+import com.callbackdev.chiaro.domain.warnings.AwarenessWindow
 import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.ui.shell.ShellDestination
@@ -32,6 +34,13 @@ import java.util.Locale
  * What such a level is and is not stays on the sheet the tap opens (20.6, the committente,
  * 4 dic 2026): seen on a phone, the paragraph took the shade's whole room and cut the source
  * off at its end.
+ *
+ * The opened body has no picture, so its big text is what the shade shows, and its lines are
+ * laid out for this phone (6 dic 2026, the committente, from a screenshot on the S24 Ultra:
+ * «oggi 17:00 – domani» over «11:00», «dell'Aeronautica» over «Militare»). Each line is
+ * stacked at its seams where it does not fit one ([NotificationFit.rows]); the windows, when
+ * one of them does not fit, go under their phenomenon and level («Nebbia, livello giallo:»
+ * over «Oggi 17:00 – domani 11:00»); the source breaks where its name allows, never inside it.
  *
  * Two channels, like the alert's, and each a step quieter than its twin. An orange or a red
  * sounds without taking the screen (`IMPORTANCE_DEFAULT`, where the alert's is `HIGH`): it is
@@ -78,10 +87,7 @@ object AwarenessNotifier {
             .setColor(NotificationViews.accent(context))
             .setContentTitle(title)
             .setContentText(headline)
-            .setStyle(
-                NotificationCompat.BigTextStyle()
-                    .bigText(headline + "\n\n" + expanded(context, awareness, now).joinToString("\n"))
-            )
+            .setStyle(NotificationCompat.BigTextStyle().bigText(bigText(context, awareness, now)))
             .setContentIntent(openApp(context, id))
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
@@ -118,36 +124,78 @@ object AwarenessNotifier {
         )
     }
 
-    /** Every phenomenon with its windows, and the source with its hour of issue last. */
+    /**
+     * The opened body: the collapsed line, then [expanded]. Both laid out for this phone: the
+     * line stacked at its seam where it does not fit one («Nebbia, fino a domani alle 11:00»
+     * over «Aeronautica Militare»).
+     */
+    internal fun bigText(context: Context, awareness: PlaceAwareness, now: Instant): String =
+        NotificationFit.rows(context, listOf(listOf(collapsed(context, awareness, now)))).single() +
+            "\n\n" + expanded(context, awareness, now).joinToString("\n")
+
+    /**
+     * Every phenomenon with its windows, and the source with its hour of issue last, laid out
+     * for this phone: a line a window where every one fits a row, else each phenomenon and
+     * level over its windows; the source in the first of its forms whose rows all fit.
+     */
     internal fun expanded(context: Context, awareness: PlaceAwareness, now: Instant): List<String> {
         val locale = Locale.getDefault()
         val today = now.atZone(Zone).toLocalDate()
         val timeFmt = clockFormat(context)
-        return buildList {
-            awareness.hazards.forEach { hazard ->
-                hazard.windows.forEach { window ->
-                    add(
-                        context.getString(
-                            R.string.notif_awareness_window,
-                            context.getString(AwarenessText.hazardRes(hazard.hazard))
-                                .replaceFirstChar { it.titlecase(locale) },
-                            context.getString(WarningText.levelWordRes(window.level)),
-                            AwarenessText.range(context, window, today, Zone, timeFmt, locale)
-                                .replaceFirstChar { it.lowercase(locale) }
-                        )
-                    )
-                }
-            }
-            add(
-                awareness.sentAt?.atZone(Zone)?.let { sent ->
-                    context.getString(
-                        R.string.awareness_sheet_source_issued,
-                        sent.toLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
-                        sent.toLocalTime().format(timeFmt)
-                    )
-                } ?: context.getString(R.string.awareness_sheet_source)
+        val windows = awareness.hazards.flatMap { hazard -> hazard.windows.map { hazard.hazard to it } }
+        fun hazardWord(hazard: AwarenessHazard) =
+            context.getString(AwarenessText.hazardRes(hazard)).replaceFirstChar { it.titlecase(locale) }
+        fun range(window: AwarenessWindow) =
+            AwarenessText.range(context, window, today, Zone, timeFmt, locale)
+        val inline = windows.map { (hazard, window) ->
+            context.getString(
+                R.string.notif_awareness_window,
+                hazardWord(hazard),
+                context.getString(WarningText.levelWordRes(window.level)),
+                range(window).replaceFirstChar { it.lowercase(locale) }
             )
         }
+        return buildList {
+            if (inline.all { NotificationFit.rowsFit(context, it) }) {
+                addAll(inline)
+            } else {
+                // «Nebbia, livello giallo:» once, over each of its windows: on a phone the line
+                // was «oggi 17:00 – domani» over «11:00», and a window is one row only alone.
+                var head: Pair<AwarenessHazard, WarningLevel>? = null
+                windows.forEach { (hazard, window) ->
+                    if (head != hazard to window.level) {
+                        head = hazard to window.level
+                        add(
+                            context.getString(
+                                R.string.notif_awareness_window_head,
+                                hazardWord(hazard),
+                                context.getString(WarningText.levelWordRes(window.level))
+                            )
+                        )
+                    }
+                    add(range(window))
+                }
+            }
+            add(NotificationFit.rows(context, listOf(sourceForms(context, awareness, timeFmt))).single())
+        }
+    }
+
+    /**
+     * The source with its hour of issue, the sheet's line, in its forms: whole, then over the
+     * hour, then with the name broken where it allows («Servizio Meteorologico» over
+     * «dell'Aeronautica Militare»), never inside it as the view's own wrap did.
+     */
+    private fun sourceForms(context: Context, awareness: PlaceAwareness, timeFmt: DateTimeFormatter): List<String> {
+        val locale = Locale.getDefault()
+        val names = listOf(
+            R.string.awareness_sheet_source, R.string.notif_awareness_source_split, R.string.notif_awareness_source_narrow
+        ).map { context.getString(it) }
+        val sent = awareness.sentAt?.atZone(Zone) ?: return names
+        val date = sent.toLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+        val time = sent.toLocalTime().format(timeFmt)
+        val issued = context.getString(R.string.notif_awareness_issued, date, time)
+        return listOf(context.getString(R.string.awareness_sheet_source_issued, date, time)) +
+            names.map { NotificationFit.stacked(it + NotificationFit.Seam + issued, locale) }
     }
 
     internal fun channelFor(level: WarningLevel): String =
