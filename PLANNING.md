@@ -505,6 +505,11 @@ sola», 5 dic 2026); su Oggi l'ora di emissione anche nella card dell'Aeronautic
 la sua ora su una riga, «emesso alle» su un telefono largo e «ore» su uno stretto, e lo stesso nella
 card della Protezione Civile («L'ora di emissione anche sulla card dell'Aeronautica», 5 dic 2026);
 la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti più di dieci minuti in un giorno di emissione che prendono il livello nuovo senza un tocco; e la riga dell'Aeronautica su Oggi a ogni rientro, da un'altra schermata e dopo aver chiuso l'app, senza refresh («Oggi perdeva la riga dell'Aeronautica al rientro», 4 dic 2026).
+- [ ] **I rovesci possibili, dal vivo** («I rovesci possibili, e il quarto d'ora dell'hero lasciato
+  com'è» e «Il rovescio possibile ha il suo disegno», 6 dic 2026): un giorno di rovesci leggeri
+  sotto il 60%, la striscia con il sole e due gocce chiare accanto a un'ora di rovescio vero, la
+  stessa ora di sera con la luna, l'hero e i widget su quell'ora, la riga della settimana che dice
+  «Rovesci» e la frase del giorno aperto che li dice possibili, con le parti del giorno.
 - [ ] **21.1** Il conto e la misura: quante righe avrebbe la card, giorno per giorno, e se la frase di oggi regge. Nessuna riga di codice dell'app (archivio 19, Fase 21, «21.1»).
 - [ ] **21.2** Il motore: `DayBrief` in `:core:domain`, uno per la card e per le due sintesi; i testi delle notifiche non cambiano di un carattere (archivio 19, Fase 21, «21.2»).
 - [ ] **21.3** Le tavole: la card disegnata sulla pagina vera nei suoi stati, due impaginazioni a confronto, approvate dal committente prima che entri una riga (archivio 19, Fase 21, «21.3»).
@@ -530,19 +535,9 @@ alcune, né quando. Niente qui si comincia senza il suo via.
   Fase 14; archivio 07, «Fase 14 — Il motore contro i motori premium», e archivio 08, «14.12
   resta in attesa», 28 ott 2026). Aspettava una base di lettori in Europa; dal 16 nov 2026 non
   è più uno step di una fase.
-- **L'ora bagnata del modello fuori dalla pianura padana** (6 dic 2026, il committente). Un
-  confronto con i METAR dei 13 aeroporti italiani, dal 12 maggio al 4 dicembre 2026 (fatto il 5
-  dic per un'altra domanda; i file non sono nel repo), ha trovato che l'ora che il motore chiama
-  bagnata (≥ 0,1 mm e ≥ 20%, STATES regola 3) a Roma, Napoli, Bari, Palermo, Cagliari e Catania è
-  sbagliata sette volte su dieci: su metà dei giorni detta 1 226 volte, pioveva in 362 (FAR 70%,
-  nella pianura padana 30%). D'estate è sbagliata una volta su due anche nella pianura padana
-  (FAR 53%). Un segnale, non una decisione: se si guarda, si rifà con `measure_against_metar.py`.
-- **Il quarto d'ora dell'hero nella pianura padana** (6 dic 2026, il committente). Dallo stesso
-  confronto: dove il modello calcola il quarto (STATES, «Where the quarter is the hour cut in
-  four»), il quarto appena chiuso prende meno pioggia dell'ora che lo contiene, il 49% delle
-  osservazioni bagnate contro il 61% (CSI 0,43 contro 0,48, metà dei giorni, 1 893 osservazioni
-  bagnate). L'hero che legge il quarto dice «asciutto» più spesso di quanto piova. Un segnale,
-  da rifare con gli strumenti del repo prima di toccare la regola.
+Uscite da questa lista il 6 dic 2026, il giorno dopo esserci entrate: **l'ora bagnata del modello
+fuori dalla pianura padana** e **il quarto d'ora dell'hero nella pianura padana**, rimisurate e
+decise («I rovesci possibili, e il quarto d'ora dell'hero lasciato com'è», 6 dic 2026).
 
 Uscita da questa lista il 4 dic 2026, lo stesso giorno in cui c'era entrata, perché pianificata:
 **«La giornata»**, la card su Oggi con la panoramica del giorno, ora Fase 21 con i suoi otto step
@@ -1217,3 +1212,138 @@ difetto trovato nell'app mentre si verificava l'ora legale.
 - **Lasciato com'è**: i pollini. Sono la media delle ore del giorno della risposta dell'aria, che
   non si posa sulle ore della previsione: un offset diverso sposterebbe la sua giornata di
   un'ora, e una media di un giorno non se ne accorge.
+
+## I rovesci possibili, e il quarto d'ora dell'hero lasciato com'è (committente, 6 dic 2026)
+
+Il committente ha ripreso i due segnali messi in «Da decidere» il giorno prima (l'ora bagnata
+sbagliata sette volte su dieci al Sud, il quarto d'ora dell'hero che prende meno pioggia dell'ora
+nella pianura padana): «spiegami meglio e dimmi se si possono sistemare in modo corretto, non solo
+tamponare». Poi: «parti con la correzione del quarto d'ora sotto 0,4 mm; vorrei fare anche il
+primo, i rovesci, mi sembra coerente con il resto dell'app. Riverifica bene prima di implementare».
+Nessun download e nessuna misura nuova (sua indicazione del 5 dic): i file già scaricati il 5 dic
+e i tre archivi `hazards-*` del repo.
+
+### Il quarto d'ora sotto 0,4 mm: non fatto, perché la verifica non lo regge
+
+- **La proposta.** I quarti di ICON-D2 sono arrotondati a 0,1 mm e sommati danno l'ora: sotto
+  0,4 mm un quarto non ha posto per una forma, e l'hero avrebbe letto l'ora come dove i quattro
+  quarti sono uguali (`cutInFour`). Contro i METAR dei sette aeroporti della pianura padana (12
+  maggio – 4 dicembre 2026) alzava le piogge prese dal 51% al 58% e il CSI da 0,43 a 0,46.
+- **La verifica.** Il CSI non conta i «no» giusti. Dove l'hero e l'ora non sono d'accordo — un
+  quarto asciutto in un'ora bagnata, l'unico caso — la pioggia c'era il 47% delle volte: l'hero
+  ha ragione più spesso dell'ora (53%), e sotto 0,4 mm, i casi che la proposta cambiava, il 56%.
+  Sotto 0,4 mm il quarto distingue ancora: bagnato vede pioggia il 58% delle volte, asciutto il
+  44%. L'accuratezza è la stessa (0,964 l'hero, 0,963 con la proposta), l'HSS preferisce l'ora:
+  i punteggi non sono d'accordo fra loro, e la regola avrebbe scambiato casi giusti con un CSI
+  migliore. **L'hero tiene il suo quarto.** Il 49% contro il 61% del 5 dic era vero e non era un
+  difetto: meno piogge prese e meno piogge inventate.
+- **Dove è scritto.** STATES §10, «The hero's quarter where it is computed». Il file della
+  misura non è nel repo (era quello della misura del 5 dic): è un motivo per non cambiare, non
+  una regola.
+
+### I rovesci possibili: fatto
+
+- **La causa del segnale.** L'ora bagnata del Sud non sbaglia perché è il Sud: sbaglia il
+  rovescio, ovunque. Divise per la regola dei rovesci dell'app (CAPE ≥ 100, o un episodio di
+  una o due ore con CAPE ≥ 10), le ore di rovescio sbagliano l'ora esatta più delle altre in
+  ogni zona (estate 2026: pianura padana 52% contro 26%, resto d'Europa 42% contro 23%), e al Sud
+  quattro ore bagnate su cinque sono rovesci. Lo stesso rovescio è giusto sul giorno (pioveva
+  quel giorno in nove casi su dieci): il modello sa che ci saranno, non quando passano sul punto.
+  Parte del 70% era anche il metodo: ogni METAR contro l'ora intera, dove un METAR vede dieci
+  minuti; contato per ora, il Sud è al 61%.
+- **La verifica.** `tools/analyze_against_metar.py --possible-showers` (nuovo, sui tre archivi
+  `hazards-*`), solo Europa e solo le ore con due METAR, perché ogni classe sia vista nello
+  stesso modo. Fra i rovesci, quelli **leggeri (sotto 2,5 mm/h) sotto il 60%** vedono pioggia il
+  34% delle volte (pianura padana 33%, resto d'Italia 24%, resto d'Europa 44%; inverno 31%,
+  estate 32%, ottobre 39%), quanto le ore che la regola 4 chiama «Pioggia possibile» (39%),
+  contro il 58% degli altri rovesci e il 55% di una pioggia non rovescio allo stesso 60% sotto 1
+  mm. Sotto metà in ogni fetta di almeno cinquanta ore; sopra, su poche: l'ottobre della pianura
+  padana (64% di 25) e l'inverno fuori dall'Italia (51% di 43). **I giorni**: quelli che queste
+  ore da sole fanno «Rovesci» hanno visto pioggia in 45 su 52 (9 su 10, 14 su 20, 22 su 22), sul
+  giorno del luogo. Nessuna soglia nuova: il 60% è quello della regola 4 (`LIKELY_PCT`), il 2,5
+  è la pioggia leggera dell'AMS, il rovescio è quello della regola 3 dal 19 nov.
+- **La regola** (STATES §3 regola 3, §5, §6, §7, §10, §11 «Possible showers»). Un rovescio
+  leggero (80) sotto il 60% è **1080 «Rovesci possibili»** (`WmoCode.SHOWERS_POSSIBLE`,
+  `WeatherStateEngine.possibleShower`): una possibilità dell'ora come la regola 4 (`likely`, non
+  bagnata, niente «sta piovendo», il disegno della pioggia possibile, `ComposedFalls.rainPossible`,
+  senza disegno nuovo) e **un rovescio del giorno** (`WmoCode.ofDay`, `WmoCode.fallsInDay`): il
+  giorno conta queste ore come rovesci per l'etichetta (`DayLabel`), le ore della pioggia
+  (`FallHours`, la riga di conseguenza), le ore dei millimetri e la quota neve (il mapper,
+  `RestOfDay`), e il «secco per N giorni» dell'hero (`HeadlineEngine.calm`). Così un giorno di soli
+  rovesci possibili porta «Rovesci» e la sua frase dice «rovesci possibili nel pomeriggio»: il
+  rovescio del giorno, la finestra delle ore, che è la proposta del 5 dic. L'hero (il blocco
+  corrente) segue la riga, come per il rovescio dal 19 nov. Nella sezione delle prossime due ore un
+  quarto misurabile in un'ora di rovesci possibili prende lo stato dell'ora, come per il gelicidio:
+  la sezione non mette un'ora precisa a una pioggia che l'ora non sa mettere (su un file non
+  tenuto, i quarti bagnati di ICON-D2 dentro quelle ore vedevano pioggia una volta su cinque).
+  Senza probabilità il rovescio resta tale; i rovesci di neve non cambiano (mai misurati); 81 e 82
+  si dicono come prima. L'ombrello (≥ 70%) e il «Maltempo» non sono toccati: queste ore non ne
+  facevano parte.
+- **Cosa cambia a schermo.** Le ore di rovescio leggero sotto il 60% nella striscia, nei widget e
+  nell'hero dicono «Rovesci possibili» con le gocce chiare; la fascia non le segna come pioggia e
+  il cielo disegnato non fa piovere; la frase del giorno aperto le dice possibili, con le parti del
+  giorno. Il giorno, i suoi numeri e le sue righe restano quelli di prima. Il peso delle richieste
+  non cambia (9,1): nessuna variabile nuova.
+- **Il codice tolto.** In `analyze_against_metar.py` le dieci copie del caricatore dei file in
+  `main`, una per opzione, sono diventate una sola con la tabella `REPORTS`. Nel codice dell'app
+  nessun codice morto trovato nei file toccati.
+- **Come è stato verificato.** `WeatherStateEngineTest` (la regola, i suoi confini al 60% e a 2,5,
+  senza probabilità, la neve, il presente, `ofDay` e `fallsInDay`), `WmoCodeTest` (la tabella e
+  l'id `showers_possible`), `NowcastEngineTest` (nessun quarto bagnato in un'ora di rovesci
+  possibili, l'ora dopo come prima), `RestOfDayTest` (il giorno che porta «Rovesci», le sue ore, la
+  quota neve e la riga; un'ora sola che non fa il giorno), `WeatherReportMapperTest` (le righe, il
+  presente e il giorno di una risposta vera); i test che fissavano un rovescio leggero a 50%
+  dicono ora il loro 70–80%; `ConditionIconsTest` e `ComposedFallsTest` portano la 1080 al disegno
+  della pioggia possibile. I test di tutti i moduli e il lint passano. Le immagini del README,
+  rigenerate, non cambiano: nessuna ora che mostrano cambia stato, e la sola
+  differenza uscita (850 pixel di antialiasing nelle due icone del velato di `widgets.png`, la stessa
+  icona) non è stata tenuta.
+- **Resta aperto, detto in STATES §10.** Due METAR l'ora vedono un rovescio di dieci minuti meno di
+  una pioggia di un'ora, e quanto meno nessuno l'ha misurato: la regola poggia sul confronto fra
+  classi contate allo stesso modo, non sul 34% da solo. Fuori dall'Europa i METAR sono uno l'ora e
+  la regola non è misurata. Un disegno proprio del rovescio possibile (le gocce chiare con il sole)
+  è un lavoro dei compositori di icone, se il committente lo vuole.
+
+## Il rovescio possibile ha il suo disegno (committente, 6 dic 2026)
+
+Il committente, letto il resoconto della sezione qui sopra: «Il disegno dell'icona del rovescio è
+sempre con il sole? Se un'icona propria dà un tocco più premium all'app fallo. Fai un bel lavoro di
+design.» Sì: di giorno il rovescio (80, 81) è il «poco nuvoloso» con tre gocce sotto la nuvola
+(`sun-half-cloud-rain-day`), di notte lo stesso con la falce. Il rovescio possibile (1080), nato
+qualche ora prima, prendeva invece la pioggia possibile, la nuvola chiusa della pioviggine: accanto
+a un'ora di rovescio vero l'ora cambiava cielo, il sole spariva, dove cambiava solo quanto è sicura
+la pioggia. Questa sezione cambia il punto «Cosa cambia a schermo» della sezione qui sopra (le gocce
+chiare erano quelle della nuvola chiusa) e il suo «Resta aperto» sul disegno, che si chiude qui.
+
+- **Il disegno.** `sun-half-cloud-rain-possible-day/-night`: il rovescio senza la goccia di mezzo
+  (restano la prima e la terza, simmetriche sotto la nuvola) e con le due rimaste schiarite. È la
+  regola con cui la famiglia disegna già una possibilità (la pioggia possibile è la pioviggine meno
+  la goccia di mezzo, più chiara), sul cielo a cui lo stato appartiene: un rovescio del giorno, una
+  possibilità dell'ora. Sulla scala del cielo 2 → 1080 → 80 aggiunge una cosa alla volta, le gocce e
+  poi la loro certezza. Guardati sul foglio di `tools/icon_filmstrip.py --foglio 32,38,52`, a
+  densità 3, nelle quattro facce, di giorno e di notte, accanto al «poco nuvoloso», al rovescio,
+  alla pioggia possibile e alla pioggia: a 32 dp due gocce chiare contro tre piene si contano e si
+  vedono; l'animazione cade come quella del rovescio, con le gocce che non tornano piene.
+- **La chiarezza è una sola.** Le gocce prendono l'alfa della pioggia possibile, letto da
+  `compose_falls.py` (`alpha_for`: 0,60 sui fondi chiari, 0,65 sugli scuri, il 3:1 di DESIGN §10),
+  e i fotogrammi dell'alfa del gemello animato sono moltiplicati per la stessa funzione, che
+  `compose_falls.py` ora espone (`lightened`) invece di tenerla dentro `targets`: due strumenti, una
+  regola. Rieseguito, `compose_falls.py` riscrive i suoi 33 file identici.
+- **Chi lo disegna.** `compose_sun_cloud.py`, che possiede i rovesci: una ricetta in più con `drop`
+  (la goccia tolta, che deve esistere nella sorgente o lo strumento si ferma, perché non ne tolga
+  un'altra in silenzio) e `light`. Rieseguito, dei suoi file esistenti cambia solo il commento in
+  testa ai sedici dei rovesci di pioggia, «Le gocce sono quelle» al posto di «quelli».
+- **L'app.** `ChiaroIcons`: la 1080 prende `ComposedIcons.showersPossibleDay/Night`, non più
+  `ComposedFalls.rainPossible`. Il peso dell'APK cresce dei sedici disegni nuovi, come per ogni
+  composto.
+- **Come è stato verificato.** `ComposedIconsTest` tiene il composto nuovo alla lettera come gli
+  altri (il sole, la nuvola, le gocce della sorgente meno quella di mezzo, i colori), e un test
+  nuovo tiene la chiarezza delle due gocce, ferme e animate, uguale a quella di `rain-possible`
+  nella stessa faccia: alterato a mano un alfa a 0,7, il test è diventato rosso, e lo strumento ha
+  riscritto il file. `ConditionIconsTest` porta la 1080 al disegno nuovo di giorno e di notte;
+  `ComposedFallsTest` torna ai suoi sei codici. I test di tutti i moduli e il lint passano. Le
+  immagini del README non cambiano: nessuna ora che mostrano è un rovescio possibile (rigenerate
+  nella sezione qui sopra, con il cambio di stato, erano rimaste uguali).
+- **Documenti.** STATES §3 (regola 3) e §8, DESIGN §13.1 (il paragrafo nuovo dopo i rovesci, e la
+  pioggia possibile che non nomina più la 1080), CLAUDE.md (quel che `compose_sun_cloud.py`
+  possiede), il commento di `shipped_icons.py`, il CHANGELOG. In «Aperto» la prova dal vivo.

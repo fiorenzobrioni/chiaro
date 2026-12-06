@@ -3,7 +3,7 @@
      licenses/Meteocons-MIT.txt. Il sole e' clear-day alla sua scala, la nuvola
      e' cloudy al 78% ri-tracciata. Non modificare a mano: ri-eseguire lo
      strumento E' la composizione. -->
-<!-- Le gocce sono quelli di partly-cloudy-day-rain, alla misura della nuvola. -->
+<!-- Le gocce sono quelle di partly-cloudy-day-rain, alla misura della nuvola. -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
     <aapt:attr name="android:drawable">

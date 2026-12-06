@@ -83,8 +83,8 @@ object DaylightPhases {
      * The forecast sky of [date] for its ribbon (DESIGN.md §4, 12 ott 2026): each of the
      * day's hours where its label falls, with its cover, its chance (none forecast is no
      * tint, the canvas' own "not told is not wet") and whether the app's state of the hour
-     * has something falling. A possibility (`RAIN_LIKELY`) is not wet: it darkens the band
-     * through its chance and gets no mark.
+     * has something falling. A possibility (`RAIN_LIKELY`, `SHOWERS_POSSIBLE`) is not wet: it
+     * darkens the band through its chance and gets no mark.
      *
      * The next day's midnight hour closes the day at 1, unmarked, so the last hour of the
      * evening blends into the night that follows rather than holding flat to the edge.

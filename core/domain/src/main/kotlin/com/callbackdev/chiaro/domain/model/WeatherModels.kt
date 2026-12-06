@@ -519,8 +519,9 @@ data class DailyForecast(
 /**
  * The hours of a day whose state is something falling, by what falls (5 dic 2026): [rain] the
  * liquid, freezing and mixed ones, [snow] the frozen and mixed ones, so that an hour of rain and
- * snow together counts for both. A possibility (1061, 1071, 1095) is not something falling and
- * counts for neither, as it never counts as a wet hour for the day's label.
+ * snow together counts for both. Each hour as it speaks of its day ([WmoCode.ofDay]): a possible
+ * shower (1080) is a rain hour, as it is a shower for the day's label; the other possibilities
+ * (1061, 1071, 1095) are not something falling and count for neither.
  */
 data class FallHours(val rain: Int, val snow: Int) {
     companion object {
@@ -528,7 +529,7 @@ data class FallHours(val rain: Int, val snow: Int) {
         fun of(codes: List<Int?>): FallHours? {
             val known = codes.filterNotNull()
             if (known.isEmpty()) return null
-            val falling = known.mapNotNull { WmoCode.of(it)?.takeIf { w -> w.isPrecipitation }?.phase }
+            val falling = known.mapNotNull { WmoCode.of(it)?.ofDay?.takeIf { w -> w.isPrecipitation }?.phase }
             return FallHours(
                 rain = falling.count { it == WmoCode.Phase.LIQUID || it == WmoCode.Phase.FREEZING || it == WmoCode.Phase.MIXED },
                 snow = falling.count { it == WmoCode.Phase.FROZEN || it == WmoCode.Phase.MIXED }

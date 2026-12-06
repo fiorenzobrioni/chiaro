@@ -396,6 +396,7 @@
          bagnato nel 49% delle ore contro i METAR di 24 aeroporti (docs/STATES.md §11). -->
     <string name="cond_rain_likely">Pioggia possibile</string>
     <string name="cond_snow_likely">Neve possibile</string>
+    <string name="cond_showers_possible">Rovesci possibili</string>
     <string name="cond_thunderstorm_possible">Temporali possibili</string>
     <!-- Il cielo velato (17 nov 2026, docs/STATES.md §3 regola 6): coperto da nubi alte che
          lasciano il sole. Vale anche di notte. -->

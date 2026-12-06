@@ -22,7 +22,8 @@ gira per sempre e' decorazione.
 #: Cielo e dell'agenda: tutto quello che oggi arriva su uno schermo.
 #:
 #: **Non tutto quel che arriva a uno schermo e' qui**: `sun-one-cloud-*` e (dal 13 ott 2026)
-#: `sun-half-cloud-*` (con gli acquazzoni `sun-half-cloud-rain-*` e `-snow-*`) non sono
+#: `sun-half-cloud-*` (con gli acquazzoni `sun-half-cloud-rain-*` e `-snow-*`, e dal 6 dic 2026
+#: il rovescio possibile `sun-half-cloud-rain-possible-*`) non sono
 #: disegni di Meteocons ma composizioni di questo repo (`tools/compose_sun_cloud.py`), e
 #: hanno la loro lista li'; cosi' `freezing-rain`, `freezing-drizzle`, `rain-possible` e
 #: `snow-possible` (`tools/compose_falls.py`, Fase 14.13) e i segni del cielo

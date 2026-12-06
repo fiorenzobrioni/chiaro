@@ -296,6 +296,17 @@ def still_xml(name: str, prefix: str) -> str:
 ALPHA_VALUE = re.compile(r'android:value="([-\d.]+)"')
 
 
+def lightened(block: str, alpha: float) -> str:
+    """Un `<target>` della sorgente con i fotogrammi dell'alfa moltiplicati per [alpha], se
+    ne anima l'alfa: un `objectAnimator` **sostituisce** la proprieta' e non la somma, e
+    senza la goccia schiarita tornerebbe piena appena si muove. Anche
+    `compose_sun_cloud.py` la usa, per il rovescio possibile: una regola sola per tutte le
+    possibilita' disegnate."""
+    if not re.search(r'android:propertyName="(strokeAlpha|fillAlpha)"', block):
+        return block
+    return ALPHA_VALUE.sub(lambda m: f'android:value="{fmt(float(m.group(1)) * alpha)}"', block)
+
+
 def targets(name: str, prefix: str, pieces: dict) -> list[str]:
     """I `<target>` dei pezzi, ritagliati alla lettera dal gemello animato di ogni
     sorgente che ne ha uno, con i nomi del composto; l'alfa dei pezzi schiariti e'
@@ -313,9 +324,8 @@ def targets(name: str, prefix: str, pieces: dict) -> list[str]:
             start = text.index(head)
             block = text[start:text.index("</target>", start) + len("</target>")]
             block = block.replace(head, f'<target android:name="{wanted}_{i}">')
-            if info["alpha"] is not None and re.search(r'android:propertyName="(strokeAlpha|fillAlpha)"', block):
-                block = ALPHA_VALUE.sub(
-                    lambda m: f'android:value="{fmt(float(m.group(1)) * info["alpha"])}"', block)
+            if info["alpha"] is not None:
+                block = lightened(block, info["alpha"])
             lines = block.splitlines()
             out += ["    " + lines[0]] + lines[1:]
     return out

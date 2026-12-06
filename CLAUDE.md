@@ -145,7 +145,9 @@ The full system is `DESIGN.md`; these are the rules that get broken by accident.
   repo composes from `clear-day` and `cloudy`, so that WMO codes 0 to 3 climb in steps (the
   family has no honest drawing for code 1, and its code 2 jumped), the showers
   (`sun-half-cloud-rain-*`, `-snow-*`), code 2 with the drops or flakes of
-  `partly-cloudy-*-rain/-snow`, and since 17 Nov 2026 `sun-veiled-*`, the «Velato» (1003):
+  `partly-cloudy-*-rain/-snow`, since 6 Dec 2026 the possible shower
+  (`sun-half-cloud-rain-possible-*`: the shower with one drop fewer and the two left at
+  `rain-possible`'s lightness), and since 17 Nov 2026 `sun-veiled-*`, the «Velato» (1003):
   `clear-day` or `clear-night` untouched with two strokes of `haze` over the top of the disc. `tools/compose_falls.py` owns the icons that were missing
   (Fase 14.13, 27 Oct 2026): `freezing-rain` and `freezing-drizzle` (the drops of `rain` and
   `drizzle` with the crystal of `snowflake` under the cloud, bottom right, where the ice

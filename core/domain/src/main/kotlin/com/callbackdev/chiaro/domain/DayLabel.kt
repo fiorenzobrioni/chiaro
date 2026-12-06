@@ -47,9 +47,14 @@ object DayLabel {
         val layers: CloudLayers?
     )
 
-    /** The day's code from its [hours], or [fallback] when none has anything to read. */
+    /**
+     * The day's code from its [hours], or [fallback] when none has anything to read. Each hour
+     * speaks with what it says of its day ([WmoCode.ofDay], 6 dic 2026): a possible shower is a
+     * shower of the day, and labels it as one.
+     */
     fun of(hours: List<Hour>, fallback: Int?): Int? {
         val stated = hours.filter { it.code != null }
+            .map { hour -> WmoCode.of(hour.code!!)?.ofDay?.let { hour.copy(code = it.code) } ?: hour }
         if (stated.isEmpty()) return fallback
 
         val hazards = stated.filter { AlertEngine.severeBucket(it.code!!, it.chancePct) != null }

@@ -60,6 +60,15 @@ stile `line` la nuvola perde il pavimento come nei disegni di pioggia di Meteoco
 e la caduta animata non esce dalla scatola piu' della pioggia che la famiglia gia' disegna
 ([fall_room]).
 
+**Il rovescio possibile e' la quinta** (6 dic 2026): `sun-half-cloud-rain-possible-*`, il
+rovescio con **una goccia in meno e le due rimaste piu' chiare** ([RECIPES]): la stessa
+regola con cui `compose_falls.py` fa la pioggia possibile dalla pioviggine, e la stessa
+chiarezza, letta da li' ([light_alpha]). Uno stato che e' un rovescio del giorno e una
+possibilita' dell'ora (STATES §3, regola 3) si disegna come tutti e due: il cielo dei rovesci,
+che e' quello in cui il sole torna fra due celle, e le gocce della possibilita'. Con la pioggia
+possibile al suo posto, accanto al rovescio vero l'ora cambiava cielo (il sole spariva sotto
+la nuvola chiusa) invece che pioggia.
+
 **«Velato» e' la quarta composizione** (17 nov 2026, scelto dal committente su una tavola di
 candidati): `sun-veiled-*`, il cielo coperto da un velo di nubi alte che toglie meno di meta'
 della luce (STATES §3, regola 6). Non ha nuvola: e' il sereno **intatto** attraversato da due
@@ -106,6 +115,7 @@ def _load(name, path):
 paths = _load("svg_paths", HERE / "svg_paths.py")
 raster = _load("raster", HERE / "spike_mask_clip.py")
 shipped = _load("shipped_icons", HERE / "shipped_icons.py")
+falls_tool = _load("compose_falls", HERE / "compose_falls.py")
 
 fmt = paths.fmt
 
@@ -135,6 +145,11 @@ fmt = paths.fmt
 #: Meteocons ([FALLS]). Prima prendevano quei disegni interi, cioe' lo spicchio di sole dietro
 #: la nuvola piena che il codice 2 ha appena lasciato: accanto alla nuova scala l'acquazzone
 #: si leggeva come un cielo diverso, non come lo stesso cielo con la pioggia.
+#:
+#: **Il rovescio possibile** (6 dic 2026) e' l'acquazzone di pioggia senza la goccia di mezzo
+#: (`drop`: restano la prima e la terza, simmetriche sotto la nuvola) e con le due rimaste
+#: schiarite (`light`) come quelle della pioggia possibile: la possibilita' detta dal conto
+#: delle gocce e dalla loro chiarezza, sullo stesso cielo del rovescio.
 HALF_CLOUD = {"scale": 0.78, "centre": {"day": (77.0, 86.0), "night": (84.0, 80.0)}}
 
 RECIPES = [
@@ -142,6 +157,8 @@ RECIPES = [
      "centre": {"day": (91.5, 94.0), "night": (91.5, 94.0)}},
     {"name": "sun-half-cloud", "wmo": 2, **HALF_CLOUD},
     {"name": "sun-half-cloud-rain", "wmo": 80, "fall": "rain", **HALF_CLOUD},
+    {"name": "sun-half-cloud-rain-possible", "wmo": 1080, "fall": "rain",
+     "drop": {"g7raindrop2"}, "light": True, **HALF_CLOUD},
     {"name": "sun-half-cloud-snow", "wmo": 85, "fall": "snow", **HALF_CLOUD},
 ]
 
@@ -203,18 +220,22 @@ VEIL_MIN_PIECE = math.pi * (3.68 / 2) ** 2
 CLOUD_SCALE = RECIPES[0]["scale"]
 CLOUD_CENTRE = RECIPES[0]["centre"]["day"]
 FALL = None
+DROP: frozenset = frozenset()
+LIGHT = False
 VEIL = None
 
 
 def use(recipe: dict, night: bool) -> None:
     """Prepara la geometria per [recipe], di giorno o di notte."""
-    global CLOUD_SCALE, CLOUD_CENTRE, FALL, VEIL
+    global CLOUD_SCALE, CLOUD_CENTRE, FALL, DROP, LIGHT, VEIL
     part = "night" if night else "day"
     VEIL = recipe["veil"][part] if "veil" in recipe else None
     if VEIL is None:
         CLOUD_SCALE = recipe["scale"]
         CLOUD_CENTRE = recipe["centre"][part]
     FALL = recipe.get("fall")
+    DROP = frozenset(recipe.get("drop", ()))
+    LIGHT = recipe.get("light", False)
 
 
 def file_stem(recipe: dict, night: bool) -> str:
@@ -259,7 +280,7 @@ HEADER = (
     "     strumento E' la composizione. -->"
 )
 FALL_HEADER = (
-    "<!-- {what} sono quelli di partly-cloudy-{part}-{fall}, alla misura della nuvola. -->"
+    "<!-- {what} di partly-cloudy-{part}-{fall}, alla misura della nuvola{how}. -->"
 )
 VEIL_HEADER = (
     "<!-- Composto da tools/compose_sun_cloud.py dai disegni gia' importati di" + NL +
@@ -276,8 +297,9 @@ def header(night: bool) -> str:
         return VEIL_HEADER.format(part=part)
     text = HEADER.format(part=part, pct=fmt(CLOUD_SCALE * 100))
     if FALL:
-        what = "Le gocce" if FALL == "rain" else "I fiocchi"
-        text += NL + FALL_HEADER.format(what=what, part=part, fall=FALL)
+        what = "Le gocce sono quelle" if FALL == "rain" else "I fiocchi sono quelli"
+        how = ", meno una, e piu' chiare" if DROP and LIGHT else ""
+        text += NL + FALL_HEADER.format(what=what, part=part, fall=FALL, how=how)
     return text
 
 
@@ -348,7 +370,18 @@ def fall_of(prefix: str, night: bool) -> list[tuple[str, dict]]:
             sys.exit(f"{fall_stem(prefix, night)}: {k.get(A + 'name')} non e' un gruppo con "
                      f"un percorso solo — il disegno ha cambiato forma?")
         out.append((k.get(A + "name"), attrs(k[0])))
-    return out
+    # la goccia che la ricetta toglie deve esserci, o se ne toglierebbe un'altra in silenzio
+    missing = DROP - {name for name, _ in out}
+    if missing:
+        sys.exit(f"{fall_stem(prefix, night)}: non ha {sorted(missing)} — il disegno ha cambiato forma?")
+    return [(name, p) for name, p in out if name not in DROP]
+
+
+def light_alpha(prefix: str, p: dict) -> float:
+    """La chiarezza di una goccia della possibilita' nella faccia [prefix]: quella della
+    pioggia possibile ([falls_tool.alpha_for]: il 60%, o quanto il 3:1 sul fondo peggiore
+    della faccia chiede)."""
+    return falls_tool.alpha_for(p.get("strokeColor") or p["fillColor"], prefix)
 
 
 def fall_cloud(prefix: str, night: bool) -> str:
@@ -683,8 +716,8 @@ def fall_room(prefix="mc3_", night=False) -> list[str]:
 # --------------------------------------------------------------------- scrivere
 
 def path_xml(p: dict, indent: str) -> str:
-    order = ["pathData", "name", "fillColor", "fillType", "strokeColor", "strokeWidth",
-             "strokeLineCap", "strokeLineJoin"]
+    order = ["pathData", "name", "fillColor", "fillType", "fillAlpha", "strokeColor",
+             "strokeWidth", "strokeLineCap", "strokeLineJoin", "strokeAlpha"]
     bits = [f'android:{k}="{p[k]}"' for k in order if k in p]
     return indent + "<path " + (NL + indent + "      ").join(bits) + "/>"
 
@@ -806,6 +839,8 @@ def drawing(prefix: str, face: str, night: bool) -> list[str]:
             p = dict(p, name=renamed(p["name"]))
             if "strokeWidth" in p:
                 p["strokeWidth"] = fmt(CLOUD_STROKE / FALL_SCALE)
+            if LIGHT:
+                p["strokeAlpha" if "strokeColor" in p else "fillAlpha"] = fmt(light_alpha(prefix, p))
             lines.append(group_open(renamed(name), " " * 8, pivot=None))
             lines.append(path_xml(p, " " * 12))
             lines.append(" " * 8 + "</group>")
@@ -886,6 +921,7 @@ def fall_targets(prefix: str, night: bool) -> list[str]:
     text = source.read_text(encoding="utf8")
     out = []
     for name, p in fall_of(prefix, night):
+        alpha = light_alpha(prefix, p) if LIGHT else None
         for wanted in (name, p["name"]):
             head = f'<target android:name="{wanted}">'
             if text.count(head) != 1:
@@ -894,6 +930,8 @@ def fall_targets(prefix: str, night: bool) -> list[str]:
             start = text.index(head)
             block = text[start:text.index("</target>", start) + len("</target>")]
             block = block.replace(head, f'<target android:name="{renamed(wanted)}">')
+            if alpha is not None:
+                block = falls_tool.lightened(block, alpha)
             lines = block.splitlines()
             out += ["    " + lines[0]] + lines[1:]
     return out
@@ -998,7 +1036,8 @@ import com.callbackdev.chiaro.R
  * nuvoloso» per un cielo che ne ha il 39% di copertura) e dal 13 ott 2026 il «poco
  * nuvoloso» (lo stesso sole, la nuvola al 78%), che ha preso il posto di `partly-cloudy`
  * perche' fra i due disegni la scala saltava, e con lui gli acquazzoni: lo stesso cielo
- * con le gocce o i fiocchi di Meteocons sotto la nuvola. Dal 17 nov 2026 anche «Velato»:
+ * con le gocce o i fiocchi di Meteocons sotto la nuvola; dal 6 dic 2026 il rovescio possibile,
+ * lo stesso acquazzone con una goccia in meno e le due rimaste piu' chiare. Dal 17 nov 2026 anche «Velato»:
  * lo stesso sereno intatto, attraversato sulla calotta del disco da due tratti di `haze`.
  * Il perche' per esteso, con le misure, sta in testa allo strumento.
  */
@@ -1050,6 +1089,11 @@ def kotlin_file() -> str:
     body.append("    val showersDay: Int = R.drawable.mc3_sun_half_cloud_rain_day" + NL)
     body.append("    @DrawableRes")
     body.append("    val showersNight: Int = R.drawable.mc3_sun_half_cloud_rain_night" + NL)
+    body.append("    /** Il rovescio possibile, di giorno e di notte. */")
+    body.append("    @DrawableRes")
+    body.append("    val showersPossibleDay: Int = R.drawable.mc3_sun_half_cloud_rain_possible_day" + NL)
+    body.append("    @DrawableRes")
+    body.append("    val showersPossibleNight: Int = R.drawable.mc3_sun_half_cloud_rain_possible_night" + NL)
     body.append("    /** Gli acquazzoni di neve, di giorno e di notte. */")
     body.append("    @DrawableRes")
     body.append("    val snowShowersDay: Int = R.drawable.mc3_sun_half_cloud_snow_day" + NL)

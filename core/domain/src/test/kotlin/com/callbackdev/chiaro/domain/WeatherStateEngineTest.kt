@@ -100,8 +100,9 @@ class WeatherStateEngineTest {
 
     @Test
     fun `convective rain is showers at any intensity — Reykjavik's drizzle`() {
-        assertEquals(80, state(code = 51, mm = 0.4, showers = 0.4))
-        assertEquals(80, state(code = 51, mm = 0.4, showers = 0.2))   // half
+        // At 80%: under 60% a light shower is a possibility of its hour (6 dic 2026).
+        assertEquals(80, state(code = 51, mm = 0.4, showers = 0.4, pct = 80))
+        assertEquals(80, state(code = 51, mm = 0.4, showers = 0.2, pct = 80))   // half
         assertEquals(51, state(code = 51, mm = 0.4, showers = 0.1))   // under half
         assertEquals(81, state(code = 80, mm = 3.0, showers = 3.0))
         assertEquals(82, state(code = 81, mm = 9.0, showers = 9.0))
@@ -117,9 +118,9 @@ class WeatherStateEngineTest {
 
     /** A probable rain of [mm] in air of [cape], with the model's [showers]; judged alone
      * unless [episode] is passed. */
-    private fun rain(cape: Double?, mm: Double = 1.0, showers: Double? = 0.0, episode: Int? = null) =
+    private fun rain(cape: Double?, mm: Double = 1.0, showers: Double? = 0.0, episode: Int? = null, pct: Int? = 60) =
         WeatherStateEngine.state(
-            Hour(61, 61, mm, 0.0, showers, 60, 15.0, 90, fogPersists = false, capeJkg = cape, episodeHours = episode)
+            Hour(61, 61, mm, 0.0, showers, pct, 15.0, 90, fogPersists = false, capeJkg = cape, episodeHours = episode)
         )
 
     /** A series: a rain of 1 mm at 60% in air of [cape] at the hours of [wet], dry at 10%
@@ -246,9 +247,54 @@ class WeatherStateEngineTest {
     @Test
     fun `without the convective amount the provider's showers still name the hour`() {
         assertEquals(81, state(code = 81, mm = 3.0, showers = null))
-        assertEquals(80, state(code = 80, mm = 0.4, showers = null))
+        assertEquals(80, state(code = 80, mm = 0.4, showers = null, pct = 80))
         assertEquals(85, state(code = 85, mm = 0.1, snow = 0.07, showers = null))
         assertEquals(61, state(code = 61, mm = 1.0, showers = null))
+    }
+
+    // ------------------------------------------- 6 dic 2026: a light shower under 60%
+
+    @Test
+    fun `a light shower under sixty percent is a possibility of its hour`() {
+        assertEquals(WmoCode.SHOWERS_POSSIBLE.code, rain(cape = 300.0, mm = 1.0, pct = 59))
+        assertEquals(WmoCode.SHOWERS_POSSIBLE.code, rain(cape = 300.0, mm = 0.1, pct = 20))
+        assertEquals(WmoCode.SHOWERS_POSSIBLE.code, rain(cape = 300.0, mm = 2.4, pct = 40))
+        // From 60%, the shower the hour has.
+        assertEquals(80, rain(cape = 300.0, mm = 1.0, pct = 60))
+        // Not light: a shower of 2.5 mm/h or more is said at any chance the hour is wet at.
+        assertEquals(81, rain(cape = 300.0, mm = 2.5, pct = 40))
+        assertEquals(82, rain(cape = 300.0, mm = 9.0, pct = 40))
+        // Under 20% the amount is a trace and the hour its sky, as before.
+        assertEquals(3, rain(cape = 300.0, mm = 1.0, pct = 19))
+    }
+
+    @Test
+    fun `only a shower is a possibility, and only with a chance to read`() {
+        // A rain that is not a shower, at the same chance: the airports see it more often than not.
+        assertEquals(61, rain(cape = 0.0, mm = 1.0, pct = 40))
+        // No chance stated: nothing to read the possibility from, the shower stays.
+        assertEquals(80, rain(cape = 300.0, mm = 1.0, pct = null))
+        // Snow showers keep the model's `showers` and their word: the rule was measured on rain.
+        assertEquals(85, state(code = 85, mm = 0.4, snow = 0.28, showers = 0.4, pct = 40))
+    }
+
+    @Test
+    fun `the present says the possibility too, so the hero agrees with its cell`() {
+        assertEquals(WmoCode.SHOWERS_POSSIBLE.code, state(code = 80, mm = 0.8, showers = 0.8, pct = 40, likely = false))
+    }
+
+    @Test
+    fun `a possible shower is no fact of its hour and a shower of its day`() {
+        val possible = WmoCode.SHOWERS_POSSIBLE
+        assertFalse(possible.isPrecipitation)
+        assertEquals(WmoCode.Phase.LIQUID, possible.phase)
+        assertEquals(WmoCode.SHOWERS_SLIGHT, possible.ofDay)
+        assertEquals(true, WmoCode.fallsInDay(possible.code))
+        // The other possibilities have no rain for their day.
+        assertFalse(WmoCode.fallsInDay(WmoCode.RAIN_LIKELY.code))
+        assertFalse(WmoCode.fallsInDay(WmoCode.SNOW_LIKELY.code))
+        assertEquals(true, WmoCode.fallsInDay(61))
+        assertFalse(WmoCode.fallsInDay(3))
     }
 
     // --------------------------------------------------------------------- 4. likely

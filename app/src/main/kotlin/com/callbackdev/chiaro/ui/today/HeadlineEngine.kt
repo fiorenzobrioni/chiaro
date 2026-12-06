@@ -528,7 +528,8 @@ object HeadlineEngine {
      * means no — the widgets' brief register reads it that way and keeps its own fallback.
      *
      * - **Dry**: only when no hour left today has something falling (the state engine's
-     *   own call, so a likely hour does not count and a wet one at 20% does). Then the
+     *   own call for the day, so a likely hour does not count, a possible shower and a wet
+     *   one at 20% do). Then the
      *   first later day with a wet hour, or whose label is precipitation, ends the spell;
      *   with none, the spell is the forecast's length — said only from
      *   [CALM_MIN_DRY_DAYS] days, because "dry for the next 2 days" is the week
@@ -700,8 +701,12 @@ object HeadlineEngine {
         )
     }
 
-    /** Something falls in this hour, by the app's own state of it (a likely hour does not). */
-    private val HourlyForecast.isWet: Boolean get() = WmoCode.isPrecipitation(condition.wmoCode)
+    /**
+     * Something falls in this hour for its day, by the app's own state of it: a likely hour does
+     * not, a possible shower does ([WmoCode.ofDay], 6 dic 2026). Read only by [calm]'s «dry»,
+     * which is a sentence about days: a day of possible showers is not a dry one.
+     */
+    private val HourlyForecast.isWet: Boolean get() = WmoCode.fallsInDay(condition.wmoCode)
 
     /** A missing chance meets no threshold (§1.1): it is not a zero, it is silence. */
     private val HourlyForecast.chance: Int get() = precipChancePct ?: -1

@@ -659,7 +659,8 @@ object WeatherReportMapper {
 
     /**
      * The day's snow line (14.8): the lowest [SnowLine] of its wet hours — the hours whose
-     * state is precipitation, the engine's reading and not the provider's code — and only
+     * state is precipitation for the day ([WmoCode.ofDay]: a possible shower is one), the
+     * engine's reading and not the provider's code — and only
      * when the day's own label [code] is a wet one, which is [dailyCode]'s judgement that
      * the precipitation is material (≥ 1 mm or ≥ 3 hours, hazards exempt). A day labelled
      * by its sky carries none, whatever its stray hours say. Each wet slot's line is the
@@ -669,7 +670,7 @@ object WeatherReportMapper {
     private fun snowLineOf(hourly: HourlyDto, codes: List<Int?>, hours: List<Int>, code: Int): SnowLine? {
         if (WmoCode.of(code)?.isPrecipitation != true) return null
         return SnowLine.lowest(
-            hours.filter { codes[it]?.let { c -> WmoCode.of(c)?.isPrecipitation } == true }
+            hours.filter { codes[it]?.let(WmoCode::fallsInDay) == true }
                 .mapNotNull { SnowLine.of(hourly.snowfallHeightM.getOrNull(it), hourly.freezingLevelM.getOrNull(it)) }
         )
     }
@@ -686,10 +687,11 @@ object WeatherReportMapper {
      * day's total it states a rate the day does not have: Cuneo's 10 Nov 2026, 10 mm over
      * six hours of which two were wet, read «10 mm in 2 hours», and no hour of it had more
      * than 3.1. The wet hours decide one thing only: on a day that has none the count is
-     * null, and the note is not written over a strip that draws no rain.
+     * null, and the note is not written over a strip that draws no rain. Wet for the day
+     * ([WmoCode.ofDay]): a day of possible showers is a day of showers, and its note stays.
      */
     private fun precipHours(hourly: HourlyDto, states: List<Int?>, hours: List<Int>): Int? {
-        if (hours.none { states[it]?.let(WmoCode::isPrecipitation) == true }) return null
+        if (hours.none { states[it]?.let(WmoCode::fallsInDay) == true }) return null
         return hours.count { (hourly.precipitationMm.getOrNull(it) ?: 0.0) > 0.0 }
     }
 

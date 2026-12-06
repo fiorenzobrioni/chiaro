@@ -21,7 +21,7 @@ class WmoCodeTest {
 
     /** What the state engine writes that no provider serves (25 set 2026): WMO's own 68
      * and 69, and the app's states above 1000 — the veiled sky since 17 nov 2026. */
-    private val engineOnly = listOf(68, 69, 1003, 1061, 1071, 1095)
+    private val engineOnly = listOf(68, 69, 1003, 1061, 1071, 1080, 1095)
 
     @Test
     fun `the table is the codes Open-Meteo serves, plus the engine's own`() {
@@ -136,7 +136,7 @@ class WmoCodeTest {
             setOf(56, 57), setOf(61), setOf(63), setOf(65), setOf(66, 67), setOf(71),
             setOf(73), setOf(75), setOf(77), setOf(80, 81), setOf(82), setOf(85, 86),
             setOf(95), setOf(96, 99), setOf(68, 69), setOf(1061), setOf(1071), setOf(1095),
-            setOf(1003)
+            setOf(1003), setOf(1080)
         )
         assertEquals(expected, groups)
     }
@@ -151,7 +151,7 @@ class WmoCodeTest {
                 "snow_light", "snow", "snow_heavy", "snow_grains", "showers", "showers_heavy",
                 "snow_showers", "thunderstorm", "thunderstorm_strong", "unknown",
                 "freezing_fog", "rain_and_snow", "rain_likely", "snow_likely", "thunderstorm_possible",
-                "veiled"
+                "veiled", "showers_possible"
             ),
             ConditionWord.entries.map { it.id }
         )
