@@ -330,6 +330,15 @@ sections are a normal size and live here alone.
 
 ### Fixed
 
+- **Notifications break their lines between phrases.** Opened in the shade, a line too long
+  for the phone no longer wraps wherever the width ends («Tonight a low of -1° around 04:00 ·
+  Freezing:» over «ice on the glass by morning»): it is stacked where its phrases meet, the
+  fact over what it means, in the same room and with the same words. The Aeronautica Militare's
+  notification lays out its windows under their phenomenon («Fog, yellow level:» over «Today
+  17:00 – tomorrow 11:00») and breaks the source where its name allows, never inside a date,
+  an hour or a name. On a tablet the picture of a summary or a warning no longer grows with the
+  wide panel and pushes every line out of it: it stops at the height it has on a phone, and the
+  lines under it are back.
 - **Today keeps its warnings when you come back to it.** Back on Today from another screen,
   or after the app had been closed, the row of an official warning could be missing until a
   pull to refresh or the next minute, while Alerts showed it. Two parts of the page were being

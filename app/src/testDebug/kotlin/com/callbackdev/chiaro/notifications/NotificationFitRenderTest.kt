@@ -40,10 +40,15 @@ import org.robolectric.annotation.GraphicsMode
  * that carries a picture is posted from the recorded Milan — a dry morning and a wet one,
  * the rain and the storm, the evening with and without tomorrow's rain, an official warning
  * with and without the bulletin's note — in Italian and in English, at the widths a phone
- * has (360, 384 and 411 dp) and at three font scales, each posted and inflated on a context
- * with that configuration, as a phone would. The body is inflated through the platform's own
- * template (`recoverBuilder`), measured at the shade's width, and each of its three text views
- * must show every character it was given: the fit before the post is what makes that true.
+ * has (360, 384 and 411 dp) and a tablet's (600 and 800 dp, since 6 dic 2026) and at three
+ * font scales, each posted and inflated on a context with that configuration, as a phone
+ * would. The body is inflated through the platform's own template (`recoverBuilder`),
+ * measured at the shade's width, and each of its three text views must show every character
+ * it was given: the fit before the post is what makes that true.
+ *
+ * And the rows break where their phrases meet (6 dic 2026, from a screenshot on the S24
+ * Ultra): from 384 dp up, a line that does not fit is stacked at its seam, so no row with a
+ * seam wraps and no visual line begins or ends on the seam's dot.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -145,13 +150,23 @@ class NotificationFitRenderTest {
             Configuration(app.resources.configuration).apply {
                 smallestScreenWidthDp = widthDp
                 screenWidthDp = widthDp
+                screenHeightDp = Heights.getValue(widthDp)
                 this.fontScale = fontScale
                 setLocales(LocaleList(locale))
                 uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or Configuration.UI_MODE_NIGHT_NO
             }
         )
 
-    private class Shown(val label: String, val lines: Int, val ellipsis: Int, val hidden: Boolean)
+    private class Shown(
+        val label: String,
+        val lines: Int,
+        val ellipsis: Int,
+        val hidden: Boolean,
+        /** Each visual line's text, as the view broke it. */
+        val visual: List<String> = emptyList(),
+        /** Each row (between hard breaks) and the visual lines it took. */
+        val rows: List<Pair<String, Int>> = emptyList()
+    )
 
     /** The three text views of the body, inflated and measured as the shade would. */
     private fun render(context: Context, n: Notification, widthDp: Int): List<Shown> {
@@ -173,7 +188,16 @@ class NotificationFitRenderTest {
                 // A line past maxLines is not laid out at all: the text's own line count
                 // against the view's is what tells a hidden line.
                 val hidden = layout.getLineEnd(last) < tv.text.length
-                Shown(label, tv.lineCount, layout.getEllipsisCount(last), hidden)
+                val text = tv.text.toString()
+                val visual = (0..last).map { text.substring(layout.getLineStart(it), layout.getLineEnd(it)).trimEnd('\n') }
+                var start = 0
+                val rows = text.split('\n').map { row ->
+                    val end = start + row.length
+                    val taken = if (row.isEmpty()) 1 else layout.getLineForOffset(end - 1) - layout.getLineForOffset(start) + 1
+                    start = end + 1
+                    row to taken
+                }
+                Shown(label, tv.lineCount, layout.getEllipsisCount(last), hidden, visual, rows)
             }
     }
 
@@ -184,7 +208,7 @@ class NotificationFitRenderTest {
         try {
             for (locale in listOf(Locale.ITALY, Locale.UK)) {
                 Locale.setDefault(locale)
-                for (widthDp in listOf(360, 384, 411)) for (fontScale in listOf(1.0f, 1.15f, 1.3f)) {
+                for (widthDp in Heights.keys) for (fontScale in listOf(1.0f, 1.15f, 1.3f)) {
                     val context = phone(widthDp, fontScale, locale)
                     val manager = context.getSystemService(NotificationManager::class.java)
                     for (case in cases()) {
@@ -198,6 +222,47 @@ class NotificationFitRenderTest {
                                     "${shown.lines} lines, ellipsis ${shown.ellipsis}, hidden ${shown.hidden}"
                             }
                         }
+                    }
+                }
+            }
+        } finally {
+            Locale.setDefault(defaultLocale)
+        }
+        assertEquals(failures.joinToString("\n"), 0, failures.size)
+    }
+
+    /**
+     * From 384 dp up, at the default font, no visual line of a pictured body begins or ends on
+     * the seam's dot, and a row that has a seam wraps only where stacking it would take more
+     * lines (one of its phrases longer than a row, which this sandbox's face has more often
+     * than One UI's): a line that did not fit is stacked where its phrases meet. On the S24
+     * Ultra (6 dic 2026) «· Gelo:» ended a line over «ghiaccio sui vetri al mattino».
+     */
+    @Test
+    fun `from 384 dp up a row breaks where its phrases meet, never on the dot`() {
+        val failures = ArrayList<String>()
+        val defaultLocale = Locale.getDefault()
+        try {
+            for (locale in listOf(Locale.ITALY, Locale.UK)) {
+                Locale.setDefault(locale)
+                for (widthDp in Heights.keys.filter { it >= 384 }) {
+                    val context = phone(widthDp, 1.0f, locale)
+                    val manager = context.getSystemService(NotificationManager::class.java)
+                    for (case in cases()) {
+                        manager.cancelAll()
+                        assertTrue("${case.name} not posted", case.post(context))
+                        val details = render(context, shadowOf(manager).allNotifications.single(), widthDp)
+                            .firstOrNull { it.label == "details" } ?: continue
+                        val where = "${case.name} ${locale.language} ${widthDp}dp"
+                        details.visual.filter { it.trim().startsWith("·") || it.trim().endsWith("·") }
+                            .forEach { failures += "$where: a line on the dot «$it»" }
+                        val paint = NotificationFit.paint(context)
+                        val width = NotificationFit.textWidthPx(context)
+                        details.rows.filter { (row, taken) ->
+                            NotificationFit.Seam in row && taken > 1 &&
+                                NotificationFit.lines(NotificationFit.stacked(row, locale), paint, width) <=
+                                NotificationFit.lines(row, paint, width)
+                        }.forEach { (row, taken) -> failures += "$where: «$row» wraps over $taken lines" }
                     }
                 }
             }
@@ -225,5 +290,8 @@ class NotificationFitRenderTest {
     private companion object {
         /** The shade's margin at each side of a notification, stock Android. */
         const val ShadeSideMarginDp = 12
+
+        /** The widths probed and the long side of each: three phones and two tablets. */
+        val Heights = linkedMapOf(360 to 780, 384 to 832, 411 to 914, 600 to 960, 800 to 1280)
     }
 }
