@@ -56,6 +56,15 @@ vero, con la verita' presa da fuori dai modelli:
   la regola di `showers` (fino a quel giorno), la CAPE, la forma dell'episodio e le loro
   combinazioni, per fetta e per stagione, con e senza le ore di temporale; in fondo la tavola
   della decisione (PLANNING, «17.6»).
+- **i rovesci possibili** (6 dic 2026): sulle ore che la regola 3 chiama pioggia, quanto spesso
+  l'aeroporto vede qualcosa cadere nell'ora, per classe: i rovesci deboli (la regola dei rovesci
+  dell'app, sotto il 60% e sotto 2,5 mm), gli altri rovesci, la pioggia che non e' un rovescio
+  sotto il 60% e sotto 1 mm, e le ore che la regola 4 chiama «Pioggia possibile»; per fetta e
+  per stagione, solo in Europa, dove i METAR sono due l'ora (fuori sono uno, e un rovescio breve
+  lo vedono ancora meno). Poi i giorni che i rovesci deboli da soli fanno «Rovesci» (1 mm o tre
+  ore, la soglia di DayLabel): se e' piovuto quel giorno, sul giorno del luogo. Il limite e'
+  detto: due istantanee l'ora vedono meno un rovescio di dieci minuti che una pioggia di un'ora,
+  e il confronto vale fra classi misurate nello stesso modo (PLANNING, «I rovesci possibili»).
 
 - **la media dei modelli nei numeri e nel cielo** (22 nov 2026, Fase 18): `--blend`, la
   temperatura di `best_match`, di IFS, di UKMO, della media dei tre (un testimone che e'
@@ -91,6 +100,7 @@ si puo' rifare per gli altri modelli; un aeroporto non e' un centro citta'.
     python tools/analyze_against_metar.py --veiled tools/measurements/metar-*.json.gz       # solo il velato
     python tools/analyze_against_metar.py --hazards tools/measurements/hazards-*.json.gz tools/measurements/metar-2025-*.json.gz   # solo temporale e gelicidio
     python tools/analyze_against_metar.py --showers tools/measurements/hazards-*.json.gz   # solo i rovesci
+    python tools/analyze_against_metar.py --possible-showers tools/measurements/hazards-*.json.gz   # i rovesci possibili
     python tools/analyze_against_metar.py --blend tools/measurements/metar-*.json.gz        # la temperatura della media (18.2)
     python tools/analyze_against_metar.py --sky-blend tools/measurements/metar-*.json.gz    # il cielo della media (18.3)
     python tools/analyze_against_metar.py --sky-ties tools/measurements/metar-*.json.gz     # il pareggio delle parti del giorno
@@ -1101,7 +1111,7 @@ def agreement_report(data):
     stations = sorted({r["icao"] for r in rows})
     print("LA CONCORDANZA DEI MODELLI CONTRO L'ERRORE DI best_match (14.10)")
     print(f"  {len(stations)} aeroporti; giorno N = previous_day(N−1) della Previous Runs API, la corsa intera;")
-    print(f"  testimoni: IFS, UKMO, KNMI, DMI dove hanno la corsa (dal giorno 3 IFS e UKMO), i doppioni tolti;")
+    print("  testimoni: IFS, UKMO, KNMI, DMI dove hanno la corsa (dal giorno 3 IFS e UKMO), i doppioni tolti;")
     print(f"  massima: la più alta delle 24 ore contro il massimo dei METAR del giorno (≥ {MIN_METAR_HOURS} ore);")
     print(f"  cielo: media della copertura totale sulle ore di luce misurabili (≥ {MIN_SKY_HOURS}) contro il satellite")
     bad = {k: v for k, v in day0_check.items() if v}
@@ -2609,7 +2619,7 @@ def blend_report(data):
                 r = pooled(ext, group, range(4, 8), ramp, kind).value
                 c_cells.append((group, kind, b, r))
         c_ok = all(b is not None and r is not None and r <= b + 1e-9 for _, _, b, r in c_cells)
-        print(f"\n  CRITERIO 18.2 su questo periodo (decide solo l'estate 2026), con la rampa A:")
+        print("\n  CRITERIO 18.2 su questo periodo (decide solo l'estate 2026), con la rampa A:")
         print(f"    (a) giorni 5–7: {base.value:.3f} → {new.value:.3f} °C, {gain:+.1%} di errore in meno "
               f"(serve ≥ 5%): {'sì' if a else 'no'}" if gain is not None else "    (a) senza ore")
         if worst:
@@ -2953,8 +2963,155 @@ def sky_ties_report(data):
                   f"({t['pesante ore'] / t['ore']:.1%} → {t['leggero ore'] / t['ore']:.1%})")
 
 
+
+# A light shower: the engine's SHOWERS_SLIGHT, under 2.5 mm/h of liquid (the AMS's light rain).
+LIGHT_SHOWER_MM = 2.5
+# Under this chance a light shower is a possibility of its hour (the NWS's «likely», rule 4's).
+LIKELY_PCT = 60
+# The day's label (DayLabel): wet hours that bring 1 mm or run for three hours.
+WET_DAY_MM = 1.0
+WET_DAY_HOURS = 3
+
+
+def possible_showers_report(data):
+    """How often the airport sees rain in the hours the app calls a possible shower, against the
+    other classes measured the same way (6 dic 2026, PLANNING, «I rovesci possibili»); then the
+    days those hours alone label «Rovesci»."""
+    classes = ["rovescio debole (< 60%, < 2,5 mm): «Rovesci possibili»",
+               "gli altri rovesci",
+               "pioggia non rovescio, < 60% e < 1 mm",
+               "pioggia non rovescio, il resto",
+               "«Pioggia possibile» (regola 4)"]
+    hours = collections.defaultdict(lambda: [0, 0])   # (slice, period, class) -> [n, seen]
+    days = collections.defaultdict(lambda: [0, 0])    # (slice, kind) -> [days, seen]
+    for st in data["stations"]:
+        icao = st["icao"]
+        if not (len(icao) == 4 and icao[0] in "ELB"):
+            continue
+        h = st["forecast"]["hourly"]
+        best = Series(h, "best_match")
+        if not best.has("cape"):
+            continue
+        times = [dt.datetime.strptime(t, "%Y-%m-%dT%H:%M") for t in h["time"]]
+        prob = (st.get("probability") or {}).get("hourly", {})
+        pop_by_time = dict(zip(prob.get("time", []), prob.get("precipitation_probability") or []))
+        truth = hazard_hours(st["metar"], times)
+        zone = zone_of(icao)
+        place = ("pianura padana" if icao in PO_VALLEY
+                 else "resto d'Italia" if icao.startswith("LI") else "resto d'Europa")
+        n = len(times)
+        mm_at = [best("precipitation", i + 1) for i in range(n)]
+        pop_at = [pop_by_time.get(h["time"][i + 1]) if i + 1 < n else None for i in range(n)]
+        wet = [m is not None and m >= MEASURABLE_MM - 1e-9 and (p is None or p >= PROBABLE_PCT)
+               for m, p in zip(mm_at, pop_at)]
+
+        def episode(i):
+            a = b = i
+            while a > 0 and wet[a - 1]:
+                a -= 1
+            while b + 1 < n and wet[b + 1]:
+                b += 1
+            return b - a + 1
+
+        by_day = collections.defaultdict(lambda: {"weak": [], "other": [], "hazard": False, "seen": False,
+                                                  "reports": 0})
+        for i in range(1, n - 2):
+            local = times[i].replace(tzinfo=dt.timezone.utc).astimezone(zone).date() if zone else times[i].date()
+            day = by_day[local]
+            now = truth[i]
+            day["reports"] += now["n"]
+            day["seen"] |= now["falling"]
+            code = best("weather_code", i + 1)
+            if code in THUNDER_CODES or code in FREEZING_CODES:
+                day["hazard"] = True
+                continue
+            mm, pop = mm_at[i], pop_at[i]
+            if mm is None:
+                continue
+            cls = None
+            if wet[i]:
+                snow_water = (best("snowfall", i + 1) or 0.0) / SNOW_CM_PER_MM
+                liquid = max(0.0, mm - snow_water)
+                rain = not (snow_water >= MEASURABLE_MM - 1e-9 and liquid >= MEASURABLE_MM - 1e-9) and liquid >= snow_water
+                ends = [v for v in (best("cape", i), best("cape", i + 1)) if v is not None]
+                cape = max(ends) if ends else None
+                shower = rain and cape is not None and (cape >= 100 or (episode(i) <= 2 and cape >= 10))
+                weak = shower and pop is not None and pop < LIKELY_PCT and liquid < LIGHT_SHOWER_MM
+                day["weak" if weak else "other"].append(mm)
+                if rain and cape is not None:
+                    cls = (classes[0] if weak else classes[1] if shower
+                           else classes[2] if pop is not None and pop < LIKELY_PCT and mm < 1.0 else classes[3])
+            elif pop is not None and pop >= LIKELY_PCT and (best("snowfall", i + 1) or 0.0) == 0.0:
+                cls = classes[4]
+            # Two reports in the hour, as Europe's airports write them: the classes are compared
+            # on the same sampling.
+            if cls is None or now["n"] < 2:
+                continue
+            for group in (place, "Europa"):
+                for period in (st["period"], "tutto"):
+                    r = hours[(group, period, cls)]
+                    r[0] += 1
+                    r[1] += now["falling"]
+
+        def labels(mms):
+            return len(mms) >= WET_DAY_HOURS or sum(mms) >= WET_DAY_MM
+
+        for day in by_day.values():
+            if day["hazard"] or not day["reports"]:
+                continue
+            if labels(day["other"]):
+                kind = "«Rovesci» o pioggia anche senza i rovesci deboli"
+            elif labels(day["other"] + day["weak"]):
+                kind = "«Rovesci» per i soli rovesci deboli"
+            elif day["weak"]:
+                kind = "rovesci deboli che non fanno l'etichetta"
+            else:
+                continue
+            for group in (place, "Europa"):
+                r = days[(group, kind)]
+                r[0] += 1
+                r[1] += day["seen"]
+
+    print("ROVESCI POSSIBILI contro i METAR: quanto spesso l'aeroporto vede qualcosa cadere nell'ora "
+          "(due METAR l'ora, solo Europa)")
+    groups = ["pianura padana", "resto d'Italia", "resto d'Europa", "Europa"]
+    periods = sorted({p for (_, p, _) in hours if p != "tutto"}) + ["tutto"]
+    for group in groups:
+        print(f"\n {group}")
+        for period in periods:
+            print(f"  {period}")
+            for cls in classes:
+                r = hours.get((group, period, cls))
+                if r and r[0]:
+                    print(f"    {cls:<58} ore {r[0]:>5}  piove {r[1] / r[0]:4.0%}")
+    print("\nI GIORNI (giorno del luogo, senza i giorni con un'ora di temporale o di gelicidio): "
+          "se e' piovuto quel giorno")
+    for group in groups:
+        for kind in ("«Rovesci» per i soli rovesci deboli", "rovesci deboli che non fanno l'etichetta",
+                     "«Rovesci» o pioggia anche senza i rovesci deboli"):
+            r = days.get((group, kind))
+            if r and r[0]:
+                print(f"  {group:<16} {kind:<50} giorni {r[0]:>5}  piove {r[1] / r[0]:4.0%}")
+
+
+# The reports that read one or more files and sum their periods, by the flag that asks for one.
+REPORTS = {
+    "--blend": blend_report,
+    "--sky-blend": sky_blend_report,
+    "--sky-ties": sky_ties_report,
+    "--fog-votes": fog_votes_report,
+    "--veiled": veiled_report,
+    "--showers": showers_report,
+    "--possible-showers": possible_showers_report,
+    "--hazards": hazards_report,
+    "--fog-cover": fog_cover_report,
+    "--wet-timing": wet_timing_report,
+}
+
+
 def main(paths):
-    if paths and paths[0] in ("--blend", "--sky-blend", "--sky-ties"):
+    report = REPORTS.get(paths[0]) if paths else None
+    if report is not None:
         data = {"stations": []}
         for path in paths[1:]:
             with gzip.open(path, "rt", encoding="utf-8") as f:
@@ -2962,67 +3119,7 @@ def main(paths):
             for st in part["stations"]:
                 st["period"] = f"{part['start']} – {part['end']}"
             data["stations"] += part["stations"]
-        {"--blend": blend_report, "--sky-blend": sky_blend_report, "--sky-ties": sky_ties_report}[paths[0]](data)
-        return
-    if paths and paths[0] == "--fog-votes":
-        data = {"stations": []}
-        for path in paths[1:]:
-            with gzip.open(path, "rt", encoding="utf-8") as f:
-                part = json.load(f)
-            for st in part["stations"]:
-                st["period"] = f"{part['start']} – {part['end']}"
-            data["stations"] += part["stations"]
-        fog_votes_report(data)
-        return
-    if paths and paths[0] == "--veiled":
-        data = {"stations": []}
-        for path in paths[1:]:
-            with gzip.open(path, "rt", encoding="utf-8") as f:
-                part = json.load(f)
-            for st in part["stations"]:
-                st["period"] = f"{part['start']} – {part['end']}"
-            data["stations"] += part["stations"]
-        veiled_report(data)
-        return
-    if paths and paths[0] == "--showers":
-        data = {"stations": []}
-        for path in paths[1:]:
-            with gzip.open(path, "rt", encoding="utf-8") as f:
-                part = json.load(f)
-            for st in part["stations"]:
-                st["period"] = f"{part['start']} – {part['end']}"
-            data["stations"] += part["stations"]
-        showers_report(data)
-        return
-    if paths and paths[0] == "--hazards":
-        data = {"stations": []}
-        for path in paths[1:]:
-            with gzip.open(path, "rt", encoding="utf-8") as f:
-                part = json.load(f)
-            for st in part["stations"]:
-                st["period"] = f"{part['start']} – {part['end']}"
-            data["stations"] += part["stations"]
-        hazards_report(data)
-        return
-    if paths and paths[0] == "--fog-cover":
-        data = {"stations": []}
-        for path in paths[1:]:
-            with gzip.open(path, "rt", encoding="utf-8") as f:
-                part = json.load(f)
-            for st in part["stations"]:
-                st["period"] = f"{part['start']} – {part['end']}"
-            data["stations"] += part["stations"]
-        fog_cover_report(data)
-        return
-    if paths and paths[0] == "--wet-timing":
-        data = {"stations": []}
-        for path in paths[1:]:
-            with gzip.open(path, "rt", encoding="utf-8") as f:
-                part = json.load(f)
-            for st in part["stations"]:
-                st["period"] = f"{part['start']} – {part['end']}"
-            data["stations"] += part["stations"]
-        wet_timing_report(data)
+        report(data)
         return
     data = {"stations": []}
     for path in paths:

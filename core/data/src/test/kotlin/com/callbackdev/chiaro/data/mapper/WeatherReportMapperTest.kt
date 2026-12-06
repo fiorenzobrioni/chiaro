@@ -996,7 +996,8 @@ class WeatherReportMapperTest {
                 // Slot 15 convective (Reykjavik's «drizzle»), slot 16 snow.
                 showersMm = List(n) { if (it == 15) 0.4 else 0.0 },
                 snowfallCm = List(n) { if (it == 16) 0.28 else 0.0 },
-                precipitationProbabilityPct = List(n) { 50 }
+                // At 70%: under 60% a light shower is a possibility of its hour (6 dic 2026).
+                precipitationProbabilityPct = List(n) { 70 }
             )
         }
         assertEquals(listOf(80, 73), hours.take(2).map { it.condition.wmoCode })
@@ -1879,12 +1880,12 @@ class WeatherReportMapperTest {
 
     /** Rain at the slots of [wet], 1 mm at 60% (5% elsewhere), the model's [showers] all of it,
      * in air of [cape] everywhere; an empty [cape] is a cache entry from before it. */
-    private fun rainy(wet: IntRange, cape: List<Double?>, showers: Double = 1.0) = rows { h ->
+    private fun rainy(wet: IntRange, cape: List<Double?>, showers: Double = 1.0, chance: Int = 60) = rows { h ->
         val n = h.time.size
         h.copy(
             weatherCode = List(n) { if (it in wet) 61 else 0 },
             precipitationMm = List(n) { if (it in wet) 1.0 else 0.0 },
-            precipitationProbabilityPct = List(n) { if (it in wet) 60 else 5 },
+            precipitationProbabilityPct = List(n) { if (it in wet) chance else 5 },
             showersMm = List(n) { if (it in wet) showers else 0.0 },
             cloudCoverPct = List(n) { if (it in wet) 100 else 0 },
             capeJkg = cape
@@ -1910,6 +1911,33 @@ class WeatherReportMapperTest {
         // A cache entry from before CAPE: the model's `showers` decides, as it did.
         assertEquals(80, rainy(15..15, emptyList(), showers = 1.0).first().condition.wmoCode)
         assertEquals(61, rainy(15..15, emptyList(), showers = 0.0).first().condition.wmoCode)
+    }
+
+    @Test
+    fun `light showers under sixty percent are possible by the hour and showers by the day`() {
+        // 6 dic 2026: rows 14-16 rain 1 mm at 40% in air of 300 J/kg. Each hour is «Rovesci
+        // possibili», the present that falls in the first of them too; the day, whose label
+        // they earn (three hours, 3 mm), is «Rovesci», with its hours and its millimetres.
+        val n = forecast().hourly.time.size
+        val f = forecast().let {
+            it.copy(
+                current = it.current.copy(weatherCode = 61, precipitationMm = 0.2),
+                hourly = it.hourly.copy(
+                    weatherCode = List(n) { i -> if (i in 15..17) 61 else 0 },
+                    precipitationMm = List(n) { i -> if (i in 15..17) 1.0 else 0.0 },
+                    precipitationProbabilityPct = List(n) { i -> if (i in 15..17) 40 else 5 },
+                    cloudCoverPct = List(n) { i -> if (i in 15..17) 70 else 0 },
+                    capeJkg = List(n) { 300.0 }
+                )
+            )
+        }
+        val report = map(forecast = f, witnesses = agreeing(f))
+        assertEquals(List(3) { WmoCode.SHOWERS_POSSIBLE.code }, report.hourly.take(3).map { it.condition.wmoCode })
+        assertEquals(WmoCode.SHOWERS_POSSIBLE.code, report.current.condition.wmoCode)
+        assertEquals(WmoCode.SHOWERS_SLIGHT.code, report.daily.first().condition.wmoCode)
+        assertEquals(3, report.daily.first().precipHours)
+        // At 60% they are the showers they were.
+        assertEquals(listOf(80, 80, 80), rainy(15..17, List(n) { 300.0 }, chance = 60).take(3).map { it.condition.wmoCode })
     }
 
     @Test

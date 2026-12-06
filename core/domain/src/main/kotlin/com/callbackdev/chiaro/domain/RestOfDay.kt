@@ -46,7 +46,8 @@ object RestOfDay {
             },
             fallback = day.condition.wmoCode
         ) ?: day.condition.wmoCode
-        val wet = hours.filter { WmoCode.isPrecipitation(it.condition.wmoCode) }
+        // The hours that fall for the day, a possible shower among them ([WmoCode.ofDay]).
+        val wet = hours.filter { WmoCode.fallsInDay(it.condition.wmoCode) }
         val amounts = hours.mapNotNull { it.precipMm }
         val snow = hours.mapNotNull { it.snowCm }
         // The rain alone, as the day's own line prints it: each hour's total less its snow's

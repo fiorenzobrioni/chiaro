@@ -30,7 +30,8 @@ package com.callbackdev.chiaro.domain
  * precipitation that is likely without any amount in the hour (1061, 1071), and a
  * thunderstorm with no measurable rain in its hour (1095). Since 17 nov 2026 a fourth, a sky
  * no WMO code names: a sky covered by a veil of high cloud that takes less than half of the
- * sun's light (1003, [VEILED]).
+ * sun's light (1003, [VEILED]). Since 6 dic 2026 a fifth, a light shower the ensemble does not
+ * call likely (1080, [SHOWERS_POSSIBLE]): a possibility of the hour, a shower of the day.
  */
 enum class WmoCode(
     val code: Int,
@@ -54,11 +55,12 @@ enum class WmoCode(
     /** The class of «Maltempo» this code belongs to, or null when it is not one. */
     val hazard: AlertEngine.SevereBucket?,
     /**
-     * A state of possibility, not of fact: the ensemble makes precipitation likely in an
-     * hour where the model has none to measure. It has a phase — the headline still says
-     * snow or rain from it — but it is not [isPrecipitation]: nothing is falling that the
-     * app could say is falling, so it never makes «it is raining now», never counts as a
-     * wet hour for the day's label, and never carries an amount.
+     * A state of possibility, not of fact: precipitation the hour may bring and the app cannot
+     * say it brings — the ensemble makes it likely where the model has none to measure (1061,
+     * 1071), or the model's light shower is one the ensemble does not call likely (1080). It
+     * has a phase — the headline still says snow or rain from it — but it is not
+     * [isPrecipitation]: nothing is falling that the app could say is falling, so it never
+     * makes «it is raining now» and draws no rain. What it says of its day is [ofDay].
      */
     val likely: Boolean = false
 ) {
@@ -124,6 +126,16 @@ enum class WmoCode(
     SNOW_LIKELY(1071, ConditionWord.SNOW_LIKELY, Phase.FROZEN, 16, null, likely = true),
 
     /**
+     * A light shower (under 2.5 mm/h) at a chance under 60% (6 dic 2026, `docs/STATES.md` §3,
+     * rule 3, and §11, «Possible showers»): the model has the rain, the ensemble does not call
+     * it likely, and the airports saw rain in that hour about one time in three (34%), as often
+     * as in a [RAIN_LIKELY] hour and less than in the other showers (58%). A shower is right
+     * about its day and wrong about its hour: an hour of the possibility, a shower of the day
+     * ([ofDay]).
+     */
+    SHOWERS_POSSIBLE(1080, ConditionWord.SHOWERS_POSSIBLE, Phase.LIQUID, 15, null, likely = true),
+
+    /**
      * A thunderstorm code over an hour with no measurable rain: Open-Meteo derives 95 from
      * CAPE before it looks at precipitation, so a storm can be forecast in a dry hour. Still
      * a «Maltempo» hazard — the engine may remove a distortion, never a warning — but drawn
@@ -140,6 +152,19 @@ enum class WmoCode(
     enum class Phase { NONE, LIQUID, FREEZING, FROZEN, MIXED }
 
     val isPrecipitation: Boolean get() = phase != Phase.NONE && !likely
+
+    /**
+     * What the hour says of its DAY (6 dic 2026): itself, except [SHOWERS_POSSIBLE], which is a
+     * shower of the day. The model places a shower in the day better than in the hour: against
+     * the METARs of 26 European airports, the days whose label these hours alone make «Rovesci»
+     * saw rain on 45 of 52 (87%; 9 of 10 in the Po valley, 14 of 20 in the rest of Italy, all 22
+     * in the rest of Europe), while their hours saw it one time in three. So the day's label,
+     * its amounts, its snow line and
+     * whether the day is dry read the hour as the shower it is; the hour's icon, its word and
+     * the present read the possibility. A likely hour with no amount (1061, 1071) stays what it
+     * is: the day has no rain of it to count.
+     */
+    val ofDay: WmoCode get() = if (this == SHOWERS_POSSIBLE) SHOWERS_SLIGHT else this
     val isFog: Boolean get() = word == ConditionWord.FOG || word == ConditionWord.FREEZING_FOG
     val isSnow: Boolean get() = phase == Phase.FROZEN
 
@@ -154,6 +179,9 @@ enum class WmoCode(
          * not: nobody forecast anything falling, and "unknown" is not "wet".
          */
         fun isPrecipitation(code: Int): Boolean = of(code)?.isPrecipitation == true
+
+        /** Whether an hour of [code] counts as something falling for its day ([ofDay]). */
+        fun fallsInDay(code: Int): Boolean = of(code)?.ofDay?.isPrecipitation == true
         fun isFog(code: Int): Boolean = of(code)?.isFog == true
         fun isSnow(code: Int): Boolean = of(code)?.isSnow == true
     }
@@ -199,7 +227,9 @@ enum class ConditionWord(val id: String) {
     SNOW_LIKELY("snow_likely"),
     THUNDERSTORM_POSSIBLE("thunderstorm_possible"),
     // 17 nov 2026, the veiled sky. Appended for the same reason.
-    VEILED("veiled");
+    VEILED("veiled"),
+    // 6 dic 2026, the possible shower. Appended for the same reason.
+    SHOWERS_POSSIBLE("showers_possible");
 
     companion object {
         fun of(code: Int): ConditionWord = WmoCode.of(code)?.word ?: UNKNOWN

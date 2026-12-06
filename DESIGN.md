@@ -4840,7 +4840,8 @@ a valid animator and only a person can say the rain falls downward.
    family's line (`strokeWidth` / 0.28, as the sky marks do); it rocks 6° in 3 s as
    `snowflake` does on its own, the cloud's own tempo. Until then freezing rain drew plain
    rain, the one danger of the table without a glyph of its own (STATES §8).
-   **`rain-possible`** (1061) and **`snow-possible`** (1071) are the clouds of `drizzle` and
+   **`rain-possible`** (1061, and since 6 Dec 2026 the possible shower, 1080, which the hour
+   cannot place: STATES §3, rule 3) and **`snow-possible`** (1071) are the clouds of `drizzle` and
    `snow` with **one drop or flake fewer** (the middle one goes: the first and third stay,
    symmetric) **and the two left lighter**, the possibility drawn as such; until then a 60%
    chance and a drizzle that falls were one drawing wherever there are no words. Lighter is

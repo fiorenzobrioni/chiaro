@@ -67,7 +67,10 @@ object OpenDaySentence {
         /** A wet hour under a label that is a sky: «qualche goccia», «qualche fiocco». */
         LIGHT,
 
-        /** A possibility (1061, 1071, 1095): never wet. */
+        /** A possibility (1061, 1071, 1080, 1095): never wet. A day whose label its possible
+         * showers earn wears «Rovesci» ([com.callbackdev.chiaro.domain.WmoCode.ofDay]) and says
+         * «rovesci possibili» with the parts they may come in: the day's shower, the hours'
+         * window. */
         POSSIBLE
     }
 

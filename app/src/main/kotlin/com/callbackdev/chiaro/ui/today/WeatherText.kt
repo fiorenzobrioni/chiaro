@@ -73,6 +73,7 @@ object WeatherText {
         ConditionWord.SNOW_LIKELY -> R.string.cond_snow_likely
         ConditionWord.THUNDERSTORM_POSSIBLE -> R.string.cond_thunderstorm_possible
         ConditionWord.VEILED -> R.string.cond_veiled
+        ConditionWord.SHOWERS_POSSIBLE -> R.string.cond_showers_possible
     }
 
     /** Burn-time bands for unprotected fair skin — estimates, and worded as such. */

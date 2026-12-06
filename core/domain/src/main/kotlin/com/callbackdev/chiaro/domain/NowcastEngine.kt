@@ -155,13 +155,17 @@ object NowcastEngine {
      * hour's chance and temperature. Rule 4 (likely) is off — a quarter is what falls in
      * it — and the provider's code is not passed: the response has none per quarter, and an
      * hour's thunderstorm or freezing rain given to its dry quarters would make them wet.
-     * Freezing rain is the one phase the amounts cannot show, so a measurable quarter of a
-     * freezing hour takes the hour's state.
+     *
+     * A measurable quarter takes its hour's state in two hours the amounts cannot tell: a
+     * freezing one, the one phase they do not show, and a possible shower (6 dic 2026,
+     * `docs/STATES.md` §5): an hour whose shower the app does not place cannot hold a quarter
+     * that places it, as an hour under 20% holds no wet quarter.
      */
     private fun stateOf(q: QuarterHour, hour: HourlyForecast?): Int {
         val hourState = hour?.condition?.wmoCode
-        if (hourState != null && WmoCode.of(hourState)?.phase == WmoCode.Phase.FREEZING &&
-            q.precipMm >= WeatherStateEngine.MEASURABLE_MM
+        val hourCode = hourState?.let(WmoCode::of)
+        if (hourState != null && q.precipMm >= WeatherStateEngine.MEASURABLE_MM &&
+            (hourCode?.phase == WmoCode.Phase.FREEZING || hourCode == WmoCode.SHOWERS_POSSIBLE)
         ) {
             return hourState
         }

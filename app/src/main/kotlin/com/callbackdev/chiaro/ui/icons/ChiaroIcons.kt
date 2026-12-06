@@ -220,7 +220,9 @@ object ChiaroIcons {
         // there are no words, a 60% chance and a drizzle that falls were one drawing. Now it
         // is the drizzle's cloud with one drop fewer and the two left lighter
         // (`tools/compose_falls.py`): the possibility drawn as such.
-        WmoCode.RAIN_LIKELY -> ComposedFalls.rainPossible
+        // A possible shower (6 dic 2026) is the same possibility of rain: the shower is the
+        // day's, and the hour, which cannot place it, draws only that rain may come.
+        WmoCode.RAIN_LIKELY, WmoCode.SHOWERS_POSSIBLE -> ComposedFalls.rainPossible
         // Freezing rain is rain: what falls is liquid, and it freezes on the ground. The
         // family has no drawing of that, so until Fase 14.13 it drew plain rain and drizzle,
         // the one danger of the table without a glyph of its own (`overcast-sleet` — drops AND

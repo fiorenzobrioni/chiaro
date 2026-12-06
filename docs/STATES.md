@@ -23,7 +23,7 @@ Where it lives:
 | What | Code | Test |
 |---|---|---|
 | The hour | `core/domain/.../WeatherStateEngine.kt` | `WeatherStateEngineTest` |
-| The states the app adds (68, 69, 1003, 1061, 1071, 1095) | `core/domain/.../WmoCode.kt` | `WmoCodeTest` |
+| The states the app adds (68, 69, 1003, 1061, 1071, 1080, 1095) | `core/domain/.../WmoCode.kt` | `WmoCodeTest` |
 | The day, the current block, the series | `core/data/.../mapper/WeatherReportMapper.kt` | `WeatherReportMapperTest` |
 | The quarter of an hour | `core/domain/.../NowcastEngine.kt` | `NowcastEngineTest` |
 | What a day's amount means (§7) | `core/domain/.../DayAmounts.kt`; `WeatherText.rainMeaning`, `snowMeaning` | `DayAmountsTest`, `NewQuantitiesTextTest`, `DayFactsTest`, `RainTileTest` |
@@ -35,6 +35,7 @@ Where it lives:
 | The veiled sky (§3, rule 6) | `tools/analyze_against_metar.py --veiled` | `tools/measurements/metar-*.json.gz` |
 | The sky of three models (§3, rule 6; §11) | `core/domain/.../ModelMean.kt`; `Witnesses.skyAt` and `withMeanSky` in the mapper; `tools/analyze_against_metar.py --sky-blend` | `ModelMeanTest`, `WitnessesTest`, `WeatherReportMapperTest`; `tools/measurements/metar-*.json.gz` |
 | Showers (§3, rule 3; §11) | `tools/measure_hazards.py`, `tools/analyze_against_metar.py --showers` | `tools/measurements/hazards-*.json.gz` (the winter's since 19 Nov 2026) |
+| Possible showers (§3, rule 3; §5; §6; §11) | `WeatherStateEngine.possibleShower`, `WmoCode.SHOWERS_POSSIBLE` and `ofDay`, `NowcastEngine`; `tools/analyze_against_metar.py --possible-showers` | `WeatherStateEngineTest`, `NowcastEngineTest`, `RestOfDayTest`, `WeatherReportMapperTest`; `tools/measurements/hazards-*.json.gz` |
 | The morning's frost (§6; §11) | `core/domain/.../MorningFrost.kt`; `tools/measure_frost.py`, `tools/analyze_frost.py`, workflow `Measure frost` | `MorningFrostTest`, `RuleVariablesTest`; `tools/measurements/frost-*.json.gz` |
 
 ---
@@ -79,7 +80,7 @@ What the app cannot do, said plainly: with no observations and no history it can
 |---|---|---|
 | `MEASURABLE_MM` | 0.1 mm | The smallest amount a response states, and the one the probability counts from. Under it is a trace. |
 | `PROBABLE_PCT` | 20% | `AlertEngine`'s floor for «Maltempo»; under it bulletins do not name precipitation. Under it an amount is a trace of the single model that the ensemble does not back. Measured against the METARs of 24 airports (§11): the best floor, with 30%, of every one tried, and better than IMPROVER's probability alone. |
-| `LIKELY_PCT` | 60% | Where the US National Weather Service starts saying «likely». |
+| `LIKELY_PCT` | 60% | Where the US National Weather Service starts saying «likely»: rule 4's floor, and the chance under which a light shower is a possibility of its hour (6 Dec 2026, rule 3; §11, «Possible showers»). |
 | `FOG_VISIBILITY_M` | 1 000 m | The WMO definition of fog, and the provider's own: a witness whose visibility is this or less votes for fog (rule 5). |
 | `FOG_SATURATED_PCT` / `FOG_CALM_KPH` | 98% / 12 km/h | The hour's own model votes for fog when its air is at least this humid in a wind this light or lighter: saturation in a calm, how fog is diagnosed where a model has no visibility (Zhou and Du 2010, NCEP's multi-model fog; 12 km/h is about the 7 knots the US National Weather Service puts between radiation fog and the wind that mixes it away). On a plateau, §11. |
 | `FOG_VOTES` | 2 | How many models must see the fog: never one model's word (17 Nov 2026, §11). |
@@ -145,6 +146,18 @@ The rules, in order; **the first that answers decides**:
      rain from 20:00 to 01:00 shows one hour of itself after midnight, and counted it was
      «Rovesci» in air of 10 J/kg. The archives' series are two months long, and their two ends
      do not move the measure of §11.
+   - **A light shower the ensemble does not call likely is a possibility** (6 Dec 2026, §11,
+     «Possible showers»): a shower under 2.5 mm/h (80) at a chance **under 60%** is **1080
+     «Rovesci possibili»**. A shower is the air's, and where and when a cell passes over a point
+     no model places: against the METARs of 26 European airports these hours saw rain 34% of the
+     time, as often as rule 4's «Pioggia possibile» (39%), against 58% for the other showers and
+     55% for a rain that is not a shower at the same chance and under 1 mm. A possibility like
+     rule 4's for the hour (`WmoCode.likely`: not wet, no «it is raining», the drawing of the
+     possible rain), **a shower for the day** (`WmoCode.ofDay`, §6): the days these hours alone
+     label «Rovesci» saw rain on 45 of 52. With no chance stated it stays a shower: there is
+     nothing to read the possibility from. Snow showers are not touched: the rule was measured
+     on rain, and snow's showers never were (§10). Heavier showers (81, 82) are said at any
+     chance the hour is wet at.
    - **An improbable amount** (under 20%) is a trace of the model, and the hour falls to its
      sky, **except heavy snow**, which `AlertEngine` warns about at any chance: the engine
      removes a distortion, never a warning.
@@ -285,7 +298,9 @@ on the provider's code, as the app did before the engine:
   neighbours are each other's, as the series has had it since 19 Oct 2026), and the block reads
   them off its row. Until then it counted both again on the rows with their holes, where a
   missing hour ends a run, and next to an hour the provider left without a code and a cloud it
-  could say «Rovesci» over «Pioggia», or «Coperto» under a cell saying «Nebbia». **«Ora» is the model**, and the page says so only where it is an estimate: as every
+  could say «Rovesci» over «Pioggia», or «Coperto» under a cell saying «Nebbia». **Its possible
+  shower is the row's too** (6 Dec 2026, rule 3): a light shower at the block's rate in an hour
+  under 60% is «Rovesci possibili», as the cell under it. **«Ora» is the model**, and the page says so only where it is an estimate: as every
   app of its kind, with the source and the hour in the foot of the page (measured in the review
   of 19 Nov 2026, and left so).
 - **Where the quarter is the hour cut in four, the block reads the hour's amounts** (17 Nov
@@ -311,7 +326,11 @@ on the provider's code, as the app did before the engine:
   on the quarter as an hourly rate (× 4), with **the probability of its hour**: a quarter in an
   hour under 20% is a trace, as the hour is, so the section and the hour icons say the same
   thing. Freezing rain, which the amounts do not show, takes its hour's state in the measurable
-  quarters only. **Whether it is falling now is the hero's** (17 Nov 2026): the current block
+  quarters only, and so does **a possible shower** (6 Dec 2026): an hour whose shower the app
+  does not place holds no quarter that places it, so the section draws no rain in it, as the
+  strip draws none (on 6 Dec 2026 the quarters ICON-D2 computes wet inside such hours, the
+  shower read from the model's `showers` for want of CAPE in that file, saw rain at the Po
+  valley's airports about one time in five; the file was not kept). **Whether it is falling now is the hero's** (17 Nov 2026): the current block
   is the quarter just ended, the section starts with the one under way, and when they disagree
   the hero decides. A wet hero over dry quarters is rain about to stop («La pioggia smette a
   momenti», since 17 Oct 2026); a dry hero over a wet quarter is rain about to start («Pioggia
@@ -338,6 +357,12 @@ thunderstorms. Three steps, in order:
    0.0-0.4 mm; the weakest day it keeps is six hours and 0.6 mm, a day you take a jacket for.
    The phase that brought more water names the day; the heaviest intensity inside it picks the
    word (by `WmoCode.severity`, never by the WMO number, which is not an order of severity).
+   **Each hour speaks as it does of its day** (`WmoCode.ofDay`, 6 Dec 2026): a possible shower
+   (1080) is a shower (80) here, and in the day's amounts, its hours, its snow line and whether
+   the day is dry. The model places a shower in its day far better than in its hour: the days
+   that these hours alone label «Rovesci» saw rain on 45 of 52 (§11, «Possible showers»), their
+   hours one time in three. Such a day wears «Rovesci» and its sentence says «rovesci possibili»
+   with the parts of the day they may come in: the day's shower, the hours' window.
 3. **Otherwise the daylight's sky**: the most frequent sky of the daylight hours, **ties to the
    lighter one** by `WmoCode.severity` (23 Nov 2026; to the heavier from 17 Nov 2026, by the
    number until then, which was the ladder only while the skies were 0–3: the veil's 1003 would
@@ -417,7 +442,9 @@ How the screens say it is §7's.
   stays empty; the spoken description still says the figure.
 - **Wet means the engine's state** wherever a surface asks whether an hour is wet (the
   daylight ribbon, the sky's rain and snow, the next-two-hours section): no surface keeps its
-  own threshold.
+  own threshold. A surface that asks it of a **day** reads the hour as it speaks of its day
+  (`WmoCode.fallsInDay`, 6 Dec 2026): the day's label, its amounts and their hours, its snow
+  line, and the hero's «dry for N days», for which a possible shower is a shower.
 - **«X mm in N ore» is the model's, both numbers** (17 Nov 2026,
   `WeatherReportMapper.precipHours`). Beside a day's millimetres the page says over how many
   hours they fall: the hours of the day the model gives an amount to, the hours that total is
@@ -582,6 +609,9 @@ How the screens say it is §7's.
   chance and a drizzle that falls were one drawing in the hour strip. Lighter is 60% of the
   ink, or as light as 3:1 on the ground allows (DESIGN §10): the flakes on a light ground go
   only to 80–85%, and there the count says it more than the colour.
+- **Showers possible** (6 Dec 2026, rule 3) takes `rain-possible` too: what the hour can say is
+  that rain may come, not where the shower falls, and the word names it a shower. No drawing of
+  its own was made: one would be the work of `tools/compose_falls.py`.
 
 ## 9. The measurement (25 Sep 2026)
 
@@ -630,6 +660,24 @@ differences are the intended rounding tolerance (`measurable` accepts 0.0999… 
   or not, and the shape alone would score 0.33. 131 hours of one summer, too few to tune a rule
   of its own for one region on; counted again after the summer of 2027. And **outside Europe in
   winter**, 0.17 → 0.07 (the tropics' wet season, where the CAPE is high all the time).
+- **Possible showers, on two METARs an hour** (6 Dec 2026, rule 3, §11). A METAR says what
+  falls in the ten minutes before it, and two of them see a shower of ten minutes less often
+  than a rain of an hour: the share of «Rovesci possibili» hours that saw rain is too low by an
+  amount nobody measured. The rule rests on the comparison between classes counted the same way
+  (34% against 58% for the other showers and 39% for «Pioggia possibile»), not on the 34% alone;
+  outside Europe the METARs are one an hour and the rule was not measured there. **Where it
+  does not hold**, on few hours: the Po valley's October, rain in 64% of 25 hours, and the
+  winter outside Italy, 51% of 43. Measured on the first day of each run, as every rule of §11.
+  The quarters' rule (§5) was read on a file not kept, with the model's `showers` for want of
+  CAPE.
+- **The hero's quarter where it is computed** (6 Dec 2026, measured on ICON-D2's quarters at the
+  Po valley's seven airports, 12 May – 4 Dec 2026, on a file not kept). The hero catches less of
+  the rain the airports see than the hour does (51% against 62%) and calls less that does not
+  fall (25% against 33%); where the two disagree — a dry block in a wet hour — rain was seen 47%
+  of the time, and under 0.4 mm in the hour, where a quarter rounded to 0.1 mm has no room to
+  draw a shape, the block's dry was still right 56% of the time. Reading the hour there was
+  tried and **not taken**: it would trade cases the block gets right for a better CSI, which
+  counts no right «no». The hero keeps its quarter.
 - **Not measured, because September has no winter**: rain and snow together, a thunderstorm
   without rain, liquid rain at ≤ 0 °C. The rules for the first two are written and tested
   without a measurement behind them. Re-run `Measure states` between December and February.
@@ -1141,6 +1189,35 @@ best in the Po valley's summer (0.33), CAPE ≥ 50 or the shape at ICON-D2's air
 one summer of each, a rule per region would be tuned on noise; the limit is said in §10, and
 `--showers` prints the HSS, the bias and «always» beside every CSI since that day.
 
+**Possible showers** (6 Dec 2026; `tools/analyze_against_metar.py --possible-showers` on the
+three `hazards-*` archives). On the hours rule 3 calls rain, the storm- and ice-coded ones out,
+how often the airport saw something fall in the hour, by class: the light showers under 60% (the
+shower by rule 3's own CAPE and episode), the other showers, the rain that is not a shower under
+60% and under 1 mm, and the hours rule 4 calls «Pioggia possibile». Europe only, on the hours
+with two METARs, so that every class is seen the same way:
+
+| Slice (hours of «Rovesci possibili») | «Rovesci possibili» | Other showers | Rain, < 60% and < 1 mm | «Pioggia possibile» |
+|---|---:|---:|---:|---:|
+| Po valley (113) | **33%** | 57% | 56% | 27% |
+| Rest of Italy (293) | **24%** | 55% | 49% | 44% |
+| Rest of Europe (279) | **44%** | 60% | 57% | 41% |
+| Europe, winter 2025-26 (174) | **31%** | 63% | 55% | 50% |
+| Europe, summer 2026 (328) | **32%** | 58% | 53% | 30% |
+| Europe, October 2026 (183) | **39%** | 53% | 59% | 47% |
+| **Europe (685)** | **34%** | 58% | 55% | 39% |
+
+Below one in two in every slice of at least fifty hours, and level with the hours the app has
+called a possibility since 26 Oct 2026; the slices where it is not, on fewer hours, are in §10.
+**The day**: the days that these hours alone label «Rovesci» (1 mm or three hours, step 2 of §6),
+on the place's day, the storm and ice days out, saw rain on 9 of 10 in the Po valley, 14 of 20
+in the rest of Italy and 22 of 22 in the rest of Europe (87%); the days where they do not reach
+the label, on 63%; the days labelled by other rain, 97%. So the hour is a possibility and the
+day a shower (`WmoCode.ofDay`). Where the light showers came from: the shower is rule 3's since
+19 Nov 2026; a chance under 60% is the NWS's line, rule 4's; under 2.5 mm/h is the AMS's light
+rain, the engine's 80 — no threshold of its own. A first count the same day, over all the
+showers of the light class under 1 mm, found the same (Europe 45%, the Po valley 30%, the rest
+of Italy 22%).
+
 ### The sky of three models (22 Nov 2026)
 
 Fase 18.3, `tools/analyze_against_metar.py --sky-blend`, the criterion written in `PLANNING.md`
@@ -1295,7 +1372,8 @@ dell'app», with its code review the same day. «Velato» was measured and propo
 `docs/planning/15-novembre-16-17.md` («La review del motore, punto 5») and built on 17 Nov 2026
 (`PLANNING.md`, «Velato»). The day's possible storm was measured in the review of 19 Nov 2026
 and built the same day (`PLANNING.md`, «Fase 17 — Il motore dopo la review esterna», point 3,
-and «17.4»). The morning's frost was measured and built in the Fase 19 (`PLANNING.md`, «Il
+and «17.4»). The possible showers were measured and built on 6 Dec 2026 (`PLANNING.md`, «I
+rovesci possibili»), from a signal seen the day before against the METARs. The morning's frost was measured and built in the Fase 19 (`PLANNING.md`, «Il
 parabrezza no, la brina sì: la Fase 19» and the sections after it, 1–2 Dec 2026), born of a
 proposal for a windscreen widget that did not ship. The day's rules were inherited from tweather's
 phases 13b, 13c and 26 and refined on 24 Sep 2026 (`04-verso-1.1.0.md`, «La soglia del

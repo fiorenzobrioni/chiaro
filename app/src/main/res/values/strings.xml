@@ -408,6 +408,7 @@
          49% of the hours against the METARs of 24 airports (docs/STATES.md §11). -->
     <string name="cond_rain_likely">Rain possible</string>
     <string name="cond_snow_likely">Snow possible</string>
+    <string name="cond_showers_possible">Showers possible</string>
     <string name="cond_thunderstorm_possible">Thunderstorms possible</string>
     <!-- The veiled sky (17 Nov 2026, docs/STATES.md §3 rule 6): covered by high cloud that
          leaves the sun. Not «Hazy sun»: the state holds at night too. -->

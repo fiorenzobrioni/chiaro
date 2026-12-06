@@ -63,6 +63,34 @@ class RestOfDayTest {
     }
 
     @Test
+    fun `possible showers are a possibility of their hours and the showers of their day`() {
+        // 6 dic 2026: three hours of light showers at 40%. Each hour is «Rovesci possibili»;
+        // the day, which the model places them in far better than the hour, is «Rovesci».
+        val ahead = (12..23).map { h ->
+            if (h in 14..16) hour(h, WmoCode.SHOWERS_POSSIBLE.code, cloud = 70, mm = 0.4, chance = 40, snowfallHeight = 2900.0)
+            else hour(h, WmoCode.PARTLY_CLOUDY.code, cloud = 60, chance = 10)
+        }
+        val rest = RestOfDay.of(paris, ahead, ::daylight)
+        assertEquals(WmoCode.SHOWERS_SLIGHT.code, rest.condition.wmoCode)
+        assertEquals(3, rest.precipHours)
+        assertEquals(2900, rest.snowLine!!.metres)
+        assertEquals(com.callbackdev.chiaro.domain.model.FallHours(rain = 3, snow = 0), rest.fallHours)
+        assertEquals(AmountBacking.DAY, DayAmounts.rain(rest))
+    }
+
+    @Test
+    fun `possible showers that do not earn the day leave its sky`() {
+        // One hour of 0.3 mm: under 1 mm and three hours, the day keeps its sky, as a shower's would.
+        val ahead = (12..23).map { h ->
+            if (h == 15) hour(h, WmoCode.SHOWERS_POSSIBLE.code, cloud = 60, mm = 0.3, chance = 40)
+            else hour(h, WmoCode.PARTLY_CLOUDY.code, cloud = 60, chance = 10)
+        }
+        val rest = RestOfDay.of(paris, ahead, ::daylight)
+        assertEquals(WmoCode.PARTLY_CLOUDY.code, rest.condition.wmoCode)
+        assertEquals(AmountBacking.HOURS, DayAmounts.rain(rest))
+    }
+
+    @Test
     fun `rain still ahead labels the rest of the day by the day's own rules`() {
         val ahead = (12..23).map { h ->
             if (h in 17..19) hour(h, WmoCode.RAIN_SLIGHT.code, cloud = 95, mm = 0.6, chance = 80, snowfallHeight = 1400.0 - h)

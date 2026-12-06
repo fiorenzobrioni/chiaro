@@ -222,6 +222,19 @@ class NowcastEngineTest {
     }
 
     @Test
+    fun `a possible shower's hour holds no wet quarter`() {
+        // 6 dic 2026: the strip says «Rovesci possibili» from 14:00 to 15:00; the section does
+        // not place in it a rain the hour cannot place.
+        val hours = (14..19).map { row(it, chance = 40, code = if (it == 14) WmoCode.SHOWERS_POSSIBLE.code else WmoCode.OVERCAST.code) }
+        val reading = NowcastEngine.read(report(0.0, 0.3, 0.2, *dry(13), hours = hours), at(14, 7))!!
+        assertFalse(reading.wet)
+        assertEquals(WmoCode.SHOWERS_POSSIBLE.code, reading.steps[1].state)
+        // A quarter of the next hour, whose rain is no possibility, is wet as before.
+        val after = NowcastEngine.read(report(*dry(4), 0.3, *dry(11), hours = hours), at(14, 7))!!
+        assertEquals(WmoCode.RAIN_SLIGHT.code, after.runs.single().peak.state)
+    }
+
+    @Test
     fun `the intensity ladder is the state engine's`() {
         assertEquals(Intensity.LIGHT, NowcastEngine.intensityOf(WmoCode.DRIZZLE_LIGHT.code))
         assertEquals(Intensity.MODERATE, NowcastEngine.intensityOf(WmoCode.SNOW_MODERATE.code))

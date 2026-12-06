@@ -43,6 +43,9 @@ import kotlin.math.roundToInt
  *    [SHOWER_CAPE_JKG] or more, or an episode of [SHOWER_EPISODE_MAX_HOURS] hours at most in
  *    air with [SHOWER_EPISODE_CAPE_JKG]; the model's `showers` before, and still without
  *    CAPE), else drizzle, light rain, rain or heavy rain on the AMS ladder (0.5, 2.5, 7.6 mm/h).
+ *    A light shower at a chance under [LIKELY_PCT] is [WmoCode.SHOWERS_POSSIBLE] (6 dic 2026):
+ *    the model's shower is right about its day and, at that chance, wrong about its hour two
+ *    times in three ([possibleShower]).
  * 4. **Likely** (chance ≥ [LIKELY_PCT], nothing measurable): [WmoCode.RAIN_LIKELY] or
  *    [WmoCode.SNOW_LIKELY], phase from the nearest measured hour within
  *    [LIKELY_PHASE_REACH_HOURS], else snow at ≤ [RAIN_SNOW_C].
@@ -79,7 +82,8 @@ object WeatherStateEngine {
      * «Maltempo», and the chance under which bulletins do not name precipitation. */
     const val PROBABLE_PCT = 20
 
-    /** «Likely» in the National Weather Service's wording starts at 60%. */
+    /** «Likely» in the National Weather Service's wording starts at 60%: rule 4's floor, and the
+     * chance under which a light shower is a possibility of its hour (6 dic 2026). */
     const val LIKELY_PCT = 60
 
     /** The WMO's fog, and the provider's: a witness whose visibility is this or less votes for it. */
@@ -311,7 +315,7 @@ object WeatherStateEngine {
             // except heavy snow, which [AlertEngine] warns about at any chance: the
             // engine removes a distortion, never a warning.
             if (state != null && (probable || WmoCode.of(state)?.hazard == AlertEngine.SevereBucket.SNOW)) {
-                return state
+                return if (possibleShower(state, chance)) WmoCode.SHOWERS_POSSIBLE.code else state
             }
         }
 
@@ -413,6 +417,23 @@ object WeatherStateEngine {
         val showers = hour.showersMm ?: return providerConvective
         return minOf(showers, liquid) >= liquid / 2
     }
+
+    /**
+     * A light shower the ensemble does not call likely (6 dic 2026, `docs/STATES.md` §3, rule 3,
+     * and §11, «Possible showers»): [WmoCode.SHOWERS_SLIGHT] at a chance under [LIKELY_PCT] is a
+     * possibility of the hour, [WmoCode.SHOWERS_POSSIBLE]. A shower is the air's, and where and
+     * when a cell passes over a point no model places; the chance is what says how far its hour
+     * holds. Against the METARs of 26 European airports, two an hour, over three seasons
+     * (`tools/analyze_against_metar.py --possible-showers`), these hours saw rain 34% of the time
+     * (33% in the Po valley, 24% in the rest of Italy, 44% in the rest of Europe), as often as the
+     * hours rule 4 calls «Pioggia possibile» (39%), against 58% for the other showers and 55% for
+     * a rain that is not a shower at the same chance and under 1 mm. Where it does not hold, on
+     * few hours: the Po valley's October, 64% of 25, and the winter outside Italy, 51% of 43.
+     * With no chance there is nothing to read it from, and the shower stays one, as rule 3 has
+     * it. Of its day it is a shower all the same ([WmoCode.ofDay]).
+     */
+    private fun possibleShower(state: Int, chance: Int?): Boolean =
+        state == WmoCode.SHOWERS_SLIGHT.code && chance != null && chance < LIKELY_PCT
 
     /**
      * The snow's water when the response has no `snowfall`: all of it when the provider's
