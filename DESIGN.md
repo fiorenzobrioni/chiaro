@@ -4125,9 +4125,17 @@ says "Nessun fenomeno intenso segnalato per la regione." in place of the list.
   "Aeronautica Militare": the title above it says "Allerte ufficiali", and these are not one.
   No hours over the switch: the issuer has no window the app has measured.
 - **The notification**: the title is the level and the region ("Livello arancione ·
-  Lombardia"), the line the phenomena at that level, the hours of the first and the issuer
+  Lombardia"), the line the phenomena at that level, the hours of one and the issuer
   ("Vento, dalle 12:00 · Aeronautica Militare"). Expanded, a line a window ("Vento, livello
-  arancione: oggi, 12:00 – mezzanotte"), then the source with the hour of issue. Plain text,
+  arancione: oggi, 12:00 – mezzanotte"), then the source with the hour of issue. **It speaks
+  from now** (7 dic 2026, the committente): the line's hours are the news', the first window
+  at that level no earlier notification told ("Nebbia, da domani alle 01:00" and not the
+  "fino alle 13:00" of last night's fog, told yesterday and still running when the issue of
+  10:34 arrives), the first window when the news is under a higher level told before; and a
+  window under way is said by its end ("Nebbia, livello giallo: fino alle 13:00"), never
+  whole, whose start was "ieri 20:00". The sheet keeps every window whole, start included.
+  It leaves the shade when its last window ends, and is written again when one ends or a new
+  day comes (§8.17, "A warning's notification stays true"). Plain text,
   no picture: the alert's grid is hazards by day, and these are windows of hours with no
   drawing yet. Until 20.6 a "Cosa vuol dire" paragraph sat between the two: on a phone the
   platform cut the expanded view inside it and the source never showed (the committente's
@@ -4425,6 +4433,38 @@ notification to remove. What changed is **when** they speak:
 - **A bulletin that repeats itself is quiet.** What a warning notification told is kept cell
   by cell (day, hazard, level); the next afternoon's bulletin saying the same is the
   card's to show. A new day or a higher level is news.
+- **A warning's notification stays true while it stays in the shade** (7 dic 2026, the
+  committente). Its words are a day's, and it is read when the reader looks: posted at 16:00
+  with "Domani: arancione", the Protezione Civile's said the same the morning of the orange.
+  So each carries the issuer's day it was written for (and the Aeronautica's the end of its
+  first window), and at every run the shared job makes anyway, one still in the shade from an
+  earlier day, or past the end of one of its windows, is written again from what it still has
+  to say: no sound, no heads-up (a red included), under the time it first arrived so it
+  neither rings nor climbs the shade; with nothing left at the reader's level it is taken away;
+  one the reader dismissed is never brought back. And the system takes each away by itself at
+  its last hour (`setTimeoutAfter`): the Aeronautica's when its last window ends, the
+  Protezione Civile's at the midnight closing its last graded day. The timer is the system's,
+  so nothing of the app wakes for it, and the rewrite rides on the job's run: no wake-up of its
+  own. Between midnight and the first run after it the old words stand; it is night.
+- **Every other notification leaves when what it says is over** (7 dic 2026, the committente),
+  on the same system timer, so nothing of the app wakes for it: «In arrivo» (rain, storm, gale,
+  heat) at the end of its run of hours, and an open-ended run (the data stop before the
+  weather does) at the end of the forecast in hand; the morning summary at the midnight closing
+  its day; the evening one at the midnight that starts the day it is about, when that day's
+  morning summary takes over. The reader's rules: one on today at midnight, one on tomorrow at
+  the midnight closing tomorrow, one on the next hours at the end of the half-day it spoke in,
+  one with hours of its own at the end of the band (the sunset, for «con la luce»), except a
+  rule on a day's facts, which stays for its date: «domani gelo» said in a 7–9 band is still
+  tomorrow's at ten. A rule on the conditions of now (`current.*`, «vento oltre 50 km/h») has
+  no hour: its notification is taken away at the run that finds the condition false again,
+  when its latch re-arms, and only the one posted for that place. A sky reminder at the end of
+  its window, an instant 30 minutes after it; a window whose end could not be found again stays.
+  One whose alarm the device held back past that end is not posted at all: it would announce a
+  moment that is over, and its timer could not take it away.
+  The sky reminder says the time and not the wait: «Alle 18:32», where it said «Tra 30 minuti,
+  alle 18:32», true when posted and wrong at every later reading; a moment on another day says
+  its day («Martedì alle 18:32»: the time alone would read as today's, «domani» would be wrong
+  by the morning).
 - **A fact about today speaks once, from 06:00** (rules on `today.*`).
 - **A fact about tomorrow speaks once for its date, from 12:00 the day before** (rules on
   `tomorrow.*`, 15.9, 29 Oct 2026). In the morning the summary says today and the reader plans

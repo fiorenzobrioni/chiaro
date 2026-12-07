@@ -18,7 +18,10 @@ import com.callbackdev.chiaro.domain.warnings.WarningLevel.ORANGE
 import com.callbackdev.chiaro.domain.warnings.WarningLevel.YELLOW
 import com.callbackdev.chiaro.domain.warnings.WarningNotification
 import com.callbackdev.chiaro.domain.warnings.WarningZone
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -68,9 +71,15 @@ class OfficialWarningNotifierTest {
         note = note
     )
 
+    private val rome: ZoneId = ZoneId.of("Europe/Rome")
+
+    /** 9 set 2026, 16:00 in Rome: the bulletin of 15:46 has just come. */
+    private val afternoon: Instant = Instant.parse("2026-09-09T14:00:00Z")
+
     private fun post(warnings: PlaceWarnings = warnings(), city: City = milano): Boolean =
         OfficialWarningNotifier.notify(
-            context, WarningNotification("3173435:warn:DPC_BULLETIN_2026_09_09_6506:ORANGE", warnings), city, today
+            context, WarningNotification("3173435:warn:DPC_BULLETIN_2026_09_09_6506:ORANGE", warnings), city, today,
+            rome, afternoon
         )
 
     private fun posted() = shadowOf(manager).allNotifications.single()
@@ -222,6 +231,68 @@ class OfficialWarningNotifierTest {
         assertTrue(pictured.toString(), pictured.none { it.startsWith("Bulletin note:") })
         assertTrue(pictured.toString(), pictured.none { it.startsWith("Today: ") })
         assertTrue(expanded(), expanded().lines().any { it.startsWith("Bulletin note:") })
+    }
+
+    // --- while it stays in the shade (7 dic 2026) ---------------------------------------
+
+    @Test
+    fun `it leaves the shade at the midnight closing its last graded day`() {
+        post()
+        // Tomorrow is graded yellow: the notification holds until 00:00 of the day after, in Rome.
+        val end = Instant.parse("2026-09-10T22:00:00Z")
+        assertEquals(Duration.between(afternoon, end).toMillis(), posted().timeoutAfter)
+        // Graded today only, it goes at tonight's midnight.
+        manager.cancelAll()
+        post(warnings(tomorrowLevels = levels()))
+        assertEquals(Duration.ofHours(8).toMillis(), posted().timeoutAfter)
+    }
+
+    /** The bulletin of 15:46 as it reads the next morning: today's grading, the day before gone. */
+    private val nextMorningWarnings
+        get() = warnings().copy(days = listOf(PlaceWarnings.DayWarnings(today.plusDays(1), levels(thunderstorm = YELLOW))))
+
+    private val nextMorning: Instant = Instant.parse("2026-09-10T05:00:00Z")
+
+    /**
+     * The committente's case (7 dic 2026): posted at 16:00 with «Domani», the notification said
+     * the same the next morning. Written again for the new day: «Today» is the day it is, the
+     * bulletin is yesterday's, and the reader is not told twice: no sound, the first time kept.
+     */
+    @Test
+    fun `a notification from yesterday is written again for today, silently, under its first time`() {
+        post()
+        val first = posted()
+        assertTrue(first.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString().contains("\nTomorrow: "))
+        OfficialWarningNotifier.refresh(context, listOf(milano to nextMorningWarnings), today.plusDays(1), rome, nextMorning)
+        val again = shadowOf(manager).allNotifications.single()
+        val body = again.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString()
+        assertTrue(body, body.contains("\nToday: "))
+        assertFalse(body, body.contains("Tomorrow: "))
+        assertTrue(collapsed(), collapsed().contains("bulletin of yesterday at "))
+        assertEquals(first.`when`, again.`when`)
+        assertTrue(again.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
+        assertEquals("2026-09-10", again.extras.getString(NotificationRewrite.ExtraDay))
+        // Its end is the same midnight, counted from the rewrite.
+        assertEquals(Duration.ofHours(17).toMillis(), again.timeoutAfter)
+    }
+
+    @Test
+    fun `written today, it is left as it is`() {
+        post()
+        val first = expanded()
+        OfficialWarningNotifier.refresh(context, listOf(milano to nextMorningWarnings), today, rome, afternoon)
+        assertEquals(first, expanded())
+    }
+
+    @Test
+    fun `nothing left takes it away, and one the reader dismissed never comes back`() {
+        post()
+        OfficialWarningNotifier.refresh(context, listOf(milano to null), today.plusDays(1), rome, nextMorning)
+        assertTrue(shadowOf(manager).allNotifications.isEmpty())
+        post()
+        manager.cancel(OfficialWarningNotifier.notificationId(milano))
+        OfficialWarningNotifier.refresh(context, listOf(milano to nextMorningWarnings), today.plusDays(1), rome, nextMorning)
+        assertTrue(shadowOf(manager).allNotifications.isEmpty())
     }
 }
 

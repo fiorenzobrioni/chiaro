@@ -151,6 +151,13 @@ data class PlaceAwareness(
 ) {
     val maxLevel: WarningLevel get() = hazards.maxOfOrNull { it.level } ?: WarningLevel.NONE
 
+    /** When the last of its windows ends: a notification of it leaves the shade then (7 dic 2026). */
+    val endsAt: Instant? get() = hazards.flatMap { it.windows }.maxOfOrNull { it.expires }
+
+    /** When the first of its windows ends: a notification of it is written again then, so it
+     * never lists a window that is over (7 dic 2026). */
+    val nextEnd: Instant? get() = hazards.flatMap { it.windows }.minOfOrNull { it.expires }
+
     /** A region that was read, whole, and has nothing ahead: «nothing reported». */
     val quiet: Boolean get() = hazards.isEmpty() && !unread
 }
@@ -183,10 +190,18 @@ sealed interface AwarenessAnswer {
  * been shown: one token per phenomenon and day at its level ([AwarenessEngine.toldTokens]).
  * [awareness] holds only the phenomena at or above the level the reader asked to be told
  * from; the page and the sheet keep the rest.
+ *
+ * [news] is the part of it the reader has not been told (7 dic 2026, the committente): each
+ * phenomenon with only the windows that carry a day or a level no earlier notification
+ * said. It is why the phone spoke, and what the collapsed line names the hours of. The
+ * issuer writes every morning at about half past ten, when last night's fog, already told
+ * yesterday, still runs until one: «Nebbia, fino alle 13:00» was the notification of the
+ * next night saying the hours of the one ending.
  */
 data class AwarenessNotification(
     val awareness: PlaceAwareness,
-    val told: List<String>
+    val told: List<String>,
+    val news: List<HazardAwareness> = emptyList()
 )
 
 /**
@@ -232,6 +247,9 @@ object AwarenessAreas {
 
     /** The area of a zone's region, or null for a region this table does not know. */
     fun codeOf(region: String): String? = byRegion[region]
+
+    /** The region of an area, as the app names it, or null for a code this table does not know. */
+    fun regionOf(code: String): String? = byRegion.entries.firstOrNull { it.value == code }?.key
 }
 
 /**
@@ -323,6 +341,23 @@ object AwarenessEngine {
     }
 
     /**
+     * What a notification of [region] still has to say at [now] (7 dic 2026): the phenomena
+     * at [minLevel] or above, with their windows not yet over, from the reading in hand; null
+     * when nothing is left, and the notification goes. A notification still in the shade on
+     * a new day, or past the end of one of its windows, is written again from this.
+     *
+     * The reading in hand even when it is old: its notices hold until their own hours, and
+     * what is written again is what the notification already said, told from now and less
+     * what is over. What is new in it is [notificationFor]'s to say, with a sound, once a
+     * look has confirmed it.
+     */
+    fun standing(feed: AwarenessFeed?, region: String, minLevel: WarningLevel, now: Instant): PlaceAwareness? {
+        val read = forPlace(feed, region, now) ?: return null
+        val from = maxOf(minLevel, WarningLevel.YELLOW)
+        return read.copy(hazards = read.hazards.filter { it.level >= from }).takeIf { it.hazards.isNotEmpty() }
+    }
+
+    /**
      * The notification [awareness] earns (20.3), or null: nothing at [minLevel] or above, or
      * every phenomenon and day of it already told at the same level or higher. The rule is
      * the Protezione Civile's ([OfficialWarningEngine.notificationFor]): a day the reader
@@ -344,7 +379,16 @@ object AwarenessEngine {
         if (worth.isEmpty()) return null
         val told = toldTokens(areaCode, worth, from, now)
         if (told.all { covered(it, notified) }) return null
-        return AwarenessNotification(awareness.copy(hazards = worth), told)
+        val news = worth.mapNotNull { hazard ->
+            hazard.windows
+                .filter { window ->
+                    window.level >= from &&
+                        windowTokens(areaCode, hazard.hazard, window, now).any { !covered(it, notified) }
+                }
+                .takeIf { it.isNotEmpty() }
+                ?.let { HazardAwareness(hazard.hazard, it) }
+        }
+        return AwarenessNotification(awareness.copy(hazards = worth), told, news)
     }
 
     /**
@@ -358,17 +402,26 @@ object AwarenessEngine {
         hazards: List<HazardAwareness>,
         minLevel: WarningLevel,
         now: Instant
-    ): List<String> {
-        val today = now.atZone(IssuerZone).toLocalDate()
-        return hazards.flatMap { hazard ->
+    ): List<String> =
+        hazards.flatMap { hazard ->
             hazard.windows.filter { it.level >= minLevel }.flatMap { window ->
-                val first = maxOf(window.onset.atZone(IssuerZone).toLocalDate(), today)
-                val last = window.expires.minusSeconds(1).atZone(IssuerZone).toLocalDate()
-                generateSequence(first) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }
-                    .map { day -> "$areaCode:${hazard.hazard.name}:$day:${window.level.name}" }
-                    .toList()
+                windowTokens(areaCode, hazard.hazard, window, now)
             }
         }.distinct()
+
+    /** The tokens of one window: a day each, from today on, at the window's level. */
+    private fun windowTokens(
+        areaCode: String,
+        hazard: AwarenessHazard,
+        window: AwarenessWindow,
+        now: Instant
+    ): List<String> {
+        val today = now.atZone(IssuerZone).toLocalDate()
+        val first = maxOf(window.onset.atZone(IssuerZone).toLocalDate(), today)
+        val last = window.expires.minusSeconds(1).atZone(IssuerZone).toLocalDate()
+        return generateSequence(first) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }
+            .map { day -> "$areaCode:${hazard.name}:$day:${window.level.name}" }
+            .toList()
     }
 
     /** Whether [token] is covered by one burnt for the same area, phenomenon and day at the

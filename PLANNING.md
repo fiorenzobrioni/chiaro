@@ -531,6 +531,29 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   - dopo mezzanotte, di nuovo la massima e la minima;
   - in italiano, sul S24 Ultra e su un telefono stretto, la riga intera su una riga con la percepita.
 
+- [ ] **La notifica dell'Aeronautica che parla da adesso, sul telefono** («La notifica
+  dell'Aeronautica parla da adesso», qui sotto, 7 dic 2026): la mattina di una nebbia che continua
+  dalla notte e ne annuncia una nuova, la notifica dell'emissione delle 10:30 con la riga
+  «Nebbia, da domani alle…» (o «dalle…» per la sera), aperta «Nebbia, livello giallo: fino alle
+  13:00» sopra la finestra nuova e nessun «ieri»; il foglio che invece tiene la finestra intera,
+  con il suo inizio.
+
+- [ ] **Le notifiche degli avvisi restano vere nel pannello, sul telefono** («Le notifiche degli
+  avvisi restano vere finché restano nel pannello», qui sotto, 7 dic 2026): una notifica
+  dell'Aeronautica lasciata nel pannello che dopo la fine della sua prima finestra (alla
+  sincronizzazione dopo) non la elenca più, e dopo mezzanotte dice le ore con le parole del giorno
+  nuovo, senza suono e con l'ora di quando è arrivata; e che sparisce da sola alla fine dell'ultima
+  finestra. Una della Protezione Civile arrivata il pomeriggio con «Domani:» che la mattina dopo
+  dice «Oggi:» e «bollettino di ieri», e sparisce alla mezzanotte dopo il suo ultimo giorno con un
+  livello. Una notifica cancellata a mano che non ritorna.
+
+- [ ] **Le altre notifiche se ne vanno alla loro ora, sul telefono** («Ogni notifica se ne va
+  quando quel che dice è finito», qui sotto, 7 dic 2026): una «Pioggia in arrivo» che sparisce
+  quando la pioggia annunciata è finita; il riepilogo della mattina a mezzanotte, quello della
+  sera alla mezzanotte che apre il giorno di cui parla; una regola su `current.*` che se ne va alla
+  sincronizzazione dopo che la condizione è tornata falsa; un promemoria del cielo che dice «Alle
+  18:32» (o il giorno, con l'anticipo di un giorno) e sparisce alla fine del suo momento.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -563,3 +586,217 @@ forma che sta in una riga», «Il widget «Le prossime ore» va via».
 ---
 
 ## Registro dal 7 dic 2026, dopo l'archivio 20
+
+## La notifica dell'Aeronautica parla da adesso (committente, 7 dic 2026)
+
+Il committente: «Verifica il testo delle notifiche relative alle allerte dell'Aeronautica. Mi
+sembra di aver visto nel testo riferimento ad allerte passate: ad esempio una notifica con
+ieri... oggi... domani... Penso sia corretto così o meglio non visualizzare le passate? Verifica
+anche nelle allerte della protezione civile».
+
+**Cosa succedeva.** Nessun livello finito arriva alla notifica: il motore lascia cadere un avviso
+alla sua scadenza (`AwarenessEngine.read`). Il «ieri» era una finestra **ancora in corso**, detta
+intera con la forma del foglio. È il caso di ogni mattina di nebbia, e il feed registrato il 4 dic
+2026 lo contiene (`italy_20261204.atom`, Lombardia): l'Aeronautica emette verso le 10:30, quando
+la nebbia della notte (3 dic 20:00 → 4 dic 13:00, già notificata il giorno prima) ha ancora due ore,
+e la notizia è la notte dopo (5 dic 01:00 → 13:00). La notifica diceva:
+
+- aperta, «Nebbia, livello giallo:» sopra «Ieri 20:00 – oggi 13:00» e «Domani, 01:00 – 13:00»:
+  un inizio alle spalle di chi legge, con cui non si fa niente;
+- chiusa, «Nebbia, fino alle 13:00 · Aeronautica Militare»: le ore della finestra **che finisce**,
+  già detta ieri, al posto di quelle della notte nuova che ha fatto suonare il telefono. Letta
+  all'una, sembrava una notifica di qualcosa di già passato.
+
+**Cosa cambia.** La notifica parla da adesso:
+
+1. **La riga chiusa dà le ore della notizia.** `AwarenessNotification.news` porta, fenomeno per
+   fenomeno, solo le finestre che hanno un giorno o un livello che nessuna notifica ha detto (gli
+   stessi gettoni di `toldTokens`, letti finestra per finestra). La riga prende, fra i fenomeni al
+   livello più alto, la prima finestra nuova a quel livello: «Nebbia, da domani alle 01:00 ·
+   Aeronautica Militare». Se la notizia sta sotto un livello più alto già detto (un giallo nuovo
+   sotto un arancione di ieri), la riga resta dell'arancione, come il titolo, con la sua prima
+   finestra.
+2. **Una finestra in corso si dice dalla sua fine**, con le parole della riga di Oggi
+   (`AwarenessText.whenPhrase`): «Nebbia, livello giallo: fino alle 13:00», o sotto la testa
+   «Fino alle 13:00» dove una riga non sta. Più corta, sta in riga: sul S24 Ultra (384 dp) le due
+   finestre del 4 dic sono una riga ciascuna, dove «Ieri 20:00 – oggi 13:00» le mandava sotto la
+   testa. Una finestra che deve venire resta intera («Domani, 01:00 – 13:00») e non
+   può cominciare ieri. Vale anche per una finestra cominciata oggi: alle 19:54 «Fino a domani
+   alle 11:00» invece di «Oggi 17:00 – domani 11:00» (il test del 6 dic cambia per questo).
+3. **Il foglio resta com'è**: è la lettura dell'emittente, finestre intere con il loro inizio,
+   «Ieri 20:00 – oggi 13:00» compreso.
+
+La finestra in corso **resta** nella notifica, invece di toglierla: la notifica nuova sostituisce
+quella di ieri (un id per regione), e una nebbia che continua fino all'una, o un vento fino a domani
+sera, è in vigore adesso.
+
+**La Protezione Civile** non ha il caso: `OfficialWarningEngine.forPlace` toglie i giorni prima di
+oggi (nel fuso dell'emittente), le righe sono «Oggi:», «Domani:» o la data, e il solo «ieri» che
+può comparire è l'ora del bollettino («bollettino di ieri alle 15:07»), che è giusta.
+
+**Nessuna misura**: è un cambio di presentazione (regola del 7 dic 2026, «Come è fatto»).
+
+**Verificato**: `AwarenessEngineTest` (la notizia è la notte nuova, non quella in corso già detta;
+una finestra sotto il livello chiesto non è mai la notizia) e `AwarenessNotifierTest` (il 4 dic in
+Lombardia alle 10:40: «Nebbia, da domani alle 01:00», poi «Nebbia, livello giallo: fino alle 13:00»
+e «…: domani, 01:00 – 13:00», ogni riga intera e nessun «ieri», su un telefono e su una colonna
+larga). Sul telefono resta da vedere (in «Aperto»).
+DESIGN §8.13b «The notification» e il CHANGELOG lo dicono.
+
+## Le notifiche degli avvisi restano vere finché restano nel pannello (committente, 7 dic 2026)
+
+Dopo «La notifica dell'Aeronautica parla da adesso», qui sopra, il committente ha chiesto se far
+sparire la notifica alla fine della sua ultima finestra fosse complicato o costasse batteria; e,
+detto che una notifica letta il giorno dopo ha lo stesso problema con il testo vecchio e con il
+nuovo («oggi», «domani», «ieri» sono del giorno in cui è arrivata), con il caso peggiore nella
+Protezione Civile (arrivata alle 16 con «Domani: arancione», la mattina dopo dice lo stesso nel
+giorno dell'arancione): «Fai entrambe e tieni la modifica com'è». Con lo screenshot di una notifica
+arrivata alle 16:03 (Lombardia, nebbia «Oggi 19:00 – domani 07:00» e «Domani 19:00 – mer 9 07:00»,
+emessa alle 11:12), dall'app senza le modifiche di oggi, per informazione.
+
+**Cosa entra.**
+
+1. **Se ne va da sola all'ultima ora** (`setTimeoutAfter`). L'Aeronautica alla fine della sua
+   ultima finestra (`PlaceAwareness.endsAt`); la Protezione Civile alla mezzanotte, nel fuso
+   dell'emittente, che chiude l'ultimo giorno graduato sopra il verde (`PlaceWarnings.endsAt`).
+   Il timer è del sistema: l'app non viene svegliata, niente permessi. La notifica delle 16:03 qui
+   sopra se ne sarebbe andata mercoledì 9 alle 07:00.
+2. **Si riscrive quando le sue parole non sono più vere.** Ogni notifica porta il giorno
+   dell'emittente per cui è stata scritta e, quella dell'Aeronautica, la fine della sua prima
+   finestra (`NotificationRewrite`). A ogni giro del job, dopo la notizia (perché una notifica
+   appena data non si scriva due volte), quelle **ancora nel pannello** scritte un giorno prima, o
+   passate la fine di una finestra, si riscrivono da quel che hanno ancora da dire
+   (`OfficialWarningEngine.standing`, `AwarenessEngine.standing`): **senza suono e senza
+   heads-up, un rosso compreso** (`setSilent`, `setOnlyAlertOnce`), **con l'ora di quando sono
+   arrivate** (`setWhen`), così non suonano e non risalgono il pannello. Senza più niente al
+   livello scelto dal lettore, si tolgono. Una cancellata dal lettore non è nel pannello e non
+   torna. La notifica delle 16:03, a mezzanotte e qualcosa: «Nebbia, fino alle 07:00» e «Oggi 19:00
+   – domani 07:00»; alle 07:00 passate, la prima riga se ne va.
+3. **La modifica di prima resta com'è.**
+
+**Le scelte, e perché.**
+
+- **Riscritta anche a fine finestra, per l'Aeronautica**, non solo a mezzanotte: è lo stesso
+  meccanismo con una condizione in più, e senza, alle 15 la notifica della mattina diceva ancora
+  «fino alle 13:00», la cosa passata che il committente aveva visto. La Protezione Civile ha giorni
+  interi e cambia solo a mezzanotte.
+- **Riscritta da quel che c'è adesso**, non dal testo di allora: per la Protezione Civile dal
+  bollettino in mano, che può essere uno più nuovo arrivato senza notizie (allora non aveva
+  suonato, e la notifica ora dice il bollettino vero); per l'Aeronautica dalla lettura in mano
+  **anche se vecchia** (`AwarenessAnswer.Read.stale`): i suoi avvisi valgono fino alle loro ore, e
+  quel che si riscrive è quel che la notifica già diceva, detto da adesso e senza quel che è
+  finito. Quel che c'è di nuovo resta di `notificationFor`, con il suono, quando una lettura fresca
+  lo conferma.
+- **Per ogni luogo e ogni regione letti**, non solo quello attivo: una notifica può essere stata
+  data per un luogo che allora era l'attivo.
+- **Fra mezzanotte e il primo giro dopo** restano le parole vecchie: il job gira ogni ora (di
+  più in Doze), ed è notte. Un risveglio a mezzanotte apposta costerebbe batteria per un'ora in
+  cui nessuno guarda.
+- **Interruttore spento** (degli avvisi o dei livelli): niente si riscrive, la notifica se ne va
+  da sola alla sua ora.
+
+**Nessuna misura**: presentazione (regola del 7 dic 2026).
+
+**Verificato**: `OfficialWarningEngineTest` e `AwarenessEngineTest` (la fine, quel che resta da
+dire), `OfficialWarningNotifierTest` e `AwarenessNotifierTest` (il timer; la riscrittura il giorno
+dopo e dopo una finestra finita, muta e con l'ora di prima; lasciata com'è se ancora vera; tolta se
+non resta niente; mai riportata se cancellata), `OfficialWarningsStepTest` e `AwarenessStepTest`
+(il job passa ogni luogo e ogni regione, non con l'interruttore spento né in un giro che non
+parla). Sul telefono resta da vedere (in «Aperto»). DESIGN §8.17 e il CHANGELOG lo dicono.
+
+## Ogni notifica se ne va quando quel che dice è finito (committente, 7 dic 2026)
+
+Dopo «Le notifiche degli avvisi restano vere finché restano nel pannello», qui sopra, il
+committente ha chiesto di verificare se altre notifiche dell'app andassero impostate con una
+scadenza. Proposta una tabella, una riga per notifica con la sua scadenza; risposta: «Procedi
+così, e per il cielo lascia solo l'orario».
+
+**Cosa entra.** Il timer è lo stesso degli avvisi (`setTimeoutAfter`, ora in
+`NotificationViews.expireAt`): del sistema, l'app non viene svegliata.
+
+1. **«In arrivo»** (temporale, burrasca, pioggia o neve, caldo): alla fine della sua sequenza di
+   ore, la stessa finestra che la notifica aperta dice (`AlertDetails`), cioè un'ora dopo l'inizio
+   della sua ultima ora; dove la sequenza arriva alla fine dei dati, alla fine dei dati; dove le ore
+   sono già passate sotto un report in cache, un'ora dopo l'ora dell'avviso
+   (`AlertNotifier.expiresAt`).
+2. **Il riepilogo della mattina** alla mezzanotte che chiude il suo giorno; **quello della sera**
+   alla mezzanotte che apre il giorno di cui parla: da lì «Domani» non è più vero, e la mattina
+   porta il suo riepilogo. Nel fuso del luogo, quello delle ore.
+3. **Le regole del lettore**, con quel che leggono (`RuleTrigger.until`, dato dal motore nel ramo
+   che ha deciso il fingerprint, così le due cose non si separano): su oggi alla mezzanotte; su
+   domani alla mezzanotte che chiude domani; sulle prossime ore alla fine della mezza giornata in
+   cui ha parlato (12:00 o mezzanotte); con una fascia oraria alla fine della fascia, il giorno dopo
+   per una fascia che passa la mezzanotte (`RuleWindows.occurrenceEnd`); con la luce al tramonto, e
+   alla mezzanotte dove il sole non tramonta. Sulle condizioni di adesso (`current.*`, «vento oltre
+   50 km/h») nessuna ora: la notifica si toglie al giro del job che trova la condizione falsa, quando
+   il latch si riarma (`SyncNotifiers.withdrawRules`, `RuleNotifier.withdraw`), e solo quella data
+   per quel latch, cioè per quel luogo.
+4. **Il promemoria del cielo** alla fine della sua finestra, un istante 30 minuti dopo
+   (`SkyReminderPlanner.over`); e dice **solo l'orario**: «Alle 18:32», dove diceva «Tra 30 minuti,
+   alle 18:32», vero all'istante in cui arrivava e sbagliato a ogni lettura dopo.
+
+**Le scelte, e perché.**
+
+- **Una regola su un fatto del giorno con una fascia resta per il suo giorno**, non fino alla fine
+  della fascia. La tabella diceva «con una fascia oraria alla fine della fascia», ma una regola su
+  `today.*` o `tomorrow.*` parla una volta per data (archivio 04, 26 set 2026) e di quella data:
+  «domani gelo» detto nella fascia 7–9 alle 9:01 è ancora vero, e toglierlo lì toglierebbe un avviso
+  su domani la mattina prima. Alla fine della fascia vanno le regole che leggono le ore (`next_*`)
+  o le condizioni di adesso, il cui «adesso» è quello della fascia.
+- **Il giorno, se il momento del cielo non è oggi.** Con l'anticipo di un giorno (e con tre ore
+  dopo le 21) il momento cade un altro giorno: l'orario da solo si leggerebbe come di oggi, e
+  «domani» sarebbe sbagliato dalla mattina, lo stesso problema di «Tra 30 minuti». Allora il giorno
+  della settimana: «Martedì alle 18:32» (`sky_notification_day_at`).
+- **Mezz'ora per un istante**: abbastanza per chi guardava il cielo e non il telefono, poco
+  perché il promemoria di un tramonto non si legga a sera inoltrata. Una finestra di cui non si
+  ritrova la fine resta al lettore: chiuderla a occhio potrebbe toglierla a metà della notte che
+  annuncia.
+- **Nessun risveglio in più**: il timer è del sistema, la regola su `current.*` si toglie al giro
+  che il job fa comunque, e il promemoria del cielo calcola la sua fine nell'allarme che già
+  scatta (`SkyScheduler.occurrenceAt`, che prima calcolava solo per i momenti osservabili).
+
+**Nessuna misura**: presentazione (regola del 7 dic 2026). **Nessuna richiesta in più**: il peso
+resta 9.1 chiamate a fetch.
+
+**Verificato**: `RuleEngineTest` (la fine di ogni regola: oggi, domani, prossime ore al mattino e
+al pomeriggio, fascia, fascia oltre la mezzanotte, luce, fatto del giorno in una fascia; nessuna
+fine per una regola istantanea), `RuleWindowTest` (la fine di una fascia, della luce, del giorno
+polare; nessuna fine a finestra chiusa), `SkyReminderTest` (finestra, istante, finestra senza fine),
+`AlertNotifierTest` (ogni tipo di avviso e i due riepiloghi; la sera delle 20 se ne va a mezzanotte
+sul timer), `RuleNotifierTest` (il timer; tolta con il suo latch e solo con il suo),
+`SkyNotifierTest` (l'orario, il giorno in inglese e in italiano, il timer), `WeatherSyncWorkerTest`
+(il job passa i latch riarmati, e niente in un giro che non ne riarma). Sul telefono resta da
+vedere (in «Aperto»). DESIGN §8.17 e il CHANGELOG lo dicono.
+
+## La review delle notifiche di oggi (committente, 7 dic 2026)
+
+Il committente: «Fai una review di controllo delle implementazioni fatte in questa sessione. Poi
+apri la PR». Riletti i tre commit del giorno («La notifica dell'Aeronautica parla da adesso», «Le
+notifiche degli avvisi restano vere finché restano nel pannello», «Ogni notifica se ne va quando
+quel che dice è finito»), il dominio, il job e le notifiche.
+
+**Corretti.**
+
+1. **Il promemoria del cielo arrivato dopo il suo momento.** Un allarme inesatto trattenuto dal
+   telefono (Doze, una notte lunga) può scattare dopo la fine del momento: il promemoria diceva
+   «Tra 0 minuti» prima di oggi, e con la scadenza di oggi sarebbe rimasto nel pannello per sempre,
+   perché un timer già passato non si imposta. Ora non si pubblica, e l'impronta brucia come per
+   uno soppresso: l'occorrenza è decisa (`SkyReminderPlanner.late`, `SkyAlarmReceiver`).
+2. **La fine di una fascia alle 24:00.** L'editor scrive una fascia fino a mezzanotte come 00:00,
+   che passa la mezzanotte; un file danneggiato con 24:00 avrebbe fatto lanciare a
+   `LocalTime.of(24, 0)` un'eccezione, che avrebbe fermato il giro delle regole. La fine ora si
+   conta in minuti dal giorno in cui la fascia è cominciata (`RuleWindows.occurrenceEnd`).
+
+**Riletti, e lasciati come sono.**
+
+- **Una regola sulle prossime ore che parla alle 11:58** se ne va alle 12:00, e se resta vera
+  riparla al giro dopo, nel secchio del pomeriggio, come prima di oggi. Quel che cambia è l'ora o
+  meno senza notifica fra le due: è la scadenza decisa («alla fine della mezza giornata»), e la
+  regola ha già due voci al giorno per questo.
+- **Le finestre finite non restano** in una notifica dell'Aeronautica riscritta (`read` tiene solo
+  gli avvisi non scaduti): la fine della prima finestra va avanti a ogni riscrittura, e la
+  notifica non si riscrive a ogni giro.
+
+**Nessuna misura**: presentazione. **Verificato**: `SkyReminderTest` (un promemoria dopo il suo
+momento, uno senza fine), `RuleWindowTest` (la fascia fino alle 24:00), la suite intera e il lint.
+

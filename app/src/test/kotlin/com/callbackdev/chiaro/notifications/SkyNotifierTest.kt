@@ -37,14 +37,20 @@ class SkyNotifierTest {
     private val now: Instant = Instant.parse("2026-09-06T16:51:00Z")
     private val at: Instant = now.plusSeconds(30 * 60)
 
-    private fun post(jobId: String = SkyJobCatalog.GoldenPm.id, picture: android.graphics.Bitmap? = null) = SkyNotifier.notify(
+    private fun post(
+        jobId: String = SkyJobCatalog.GoldenPm.id,
+        picture: android.graphics.Bitmap? = null,
+        occurrenceAt: Instant = at,
+        over: Instant? = null
+    ) = SkyNotifier.notify(
         context,
         jobId = jobId,
-        occurrenceAt = at,
+        occurrenceAt = occurrenceAt,
         zone = zone,
         verdict = SkyVerdict(SkyVerdictKind.PASS, cloudPct = 8),
         now = now,
-        picture = picture
+        picture = picture,
+        over = over
     )
 
     private fun extras() = shadowOf(manager).allNotifications.single().extras
@@ -57,7 +63,7 @@ class SkyNotifierTest {
     fun `collapsed is the lead and the verdict with its number on one line`() {
         assertTrue(post())
         val text = collapsed()
-        assertTrue(text, text.startsWith("In 30 minutes, at "))
+        assertTrue(text, text.startsWith("At "))
         assertTrue(text, text.endsWith(" · Great, cloud 8%"))
         assertEquals("Golden hour, evening", title())
     }
@@ -67,7 +73,7 @@ class SkyNotifierTest {
         post()
         val lines = expanded().lines()
         assertEquals(3, lines.size)
-        assertTrue(lines[0], lines[0].startsWith("In 30 minutes, at "))
+        assertTrue(lines[0], lines[0].startsWith("At "))
         assertEquals("Great, cloud 8%", lines[1])
         assertEquals("The last light before sunset, warm and low.", lines[2])
         // The two bodies are the same words: the collapsed line is the first two
@@ -81,7 +87,7 @@ class SkyNotifierTest {
         post()
         assertEquals("Ora d'oro, sera", title())
         val text = collapsed()
-        assertTrue(text, text.startsWith("Tra 30 minuti, alle "))
+        assertTrue(text, text.startsWith("Alle "))
         assertTrue(text, text.endsWith(" · Bello, nuvole 8%"))
         assertTrue(expanded(), expanded().endsWith("L'ultima luce prima del tramonto, calda e radente."))
     }
@@ -117,5 +123,40 @@ class SkyNotifierTest {
         val everything = listOf(title(), collapsed(), expanded()).joinToString("\n")
         assertFalse(everything, everything.contains(SkyJobCatalog.GoldenPm.id))
         assertFalse(everything, everything.contains("$ man"))
+    }
+
+    /** The time, not how long to wait (7 dic 2026): «In 30 minutes» was wrong at every
+     * reading after the one it was posted for. A moment on another day says its day. */
+    @Test
+    fun `the lead is the time, and the day when the moment is not today`() {
+        post()
+        val clock = Regex("(\\d{1,2}:\\d{2}( [AP]M)?)")
+        val lead = collapsed().substringBefore(" · ")
+        assertTrue(lead, Regex("At ${clock.pattern}").matches(lead))
+        manager.cancelAll()
+        // 18:51 in Rome; a one-day lead announces tomorrow's golden hour, a Monday.
+        post(occurrenceAt = now.plus(java.time.Duration.ofHours(24)))
+        val tomorrow = collapsed().substringBefore(" · ")
+        assertTrue(tomorrow, Regex("Monday at ${clock.pattern}").matches(tomorrow))
+    }
+
+    @Test
+    @Config(qualifiers = "it")
+    fun `the day is the reader's language, capitalised`() {
+        post(occurrenceAt = now.plus(java.time.Duration.ofHours(24)))
+        assertTrue(collapsed(), collapsed().startsWith("Lunedì alle "))
+    }
+
+    /** It leaves the shade when its moment is over (7 dic 2026), on the system's timer. */
+    @Test
+    fun `the reminder leaves when its moment is over`() {
+        post(over = at.plus(java.time.Duration.ofMinutes(35)))
+        assertEquals(
+            java.time.Duration.ofMinutes(65).toMillis(),
+            shadowOf(manager).allNotifications.single().timeoutAfter
+        )
+        manager.cancelAll()
+        post()
+        assertEquals(0L, shadowOf(manager).allNotifications.single().timeoutAfter)
     }
 }

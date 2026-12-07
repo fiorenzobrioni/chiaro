@@ -5,6 +5,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -220,5 +221,29 @@ class SkyReminderTest {
             SkyReminderPolicy.Decision.SEND,
             SkyReminderPolicy.decide(SkyJobCatalog.SolsticeWinter, null, notifyOnFail = false)
         )
+    }
+
+    // --- when the reminder leaves the shade (7 dic 2026) ---
+
+    @Test
+    fun `a window's reminder leaves at its far end, an instant's half an hour after it`() {
+        val start = at("2026-12-07T16:20")
+        val end = at("2026-12-07T16:55")
+        assertEquals(SkyJobShape.RANGE, SkyJobCatalog.GoldenPm.shape)
+        assertEquals(end, SkyReminderPlanner.over(SkyJobCatalog.GoldenPm, start, end))
+        val sunset = SkyJobCatalog.all.first { it.shape == SkyJobShape.INSTANT }
+        assertEquals(at("2026-12-07T16:50"), SkyReminderPlanner.over(sunset, start, null))
+        // A window whose end was not found again is left to the reader.
+        assertNull(SkyReminderPlanner.over(SkyJobCatalog.GoldenPm, start, null))
+    }
+
+    @Test
+    fun `a reminder delivered past its moment is not posted`() {
+        val over = at("2026-12-07T16:50")
+        assertTrue(SkyReminderPlanner.late(over, at("2026-12-07T16:50")))
+        assertTrue(SkyReminderPlanner.late(over, at("2026-12-07T18:00")))
+        assertFalse(SkyReminderPlanner.late(over, at("2026-12-07T16:49")))
+        // A window whose end is unknown is never too late to be told.
+        assertFalse(SkyReminderPlanner.late(null, at("2026-12-08T03:00")))
     }
 }

@@ -59,6 +59,30 @@ data class SkyReminder(
  */
 object SkyReminderPlanner {
 
+    /**
+     * When a reminder's moment is over, and its notification leaves the shade (7 dic 2026, the
+     * committente): a window at its far end [end]; an instant [InstantLingers] after [start],
+     * long enough to be read by someone who was looking at the sky and not at the phone, short
+     * enough that the reminder of a sunset is not read as the evening goes on. A window whose
+     * end could not be found again is left to the reader: closing it on a guess could take it
+     * away in the middle of the night it announces.
+     */
+    fun over(job: SkyJob, start: Instant, end: Instant?): Instant? = when (job.shape) {
+        SkyJobShape.RANGE -> end
+        SkyJobShape.INSTANT -> start.plus(InstantLingers)
+    }
+
+    /** How long the reminder of an instant stays after it: half an hour. */
+    val InstantLingers: Duration = Duration.ofMinutes(30)
+
+    /**
+     * Whether a reminder delivered at [now] comes too late to be posted: its moment is [over].
+     * An inexact alarm the device held back (Doze, a long sleep) can fire past it, and a
+     * reminder of a moment that is over announces nothing, and posted then its timer could
+     * not take it away.
+     */
+    fun late(over: Instant?, now: Instant): Boolean = over != null && !now.isBefore(over)
+
     fun next(
         subscriptions: List<Pair<SkyJob, SkyLead>>,
         now: Instant,

@@ -270,6 +270,26 @@ class AwarenessStepTest {
         assertTrue(notifiers.said.isEmpty())
     }
 
+    /**
+     * After the news, every region read is handed over with what its notification still has
+     * to say (7 dic 2026): Lombardia its fog, Lazio nothing, which takes a notification away.
+     */
+    @Test
+    fun `a run that speaks hands every region read over for its notification to be written again`() {
+        speak(milano, others = arrayOf(roma))
+        val regions = notifiers.rewritten.single()
+        assertEquals(setOf("Lombardia", "Lazio"), regions.keys)
+        assertEquals(AwarenessHazard.FOG, regions.getValue("Lombardia")!!.hazards.single().hazard)
+        assertNull(regions.getValue("Lazio"))
+    }
+
+    @Test
+    fun `a run that does not speak, or with the switch off, writes nothing again`() {
+        run(milano)
+        speak(milano, at = morning.plus(Duration.ofMinutes(5)), settings = NotificationSettings(awarenessNotices = false))
+        assertTrue(notifiers.rewritten.isEmpty())
+    }
+
     @Test
     fun `what was told leaves the disk with the last place in Italy`() {
         speak(milano)
@@ -292,11 +312,15 @@ class AwarenessStepTest {
         ) = true
         override suspend fun rearmSkyReminders() = Unit
         override fun notifyOfficialWarning(
-            notification: WarningNotification, city: City, today: java.time.LocalDate
+            notification: WarningNotification, city: City, today: java.time.LocalDate, zone: java.time.ZoneId
         ) = true
         override fun notifyAwareness(notification: AwarenessNotification, now: Instant): Boolean {
             said += notification
             return posts
+        }
+        val rewritten = mutableListOf<Map<String, PlaceAwareness?>>()
+        override fun refreshAwareness(regions: Map<String, PlaceAwareness?>, now: Instant) {
+            rewritten += regions
         }
     }
 

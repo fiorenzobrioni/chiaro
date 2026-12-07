@@ -16,7 +16,15 @@ data class RuleTrigger(
     val latchKey: String?,
     /** First condition's resolved value/hour — the `trigger.*` placeholders. */
     val value: Double,
-    val at: LocalDateTime?
+    val at: LocalDateTime?,
+    /**
+     * When what the notification says is over, on the place's clock (7 dic 2026, the
+     * committente): the system takes it out of the shade then. The span the rule spoke for:
+     * the date of a fact about a day, the half-day of a rule on the next hours, the band of a
+     * rule with hours. Null for an instant rule, whose notification goes when its condition
+     * reads false again (the latch's [RuleEvaluation.unlatch]), and wherever no end is known.
+     */
+    val until: LocalDateTime? = null
 )
 
 /** Persisted engine bookkeeping (RuleStateStore), never user-visible. */
@@ -97,12 +105,14 @@ object RuleEngine {
                     val occurrence = RuleWindows.occurrence(
                         rule.window, now, report.zone(), report.location.coordinates
                     )
-                    fun once(fingerprint: String) =
-                        RuleTrigger(rule, fingerprint, null, result.value, result.at)
+                    fun once(fingerprint: String, until: LocalDateTime?) =
+                        RuleTrigger(rule, fingerprint, null, result.value, result.at, until)
                             .takeIf { fingerprint !in state.firedFingerprints }
                     // Keyed on the date the rule is about: tomorrow's, for a rule on tomorrow.
                     val about = now.toLocalDate().plusDays(daysAhead(rule))
                     val dayFingerprint = "$cityKey:rule:${rule.id}:$about:DAY"
+                    // A fact about a day is over at the midnight that closes the day.
+                    val dayEnd = about.plusDays(1).atStartOfDay()
                     val from = speaksFrom(rule)
                     val trigger = when {
                         occurrence == null -> null
@@ -110,9 +120,20 @@ object RuleEngine {
                         // light. The half-day buckets would let a band across noon speak
                         // twice, and the latch would keep a condition true since yesterday
                         // silent through today's band. A fact about the day keeps its one
-                        // voice per date, in the first band of the day that opens.
+                        // voice per date, in the first band of the day that opens, and
+                        // stays for the date it is about: «domani gelo» told in a 7-9 band
+                        // is still tomorrow's at ten.
                         !rule.window.always ->
-                            once(if (dayShaped(rule)) dayFingerprint else "$cityKey:rule:${rule.id}:$occurrence")
+                            if (dayShaped(rule)) {
+                                once(dayFingerprint, dayEnd)
+                            } else {
+                                once(
+                                    "$cityKey:rule:${rule.id}:$occurrence",
+                                    RuleWindows.occurrenceEnd(
+                                        rule.window, now, report.zone(), report.location.coordinates
+                                    )
+                                )
+                            }
                         instant ->
                             RuleTrigger(rule, null, latchKey, result.value, result.at)
                                 .takeIf { latchKey !in state.latched }
@@ -121,10 +142,17 @@ object RuleEngine {
                         // at 00:05 and again at noon, the same sentence about the same day.
                         // A fact about tomorrow: once for its date, from noon (15.9).
                         from != null ->
-                            if (now.toLocalTime() >= from) once(dayFingerprint) else null
+                            if (now.toLocalTime() >= from) once(dayFingerprint, dayEnd) else null
+                        // The next hours: what it read at nine is another stretch at three,
+                        // so it is over with its half of the day.
                         else -> {
                             val half = if (now.hour < 12) "AM" else "PM"
-                            once("$cityKey:rule:${rule.id}:${now.toLocalDate()}:$half")
+                            val halfEnd = if (now.hour < 12) {
+                                now.toLocalDate().atTime(12, 0)
+                            } else {
+                                now.toLocalDate().plusDays(1).atStartOfDay()
+                            }
+                            once("$cityKey:rule:${rule.id}:${now.toLocalDate()}:$half", halfEnd)
                         }
                     }
                     trigger?.let { triggers += it }

@@ -104,6 +104,44 @@ object RuleWindows {
         }
     }
 
+    /**
+     * When the occurrence of [window] that contains [now] closes, on the place's clock
+     * (7 dic 2026): the end of the band, a band across midnight on the day after it began;
+     * the sunset, for the light, and the midnight that closes the date where the sun does not
+     * set (the polar day, open all day). Null when the window is closed, and for
+     * [ALWAYS][RuleWindowKind.ALWAYS], which has no occurrence to close.
+     */
+    fun occurrenceEnd(
+        window: RuleWindow,
+        now: LocalDateTime,
+        zone: ZoneId,
+        coords: Coordinates
+    ): LocalDateTime? {
+        if (occurrence(window, now, zone, coords).isNullOrEmpty()) return null
+        return when (window.kind) {
+            RuleWindowKind.ALWAYS -> null
+            RuleWindowKind.DAYLIGHT -> {
+                // The light is keyed on its date, so it is over by that date's midnight
+                // at the latest.
+                val date = now.toLocalDate()
+                AstronomyEngine.sunCrossing(
+                    date, zone, coords, AstronomyEngine.SUNRISE_ALTITUDE, rising = false
+                )?.atZone(zone)?.toLocalDateTime()?.takeIf { it > now }
+                    ?: date.plusDays(1).atStartOfDay()
+            }
+            RuleWindowKind.HOURS -> window.bands
+                .filter { it.from != it.to }
+                .firstNotNullOfOrNull { band -> bandStart(band, now)?.let { band to it } }
+                // In minutes from the day it began, not through a LocalTime: a band a damaged
+                // file ends at 24:00 has no LocalTime, and must not stop the rules' run.
+                ?.let { (band, started) ->
+                    started.atStartOfDay()
+                        .plusDays(if (band.wraps) 1L else 0L)
+                        .plusMinutes(band.to.toLong())
+                }
+        }
+    }
+
     fun isOpen(window: RuleWindow, now: LocalDateTime, zone: ZoneId, coords: Coordinates): Boolean =
         occurrence(window, now, zone, coords) != null
 
@@ -144,15 +182,18 @@ object RuleWindows {
         AstronomyEngine.sunAltitude(now.atZone(zone).toInstant(), coords) >
             AstronomyEngine.SUNRISE_ALTITUDE
 
-    private fun bandOccurrence(band: RuleBand, now: LocalDateTime): String? {
+    private fun bandOccurrence(band: RuleBand, now: LocalDateTime): String? =
+        bandStart(band, now)?.let { "$it:H${band.from}-${band.to}" }
+
+    /** The day the occurrence of [band] containing [now] began, or null outside it. */
+    private fun bandStart(band: RuleBand, now: LocalDateTime): LocalDate? {
         val minute = now.hour * 60 + now.minute
-        val started: LocalDate? = when {
+        return when {
             !band.wraps -> now.toLocalDate().takeIf { minute >= band.from && minute < band.to }
             minute >= band.from -> now.toLocalDate()
             minute < band.to -> now.toLocalDate().minusDays(1)
             else -> null
         }
-        return started?.let { "$it:H${band.from}-${band.to}" }
     }
 
     /** A week: past it, a sunrise is not an hour anybody plans a ride around. */

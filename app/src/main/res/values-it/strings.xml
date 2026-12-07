@@ -1015,10 +1015,9 @@
     <!-- Il promemoria come notifica -->
     <string name="sky_channel_name">Promemoria del cielo</string>
     <string name="sky_channel_description">Un avviso poco prima dei momenti del cielo che segui</string>
-    <plurals name="sky_notification_in">
-        <item quantity="one">Tra %1$d minuto, alle %2$s</item>
-        <item quantity="other">Tra %1$d minuti, alle %2$s</item>
-    </plurals>
+    <string name="sky_notification_at">Alle %1$s</string>
+    <!-- Un momento di un altro giorno: «Martedì alle 18:32» -->
+    <string name="sky_notification_day_at">%1$s alle %2$s</string>
 
     <!-- Gli otto nomi della luna -->
     <string name="moon_phase_new">Luna nuova</string>

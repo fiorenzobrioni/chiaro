@@ -39,6 +39,23 @@ object OfficialWarningEngine {
     }
 
     /**
+     * What a notification of a place in [zone] still has to say on [today] (7 dic 2026): the
+     * place's warnings in [bulletin], the one in hand, when they still reach [minLevel]; null
+     * when they do not, and the notification goes. A notification still in the shade on a
+     * new day is written again from this, so its «Oggi» and «Domani» are the day's and not
+     * the day before's: posted at 16:00 with «Domani: arancione», it said the same the
+     * morning of the orange.
+     */
+    fun standing(
+        bulletin: WarningBulletin,
+        zone: WarningZone?,
+        today: LocalDate,
+        minLevel: WarningLevel
+    ): PlaceWarnings? =
+        forPlace(bulletin, zone, today)
+            ?.takeIf { it.maxLevel != WarningLevel.NONE && it.maxLevel >= minLevel }
+
+    /**
      * The notification [warnings] earns, or `null`: nothing above NONE, a maximum
      * under the level the reader asked to be told from ([minLevel], YELLOW or ORANGE
      * in Avvisi), or a fingerprint already burnt for this bulletin at this level OR

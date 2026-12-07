@@ -78,12 +78,21 @@ class SkyAlarmReceiver : BroadcastReceiver() {
         val report = ServiceLocator.weatherRepository(context).cachedReport(city)
         val zone = placeZone(report, city)
         val now = Instant.now()
+        // The whole window, as the row of the Sky tab judges it (10 nov 2026): the alarm
+        // carries the start alone, and judged on that hour a reminder could say «Great» of a
+        // night the row called «So-so». An instant has no far end. Its far end is also when
+        // the reminder leaves the shade (7 dic 2026).
+        val window = com.callbackdev.chiaro.domain.sky.SkyScheduler
+            .occurrenceAt(job, occurrenceAt, zone, city.coordinates)
+        val over = com.callbackdev.chiaro.domain.sky.SkyReminderPlanner
+            .over(job, occurrenceAt, window?.end)
+        // Delivered past its moment (an alarm the device held back): nothing to announce, and
+        // the occurrence is decided on, so the fingerprint burns as for a suppressed one.
+        if (com.callbackdev.chiaro.domain.sky.SkyReminderPlanner.late(over, now)) {
+            state.record(reminder.fingerprint)
+            return
+        }
         val verdict = if (job.observable) {
-            // The whole window, as the row of the Sky tab judges it (10 nov 2026): the
-            // alarm carries the start alone, and judged on that hour a reminder could say
-            // «Great» of a night the row called «So-so». An instant has no far end.
-            val window = com.callbackdev.chiaro.domain.sky.SkyScheduler
-                .occurrenceAt(job, occurrenceAt, zone, city.coordinates)
             SkyVerdictEngine.evaluate(
                 job = job,
                 start = occurrenceAt,
@@ -123,7 +132,7 @@ class SkyAlarmReceiver : BroadcastReceiver() {
                     )
                 }.getOrNull()
             }
-        val posted = SkyNotifier.notify(context, jobId, occurrenceAt, zone, verdict, now, picture)
+        val posted = SkyNotifier.notify(context, jobId, occurrenceAt, zone, verdict, now, picture, over)
         // Only a successful post burns the fingerprint: a muted channel must not
         // consume the one reminder this occurrence had.
         if (posted) state.record(reminder.fingerprint)

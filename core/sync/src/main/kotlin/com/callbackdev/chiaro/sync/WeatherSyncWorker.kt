@@ -269,8 +269,9 @@ class WeatherSyncWorker(
             now = now,
             cityKey = city.notificationKey
         )
-        // Re-arm regardless of what posts: false is false
+        // Re-arm regardless of what posts: false is false, and what the rule said is over
         ruleStateStore.unlatch(evaluation.unlatch)
+        if (evaluation.unlatch.isNotEmpty()) notifiers.withdrawRules(evaluation.unlatch)
         val fired = mutableListOf<NotificationRule>()
         evaluation.triggers.forEach { trigger ->
             val posted = notifiers.notifyRule(trigger, city.name, report, now, units)

@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.notifications
 
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import androidx.core.app.NotificationChannelCompat
@@ -12,6 +13,7 @@ import com.callbackdev.chiaro.domain.warnings.AwarenessEngine
 import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
 import com.callbackdev.chiaro.domain.warnings.AwarenessNotification
 import com.callbackdev.chiaro.domain.warnings.AwarenessWindow
+import com.callbackdev.chiaro.domain.warnings.HazardAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.ui.shell.ShellDestination
@@ -55,6 +57,19 @@ import java.util.Locale
  * rosse») stays true.
  *
  * One fixed id per region: a new issue replaces the notification, never stacks.
+ *
+ * **It stays true while it stays in the shade** (7 dic 2026, the committente): the system
+ * takes it away when its last window ends, and the shared job writes it again, silently and
+ * under its first time, when a new day has made its «oggi» yesterday's or one of its windows
+ * has ended ([refresh], [NotificationRewrite]).
+ *
+ * **It speaks from now** (7 dic 2026, the committente: «ieri… oggi… domani…» in the opened
+ * body). The issuer writes at about half past ten, when last night's fog, told the day
+ * before, still runs until one; its window said whole was «ieri 20:00 – oggi 13:00», a
+ * start nobody can act on, and the collapsed line gave its hours, not the next night's that
+ * made the phone speak. So the line names the hours of the news
+ * ([AwarenessNotification.news]), and a window under way is told by its end («fino alle
+ * 13:00»), as on Today's row; the sheet keeps the windows whole, with their start.
  */
 object AwarenessNotifier {
 
@@ -65,10 +80,44 @@ object AwarenessNotifier {
      * Posts the level; false when notifications are off or the channel is muted, and the
      * caller must then NOT burn the tokens. [now] is the instant the windows are told from.
      */
-    fun notify(context: Context, notification: AwarenessNotification, now: Instant): Boolean {
+    fun notify(context: Context, notification: AwarenessNotification, now: Instant): Boolean =
+        post(context, notification.awareness, notification.news, now, rewriteOf = null)
+
+    /**
+     * Writes again, without a sound, each region's notification still in the shade that was
+     * written on an earlier day or lists a window ended since (7 dic 2026), from what it still
+     * has to say ([regions], from `AwarenessEngine.standing`); takes it away where nothing is
+     * left. One the reader dismissed is not in the shade, and is never brought back.
+     */
+    fun refresh(context: Context, regions: Map<String, PlaceAwareness?>, now: Instant) {
+        val shown = NotificationRewrite.shown(context)
+        if (shown.isEmpty()) return
+        val today = now.atZone(Zone).toLocalDate()
+        regions.forEach { (region, awareness) ->
+            val id = notificationId(region)
+            val posted = shown[id] ?: return@forEach
+            if (!NotificationRewrite.outdated(posted, today, now)) return@forEach
+            if (awareness == null || !post(context, awareness, emptyList(), now, rewriteOf = posted)) {
+                NotificationManagerCompat.from(context).cancel(id)
+            }
+        }
+    }
+
+    /**
+     * The notification of [awareness], new ([rewriteOf] null) or written again over the one
+     * in the shade. It leaves the shade by itself when its last window ends, and carries the
+     * day it was written for and the end of its first window, which say when it is due to be
+     * written again ([NotificationRewrite]).
+     */
+    private fun post(
+        context: Context,
+        awareness: PlaceAwareness,
+        news: List<HazardAwareness>,
+        now: Instant,
+        rewriteOf: Notification?
+    ): Boolean {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return false
-        val awareness = notification.awareness
         val level = awareness.maxLevel
         if (level == WarningLevel.NONE) return false
         val channel = channelFor(level)
@@ -80,18 +129,21 @@ object AwarenessNotifier {
         }
 
         val title = title(context, awareness)
-        val headline = collapsed(context, awareness, now)
+        val headline = collapsed(context, awareness, now, news)
         val id = notificationId(awareness.region)
         val builder = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_chiaro)
             .setColor(NotificationViews.accent(context))
             .setContentTitle(title)
             .setContentText(headline)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(bigText(context, awareness, now)))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(bigText(context, awareness, now, news)))
             .setContentIntent(openApp(context, id))
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
         NotificationViews.quietAtNight(builder)
+        NotificationRewrite.mark(builder, now.atZone(Zone).toLocalDate(), awareness.nextEnd)
+        NotificationViews.expireAt(builder, awareness.endsAt, now)
+        rewriteOf?.let { NotificationRewrite.quietly(builder, it) }
         return try {
             manager.notify(id, builder.build())
             true
@@ -110,17 +162,28 @@ object AwarenessNotifier {
 
     /**
      * «Nebbia, dalle 18:00 · Aeronautica Militare»: the phenomena at the highest level, the
-     * hours of the first of them, and the issuer.
+     * hours of one of them, and the issuer. The hours are the news' ([news]): the first of
+     * those phenomena with a window at that level the reader has not been told of, and its
+     * first such window. Where the news is elsewhere (a yellow come under an orange told
+     * yesterday), the orange still leads the line, as it leads the title, with its first window.
      */
-    internal fun collapsed(context: Context, awareness: PlaceAwareness, now: Instant): String {
+    internal fun collapsed(
+        context: Context,
+        awareness: PlaceAwareness,
+        now: Instant,
+        news: List<HazardAwareness> = emptyList()
+    ): String {
         val level = awareness.maxLevel
         val top = awareness.hazards.filter { it.level == level }
+        val lead = top.firstNotNullOfOrNull { hazard ->
+            news.firstOrNull { it.hazard == hazard.hazard }?.windows?.firstOrNull { it.level == level }
+        } ?: top.first().peak
         val locale = Locale.getDefault()
         return context.getString(
             R.string.notif_awareness_collapsed,
             AwarenessText.hazards(context, top.map { it.hazard })
                 .replaceFirstChar { it.titlecase(locale) },
-            AwarenessText.whenPhrase(context, top.first().peak, now, Zone, clockFormat(context), locale)
+            AwarenessText.whenPhrase(context, lead, now, Zone, clockFormat(context), locale)
         )
     }
 
@@ -129,14 +192,22 @@ object AwarenessNotifier {
      * line stacked at its seam where it does not fit one («Nebbia, fino a domani alle 11:00»
      * over «Aeronautica Militare»).
      */
-    internal fun bigText(context: Context, awareness: PlaceAwareness, now: Instant): String =
-        NotificationFit.rows(context, listOf(listOf(collapsed(context, awareness, now)))).single() +
+    internal fun bigText(
+        context: Context,
+        awareness: PlaceAwareness,
+        now: Instant,
+        news: List<HazardAwareness> = emptyList()
+    ): String =
+        NotificationFit.rows(context, listOf(listOf(collapsed(context, awareness, now, news)))).single() +
             "\n\n" + expanded(context, awareness, now).joinToString("\n")
 
     /**
      * Every phenomenon with its windows, and the source with its hour of issue last, laid out
      * for this phone: a line a window where every one fits a row, else each phenomenon and
-     * level over its windows; the source in the first of its forms whose rows all fit.
+     * level over its windows; the source in the first of its forms whose rows all fit. A
+     * window to come is said whole («domani, 01:00 – 13:00»), one under way by its end
+     * («fino alle 13:00»): its start is behind the reader, and was a day ago more often than
+     * not («ieri 20:00 – oggi 13:00»).
      */
     internal fun expanded(context: Context, awareness: PlaceAwareness, now: Instant): List<String> {
         val locale = Locale.getDefault()
@@ -145,14 +216,19 @@ object AwarenessNotifier {
         val windows = awareness.hazards.flatMap { hazard -> hazard.windows.map { hazard.hazard to it } }
         fun hazardWord(hazard: AwarenessHazard) =
             context.getString(AwarenessText.hazardRes(hazard)).replaceFirstChar { it.titlecase(locale) }
-        fun range(window: AwarenessWindow) =
-            AwarenessText.range(context, window, today, Zone, timeFmt, locale)
+        fun span(window: AwarenessWindow) =
+            if (window.isOn(now)) {
+                AwarenessText.whenPhrase(context, window, now, Zone, timeFmt, locale)
+                    .replaceFirstChar { it.titlecase(locale) }
+            } else {
+                AwarenessText.range(context, window, today, Zone, timeFmt, locale)
+            }
         val inline = windows.map { (hazard, window) ->
             context.getString(
                 R.string.notif_awareness_window,
                 hazardWord(hazard),
                 context.getString(WarningText.levelWordRes(window.level)),
-                range(window).replaceFirstChar { it.lowercase(locale) }
+                span(window).replaceFirstChar { it.lowercase(locale) }
             )
         }
         return buildList {
@@ -173,7 +249,7 @@ object AwarenessNotifier {
                             )
                         )
                     }
-                    add(range(window))
+                    add(span(window))
                 }
             }
             add(NotificationFit.rows(context, listOf(sourceForms(context, awareness, timeFmt))).single())

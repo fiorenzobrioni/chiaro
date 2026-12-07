@@ -15,6 +15,7 @@ import com.callbackdev.chiaro.sync.SyncNotifiers
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 
 /**
  * The app's answer to [SyncNotifiers] (Fase 6): the worker in `:core:sync` decides
@@ -43,6 +44,8 @@ class ChiaroNotifiers(private val context: Context) : SyncNotifiers {
         units: UnitSettings
     ): Boolean = RuleNotifier.notify(context, trigger, cityLabel, report, now, units)
 
+    override fun withdrawRules(latchKeys: Set<String>) = RuleNotifier.withdraw(context, latchKeys)
+
     override suspend fun rearmSkyReminders() {
         runCatching { SkyAlarmScheduler.reschedule(context) }
     }
@@ -50,9 +53,16 @@ class ChiaroNotifiers(private val context: Context) : SyncNotifiers {
     override fun notifyOfficialWarning(
         notification: WarningNotification,
         city: City,
-        today: LocalDate
-    ): Boolean = OfficialWarningNotifier.notify(context, notification, city, today)
+        today: LocalDate,
+        zone: ZoneId
+    ): Boolean = OfficialWarningNotifier.notify(context, notification, city, today, zone)
+
+    override fun refreshOfficialWarnings(places: List<Pair<City, PlaceWarnings?>>, today: LocalDate, zone: ZoneId) =
+        OfficialWarningNotifier.refresh(context, places, today, zone)
 
     override fun notifyAwareness(notification: AwarenessNotification, now: Instant): Boolean =
         AwarenessNotifier.notify(context, notification, now)
+
+    override fun refreshAwareness(regions: Map<String, PlaceAwareness?>, now: Instant) =
+        AwarenessNotifier.refresh(context, regions, now)
 }

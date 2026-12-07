@@ -134,6 +134,14 @@ data class PlaceWarnings(
         get() = days.maxOf { it.date }.plusDays(1).atStartOfDay()
 
     /**
+     * The midnight closing the last day graded above green, in the issuer's [zone]: when a
+     * notification of these warnings has nothing left to say, and leaves the shade (7 dic
+     * 2026). Null when no day is graded.
+     */
+    fun endsAt(zone: java.time.ZoneId): java.time.Instant? =
+        days.lastOrNull { it.maxLevel != WarningLevel.NONE }?.date?.plusDays(1)?.atStartOfDay(zone)?.toInstant()
+
+    /**
      * The days that carry [maxLevel] — what the banner and the notification say the
      * warning is FOR ("oggi fino a mezzanotte", "oggi e domani"). One rule, so the two
      * can never name different days.

@@ -2,6 +2,7 @@ package com.callbackdev.chiaro.notifications
 
 import android.app.PendingIntent
 import android.content.Context
+import android.os.Bundle
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -14,6 +15,7 @@ import com.callbackdev.chiaro.domain.rules.RuleMessages
 import com.callbackdev.chiaro.domain.rules.RuleTrigger
 import com.callbackdev.chiaro.domain.rules.RuleVariables
 import com.callbackdev.chiaro.domain.settings.UnitSettings
+import com.callbackdev.chiaro.domain.zone
 import com.callbackdev.chiaro.ui.alerts.RuleText
 import java.time.LocalDateTime
 
@@ -32,6 +34,10 @@ import java.time.LocalDateTime
  *
  * One channel for every rule, one notification id per rule: a re-fire of the same
  * rule overwrites, different rules stack.
+ *
+ * It leaves the shade when what it said is over (7 dic 2026, the committente): at the
+ * [RuleTrigger.until] the engine gives it, on the system's timer; a rule on the conditions
+ * of now, when they read false again ([withdraw], at the shared job's run).
  */
 object RuleNotifier {
 
@@ -93,6 +99,11 @@ object RuleNotifier {
             .setContentIntent(openApp(context, id))
             .setAutoCancel(true)
         NotificationViews.quietAtNight(builder)
+        val zone = report.zone()
+        NotificationViews.expireAt(
+            builder, trigger.until?.atZone(zone)?.toInstant(), now.atZone(zone).toInstant()
+        )
+        trigger.latchKey?.let { builder.addExtras(Bundle().apply { putString(ExtraLatch, it) }) }
         val notification = builder.build()
         return try {
             manager.notify(id, notification)
@@ -101,6 +112,24 @@ object RuleNotifier {
             false // POST_NOTIFICATIONS revoked between the check and the post
         }
     }
+
+    /**
+     * Takes away the notifications of the instant rules whose condition reads false again,
+     * by their [latchKeys] (7 dic 2026): «vento oltre 50 km/h» left in the shade once the
+     * wind has dropped is a past state read as a present one. Only a notification posted for
+     * that latch, so a rule's notification since posted for another place stays.
+     */
+    fun withdraw(context: Context, latchKeys: Set<String>) {
+        if (latchKeys.isEmpty()) return
+        val manager = NotificationManagerCompat.from(context)
+        NotificationRewrite.shown(context)
+            .filter { (_, posted) -> posted.extras.getString(ExtraLatch) in latchKeys }
+            .keys
+            .forEach { manager.cancel(it) }
+    }
+
+    /** The latch an instant rule's notification was posted under, for [withdraw]. */
+    internal const val ExtraLatch = "com.callbackdev.chiaro.notification.RULE_LATCH"
 
     /**
      * The reader's message, then the conditions that made it fire, each with the
