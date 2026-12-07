@@ -767,3 +767,36 @@ sul timer), `RuleNotifierTest` (il timer; tolta con il suo latch e solo con il s
 `SkyNotifierTest` (l'orario, il giorno in inglese e in italiano, il timer), `WeatherSyncWorkerTest`
 (il job passa i latch riarmati, e niente in un giro che non ne riarma). Sul telefono resta da
 vedere (in «Aperto»). DESIGN §8.17 e il CHANGELOG lo dicono.
+
+## La review delle notifiche di oggi (committente, 7 dic 2026)
+
+Il committente: «Fai una review di controllo delle implementazioni fatte in questa sessione. Poi
+apri la PR». Riletti i tre commit del giorno («La notifica dell'Aeronautica parla da adesso», «Le
+notifiche degli avvisi restano vere finché restano nel pannello», «Ogni notifica se ne va quando
+quel che dice è finito»), il dominio, il job e le notifiche.
+
+**Corretti.**
+
+1. **Il promemoria del cielo arrivato dopo il suo momento.** Un allarme inesatto trattenuto dal
+   telefono (Doze, una notte lunga) può scattare dopo la fine del momento: il promemoria diceva
+   «Tra 0 minuti» prima di oggi, e con la scadenza di oggi sarebbe rimasto nel pannello per sempre,
+   perché un timer già passato non si imposta. Ora non si pubblica, e l'impronta brucia come per
+   uno soppresso: l'occorrenza è decisa (`SkyReminderPlanner.late`, `SkyAlarmReceiver`).
+2. **La fine di una fascia alle 24:00.** L'editor scrive una fascia fino a mezzanotte come 00:00,
+   che passa la mezzanotte; un file danneggiato con 24:00 avrebbe fatto lanciare a
+   `LocalTime.of(24, 0)` un'eccezione, che avrebbe fermato il giro delle regole. La fine ora si
+   conta in minuti dal giorno in cui la fascia è cominciata (`RuleWindows.occurrenceEnd`).
+
+**Riletti, e lasciati come sono.**
+
+- **Una regola sulle prossime ore che parla alle 11:58** se ne va alle 12:00, e se resta vera
+  riparla al giro dopo, nel secchio del pomeriggio, come prima di oggi. Quel che cambia è l'ora o
+  meno senza notifica fra le due: è la scadenza decisa («alla fine della mezza giornata»), e la
+  regola ha già due voci al giorno per questo.
+- **Le finestre finite non restano** in una notifica dell'Aeronautica riscritta (`read` tiene solo
+  gli avvisi non scaduti): la fine della prima finestra va avanti a ogni riscrittura, e la
+  notifica non si riscrive a ogni giro.
+
+**Nessuna misura**: presentazione. **Verificato**: `SkyReminderTest` (un promemoria dopo il suo
+momento, uno senza fine), `RuleWindowTest` (la fascia fino alle 24:00), la suite intera e il lint.
+

@@ -356,7 +356,8 @@ sections are a normal size and live here alone.
   midnight, one on tomorrow at the end of tomorrow, one on the next hours at the end of the
   morning or the afternoon it spoke in, one with hours of its own at the end of its band; one
   on the conditions of now («wind over 50 km/h») when the condition is no longer true. A sky
-  reminder goes when its moment is over, half an hour after it for a moment with no length.
+  reminder goes when its moment is over, half an hour after it for a moment with no length, and
+  one the phone delivers only after its moment is over is no longer posted.
 - **A sky reminder says the time, not the wait.** «At 18:32», where it said «In 30 minutes, at
   18:32», which was wrong a minute later; a moment on another day says its day («Tuesday at
   18:32»).

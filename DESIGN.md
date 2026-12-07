@@ -4459,6 +4459,8 @@ notification to remove. What changed is **when** they speak:
   no hour: its notification is taken away at the run that finds the condition false again,
   when its latch re-arms, and only the one posted for that place. A sky reminder at the end of
   its window, an instant 30 minutes after it; a window whose end could not be found again stays.
+  One whose alarm the device held back past that end is not posted at all: it would announce a
+  moment that is over, and its timer could not take it away.
   The sky reminder says the time and not the wait: «Alle 18:32», where it said «Tra 30 minuti,
   alle 18:32», true when posted and wrong at every later reading; a moment on another day says
   its day («Martedì alle 18:32»: the time alone would read as today's, «domani» would be wrong

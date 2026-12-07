@@ -75,6 +75,14 @@ object SkyReminderPlanner {
     /** How long the reminder of an instant stays after it: half an hour. */
     val InstantLingers: Duration = Duration.ofMinutes(30)
 
+    /**
+     * Whether a reminder delivered at [now] comes too late to be posted: its moment is [over].
+     * An inexact alarm the device held back (Doze, a long sleep) can fire past it, and a
+     * reminder of a moment that is over announces nothing, and posted then its timer could
+     * not take it away.
+     */
+    fun late(over: Instant?, now: Instant): Boolean = over != null && !now.isBefore(over)
+
     fun next(
         subscriptions: List<Pair<SkyJob, SkyLead>>,
         now: Instant,

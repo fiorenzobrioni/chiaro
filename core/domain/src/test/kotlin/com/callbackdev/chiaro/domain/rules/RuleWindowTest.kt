@@ -142,6 +142,9 @@ class RuleWindowTest {
         val late = hours("22:00" to "02:00")
         assertEquals(at("2026-12-08T02:00"), end(late, "2026-12-07T23:00"))
         assertEquals(at("2026-12-08T02:00"), end(late, "2026-12-08T01:00"))
+        // A damaged file's band to 24:00 closes at midnight, and throws nothing.
+        val toMidnight = RuleWindow(RuleWindowKind.HOURS, listOf(RuleBand(20 * 60, 24 * 60)))
+        assertEquals(at("2026-12-08T00:00"), end(toMidnight, "2026-12-07T23:30"))
     }
 
     @Test

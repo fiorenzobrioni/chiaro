@@ -84,6 +84,14 @@ class SkyAlarmReceiver : BroadcastReceiver() {
         // the reminder leaves the shade (7 dic 2026).
         val window = com.callbackdev.chiaro.domain.sky.SkyScheduler
             .occurrenceAt(job, occurrenceAt, zone, city.coordinates)
+        val over = com.callbackdev.chiaro.domain.sky.SkyReminderPlanner
+            .over(job, occurrenceAt, window?.end)
+        // Delivered past its moment (an alarm the device held back): nothing to announce, and
+        // the occurrence is decided on, so the fingerprint burns as for a suppressed one.
+        if (com.callbackdev.chiaro.domain.sky.SkyReminderPlanner.late(over, now)) {
+            state.record(reminder.fingerprint)
+            return
+        }
         val verdict = if (job.observable) {
             SkyVerdictEngine.evaluate(
                 job = job,
@@ -124,8 +132,6 @@ class SkyAlarmReceiver : BroadcastReceiver() {
                     )
                 }.getOrNull()
             }
-        val over = com.callbackdev.chiaro.domain.sky.SkyReminderPlanner
-            .over(job, occurrenceAt, window?.end)
         val posted = SkyNotifier.notify(context, jobId, occurrenceAt, zone, verdict, now, picture, over)
         // Only a successful post burns the fingerprint: a muted channel must not
         // consume the one reminder this occurrence had.

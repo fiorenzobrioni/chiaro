@@ -132,8 +132,12 @@ object RuleWindows {
             RuleWindowKind.HOURS -> window.bands
                 .filter { it.from != it.to }
                 .firstNotNullOfOrNull { band -> bandStart(band, now)?.let { band to it } }
+                // In minutes from the day it began, not through a LocalTime: a band a damaged
+                // file ends at 24:00 has no LocalTime, and must not stop the rules' run.
                 ?.let { (band, started) ->
-                    started.plusDays(if (band.wraps) 1L else 0L).atTime(band.toTime)
+                    started.atStartOfDay()
+                        .plusDays(if (band.wraps) 1L else 0L)
+                        .plusMinutes(band.to.toLong())
                 }
         }
     }
