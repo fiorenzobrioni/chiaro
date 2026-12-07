@@ -246,11 +246,14 @@ private fun RowContent(
         sentenceSlot = true,
         ownRow = textRowHasFactLine(size, scale, sentenceOn)
     )
+    val sentenceText = sentence(context, content, model.settings.units)
     val plan = textRowPlan(
         size, scale,
         sentence = sentenceOn,
         warning = warning.drawn,
-        range = model.look.showDayRange && content.week.firstOrNull() != null
+        range = model.look.showDayRange && content.week.firstOrNull() != null,
+        // Counted, so a sentence that needs the column is never cut for the range.
+        sentenceNeeds = widgetTextLines(context, sentenceText, TextSentenceSp, medium = true, textSentenceColumn(size))
     )
     // The place over the row, at the family's top inset ([RowPlace]); in the name's column it
     // keeps only its room, so the number stays where the budget centred it.
@@ -305,7 +308,7 @@ private fun RowContent(
             ) {
                 if (plan.sentenceLines > 0) {
                     Text(
-                        text = sentence(context, content, model.settings.units),
+                        text = sentenceText,
                         style = textSentenceStyle(palette, TextAlign.End),
                         maxLines = plan.sentenceLines,
                         modifier = GlanceModifier.fillMaxWidth()

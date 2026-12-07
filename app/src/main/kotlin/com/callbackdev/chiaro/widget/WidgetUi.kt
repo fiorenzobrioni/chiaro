@@ -9,6 +9,9 @@ import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.os.Build
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.View
@@ -938,6 +941,30 @@ fun measureWidgetText(context: Context, text: String, sizeSp: Float, medium: Boo
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, metrics)
     }
     return (paint.measureText(text) / metrics.density).dp
+}
+
+/**
+ * How many lines [text] takes in a column [width] wide: the platform's own line breaker, at
+ * the size, weight and face [measureWidgetText] measures with, and with a `TextView`'s own
+ * defaults (the high-quality strategy, no hyphens), so it breaks where the launcher's
+ * `TextView` will. Counted [RowFitSlack] narrower than the column, for that slack's reason: a
+ * face that comes out a little wider on the launcher's side breaks a word earlier, and the
+ * plan must already have paid for that line. A count, never a layout: the `Text` still
+ * breaks itself, so a sentence counted one line long that takes two is cut as before.
+ */
+fun widgetTextLines(context: Context, text: String, sizeSp: Float, medium: Boolean, width: Dp): Int {
+    val metrics = context.resources.displayMetrics
+    val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = if (medium) WidgetMediumTypeface else Typeface.DEFAULT
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, metrics)
+    }
+    val px = ((width - RowFitSlack).value * metrics.density).toInt().coerceAtLeast(1)
+    return StaticLayout.Builder.obtain(text, 0, text.length, paint, px)
+        .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
+        .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+        .setIncludePad(false)
+        .build()
+        .lineCount
 }
 
 /** `sans-serif-medium`, the family Glance's [FontWeight.Medium] resolves to on the

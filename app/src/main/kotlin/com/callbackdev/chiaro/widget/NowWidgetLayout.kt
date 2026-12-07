@@ -211,18 +211,22 @@ internal fun nowRowGlyphSize(size: DpSize, fontScale: Float, stale: Boolean): Dp
 
 /**
  * The far edge of a wide row, filled in the text card's order — a line of sentence, the
- * warning, the day's range, then more sentence — with the chip's box where that card has
- * a line of fact.
+ * warning, the lines the sentence needs, the day's range, then more sentence ([TextRowPlan])
+ * — with the chip's box where that card has a line of fact. The sentence is laid in the text
+ * card's own width ([textSentenceColumn]): the glyph's 4 dp inset and the 10 the leading
+ * column gives back are the words' 14.
  */
 internal fun nowRowPlan(
     size: DpSize,
     fontScale: Float,
     sentence: Boolean,
     warning: Boolean,
-    range: Boolean
+    range: Boolean,
+    sentenceNeeds: Int = 1
 ): TextRowPlan = textRowPlan(
     size, fontScale, sentence, warning, range,
-    warningLine = warningBlock(fontScale, drawn = true)
+    warningLine = warningBlock(fontScale, drawn = true),
+    sentenceNeeds = sentenceNeeds
 )
 
 /** Whether the far edge has a line for the chip of its own: the `ownRow` half of
@@ -380,8 +384,10 @@ internal const val TemperatureSp = WidgetType.Hero
  * it in Regular. **16 since 8 set 2026** (committente, with the screenshot
  * beside the launcher's own widget, whose description and place both sit at ~17 sp
  * under a ~30 sp number): they were 14 and 15, and read small. Sixteen under a 34 sp
- * hero keeps the reference's ratio, and it is the size at which every brief sentence
- * still takes two lines in a four-cell column and «Cavenago di Brianza» (145 dp,
+ * hero keeps the reference's ratio, and it is the size at which most brief sentences
+ * take two lines in a four-cell column (26 of 35 kinds in Italian, counted on 7 dic 2026:
+ * the others take the whole column, and the range steps aside for them, [TextRowPlan]) and
+ * «Cavenago di Brianza» (145 dp,
  * measured; 146.6 in Medium by the font's own advances) still fits the 154 dp a three-cell
  * card leaves the words.
  */

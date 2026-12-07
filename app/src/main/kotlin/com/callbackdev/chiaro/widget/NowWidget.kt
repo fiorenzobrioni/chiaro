@@ -175,7 +175,12 @@ private fun NowHeroBlock(
         ownRow = nowRowHasWarningRow(size, scale, sentenceOn)
     )
     val day = content.week.firstOrNull()?.forecast?.takeIf { model.look.showDayRange }
-    val plan = nowRowPlan(size, scale, sentenceOn, slot.drawn, range = day != null)
+    val sentenceText = sentence(context, content, model.settings.units)
+    val plan = nowRowPlan(
+        size, scale, sentenceOn, slot.drawn, range = day != null,
+        // Counted, so a sentence that needs the column is never cut for the range.
+        sentenceNeeds = widgetTextLines(context, sentenceText, SentenceSp, medium = true, textSentenceColumn(size))
+    )
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         // A width and not a weight: the text card's column ([textLeadingColumn]), measured
         // for the longest name, plus the 10 dp the glyph's inset lent it.
@@ -190,7 +195,7 @@ private fun NowHeroBlock(
         ) {
             if (plan.sentenceLines > 0) {
                 Text(
-                    text = sentence(context, content, model.settings.units),
+                    text = sentenceText,
                     style = sentenceStyle(palette, TextAlign.End),
                     maxLines = plan.sentenceLines,
                     modifier = GlanceModifier.fillMaxWidth()

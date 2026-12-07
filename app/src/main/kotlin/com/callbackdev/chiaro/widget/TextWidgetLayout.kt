@@ -207,13 +207,27 @@ internal const val TextHeroRowMax = 44f
 /**
  * The trailing column of a one-row card, in the order it fills: one line of sentence
  * first — the column exists for the sentence, and a column that opened with a footnote
- * would be a different card — then the warning's word, then the day's range, then as many
- * more lines of sentence as what is left will hold, up to [TextRowSentenceMaxLines].
+ * would be a different card — then the warning's word, then **the lines the sentence
+ * needs** at the column's width ([sentenceNeeds], counted by the caller), then the day's
+ * range, then as many more lines of sentence as what is left will hold, up to
+ * [TextRowSentenceMaxLines].
  *
- * The sentence grows LAST for a reason: the third line is a safety net for a narrow
- * column, and a net that had already taken the room a warning needs would catch nothing
- * worth catching. On the reference 85 dp row a card with neither fact reads three lines,
- * one fact reads two, and a card with both a warning and a range reads one.
+ * The warning comes before the sentence's second line: a warning is the one fact a card
+ * must not drop for prose. **The range comes after the sentence's own lines since
+ * 7 dic 2026** (committente, on «Umbrella tomorrow from 2…» in the README's four-by-one:
+ * «guarda la frase tagliata»). Until then it came before them, on the argument that every
+ * brief sentence takes two lines in a four-cell column ([SentenceSp]). Counted that day
+ * ([widgetTextLines]) at the column's 132 dp, one sentence of each kind a card prints, 9 of
+ * 35 take three lines or more in Italian («Possibile temporale nel pomeriggio», «Raffiche
+ * fino a 70 km/h verso le 21:00») and 6 of 33 in English, so the range cut them where the
+ * hour is. A sentence cut on its hour says nothing a reader can use, and the day's high and
+ * low are still on the app's page; so on a day whose sentence needs the whole column the
+ * range steps aside, and it is back the next day the sentence is shorter.
+ *
+ * The extra lines after the range are the old safety net, kept: a count is the app's face,
+ * and a launcher whose face breaks a word earlier finds the line there when the row has it.
+ * On the reference 85 dp row a sentence of two lines keeps the range under it, one of three
+ * reads three and no range, and with a warning a sentence of two reads two over the warning.
  */
 internal data class TextRowPlan(
     val sentenceLines: Int,
@@ -230,7 +244,10 @@ internal fun textRowPlan(
     /** What the warning costs the column: a line of fact here, where it is a word. The Now
      * card lays the same column with the coloured chip in that place, and passes the
      * chip's own box ([warningBlock]). */
-    warningLine: Dp = textLineHeight(TextFactSp, fontScale)
+    warningLine: Dp = textLineHeight(TextFactSp, fontScale),
+    /** The lines the sentence takes at the column's width ([textSentenceColumn]), counted by
+     * the caller ([widgetTextLines]); 1, the sentence's guaranteed line, when nobody counted. */
+    sentenceNeeds: Int = 1
 ): TextRowPlan = fillColumn(
     room = size.height - WidgetCardPaddingSnug * 2,
     fontScale = fontScale,
@@ -238,7 +255,8 @@ internal fun textRowPlan(
     warning = warning,
     range = range,
     maxLines = TextRowSentenceMaxLines,
-    warningLine = warningLine
+    warningLine = warningLine,
+    sentenceNeeds = sentenceNeeds
 ).asRowPlan()
 
 internal const val TextRowSentenceMaxLines = 3
@@ -543,7 +561,8 @@ internal fun textStackHasFactLine(
  * The one piece of arithmetic all three budgets share: fill a column of prose and facts
  * out of [room], in the order the hierarchy spends in.
  *
- * One line of sentence first, then the warning's word, then the day's range, and then —
+ * One line of sentence first, then the warning's word, then the lines the sentence needs
+ * ([sentenceNeeds]; the row's reason is [TextRowPlan]'s), then the day's range, and then —
  * where [growSentenceLast] is on — as many more lines of sentence as what is left will
  * hold. The stack turns that last step off because there the leftover belongs to the
  * number instead, which is the one thing that form does differently.
@@ -563,7 +582,8 @@ private fun fillColumn(
     range: Boolean,
     maxLines: Int,
     growSentenceLast: Boolean = true,
-    warningLine: Dp = textLineHeight(TextFactSp, fontScale)
+    warningLine: Dp = textLineHeight(TextFactSp, fontScale),
+    sentenceNeeds: Int = 1
 ): FilledColumn {
     val line = textLineHeight(TextSentenceSp, fontScale)
     val fact = textLineHeight(TextFactSp, fontScale)
@@ -581,6 +601,10 @@ private fun fillColumn(
     }
     val showWarning = warning && left >= warningLine
     if (showWarning) left -= warningLine
+    while (lines in 1 until minOf(sentenceNeeds, maxLines) && left >= line) {
+        left -= line
+        lines++
+    }
     val showRange = range && left >= fact
     if (showRange) left -= fact
     if (growSentenceLast) {

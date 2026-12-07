@@ -158,6 +158,45 @@ class TextWidgetLayoutTest {
         )
     }
 
+    /**
+     * The sentence's own lines come before the range (7 dic 2026): «Umbrella tomorrow from
+     * 21:00» takes three lines in the reference column's 132 dp, and the range cut it to
+     * «tomorrow from 2…», the hour gone.
+     */
+    @Test
+    fun `a sentence that needs the column is never cut for the range`() {
+        // Two lines: the range keeps its line under them, as before.
+        assertEquals(
+            TextRowPlan(sentenceLines = 2, showWarning = false, showRange = true),
+            textRowPlan(fourByOne, 1f, sentence = true, warning = false, range = true, sentenceNeeds = 2)
+        )
+        // Three: the sentence whole, and the range steps aside for the day.
+        assertEquals(
+            TextRowPlan(sentenceLines = 3, showWarning = false, showRange = false),
+            textRowPlan(fourByOne, 1f, sentence = true, warning = false, range = true, sentenceNeeds = 3)
+        )
+        // A warning still comes before the sentence's second line, the range after it.
+        assertEquals(
+            TextRowPlan(sentenceLines = 2, showWarning = true, showRange = false),
+            textRowPlan(fourByOne, 1f, sentence = true, warning = true, range = true, sentenceNeeds = 2)
+        )
+        // A sentence of one line leaves both facts their lines.
+        assertEquals(
+            TextRowPlan(sentenceLines = 1, showWarning = true, showRange = true),
+            textRowPlan(fourByOne, 1f, sentence = true, warning = true, range = true, sentenceNeeds = 1)
+        )
+        // More than the column holds: as many as fit, and nothing else.
+        assertEquals(
+            TextRowPlan(sentenceLines = 3, showWarning = false, showRange = false),
+            textRowPlan(fourByOne, 1f, sentence = true, warning = false, range = true, sentenceNeeds = 5)
+        )
+        // Switched off, the count is nobody's business.
+        assertEquals(
+            TextRowPlan(sentenceLines = 0, showWarning = false, showRange = true),
+            textRowPlan(fourByOne, 1f, sentence = false, warning = false, range = true, sentenceNeeds = 3)
+        )
+    }
+
     @Test
     fun `a one-row card has a line for the warning, a squeezed one does not`() {
         assertTrue(textRowHasFactLine(fourByOne, 1f, sentence = true))

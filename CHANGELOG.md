@@ -348,6 +348,12 @@ sections are a normal size and live here alone.
 
 ### Fixed
 
+- **A widget one row high no longer cuts its sentence for the day's high and low.** On a
+  four-by-one with the high and low turned on, a sentence that needed three lines was cut on
+  its second: «Umbrella tomorrow from 2…», the hour gone. The sentence now gets the lines it
+  needs first; on a day it needs the whole row the high and low step aside, and they are back
+  the next day the sentence is shorter. A warning still comes before them both.
+
 - **A warning's notification stays true while it stays in the shade.** It said its days as
   they were when it arrived: posted at 16:00 with «Tomorrow: orange», the Protezione Civile's
   notification said the same on the morning of the orange. Now, at the run the app makes anyway,

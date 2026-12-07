@@ -554,6 +554,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   sincronizzazione dopo che la condizione è tornata falsa; un promemoria del cielo che dice «Alle
   18:32» (o il giorno, con l'anticipo di un giorno) e sparisce alla fine del suo momento.
 
+- [ ] **La frase intera sulle card a una riga, sul telefono** («La frase non si taglia più per
+  massima e minima», qui sotto, 7 dic 2026): «In parole» e «A colpo d'occhio» 4×1 con massima e
+  minima accese, un giorno con una frase di tre righe («Possibile temporale nel pomeriggio»,
+  «Raffiche fino a…»): la frase intera e niente massima e minima; un giorno di due righe: la frase
+  e sotto massima e minima, come prima. Con il testo grande del telefono, la frase non tagliata.
+
 - [ ] **Il nome all'altezza delle etichette della famiglia, sul telefono** («Il nome della località
   all'altezza delle etichette della famiglia», qui sotto, 7 dic 2026): «A colpo d'occhio» 4×1 e
   «In parole» 4×1 sopra le card 2×2 della famiglia, il nome sulla stessa riga delle loro etichette
@@ -895,3 +901,51 @@ scrive in alto un'etichetta in Medium nell'inchiostro forte; il nome di Chiaro e
 Medium (una riga, due e tre celle, il 4×2 con le ore, «In parole» in pila e a pannello, il 2×2 con
 il nome in fondo in Regular, la posizione con «Cavenago di Brianza»); `widgets.png` del README
 rigenerata e guardata; la suite intera e il lint. Da provare sul telefono: la casella in «Aperto».
+
+## La frase non si taglia più per massima e minima (committente, 7 dic 2026)
+
+Il committente, dopo il nome in Medium: «Sì, guarda la frase tagliata in «In parole» 4×1» (sullo
+screenshot del README, «Umbrella / tomorrow from 2…» sopra «↑ 10° ↓ 5°»). Il taglio c'era già
+prima del margine di oggi: è l'ordine in cui la colonna accanto al numero si riempie.
+
+**Misurato.** La colonna della frase sul 4×1 di riferimento è 132 dp (340 meno i margini, i 12 dp
+fra le colonne e i 168 del nome). L'ordine era: una riga di frase, l'allerta, massima e minima,
+poi altre righe di frase; sugli 85 dp della riga ci stanno tre righe, quindi con massima e minima
+la frase aveva due righe, sull'idea che ogni frase breve ne prenda due a quattro celle
+(`SentenceSp`). Contate con il line breaker della piattaforma (`widgetTextLines`), una frase per
+ogni tipo che una card stampa, a 132 dp: in italiano 26 su 35 ne prendono due, 9 tre o più
+(«Possibile temporale nel pomeriggio», «Raffiche fino a 70 km/h verso le 21:00», «Pioggia e neve
+per il resto del giorno», «Livello arancione per vento · Lombardia»…); in inglese 6 su 33
+(«Umbrella tomorrow from 21:00»). Quelle venivano tagliate sull'ora.
+
+**Deciso.**
+
+1. **La frase prende le righe che le servono prima di massima e minima** (`TextRowPlan`,
+   `fillColumn`, `sentenceNeeds`): una riga di frase, l'allerta, le righe che la frase richiede
+   alla larghezza della colonna, poi massima e minima, poi le righe che restano (la vecchia rete di
+   sicurezza, tenuta: se il telefono va a capo una parola prima, la riga c'è quando la card ce l'ha).
+   Un giorno in cui la frase ha bisogno di tutta la colonna, massima e minima si fanno da parte, e
+   tornano il giorno in cui la frase è più corta. Una frase tagliata sull'ora non dice niente;
+   massima e minima restano nella pagina dell'app.
+2. **L'allerta resta prima della seconda riga della frase**: è il fatto che una card non lascia per
+   la prosa. Con un'allerta e una frase di due righe la card scrive le due righe e l'allerta, senza
+   massima e minima (prima: una riga di frase tagliata, l'allerta, massima e minima).
+3. **Le righe si contano**, non si stimano (`widgetTextLines`, in `WidgetUi`): lo `StaticLayout`
+   della piattaforma alla misura, al peso e nel carattere della card, con le impostazioni di un
+   `TextView` (strategia di alta qualità, niente sillabazione), 4 dp più stretto della colonna
+   (`RowFitSlack`, il margine che ogni misura delle card tiene per un carattere un po' più largo dal
+   lato del launcher). Un conteggio e non un layout: il `Text` va a capo da sé.
+4. **Vale per le tre righe che riempiono la colonna così**: «In parole» a una riga, «A colpo
+   d'occhio» a una riga e la riga in alto del suo 4×2 con le ore. Larghezza la stessa
+   (`textSentenceColumn`): il margine di 4 dp dell'icona e i 10 che la colonna del nome restituisce
+   fanno i 14 delle parole. La colonna del nome non cambia (168 dp, il nome più lungo intero).
+5. **L'alternativa, lasciata**: stringere la colonna del nome al nome che tiene, così che con
+   «Milano» la frase abbia ~200 dp. Avrebbe aiutato i nomi corti e non «Cavenago di Brianza», e la
+   forma, il numero e l'icona della card sono calcolati su quella colonna: cambierebbero con il
+   posto. Il taglio sarebbe rimasto proprio dove il nome è lungo.
+
+**Nessuna misura dei dati**: presentazione. **Verificato**: i test del piano
+(`TextWidgetLayoutTest`, `NowWidgetLayoutTest`) e del conteggio (`WidgetTextLinesTest`, con la
+grafica nativa: con quella finta di Robolectric ogni testo sta su una riga); le card disegnate e
+guardate; `widgets.png` del README rigenerata e guardata; la suite intera e il lint. Da provare sul
+telefono: la casella in «Aperto».

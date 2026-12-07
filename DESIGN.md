@@ -1626,6 +1626,18 @@ have, and the 2.64 dp a line gives back go to the number and the glyph. The orde
 reserved first and the footnotes are bought last, and a section that does not fit is not
 drawn.
 
+**A one-row card never cuts its sentence for the day's range** (7 dic 2026, committente, on
+«Umbrella tomorrow from 2…» in the README's four-by-one: «guarda la frase tagliata»). The column
+beside the number fills a line of sentence first, then the warning, then the lines the sentence
+needs at the column's width (counted with the platform's own line breaker, `widgetTextLines`,
+4dp narrower than the column), then the range, then any line left. Until that day the range came
+before the sentence's second line, on the belief that every brief sentence takes two lines at
+four cells; counted at the reference column's 132dp, one sentence of each kind, 9 of 35 take
+three lines or more in Italian («Possibile temporale nel pomeriggio») and 6 of 33 in English,
+and the range cut them on their hour. On those days the range steps aside: a sentence cut on its
+hour tells the reader nothing, and the high and low are still on the app's page. The text card's
+row, the Now card's and the hours card's top row fill the same way (`TextRowPlan`).
+
 **Which ceiling the number gets is a question about what it stands next to** — the rule
 §13.1's glyphs live by (`RowIconMax`: the hero never outgrows the block beside it), read off
 three different blocks. 44sp where it stands under the place with a column of prose beside

@@ -249,6 +249,17 @@ class NowWidgetLayoutTest {
         assertTrue(chipBlock > textLineHeight(TextFactSp, 1f))
     }
 
+    /** The sentence's own lines before the range, as on the text card (7 dic 2026), in the
+     * same width: the glyph's inset and what the column gives back are the words' 14. */
+    @Test
+    fun `the far edge never cuts the sentence for the range`() {
+        assertEquals(TextRowPlan(2, false, true), nowRowPlan(fourByOne, 1f, true, warning = false, range = true, sentenceNeeds = 2))
+        assertEquals(TextRowPlan(3, false, false), nowRowPlan(fourByOne, 1f, true, warning = false, range = true, sentenceNeeds = 3))
+        // The chip's box first, then the sentence's second line; the range waits.
+        assertEquals(TextRowPlan(2, true, false), nowRowPlan(fourByOne, 1f, true, warning = true, range = true, sentenceNeeds = 2))
+        assertEquals(132f, textSentenceColumn(DpSize(340.dp, 82.dp)).value, 0.01f)
+    }
+
     @Test
     fun `a one-row card has room for a line of sentence and the chip`() {
         assertTrue(nowRowHasWarningRow(fourByOne, 1f, sentence = true))
