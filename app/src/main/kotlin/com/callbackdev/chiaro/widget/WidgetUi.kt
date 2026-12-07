@@ -8,6 +8,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.graphics.text.LineBreaker
 import android.os.Build
 import android.text.Layout
 import android.text.StaticLayout
@@ -960,7 +961,7 @@ fun widgetTextLines(context: Context, text: String, sizeSp: Float, medium: Boole
     }
     val px = ((width - RowFitSlack).value * metrics.density).toInt().coerceAtLeast(1)
     return StaticLayout.Builder.obtain(text, 0, text.length, paint, px)
-        .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
+        .setBreakStrategy(LineBreaker.BREAK_STRATEGY_HIGH_QUALITY)
         .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
         .setIncludePad(false)
         .build()
