@@ -76,14 +76,6 @@ vero, con la verita' presa da fuori dai modelli:
   criterio di 18.3. I criteri sono in PLANNING.md, «Fase 18», «I criteri, scritti prima
   dell'estate», e decidono sull'estate 2026: su ogni altro periodo il verdetto si stampa e
   non decide.
-- **la frase di oggi** (6 dic 2026, Fase 21.1): `--today-sentence`, la frase della card «La
-  giornata» sul giorno 0 (l'archivio), detta sulle ore che restano: alle 7, alle 13 e sul giorno
-  intero. Il cielo per parti (mattina e pomeriggio sulle ore di luce, sera su tutte; l'aspetto
-  piu' frequente, a parita' il piu' chiaro) contro il satellite, accanto all'icona del giorno, su
-  tutti i giorni e su quelli che cambiano cielo; le cadute per parti (20% e almeno 0,1 mm, una o
-  due corse) contro i METAR, con la finestra coperta. Il criterio e' due volte su tre in ogni
-  periodo (PLANNING, «21.1»). Il limite e' detto: d'inverno il satellite non c'e' (l'archivio
-  comincia a febbraio 2026) e il cielo non si misura.
 
 Dal 19 nov 2026 i rovesci e il temporale possibile del giorno stampano, accanto al CSI, l'HSS
 (Heidke), il bias e il CSI di «sempre», cioe' la frequenza dell'evento: il CSI non conta i «no»
@@ -112,7 +104,6 @@ si puo' rifare per gli altri modelli; un aeroporto non e' un centro citta'.
     python tools/analyze_against_metar.py --blend tools/measurements/metar-*.json.gz        # la temperatura della media (18.2)
     python tools/analyze_against_metar.py --sky-blend tools/measurements/metar-*.json.gz    # il cielo della media (18.3)
     python tools/analyze_against_metar.py --sky-ties tools/measurements/metar-*.json.gz     # il pareggio delle parti del giorno
-    python tools/analyze_against_metar.py --today-sentence tools/measurements/metar-*.json.gz   # la frase di oggi (21.1)
 """
 
 import bisect
@@ -2973,228 +2964,6 @@ def sky_ties_report(data):
 
 
 
-# ------------------------------------------------------------ la frase di oggi (Fase 21, 21.1)
-
-# The parts of the day the sentence's sky is said by (`DayPart.SKY`), on the place's clock.
-SENTENCE_PARTS = ((6, 12, "mattina"), (12, 18, "pomeriggio"), (18, 24, "sera"))
-# The moments the card is read at (the step's 7, 13 and 19); None is the whole day.
-SENTENCE_FROM = (None, 7, 13)
-
-
-def sentence_sky_parts(st, utc_times, local_times, sky_of, from_hour):
-    """The sky the sentence says for each part of each local day, as `OpenDaySentence.sky` reads
-    it on the hours [from_hour] on (all of them when None): the daylight's hours vote in the
-    morning and the afternoon (all of them where the part has none), every hour in the evening;
-    the most frequent look, ties to the lighter. -> {(date, part): look}."""
-    votes = collections.defaultdict(list)
-    for i, local in enumerate(local_times):
-        if from_hour is not None and local.hour < from_hour:
-            continue
-        part = next((name for a, b, name in SENTENCE_PARTS if a <= local.hour < b), None)
-        if part is None:
-            continue
-        look = sky_of(i)
-        if look is None:
-            continue
-        night = cos_zenith(st["lat"], st["lon"], utc_times[i]) < 0
-        votes[(local.date(), part)].append((look, night))
-    said = {}
-    day = collections.defaultdict(collections.Counter)
-    for key, vs in votes.items():
-        voters = vs if key[1] == "sera" else ([v for v in vs if not v[1]] or vs)
-        count = collections.Counter(look for look, _ in voters)
-        top = max(count.values())
-        said[key] = next(look for look in TIE_ORDER if count[look] == top)
-        day[key[0]].update(count)
-    # The icon's one sky for the whole of what is left (the label's vote, a tie to the lighter).
-    icon = {date: next(look for look in TIE_ORDER if count[look] == max(count.values()))
-            for date, count in day.items()}
-    return said, icon
-
-
-def today_sentence_report(data):
-    """La frase di oggi (PLANNING, Fase 21, «21.1 — Il conto e la misura»; il criterio, scritto
-    prima dei numeri: due volte su tre, in ciascun periodo).
-
-    **Il cielo per parti al giorno 0**, contro il satellite: per aeroporto, giorno e parte
-    (mattina, pomeriggio, sera), il cielo che la frase direbbe (`OpenDaySentence.sky`: il cielo
-    della media dei tre modelli, la luce presa, il velato; le ore di luce votano, il pareggio al
-    più leggero), contro il cielo che il satellite vede più spesso nelle ore della parte con il
-    sole sopra 15° e senza precipitazione né nebbia viste (almeno due). Sul giorno intero, e
-    sulle ore che restano dalle 7 e dalle 13 (alle 13 la frase non dice il mattino). A parte, le
-    parti dei giorni in cui la frase cambia cielo (due tratti o più): il cambio è quel che la
-    frase dice più dell'icona. Il giorno 0 è l'archivio (le prime ore di ogni corsa, la
-    previsione di oggi); l'inverno non ha il satellite (l'archivio parte da febbraio 2026).
-
-    **Quel che cade, per parti, sulle ore che restano**, contro il METAR: il metodo di
-    `--wet-timing` al giorno 0 con la soglia del 20%, sui soli giorni con una o due corse
-    bagnate; la corsa letta dalle 7 e dalle 13 (le ore prima non ci sono) e la parte del giorno
-    vera se qualcosa cade nelle sue ore che restano. Il giorno intero ripete il numero già
-    misurato (90% con la soglia, archivio 10)."""
-    utc = dt.timezone.utc
-    sky = collections.defaultdict(collections.Counter)    # (period, group, from, kind) -> n, right
-    fall = collections.defaultdict(collections.Counter)   # (period, group, from) -> n, true
-    for st in data["stations"]:
-        zone = zone_of(st["icao"])
-        if zone is None:
-            continue
-        group = ("pianura padana" if st["icao"] in PO_VALLEY else
-                 "resto d'Italia" if st["icao"].startswith("LI") else "fuori d'Italia")
-        h = st["forecast"]["hourly"]
-        times = [dt.datetime.strptime(t, "%Y-%m-%dT%H:%M") for t in h["time"]]
-        utc_times = [t.replace(tzinfo=utc) for t in times]
-        local = [t.astimezone(zone) for t in utc_times]
-        obs = observations(st["metar"])
-        sat = (st.get("satellite") or {}).get("hourly", {})
-        sat_ghi = dict(zip(sat.get("time", []), sat.get("shortwave_radiation", [])))
-        best = Series(h, "best_match")
-        witnesses = [Series(h, IFS), Series(h, UKMO)]
-        layers = ("cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high")
-
-        def look_said(i):
-            values = [model_mean(best, witnesses, v, i, need=layers) for v in layers]
-            if None in values:
-                return None
-            cc, lo, mi, hi_ = values
-            return tie_look(sky_word(cc, light_taken(cc, lo, mi, hi_)))
-
-        # What the satellite saw, by (date, part), from each hour on.
-        seen = collections.defaultdict(list)
-        if sat_ghi:
-            for i in range(len(times) - 1):
-                part = next((n for a, b, n in SENTENCE_PARTS if a <= local[i].hour < b), None)
-                if part is None:
-                    continue
-                truth = seen_sky(clearness(st["lat"], st["lon"], times[i + 1], sat_ghi.get(h["time"][i + 1])))
-                if truth is None or observed_class(nearest(obs, times[i])) in ("precip", "fog"):
-                    continue
-                seen[(local[i].date(), part)].append((local[i].hour, seen_look(truth)))
-
-            for start in SENTENCE_FROM:
-                said, icon = sentence_sky_parts(st, utc_times, local, look_said, start)
-                changes = collections.defaultdict(set)
-                for (date, part), look in said.items():
-                    changes[date].add(look)
-                for (date, part), look in said.items():
-                    hours = [s for hour, s in seen.get((date, part), []) if start is None or hour >= start]
-                    if len(hours) < 2:
-                        continue
-                    count = collections.Counter(hours)
-                    right = count[look] == max(count.values())
-                    # The same part said with the icon's one sky: what the sentence adds to it.
-                    plain = count[icon[date]] == max(count.values())
-                    for kind in ("tutte le parti", "nei giorni che cambiano cielo") if len(changes[date]) > 1 \
-                            else ("tutte le parti",):
-                        for g in (group, "tutti"):
-                            c = sky[(st["period"], g, start, kind)]
-                            c["n"] += 1
-                            c["giuste"] += right
-                            c["icona giuste"] += plain
-                            c["ore"] += len(hours)
-                            c["ore giuste"] += count[look]
-
-        # What falls, by part, on the hours left: day 0 (the archive) with the 20% floor.
-        prob = (st.get("probability") or {}).get("hourly", {})
-        pop_by_time = dict(zip(prob.get("time", []), prob.get("precipitation_probability", [])))
-        column = h.get("precipitation_best_match")
-        if not column:
-            continue
-        wet_obs = [wet_seen(obs, t) for t in times]
-        rows_by_day = collections.defaultdict(list)
-        for i in range(len(times) - 1):
-            rows_by_day[local[i].date()].append(i)
-
-        def wet_row(i):
-            mm = column[i + 1] if i + 1 < len(column) else None
-            if mm is None or mm < MEASURABLE_MM - 1e-9:
-                return False
-            pop = pop_by_time.get(h["time"][i + 1])
-            return pop is None or pop >= 20
-
-        for date, all_rows in rows_by_day.items():
-            if len(all_rows) < 23:
-                continue
-            for start in SENTENCE_FROM:
-                rows = [i for i in all_rows if start is None or local[i].hour >= start]
-                runs, current = [], []
-                for i in rows:
-                    if wet_row(i):
-                        current.append(i)
-                    elif current:
-                        runs.append(current)
-                        current = []
-                if current:
-                    runs.append(current)
-                if not runs or len(runs) > 2:
-                    continue
-                for run in runs:
-                    parts = {part_of(local[i].hour) for i in run}
-                    window = [i for i in rows if part_of(local[i].hour) in parts]
-                    told = [wet_obs[i] for i in window if wet_obs[i] is not None]
-                    if len(told) < COVERED * len(window):
-                        continue
-                    for g in (group, "tutti"):
-                        c = fall[(st["period"], g, start)]
-                        c["n"] += 1
-                        c["vere"] += any(told)
-
-    def name(start):
-        return "giorno intero" if start is None else f"dalle {start}"
-
-    periods = sorted({k[0] for k in fall} | {k[0] for k in sky})
-    groups = ("tutti", "pianura padana", "resto d'Italia", "fuori d'Italia")
-    print("LA FRASE DI OGGI (Fase 21, 21.1): il giorno 0, contro il satellite e il METAR")
-    print("\n  IL CIELO PER PARTI: la parte è giusta se il cielo detto è quello che il satellite vede più spesso;"
-          "\n  «l'icona»: le stesse parti dette con il solo cielo del giorno (il voto di tutte le sue ore)")
-    verdict_sky = {}
-    for period in periods:
-        for kind in ("tutte le parti", "nei giorni che cambiano cielo"):
-            print(f"\n  {period}, {kind}")
-            for g in groups:
-                cells = []
-                for start in SENTENCE_FROM:
-                    c = sky.get((period, g, start, kind))
-                    if not c or not c["n"]:
-                        cells.append(f"{name(start)}: —")
-                        continue
-                    share = c["giuste"] / c["n"]
-                    cells.append(f"{name(start)}: {share:5.1%} di {c['n']:>5} "
-                                 f"(ore {c['ore giuste'] / c['ore']:5.1%}; l'icona {c['icona giuste'] / c['n']:5.1%})")
-                    if g == "tutti":
-                        verdict_sky[(period, kind, start)] = share
-                print(f"    {g:<16}" + "   ".join(cells))
-    print("\n  QUEL CHE CADE, PER PARTI (soglia del 20%): la parte è vera se il METAR vede cadere qualcosa nelle sue ore che restano")
-    verdict_fall = {}
-    for period in periods:
-        print(f"\n  {period}")
-        for g in groups:
-            cells = []
-            for start in SENTENCE_FROM:
-                c = fall.get((period, g, start))
-                if not c or not c["n"]:
-                    cells.append(f"{name(start)}: —")
-                    continue
-                share = c["vere"] / c["n"]
-                cells.append(f"{name(start)}: {share:5.1%} di {c['n']:>5}")
-                if g == "tutti":
-                    verdict_fall[(period, start)] = share
-            print(f"    {g:<16}" + "   ".join(cells))
-    print("\n  CRITERIO (due volte su tre, in ciascun periodo):")
-    for start in SENTENCE_FROM:
-        for kind in ("tutte le parti", "nei giorni che cambiano cielo"):
-            vs = {p: v for (p, k, s), v in verdict_sky.items() if k == kind and s == start}
-            if vs:
-                ok = all(v >= 2 / 3 for v in vs.values())
-                print(f"    il cielo, {name(start)}, {kind}: {'REGGE' if ok else 'NON REGGE'} "
-                      f"({', '.join(f'{p} {v:.1%}' for p, v in sorted(vs.items()))})")
-        vs = {p: v for (p, s), v in verdict_fall.items() if s == start}
-        if vs:
-            ok = all(v >= 2 / 3 for v in vs.values())
-            print(f"    quel che cade, {name(start)}: {'REGGE' if ok else 'NON REGGE'} "
-                  f"({', '.join(f'{p} {v:.1%}' for p, v in sorted(vs.items()))})")
-    print()
-
-
 # A light shower: the engine's SHOWERS_SLIGHT, under 2.5 mm/h of liquid (the AMS's light rain).
 LIGHT_SHOWER_MM = 2.5
 # Under this chance a light shower is a possibility of its hour (the NWS's «likely», rule 4's).
@@ -3337,7 +3106,6 @@ REPORTS = {
     "--hazards": hazards_report,
     "--fog-cover": fog_cover_report,
     "--wet-timing": wet_timing_report,
-    "--today-sentence": today_sentence_report,
 }
 
 
