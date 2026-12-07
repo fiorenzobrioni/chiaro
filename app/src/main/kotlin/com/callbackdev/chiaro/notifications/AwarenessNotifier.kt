@@ -142,7 +142,7 @@ object AwarenessNotifier {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
         NotificationViews.quietAtNight(builder)
         NotificationRewrite.mark(builder, now.atZone(Zone).toLocalDate(), awareness.nextEnd)
-        NotificationRewrite.expireAt(builder, awareness.endsAt, now)
+        NotificationViews.expireAt(builder, awareness.endsAt, now)
         rewriteOf?.let { NotificationRewrite.quietly(builder, it) }
         return try {
             manager.notify(id, builder.build())

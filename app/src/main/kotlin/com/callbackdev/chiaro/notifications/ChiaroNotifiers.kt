@@ -44,6 +44,8 @@ class ChiaroNotifiers(private val context: Context) : SyncNotifiers {
         units: UnitSettings
     ): Boolean = RuleNotifier.notify(context, trigger, cityLabel, report, now, units)
 
+    override fun withdrawRules(latchKeys: Set<String>) = RuleNotifier.withdraw(context, latchKeys)
+
     override suspend fun rearmSkyReminders() {
         runCatching { SkyAlarmScheduler.reschedule(context) }
     }

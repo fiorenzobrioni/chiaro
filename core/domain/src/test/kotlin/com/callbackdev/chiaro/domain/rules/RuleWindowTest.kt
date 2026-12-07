@@ -128,4 +128,35 @@ class RuleWindowTest {
         assertEquals(kept, back.single())
         assertFalse(back.single().window.always)
     }
+
+    // --- when an occurrence closes (7 dic 2026) ---
+
+    private fun end(window: RuleWindow, now: String, zone: ZoneId = rome, coords: Coordinates = milan) =
+        RuleWindows.occurrenceEnd(window, at(now), zone, coords)
+
+    @Test
+    fun `a band closes at its end, a band across midnight on the day after it began`() {
+        val commute = hours("07:00" to "09:00", "17:00" to "19:30")
+        assertEquals(at("2026-12-07T09:00"), end(commute, "2026-12-07T08:10"))
+        assertEquals(at("2026-12-07T19:30"), end(commute, "2026-12-07T18:00"))
+        val late = hours("22:00" to "02:00")
+        assertEquals(at("2026-12-08T02:00"), end(late, "2026-12-07T23:00"))
+        assertEquals(at("2026-12-08T02:00"), end(late, "2026-12-08T01:00"))
+    }
+
+    @Test
+    fun `the light closes at sunset, and at midnight where the sun does not set`() {
+        // Milan, 7 Dec: the sun sets just before five.
+        val sunset = end(RuleWindow.Daylight, "2026-12-07T12:00")!!
+        assertEquals(at("2026-12-07T00:00").toLocalDate(), sunset.toLocalDate())
+        assertTrue(sunset.toLocalTime() in LocalTime.of(16, 30)..LocalTime.of(17, 0))
+        assertEquals(at("2026-06-22T00:00"), end(RuleWindow.Daylight, "2026-06-21T01:00", oslo, tromso))
+    }
+
+    @Test
+    fun `a closed window and any hour have no end`() {
+        assertNull(end(hours("07:00" to "09:00"), "2026-12-07T12:00"))
+        assertNull(end(RuleWindow.Daylight, "2026-12-07T21:00"))
+        assertNull(end(RuleWindow.Always, "2026-12-07T12:00"))
+    }
 }

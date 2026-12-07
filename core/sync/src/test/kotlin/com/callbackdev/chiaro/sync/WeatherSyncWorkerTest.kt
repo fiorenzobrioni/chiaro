@@ -173,6 +173,11 @@ class WeatherSyncWorkerTest {
     private class FakeNotifiers : SyncNotifiers {
         /** Each rule that spoke, with the place its notification named. */
         val rules = mutableListOf<Pair<String, String>>()
+        /** The latch keys handed over to take their notifications away. */
+        val withdrawn = mutableListOf<Set<String>>()
+        override fun withdrawRules(latchKeys: Set<String>) {
+            withdrawn += latchKeys
+        }
         override fun notificationsEnabled() = true
         override fun notifyAlert(
             alert: Alert, report: WeatherReport, units: UnitSettings, warnings: PlaceWarnings?,
@@ -400,6 +405,30 @@ class WeatherSyncWorkerTest {
         assertEquals(listOf(there.id), firedThere.map { it.id })
         val firedHere = repository.firedRules(repository.historyFor(reykjavik).first())
         assertEquals(listOf(anywhere.id, here.id), firedHere.map { it.id })
+    }
+
+    /** An instant rule whose condition reads false again (7 dic 2026): its latch re-arms, and
+     * its notification is handed over to be taken away, what it said being over. */
+    @Test
+    fun `an instant rule that reads false again takes its notification away`() = runBlocking {
+        install(RecordedApi(), NoAirQuality)
+        savedPlaces(reykjavik)
+        val frost = checkNotNull(
+            ruleStore.add("Gelo", listOf(RuleCondition("current.temp_c", RuleOp.LT, -80.0)), "m")
+        )
+        val latch = RuleEngine.latchKey(reykjavik.notificationKey, frost.id)
+        ServiceLocator.ruleStateStore(context).record(
+            RuleTrigger(frost, fingerprint = null, latchKey = latch, value = -81.0, at = null)
+        )
+
+        assertEquals(ListenableWorker.Result.success(), runWorker())
+
+        assertEquals(listOf(setOf(latch)), notifiers.withdrawn)
+        assertTrue(ServiceLocator.ruleStateStore(context).state.first().latched.isEmpty())
+        // A run with nothing re-armed hands nothing over.
+        notifiers.withdrawn.clear()
+        assertEquals(ListenableWorker.Result.success(), runWorker())
+        assertTrue(notifiers.withdrawn.isEmpty())
     }
 
     /** A place removed: its rule goes off at the first run, keeps its place, and is read on no

@@ -393,4 +393,41 @@ class RuleEngineTest {
             evaluate(cold, state = RuleEngineState(latched = setOf(latchKey))).unlatch
         )
     }
+
+    // --- when what a notification says is over (7 dic 2026) ---
+
+    @Test
+    fun `each trigger says when what it spoke for is over`() {
+        val day = { text: String -> LocalDateTime.parse(text) }
+        // A fact about today: the midnight that closes today. About tomorrow: tomorrow's.
+        val uv = rule(RuleCondition("today.uv_max", RuleOp.GTE, 1.0))
+        assertEquals(day("2023-10-28T00:00"), evaluate(uv).triggers.single().until)
+        val mild = rule(RuleCondition("tomorrow.high_c", RuleOp.GTE, 15.0))
+        assertEquals(day("2023-10-29T00:00"), evaluate(mild).triggers.single().until)
+        // The next hours: the end of the half-day it was said in.
+        val warm = rule(RuleCondition("next_6h.temp_c_max", RuleOp.GTE, 19.0))
+        assertEquals(day("2023-10-28T00:00"), evaluate(warm).triggers.single().until)
+        assertEquals(day("2023-10-27T12:00"), evaluate(warm, at = now.withHour(10)).triggers.single().until)
+        // Hours of the reader's own: the end of the band, across midnight included.
+        val inBand = rule(RuleCondition("current.temp_c", RuleOp.GT, 15.0), window = band(7, 9))
+        assertEquals(day("2023-10-27T09:00"), evaluate(inBand, at = now.withHour(8)).triggers.single().until)
+        val late = rule(RuleCondition("current.temp_c", RuleOp.GT, 15.0), window = band(22, 2))
+        assertEquals(day("2023-10-28T02:00"), evaluate(late, at = now.withHour(23)).triggers.single().until)
+        // The light: New York's sunset, just before six.
+        val bike = rule(RuleCondition("current.temp_c", RuleOp.GTE, 12.0), window = RuleWindow.Daylight)
+        val sunset = evaluate(bike).triggers.single().until!!
+        assertTrue(sunset > now.withHour(17).withMinute(30) && sunset < now.withHour(18).withMinute(30))
+        // A fact about the day in a band stays for its date: told at five, still today's at ten.
+        val early = rule(
+            RuleCondition("today.uv_max", RuleOp.GTE, 1.0),
+            window = band(5, 6)
+        )
+        assertEquals(day("2023-10-28T00:00"), evaluate(early, at = now.withHour(5)).triggers.single().until)
+    }
+
+    @Test
+    fun `an instant rule has no end of its own, its notification goes with the latch`() {
+        val warm = rule(RuleCondition("current.temp_c", RuleOp.GT, 15.0))
+        assertNull(evaluate(warm).triggers.single().until)
+    }
 }

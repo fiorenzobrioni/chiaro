@@ -14,7 +14,6 @@ import com.callbackdev.chiaro.domain.sky.SkyJobCatalog
 import com.callbackdev.chiaro.domain.sky.SkyVerdict
 import com.callbackdev.chiaro.domain.sky.SkyVerdictKind
 import com.callbackdev.chiaro.ui.sky.SkyText
-import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -38,6 +37,11 @@ import java.time.format.DateTimeFormatter
  *
  * One channel, one notification id per job: a second reminder for the same moment
  * replaces the first instead of stacking.
+ *
+ * It says the time and not how long to wait (7 dic 2026, the committente): «Tra 30 minuti»
+ * was true at the instant it was posted and wrong at every later reading, and a reminder is
+ * read when the reader looks. It leaves the shade when its moment is over ([over],
+ * [com.callbackdev.chiaro.domain.sky.SkyReminderPlanner.over]), on the system's timer.
  */
 object SkyNotifier {
 
@@ -55,7 +59,9 @@ object SkyNotifier {
         zone: ZoneId,
         verdict: SkyVerdict?,
         now: Instant,
-        picture: Bitmap? = null
+        picture: Bitmap? = null,
+        /** When the moment is over, and the notification leaves; null leaves it to the reader. */
+        over: Instant? = null
     ): Boolean {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return false
@@ -84,6 +90,7 @@ object SkyNotifier {
             .setContentIntent(openApp(context, notificationId(jobId)))
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_EVENT)
+        NotificationViews.expireAt(builder, over, now)
         // The moment's sky, when the receiver could draw it: one bitmap for both grounds,
         // because a picture of the sky has no dress to change with the shade.
         picture?.let {
@@ -106,9 +113,12 @@ object SkyNotifier {
     }
 
     /**
-     * The two facts the reminder is made of: "Tra 30 minuti, alle 18:32" and "Bello,
-     * nuvole 8%". Joined by a dot when the notification has one line, stacked when it
-     * has more — same words either way, so the two forms cannot drift.
+     * The two facts the reminder is made of: «Alle 18:32» and «Bello, nuvole 8%». Joined by
+     * a dot when the notification has one line, stacked when it has more — same words
+     * either way, so the two forms cannot drift. A moment on another day than the one the
+     * reminder is posted on (a one-day lead, a three-hour lead past midnight) is named by its
+     * day, «Martedì alle 18:32»: the time alone would read as today's, and «domani» would be
+     * wrong by the morning.
      */
     private fun lines(
         context: Context,
@@ -117,10 +127,16 @@ object SkyNotifier {
         verdict: SkyVerdict?,
         now: Instant
     ): List<String> {
-        val minutes = Duration.between(now, occurrenceAt).toMinutes().coerceAtLeast(0).toInt()
-        val time = occurrenceAt.atZone(zone).format(clockFormat(context))
-        val lead = context.resources
-            .getQuantityString(R.plurals.sky_notification_in, minutes, minutes, time)
+        val moment = occurrenceAt.atZone(zone)
+        val time = moment.format(clockFormat(context))
+        val lead = if (moment.toLocalDate() == now.atZone(zone).toLocalDate()) {
+            context.getString(R.string.sky_notification_at, time)
+        } else {
+            val locale = context.resources.configuration.locales[0]
+            val day = moment.format(DateTimeFormatter.ofPattern("EEEE", locale))
+                .replaceFirstChar { it.titlecase(locale) }
+            context.getString(R.string.sky_notification_day_at, day, time)
+        }
         return listOfNotNull(lead, verdict?.let { verdictLine(context, it) })
     }
 

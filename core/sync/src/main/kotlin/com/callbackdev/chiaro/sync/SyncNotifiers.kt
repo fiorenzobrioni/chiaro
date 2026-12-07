@@ -52,6 +52,13 @@ interface SyncNotifiers {
         units: UnitSettings
     ): Boolean
 
+    /**
+     * The notifications of the instant rules whose condition reads false again, by latch key
+     * ([com.callbackdev.chiaro.domain.rules.RuleEvaluation.unlatch]), taken out of the shade
+     * (7 dic 2026): what they said is over. Nothing by default.
+     */
+    fun withdrawRules(latchKeys: Set<String>) = Unit
+
     /** Re-arm the sky reminder alarm: the periodic run is its safety net — an alarm
      * lost to a force-stop comes back at the next fetch instead of never. */
     suspend fun rearmSkyReminders()

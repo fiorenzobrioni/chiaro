@@ -547,6 +547,13 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   dice «Oggi:» e «bollettino di ieri», e sparisce alla mezzanotte dopo il suo ultimo giorno con un
   livello. Una notifica cancellata a mano che non ritorna.
 
+- [ ] **Le altre notifiche se ne vanno alla loro ora, sul telefono** («Ogni notifica se ne va
+  quando quel che dice è finito», qui sotto, 7 dic 2026): una «Pioggia in arrivo» che sparisce
+  quando la pioggia annunciata è finita; il riepilogo della mattina a mezzanotte, quello della
+  sera alla mezzanotte che apre il giorno di cui parla; una regola su `current.*` che se ne va alla
+  sincronizzazione dopo che la condizione è tornata falsa; un promemoria del cielo che dice «Alle
+  18:32» (o il giorno, con l'anticipo di un giorno) e sparisce alla fine del suo momento.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -696,3 +703,67 @@ dopo e dopo una finestra finita, muta e con l'ora di prima; lasciata com'è se a
 non resta niente; mai riportata se cancellata), `OfficialWarningsStepTest` e `AwarenessStepTest`
 (il job passa ogni luogo e ogni regione, non con l'interruttore spento né in un giro che non
 parla). Sul telefono resta da vedere (in «Aperto»). DESIGN §8.17 e il CHANGELOG lo dicono.
+
+## Ogni notifica se ne va quando quel che dice è finito (committente, 7 dic 2026)
+
+Dopo «Le notifiche degli avvisi restano vere finché restano nel pannello», qui sopra, il
+committente ha chiesto di verificare se altre notifiche dell'app andassero impostate con una
+scadenza. Proposta una tabella, una riga per notifica con la sua scadenza; risposta: «Procedi
+così, e per il cielo lascia solo l'orario».
+
+**Cosa entra.** Il timer è lo stesso degli avvisi (`setTimeoutAfter`, ora in
+`NotificationViews.expireAt`): del sistema, l'app non viene svegliata.
+
+1. **«In arrivo»** (temporale, burrasca, pioggia o neve, caldo): alla fine della sua sequenza di
+   ore, la stessa finestra che la notifica aperta dice (`AlertDetails`), cioè un'ora dopo l'inizio
+   della sua ultima ora; dove la sequenza arriva alla fine dei dati, alla fine dei dati; dove le ore
+   sono già passate sotto un report in cache, un'ora dopo l'ora dell'avviso
+   (`AlertNotifier.expiresAt`).
+2. **Il riepilogo della mattina** alla mezzanotte che chiude il suo giorno; **quello della sera**
+   alla mezzanotte che apre il giorno di cui parla: da lì «Domani» non è più vero, e la mattina
+   porta il suo riepilogo. Nel fuso del luogo, quello delle ore.
+3. **Le regole del lettore**, con quel che leggono (`RuleTrigger.until`, dato dal motore nel ramo
+   che ha deciso il fingerprint, così le due cose non si separano): su oggi alla mezzanotte; su
+   domani alla mezzanotte che chiude domani; sulle prossime ore alla fine della mezza giornata in
+   cui ha parlato (12:00 o mezzanotte); con una fascia oraria alla fine della fascia, il giorno dopo
+   per una fascia che passa la mezzanotte (`RuleWindows.occurrenceEnd`); con la luce al tramonto, e
+   alla mezzanotte dove il sole non tramonta. Sulle condizioni di adesso (`current.*`, «vento oltre
+   50 km/h») nessuna ora: la notifica si toglie al giro del job che trova la condizione falsa, quando
+   il latch si riarma (`SyncNotifiers.withdrawRules`, `RuleNotifier.withdraw`), e solo quella data
+   per quel latch, cioè per quel luogo.
+4. **Il promemoria del cielo** alla fine della sua finestra, un istante 30 minuti dopo
+   (`SkyReminderPlanner.over`); e dice **solo l'orario**: «Alle 18:32», dove diceva «Tra 30 minuti,
+   alle 18:32», vero all'istante in cui arrivava e sbagliato a ogni lettura dopo.
+
+**Le scelte, e perché.**
+
+- **Una regola su un fatto del giorno con una fascia resta per il suo giorno**, non fino alla fine
+  della fascia. La tabella diceva «con una fascia oraria alla fine della fascia», ma una regola su
+  `today.*` o `tomorrow.*` parla una volta per data (archivio 04, 26 set 2026) e di quella data:
+  «domani gelo» detto nella fascia 7–9 alle 9:01 è ancora vero, e toglierlo lì toglierebbe un avviso
+  su domani la mattina prima. Alla fine della fascia vanno le regole che leggono le ore (`next_*`)
+  o le condizioni di adesso, il cui «adesso» è quello della fascia.
+- **Il giorno, se il momento del cielo non è oggi.** Con l'anticipo di un giorno (e con tre ore
+  dopo le 21) il momento cade un altro giorno: l'orario da solo si leggerebbe come di oggi, e
+  «domani» sarebbe sbagliato dalla mattina, lo stesso problema di «Tra 30 minuti». Allora il giorno
+  della settimana: «Martedì alle 18:32» (`sky_notification_day_at`).
+- **Mezz'ora per un istante**: abbastanza per chi guardava il cielo e non il telefono, poco
+  perché il promemoria di un tramonto non si legga a sera inoltrata. Una finestra di cui non si
+  ritrova la fine resta al lettore: chiuderla a occhio potrebbe toglierla a metà della notte che
+  annuncia.
+- **Nessun risveglio in più**: il timer è del sistema, la regola su `current.*` si toglie al giro
+  che il job fa comunque, e il promemoria del cielo calcola la sua fine nell'allarme che già
+  scatta (`SkyScheduler.occurrenceAt`, che prima calcolava solo per i momenti osservabili).
+
+**Nessuna misura**: presentazione (regola del 7 dic 2026). **Nessuna richiesta in più**: il peso
+resta 9.1 chiamate a fetch.
+
+**Verificato**: `RuleEngineTest` (la fine di ogni regola: oggi, domani, prossime ore al mattino e
+al pomeriggio, fascia, fascia oltre la mezzanotte, luce, fatto del giorno in una fascia; nessuna
+fine per una regola istantanea), `RuleWindowTest` (la fine di una fascia, della luce, del giorno
+polare; nessuna fine a finestra chiusa), `SkyReminderTest` (finestra, istante, finestra senza fine),
+`AlertNotifierTest` (ogni tipo di avviso e i due riepiloghi; la sera delle 20 se ne va a mezzanotte
+sul timer), `RuleNotifierTest` (il timer; tolta con il suo latch e solo con il suo),
+`SkyNotifierTest` (l'orario, il giorno in inglese e in italiano, il timer), `WeatherSyncWorkerTest`
+(il job passa i latch riarmati, e niente in un giro che non ne riarma). Sul telefono resta da
+vedere (in «Aperto»). DESIGN §8.17 e il CHANGELOG lo dicono.

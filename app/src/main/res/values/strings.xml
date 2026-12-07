@@ -1051,10 +1051,9 @@
     <!-- The reminder as a notification -->
     <string name="sky_channel_name">Sky reminders</string>
     <string name="sky_channel_description">A heads-up shortly before the sky moments you follow</string>
-    <plurals name="sky_notification_in">
-        <item quantity="one">In %1$d minute, at %2$s</item>
-        <item quantity="other">In %1$d minutes, at %2$s</item>
-    </plurals>
+    <string name="sky_notification_at">At %1$s</string>
+    <!-- A moment on another day: «Tuesday at 18:32» -->
+    <string name="sky_notification_day_at">%1$s at %2$s</string>
 
     <!-- The moon's eight names -->
     <string name="moon_phase_new">New moon</string>

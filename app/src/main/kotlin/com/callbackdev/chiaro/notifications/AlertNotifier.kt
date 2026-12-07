@@ -85,7 +85,8 @@ object AlertNotifier {
         report: WeatherReport,
         units: UnitSettings,
         warnings: PlaceWarnings? = null,
-        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null
+        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null,
+        now: java.time.Instant = java.time.Instant.now()
     ): Boolean {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return false
@@ -123,6 +124,7 @@ object AlertNotifier {
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
         NotificationViews.quietAtNight(builder)
+        NotificationViews.expireAt(builder, expiresAt(alert, report), now)
         // The picture (23 set 2026): the rain's hours under a rain or storm alert, the
         // day under a summary — see [NotificationCharts] for why these and no others.
         // Painted only when there is something to paint; the big text above stays
@@ -141,6 +143,43 @@ object AlertNotifier {
         } catch (e: SecurityException) {
             false // POST_NOTIFICATIONS revoked between the check and the post
         }
+    }
+
+    /**
+     * When the notification has nothing left to say, and leaves the shade (7 dic 2026, the
+     * committente): «Pioggia in arrivo · Milano, ombrello verso le 16:00» at 22:00 is a past
+     * shower read as one to come.
+     *
+     * - **On the way** (severe, rain or snow, heat): at the end of the run of weather it
+     *   announces, the window its opened body says, read off the same hours; the hour after
+     *   the alert's own where those hours have elapsed under a cached report. Where the run
+     *   reaches the end of the forecast, the end is the data's.
+     * - **The morning summary** («Oggi»): at the midnight that closes its day.
+     * - **The evening summary** («Domani»): at the midnight that starts the day it is about,
+     *   when «Domani» stops being true; the morning brings its own summary.
+     *
+     * In the city's own clock, which is the one the hours are written in.
+     */
+    internal fun expiresAt(alert: Alert, report: WeatherReport): java.time.Instant? {
+        val elevation = report.location.elevationM
+        val hours = report.hourly
+        val local: java.time.LocalDateTime? = when (alert.kind) {
+            AlertKind.SEVERE -> alert.at?.let { at ->
+                val last = if (alert.bucket == AlertEngine.SevereBucket.WIND) {
+                    AlertDetails.windWindow(hours, at, elevation)?.end
+                } else {
+                    AlertDetails.severeWindow(hours, at, elevation)?.end
+                }
+                (last ?: at).plusHours(1)
+            }
+            AlertKind.PRECIPITATION -> alert.at?.let { at -> (AlertDetails.rainWindow(hours, at)?.end ?: at).plusHours(1) }
+            AlertKind.HEAT -> alert.at?.let { at -> (AlertDetails.heatWindow(hours, at)?.end ?: at).plusHours(1) }
+            AlertKind.DAILY_SUMMARY ->
+                (alert.forDate ?: report.location.localTime.toLocalDate()).plusDays(1).atStartOfDay()
+            AlertKind.EVENING_SUMMARY ->
+                (alert.forDate ?: report.location.localTime.toLocalDate().plusDays(1)).atStartOfDay()
+        }
+        return local?.atZone(report.zone())?.toInstant()
     }
 
     /** The day's sentence for a summary, in the form that fits the collapsed line. */

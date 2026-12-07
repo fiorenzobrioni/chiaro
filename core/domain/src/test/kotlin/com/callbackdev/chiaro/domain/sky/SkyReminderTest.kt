@@ -221,4 +221,18 @@ class SkyReminderTest {
             SkyReminderPolicy.decide(SkyJobCatalog.SolsticeWinter, null, notifyOnFail = false)
         )
     }
+
+    // --- when the reminder leaves the shade (7 dic 2026) ---
+
+    @Test
+    fun `a window's reminder leaves at its far end, an instant's half an hour after it`() {
+        val start = at("2026-12-07T16:20")
+        val end = at("2026-12-07T16:55")
+        assertEquals(SkyJobShape.RANGE, SkyJobCatalog.GoldenPm.shape)
+        assertEquals(end, SkyReminderPlanner.over(SkyJobCatalog.GoldenPm, start, end))
+        val sunset = SkyJobCatalog.all.first { it.shape == SkyJobShape.INSTANT }
+        assertEquals(at("2026-12-07T16:50"), SkyReminderPlanner.over(sunset, start, null))
+        // A window whose end was not found again is left to the reader.
+        assertNull(SkyReminderPlanner.over(SkyJobCatalog.GoldenPm, start, null))
+    }
 }

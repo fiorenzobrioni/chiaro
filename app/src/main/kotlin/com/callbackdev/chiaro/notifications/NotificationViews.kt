@@ -47,6 +47,18 @@ internal object NotificationViews {
 
     fun isQuiet(now: java.time.LocalTime): Boolean = now >= QuietFrom || now < QuietUntil
 
+    /**
+     * The system takes the notification away at [end] (7 dic 2026, the committente): every
+     * notification of this app speaks of a time that ends, a weather run, a day, a moment of
+     * the sky, and one left in the shade past it is a past event read as a present one. The
+     * timer is the system's (`setTimeoutAfter`): nothing of the app wakes for it. Nothing when
+     * [end] is unknown or already past.
+     */
+    fun expireAt(builder: NotificationCompat.Builder, end: java.time.Instant?, now: java.time.Instant) {
+        val millis = end?.let { java.time.Duration.between(now, it).toMillis() } ?: return
+        if (millis > 0L) builder.setTimeoutAfter(millis)
+    }
+
     val QuietFrom: java.time.LocalTime = java.time.LocalTime.of(22, 0)
     val QuietUntil: java.time.LocalTime = java.time.LocalTime.of(7, 0)
 

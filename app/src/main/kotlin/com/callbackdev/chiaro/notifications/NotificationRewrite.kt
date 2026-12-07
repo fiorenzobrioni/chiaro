@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Bundle
 import androidx.core.app.NotificationCompat
-import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 
@@ -19,8 +18,8 @@ import java.time.LocalDate
  * So each one carries the issuer's day it was written for and, for the Aeronautica's, the
  * end of its first window ([mark]); the shared job, at the run it makes anyway, writes again
  * the ones still in the shade that a new day or an ended window has made wrong ([shown],
- * [quietly]); and the system takes each away when its last hour is over ([expireAt]), with a
- * timer of its own that wakes nothing of the app.
+ * [quietly]); and the system takes each away when its last hour is over
+ * ([NotificationViews.expireAt]), with a timer of its own that wakes nothing of the app.
  */
 internal object NotificationRewrite {
 
@@ -71,11 +70,5 @@ internal object NotificationRewrite {
             .setShowWhen(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
-    }
-
-    /** The system takes the notification away at [end]; nothing when [end] is unknown or past. */
-    fun expireAt(builder: NotificationCompat.Builder, end: Instant?, now: Instant) {
-        val millis = end?.let { Duration.between(now, it).toMillis() } ?: return
-        if (millis > 0L) builder.setTimeoutAfter(millis)
     }
 }

@@ -90,5 +90,48 @@ class RuleNotifierTest {
         post("Fuori {current.temp_c} °")
         assertEquals("Fuori 21,4 °", collapsed())
     }
-}
 
+    // --- leaving the shade (7 dic 2026) ---
+
+    private fun postTrigger(latchKey: String?, until: java.time.LocalDateTime?): Notification {
+        manager.cancelAll()
+        RuleNotifier.notify(
+            context,
+            RuleTrigger(
+                rule = NotificationRule(
+                    id = 7, name = "Bici",
+                    conditions = listOf(RuleCondition("current.temp_c", RuleOp.GT, 15.0)),
+                    message = "m"
+                ),
+                fingerprint = if (latchKey == null) "f" else null, latchKey = latchKey,
+                value = 21.4, at = null, until = until
+            ),
+            cityLabel = "Milano",
+            report = sampleWeatherReport(),
+            now = LocalDate.of(2026, 9, 23).atTime(9, 0),
+            units = UnitSettings()
+        )
+        return shadowOf(manager).allNotifications.single()
+    }
+
+    @Test
+    fun `a rule's notification leaves when what it spoke for is over, on the system's timer`() {
+        val posted = postTrigger(latchKey = null, until = LocalDate.of(2026, 9, 23).atTime(12, 0))
+        assertEquals(java.time.Duration.ofHours(3).toMillis(), posted.timeoutAfter)
+        // An instant rule has no end of its own: no timer.
+        assertEquals(0L, postTrigger(latchKey = "k:7", until = null).timeoutAfter)
+    }
+
+    @Test
+    fun `an instant rule's notification goes when its latch does, and only its own`() {
+        postTrigger(latchKey = "milano:7", until = null)
+        RuleNotifier.withdraw(context, setOf("torino:7"))
+        assertEquals(1, manager.activeNotifications.size)
+        RuleNotifier.withdraw(context, setOf("milano:7"))
+        assertTrue(manager.activeNotifications.isEmpty())
+        // A rule's notification with no latch is never taken away by one.
+        postTrigger(latchKey = null, until = LocalDate.of(2026, 9, 23).atTime(12, 0))
+        RuleNotifier.withdraw(context, setOf("milano:7"))
+        assertEquals(1, manager.activeNotifications.size)
+    }
+}

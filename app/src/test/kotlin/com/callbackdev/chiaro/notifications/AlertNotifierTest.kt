@@ -123,6 +123,34 @@ class AlertNotifierTest {
     private fun collapsed() = extras().getString(Notification.EXTRA_TEXT).orEmpty()
     private fun expanded() = extras().getCharSequence(Notification.EXTRA_BIG_TEXT).toString()
 
+    // --- leaving the shade when its time is over (7 dic 2026) -------------------------------
+
+    /**
+     * The rain on the way at 14:00 tomorrow is a run of three hours (14, 15, 16): its
+     * notification leaves at 17:00, when the umbrella has nothing left to do. A morning
+     * summary leaves at the midnight closing its day, an evening one at the midnight that
+     * starts the day it calls «Domani».
+     */
+    @Test
+    fun `each notification leaves the shade when what it says is over`() {
+        val rain = Alert(AlertKind.PRECIPITATION, "f", "Milano", WeatherCondition(63), at = tomorrow.atTime(14, 0), precipPct = 80)
+        assertEquals(tomorrow.atTime(17, 0).atZone(zone).toInstant(), AlertNotifier.expiresAt(rain, report()))
+        // An hour already gone from a cached report: the hour after the alert's own.
+        val gone = rain.copy(at = today.atTime(9, 0))
+        assertEquals(today.atTime(10, 0).atZone(zone).toInstant(), AlertNotifier.expiresAt(gone, report()))
+        val morning = Alert(AlertKind.DAILY_SUMMARY, "f", "Milano", cloudy, forDate = today)
+        assertEquals(tomorrow.atStartOfDay(zone).toInstant(), AlertNotifier.expiresAt(morning, report()))
+        assertEquals(tomorrow.atStartOfDay(zone).toInstant(), AlertNotifier.expiresAt(evening(), report()))
+    }
+
+    @Test
+    fun `the evening summary posted at 20 leaves at midnight, on the system's timer`() {
+        manager.cancelAll()
+        val eight = today.atTime(20, 0).atZone(zone).toInstant()
+        AlertNotifier.notify(context, evening(), report(), UnitSettings(), now = eight)
+        assertEquals(java.time.Duration.ofHours(4).toMillis(), shadowOf(manager).allNotifications.last().timeoutAfter)
+    }
+
     // --- what falls is said (17 nov 2026): the hour's own state, not «rain» for everything ---
 
     @Test

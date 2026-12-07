@@ -4446,6 +4446,23 @@ notification to remove. What changed is **when** they speak:
   Protezione Civile's at the midnight closing its last graded day. The timer is the system's,
   so nothing of the app wakes for it, and the rewrite rides on the job's run: no wake-up of its
   own. Between midnight and the first run after it the old words stand; it is night.
+- **Every other notification leaves when what it says is over** (7 dic 2026, the committente),
+  on the same system timer, so nothing of the app wakes for it: «In arrivo» (rain, storm, gale,
+  heat) at the end of its run of hours, and an open-ended run (the data stop before the
+  weather does) at the end of the forecast in hand; the morning summary at the midnight closing
+  its day; the evening one at the midnight that starts the day it is about, when that day's
+  morning summary takes over. The reader's rules: one on today at midnight, one on tomorrow at
+  the midnight closing tomorrow, one on the next hours at the end of the half-day it spoke in,
+  one with hours of its own at the end of the band (the sunset, for «con la luce»), except a
+  rule on a day's facts, which stays for its date: «domani gelo» said in a 7–9 band is still
+  tomorrow's at ten. A rule on the conditions of now (`current.*`, «vento oltre 50 km/h») has
+  no hour: its notification is taken away at the run that finds the condition false again,
+  when its latch re-arms, and only the one posted for that place. A sky reminder at the end of
+  its window, an instant 30 minutes after it; a window whose end could not be found again stays.
+  The sky reminder says the time and not the wait: «Alle 18:32», where it said «Tra 30 minuti,
+  alle 18:32», true when posted and wrong at every later reading; a moment on another day says
+  its day («Martedì alle 18:32»: the time alone would read as today's, «domani» would be wrong
+  by the morning).
 - **A fact about today speaks once, from 06:00** (rules on `today.*`).
 - **A fact about tomorrow speaks once for its date, from 12:00 the day before** (rules on
   `tomorrow.*`, 15.9, 29 Oct 2026). In the morning the summary says today and the reader plans

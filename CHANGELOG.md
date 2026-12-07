@@ -349,6 +349,17 @@ sections are a normal size and live here alone.
   dismissed never comes back. And each leaves the shade by itself once its last hour is over: the
   Aeronautica's when its last window ends, the Protezione Civile's at the midnight that closes
   its last day with a level, on a timer of the system's: the app is never woken for any of this.
+- **Every notification leaves the shade when what it says is over**, on the same timer of the
+  system's. «Rain on the way» goes when the rain it announced has stopped, and so do the storm,
+  the gale and the heat; the morning summary at midnight; the evening summary at the midnight
+  that starts the day it is about. Your own rules go with what they read: one on today at
+  midnight, one on tomorrow at the end of tomorrow, one on the next hours at the end of the
+  morning or the afternoon it spoke in, one with hours of its own at the end of its band; one
+  on the conditions of now («wind over 50 km/h») when the condition is no longer true. A sky
+  reminder goes when its moment is over, half an hour after it for a moment with no length.
+- **A sky reminder says the time, not the wait.** «At 18:32», where it said «In 30 minutes, at
+  18:32», which was wrong a minute later; a moment on another day says its day («Tuesday at
+  18:32»).
 - **Notifications break their lines between phrases.** Opened in the shade, a line too long
   for the phone no longer wraps wherever the width ends («Tonight a low of -1° around 04:00 ·
   Freezing:» over «ice on the glass by morning»): it is stacked where its phrases meet, the
