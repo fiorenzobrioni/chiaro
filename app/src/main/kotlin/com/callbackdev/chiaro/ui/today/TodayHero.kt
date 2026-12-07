@@ -268,14 +268,27 @@ internal fun CanvasHeader(
                 // down. The feels-like joins it only when it says something (§1.2): "21° /
                 // feels like 21°" is a number with nothing to do about it, and a degree apart
                 // is where a body starts to notice.
+                //
+                // From sunset to midnight it says the night and tomorrow in the day's place
+                // (committente, 7 dic 2026, [Tonight]): by then the high is over and the low was
+                // often the morning's, so the line spoke of what had passed.
                 val day = content.week.firstOrNull { it.forecast.date == content.now.toLocalDate() }?.forecast
+                val tonight = content.tonight
                 val figures = listOfNotNull(
-                    day?.let {
+                    if (tonight != null) {
                         stringResource(
-                            R.string.hero_high_low,
-                            Formats.temperature(it.highC, units.temperature, locale),
-                            Formats.temperature(it.lowC, units.temperature, locale)
+                            R.string.hero_tonight_tomorrow,
+                            Formats.temperature(tonight.lowC, units.temperature, locale),
+                            Formats.temperature(tonight.tomorrowHighC, units.temperature, locale)
                         )
+                    } else {
+                        day?.let {
+                            stringResource(
+                                R.string.hero_high_low,
+                                Formats.temperature(it.highC, units.temperature, locale),
+                                Formats.temperature(it.lowC, units.temperature, locale)
+                            )
+                        }
                     },
                     if (kotlin.math.abs(current.feelsLikeC - current.tempC) >= FeelsLikeMinDeltaC) {
                         stringResource(

@@ -153,9 +153,7 @@ private fun WeekRow(
         rainLine = shape.rainLine,
         skyFrom = if (isToday) content.sky.nowFraction else 0f,
         elevationM = content.report.location.elevationM,
-        // Today's sentence is the hero's, at the top of the page: its row says none. The last
-        // three rows say what falls without its part of the day.
-        sentence = !isToday,
+        // The last three rows say what falls without its part of the day.
         sentenceTimed = lead <= OpenDaySentence.TIMED_UNTIL_LEAD
     )
 }
@@ -197,8 +195,6 @@ private fun WeekRow(
     skyFrom: Float = 0f,
     /** The place's height, for the snow line's two questions (14.8); null reads as the sea. */
     elevationM: Double? = null,
-    /** Whether the open day starts with its sentence (31 ott 2026): every row but today's. */
-    sentence: Boolean = false,
     /** Whether its falls say their part of the day: up to the third day. */
     sentenceTimed: Boolean = true
 ) {
@@ -279,7 +275,10 @@ private fun WeekRow(
             exit = ChiaroMotion.exit(reduced)
         ) {
             Column(modifier = Modifier.padding(bottom = OpenDayBottom)) {
-                if (sentence) OpenDayLine(day, sentenceTimed)
+                // Every open day starts with its sentence (31 ott 2026), today's too since
+                // 7 dic 2026 (PLANNING, «La frase sulla riga di oggi e la riga della sera
+                // dell'hero»): on its hours still ahead, the rest of the day its row is.
+                OpenDayLine(day, sentenceTimed, rest = isToday)
                 DayFacts(
                     forecast = f, units = units, locale = locale, elevationM = elevationM,
                     storm = day.storm, stormTimed = sentenceTimed
@@ -312,12 +311,19 @@ private fun WeekRow(
  * open day's first line, not a second headline. [timed] is whether what falls says its part
  * of the day (up to the third day, [OpenDaySentence.TIMED_UNTIL_LEAD]). Nothing to say draws
  * nothing (§1.1).
+ *
+ * [rest] is today's row (7 dic 2026): the same sentence on the hours still ahead, whose sky
+ * that holds is «per il resto della giornata», since by then «tutto il giorno» is not true.
  */
 @Composable
-private fun OpenDayLine(day: WeekDay, timed: Boolean) {
+private fun OpenDayLine(day: WeekDay, timed: Boolean, rest: Boolean) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val text = remember(day, timed, context) {
-        OpenDaySentenceText.of(context, OpenDaySentence.of(day.forecast.condition.wmoCode, day.hours, timed, day.storm, day.frost))
+    val text = remember(day, timed, rest, context) {
+        OpenDaySentenceText.of(
+            context,
+            OpenDaySentence.of(day.forecast.condition.wmoCode, day.hours, timed, day.storm, day.frost),
+            rest = rest
+        )
     } ?: return
     Text(
         text = text,

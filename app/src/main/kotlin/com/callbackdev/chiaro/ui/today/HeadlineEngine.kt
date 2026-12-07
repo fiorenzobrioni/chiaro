@@ -540,9 +540,17 @@ object HeadlineEngine {
      *   [yesterdayHighC] — yesterday's high as the history last wrote it — the peak says
      *   how far today is from yesterday instead of its hour, from three degrees. Past the
      *   peak, on a night whose ground freezes under an air over zero, the ground frost in
-     *   tomorrow's range's place (Fase 19.3, 2 dic 2026).
+     *   tomorrow's range's place (Fase 19.3, 2 dic 2026). With [tomorrowShown] — the hero
+     *   already prints tomorrow's high under the sky's word, from sunset ([Tonight], 7 dic
+     *   2026) — tomorrow's range is not said: the same number twice in four lines. The frost
+     *   stays, which is no number; the evening's summary, which has no such line, keeps it all.
      */
-    fun calm(report: WeatherReport, now: LocalDateTime, yesterdayHighC: Double? = null): Headline.Calm? {
+    fun calm(
+        report: WeatherReport,
+        now: LocalDateTime,
+        yesterdayHighC: Double? = null,
+        tomorrowShown: Boolean = false
+    ): Headline.Calm? {
         val hours = report.hourly
         if (hours.isEmpty()) return null
         val today = now.toLocalDate()
@@ -596,7 +604,7 @@ object HeadlineEngine {
                 // has said «Gelo» on the ladder already, and the quiet sentence is not asked.
                 MorningFrost.ahead(hours, now)?.takeUnless { it.airFreezes }
                     ?.let { Headline.Calm.Warmth.Frost(ongoing = !it.from.isAfter(now)) }
-                    ?: report.daily.firstOrNull { it.date == today.plusDays(1) }
+                    ?: report.daily.takeUnless { tomorrowShown }?.firstOrNull { it.date == today.plusDays(1) }
                         ?.let { Headline.Calm.Warmth.Tomorrow(lowC = it.lowC, highC = it.highC) }
             }
 

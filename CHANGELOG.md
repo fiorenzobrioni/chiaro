@@ -141,6 +141,14 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **In the evening the hero looks at the night.** From sunset to midnight the line under the
+  sky's word no longer says the day's high and low, which by then are behind you, but tonight's
+  low and tomorrow's high: «Stanotte 3° · domani 11°» (in English «Tonight 3° · tomorrow 11°»).
+  On a quiet evening the sentence under it no longer repeats tomorrow's range. Where the sun does
+  not set, the day's line stays.
+- **Today's row has its sentence.** Opened, it starts like the other six days, with the shape of
+  what is left of the day: «Sereno nel pomeriggio, coperto in serata», «Coperto, pioggia in
+  serata», «Sereno per il resto della giornata».
 - **A light shower that is not likely is said as possible.** An hour of light showers under a
   60% chance now reads «Showers possible» («Rovesci possibili») with a drawing of its own, the
   showers' sun and cloud with two light drops instead of three, where it said «Showers»: against the airports' reports such an hour saw rain about

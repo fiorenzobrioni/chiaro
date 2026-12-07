@@ -557,6 +557,17 @@ class HeadlineEngineTest {
         }
     }
 
+    /** From sunset the hero prints tomorrow's high under the sky's word (7 dic 2026, [Tonight]):
+     * the quiet sentence does not say it again, and with no dry spell to name it says nothing. */
+    @Test
+    fun `with tomorrow on the hero's line, the quiet sentence leaves tomorrow's range out`() {
+        val cooling = List(10) { i -> Hour(clear, 10, tempC = 20.0 - i) }
+        val calm = HeadlineEngine.calm(calmReport(cooling, clear, clear, clear, clear), now, tomorrowShown = true)!!
+        assertNull(calm.warmth)
+        assertEquals(Headline.Calm.Dry.Days(4), calm.dry)
+        assertNull(HeadlineEngine.calm(calmReport(cooling, clear, clear), now, tomorrowShown = true))
+    }
+
     @Test
     fun `nothing true to say is still nothing`() {
         // One day of forecast, past its peak: no spell to name and no tomorrow.

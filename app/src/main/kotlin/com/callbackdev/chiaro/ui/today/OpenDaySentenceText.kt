@@ -20,10 +20,14 @@ import java.util.Locale
  */
 object OpenDaySentenceText {
 
-    fun of(context: Context, sentence: OpenDaySentence.Sentence?): String? {
+    /**
+     * [rest] is today's row (7 dic 2026), read on its hours still ahead: a sky that holds is
+     * «sereno per il resto della giornata», never «tutto il giorno» over a morning gone by.
+     */
+    fun of(context: Context, sentence: OpenDaySentence.Sentence?, rest: Boolean = false): String? {
         sentence ?: return null
         val locale = Locale.getDefault()
-        val clauses = sky(context, sentence.sky, alone = sentence.falls.isEmpty() && sentence.storm == null) +
+        val clauses = sky(context, sentence.sky, alone = sentence.falls.isEmpty() && sentence.storm == null, rest = rest) +
             sentence.falls.map { fall(context, it) } +
             listOfNotNull(sentence.storm?.let { storm(context, it.parts, it.timed) }) +
             // The morning's ground frost (19.3), the very last clause: «brina al mattino».
@@ -78,12 +82,14 @@ object OpenDaySentenceText {
         parts.singleOrNull()?.let { context.getString(R.string.headline_storm_brief, context.getString(inPart(it))) }
             ?: context.getString(R.string.headline_storm_brief_today)
 
-    /** The sky's clauses. A sky that holds all day is «tutto il giorno» on its own, and its
-     * bare word in front of what falls: «Coperto, pioggia nel pomeriggio». */
-    private fun sky(context: Context, sky: List<Sky>, alone: Boolean): List<String> {
+    /** The sky's clauses. A sky that holds all day is «tutto il giorno» on its own («per il
+     * resto della giornata» on today's row, [rest]), and its bare word in front of what falls:
+     * «Coperto, pioggia nel pomeriggio». */
+    private fun sky(context: Context, sky: List<Sky>, alone: Boolean, rest: Boolean): List<String> {
         if (sky.size == 1) {
             val word = word(context, sky.single().code)
-            return listOf(if (alone) context.getString(R.string.day_sentence_all_day_of, word) else word)
+            val holds = if (rest) R.string.day_sentence_rest_of_day_of else R.string.day_sentence_all_day_of
+            return listOf(if (alone) context.getString(holds, word) else word)
         }
         return sky.mapIndexed { i, stretch ->
             val word = word(context, stretch.code)

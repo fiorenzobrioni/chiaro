@@ -47,7 +47,7 @@ fetched, and says how old that data is.
   </tr>
 </table>
 
-<p align="center"><img src="docs/screenshots/today-night.png" width="384" alt="Today at 19:00 in the dark theme: a night of broken cloud over Milan, the moon a day before full low among the clouds, then 7 degrees, Mostly clear, the day's high and low, the line that says it is estimated from the forecast, the sentence about tomorrow and the daylight ribbon with its dot past sunset"><br><sub><b>At night</b>: the stars that are there, the moon as it looks</sub></p>
+<p align="center"><img src="docs/screenshots/today-night.png" width="384" alt="Today at 19:00 in the dark theme: a night of broken cloud over Milan, the moon a day before full low among the clouds, then 7 degrees, Mostly clear, tonight's low and tomorrow's high (the day's high and low are behind it by then), the line that says it is estimated from the forecast, the sentence about tomorrow and the daylight ribbon with its dot past sunset"><br><sub><b>At night</b>: the stars that are there, the moon as it looks</sub></p>
 
 <p align="center"><img src="docs/screenshots/today-foldable.png" width="520" alt="Today on an open foldable: the tabs on a rail at the left, the veiled sky across the whole page with the temperature, the day's high and low, its sentence and the daylight ribbon over the left half, then two panes under it, the next hours and the rest of the day on the left, the week on the right"><br><sub><b>On a foldable or a tablet</b>: the sky across the page, today on the left, the week on the right</sub></p>
 

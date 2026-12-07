@@ -37,6 +37,29 @@ class OpenDaySentenceTextTest {
         assertEquals("Sereno tutto il giorno", text(Sentence(listOf(Sky(WmoCode.CLEAR.code, allDay)), emptyList())))
     }
 
+    /**
+     * Today's row (7 dic 2026) is read on the hours still ahead: a sky that holds is «per il resto
+     * della giornata», since by the afternoon «tutto il giorno» would take in a morning gone by.
+     * Stretches and falls keep their parts, which are the parts left.
+     */
+    @Test
+    fun `today's row holds for the rest of the day`() {
+        val rest = listOf(DayPart.AFTERNOON, DayPart.EVENING)
+        assertEquals(
+            "Sereno per il resto della giornata",
+            OpenDaySentenceText.of(context, Sentence(listOf(Sky(WmoCode.CLEAR.code, rest)), emptyList()), rest = true)
+        )
+        assertEquals(
+            "Coperto, pioggia in serata",
+            OpenDaySentenceText.of(context, Sentence(listOf(Sky(WmoCode.OVERCAST.code, rest)), listOf(rain(DayPart.EVENING))), rest = true)
+        )
+        val turning = listOf(Sky(WmoCode.CLEAR.code, listOf(DayPart.AFTERNOON)), Sky(WmoCode.OVERCAST.code, listOf(DayPart.EVENING)))
+        assertEquals(
+            "Sereno nel pomeriggio, coperto in serata",
+            OpenDaySentenceText.of(context, Sentence(turning, emptyList()), rest = true)
+        )
+    }
+
     /** The morning's ground frost (Fase 19.3, 2 dic 2026): the last clause, tomorrow's row only. */
     @Test
     fun `the morning's frost is the last clause`() {
