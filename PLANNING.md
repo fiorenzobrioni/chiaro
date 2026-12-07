@@ -567,7 +567,8 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   Medium»), il numero che regge accanto (33 sp); «Cavenago di Brianza» con la posizione intero sul
   4×1 di «In parole»; «A colpo d'occhio» 4×2 con il nome alla
   stessa altezza; una card con i dati vecchi («Aggiornato…» intero, anche con il testo grande del
-  telefono); «In parole» 4×1 con l'icona accesa.
+  telefono); «In parole» 4×1 con l'icona accesa. Con TalkBack (qui sotto, «La review del giorno»):
+  sulle card a una riga e sul 4×2 con le ore il nome si legge per primo, poi il numero, poi la frase.
 
 ### Da decidere: se e quando
 
@@ -949,3 +950,53 @@ per il resto del giorno», «Livello arancione per vento · Lombardia»…); in 
 grafica nativa: con quella finta di Robolectric ogni testo sta su una riga); le card disegnate e
 guardate; `widgets.png` del README rigenerata e guardata; la suite intera e il lint. Da provare sul
 telefono: la casella in «Aperto».
+
+## La review del giorno: il nome letto per primo, e le ore del 4×2 (committente, 7 dic 2026)
+
+Il committente: «Intanto fai una review di controllo dell'implementazione fatta in questa
+sessione». Rilette le quattro modifiche del giorno (il margine superiore, il nome in Medium, la
+frase che non si taglia, la correzione del lint) e quella di Tempo (la data in Medium).
+
+**Trovato.**
+
+1. **TalkBack leggeva il nome per ultimo** sulle card a una riga e sul 4×2 con le ore: «6°, Domani
+   ombrello dalle 21:00, Milano», dove ogni altra card dice prima il posto. Lo aveva introdotto il
+   margine superiore della mattina: il nome era disegnato sopra il blocco del numero, ultimo figlio
+   del suo box, e Android consegna a un lettore di schermo le viste di un contenitore ordinate per
+   dove stanno e, a parità, prima la più alta; il blocco cominciava più in alto del nome ed era più
+   alto. Non si corregge con l'ordine dei figli: si corregge mettendo il nome nel flusso.
+2. **Il push di «La frase non si taglia più» era partito con il lint rosso** (`WrongConstant` su
+   `setBreakStrategy`: la costante di `Layout` al posto di quella di `LineBreaker`): il comando
+   concatenava il push senza guardare l'esito. Corretto subito dopo, e da allora il push parte solo
+   se la suite e il lint sono verdi.
+3. **Il resto regge**: i margini a 14 dp, il bilancio delle righe del 4×2 con le ore, i test del
+   piano, il Medium dentro i 168 dp della colonna del nome, l'ordine di inizializzazione della card
+   di Tempo. Due cose minime lasciate come sono: `placeLineWidth` non ha più chiamanti, e la frase
+   si compone anche quando è spenta (una stringa, nessun disegno).
+
+**Deciso.**
+
+1. **Il nome nel flusso della colonna** (`RowLeading`, al posto di `RowPlace` e `PlaceLineRoom`): uno
+   spazio fino al margine, il nome, e sotto, in un box che prende il resto, il numero centrato con i
+   6 dp d'aria sotto. Il centro è quello di prima ma per una cosa: prima il posto del nome era la
+   stima della sua riga (21,12 dp a 16 sp), ora è la riga vera del carattere (21,5 nel Roboto dei
+   test), e il numero sta 1 dp più in basso nelle immagini del README. Il nome non si muove.
+2. **Sul 4×2 con le ore la colonna non si allunga alla riga** (`NowHeroRow`, `cardHigh = false`):
+   Glance trasforma un contenitore che avvolge il contenuto in uno che riempie appena un figlio
+   riempie, e la riga in alto si prendeva la card e spingeva le ore fuori (visto nell'immagine del
+   README, rigenerata durante la correzione). Lì la colonna è alta quanto il suo contenuto e la
+   riga la centra, come centrava il blocco prima: il nome resta al margine finché la colonna è la
+   più alta della riga, che è il caso del 4×2 di riferimento.
+3. **Un test lo tiene** (`WidgetReadingOrderTest`): le card composte dalla registrazione di Milano
+   nelle `RemoteViews` che riceve un launcher, applicate a una vista attaccata a una finestra, lette
+   nell'ordine che la piattaforma dà a un servizio di accessibilità: il nome per primo su «A colpo
+   d'occhio» e «In parole» a quattro e a due celle, e sul 4×2 con le ore il nome, poi il numero, e
+   ogni testo dentro la card (le ore spinte fuori c'erano ancora nell'albero: solo la posizione le
+   tradiva).
+
+**Nessuna misura dei dati**: accessibilità e presentazione. **Verificato**: il test nuovo, che sul
+codice della mattina leggeva il nome per ultimo; `widgets.png` del README rigenerata, confrontata
+pixel per pixel con quella di prima (il numero 1 dp più in basso sulle card a una riga, la frase del
+4×2 di un pixel; l'icona delle 11:00 ora uguale a quella delle 12:00, che è lo stesso disegno: prima
+la cache del disegno la sfocava) e guardata; la suite intera e il lint. Da provare sul telefono: la
+casella in «Aperto», ora con TalkBack.

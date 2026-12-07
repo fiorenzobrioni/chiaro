@@ -113,8 +113,11 @@ private fun TodayContent(
             wide = wide,
             warning = warning,
             // The card pads the snug 6 above the row; the place's line goes the rest of the
-            // way to the family's inset, as on the four-by-one ([RowPlace]).
-            placeTop = RowPlaceTop - WidgetCardPaddingSnug
+            // way to the family's inset, as on the four-by-one ([RowLeading]).
+            placeTop = RowPlaceTop - WidgetCardPaddingSnug,
+            // Its height is its content's: a leading column stretched to the row would make
+            // the row fill the card, and the strip would be pushed out of it.
+            cardHigh = false
         )
 
         // The strip hangs from the bottom; whatever the grant leaves beyond the budget

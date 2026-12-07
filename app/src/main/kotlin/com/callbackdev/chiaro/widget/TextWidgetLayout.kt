@@ -178,8 +178,8 @@ internal fun textRowHeroSp(size: DpSize, fontScale: Float, stale: Boolean): Floa
  * (measured on the committente's screenshot, the four cards side by side).
  *
  * So the block keeps, above the number, the place's line and the 8dp down to that inset; the
- * place itself is drawn over the block at the inset ([RowPlace]), and the number takes what
- * is left. **The number pays the 8dp**: on the reference 85dp row it goes from 39.3sp to
+ * place stands at the inset, the number centred under it ([RowLeading]), and the number takes
+ * what is left. **The number pays the 8dp**: on the reference 85dp row it goes from 39.3sp to
  * 33.2, about the family's own hero (34sp, [WidgetType.Hero]), and its glyph from 51.9dp to
  * 43.9. Its baseline stays where it was, ~16dp over the card's bottom edge, which is where the
  * family's last lines stand: the card now has the family's two margins, top and bottom. The

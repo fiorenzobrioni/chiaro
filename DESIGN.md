@@ -1752,9 +1752,14 @@ committente, with the four-by-one over the family's cards on the home screen: «
 il margine superiore sia uguale a quello delle app gemelle»). Every card of the family writes its
 label from the top of the words' 14dp inset, and a home screen reads those labels as one line; a
 one-row card centred its place and its number as one block in the snug 6dp, so its place stood
-~6dp higher than the labels beside it. The place is now drawn over the block at 14dp
-(`RowPlace`), the block keeps its room above the number (`rowPlaceRoom`: the 8dp down to the inset
-and the place's line), and **the number pays the 8dp**: 33.2sp on the reference 85dp row, about
+~6dp higher than the labels beside it. The place now stands at 14dp, at the top of the leading
+column, and the number is centred in what is left with the snug 6dp of air under it (`RowLeading`;
+the number's budget keeps the place's room, `rowPlaceRoom`: the 8dp down to the inset and the
+place's line). The place is in the column's flow, never drawn over the number: drawn over it, it was
+read last by TalkBack, because Android hands a card's views to a screen reader by where they
+stand and, at a tie, the taller first (review, 7 dic 2026, `WidgetReadingOrderTest`). On the hours'
+card the hero row is its content's height and the column with it: a column stretched to the row
+makes Glance stretch the row to the card. **The number pays the 8dp**: 33.2sp on the reference 85dp row, about
 the family's 34, with its glyph at 43.9dp, and its baseline where it was, ~16dp over the card's
 bottom edge, where the family's last lines stand. The Now card, the text card and the Today card's
 hero row all take it (the Today card keeps 30sp, `TodayHeroKeepSp`, a keep it can draw). Two

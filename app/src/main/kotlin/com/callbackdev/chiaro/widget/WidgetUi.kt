@@ -898,21 +898,51 @@ fun PlaceLine(
 internal val PlaceLabelWeight = FontWeight.Medium
 
 /**
- * A one-row card's place, drawn over its block at the family's top inset ([RowPlaceTop], where
- * the reason is). [top] is that inset from the top of the composable this stands in: the whole
- * of it on a card with no top padding of its own, less the card's own where it has some (the
- * hours' card). [width] is the column the place had, so a long name ends where it ended.
+ * A one-row card's leading column: [place] at the family's top inset ([RowPlaceTop], where the
+ * reason is), and under it [block], the number and what goes with it, centred in what is left.
+ * [top] is that inset from the top of this column: the whole of it on a card with no top padding
+ * of its own, less the card's own where it has some (the hours' card). [modifier] gives the
+ * column its width and, on a one-row card, the row's height. The hours' card's hero wraps its
+ * content instead ([NowHeroRow]'s `cardHigh`): there the column is its content's height, and the
+ * row centres it, as it centred the block before.
+ *
+ * **The place is in the column's flow, not drawn over the block** (review, 7 dic 2026). Drawn
+ * over it, as it was for the morning of that day, it was the last child of its box, and Android
+ * hands a card's views to a screen reader sorted by where they stand and, at a tie, the taller
+ * first: TalkBack read «6°, Domani ombrello dalle 21:00, Milano», the place last, where every
+ * other card says the place first (measured on the recording, `WidgetReadingOrderTest`).
+ *
+ * The geometry is the overlay's. There the block, the place's room ([rowPlaceRoom]) over the
+ * number, was centred between the snug insets; here the number is centred between the place's
+ * line and the bottom with the snug inset's air under it, inside the box it is centred in, and
+ * the two centres are the same point but for one thing: the room was the line's estimate
+ * (21.12 dp at 16 sp) and the line is now the face's own (21.5 in the tests' Roboto), so the
+ * number stands under the place's real line, 1 dp lower in the README's pictures. That air stays
+ * in the box for the reason the card lends the snug insets back ([textCardPaddingVertical]): a
+ * face that boxes taller than the estimate grows into it before the box clips a line. Where the
+ * card pads its own top (the hours' card) the snug inset is the card's, and there is no air to
+ * keep.
  */
 @Composable
-internal fun RowPlace(top: Dp, width: Dp, content: @Composable () -> Unit) {
-    Box(modifier = GlanceModifier.padding(top = top).width(width)) { content() }
-}
-
-/** The place's room in a one-row card's block, held empty: what the budget paid for it
- * ([rowPlaceRoom]), so the block, centred, puts the number under the place drawn over it. */
-@Composable
-internal fun PlaceLineRoom(fontScale: Float) {
-    Spacer(modifier = GlanceModifier.height(rowPlaceRoom(fontScale)))
+internal fun RowLeading(
+    modifier: GlanceModifier,
+    top: Dp,
+    place: @Composable () -> Unit,
+    block: @Composable () -> Unit
+) {
+    Column(modifier = modifier) {
+        Spacer(modifier = GlanceModifier.height(top))
+        place()
+        Box(
+            modifier = GlanceModifier.defaultWeight().fillMaxWidth(),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Column(modifier = GlanceModifier.fillMaxWidth()) {
+                block()
+                Spacer(modifier = GlanceModifier.height(top + WidgetCardPaddingSnug - RowPlaceTop))
+            }
+        }
+    }
 }
 
 /**

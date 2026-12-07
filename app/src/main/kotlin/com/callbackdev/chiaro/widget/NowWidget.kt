@@ -22,6 +22,7 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -93,8 +94,12 @@ class NowWidget : GlanceAppWidget() {
  * [wide] and [warning] are the hours' card's to settle when it is the caller — its budget
  * decides them for the whole card, strip included — and the row's own otherwise.
  *
- * The place is drawn over the block, at the family's top inset ([RowPlace], 7 dic 2026):
- * [placeTop] is that inset less whatever the card already pads above the row.
+ * The place stands at the family's top inset (7 dic 2026), the number centred under it
+ * ([RowLeading]): [placeTop] is that inset less whatever the card already pads above the row.
+ * [cardHigh] says whether the row is the card's height (a one-row card) or its content's (the
+ * hours' card's hero): only the first may stretch its leading column to the row, because Glance
+ * turns a container that wraps its content into one that fills as soon as a child fills, and
+ * the hero would take the hours' room.
  */
 @Composable
 internal fun NowHeroRow(
@@ -105,40 +110,24 @@ internal fun NowHeroRow(
     modifier: GlanceModifier = GlanceModifier.fillMaxSize(),
     wide: Boolean = nowLayout(size) == NowLayout.WIDE,
     warning: WarningSlot? = null,
-    placeTop: Dp = RowPlaceTop
-) {
-    Box(modifier = modifier) {
-        NowHeroBlock(content, model, palette, size, modifier, wide, warning)
-        RowPlace(top = placeTop, width = nowHeroLine(size, wide)) {
-            PlaceLine(
-                name = content.city.name,
-                fromGps = model.fromGps,
-                palette = palette,
-                size = TextFactSp.sp,
-                modifier = GlanceModifier.padding(start = NowGlyphEdgeGive)
-            )
-        }
-    }
-}
-
-/** [NowHeroRow] under its place: the glyph and the number, the stale marker, the far edge. */
-@Composable
-private fun NowHeroBlock(
-    content: TodayUiState.Content,
-    model: WidgetModel,
-    palette: WidgetPalette,
-    size: DpSize,
-    modifier: GlanceModifier,
-    wide: Boolean,
-    warning: WarningSlot?
+    placeTop: Dp = RowPlaceTop,
+    cardHigh: Boolean = true
 ) {
     val context = LocalContext.current
     val scale = fontScale(context)
     val heroSp = nowRowHeroSp(size, scale, content.marked)
     val glyph = nowRowGlyphSize(size, scale, content.marked)
-    // Three children, against Glance's ten.
-    val leading: @Composable () -> Unit = {
-        PlaceLineRoom(scale)
+    val place: @Composable () -> Unit = {
+        PlaceLine(
+            name = content.city.name,
+            fromGps = model.fromGps,
+            palette = palette,
+            size = TextFactSp.sp,
+            modifier = GlanceModifier.padding(start = NowGlyphEdgeGive)
+        )
+    }
+    // Two children, against Glance's ten.
+    val block: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (glyph > 0.dp) {
                 Box(modifier = GlanceModifier.padding(start = NowGlyphShift)) {
@@ -159,9 +148,7 @@ private fun NowHeroBlock(
         }
     }
     if (!wide) {
-        Column(verticalAlignment = Alignment.Vertical.CenterVertically, modifier = modifier) {
-            leading()
-        }
+        RowLeading(modifier = modifier, top = placeTop, place = place, block = block)
         return
     }
     val sentenceOn = model.look.showSentence
@@ -183,11 +170,16 @@ private fun NowHeroBlock(
     )
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         // A width and not a weight: the text card's column ([textLeadingColumn]), measured
-        // for the longest name, plus the 10 dp the glyph's inset lent it.
-        Column(
-            horizontalAlignment = Alignment.Start,
-            modifier = GlanceModifier.width(nowHeroLine(size, wide = true))
-        ) { leading() }
+        // for the longest name, plus the 10 dp the glyph's inset lent it. On a one-row card
+        // the row's height, so the place stands at its inset and the number is centred where
+        // the row centres; on the hours' card its content's, which the row centres.
+        val leading = GlanceModifier.width(nowHeroLine(size, wide = true))
+        RowLeading(
+            modifier = if (cardHigh) leading.fillMaxHeight() else leading,
+            top = placeTop,
+            place = place,
+            block = block
+        )
         // Three children at most, against Glance's ten.
         Column(
             horizontalAlignment = Alignment.End,
