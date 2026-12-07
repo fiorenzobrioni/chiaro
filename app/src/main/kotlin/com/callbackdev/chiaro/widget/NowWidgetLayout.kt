@@ -372,15 +372,18 @@ internal const val HourListMax = 8
 internal const val TemperatureSp = WidgetType.Hero
 
 /**
- * The sentence and the place share one size, 16 sp, and differ by weight and ink: the
- * sentence Medium in the strong ink (the second thing read after the number), the place
- * Regular, in the strong ink too since 7 dic 2026 (the family's label, [PlaceLine]; it was
- * the quiet one), set apart by its weight and its corner. **16 since 8 set 2026** (committente, with the screenshot
+ * The sentence and the place share one size, 16 sp: the sentence Medium in the strong ink
+ * (the second thing read after the number), the place Regular in the quiet ink until
+ * 7 dic 2026, apart by weight and ink. Since then the place at the top of a card is its
+ * label, Medium in the strong ink like the sentence ([PlaceLabelWeight]), and the two are told
+ * apart by their corners; under the sentence, at the foot of the card two rows high, it closes
+ * it in Regular. **16 since 8 set 2026** (committente, with the screenshot
  * beside the launcher's own widget, whose description and place both sit at ~17 sp
  * under a ~30 sp number): they were 14 and 15, and read small. Sixteen under a 34 sp
  * hero keeps the reference's ratio, and it is the size at which every brief sentence
  * still takes two lines in a four-cell column and «Cavenago di Brianza» (145 dp,
- * measured) still fits the 154 dp a three-cell card leaves the words.
+ * measured; 146.6 in Medium by the font's own advances) still fits the 154 dp a three-cell
+ * card leaves the words.
  */
 internal const val SentenceSp = WidgetType.Body
 internal const val PlaceSp = WidgetType.Body

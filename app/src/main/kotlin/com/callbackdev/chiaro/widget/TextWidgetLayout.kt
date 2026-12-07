@@ -21,8 +21,14 @@ import java.time.LocalDateTime
  * |---|---|---|---|---|
  * | 1 | the temperature | [TextHeroFloor]…[TextHeroPanelMax], scaled to the grant | Bold | strong |
  * | 2 | the day's sentence | [TextSentenceSp] | Medium | strong |
- * | 3 | the place, the day's range, the warning's word | [TextFactSp] | Regular (Medium for the figures) | quiet (strong for the figures, and for the place since 7 dic 2026) |
+ * | 3 | the day's range, the warning's word | [TextFactSp] | Regular (Medium for the figures) | quiet (strong for the figures) |
  * | 4 | the stale marker | [TextStaleSp] | Regular | the freshness ink |
+ *
+ * **The place is out of the ranks since 7 dic 2026** (committente): it was rank 3, Regular in
+ * the quiet ink, and it is now the card's label, as every card of the family has one at its
+ * top: the sentence's own 16 sp Medium in the strong ink ([PlaceLabelWeight]). It shares the
+ * sentence's type on purpose and is told from it by its corner alone, the top of the card over
+ * the number, where the sentence stands at the far side or under the number.
  *
  * **The number is sized by the grant, the way the other cards size their glyph.** A fixed
  * hero could only ever be right on one cell size; [heroIconSize] solves that for a drawing
@@ -110,7 +116,8 @@ internal fun textSentenceColumn(size: DpSize): Dp =
  * What the place column wants: «Cavenago di Brianza» is 145 dp at [TextFactSp] (measured,
  * and the same number `NowWidgetLayout` records for the same name at the same size), plus
  * the position pin's box and the air after it — 165 dp, rounded up to 168 so a name a
- * letter longer still lands inside it. Past this the column stops growing and the sentence
+ * letter longer still lands inside it. In the label's Medium since 7 dic 2026 the name is
+ * 146.6 by the font's own advances, 166.6 with the pin: still inside ([PlaceLabelWeight]). Past this the column stops growing and the sentence
  * takes the rest: a column wider than the longest name it will ever hold is white space
  * taken from prose.
  */
@@ -859,9 +866,10 @@ internal const val TextHeroMax = 56f
  * (committente, after the widget review: «mettila in scala»), Medium in the strong ink, over
  * rank 3's 16 sp Regular in the quiet one. Ranks 2 and 3 now share a size and sort by weight
  * and ink, which is exactly how the Now card has always set its sentence over its place; the
- * hero above them still differs by all three. Since 7 dic 2026 the place is in the strong ink,
- * the family's label ([PlaceLine]): it sorts from the sentence by its weight and by its corner,
- * the top of the leading side against the far edge. What follows is the size's history.
+ * hero above them still differs by all three. Since 7 dic 2026 the place is the card's label,
+ * out of the ranks, in this sentence's own type ([PlaceLabelWeight]): the two are told apart by
+ * their corners, the label at the top over the number, the sentence at the far side or under
+ * the number. What follows is the size's history.
  *
  * It was 18 sp, two points above the household's 16. The other cards put the sentence beside a drawing, and the drawing is
  * what carries the card at arm's length; here the sentence IS the second thing to read, so
@@ -883,8 +891,10 @@ internal const val TextSentenceSp = WidgetType.Body
  * every other card prints a place and a range at, so the five widgets now agree about what
  * rank a fact is.
  *
- * Inside the rank the other two axes still do the sorting: the place is Regular in the
- * quiet ink, the figures Medium in the strong one, and the range carries its two marks.
+ * Inside the rank the other two axes still do the sorting: the warning's word is Regular in
+ * the quiet ink, the figures Medium in the strong one, and the range carries its two marks.
+ * The place was in this rank, Regular in the quiet ink, until 7 dic 2026; it keeps the size
+ * as the card's label, in Medium and the strong ink ([PlaceLabelWeight]).
  */
 internal const val TextFactSp = WidgetType.Body
 

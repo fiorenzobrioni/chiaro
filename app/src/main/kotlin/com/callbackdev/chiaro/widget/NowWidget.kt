@@ -267,11 +267,14 @@ private fun TallContent(
             model.warning?.maxLevel?.takeIf { warning.drawn }?.let { level ->
                 WarningChipRow(level, palette, if (withSentence) WarningChipGap else 0.dp)
             }
+            // Under the sentence the place closes it rather than heading the card: Regular, so
+            // it does not read as the sentence's last line ([PlaceLabelWeight]).
             PlaceLine(
                 name = content.city.name,
                 fromGps = model.fromGps,
                 palette = palette,
-                size = PlaceSp.sp
+                size = PlaceSp.sp,
+                label = false
             )
             StaleLine(content, palette)
         }

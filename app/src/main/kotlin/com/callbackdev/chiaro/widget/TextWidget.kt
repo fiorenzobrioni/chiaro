@@ -703,8 +703,9 @@ private fun textSentenceStyle(palette: WidgetPalette, align: TextAlign): TextSty
 )
 
 /**
- * Rank 3, the place, with the position pin in front of it when the place is the phone's own
- * — the household's own [PlaceLine], at this card's fact size.
+ * The place, the card's label, with the position pin in front of it when the place is the
+ * phone's own — the household's own [PlaceLine], at this card's fact size, in the label's
+ * Medium since 7 dic 2026 (rank 3 until then: [PlaceLabelWeight]).
  *
  * It is the eyebrow of the card rather than a line under the number: with nothing drawn,
  * the reader needs to know what the big figure is ABOUT before reading it, and a name set

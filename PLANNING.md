@@ -557,7 +557,9 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **Il nome all'altezza delle etichette della famiglia, sul telefono** («Il nome della località
   all'altezza delle etichette della famiglia», qui sotto, 7 dic 2026): «A colpo d'occhio» 4×1 e
   «In parole» 4×1 sopra le card 2×2 della famiglia, il nome sulla stessa riga delle loro etichette
-  e in bianco pieno, il numero che regge accanto (33 sp); «A colpo d'occhio» 4×2 con il nome alla
+  e in bianco pieno e in Medium, come le loro etichette (qui sotto, «Il nome della località in
+  Medium»), il numero che regge accanto (33 sp); «Cavenago di Brianza» con la posizione intero sul
+  4×1 di «In parole»; «A colpo d'occhio» 4×2 con il nome alla
   stessa altezza; una card con i dati vecchi («Aggiornato…» intero, anche con il testo grande del
   telefono); «In parole» 4×1 con l'icona accesa.
 
@@ -863,3 +865,33 @@ stesso, 14 dp. Il grigio c'era: il nome era nell'inchiostro tenue, il bianco al 
 guardate (nomi lunghi, «Bergamo» col sole, i dati vecchi, il 4×2 con le ore, «In parole» con
 l'icona, due e tre celle); `widgets.png` del README rigenerata e guardata (gli altri disegni non
 cambiano); la suite intera e il lint. Da provare sul telefono: la casella in «Aperto».
+
+## Il nome della località in Medium (committente, 7 dic 2026)
+
+Il committente, dopo il bianco pieno (qui sopra): «Sì, metti in Medium anche il nome di Chiaro»,
+dopo che la data di Tempo era passata al Medium della «Spesa» di Tetto. Ogni card della famiglia
+scrive in alto un'etichetta in Medium nell'inchiostro forte; il nome di Chiaro era Regular.
+
+**Deciso.**
+
+1. **Il nome in alto su una card è la sua etichetta, in Medium** (`PlaceLabelWeight`, `PlaceLine`):
+   «A colpo d'occhio» a una riga e la riga in alto del suo 4×2 con le ore, ogni forma di «In
+   parole». La card della finestra lo scriveva già così (`widget_window_name.xml`, peso 500).
+2. **Cambia il punto 1 della sezione qui sopra** («Il nome della località all'altezza delle
+   etichette della famiglia»): lì il nome si separava dalla frase per il peso (Regular contro
+   Medium) e per l'angolo. Ora ha il tipo della frase, apposta, e lo separa **solo l'angolo**:
+   l'etichetta in alto sopra il numero, la frase dall'altra parte o sotto il numero. In «In parole»
+   il nome esce dai ranghi della tipografia (`TextWidgetLayout.kt`, la tabella): era il terzo, con
+   gli estremi del giorno e la parola dell'allerta, che restano Regular nell'inchiostro tenue.
+3. **Dove il nome chiude la frase resta Regular** (`label = false`): in fondo ad «A colpo d'occhio»
+   2×2, sotto la frase, il Medium lo farebbe leggere come l'ultima riga della frase.
+4. **La larghezza, misurata**: il volto dei test (Robolectric) misura Medium e Regular uguali, così
+   la misura è sulle avanzate dei font Roboto: «Cavenago di Brianza» a 16 sp è 146,6 dp in Medium
+   contro 145,3 in Regular (+0,9%), 166,6 con il segno della posizione e il suo spazio, dentro i 168
+   della colonna del nome (`TextPlaceColumnIdeal`): resta intero sul 4×1 di riferimento, e la
+   colonna non cambia. `placeLineWidth` misura nel peso dell'etichetta, il più largo dei due.
+
+**Nessuna misura**: presentazione. **Verificato**: le card disegnate e guardate con il nome in
+Medium (una riga, due e tre celle, il 4×2 con le ore, «In parole» in pila e a pannello, il 2×2 con
+il nome in fondo in Regular, la posizione con «Cavenago di Brianza»); `widgets.png` del README
+rigenerata e guardata; la suite intera e il lint. Da provare sul telefono: la casella in «Aperto».

@@ -1616,9 +1616,10 @@ hierarchy out of type alone, in **four ranks that never differ by one of size, w
 ink on its own** (`TextWidgetLayout.kt`): the temperature at 26 to 64sp Bold in the strong
 ink (21 on a one-row card with old data, since 7 dic 2026: see below), scaled to the grant the
 way the other cards scale their drawing; the day's sentence at 16sp Medium in the strong ink;
-the place, the day's range and the warning's word at 16sp Regular in the quiet one (the place
-in the strong ink since 7 dic 2026, the family's label: it sorts from the sentence by its weight
-and its corner); the stale marker at 11sp. The sentence was 18, two points over
+the day's range and the warning's word at 16sp Regular in the quiet one; the stale marker at
+11sp. The place was the third rank, with the range, until 7 dic 2026; since then it is the card's
+label, out of the ranks: the sentence's own 16sp Medium in the strong ink, told from the sentence
+by its corner alone (below, «The place is the card's label»). The sentence was 18, two points over
 the facts, until the committente put it on the widget scale (13 ott 2026): since then ranks
 2 and 3 share a size and sort by weight and ink, as the Now card's sentence and place always
 have, and the 2.64 dp a line gives back go to the number and the glyph. The order the budget spends in is the hierarchy written down: the number is
@@ -1751,6 +1752,20 @@ marker), and the text card's optional glyph is the number's line whole or nothin
 rule (at 48dp or more, as it was, it would have left every one-row card). Laying the place's line
 box over the number's to keep the 39sp was measured the same day and dropped: a place's
 descenders came within a dp of the sun's rays, and «Bergamo» touched its own glyph.
+
+**The place is the card's label** (7 dic 2026, committente, the same day: «scrivere in bianco
+pieno il nome della località», then «metti in Medium anche il nome»). Every card of the family
+writes a label at its top in Medium in the strong ink, and a home screen reads them as one
+voice; Chiaro's place, the first words on its cards, was 16sp Regular in the quiet ink, white at
+75% on a colour, and read grey and thin beside them. It is now the label (`PlaceLine`,
+`PlaceLabelWeight`) on every card where it stands at the top: the Now card's row, the text card's
+every form, the Today card's hero row, as the window card already wrote it. That gives it the sentence's own type, on purpose, and the
+two are told apart by their corners alone: the label at the top of the leading side, over the
+number; the sentence at the far side or under the number. Where the place closes the sentence
+instead, at the foot of the Now card two rows high, it stays Regular: Medium there would read as
+the sentence's last line. The weight costs «Cavenago di Brianza» 1.3dp (146.6 against 145.3 at
+16sp, by Roboto's own advances), and with the pin the position's name is 166.6dp, inside the place
+column's 168 (`TextPlaceColumnIdeal`): it stays whole on the four-by-one.
 
 **A hero temperature is Bold** (20 set 2026, committente, with the cards side by side on
 the home screen). It was the text widget's own weight for a day, on the argument that a

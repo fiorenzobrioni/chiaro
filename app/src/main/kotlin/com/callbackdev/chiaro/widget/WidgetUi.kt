@@ -840,7 +840,7 @@ fun secondaryStyle(palette: WidgetPalette, size: TextUnit): TextStyle =
  * family's cards on the home screen: «scrivere in bianco pieno il nome della località che ora
  * sembra leggermente grigio»). The place is the card's label, the first words on it, and the
  * family writes its cards' labels in the strong ink; it was the quiet one, which on a coloured
- * card is white at 75%. It still sorts from the sentence by weight, Regular against Medium.
+ * card is white at 75%. Medium where it is the label at the top ([PlaceLabelWeight]).
  */
 @Composable
 fun PlaceLine(
@@ -848,7 +848,9 @@ fun PlaceLine(
     fromGps: Boolean,
     palette: WidgetPalette,
     size: TextUnit,
-    modifier: GlanceModifier = GlanceModifier
+    modifier: GlanceModifier = GlanceModifier,
+    /** Whether the place is the card's label, the first words at its top ([PlaceLabelWeight]). */
+    label: Boolean = true
 ) {
     val context = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
@@ -863,9 +865,33 @@ fun PlaceLine(
             )
             Spacer(modifier = GlanceModifier.width(PlacePinGap))
         }
-        Text(text = name, style = TextStyle(color = palette.primary, fontSize = size), maxLines = 1)
+        Text(
+            text = name,
+            style = TextStyle(
+                color = palette.primary,
+                fontSize = size,
+                fontWeight = if (label) PlaceLabelWeight else FontWeight.Normal
+            ),
+            maxLines = 1
+        )
     }
 }
+
+/**
+ * **A place at the top of a card is Medium** (committente, 7 dic 2026, the same day as its
+ * strong ink: «metti in Medium anche il nome»). Each card of the family writes its label at the
+ * top in Medium in the strong ink, and the place is this card's label: the first words on it.
+ * It stands apart from the sentence, which is Medium too and the same size, by its corner: the
+ * top of the leading side, the sentence at the far edge or under the number. Where the place
+ * closes the sentence instead, at the foot of the glyph card two rows high, it stays Regular
+ * (`label = false`): Medium there would read as the sentence's last line.
+ *
+ * The weight costs a long name a dp or two, and the place's column already had them:
+ * «Cavenago di Brianza» at 16 sp is 146.6 dp in Roboto Medium against 145.3 in Regular (the
+ * fonts' own advances; the tests' face measures the two alike), so with the pin and its gap the
+ * position's name is 166.6 inside [TextPlaceColumnIdeal]'s 168, and stays whole.
+ */
+internal val PlaceLabelWeight = FontWeight.Medium
 
 /**
  * A one-row card's place, drawn over its block at the family's top inset ([RowPlaceTop], where
@@ -927,10 +953,12 @@ private val WidgetMediumTypeface: Typeface by lazy {
 /**
  * The whole place line, pin included: what [PlaceLine] occupies on one line. The pin is
  * sized on the name's own text size, exactly as [placePinSize] sizes it, so a reader's
- * font scale moves the mark and the measurement together.
+ * font scale moves the mark and the measurement together. Measured in the label's Medium
+ * ([PlaceLabelWeight]), the wider of the place's two weights, so a name that fits here fits
+ * at the foot of a card in Regular too.
  */
 fun placeLineWidth(context: Context, name: String, fromGps: Boolean, sizeSp: Float): Dp {
-    val text = measureWidgetText(context, name, sizeSp, medium = false)
+    val text = measureWidgetText(context, name, sizeSp, medium = true)
     return if (fromGps) text + placePinSize(context, sizeSp) + PlacePinGap else text
 }
 
