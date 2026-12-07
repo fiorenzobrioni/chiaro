@@ -1009,18 +1009,6 @@ private val WidgetMediumTypeface: Typeface by lazy {
 }
 
 /**
- * The whole place line, pin included: what [PlaceLine] occupies on one line. The pin is
- * sized on the name's own text size, exactly as [placePinSize] sizes it, so a reader's
- * font scale moves the mark and the measurement together. Measured in the label's Medium
- * ([PlaceLabelWeight]), the wider of the place's two weights, so a name that fits here fits
- * at the foot of a card in Regular too.
- */
-fun placeLineWidth(context: Context, name: String, fromGps: Boolean, sizeSp: Float): Dp {
-    val text = measureWidgetText(context, name, sizeSp, medium = true)
-    return if (fromGps) text + placePinSize(context, sizeSp) + PlacePinGap else text
-}
-
-/**
  * The system font's line box under the baseline, in ems, **measured** for the reason
  * [measureWidgetText] gives: the card is drawn in the phone's face, not the app's. A
  * `TextView` with its font padding on (a widget's always is) ends its last line at the

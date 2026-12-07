@@ -1000,3 +1000,13 @@ pixel per pixel con quella di prima (il numero 1 dp più in basso sulle card a u
 4×2 di un pixel; l'icona delle 11:00 ora uguale a quella delle 12:00, che è lo stesso disegno: prima
 la cache del disegno la sfocava) e guardata; la suite intera e il lint. Da provare sul telefono: la
 casella in «Aperto», ora con TalkBack.
+
+## `placeLineWidth` tolta (committente, 7 dic 2026)
+
+Il committente, dopo la review: «Togli anche placeLineWidth, non serve più». Misurava la riga del
+nome con il segno della posizione; non ha più chiamanti da quando la riga a una cella di «A colpo
+d'occhio» è diventata quella di «In parole» (4b5c755), e la colonna del nome è una larghezza fissa
+(`TextPlaceColumnIdeal`, 168 dp) misurata una volta sul nome più lungo. Tolta; `placePinSize` e
+`PlacePinGap` restano, li usa `PlaceLine`. La review l'aveva lasciata come una delle due cose minime
+(qui sopra, «La review del giorno»): resta l'altra, la frase composta anche quando è spenta.
+
