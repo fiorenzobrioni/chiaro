@@ -74,10 +74,10 @@ internal val TallMinHeight = 150.dp
  *   filled in the text card's order ([textRowPlan]).
  *
  * **What the glyph takes is the number's line, and nothing else.** It stands in front of
- * the number at the number's own line box (39.3 sp is 51.9 dp on the reference 85 dp row),
+ * the number at the number's own line box (33.2 sp is 43.9 dp on the reference 85 dp row),
  * so the place keeps its whole column and the sentence keeps its whole measure; the number
  * moves right by the glyph, its inset and its gap, which the 168 dp column has room for at
- * every number this app prints (5 + 52 + 8 + 83 for «−12°» is 148). The one thing that is not the
+ * every number this app prints (6 + 44 + 8 + 70 for «−12°» is 128). The one thing that is not the
  * text card's is the warning: here it is the coloured chip, as on every card with a drawing
  * on it, and the column pays the chip's box for it ([warningBlock]).
  *
@@ -122,34 +122,41 @@ internal val NowGlyphEdgeGive = WidgetCardPadding - WidgetCardPaddingLeading
  *
  * One number for every drawing, not each drawing's own margin: the temperature must not step
  * sideways when the weather changes. Paid out of the number's line, which has it to spare
- * wherever the height sets the number: the reference row allows 48.2 sp by width and draws
- * 39.3, and two cells on a launcher's 82 dp row allow 37.4 and draw 37.0. Only a two-cell
- * card on a row taller than 82.5 dp pays, a sp and a half at most.
+ * wherever the height sets the number.
+ *
+ * **Six since 7 dic 2026**, the same rule on a smaller glyph: the place went down to the
+ * family's inset ([RowPlaceTop]) and the number's line, which is the glyph, from 51.9 dp to
+ * 43.9, so the cloud's 9.2% is 4 dp and five would have left its ink at 13. Six put the
+ * cloud's at 14.0, the snow's at 13.6, the drizzle's at 13.3, the sun's at 16.8. The
+ * reference row allows 48.0 sp by width and draws 33.2, two cells on a launcher's 82 dp row
+ * allow 37.1 and draw 31.0: only a two-cell card on a row taller than 90 dp pays, a sp and
+ * three quarters at most.
  */
-internal val NowGlyphShift = 5.dp
+internal val NowGlyphShift = 6.dp
 
-/** The height the number may take: the row inside its snug insets, less the place's line
- * and the stale marker's — the text card's own budget. */
+/** The height the number may take: the row inside its snug insets, less the place's room
+ * ([rowPlaceRoom]: its line, at the family's top inset since 7 dic 2026) and the stale
+ * marker's line — the text card's own budget. */
 private fun nowHeroRoom(size: DpSize, fontScale: Float, stale: Boolean): Dp =
-    size.height - WidgetCardPaddingSnug * 2 - textLineHeight(TextFactSp, fontScale) -
+    size.height - WidgetCardPaddingSnug * 2 - rowPlaceRoom(fontScale) -
         (if (stale) textLineHeight(TextStaleSp, fontScale) else 0.dp)
 
 /** The number alone in a column [column] wide: the text card's [textRowHeroSp]. */
 private fun nowRowBareSp(size: DpSize, fontScale: Float, stale: Boolean, column: Dp): Float {
     val byWidth = column.value / (TempEmWidth * fontScale.coerceAtLeast(0.1f))
     return minOf(textSizeForLine(nowHeroRoom(size, fontScale, stale), fontScale), byWidth)
-        .coerceIn(TextHeroFloor, TextHeroRowMax)
+        .coerceIn(rowHeroFloor(stale), TextHeroRowMax)
 }
 
 /**
  * The number with the glyph in front of it. The glyph is the number's line box, so a line
  * of *s* sp is `s × (TempEmWidth + 1.32) × fontScale` dp wide plus the gap; on the
- * reference four-cell card the width allows 49.7 sp and the height 39.3, which is the text
+ * reference four-cell card the width allows 48.0 sp and the height 33.2, which is the text
  * card's own number.
  */
 private fun nowGlyphLineSp(size: DpSize, fontScale: Float, stale: Boolean, wide: Boolean): Float =
     minOf(textSizeForLine(nowHeroRoom(size, fontScale, stale), fontScale), nowGlyphLineWidthSp(size, fontScale, wide))
-        .coerceIn(TextHeroFloor, TextHeroRowMax)
+        .coerceIn(rowHeroFloor(stale), TextHeroRowMax)
 
 /** The largest number whose line, glyph in front, the width holds. */
 private fun nowGlyphLineWidthSp(size: DpSize, fontScale: Float, wide: Boolean): Float {
@@ -177,8 +184,10 @@ internal fun nowRowShowsIcon(size: DpSize, fontScale: Float): Boolean {
 
 /**
  * The smallest drawing the row puts in front of its number: the hour strip's own glyph,
- * the smallest sky these cards draw. A fresh card never comes near it; a stale one on the
- * reference row draws 37 dp, the stale number's own line.
+ * the smallest sky these cards draw. A fresh card never comes near it (44 dp on the
+ * reference row). It gates the fresh card only: a stale one on the reference row draws
+ * 29.4 dp, the stale number's own line ([TextHeroStaleFloor]), so a glyph does not come and
+ * go with the age of the data.
  */
 internal val NowGlyphMin = 32.dp
 
@@ -365,7 +374,8 @@ internal const val TemperatureSp = WidgetType.Hero
 /**
  * The sentence and the place share one size, 16 sp, and differ by weight and ink: the
  * sentence Medium in the strong ink (the second thing read after the number), the place
- * Regular in the quiet one. **16 since 8 set 2026** (committente, with the screenshot
+ * Regular, in the strong ink too since 7 dic 2026 (the family's label, [PlaceLine]; it was
+ * the quiet one), set apart by its weight and its corner. **16 since 8 set 2026** (committente, with the screenshot
  * beside the launcher's own widget, whose description and place both sit at ~17 sp
  * under a ~30 sp number): they were 14 and 15, and read small. Sixteen under a 34 sp
  * hero keeps the reference's ratio, and it is the size at which every brief sentence

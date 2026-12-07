@@ -128,12 +128,8 @@ internal fun TextWidgetContent(model: WidgetModel, schemes: WidgetSchemes, skyBi
     // instead of cutting its last line. Nothing moves either way: a one-row card
     // centres its columns, and a centred block ignores a symmetric inset. See
     // [textCardPaddingVertical] for the line that was being cut and the arithmetic.
-    // Geometry checked against the 24 dp corner: at the budgeted height the block
-    // is still centred where it was, so the first cap of the place's line sits at
-    // (14, ~8), 17 dp from the corner's centre and well inside the radius. Only a
-    // column really overrunning its budget comes nearer, and at the full 12 dp of
-    // headroom the cap lands at (14, ~2) — a fraction of a dp outside the curve,
-    // against a line that was being cut in half before.
+    // The place is not in that block since 7 dic 2026: it stands at the family's top
+    // inset, its first cap at (14, ~19), well inside the 24 dp corner ([RowPlace]).
     val vertical = textCardPaddingVertical(form)
     // A glyph edge takes 4 dp and a words edge 14 ([TextIconEdgeGive]). On every
     // form but ROW — where the glyph is interior, inside the name's column — the
@@ -179,34 +175,41 @@ private fun LineContent(
 ) {
     val context = LocalContext.current
     val icon = if (model.look.showIcon) textRowIconSize(size, fontScale(context)) else 0.dp
-    // A Box and not a Row: in a Row the glyph would take its width off the column, and the
-    // place name — the one line this card fought to print whole — would start truncating
-    // again. Overlaid, the words keep every dp they had and the glyph sits in the corner
-    // the number leaves empty, under the place line and beside the figure.
-    Box(contentAlignment = Alignment.BottomEnd, modifier = GlanceModifier.fillMaxSize()) {
-        Column(
-            verticalAlignment = Alignment.Vertical.CenterVertically,
-            // The words keep the words' inset while the glyph meets the card at the
-            // glyph's: the card's end padding is the drawing's here, so the column that
-            // holds every line pays the difference back in one place.
-            modifier = GlanceModifier.fillMaxSize().padding(end = edgeGive)
-        ) {
-            PlaceLineText(content, model, palette)
-            HeroTemperature(
-                content, model, palette,
-                textRowHeroSp(size, fontScale(context), content.marked)
-            )
-            StaleLineText(content, palette)
-        }
-        // The glyph is the one thing on this form anchored to the CARD rather than to the
-        // block of words, so it is also the one thing the lent-back inset would have moved
-        // ([textCardPaddingVertical]): it keeps the snug 6 dp of its own, outside the size
-        // modifier, because padding inside one would be drawn out of the glyph instead of
-        // under it.
-        if (icon > 0.dp) {
-            Box(modifier = GlanceModifier.padding(bottom = WidgetCardPaddingSnug)) {
-                ConditionGlyph(content, model, palette, icon)
+    // The place over everything, at the family's top inset ([RowPlace]): a Box's alignment
+    // lands on every child, and the one below is the glyph's corner.
+    Box(modifier = GlanceModifier.fillMaxSize()) {
+        // A Box and not a Row: in a Row the glyph would take its width off the column, and
+        // the place name — the one line this card fought to print whole — would start
+        // truncating again. Overlaid, the words keep every dp they had and the glyph sits in
+        // the corner the number leaves empty, under the place line and beside the figure.
+        Box(contentAlignment = Alignment.BottomEnd, modifier = GlanceModifier.fillMaxSize()) {
+            Column(
+                verticalAlignment = Alignment.Vertical.CenterVertically,
+                // The words keep the words' inset while the glyph meets the card at the
+                // glyph's: the card's end padding is the drawing's here, so the column that
+                // holds every line pays the difference back in one place.
+                modifier = GlanceModifier.fillMaxSize().padding(end = edgeGive)
+            ) {
+                PlaceLineRoom(fontScale(context))
+                HeroTemperature(
+                    content, model, palette,
+                    textRowHeroSp(size, fontScale(context), content.marked)
+                )
+                StaleLineText(content, palette)
             }
+            // The glyph is the one thing on this form anchored to the CARD rather than to the
+            // block of words, so it is also the one thing the lent-back inset would have moved
+            // ([textCardPaddingVertical]): it keeps the snug 6 dp of its own, outside the size
+            // modifier, because padding inside one would be drawn out of the glyph instead of
+            // under it.
+            if (icon > 0.dp) {
+                Box(modifier = GlanceModifier.padding(bottom = WidgetCardPaddingSnug)) {
+                    ConditionGlyph(content, model, palette, icon)
+                }
+            }
+        }
+        RowPlace(top = RowPlaceTop, width = size.width - WidgetCardPadding * 2) {
+            PlaceLineText(content, model, palette)
         }
     }
 }
@@ -249,71 +252,78 @@ private fun RowContent(
         warning = warning.drawn,
         range = model.look.showDayRange && content.week.firstOrNull() != null
     )
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = GlanceModifier.fillMaxSize()
-    ) {
-        // Overlaid on the name's column for the reason the narrow form gives: a glyph that
-        // took its width out of the column would truncate the place name. Here it sits
-        // against the column's trailing edge, under the place line and beside the number,
-        // which is space the widest temperature this card can print still leaves empty.
-        Box(
-            contentAlignment = Alignment.BottomEnd,
-            modifier = GlanceModifier.width(textLeadingColumn(size))
+    // The place over the row, at the family's top inset ([RowPlace]); in the name's column it
+    // keeps only its room, so the number stays where the budget centred it.
+    Box(modifier = GlanceModifier.fillMaxSize()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = GlanceModifier.fillMaxSize()
         ) {
-            // **The width and the alignment are both written out, and the width is the
-            // fix** (committente, 21 set 2026, on the device: «sembra che testo e
-            // temperatura siano allineati a destra e non a sinistra»). Glance has no
-            // per-child `align`, so a Box's `contentAlignment` lands on EVERY child of
-            // it — and this column had no width of its own, so `BottomEnd` laid the
-            // words out at their own width against the column's trailing edge. The card
-            // opened with an empty leading inset and «Manchester» floating in the middle
-            // of it; only a name long enough to fill the column — the «Cavenago di
-            // Brianza» the column was measured for — hid it, which is why it read as a
-            // card that was right on one place and wrong on another.
-            //
-            // Filling the width puts the words back on the card's own edge and leaves
-            // `BottomEnd` to the one child it was written for. That is also what keeps
-            // the two apart: [textRowIconSize] sizes the glyph out of what the widest
-            // number this column can print leaves, and that arithmetic starts from a
-            // number at the LEADING edge — against the trailing one a short name put the
-            // drawing straight over the figure.
-            Column(
-                horizontalAlignment = Alignment.Start,
-                modifier = GlanceModifier.fillMaxWidth()
+            // Overlaid on the name's column for the reason the narrow form gives: a glyph that
+            // took its width out of the column would truncate the place name. Here it sits
+            // against the column's trailing edge, under the place line and beside the number,
+            // which is space the widest temperature this card can print still leaves empty.
+            Box(
+                contentAlignment = Alignment.BottomEnd,
+                modifier = GlanceModifier.width(textLeadingColumn(size))
             ) {
-                PlaceLineText(content, model, palette)
-                HeroTemperature(
-                    content, model, palette, textRowHeroSp(size, scale, content.marked)
-                )
-                StaleLineText(content, palette)
-            }
-            ConditionGlyph(
-                content, model, palette,
-                if (model.look.showIcon) textRowIconSize(size, scale) else 0.dp
-            )
-        }
-        Column(
-            horizontalAlignment = Alignment.End,
-            modifier = GlanceModifier.padding(start = SentenceGap).defaultWeight()
-        ) {
-            if (plan.sentenceLines > 0) {
-                Text(
-                    text = sentence(context, content, model.settings.units),
-                    style = textSentenceStyle(palette, TextAlign.End),
-                    maxLines = plan.sentenceLines,
+                // **The width and the alignment are both written out, and the width is the
+                // fix** (committente, 21 set 2026, on the device: «sembra che testo e
+                // temperatura siano allineati a destra e non a sinistra»). Glance has no
+                // per-child `align`, so a Box's `contentAlignment` lands on EVERY child of
+                // it — and this column had no width of its own, so `BottomEnd` laid the
+                // words out at their own width against the column's trailing edge. The card
+                // opened with an empty leading inset and «Manchester» floating in the middle
+                // of it; only a name long enough to fill the column — the «Cavenago di
+                // Brianza» the column was measured for — hid it, which is why it read as a
+                // card that was right on one place and wrong on another.
+                //
+                // Filling the width puts the words back on the card's own edge and leaves
+                // `BottomEnd` to the one child it was written for. That is also what keeps
+                // the two apart: [textRowIconSize] sizes the glyph out of what the widest
+                // number this column can print leaves, and that arithmetic starts from a
+                // number at the LEADING edge — against the trailing one a short name put the
+                // drawing straight over the figure.
+                Column(
+                    horizontalAlignment = Alignment.Start,
                     modifier = GlanceModifier.fillMaxWidth()
+                ) {
+                    PlaceLineRoom(scale)
+                    HeroTemperature(
+                        content, model, palette, textRowHeroSp(size, scale, content.marked)
+                    )
+                    StaleLineText(content, palette)
+                }
+                ConditionGlyph(
+                    content, model, palette,
+                    if (model.look.showIcon) textRowIconSize(size, scale) else 0.dp
                 )
             }
-            model.warning?.maxLevel?.takeIf { plan.showWarning }?.let { level ->
-                WarningWord(level, palette, TextAlign.End)
+            Column(
+                horizontalAlignment = Alignment.End,
+                modifier = GlanceModifier.padding(start = SentenceGap).defaultWeight()
+            ) {
+                if (plan.sentenceLines > 0) {
+                    Text(
+                        text = sentence(context, content, model.settings.units),
+                        style = textSentenceStyle(palette, TextAlign.End),
+                        maxLines = plan.sentenceLines,
+                        modifier = GlanceModifier.fillMaxWidth()
+                    )
+                }
+                model.warning?.maxLevel?.takeIf { plan.showWarning }?.let { level ->
+                    WarningWord(level, palette, TextAlign.End)
+                }
+                content.week.firstOrNull()?.forecast?.takeIf { plan.showRange }?.let { day ->
+                    DayRange(
+                        day.highC, day.lowC, model.settings.units, palette,
+                        size = TextFactSp.sp, marks = true
+                    )
+                }
             }
-            content.week.firstOrNull()?.forecast?.takeIf { plan.showRange }?.let { day ->
-                DayRange(
-                    day.highC, day.lowC, model.settings.units, palette,
-                    size = TextFactSp.sp, marks = true
-                )
-            }
+        }
+        RowPlace(top = RowPlaceTop, width = textLeadingColumn(size)) {
+            PlaceLineText(content, model, palette)
         }
     }
 }

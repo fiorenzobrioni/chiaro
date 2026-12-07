@@ -835,6 +835,12 @@ fun secondaryStyle(palette: WidgetPalette, size: TextUnit): TextStyle =
  * The pin is sized on the name's own text size and the reader's font scale, like
  * [textInkBalance] and for the same reason: a glyph that stays put while the words
  * grow stops being part of the same line.
+ *
+ * **In the strong ink since 7 dic 2026** (committente, with the four-by-one over the
+ * family's cards on the home screen: «scrivere in bianco pieno il nome della località che ora
+ * sembra leggermente grigio»). The place is the card's label, the first words on it, and the
+ * family writes its cards' labels in the strong ink; it was the quiet one, which on a coloured
+ * card is white at 75%. It still sorts from the sentence by weight, Regular against Medium.
  */
 @Composable
 fun PlaceLine(
@@ -852,13 +858,31 @@ fun PlaceLine(
                 // The pin's own words, so the card reads "My position, Cavenago"
                 // rather than showing a mark it never names.
                 contentDescription = context.getString(R.string.places_gps_title),
-                colorFilter = ColorFilter.tint(palette.secondary),
+                colorFilter = ColorFilter.tint(palette.primary),
                 modifier = GlanceModifier.size(placePinSize(context, size.value))
             )
             Spacer(modifier = GlanceModifier.width(PlacePinGap))
         }
-        Text(text = name, style = secondaryStyle(palette, size), maxLines = 1)
+        Text(text = name, style = TextStyle(color = palette.primary, fontSize = size), maxLines = 1)
     }
+}
+
+/**
+ * A one-row card's place, drawn over its block at the family's top inset ([RowPlaceTop], where
+ * the reason is). [top] is that inset from the top of the composable this stands in: the whole
+ * of it on a card with no top padding of its own, less the card's own where it has some (the
+ * hours' card). [width] is the column the place had, so a long name ends where it ended.
+ */
+@Composable
+internal fun RowPlace(top: Dp, width: Dp, content: @Composable () -> Unit) {
+    Box(modifier = GlanceModifier.padding(top = top).width(width)) { content() }
+}
+
+/** The place's room in a one-row card's block, held empty: what the budget paid for it
+ * ([rowPlaceRoom]), so the block, centred, puts the number under the place drawn over it. */
+@Composable
+internal fun PlaceLineRoom(fontScale: Float) {
+    Spacer(modifier = GlanceModifier.height(rowPlaceRoom(fontScale)))
 }
 
 /**

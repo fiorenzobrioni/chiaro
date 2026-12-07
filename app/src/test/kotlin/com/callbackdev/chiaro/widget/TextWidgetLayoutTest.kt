@@ -95,13 +95,14 @@ class TextWidgetLayoutTest {
 
     @Test
     fun `the number fills the row the way the other cards' glyph fills it`() {
-        // 85 − 6 − 6 − 21.12 (the place's line at 16 sp) = 51.88 dp of line box, 39.3 sp.
-        assertEquals(39.303f, textRowHeroSp(fourByOne, 1f, stale = false), 0.01f)
-        // A stale marker is never dropped, so it is paid for out of the number: 37.36 dp
-        // left, 28.3 sp — over the floor, which is the whole reason the floor moved to 26
-        // when rank 3 grew.
-        assertEquals(28.303f, textRowHeroSp(fourByOne, 1f, stale = true), 0.01f)
-        assertTrue(textRowHeroSp(fourByOne, 1f, stale = true) > TextHeroFloor)
+        // 85 − 6 − 6 − 29.12 (the place's room: 8 dp down to the family's inset, and its
+        // 16 sp line; 7 dic 2026) = 43.88 dp of line box, 33.2 sp.
+        assertEquals(33.242f, textRowHeroSp(fourByOne, 1f, stale = false), 0.01f)
+        // A stale marker is never dropped, so it is paid for out of the number: 29.36 dp
+        // left, 22.2 sp — over old data's own floor, which is the reason it has one.
+        assertEquals(22.242f, textRowHeroSp(fourByOne, 1f, stale = true), 0.01f)
+        assertTrue(textRowHeroSp(fourByOne, 1f, stale = true) > TextHeroStaleFloor)
+        assertTrue(TextHeroStaleFloor < TextHeroFloor)
         // The taller row the other launcher grants would print 51 sp without the cap.
         assertEquals(TextHeroRowMax, textRowHeroSp(tallRow, 1f, stale = false), 0.01f)
         // A reader's larger font scale grows the lines around it, so the number yields.
@@ -117,11 +118,13 @@ class TextWidgetLayoutTest {
      * column: the narrow one-row form and a one-cell-wide tall card. */
     @Test
     fun `the number is capped by the column it really has`() {
-        assertEquals(39.303f, textRowHeroSp(fourByOne, 1f, stale = false), 0.01f)
+        assertEquals(33.242f, textRowHeroSp(fourByOne, 1f, stale = false), 0.01f)
         // One cell wide, one row: no second column, so the whole 110 − 28 = 82 dp is the
-        // measure, and 82 / 2.1 = 39.05 sp — just under what the height would have given.
+        // measure, and 82 / 2.1 = 39.05 sp — over what the height gives since 7 dic 2026, so
+        // the height sets it; on a taller row the guard bites.
         assertEquals(TextForm.LINE, textForm(DpSize(110.dp, 85.dp)))
-        assertEquals(39.048f, textRowHeroSp(DpSize(110.dp, 85.dp), 1f, stale = false), 0.01f)
+        assertEquals(33.242f, textRowHeroSp(DpSize(110.dp, 85.dp), 1f, stale = false), 0.01f)
+        assertEquals(39.048f, textRowHeroSp(DpSize(110.dp, 101.dp), 1f, stale = false), 0.01f)
         // One cell wide and two tall: the same 82 dp, against a budget that would
         // otherwise have taken the number to its ceiling.
         val narrowStack = textStackPlan(
@@ -283,20 +286,21 @@ class TextWidgetLayoutTest {
      * The weather glyph (committente, 20 set 2026) is drawn only into space the card
      * already leaves empty, so the promise worth pinning is not where it goes but what it
      * costs: **nothing**. Every plan on this card is computed without it, and these are the
-     * sizes that fall out of the air that is left.
+     * sizes that fall out of the air that is left: the number's line box whole, or nothing
+     * (7 dic 2026, the Now widget's row rule).
      */
     @Test
     fun `the glyph rides in the air beside the number on a one-row card`() {
-        // 340: the name's column is 168, the widest number it can print is 82.5, and the
-        // number's own line box caps what is left at 51.9.
-        assertEquals(51.88f, textRowIconSize(fourByOne, 1f).value, 0.01f)
-        assertEquals(51.88f, textRowIconSize(DpSize(320.dp, 85.dp), 1f).value, 0.01f)
-        assertEquals(51.88f, textRowIconSize(DpSize(430.dp, 85.dp), 1f).value, 0.01f)
+        // 340: the name's column is 168, the widest number it can print is 69.8, and the
+        // glyph is the number's own line box, 43.9.
+        assertEquals(43.88f, textRowIconSize(fourByOne, 1f).value, 0.01f)
+        assertEquals(43.88f, textRowIconSize(DpSize(320.dp, 85.dp), 1f).value, 0.01f)
+        assertEquals(43.88f, textRowIconSize(DpSize(430.dp, 85.dp), 1f).value, 0.01f)
         // The taller row the other launcher grants has a taller line to fill.
         assertEquals(58.08f, textRowIconSize(tallRow, 1f).value, 0.01f)
         // Two cells: no second column, so the whole width is the number's and there is
         // room for a glyph at the card's own trailing edge.
-        assertEquals(51.88f, textRowIconSize(twoByOne, 1f).value, 0.01f)
+        assertEquals(43.88f, textRowIconSize(twoByOne, 1f).value, 0.01f)
     }
 
     /**
@@ -307,16 +311,17 @@ class TextWidgetLayoutTest {
     @Test
     fun `three cells on one row stay words`() {
         assertEquals(TextForm.ROW, textForm(threeByOne))
+        // 36.2 dp of air beside the widest number, against the line's 43.9.
         assertEquals(0f, textRowIconSize(threeByOne, 1f).value, 0.001f)
-        // 272 dp: 45.5 dp of air, still under the 48 the family's smallest drawing needs.
-        assertEquals(0f, textRowIconSize(DpSize(272.dp, 85.dp), 1f).value, 0.001f)
-        // And it comes back as soon as the column really has the room.
-        assertTrue(textRowIconSize(DpSize(300.dp, 85.dp), 1f) >= TextIconMin)
+        assertEquals(0f, textRowIconSize(DpSize(256.dp, 85.dp), 1f).value, 0.001f)
+        // And it comes back as soon as the column really has the room: 272 dp, 58.2 of air.
+        assertEquals(43.88f, textRowIconSize(DpSize(272.dp, 85.dp), 1f).value, 0.01f)
         // One cell: the number fills its own column, so there is nothing to give.
         assertEquals(0f, textRowIconSize(DpSize(110.dp, 85.dp), 1f).value, 0.001f)
         // A reader's larger font scale grows the text and shrinks the air, and the glyph
-        // yields rather than the words.
-        assertEquals(0f, textRowIconSize(fourByOne, 1.3f).value, 0.001f)
+        // yields rather than the words: at three cells and 1.3 the number is on its floor and
+        // its line, 44.6 dp, is more than the 36 dp of air beside it.
+        assertEquals(0f, textRowIconSize(threeByOne, 1.3f).value, 0.001f)
     }
 
     @Test
@@ -374,9 +379,10 @@ class TextWidgetLayoutTest {
     }
 
     /** Everything a one-row card stacks in its leading column, on a stale card: the place's
-     * line, the number the budget sized, and the marker that is never dropped. */
+     * room (its line, down at the family's inset), the number the budget sized, and the
+     * marker that is never dropped. */
     private fun oneRowColumn(size: DpSize, scale: Float): Dp =
-        textLineHeight(TextFactSp, scale) +
+        rowPlaceRoom(scale) +
             textLineHeight(textRowHeroSp(size, scale, stale = true), scale) +
             textLineHeight(TextStaleSp, scale)
 
@@ -466,7 +472,7 @@ class TextWidgetLayoutTest {
      */
     @Test
     fun `the largest font on the shortest row is past what any inset can carry`() {
-        assertEquals(TextHeroFloor, textRowHeroSp(fourByOne, 1.3f, stale = true), 0.01f)
+        assertEquals(TextHeroStaleFloor, textRowHeroSp(fourByOne, 1.3f, stale = true), 0.01f)
         assertTrue(
             "the 1.3 column is ${oneRowColumn(fourByOne, 1.3f).value} dp of an 85 dp card",
             oneRowColumn(fourByOne, 1.3f) > fourByOne.height

@@ -52,23 +52,24 @@ class TodayWidgetLayoutTest {
 
     @Test
     fun `the hero's words are the taller column`() {
-        // Leading: the place's 16 × 1.32 over the kept 34 sp number's 34 × 1.32 = 66.0;
-        // trailing with the sentence: 2 × 16 × 1.32 = 42.24. The leading side wins. The
-        // glyph stands on the number's line and adds nothing.
+        // Leading: the place's room (8 dp down to the family's inset and its 16 × 1.32,
+        // 7 dic 2026) over the kept 30 sp number's 30 × 1.32 = 68.72; trailing with the
+        // sentence: 2 × 16 × 1.32 = 42.24. The leading side wins. The glyph stands on the
+        // number's line and adds nothing.
         assertEquals(
-            66.0f,
+            68.72f,
             todayHeroTextHeight(fontScale = 1f, stale = false, sentence = true, range = false).value,
             0.05f
         )
         // A stale marker adds its 11 sp line to the leading side.
         assertEquals(
-            80.52f,
+            83.24f,
             todayHeroTextHeight(fontScale = 1f, stale = true, sentence = true, range = false).value,
             0.05f
         )
         // Sentence and range together: 42.24 + 21.12 = 63.36, still under the leading side.
         assertEquals(
-            66.0f,
+            68.72f,
             todayHeroTextHeight(fontScale = 1f, stale = false, sentence = true, range = true).value,
             0.05f
         )
@@ -76,9 +77,9 @@ class TodayWidgetLayoutTest {
 
     @Test
     fun `the rain row fits on the reference card, and yields to a stale marker`() {
-        // 189 − 6 − 14 − 66 − 8 = 95 ≥ 84.84.
+        // 189 − 6 − 14 − 68.72 − 8 = 92.28 ≥ 84.84.
         assertTrue(todayShowRain(fourByTwo, fontScale = 1f, stale = false, sentence = true, range = false))
-        // With the marker the room is 80.48: the row stays home rather than being cut.
+        // With the marker the room is 77.76: the row stays home rather than being cut.
         assertFalse(todayShowRain(fourByTwo, fontScale = 1f, stale = true, sentence = true, range = false))
         // Room enough for everything on a taller card.
         assertTrue(todayShowRain(DpSize(340.dp, 290.dp), fontScale = 1f, stale = true, sentence = true, range = true))
@@ -97,8 +98,10 @@ class TodayWidgetLayoutTest {
         // The hero row at the band is the reference one-row card's, number and glyph.
         val hero = todayHeroSize(fourByTwo, 1f, rain = true)
         assertEquals(85f, hero.height.value, 0.05f)
-        assertEquals(39.30f, nowRowHeroSp(hero, 1f, stale = false), 0.01f)
-        assertEquals(51.88f, nowRowGlyphSize(hero, 1f, stale = false).value, 0.05f)
+        assertEquals(33.24f, nowRowHeroSp(hero, 1f, stale = false), 0.01f)
+        assertEquals(43.88f, nowRowGlyphSize(hero, 1f, stale = false).value, 0.05f)
+        // And the number the card keeps is one it can draw.
+        assertTrue(TodayHeroKeepSp <= nowRowHeroSp(hero, 1f, stale = false))
     }
 
     /** The days' row (23 set 2026): absent on the reference two-row cards whatever they
@@ -131,16 +134,17 @@ class TodayWidgetLayoutTest {
     // ------------------------------------------------- the warning chip (Fase 11)
 
     /**
-     * On the reference four-by-two the chip costs the row almost nothing: the hero's
-     * leading column (the place over the 34 sp number, 66 dp) is nearly as tall as the
-     * trailing one once the chip has joined the sentence's two lines.
+     * On the reference four-by-two the chip costs the row nothing: the hero's leading column
+     * (the place's room over the 30 sp number, 68.7 dp, 7 dic 2026) is taller than the
+     * trailing one even once the chip has joined the sentence's two lines (66.8).
      */
     @Test
     fun `the chip costs the row only what its column outgrows the number's`() {
         val without = todayHeroTextHeight(1f, stale = false, sentence = true, range = false)
         val with = todayHeroTextHeight(1f, stale = false, sentence = true, range = false, warning = true)
-        assertEquals(66.0f, without.value, 0.01f)
-        assertEquals(42.24f + warningBlock(1f, drawn = true).value, with.value, 0.01f)
+        assertEquals(68.72f, without.value, 0.01f)
+        assertTrue(42.24f + warningBlock(1f, drawn = true).value < without.value)
+        assertEquals(without.value, with.value, 0.01f)
     }
 
     /** With the day's range as well the trailing column wins, and the row grows — which

@@ -554,6 +554,13 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   sincronizzazione dopo che la condizione è tornata falsa; un promemoria del cielo che dice «Alle
   18:32» (o il giorno, con l'anticipo di un giorno) e sparisce alla fine del suo momento.
 
+- [ ] **Il nome all'altezza delle etichette della famiglia, sul telefono** («Il nome della località
+  all'altezza delle etichette della famiglia», qui sotto, 7 dic 2026): «A colpo d'occhio» 4×1 e
+  «In parole» 4×1 sopra le card 2×2 della famiglia, il nome sulla stessa riga delle loro etichette
+  e in bianco pieno, il numero che regge accanto (33 sp); «A colpo d'occhio» 4×2 con il nome alla
+  stessa altezza; una card con i dati vecchi («Aggiornato…» intero, anche con il testo grande del
+  telefono); «In parole» 4×1 con l'icona accesa.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -800,3 +807,59 @@ quel che dice è finito»), il dominio, il job e le notifiche.
 **Nessuna misura**: presentazione. **Verificato**: `SkyReminderTest` (un promemoria dopo il suo
 momento, uno senza fine), `RuleWindowTest` (la fascia fino alle 24:00), la suite intera e il lint.
 
+## Il nome della località all'altezza delle etichette della famiglia (committente, 7 dic 2026)
+
+Il committente, con lo screenshot della schermata home (il 4×1 di «A colpo d'occhio» sopra le card
+2×2 della famiglia): «Ti chiedo se è possibile fare in modo che il margine superiore sia uguale a
+quello delle app gemelle […] Il margine sinistro sembra già uguale alle altre app. Inoltre ti chiedo,
+se sei d'accordo, a scrivere in bianco pieno il nome della località che ora sembra leggermente
+grigio».
+
+**Misurato.** Sullo screenshot le maiuscole del nome stavano a ~11 dp dal bordo alto della card,
+quelle delle etichette della famiglia a ~17,5: ogni card della famiglia scrive la sua etichetta
+dall'alto del margine di 14 dp delle parole, mentre una card a una riga centrava il nome e il numero
+come un blocco solo nei 6 dp stretti (`WidgetCardPaddingSnug`). Il margine sinistro era già lo
+stesso, 14 dp. Il grigio c'era: il nome era nell'inchiostro tenue, il bianco al 75% sulle tinte
+(sul cielo era già bianco pieno dal 5 dic 2026).
+
+**Deciso.**
+
+1. **Il nome nell'inchiostro forte** (`PlaceLine`), su ogni card: l'etichetta della famiglia. Dalla
+   frase, alla stessa misura, lo separano il peso (Regular contro Medium) e l'angolo in cui sta.
+2. **Il nome al margine della famiglia sulle card a una riga** (`RowPlaceTop`, 14 dp; `RowPlace`):
+   disegnato sopra il blocco a 14 dp dall'alto; il blocco tiene sopra il numero il posto del nome e
+   gli 8 dp fino al margine (`rowPlaceRoom`), e **il numero paga gli 8 dp**: sul 4×1 di riferimento
+   (85 dp) da 39,3 a 33,2 sp, circa i 34 dell'hero della famiglia, l'icona da 51,9 a 43,9 dp; la
+   sua linea di base resta dov'era, ~16 dp sopra il bordo basso, dove stanno le ultime righe della
+   famiglia. Vale per «A colpo d'occhio» a una riga e per la riga in alto del suo 4×2 con le ore, e
+   per «In parole» a una riga.
+3. **L'alternativa, misurata e lasciata**: tenere il numero a 39,3 sovrapponendo la riga del nome a
+   quella del numero. Disegnata, lasciava un dp fra le gambe delle lettere e i raggi del sole:
+   «Bergamo» toccava la sua icona, e la card con i dati vecchi era stretta.
+4. **Quel che ne segue**, scritto con lei:
+   - **Una card a una riga con i dati vecchi ha un suo minimo del numero, 21 sp**
+     (`TextHeroStaleFloor`). Con «Aggiornato…» il 4×1 lascia al numero 29,4 dp, 22,2 sp, sotto i
+     26 del minimo; a 26 la colonna voleva 78 dp su 73, e con il testo grande del telefono (1,15)
+     88,5 su 85: il segno dei dati vecchi, l'ultima riga, tagliato. A 21 il 4×1 paga il suo conto
+     al dp, e a 1,15 la colonna è 80,9 (un carattere più alto del 4% ci sta ancora). Il minimo di
+     26 resta quello dei dati freschi e del cancello dell'icona: l'icona non va e viene con l'età
+     dei dati (sui dati vecchi è la riga del numero, 29,4 dp).
+   - **L'icona facoltativa di «In parole» a una riga è la riga del numero intera, o niente**, la
+     regola di «A colpo d'occhio»: con il minimo di 48 dp che aveva sarebbe sparita da ogni card a
+     una riga. A tre celle resta senza (36,2 dp d'aria contro 43,9: la decisione del 20 set 2026); a
+     272 dp torna.
+   - **L'icona di «A colpo d'occhio» a una riga sta 6 dp dentro il margine, non più 5**
+     (`NowGlyphShift`): la regola del 16 nov 2026 su un'icona più piccola. A 5 l'inchiostro della
+     nuvola stava a 13 dp; a 6 sta a 14,0, sul filo delle parole, il sole a 16,8. Non costa niente
+     dove l'altezza decide il numero, cioè ovunque sotto i 90 dp.
+   - **Il 4×2 con le ore tiene 30 sp** (`TodayHeroKeepSp`, `WidgetType.Display`), non più 34: il
+     numero più grande che la sua riga in alto disegna è ora 33,2, e un minimo che la riga non può
+     disegnare non è un minimo. Sul 4×2 il conto non cambia: la riga della pioggia c'è (92,3 dp
+     contro 84,8) e lascia il posto al segno dei dati vecchi come prima; il segnale d'allerta non
+     costa più niente alla riga (la sua colonna, 66,8, sta sotto i 68,7 del numero).
+
+**Nessuna misura**: presentazione. **Verificato**: i test dei widget con i numeri nuovi
+(`TextWidgetLayoutTest`, `NowWidgetLayoutTest`, `TodayWidgetLayoutTest`); le card disegnate e
+guardate (nomi lunghi, «Bergamo» col sole, i dati vecchi, il 4×2 con le ore, «In parole» con
+l'icona, due e tre celle); `widgets.png` del README rigenerata e guardata (gli altri disegni non
+cambiano); la suite intera e il lint. Da provare sul telefono: la casella in «Aperto».

@@ -111,7 +111,10 @@ private fun TodayContent(
             size = todayHeroSize(size, fontScale, showRain),
             modifier = GlanceModifier.fillMaxWidth(),
             wide = wide,
-            warning = warning
+            warning = warning,
+            // The card pads the snug 6 above the row; the place's line goes the rest of the
+            // way to the family's inset, as on the four-by-one ([RowPlace]).
+            placeTop = RowPlaceTop - WidgetCardPaddingSnug
         )
 
         // The strip hangs from the bottom; whatever the grant leaves beyond the budget

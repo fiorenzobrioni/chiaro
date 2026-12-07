@@ -3,6 +3,7 @@ package com.callbackdev.chiaro.widget
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,6 +92,9 @@ class NowWidget : GlanceAppWidget() {
  *
  * [wide] and [warning] are the hours' card's to settle when it is the caller — its budget
  * decides them for the whole card, strip included — and the row's own otherwise.
+ *
+ * The place is drawn over the block, at the family's top inset ([RowPlace], 7 dic 2026):
+ * [placeTop] is that inset less whatever the card already pads above the row.
  */
 @Composable
 internal fun NowHeroRow(
@@ -100,7 +104,33 @@ internal fun NowHeroRow(
     size: DpSize,
     modifier: GlanceModifier = GlanceModifier.fillMaxSize(),
     wide: Boolean = nowLayout(size) == NowLayout.WIDE,
-    warning: WarningSlot? = null
+    warning: WarningSlot? = null,
+    placeTop: Dp = RowPlaceTop
+) {
+    Box(modifier = modifier) {
+        NowHeroBlock(content, model, palette, size, modifier, wide, warning)
+        RowPlace(top = placeTop, width = nowHeroLine(size, wide)) {
+            PlaceLine(
+                name = content.city.name,
+                fromGps = model.fromGps,
+                palette = palette,
+                size = TextFactSp.sp,
+                modifier = GlanceModifier.padding(start = NowGlyphEdgeGive)
+            )
+        }
+    }
+}
+
+/** [NowHeroRow] under its place: the glyph and the number, the stale marker, the far edge. */
+@Composable
+private fun NowHeroBlock(
+    content: TodayUiState.Content,
+    model: WidgetModel,
+    palette: WidgetPalette,
+    size: DpSize,
+    modifier: GlanceModifier,
+    wide: Boolean,
+    warning: WarningSlot?
 ) {
     val context = LocalContext.current
     val scale = fontScale(context)
@@ -108,13 +138,7 @@ internal fun NowHeroRow(
     val glyph = nowRowGlyphSize(size, scale, content.marked)
     // Three children, against Glance's ten.
     val leading: @Composable () -> Unit = {
-        PlaceLine(
-            name = content.city.name,
-            fromGps = model.fromGps,
-            palette = palette,
-            size = TextFactSp.sp,
-            modifier = GlanceModifier.padding(start = NowGlyphEdgeGive)
-        )
+        PlaceLineRoom(scale)
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (glyph > 0.dp) {
                 Box(modifier = GlanceModifier.padding(start = NowGlyphShift)) {

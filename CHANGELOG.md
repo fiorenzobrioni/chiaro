@@ -184,6 +184,13 @@ sections are a normal size and live here alone.
 - **The names on the sky in full white.** The moon, the planets and the stars named over the sky
   on the Sky page and on the window widget are now written in full white, like every other word
   there, and read more easily over a lit cloud.
+- **The place on the widgets in full white, and lower on a single row.** Every widget now writes
+  the place in the strong colour of the words beside it, full white on a colour, where it was a
+  lighter shade. On
+  «At a glance» and «In words» one row high, and at the top of «At a glance» with the hours, the
+  place now stands at the top margin other widgets keep, so the labels along a home screen read as
+  one line; the temperature beside it is a little smaller to make room (33 sp on a four-by-one,
+  from 39), and so is the weather icon in front of it.
 - **The window widget takes the Glass finish.** In its settings, «Finish» now offers Flat and
   Glass: a thin line of light along the top edge, the glass of the window, over a picture that is
   otherwise left as the sky is.

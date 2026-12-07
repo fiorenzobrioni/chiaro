@@ -1614,9 +1614,11 @@ the five cards get their hierarchy from the weather glyph, which fills the heigh
 the first thing read; the text widget (19 set 2026) has no glyph and builds the same
 hierarchy out of type alone, in **four ranks that never differ by one of size, weight and
 ink on its own** (`TextWidgetLayout.kt`): the temperature at 26 to 64sp Bold in the strong
-ink, scaled to the grant the way the other cards scale their drawing; the day's sentence at
-16sp Medium in the strong ink; the place, the day's range and the warning's word at 16sp
-Regular in the quiet one; the stale marker at 11sp. The sentence was 18, two points over
+ink (21 on a one-row card with old data, since 7 dic 2026: see below), scaled to the grant the
+way the other cards scale their drawing; the day's sentence at 16sp Medium in the strong ink;
+the place, the day's range and the warning's word at 16sp Regular in the quiet one (the place
+in the strong ink since 7 dic 2026, the family's label: it sorts from the sentence by its weight
+and its corner); the stale marker at 11sp. The sentence was 18, two points over
 the facts, until the committente put it on the widget scale (13 ott 2026): since then ranks
 2 and 3 share a size and sort by weight and ink, as the Now card's sentence and place always
 have, and the 2.64 dp a line gives back go to the number and the glyph. The order the budget spends in is the hierarchy written down: the number is
@@ -1714,22 +1716,41 @@ tipografia»). The measuring above no longer runs on the Now card and the Today 
 both lay their row out with the text card's numbers (`textLeadingColumn`, the number sized
 to the height by `textRowHeroSp`'s budget, the far edge filled by `textRowPlan`), the place
 on top at 16sp, under it the glyph and the Bold number on one line, the day's high and low
-with their ↑ ↓ marks. The glyph is the number's own line box (51.9dp beside 39.3sp on the
-reference 85dp row), so it takes no width from the place's column and no height from the
+with their ↑ ↓ marks. The glyph is the number's own line box (43.9dp beside 33.2sp on the
+reference 85dp row since 7 dic 2026; 51.9 beside 39.3 until then), so it takes no width from the place's column and no height from the
 row: «Cavenago di Brianza» prints whole on the four-by-one, where the full-height glyph had
 cut it to «Cavenago di Bri…». The card's leading inset is the glyph's 4dp, and every line of
 words pays 10 back, so the place's first letter stands on the words' 14dp edge. **The glyph
-stands 5dp further in than the inset** (`NowGlyphShift`, 16 nov 2026, committente, with the
+stands 6dp further in than the inset** (`NowGlyphShift`, 16 nov 2026, committente, with the
 card beside the family's: the drawing read as too close to the edge). The inset counts on
 the margin a drawing keeps inside its box, which is a share of the box (9.2% for a cloud,
 15.5% for the sun, measured on the shipped drawings), and on the 52dp glyph a cloud's ink
 stood 8.8dp from the card's edge, under a place that starts at 14 and beside a ring that
-inks its box to the edge at 14. With the five, a cloud's ink is at 13.8dp, the snow's at
-13.3 and the sun's at 17. One number for every drawing, so the temperature does not step
+inks its box to the edge at 14. With five, a cloud's ink was at 13.8dp, the snow's at 13.3
+and the sun's at 17; on the 44dp glyph of 7 dic 2026 five left the cloud's at 13, and six put it
+at 14.0, the snow's at 13.6 and the sun's at 16.8. One number for every drawing, so the temperature does not step
 sideways when the weather changes; it comes out of the number's line, which has it to spare
 on every one-row card of a launcher's 82dp row. The one difference from the text card is the warning, a coloured chip here as on every
 card with a drawing, budgeted at its own box. The second arrangement (glyph at the far edge)
 went the same day.
+
+**A one-row card's place stands at the family's top inset** (`RowPlaceTop`, 7 dic 2026,
+committente, with the four-by-one over the family's cards on the home screen: «fare in modo che
+il margine superiore sia uguale a quello delle app gemelle»). Every card of the family writes its
+label from the top of the words' 14dp inset, and a home screen reads those labels as one line; a
+one-row card centred its place and its number as one block in the snug 6dp, so its place stood
+~6dp higher than the labels beside it. The place is now drawn over the block at 14dp
+(`RowPlace`), the block keeps its room above the number (`rowPlaceRoom`: the 8dp down to the inset
+and the place's line), and **the number pays the 8dp**: 33.2sp on the reference 85dp row, about
+the family's 34, with its glyph at 43.9dp, and its baseline where it was, ~16dp over the card's
+bottom edge, where the family's last lines stand. The Now card, the text card and the Today card's
+hero row all take it (the Today card keeps 30sp, `TodayHeroKeepSp`, a keep it can draw). Two
+consequences follow and are written with it: a stale one-row card has a floor of its own
+(`TextHeroStaleFloor`, 21sp: at 26 its column outgrew the card at font scale 1.15 and cut the
+marker), and the text card's optional glyph is the number's line whole or nothing, the Now card's
+rule (at 48dp or more, as it was, it would have left every one-row card). Laying the place's line
+box over the number's to keep the 39sp was measured the same day and dropped: a place's
+descenders came within a dp of the sun's rays, and «Bergamo» touched its own glyph.
 
 **A hero temperature is Bold** (20 set 2026, committente, with the cards side by side on
 the home screen). It was the text widget's own weight for a day, on the argument that a
