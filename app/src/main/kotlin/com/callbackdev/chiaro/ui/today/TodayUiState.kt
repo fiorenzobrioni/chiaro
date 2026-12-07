@@ -113,7 +113,12 @@ sealed interface TodayUiState {
          * Filled by the ViewModel and the widgets, never by the builder, which knows
          * nothing of fixes.
          */
-        val elsewhereKm: Int? = null
+        val elsewhereKm: Int? = null,
+        /**
+         * From sunset to midnight, the night's low and tomorrow's high the hero prints in the
+         * day's range's place (7 dic 2026, [Tonight]); null while the hero says the day's.
+         */
+        val tonight: Tonight.Range? = null
     ) : TodayUiState
 }
 
@@ -327,6 +332,9 @@ object TodayStateBuilder {
         val graded = warnings?.takeIf { it.maxLevel != WarningLevel.NONE }
         // The quarters ahead (17 ott 2026): one reading for the sentence and the section.
         val nowcast = if (readQuarters) NowcastEngine.read(trimmed, now) else null
+        // The evening's figures (7 dic 2026): from sunset the hero prints tomorrow's high, and
+        // the quiet sentence does not say it a second time.
+        val tonight = Tonight.of(trimmed, now, zone, coords)
 
         return TodayUiState.Content(
             city = city,
@@ -367,7 +375,7 @@ object TodayStateBuilder {
                 trimmed, local, graded,
                 nextRain = HeadlineEngine.nextRain(nowcast, zone, trimmed.current.condition.wmoCode),
                 awareness = awareness
-            ) ?: HeadlineEngine.calm(trimmed, local, yesterdayHighC),
+            ) ?: HeadlineEngine.calm(trimmed, local, yesterdayHighC, tomorrowShown = tonight != null),
             strip = trimmed.hourly.drop(1).take(STRIP_HOURS).map { stripHour(it, zone, coords) },
             timeline = timeline(
                 trimmed, today, zone, local,
@@ -386,7 +394,8 @@ object TodayStateBuilder {
             error = error,
             warnings = graded,
             awareness = awareness,
-            nowcast = nowcast?.takeIf { it.wet }
+            nowcast = nowcast?.takeIf { it.wet },
+            tonight = tonight
         )
     }
 

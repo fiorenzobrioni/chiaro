@@ -300,7 +300,8 @@ forecast's alerts, ready-made and the reader's own, on the right. DESIGN §8.12c
 
 The spine of the product, one vertical scroll, in this order:
 
-1. **The canvas**: place, current temperature, condition, the day's high and low, feels-like, the
+1. **The canvas**: place, current temperature, condition, the day's high and low (from sunset,
+   tonight's low and tomorrow's high in their place, 7 Dec 2026), feels-like, the
    daylight ribbon, and the headline sentence (§3.3). Scrolled, the temperature goes under the
    pinned bar and the bar shows it, with the sky's icon (18 ott 2026).
 2. **A freshness chip** when, and only when, it matters: "Updated 3 hours ago" in amber, tappable to
@@ -332,8 +333,9 @@ The spine of the product, one vertical scroll, in this order:
    that day's sentence, facts and hours. The sentence (31 Oct 2026) is the day's shape in words,
    what its ribbon draws: the sky by the part of the day and what falls, by the part of the day
    too up to the third day («Nuvoloso al mattino, pioggia in serata») and without a when on the
-   last three rows («Coperto, pioggia»), never a number, never on today's row, whose sentence is
-   the hero's. Both cuts are measured: the hour is not right often enough even tomorrow, the part
+   last three rows («Coperto, pioggia»), never a number. Today's row says it too since 7 Dec 2026,
+   on the hours still ahead («Sereno per il resto della giornata»): until then it was the one row
+   with none. Both cuts are measured: the hour is not right often enough even tomorrow, the part
    of the day not from the fourth day. The ribbon keeps its hourly marks to the seventh: a shape
    suggests where a sentence asserts, and it sharpens as the day comes closer.
 6. ~~**What changed**~~ — **removed on 23 nov 2026** (committente; §2, point 2): "Saturday

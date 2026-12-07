@@ -77,6 +77,21 @@ class OpenDaySentenceTest {
         )
     }
 
+    /**
+     * Today's row (7 dic 2026) passes the hours still ahead: the parts gone by are not said, a
+     * part begun is read on what is left of it, and the morning's rain that is over is not in
+     * the sentence any more than it is on the row.
+     */
+    @Test
+    fun `today's row says only the parts still ahead`() {
+        val whole = day({ h -> if (h < 12) overcast else if (h < 18) clear else cloudy }, codes = (8..10).associateWith { rain })
+        val s = of(clear, whole.filter { it.time.hour >= 14 })!!
+        assertEquals(listOf(Sky(clear, listOf(DayPart.AFTERNOON)), Sky(cloudy, listOf(DayPart.EVENING))), s.sky)
+        assertTrue(s.falls.isEmpty())
+        val evening = of(cloudy, whole.filter { it.time.hour >= 21 })!!
+        assertEquals(listOf(Sky(cloudy, listOf(DayPart.EVENING))), evening.sky)
+    }
+
     @Test
     fun `clear to mostly clear is not a change, and a steady sky says the label's word`() {
         val s = of(mostlyClear, day({ h -> if (h < 12) clear else mostlyClear }))!!

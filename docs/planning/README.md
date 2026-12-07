@@ -1248,3 +1248,61 @@ per nome e leggere dal punto giusto. Il registro del periodo corrente non c'è: 
   - L1153: Una correzione al 20.5
   - L1162: Come è stato verificato, e cosa no
   - L1183: La Fase 20, chiusa
+
+## [20-dicembre-4-7.md](20-dicembre-4-7.md): PLANNING, archivio 20: 4-7 dicembre 2026: dopo la Fase 20, i widget e le card dei pericoli rifiniti, i rovesci possibili, la Fase 21 che non si fa, la frase sulla riga di oggi e la riga della sera dell'hero
+
+- L19: L'archivio di MeteoAlarm sta dietro un accesso (committente, 4 dic 2026)
+  - L26: Cosa dice il sito
+  - L48: Cosa non è stato fatto, e perché
+  - L57: Quel che cambia
+- L64: I livelli dell'Aeronautica così come sono: niente misura (committente, 4 dic 2026)
+  - L80: Cosa resta com'era
+  - L95: Cosa è stato tolto
+  - L102: Cosa resta
+- L109: Le prove vecchie della Fase 20, segnate fatte (committente, 4 dic 2026)
+- L116: Oggi perdeva la riga dell'Aeronautica al rientro: due preparazioni della pagina in gara (committente, 4 dic 2026)
+  - L124: La causa
+  - L140: La correzione
+  - L145: Come è stato verificato
+- L162: Il cielo dei widget più vivo, e la finitura anche lì (committente, 5 dic 2026)
+- L225: Un solo bianco sul cielo dei widget, e le righe della finestra (committente, 5 dic 2026)
+- L276: La Finitura della finestra: il Vetro come filo (committente, 5 dic 2026)
+- L308: I nomi sul cielo in bianco pieno, nell'app e nella finestra (committente, 5 dic 2026)
+- L334: L'ora di emissione in alto, e la riga dell'Aeronautica allineata (committente, 5 dic 2026)
+  - L343: Il foglio: l'ora sotto il titolo
+  - L363: Oggi: com'è la riga rispetto a quella della Protezione Civile
+  - L390: Lo spazio fra l'hero e la riga: giusto, non cambiato
+  - L399: Come è stato verificato
+- L411: Le due card dei pericoli, una famiglia sola (committente, 5 dic 2026)
+  - L423: Il parere dato
+  - L433: Cosa cambia
+  - L463: Come è stato verificato
+- L475: L'ora di emissione anche sulla card dell'Aeronautica (committente, 5 dic 2026)
+  - L485: Le misure
+  - L506: Cosa cambia
+  - L537: Cosa resta più lungo di una riga
+  - L546: Come è stato verificato
+- L557: «15 mm, giornata bagnata» sotto un giorno asciutto: la riga segue gli stati (committente, 5 dic 2026)
+  - L565: La causa
+  - L580: Punto 1: la riga di conseguenza segue gli stati del giorno
+  - L603: Punto 2: «Neve domani» con una probabilità
+  - L616: Quel che la review ha trovato coerente, e quel che resta proposto
+  - L629: Come è stato verificato
+- L642: I testimoni scritti su un altro offset non votano (committente, 5 dic 2026)
+  - L649: La guardia
+- L675: I rovesci possibili, e il quarto d'ora dell'hero lasciato com'è (committente, 6 dic 2026)
+  - L685: Il quarto d'ora sotto 0,4 mm: non fatto, perché la verifica non lo regge
+  - L703: I rovesci possibili: fatto
+- L766: Il rovescio possibile ha il suo disegno (committente, 6 dic 2026)
+- L810: Le notifiche vanno a capo dove le frasi si separano (committente, 6 dic 2026)
+  - L818: La causa
+  - L844: Cosa cambia
+  - L889: Quel che resta com'era
+  - L901: Come è stato verificato
+- L921: La Fase 21 non si fa (committente, 7 dic 2026)
+- L942: La frase sulla riga di oggi e la riga della sera dell'hero (committente, 7 dic 2026)
+  - L952: Le misure: solo dove servono, e piccole
+  - L979: La frase sulla riga di oggi
+  - L1023: La riga della sera dell'hero
+  - L1049: Cosa è cambiato
+  - L1069: Come è stato verificato

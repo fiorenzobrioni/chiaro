@@ -36,7 +36,12 @@ import com.callbackdev.chiaro.domain.model.HourlyForecast
  * - **The morning's ground frost is its very last clause** (Fase 19.3, committente, 2 dic 2026):
  *   «brina al mattino», on tomorrow's row only, where the rule is measured
  *   ([WeekDay.frost]).
- * - **Not today's row and not a closed one**: the caller's to keep (TodayWeek).
+ * - **Not a closed row**: the caller's to keep (TodayWeek). **Today's row says it too** since
+ *   7 dic 2026 (committente; PLANNING, «La frase sulla riga di oggi e la riga della sera
+ *   dell'hero»), changing rule 4 of 31 ott 2026: on the hours still ahead and the rest of the
+ *   day's label, by the part of the day like the others, its parts gone by unsaid. Measured
+ *   that way on 6 dic 2026: what falls right 79–91% with its part, the sky in two stretches
+ *   61–65% from the morning, 52–57% from 13:00 (written there, with the slices).
  */
 object OpenDaySentence {
 

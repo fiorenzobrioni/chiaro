@@ -1449,7 +1449,8 @@ already gone by, one at a time with a tick under the finger, and for as long as 
 hour the canvas draws that hour's sky (the sun and the moon where they stand at it, the hour's
 own cover, layers, state, wind and amount: `TodayStateBuilder.skyOf`), the figure and the word
 are that hour's, and the line under them says whose they are, «Previsione delle 18:00» ahead
-and «Stima delle 9:00» behind, in the place of the day's high and low: one line for one line,
+and «Stima delle 9:00» behind, in the place of the day's high and low (or of the evening's
+night and tomorrow): one line for one line,
 so nothing on the canvas moves when the finger lands. Let go and it is now again. The disc
 follows the finger and «now» keeps its place as a ring; the hour we are in is now's, on
 neither side. The model's own hour, never a blend of two (the canvas glides between them,
@@ -2123,7 +2124,13 @@ above it, and the canvas the same height.
 **The figure is 88sp** (second review, 15 ott 2026; 64sp until then), the size a premium
 weather app gives the one number it is opened for, and the day's high and low stand right
 under the word: the number a reader looks for after the temperature was in the week's first
-row, two screens down. At the reader's larger type the figure grows to **130%** and no
+row, two screens down. **From sunset to midnight that line says the night and tomorrow**,
+«Stanotte 3° · domani 11°» (committente, 7 dic 2026, `Tonight`): by then the high is over and
+the low was often the morning's, so it spoke of what had passed. The night's low is the lowest
+hour to the one after tomorrow's sunrise, tomorrow's the high its row prints; the sunset is the
+hero's own sky turning to night, and where the sun does not set the day's line stays. One line
+in one line's place, and the quiet sentence's «Domani tra 3° e 11°» is not said on the hero
+while it stands there. At the reader's larger type the figure grows to **130%** and no
 further (`heroStyle`, `HeroInBarTest`): at 200% «−12°» would be some 400dp wide on a 360dp
 phone, and what a larger type is for, the words, still grows in full. The canvas' floor
 grew by what the hero did (280 → 328dp: a 20dp taller line and the figures' 28), so the
@@ -2678,8 +2685,13 @@ front of it even all day. Three runs or more are «a tratti»; a
 wet hour that did not earn the day is «qualche goccia», «qualche fiocco», never «Pioggia»
 under an icon that says «Nuvoloso»; a possibility («pioggia possibile», «temporali possibili»)
 by the part of the day; a steady fall all day leaves the sky unsaid. **No number**: the amounts
-are the facts'. Never on today's row, whose sentence is the hero's and
-whose turns are the rest of the day's, and never on a closed one (§8.5: the week is read at a
+are the facts'. **On today's row too since 7 dic 2026** (committente; PLANNING, «La frase sulla
+riga di oggi e la riga della sera dell'hero»; until then it was the one row with none, its open
+day starting from the numbers): the same sentence on the hours still ahead and the rest of the
+day's label, its parts gone by unsaid, a sky that holds «per il resto della giornata» rather than
+«tutto il giorno». By the part of the day like the others, though the hour would pass on the
+first day (81%): the hours are the hero's, «Il resto della giornata»'s and the strip's right
+under it. Never on a closed row (§8.5: the week is read at a
 glance, and at 360dp there is no room). A label that says something falls with no wet hour on
 the row to say it of draws no sentence rather than one that contradicts the icon.
 
