@@ -32,7 +32,9 @@ sections are a normal size and live here alone.
   to answer about now. A switch of their own on Alerts, «Avvisami dei fenomeni intensi», sends
   a notification for the region of the place you are looking at, once per phenomenon and day,
   from yellow or from orange: «Livello giallo · Lombardia», «Nebbia, dalle 18:00 · Aeronautica
-  Militare». A yellow arrives without a sound, and none of them rings at night. An orange or a
+  Militare». The notification speaks from now: its line gives the hours of what is new, and a
+  level already under way is said by its end («fino alle 13:00»), never from yesterday. A
+  yellow arrives without a sound, and none of them rings at night. An orange or a
   red also leads Today's sentence when the place's own forecast has nothing severe to say
   first: «Lombardia: livello arancione per vento, oggi», and so does the widgets' sentence, in a
   shorter form: «Livello arancione per vento · Lombardia». The row says when the levels were

@@ -4125,9 +4125,15 @@ says "Nessun fenomeno intenso segnalato per la regione." in place of the list.
   "Aeronautica Militare": the title above it says "Allerte ufficiali", and these are not one.
   No hours over the switch: the issuer has no window the app has measured.
 - **The notification**: the title is the level and the region ("Livello arancione ·
-  Lombardia"), the line the phenomena at that level, the hours of the first and the issuer
+  Lombardia"), the line the phenomena at that level, the hours of one and the issuer
   ("Vento, dalle 12:00 · Aeronautica Militare"). Expanded, a line a window ("Vento, livello
-  arancione: oggi, 12:00 – mezzanotte"), then the source with the hour of issue. Plain text,
+  arancione: oggi, 12:00 – mezzanotte"), then the source with the hour of issue. **It speaks
+  from now** (7 dic 2026, the committente): the line's hours are the news', the first window
+  at that level no earlier notification told ("Nebbia, da domani alle 01:00" and not the
+  "fino alle 13:00" of last night's fog, told yesterday and still running when the issue of
+  10:34 arrives), the first window when the news is under a higher level told before; and a
+  window under way is said by its end ("Nebbia, livello giallo: fino alle 13:00"), never
+  whole, whose start was "ieri 20:00". The sheet keeps every window whole, start included. Plain text,
   no picture: the alert's grid is hazards by day, and these are windows of hours with no
   drawing yet. Until 20.6 a "Cosa vuol dire" paragraph sat between the two: on a phone the
   platform cut the expanded view inside it and the source never showed (the committente's

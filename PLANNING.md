@@ -531,6 +531,13 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   - dopo mezzanotte, di nuovo la massima e la minima;
   - in italiano, sul S24 Ultra e su un telefono stretto, la riga intera su una riga con la percepita.
 
+- [ ] **La notifica dell'Aeronautica che parla da adesso, sul telefono** («La notifica
+  dell'Aeronautica parla da adesso», qui sotto, 7 dic 2026): la mattina di una nebbia che continua
+  dalla notte e ne annuncia una nuova, la notifica dell'emissione delle 10:30 con la riga
+  «Nebbia, da domani alle…» (o «dalle…» per la sera), aperta «Nebbia, livello giallo: fino alle
+  13:00» sopra la finestra nuova e nessun «ieri»; il foglio che invece tiene la finestra intera,
+  con il suo inizio.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -563,3 +570,59 @@ forma che sta in una riga», «Il widget «Le prossime ore» va via».
 ---
 
 ## Registro dal 7 dic 2026, dopo l'archivio 20
+
+## La notifica dell'Aeronautica parla da adesso (committente, 7 dic 2026)
+
+Il committente: «Verifica il testo delle notifiche relative alle allerte dell'Aeronautica. Mi
+sembra di aver visto nel testo riferimento ad allerte passate: ad esempio una notifica con
+ieri... oggi... domani... Penso sia corretto così o meglio non visualizzare le passate? Verifica
+anche nelle allerte della protezione civile».
+
+**Cosa succedeva.** Nessun livello finito arriva alla notifica: il motore lascia cadere un avviso
+alla sua scadenza (`AwarenessEngine.read`). Il «ieri» era una finestra **ancora in corso**, detta
+intera con la forma del foglio. È il caso di ogni mattina di nebbia, e il feed registrato il 4 dic
+2026 lo contiene (`italy_20261204.atom`, Lombardia): l'Aeronautica emette verso le 10:30, quando
+la nebbia della notte (3 dic 20:00 → 4 dic 13:00, già notificata il giorno prima) ha ancora due ore,
+e la notizia è la notte dopo (5 dic 01:00 → 13:00). La notifica diceva:
+
+- aperta, «Nebbia, livello giallo:» sopra «Ieri 20:00 – oggi 13:00» e «Domani, 01:00 – 13:00»:
+  un inizio alle spalle di chi legge, con cui non si fa niente;
+- chiusa, «Nebbia, fino alle 13:00 · Aeronautica Militare»: le ore della finestra **che finisce**,
+  già detta ieri, al posto di quelle della notte nuova che ha fatto suonare il telefono. Letta
+  all'una, sembrava una notifica di qualcosa di già passato.
+
+**Cosa cambia.** La notifica parla da adesso:
+
+1. **La riga chiusa dà le ore della notizia.** `AwarenessNotification.news` porta, fenomeno per
+   fenomeno, solo le finestre che hanno un giorno o un livello che nessuna notifica ha detto (gli
+   stessi gettoni di `toldTokens`, letti finestra per finestra). La riga prende, fra i fenomeni al
+   livello più alto, la prima finestra nuova a quel livello: «Nebbia, da domani alle 01:00 ·
+   Aeronautica Militare». Se la notizia sta sotto un livello più alto già detto (un giallo nuovo
+   sotto un arancione di ieri), la riga resta dell'arancione, come il titolo, con la sua prima
+   finestra.
+2. **Una finestra in corso si dice dalla sua fine**, con le parole della riga di Oggi
+   (`AwarenessText.whenPhrase`): «Nebbia, livello giallo: fino alle 13:00», o sotto la testa
+   «Fino alle 13:00» dove una riga non sta. Più corta, sta in riga: sul S24 Ultra (384 dp) le due
+   finestre del 4 dic sono una riga ciascuna, dove «Ieri 20:00 – oggi 13:00» le mandava sotto la
+   testa. Una finestra che deve venire resta intera («Domani, 01:00 – 13:00») e non
+   può cominciare ieri. Vale anche per una finestra cominciata oggi: alle 19:54 «Fino a domani
+   alle 11:00» invece di «Oggi 17:00 – domani 11:00» (il test del 6 dic cambia per questo).
+3. **Il foglio resta com'è**: è la lettura dell'emittente, finestre intere con il loro inizio,
+   «Ieri 20:00 – oggi 13:00» compreso.
+
+La finestra in corso **resta** nella notifica, invece di toglierla: la notifica nuova sostituisce
+quella di ieri (un id per regione), e una nebbia che continua fino all'una, o un vento fino a domani
+sera, è in vigore adesso.
+
+**La Protezione Civile** non ha il caso: `OfficialWarningEngine.forPlace` toglie i giorni prima di
+oggi (nel fuso dell'emittente), le righe sono «Oggi:», «Domani:» o la data, e il solo «ieri» che
+può comparire è l'ora del bollettino («bollettino di ieri alle 15:07»), che è giusta.
+
+**Nessuna misura**: è un cambio di presentazione (regola del 7 dic 2026, «Come è fatto»).
+
+**Verificato**: `AwarenessEngineTest` (la notizia è la notte nuova, non quella in corso già detta;
+una finestra sotto il livello chiesto non è mai la notizia) e `AwarenessNotifierTest` (il 4 dic in
+Lombardia alle 10:40: «Nebbia, da domani alle 01:00», poi «Nebbia, livello giallo: fino alle 13:00»
+e «…: domani, 01:00 – 13:00», ogni riga intera e nessun «ieri», su un telefono e su una colonna
+larga). Sul telefono resta da vedere (in «Aperto»).
+DESIGN §8.13b «The notification» e il CHANGELOG lo dicono.

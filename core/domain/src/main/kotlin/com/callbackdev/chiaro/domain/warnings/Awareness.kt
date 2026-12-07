@@ -183,10 +183,18 @@ sealed interface AwarenessAnswer {
  * been shown: one token per phenomenon and day at its level ([AwarenessEngine.toldTokens]).
  * [awareness] holds only the phenomena at or above the level the reader asked to be told
  * from; the page and the sheet keep the rest.
+ *
+ * [news] is the part of it the reader has not been told (7 dic 2026, the committente): each
+ * phenomenon with only the windows that carry a day or a level no earlier notification
+ * said. It is why the phone spoke, and what the collapsed line names the hours of. The
+ * issuer writes every morning at about half past ten, when last night's fog, already told
+ * yesterday, still runs until one: «Nebbia, fino alle 13:00» was the notification of the
+ * next night saying the hours of the one ending.
  */
 data class AwarenessNotification(
     val awareness: PlaceAwareness,
-    val told: List<String>
+    val told: List<String>,
+    val news: List<HazardAwareness> = emptyList()
 )
 
 /**
@@ -344,7 +352,16 @@ object AwarenessEngine {
         if (worth.isEmpty()) return null
         val told = toldTokens(areaCode, worth, from, now)
         if (told.all { covered(it, notified) }) return null
-        return AwarenessNotification(awareness.copy(hazards = worth), told)
+        val news = worth.mapNotNull { hazard ->
+            hazard.windows
+                .filter { window ->
+                    window.level >= from &&
+                        windowTokens(areaCode, hazard.hazard, window, now).any { !covered(it, notified) }
+                }
+                .takeIf { it.isNotEmpty() }
+                ?.let { HazardAwareness(hazard.hazard, it) }
+        }
+        return AwarenessNotification(awareness.copy(hazards = worth), told, news)
     }
 
     /**
@@ -358,17 +375,26 @@ object AwarenessEngine {
         hazards: List<HazardAwareness>,
         minLevel: WarningLevel,
         now: Instant
-    ): List<String> {
-        val today = now.atZone(IssuerZone).toLocalDate()
-        return hazards.flatMap { hazard ->
+    ): List<String> =
+        hazards.flatMap { hazard ->
             hazard.windows.filter { it.level >= minLevel }.flatMap { window ->
-                val first = maxOf(window.onset.atZone(IssuerZone).toLocalDate(), today)
-                val last = window.expires.minusSeconds(1).atZone(IssuerZone).toLocalDate()
-                generateSequence(first) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }
-                    .map { day -> "$areaCode:${hazard.hazard.name}:$day:${window.level.name}" }
-                    .toList()
+                windowTokens(areaCode, hazard.hazard, window, now)
             }
         }.distinct()
+
+    /** The tokens of one window: a day each, from today on, at the window's level. */
+    private fun windowTokens(
+        areaCode: String,
+        hazard: AwarenessHazard,
+        window: AwarenessWindow,
+        now: Instant
+    ): List<String> {
+        val today = now.atZone(IssuerZone).toLocalDate()
+        val first = maxOf(window.onset.atZone(IssuerZone).toLocalDate(), today)
+        val last = window.expires.minusSeconds(1).atZone(IssuerZone).toLocalDate()
+        return generateSequence(first) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }
+            .map { day -> "$areaCode:${hazard.name}:$day:${window.level.name}" }
+            .toList()
     }
 
     /** Whether [token] is covered by one burnt for the same area, phenomenon and day at the

@@ -329,6 +329,34 @@ class AwarenessEngineTest {
         )
     }
 
+    /**
+     * The morning of 4 dic 2026 (7 dic, the committente): the issue of 10:34 found last
+     * night's fog, told the day before, running until 13:00, and a new night ahead. The news
+     * is the new night alone, and it is what the collapsed line names the hours of.
+     */
+    @Test
+    fun `the news is the windows the reader has not been told, not the one already running`() {
+        val fresh = worth(lombardia)!!
+        assertEquals(2, fresh.news.single().windows.size)
+        val yesterday = setOf("IT003:FOG:2026-12-03:YELLOW", "IT003:FOG:2026-12-04:YELLOW")
+        val notification = worth(lombardia, told = yesterday)!!
+        // The notification still carries both windows: the fog under way is in force.
+        assertEquals(2, notification.awareness.hazards.single().windows.size)
+        val news = notification.news.single()
+        assertEquals(AwarenessHazard.FOG, news.hazard)
+        assertEquals(listOf(Instant.parse("2026-12-05T00:00:00Z")), news.windows.map { it.onset })
+    }
+
+    @Test
+    fun `a window under the level asked for is never the news`() {
+        val both = feed(
+            notice(onset = "2026-12-04T10:00:00Z", expires = "2026-12-04T15:59:00Z"),
+            notice(level = WarningLevel.ORANGE, onset = "2026-12-04T16:00:00Z", expires = "2026-12-04T22:59:00Z")
+        )
+        val news = worth(both, from = WarningLevel.ORANGE)!!.news.single()
+        assertEquals(listOf(WarningLevel.ORANGE), news.windows.map { it.level })
+    }
+
     @Test
     fun `a level that went up is news, one that came down is not`() {
         val orange = feed(
