@@ -158,6 +158,35 @@ class OfficialWarningEngineTest {
         cityKey: String = "3173435"
     ) = OfficialWarningEngine.notificationFor(place, minLevel, notified, cityKey)
 
+    // --- while a notification stays in the shade (7 dic 2026) -----------------------------
+
+    private val rome = java.time.ZoneId.of("Europe/Rome")
+
+    @Test
+    fun `a notification ends at the midnight closing the last graded day, in the issuer's clock`() {
+        val tomorrowOrange = place(row(milano, sept9, THUNDERSTORM, ORANGE))
+        assertEquals(java.time.Instant.parse("2026-09-09T22:00:00Z"), tomorrowOrange.endsAt(rome))
+        // Graded today only, a green tomorrow does not keep it.
+        val todayOnly = place(row(milano, sept8, THUNDERSTORM, YELLOW))
+        assertEquals(java.time.Instant.parse("2026-09-08T22:00:00Z"), todayOnly.endsAt(rome))
+        assertNull(OfficialWarningEngine.forPlace(bulletin(), milano, sept8)!!.endsAt(rome))
+    }
+
+    @Test
+    fun `what a notification still has to say - the day's warnings at the reader's level, else nothing`() {
+        val b = bulletin(row(milano, sept8, HYDROGEOLOGICAL, YELLOW), row(milano, sept9, THUNDERSTORM, ORANGE))
+        // The next morning, the 8th is gone and the 9th is today.
+        val standing = OfficialWarningEngine.standing(b, milano, sept9, YELLOW)!!
+        assertEquals(listOf(sept9), standing.days.map { it.date })
+        assertNotNull(OfficialWarningEngine.standing(b, milano, sept9, ORANGE))
+        // A yellow left under a reader who asked from orange, a green day, a place in no zone: nothing.
+        val yellowOnly = bulletin(row(milano, sept9, THUNDERSTORM, YELLOW))
+        assertNull(OfficialWarningEngine.standing(yellowOnly, milano, sept9, ORANGE))
+        assertNull(OfficialWarningEngine.standing(bulletin(), milano, sept9, YELLOW))
+        assertNull(OfficialWarningEngine.standing(b, null, sept9, YELLOW))
+        assertNull(OfficialWarningEngine.standing(b, milano, sept9.plusDays(1), YELLOW))
+    }
+
     @Test
     fun `the fingerprint names the place, the bulletin and the level`() {
         val notification = notify(place(row(milano, sept9, THUNDERSTORM, ORANGE)))!!

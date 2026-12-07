@@ -36,6 +36,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -241,6 +242,39 @@ class OfficialWarningsStepTest {
         assertEquals(1, notifiers.warnings.size)
     }
 
+    /**
+     * The committente's case (7 dic 2026): told at 16:00 that tomorrow is orange, the next
+     * morning the notification is handed over to be written again for the new day, with the
+     * bulletin as it reads that day, and nothing is announced twice.
+     */
+    @Test
+    fun `every run that speaks hands the places over for their notifications to be written again`() {
+        val sept10 = sept9.plusDays(1)
+        source.next = fresh(bulletin(sept9.atTime(15, 46), "B1", row(sept10, WarningHazard.THUNDERSTORM, WarningLevel.ORANGE)))
+        run(at = sept9.atTime(16, 0))
+        val (places, today, zone) = notifiers.rewritten.last()
+        assertEquals(sept9, today)
+        assertEquals(rome, zone)
+        assertEquals(listOf(milano), places.map { it.first })
+        assertEquals(listOf(sept9, sept10), places.single().second!!.days.map { it.date })
+
+        run(at = sept10.atTime(7, 0))
+        assertEquals(1, notifiers.warnings.size)
+        val (next, nextDay, _) = notifiers.rewritten.last()
+        assertEquals(sept10, nextDay)
+        assertEquals(listOf(sept10), next.single().second!!.days.map { it.date })
+    }
+
+    @Test
+    fun `below the reader's threshold, or with the switch off or a silent run, nothing is written again`() {
+        source.next = fresh(bulletin(sept9.atTime(15, 46), "B1", row(sept9, WarningHazard.THUNDERSTORM, WarningLevel.YELLOW)))
+        run(at = sept9.atTime(16, 0), settings = NotificationSettings(officialWarningsFrom = WarningLevel.ORANGE))
+        assertNull(notifiers.rewritten.single().first.single().second)
+        run(at = sept9.atTime(17, 30), settings = NotificationSettings(officialWarnings = false))
+        run(at = sept9.atTime(19, 0), silent = true)
+        assertEquals(1, notifiers.rewritten.size)
+    }
+
     @Test
     fun `an unposted notification keeps its chance`() {
         source.next = fresh(bulletin(sept9.atTime(15, 46), "B1", row(sept9, WarningHazard.THUNDERSTORM, WarningLevel.ORANGE)))
@@ -287,9 +321,17 @@ class OfficialWarningsStepTest {
             trigger: RuleTrigger, cityLabel: String, report: WeatherReport, now: LocalDateTime, units: UnitSettings
         ) = true
         override suspend fun rearmSkyReminders() = Unit
-        override fun notifyOfficialWarning(notification: WarningNotification, city: City, today: LocalDate): Boolean {
+        override fun notifyOfficialWarning(
+            notification: WarningNotification, city: City, today: LocalDate, zone: java.time.ZoneId
+        ): Boolean {
             warnings += notification
             return posts
+        }
+        val rewritten = mutableListOf<Triple<List<Pair<City, PlaceWarnings?>>, LocalDate, java.time.ZoneId>>()
+        override fun refreshOfficialWarnings(
+            places: List<Pair<City, PlaceWarnings?>>, today: LocalDate, zone: java.time.ZoneId
+        ) {
+            rewritten += Triple(places, today, zone)
         }
     }
 }

@@ -340,6 +340,15 @@ sections are a normal size and live here alone.
 
 ### Fixed
 
+- **A warning's notification stays true while it stays in the shade.** It said its days as
+  they were when it arrived: posted at 16:00 with «Tomorrow: orange», the Protezione Civile's
+  notification said the same on the morning of the orange. Now, at the run the app makes anyway,
+  a notification still in the shade from the day before is written again in the new day's
+  words, without a sound and under the time it first arrived; the Aeronautica Militare's is also
+  written again when one of its windows ends, so it never lists hours that are over. One you have
+  dismissed never comes back. And each leaves the shade by itself once its last hour is over: the
+  Aeronautica's when its last window ends, the Protezione Civile's at the midnight that closes
+  its last day with a level, on a timer of the system's: the app is never woken for any of this.
 - **Notifications break their lines between phrases.** Opened in the shade, a line too long
   for the phone no longer wraps wherever the width ends («Tonight a low of -1° around 04:00 ·
   Freezing:» over «ice on the glass by morning»): it is stacked where its phrases meet, the

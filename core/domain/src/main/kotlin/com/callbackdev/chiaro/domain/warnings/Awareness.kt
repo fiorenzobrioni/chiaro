@@ -151,6 +151,13 @@ data class PlaceAwareness(
 ) {
     val maxLevel: WarningLevel get() = hazards.maxOfOrNull { it.level } ?: WarningLevel.NONE
 
+    /** When the last of its windows ends: a notification of it leaves the shade then (7 dic 2026). */
+    val endsAt: Instant? get() = hazards.flatMap { it.windows }.maxOfOrNull { it.expires }
+
+    /** When the first of its windows ends: a notification of it is written again then, so it
+     * never lists a window that is over (7 dic 2026). */
+    val nextEnd: Instant? get() = hazards.flatMap { it.windows }.minOfOrNull { it.expires }
+
     /** A region that was read, whole, and has nothing ahead: «nothing reported». */
     val quiet: Boolean get() = hazards.isEmpty() && !unread
 }
@@ -240,6 +247,9 @@ object AwarenessAreas {
 
     /** The area of a zone's region, or null for a region this table does not know. */
     fun codeOf(region: String): String? = byRegion[region]
+
+    /** The region of an area, as the app names it, or null for a code this table does not know. */
+    fun regionOf(code: String): String? = byRegion.entries.firstOrNull { it.value == code }?.key
 }
 
 /**
@@ -328,6 +338,23 @@ object AwarenessEngine {
             checkedAt = checked,
             stale = Duration.between(checked, now) > StaleAfter
         )
+    }
+
+    /**
+     * What a notification of [region] still has to say at [now] (7 dic 2026): the phenomena
+     * at [minLevel] or above, with their windows not yet over, from the reading in hand; null
+     * when nothing is left, and the notification goes. A notification still in the shade on
+     * a new day, or past the end of one of its windows, is written again from this.
+     *
+     * The reading in hand even when it is old: its notices hold until their own hours, and
+     * what is written again is what the notification already said, told from now and less
+     * what is over. What is new in it is [notificationFor]'s to say, with a sound, once a
+     * look has confirmed it.
+     */
+    fun standing(feed: AwarenessFeed?, region: String, minLevel: WarningLevel, now: Instant): PlaceAwareness? {
+        val read = forPlace(feed, region, now) ?: return null
+        val from = maxOf(minLevel, WarningLevel.YELLOW)
+        return read.copy(hazards = read.hazards.filter { it.level >= from }).takeIf { it.hazards.isNotEmpty() }
     }
 
     /**

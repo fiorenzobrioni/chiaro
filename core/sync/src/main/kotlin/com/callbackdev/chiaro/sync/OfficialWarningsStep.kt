@@ -9,10 +9,13 @@ import com.callbackdev.chiaro.data.warnings.WarningFetchState
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.settings.NotificationSettings
 import com.callbackdev.chiaro.domain.warnings.OfficialWarningEngine
+import com.callbackdev.chiaro.domain.warnings.WarningBulletin
 import com.callbackdev.chiaro.domain.warnings.WarningFetchPolicy
+import com.callbackdev.chiaro.domain.warnings.WarningZone
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 
 /**
@@ -86,6 +89,31 @@ class OfficialWarningsStep(private val context: Context) {
 
         val bulletin = held?.bulletin ?: return
         if (notifiers == null || !settings.officialWarnings) return
+        announce(bulletin, activeZone, today, source.zone, active, cityKey, settings, notifiers)
+        // After the news, so a warning just told is not written twice (7 dic 2026): what is
+        // still in the shade from an earlier day is written again for today, for every place
+        // a notification may have been posted for while it was the active one.
+        notifiers.refreshOfficialWarnings(
+            (listOf(active) + others).distinctBy { it.id }.map { place ->
+                val zone = if (place.id == active.id) activeZone else index.locate(place.coordinates, place.admin3)
+                place to OfficialWarningEngine.standing(bulletin, zone, today, settings.officialWarningsFrom)
+            },
+            today,
+            source.zone
+        )
+    }
+
+    private suspend fun announce(
+        bulletin: WarningBulletin,
+        activeZone: WarningZone?,
+        today: LocalDate,
+        zone: ZoneId,
+        active: City,
+        cityKey: String,
+        settings: NotificationSettings,
+        notifiers: SyncNotifiers
+    ) {
+        val store = ServiceLocator.warningStore(context)
         val warnings = OfficialWarningEngine.forPlace(bulletin, activeZone, today) ?: return
         val notification = OfficialWarningEngine.notificationFor(
             warnings = warnings,
@@ -94,7 +122,7 @@ class OfficialWarningsStep(private val context: Context) {
             cityKey = cityKey
         ) ?: return
         // Burns only on a successful post: a muted channel keeps its chance.
-        if (notifiers.notifyOfficialWarning(notification, active, today)) {
+        if (notifiers.notifyOfficialWarning(notification, active, today, zone)) {
             store.recordNotified(notification.fingerprint)
             // What it told, cell by cell: the next bulletin repeating it stays quiet.
             notification.told.forEach { store.recordNotified(it) }

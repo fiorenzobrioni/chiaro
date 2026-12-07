@@ -136,10 +136,10 @@ class NotificationFitRenderTest {
                 AlertNotifier.notify(it, summary(wetTomorrow, wetTomorrow.location.localTime, AlertKind.EVENING_SUMMARY), wetTomorrow, settings.units)
             },
             Case("warning") {
-                OfficialWarningNotifier.notify(it, WarningNotification("fit:warn", warning), MilanRecording.city, today)
+                OfficialWarningNotifier.notify(it, WarningNotification("fit:warn", warning), MilanRecording.city, today, java.time.ZoneId.of("Europe/Rome"))
             },
             Case("warning-nonote") {
-                OfficialWarningNotifier.notify(it, WarningNotification("fit:warn2", warning.copy(note = null)), MilanRecording.city, today)
+                OfficialWarningNotifier.notify(it, WarningNotification("fit:warn2", warning.copy(note = null)), MilanRecording.city, today, java.time.ZoneId.of("Europe/Rome"))
             }
         )
     }

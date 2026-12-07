@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.notifications
 
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import androidx.core.app.NotificationChannelCompat
@@ -57,6 +58,11 @@ import java.util.Locale
  *
  * One fixed id per region: a new issue replaces the notification, never stacks.
  *
+ * **It stays true while it stays in the shade** (7 dic 2026, the committente): the system
+ * takes it away when its last window ends, and the shared job writes it again, silently and
+ * under its first time, when a new day has made its «oggi» yesterday's or one of its windows
+ * has ended ([refresh], [NotificationRewrite]).
+ *
  * **It speaks from now** (7 dic 2026, the committente: «ieri… oggi… domani…» in the opened
  * body). The issuer writes at about half past ten, when last night's fog, told the day
  * before, still runs until one; its window said whole was «ieri 20:00 – oggi 13:00», a
@@ -74,10 +80,44 @@ object AwarenessNotifier {
      * Posts the level; false when notifications are off or the channel is muted, and the
      * caller must then NOT burn the tokens. [now] is the instant the windows are told from.
      */
-    fun notify(context: Context, notification: AwarenessNotification, now: Instant): Boolean {
+    fun notify(context: Context, notification: AwarenessNotification, now: Instant): Boolean =
+        post(context, notification.awareness, notification.news, now, rewriteOf = null)
+
+    /**
+     * Writes again, without a sound, each region's notification still in the shade that was
+     * written on an earlier day or lists a window ended since (7 dic 2026), from what it still
+     * has to say ([regions], from `AwarenessEngine.standing`); takes it away where nothing is
+     * left. One the reader dismissed is not in the shade, and is never brought back.
+     */
+    fun refresh(context: Context, regions: Map<String, PlaceAwareness?>, now: Instant) {
+        val shown = NotificationRewrite.shown(context)
+        if (shown.isEmpty()) return
+        val today = now.atZone(Zone).toLocalDate()
+        regions.forEach { (region, awareness) ->
+            val id = notificationId(region)
+            val posted = shown[id] ?: return@forEach
+            if (!NotificationRewrite.outdated(posted, today, now)) return@forEach
+            if (awareness == null || !post(context, awareness, emptyList(), now, rewriteOf = posted)) {
+                NotificationManagerCompat.from(context).cancel(id)
+            }
+        }
+    }
+
+    /**
+     * The notification of [awareness], new ([rewriteOf] null) or written again over the one
+     * in the shade. It leaves the shade by itself when its last window ends, and carries the
+     * day it was written for and the end of its first window, which say when it is due to be
+     * written again ([NotificationRewrite]).
+     */
+    private fun post(
+        context: Context,
+        awareness: PlaceAwareness,
+        news: List<HazardAwareness>,
+        now: Instant,
+        rewriteOf: Notification?
+    ): Boolean {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return false
-        val awareness = notification.awareness
         val level = awareness.maxLevel
         if (level == WarningLevel.NONE) return false
         val channel = channelFor(level)
@@ -89,18 +129,21 @@ object AwarenessNotifier {
         }
 
         val title = title(context, awareness)
-        val headline = collapsed(context, awareness, now, notification.news)
+        val headline = collapsed(context, awareness, now, news)
         val id = notificationId(awareness.region)
         val builder = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_chiaro)
             .setColor(NotificationViews.accent(context))
             .setContentTitle(title)
             .setContentText(headline)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(bigText(context, awareness, now, notification.news)))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(bigText(context, awareness, now, news)))
             .setContentIntent(openApp(context, id))
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
         NotificationViews.quietAtNight(builder)
+        NotificationRewrite.mark(builder, now.atZone(Zone).toLocalDate(), awareness.nextEnd)
+        NotificationRewrite.expireAt(builder, awareness.endsAt, now)
+        rewriteOf?.let { NotificationRewrite.quietly(builder, it) }
         return try {
             manager.notify(id, builder.build())
             true

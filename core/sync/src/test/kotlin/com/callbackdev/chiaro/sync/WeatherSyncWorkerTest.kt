@@ -195,7 +195,8 @@ class WeatherSyncWorkerTest {
         override fun notifyOfficialWarning(
             notification: com.callbackdev.chiaro.domain.warnings.WarningNotification,
             city: City,
-            today: java.time.LocalDate
+            today: java.time.LocalDate,
+            zone: java.time.ZoneId
         ) = true
     }
 

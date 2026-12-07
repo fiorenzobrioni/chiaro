@@ -146,7 +146,8 @@ class NotificationDestinationTest {
             )
         ),
         milano,
-        today
+        today,
+        java.time.ZoneId.of("Europe/Rome")
     )
 
     private fun postAwareness() = AwarenessNotifier.notify(

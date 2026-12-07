@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.notifications
 
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import androidx.core.app.NotificationChannelCompat
@@ -16,7 +17,9 @@ import com.callbackdev.chiaro.domain.warnings.WarningHazard
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.domain.warnings.WarningNotification
 import com.callbackdev.chiaro.ui.warnings.WarningText
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -39,6 +42,12 @@ import java.time.format.FormatStyle
  * without losing the orange, and the «Avvisami da» row in Avvisi does the same from
  * inside: two honest roads to one choice. One fixed id per place: a new bulletin
  * replaces the old notification instead of stacking.
+ *
+ * **It stays true while it stays in the shade** (7 dic 2026, the committente): posted at
+ * 16:00 with «Domani: arancione», it said the same the morning of the orange. The system
+ * takes it away at the midnight closing its last graded day, and the shared job writes it
+ * again for the new day, silently and under its first time, from the bulletin in hand
+ * ([refresh], [NotificationRewrite]).
  */
 object OfficialWarningNotifier {
 
@@ -47,17 +56,59 @@ object OfficialWarningNotifier {
 
     /**
      * Posts the warning; false when notifications are off or the channel is muted —
-     * the caller must then NOT burn the fingerprint. [today] is the issuer's day.
+     * the caller must then NOT burn the fingerprint. [today] is the issuer's day and [zone]
+     * its clock: the notification leaves the shade at the midnight closing its last graded
+     * day (7 dic 2026).
      */
     fun notify(
         context: Context,
         notification: WarningNotification,
         city: City,
-        today: LocalDate
+        today: LocalDate,
+        zone: ZoneId,
+        now: Instant = Instant.now()
+    ): Boolean = post(context, notification.warnings, city, today, zone, now, rewriteOf = null)
+
+    /**
+     * Writes again for [today], without a sound, each place's notification still in the shade
+     * from an earlier day (7 dic 2026), from what the bulletin in hand still says of the place
+     * ([places], from `OfficialWarningEngine.standing`); takes it away where nothing is left.
+     * One the reader dismissed is not in the shade, and is never brought back.
+     */
+    fun refresh(
+        context: Context,
+        places: List<Pair<City, PlaceWarnings?>>,
+        today: LocalDate,
+        zone: ZoneId,
+        now: Instant = Instant.now()
+    ) {
+        val shown = NotificationRewrite.shown(context)
+        if (shown.isEmpty()) return
+        places.forEach { (city, warnings) ->
+            val id = notificationId(city)
+            val posted = shown[id] ?: return@forEach
+            if (!NotificationRewrite.outdated(posted, today, now)) return@forEach
+            if (warnings == null || !post(context, warnings, city, today, zone, now, rewriteOf = posted)) {
+                NotificationManagerCompat.from(context).cancel(id)
+            }
+        }
+    }
+
+    /**
+     * The notification of [warnings], new ([rewriteOf] null) or written again over the one
+     * in the shade, marked with the day it was written for ([NotificationRewrite]).
+     */
+    private fun post(
+        context: Context,
+        warnings: PlaceWarnings,
+        city: City,
+        today: LocalDate,
+        zone: ZoneId,
+        now: Instant,
+        rewriteOf: Notification?
     ): Boolean {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return false
-        val warnings = notification.warnings
         val level = warnings.maxLevel
         if (level == WarningLevel.NONE) return false
         val channel = channelFor(level)
@@ -88,6 +139,9 @@ object OfficialWarningNotifier {
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
         NotificationViews.quietAtNight(builder, urgent = level == WarningLevel.RED)
+        NotificationRewrite.mark(builder, today)
+        NotificationRewrite.expireAt(builder, warnings.endsAt(zone), now)
+        rewriteOf?.let { NotificationRewrite.quietly(builder, it) }
         // The Dipartimento's own grid (23 set 2026): hazards by day, each cell its level's
         // word on its level's colour. The lines of levels per day are what it replaces in
         // the pictured body, which keeps zone, meaning and source (see the class comment).

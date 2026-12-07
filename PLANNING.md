@@ -538,6 +538,15 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   13:00» sopra la finestra nuova e nessun «ieri»; il foglio che invece tiene la finestra intera,
   con il suo inizio.
 
+- [ ] **Le notifiche degli avvisi restano vere nel pannello, sul telefono** («Le notifiche degli
+  avvisi restano vere finché restano nel pannello», qui sotto, 7 dic 2026): una notifica
+  dell'Aeronautica lasciata nel pannello che dopo la fine della sua prima finestra (alla
+  sincronizzazione dopo) non la elenca più, e dopo mezzanotte dice le ore con le parole del giorno
+  nuovo, senza suono e con l'ora di quando è arrivata; e che sparisce da sola alla fine dell'ultima
+  finestra. Una della Protezione Civile arrivata il pomeriggio con «Domani:» che la mattina dopo
+  dice «Oggi:» e «bollettino di ieri», e sparisce alla mezzanotte dopo il suo ultimo giorno con un
+  livello. Una notifica cancellata a mano che non ritorna.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -626,3 +635,64 @@ Lombardia alle 10:40: «Nebbia, da domani alle 01:00», poi «Nebbia, livello gi
 e «…: domani, 01:00 – 13:00», ogni riga intera e nessun «ieri», su un telefono e su una colonna
 larga). Sul telefono resta da vedere (in «Aperto»).
 DESIGN §8.13b «The notification» e il CHANGELOG lo dicono.
+
+## Le notifiche degli avvisi restano vere finché restano nel pannello (committente, 7 dic 2026)
+
+Dopo «La notifica dell'Aeronautica parla da adesso», qui sopra, il committente ha chiesto se far
+sparire la notifica alla fine della sua ultima finestra fosse complicato o costasse batteria; e,
+detto che una notifica letta il giorno dopo ha lo stesso problema con il testo vecchio e con il
+nuovo («oggi», «domani», «ieri» sono del giorno in cui è arrivata), con il caso peggiore nella
+Protezione Civile (arrivata alle 16 con «Domani: arancione», la mattina dopo dice lo stesso nel
+giorno dell'arancione): «Fai entrambe e tieni la modifica com'è». Con lo screenshot di una notifica
+arrivata alle 16:03 (Lombardia, nebbia «Oggi 19:00 – domani 07:00» e «Domani 19:00 – mer 9 07:00»,
+emessa alle 11:12), dall'app senza le modifiche di oggi, per informazione.
+
+**Cosa entra.**
+
+1. **Se ne va da sola all'ultima ora** (`setTimeoutAfter`). L'Aeronautica alla fine della sua
+   ultima finestra (`PlaceAwareness.endsAt`); la Protezione Civile alla mezzanotte, nel fuso
+   dell'emittente, che chiude l'ultimo giorno graduato sopra il verde (`PlaceWarnings.endsAt`).
+   Il timer è del sistema: l'app non viene svegliata, niente permessi. La notifica delle 16:03 qui
+   sopra se ne sarebbe andata mercoledì 9 alle 07:00.
+2. **Si riscrive quando le sue parole non sono più vere.** Ogni notifica porta il giorno
+   dell'emittente per cui è stata scritta e, quella dell'Aeronautica, la fine della sua prima
+   finestra (`NotificationRewrite`). A ogni giro del job, dopo la notizia (perché una notifica
+   appena data non si scriva due volte), quelle **ancora nel pannello** scritte un giorno prima, o
+   passate la fine di una finestra, si riscrivono da quel che hanno ancora da dire
+   (`OfficialWarningEngine.standing`, `AwarenessEngine.standing`): **senza suono e senza
+   heads-up, un rosso compreso** (`setSilent`, `setOnlyAlertOnce`), **con l'ora di quando sono
+   arrivate** (`setWhen`), così non suonano e non risalgono il pannello. Senza più niente al
+   livello scelto dal lettore, si tolgono. Una cancellata dal lettore non è nel pannello e non
+   torna. La notifica delle 16:03, a mezzanotte e qualcosa: «Nebbia, fino alle 07:00» e «Oggi 19:00
+   – domani 07:00»; alle 07:00 passate, la prima riga se ne va.
+3. **La modifica di prima resta com'è.**
+
+**Le scelte, e perché.**
+
+- **Riscritta anche a fine finestra, per l'Aeronautica**, non solo a mezzanotte: è lo stesso
+  meccanismo con una condizione in più, e senza, alle 15 la notifica della mattina diceva ancora
+  «fino alle 13:00», la cosa passata che il committente aveva visto. La Protezione Civile ha giorni
+  interi e cambia solo a mezzanotte.
+- **Riscritta da quel che c'è adesso**, non dal testo di allora: per la Protezione Civile dal
+  bollettino in mano, che può essere uno più nuovo arrivato senza notizie (allora non aveva
+  suonato, e la notifica ora dice il bollettino vero); per l'Aeronautica dalla lettura in mano
+  **anche se vecchia** (`AwarenessAnswer.Read.stale`): i suoi avvisi valgono fino alle loro ore, e
+  quel che si riscrive è quel che la notifica già diceva, detto da adesso e senza quel che è
+  finito. Quel che c'è di nuovo resta di `notificationFor`, con il suono, quando una lettura fresca
+  lo conferma.
+- **Per ogni luogo e ogni regione letti**, non solo quello attivo: una notifica può essere stata
+  data per un luogo che allora era l'attivo.
+- **Fra mezzanotte e il primo giro dopo** restano le parole vecchie: il job gira ogni ora (di
+  più in Doze), ed è notte. Un risveglio a mezzanotte apposta costerebbe batteria per un'ora in
+  cui nessuno guarda.
+- **Interruttore spento** (degli avvisi o dei livelli): niente si riscrive, la notifica se ne va
+  da sola alla sua ora.
+
+**Nessuna misura**: presentazione (regola del 7 dic 2026).
+
+**Verificato**: `OfficialWarningEngineTest` e `AwarenessEngineTest` (la fine, quel che resta da
+dire), `OfficialWarningNotifierTest` e `AwarenessNotifierTest` (il timer; la riscrittura il giorno
+dopo e dopo una finestra finita, muta e con l'ora di prima; lasciata com'è se ancora vera; tolta se
+non resta niente; mai riportata se cancellata), `OfficialWarningsStepTest` e `AwarenessStepTest`
+(il job passa ogni luogo e ogni regione, non con l'interruttore spento né in un giro che non
+parla). Sul telefono resta da vedere (in «Aperto»). DESIGN §8.17 e il CHANGELOG lo dicono.

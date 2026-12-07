@@ -4133,7 +4133,9 @@ says "Nessun fenomeno intenso segnalato per la regione." in place of the list.
   "fino alle 13:00" of last night's fog, told yesterday and still running when the issue of
   10:34 arrives), the first window when the news is under a higher level told before; and a
   window under way is said by its end ("Nebbia, livello giallo: fino alle 13:00"), never
-  whole, whose start was "ieri 20:00". The sheet keeps every window whole, start included. Plain text,
+  whole, whose start was "ieri 20:00". The sheet keeps every window whole, start included.
+  It leaves the shade when its last window ends, and is written again when one ends or a new
+  day comes (§8.17, "A warning's notification stays true"). Plain text,
   no picture: the alert's grid is hazards by day, and these are windows of hours with no
   drawing yet. Until 20.6 a "Cosa vuol dire" paragraph sat between the two: on a phone the
   platform cut the expanded view inside it and the source never showed (the committente's
@@ -4431,6 +4433,19 @@ notification to remove. What changed is **when** they speak:
 - **A bulletin that repeats itself is quiet.** What a warning notification told is kept cell
   by cell (day, hazard, level); the next afternoon's bulletin saying the same is the
   card's to show. A new day or a higher level is news.
+- **A warning's notification stays true while it stays in the shade** (7 dic 2026, the
+  committente). Its words are a day's, and it is read when the reader looks: posted at 16:00
+  with "Domani: arancione", the Protezione Civile's said the same the morning of the orange.
+  So each carries the issuer's day it was written for (and the Aeronautica's the end of its
+  first window), and at every run the shared job makes anyway, one still in the shade from an
+  earlier day, or past the end of one of its windows, is written again from what it still has
+  to say: no sound, no heads-up (a red included), under the time it first arrived so it
+  neither rings nor climbs the shade; with nothing left at the reader's level it is taken away;
+  one the reader dismissed is never brought back. And the system takes each away by itself at
+  its last hour (`setTimeoutAfter`): the Aeronautica's when its last window ends, the
+  Protezione Civile's at the midnight closing its last graded day. The timer is the system's,
+  so nothing of the app wakes for it, and the rewrite rides on the job's run: no wake-up of its
+  own. Between midnight and the first run after it the old words stand; it is night.
 - **A fact about today speaks once, from 06:00** (rules on `today.*`).
 - **A fact about tomorrow speaks once for its date, from 12:00 the day before** (rules on
   `tomorrow.*`, 15.9, 29 Oct 2026). In the morning the summary says today and the reader plans

@@ -58,14 +58,32 @@ interface SyncNotifiers {
 
     /**
      * An official warning for [city] (Fase 11). [today] is the ISSUER's day, so the
-     * notification can call a day "oggi" with the bulletin's own calendar. Returns
-     * whether it posted: the fingerprint burns only on `true`, like every other.
+     * notification can call a day "oggi" with the bulletin's own calendar, and [zone] its
+     * clock, so the notification leaves the shade at the midnight that closes its last graded
+     * day (7 dic 2026). Returns whether it posted: the fingerprint burns only on `true`, like
+     * every other.
      */
     fun notifyOfficialWarning(
         notification: com.callbackdev.chiaro.domain.warnings.WarningNotification,
         city: com.callbackdev.chiaro.domain.model.City,
-        today: java.time.LocalDate
+        today: java.time.LocalDate,
+        zone: java.time.ZoneId
     ): Boolean
+
+    /**
+     * The warning notifications still in the shade from an earlier day of the issuer's
+     * calendar, written again for [today] without a sound (7 dic 2026): posted at 16:00 with
+     * «Domani: arancione», one said the same on the morning of the orange. [places] are the
+     * reader's places with what the bulletin in hand still says of each
+     * ([com.callbackdev.chiaro.domain.warnings.OfficialWarningEngine.standing]); null takes
+     * the place's notification away. A notification the reader has dismissed is never
+     * brought back. Nothing by default: a run that does not speak has nothing to rewrite.
+     */
+    fun refreshOfficialWarnings(
+        places: List<Pair<com.callbackdev.chiaro.domain.model.City, PlaceWarnings?>>,
+        today: java.time.LocalDate,
+        zone: java.time.ZoneId
+    ) = Unit
 
     /**
      * A level of the Aeronautica Militare for a region (20.3). Not an official warning and
@@ -77,6 +95,19 @@ interface SyncNotifiers {
         notification: com.callbackdev.chiaro.domain.warnings.AwarenessNotification,
         now: java.time.Instant
     ): Boolean
+
+    /**
+     * The Aeronautica Militare's notifications still in the shade, written again without a
+     * sound where they were written on an earlier day or one of their windows has ended
+     * since (7 dic 2026): they speak from now, and never of a window that is over. [regions]
+     * maps each region read to what its notification still has to say
+     * ([com.callbackdev.chiaro.domain.warnings.AwarenessEngine.standing]); null takes it
+     * away. A notification the reader has dismissed is never brought back.
+     */
+    fun refreshAwareness(
+        regions: Map<String, com.callbackdev.chiaro.domain.warnings.PlaceAwareness?>,
+        now: java.time.Instant
+    ) = Unit
 }
 
 /**

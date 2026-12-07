@@ -214,6 +214,77 @@ class AwarenessNotifierTest {
         assertEquals("Nebbia, fino alle 13:00 · Aeronautica Militare", collapsed())
     }
 
+    // --- while it stays in the shade (7 dic 2026) ---------------------------------------
+
+    private val tenForty: Instant = Instant.parse("2026-12-04T09:40:00Z")
+
+    private fun postLastNightAndNext() = AwarenessNotifier.notify(
+        context,
+        AwarenessNotification(
+            place(lastNightAndNext), listOf("t"), listOf(HazardAwareness(FOG, lastNightAndNext.windows.drop(1)))
+        ),
+        tenForty
+    )
+
+    /** What the region still has to say once last night's window is over. */
+    private val nextNightOnly get() = place(HazardAwareness(FOG, lastNightAndNext.windows.drop(1)))
+
+    @Test
+    fun `it leaves the shade when its last window ends, and says when its first one does`() {
+        postLastNightAndNext()
+        val end = Instant.parse("2026-12-05T11:59:00Z")
+        assertEquals(java.time.Duration.between(tenForty, end).toMillis(), posted().timeoutAfter)
+        assertEquals("2026-12-04", posted().extras.getString(NotificationRewrite.ExtraDay))
+        assertEquals(
+            Instant.parse("2026-12-04T11:59:00Z").toEpochMilli(),
+            posted().extras.getLong(NotificationRewrite.ExtraNextEnd)
+        )
+    }
+
+    /** At 13:30 the fog of last night is over: the notification no longer lists it. */
+    @Test
+    @Config(qualifiers = "it-sw384dp-w384dp-h832dp")
+    fun `once a window is over the notification is written again without it, silently`() {
+        postLastNightAndNext()
+        val first = posted()
+        val afterLunch = Instant.parse("2026-12-04T12:30:00Z")
+        AwarenessNotifier.refresh(context, mapOf("Lombardia" to nextNightOnly), afterLunch)
+        val again = posted()
+        val rows = expanded().lines()
+        assertTrue(rows.toString(), rows.none { it.contains("13:00") && it.contains("fino") })
+        assertTrue(rows.toString(), "Nebbia, livello giallo: domani, 01:00 – 13:00" in rows)
+        assertEquals("Nebbia, da domani alle 01:00 · Aeronautica Militare", collapsed())
+        assertEquals(first.`when`, again.`when`)
+        assertTrue(again.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
+    }
+
+    /** The next morning at 07:00: «domani» is today, and the fog under way is said by its end. */
+    @Test
+    fun `the next morning it is written again in the day's words`() {
+        postLastNightAndNext()
+        val morning = Instant.parse("2026-12-05T06:00:00Z")
+        AwarenessNotifier.refresh(context, mapOf("Lombardia" to nextNightOnly), morning)
+        assertEquals("Nebbia, fino alle 13:00 · Aeronautica Militare", collapsed())
+        assertFalse(expanded(), expanded().contains("domani", ignoreCase = true))
+        assertEquals("2026-12-05", posted().extras.getString(NotificationRewrite.ExtraDay))
+    }
+
+    @Test
+    fun `still true it is left as it is, with nothing left it goes, dismissed it never comes back`() {
+        postLastNightAndNext()
+        val first = expanded()
+        val later = Instant.parse("2026-12-04T10:40:00Z")
+        AwarenessNotifier.refresh(context, mapOf("Lombardia" to nextNightOnly), later)
+        assertEquals(first, expanded())
+        val nextNoon = Instant.parse("2026-12-05T11:00:00Z")
+        AwarenessNotifier.refresh(context, mapOf("Lombardia" to null), nextNoon)
+        assertTrue(shadowOf(manager).allNotifications.isEmpty())
+        postLastNightAndNext()
+        manager.cancel(AwarenessNotifier.notificationId("Lombardia"))
+        AwarenessNotifier.refresh(context, mapOf("Lombardia" to nextNightOnly), nextNoon)
+        assertTrue(shadowOf(manager).allNotifications.isEmpty())
+    }
+
     @Test
     fun `a yellow goes on a channel that makes no sound, an orange on one that does not take the screen`() {
         post()

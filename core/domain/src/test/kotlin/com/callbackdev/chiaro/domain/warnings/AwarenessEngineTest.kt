@@ -410,6 +410,25 @@ class AwarenessEngineTest {
         assertTrue(told.all { it.startsWith("IT003:") })
     }
 
+    // --- while a notification stays in the shade (7 dic 2026) -----------------------------
+
+    @Test
+    fun `what a notification still has to say - the windows not over, at the reader's level`() {
+        // At noon on the 4th last night's window is under way: both are said.
+        val atNoon = AwarenessEngine.standing(lombardia, "Lombardia", WarningLevel.YELLOW, noon)!!
+        assertEquals(2, atNoon.hazards.single().windows.size)
+        assertEquals(Instant.parse("2026-12-04T11:59:00Z"), atNoon.nextEnd)
+        assertEquals(Instant.parse("2026-12-05T11:59:00Z"), atNoon.endsAt)
+        // At 13:30 it is over, and only the next night is left.
+        val afterLunch = Instant.parse("2026-12-04T12:30:00Z")
+        val later = AwarenessEngine.standing(lombardia, "Lombardia", WarningLevel.YELLOW, afterLunch)!!
+        assertEquals(listOf(Instant.parse("2026-12-05T00:00:00Z")), later.hazards.single().windows.map { it.onset })
+        // From orange a yellow says nothing; once every window is over, nothing is left.
+        assertNull(AwarenessEngine.standing(lombardia, "Lombardia", WarningLevel.ORANGE, noon))
+        assertNull(AwarenessEngine.standing(lombardia, "Lombardia", WarningLevel.YELLOW, Instant.parse("2026-12-05T12:00:00Z")))
+        assertNull(AwarenessEngine.standing(lombardia, "Lazio", WarningLevel.YELLOW, noon))
+    }
+
     // --- the table and the pace --------------------------------------------------------
 
     @Test
@@ -418,6 +437,8 @@ class AwarenessEngineTest {
         assertEquals((1..20).map { "IT%03d".format(it) }.toSet(), AwarenessAreas.codes)
         assertEquals("IT003", AwarenessAreas.codeOf("Lombardia"))
         assertEquals("IT008", AwarenessAreas.codeOf("Emilia-Romagna"))
+        AwarenessAreas.regions.forEach { assertEquals(it, AwarenessAreas.regionOf(AwarenessAreas.codeOf(it)!!)) }
+        assertNull(AwarenessAreas.regionOf("IT021"))
         assertNull(AwarenessAreas.codeOf("Emilia e Romagna"))
     }
 
