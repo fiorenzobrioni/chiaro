@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.widget
 
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
@@ -115,6 +116,19 @@ class NowWidgetLayoutTest {
     /** The committente's four-by-one, measured on his phone's screenshot (8 dic 2026). */
     private val committente = DpSize(398.dp, 96.dp)
 
+    /** How far over a one-row card's bottom the middle of the number's figures stands, reckoned
+     * from the column and not from the glyph: the baseline over the air, the marker's line and
+     * the number's descent, or right under the place where the column is fuller than the card;
+     * and half a capital over it. */
+    private fun figuresMiddle(size: DpSize, scale: Float, stale: Boolean): Dp {
+        val sp = nowRowHeroSp(size, scale, stale)
+        val face = RobotoRowFace
+        val planned = (face.bottomEm * sp * scale).dp + (if (stale) face.line(StaleSp, scale) else 0.dp) +
+            nowRowAir(size, scale)
+        val squeezed = size.height - RowPlaceTop - face.line(TextFactSp, scale) - (face.topEm * sp * scale).dp
+        return minOf(planned, squeezed) + (face.capEm * sp * scale / 2).dp
+    }
+
     /** «Proprio uguale nel layout»: the place's column is the text card's to the dp, so a
      * name it prints whole this card prints whole. */
     @Test
@@ -169,11 +183,13 @@ class NowWidgetLayoutTest {
     }
 
     /** Where the drawing really stands, read back from the box and its foot: its ink's top
-     * [NowGlyphPlaceAir] under the place's line or lower, its foot on the baseline's drop, the
-     * box inside the column; and never a box smaller than the number's line, the glyph the row
-     * drew until 8 dic 2026 (a large font on the shortest rows keeps that one). */
+     * [NowGlyphPlaceAir] under the place's line or lower, the box centred on the figures
+     * (8 dic 2026, [nowRowGlyphBottom]) unless the column's foot stops it, and then on that foot
+     * and over the figures' middle, never under it; the box inside the column; and never a box
+     * smaller than the number's line, the glyph the row drew until 8 dic 2026 (a large font on
+     * the shortest rows keeps that one). */
     @Test
-    fun `the glyph's ink stands between the place and the baseline`() {
+    fun `the glyph is centred on the figures, under the place`() {
         val sizes = listOf(twoByOne, threeByOne, fourByOne, reference, committente, DpSize(340.dp, 101.dp), DpSize(159.dp, 101.dp))
         sizes.forEach { size ->
             listOf(1f, 1.15f, 1.3f).forEach { scale ->
@@ -192,15 +208,45 @@ class NowWidgetLayoutTest {
                         val placeLine = RowPlaceTop + RobotoRowFace.line(TextFactSp, scale)
                         val inkTop = top + glyph * NowGlyphInkTop
                         assertTrue("$at: ink at $inkTop, the place's line at $placeLine", inkTop >= placeLine + NowGlyphPlaceAir - 0.01.dp)
+                        // The figures' middle and the box's, over the card's bottom.
+                        val figures = figuresMiddle(size, scale, stale)
+                        val middle = foot + glyph / 2
+                        if (foot > 0.01.dp) {
+                            assertEquals("$at: the box's middle", figures.value, middle.value, 0.01f)
+                        } else {
+                            assertTrue("$at: stopped at the foot, $middle under $figures", middle >= figures - 0.01.dp)
+                        }
                     }
                 }
             }
         }
-        // Fresh, the ink's foot is the baseline's drop: on the reference row the baseline
-        // stands rowMargin (19.41 dp) over the card's bottom.
+        // On the reference row the figures' middle stands 29.73 dp over the card's bottom: the
+        // baseline at rowMargin (19.41), half of a 29.05 sp capital (10.33) over it; the box
+        // goes 2.66 dp down from where the baseline's drop put it, and the sun's ink (from
+        // 15.5% to 84.5% of the box) ends 4.16 dp under the baseline and 15.25 over the edge,
+        // its top 5.66 dp under the place's line, where it was 3.
         val glyph = nowRowGlyphSize(reference, 1f, stale = false)
-        val inkFoot = reference.height - nowRowGlyphBottom(reference, 1f, stale = false) - glyph * NowGlyphInkTop
-        assertEquals((reference.height - rowMargin(1f) + NowGlyphBaselineDrop).value, inkFoot.value, 0.01f)
+        val foot = nowRowGlyphBottom(reference, 1f, stale = false)
+        assertEquals(29.73f, figuresMiddle(reference, 1f, stale = false).value, 0.01f)
+        assertEquals(29.73f, (foot + glyph / 2).value, 0.01f)
+        val wasFoot = rowMargin(1f) - NowGlyphBaselineDrop - glyph * NowGlyphInkTop
+        assertEquals(2.66f, (wasFoot - foot).value, 0.01f)
+        val inkFoot = foot + glyph * NowGlyphInkTop
+        assertEquals(15.25f, inkFoot.value, 0.01f)
+        assertEquals(4.16f, (rowMargin(1f) - inkFoot).value, 0.01f)
+        val placeLine = RowPlaceTop + RobotoRowFace.line(TextFactSp, 1f)
+        assertEquals(5.66f, (reference.height - foot - glyph + glyph * NowGlyphInkTop - placeLine).value, 0.01f)
+        // On the committente's 96 dp row, 6.40 dp down, the sun's foot 7.90 under the baseline.
+        val big = nowRowGlyphSize(committente, 1f, stale = false)
+        val bigFoot = nowRowGlyphBottom(committente, 1f, stale = false)
+        assertEquals(6.40f, (rowMargin(1f) - NowGlyphBaselineDrop - big * NowGlyphInkTop - bigFoot).value, 0.01f)
+        assertEquals(7.90f, (rowMargin(1f) - bigFoot - big * NowGlyphInkTop).value, 0.01f)
+        // From about 100 dp up the column's foot stops it: on 340 × 101 the box sits on the
+        // card's bottom, its middle 1.10 dp over the figures'.
+        val tall = DpSize(340.dp, 101.dp)
+        assertEquals(0f, nowRowGlyphBottom(tall, 1f, stale = false).value, 0.01f)
+        assertEquals(1.10f, (nowRowGlyphSize(tall, 1f, stale = false) / 2 - figuresMiddle(tall, 1f, stale = false)).value, 0.01f)
+        assertTrue(nowRowGlyphBottom(DpSize(340.dp, 99.dp), 1f, stale = false) > 0.dp)
         // A large font on the launcher's 82 dp row: the column is fuller than the card, and the
         // glyph is the number's line, as it was.
         assertEquals(

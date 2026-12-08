@@ -150,9 +150,10 @@ internal fun NowHeroRow(
         }
     }
     // The leading column with the glyph laid over it, its box's foot [glyphBottom] over the
-    // column's: the drawing's box reaches up into the place's line, where it has only its own
-    // empty margin, which a box in the column's flow could not do without pushing the number
-    // down. Two children, against Glance's ten.
+    // column's, so the box's middle is the figures' (8 dic 2026): the drawing's box may reach up
+    // into the place's line, where it has only its own empty margin, which a box in the
+    // column's flow could not do without pushing the number down. Two children, against
+    // Glance's ten.
     val leadingWithGlyph: @Composable (GlanceModifier, GlanceModifier) -> Unit = { outer, column ->
         Box(modifier = outer, contentAlignment = Alignment.BottomStart) {
             RowLeading(modifier = column, top = placeTop, place = place, air = air, block = block)

@@ -1813,6 +1813,24 @@ centred on it, as before. The text card is not touched: its icon is optional and
 switching it on never changes a word or a number (20 set 2026), so its number keeps its 44sp
 ceiling. The hours' card's hero takes the same rule over its number's line (48.4dp, from 43.9).
 
+**The band sizes the glyph; the figures centre it** (`nowRowGlyphBottom`, 8 dic 2026, the same
+evening, committente, on six screenshots of his four-by-one: «sembra un po' sfalsato verso il
+basso»). Placed as it was sized, its foot on the baseline, the drawing put all its extra height
+above the figures: on his 96dp row its middle stood 10 to 11 px (~4.5dp) over the figures' on
+all six cards, and a cloud, whose ink ends at 75% of its box and not at the sun's 84.5%, had its
+foot 6 px over the baseline: neither on the figures' ground nor centred on them. The box is now
+centred on the figures (its middle half a capital over the baseline), never lower than the
+column's foot; its size does not change. The shipped drawings keep their body at the middle of
+their box (sun, sun with clouds, clear night, cloud, overcast: 0.50), so the glyph does not move
+with the weather, and drops, flakes and fog hang under it like a descender. **The number does
+not move**, which was what was first asked: with a two-line sentence its baseline is the day's
+range's on the far edge to the pixel (four cards of six), and it is the bottom margin that
+mirrors the top one; 4dp up would have broken both. On the reference row the box goes 2.7dp
+down, the sun's rays end 4.2dp under the baseline and 15.2 over the card's edge, their top 5.7dp
+under the place's line (it was 3); on his row 6.4dp down. Where the column's foot stops it (the
+hours' card, whose column ends at the number's descent; a one-row card from about 100dp up) the
+box sits on that foot, its middle a little over the figures'.
+
 **The place is the card's label** (7 dic 2026, committente, the same day: «scrivere in bianco
 pieno il nome della località»). Every card of the family writes a label at its top in the strong
 ink, and a home screen reads them as one voice; Chiaro's place, the first words on its cards, was
