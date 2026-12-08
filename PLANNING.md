@@ -1390,3 +1390,16 @@ il telefono (la casella in «Aperto»).
 
 **Nessuna misura dei dati**: presentazione. **Nessuna richiesta in più**: il peso resta 9.1
 chiamate a fetch.
+
+**Verificato**: `NowWidgetLayoutTest` (la scatola centrata sulle cifre a ogni misura, testo e età
+dei dati, o posata sul piede della colonna con il centro sopra quello delle cifre, mai sotto;
+l'inchiostro sempre almeno 3 dp sotto la riga del nome; i numeri del riferimento, dei 96 dp e dei 101
+qui sopra; le misure delle icone invariate); `TodayWidgetLayoutTest` (il 4×2 con le ore com'era, la
+scatola sul piede della colonna); sulle viste come le riceve un launcher (`WidgetRowMarginsTest`: il
+centro della scatola sul centro delle maiuscole delle cifre, a un pixel, su 398 × 96, 340 × 85 e
+340 × 82). Le card disegnate e guardate su 398 × 96 e 340 × 85 con nuvola, pioggia, neve, sole,
+sole con nuvola e nebbia: il centro dell'icona entro mezzo pixel (un quarto di dp) da quello delle
+cifre. `widgets.png` del README rigenerata, confrontata con quella di prima e guardata: cambia solo
+il 4×1 di «At a glance», il sole velato di Milano 2 px più giù e centrato sul «6» (prima 3,5 px
+sopra); il 4×2 con le ore resta identico. La suite intera (4 063 test) e il lint, verdi. Da provare
+sul telefono: la casella in «Aperto».
