@@ -120,6 +120,22 @@ class CityStore(
         .distinctUntilChanged()
 
     /**
+     * Every place Today has a page for (8 dic 2026): the position's last fix while the
+     * position is on, then the saved places. The official documents are read for these, all
+     * of them, whichever page is the active one: the position is not a saved place, and a
+     * reading of «the active place and the saved ones», taken while a saved page was active,
+     * left the position's region out of the Aeronautica's levels, and its card off its page
+     * until something asked again with the position active (the committente, at Cavenago di
+     * Brianza, after a pull on another page).
+     */
+    val followed: Flow<List<City>> = dataStore.data
+        .map { prefs ->
+            val position = decodeGpsCity(prefs)?.takeIf { prefs[UseGps] == true }
+            listOfNotNull(position) + decode(prefs)
+        }
+        .distinctUntilChanged()
+
+    /**
      * Whether the first-run screen still owes an answer: the place question, then the
      * notification step. Read straight from the two answers (22 nov 2026): the check
      * that once told an upgrade from a fresh install is gone with the seeded place it

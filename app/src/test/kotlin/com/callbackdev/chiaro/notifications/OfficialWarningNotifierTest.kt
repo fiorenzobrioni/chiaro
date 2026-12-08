@@ -175,11 +175,51 @@ class OfficialWarningNotifierTest {
     }
 
     @Test
-    fun `one id per place, the position with its own`() {
-        assertEquals(3435, OfficialWarningNotifier.notificationId(milano))
-        assertEquals(3000, OfficialWarningNotifier.notificationId(milano.copy(id = GpsCityId)))
+    fun `one notification per place, under the place's own tag`() {
+        assertEquals("warning:3173435", OfficialWarningNotifier.tagOf(milano))
+        assertEquals("warning:gps", OfficialWarningNotifier.tagOf(milano.copy(id = GpsCityId)))
         post()
-        assertTrue(shadowOf(manager).getNotification(3435) != null)
+        assertTrue(shadowOf(manager).getNotification("warning:3173435", OfficialWarningNotifier.NotificationId) != null)
+    }
+
+    /**
+     * The review (8 dic 2026): under `3000 + id % 1000` Milano (3 173 435) and a place whose id
+     * ends in 435 too shared one notification, and the rewrite took one place's away, or wrote it
+     * with the other's levels. Under their tags they are two, and each is its own.
+     */
+    @Test
+    fun `two places with the same remainder keep a notification each`() {
+        val other = milano.copy(id = 4_173_435, name = "Monza")
+        post()
+        post(city = other)
+        assertEquals(2, shadowOf(manager).allNotifications.size)
+        // Monza has nothing left tomorrow, Milano still has its yellow: only Monza's goes.
+        OfficialWarningNotifier.refresh(
+            context, listOf(milano to nextMorningWarnings, other to null), today.plusDays(1), rome, nextMorning
+        )
+        val left = shadowOf(manager).allNotifications.single()
+        assertEquals("Yellow warning · Milano", left.extras.getString(Notification.EXTRA_TITLE))
+    }
+
+    /** One posted by a build before the tags, under the id alone, is moved under its tag at its
+     * next rewrite; and one a new notification for its place has superseded goes. */
+    @Test
+    fun `one posted under the id alone is moved under its tag`() {
+        post()
+        val first = posted()
+        manager.cancelAll()
+        manager.notify(3435, first)
+        OfficialWarningNotifier.refresh(context, listOf(milano to nextMorningWarnings), today.plusDays(1), rome, nextMorning)
+        val moved = shadowOf(manager).allNotifications.single()
+        assertTrue(shadowOf(manager).getNotification("warning:3173435", OfficialWarningNotifier.NotificationId) != null)
+        assertEquals(first.`when`, moved.`when`)
+
+        manager.cancelAll()
+        manager.notify(3435, first)
+        post()
+        OfficialWarningNotifier.refresh(context, listOf(milano to warnings()), today, rome, afternoon)
+        assertTrue(shadowOf(manager).getNotification("warning:3173435", OfficialWarningNotifier.NotificationId) != null)
+        assertEquals(1, shadowOf(manager).allNotifications.size)
     }
 
     /** No jargon (CLAUDE.md): the zone code and the bulletin id stay in the code. */
@@ -290,8 +330,48 @@ class OfficialWarningNotifierTest {
         OfficialWarningNotifier.refresh(context, listOf(milano to null), today.plusDays(1), rome, nextMorning)
         assertTrue(shadowOf(manager).allNotifications.isEmpty())
         post()
-        manager.cancel(OfficialWarningNotifier.notificationId(milano))
+        manager.cancel(OfficialWarningNotifier.tagOf(milano), OfficialWarningNotifier.NotificationId)
         OfficialWarningNotifier.refresh(context, listOf(milano to nextMorningWarnings), today.plusDays(1), rome, nextMorning)
+        assertTrue(shadowOf(manager).allNotifications.isEmpty())
+    }
+
+    /**
+     * The review of 8 dic 2026, point 3: the orange channel muted, the yellow kept. A notification
+     * in the shade whose place now has an orange and a yellow is left as it is: the grid cannot
+     * be drawn without the orange, and taking it away would take the yellow the reader kept.
+     * Before, the rewrite found the orange's channel muted and took it away.
+     */
+    @Test
+    fun `a rewrite whose highest level is muted leaves the notification as it is`() {
+        post(warnings(todayLevels = levels(thunderstorm = YELLOW), tomorrowLevels = levels()))
+        val first = expanded()
+        manager.getNotificationChannel(OfficialWarningNotifier.CHANNEL_HIGH).let {
+            it.importance = NotificationManager.IMPORTANCE_NONE
+            manager.createNotificationChannel(it)
+        }
+        val worse = nextMorningWarnings.copy(
+            days = listOf(PlaceWarnings.DayWarnings(today.plusDays(1), levels(thunderstorm = ORANGE, hydraulic = YELLOW)))
+        )
+        OfficialWarningNotifier.refresh(context, listOf(milano to worse), today.plusDays(1), rome, nextMorning)
+        assertEquals(first, expanded())
+        // Nothing on a channel left open: it goes, as when nothing is left.
+        val orangeOnly = nextMorningWarnings.copy(
+            days = listOf(PlaceWarnings.DayWarnings(today.plusDays(1), levels(thunderstorm = ORANGE)))
+        )
+        OfficialWarningNotifier.refresh(context, listOf(milano to orangeOnly), today.plusDays(1), rome, nextMorning)
+        assertTrue(shadowOf(manager).allNotifications.isEmpty())
+    }
+
+    /**
+     * The review of 8 dic 2026, point 7: a place no longer followed is not read any more, and
+     * nothing keeps its notification true: it goes when it is due to be written again.
+     */
+    @Test
+    fun `a place no longer followed loses its notification when it is due`() {
+        post()
+        OfficialWarningNotifier.refresh(context, emptyList(), today, rome, afternoon)
+        assertEquals(1, shadowOf(manager).allNotifications.size)
+        OfficialWarningNotifier.refresh(context, emptyList(), today.plusDays(1), rome, nextMorning)
         assertTrue(shadowOf(manager).allNotifications.isEmpty())
     }
 }

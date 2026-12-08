@@ -30,7 +30,10 @@ class AwarenessStep(private val context: Context) {
     class Speak(val place: City, val settings: NotificationSettings, val notifiers: SyncNotifiers)
 
     /**
-     * @param places the active place and the saved ones: every region among them is read
+     * @param places the active place and every place the reader follows, the position's last
+     *   fix included whichever page is active (`CityStore.followed`, 8 dic 2026): every region
+     *   among them is read, and a reading holds no other, so a place left out here is a place
+     *   whose card goes
      * @param force skip the pace (a pull to refresh)
      * @param speak the active place and who posts, or **null for a run that does not speak**:
      *   what a screen asking for the levels passes ([WarningRefresh]), as it does for the
@@ -53,6 +56,9 @@ class AwarenessStep(private val context: Context) {
             // The last place in Italy is gone: what was read for it goes too (storage is
             // bounded by owner), and nothing is asked.
             if (held != null) store.clearAwareness()
+            // And a notification still in the shade for one of its regions has nothing left
+            // to keep it true: it goes when it is due to be written again (8 dic 2026).
+            if (speak != null) rewrite(speak, now)
             return
         }
 
@@ -85,14 +91,19 @@ class AwarenessStep(private val context: Context) {
      * What is still in the shade, written again where it was written on an earlier day or one
      * of its windows has ended since (7 dic 2026): every region read, since a notification may
      * have been posted for a region while its place was the active one. No look of its own and
-     * no wake-up of its own: it rides on the job's run.
+     * no wake-up of its own: it rides on the job's run. A region the reading could not read is
+     * left as it is, and one no followed place is in any more is not in the map, nor is any
+     * when there is no reading (8 dic 2026, [AwarenessEngine.rewriteOf],
+     * [SyncNotifiers.refreshAwareness]).
      */
     private suspend fun rewrite(speak: Speak, now: Instant) {
         if (!speak.settings.awarenessNotices) return
-        val feed = ServiceLocator.warningStore(context).awareness.first() ?: return
-        val regions = feed.areas.mapNotNull(AwarenessAreas::regionOf).associateWith { region ->
-            AwarenessEngine.standing(feed, region, speak.settings.awarenessFrom, now)
-        }
+        val feed = ServiceLocator.warningStore(context).awareness.first()
+        val regions = feed?.let { read ->
+            read.areas.mapNotNull(AwarenessAreas::regionOf).associateWith { region ->
+                AwarenessEngine.rewriteOf(read, region, speak.settings.awarenessFrom, now)
+            }
+        }.orEmpty()
         speak.notifiers.refreshAwareness(regions, now)
     }
 

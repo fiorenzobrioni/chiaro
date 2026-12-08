@@ -156,6 +156,25 @@ class RuleWindowTest {
         assertEquals(at("2026-06-22T00:00"), end(RuleWindow.Daylight, "2026-06-21T01:00", oslo, tromso))
     }
 
+    /**
+     * Where the sun sets after midnight (the review of 8 dic 2026, point 6): the light still up
+     * after midnight closes at that night's sunset, not at the next one. The sunset is searched
+     * from the start of the date, so the first one it finds is the one of the night it is in.
+     * At 65.5°N on the solstice the sun dips under the horizon for a little over an hour around
+     * one in the morning, Oslo's clock.
+     */
+    @Test
+    fun `the light after midnight closes at that night's sunset`() {
+        val north = Coordinates(65.5, 14.0)
+        val sunset = end(RuleWindow.Daylight, "2026-06-21T00:05", oslo, north)!!
+        assertEquals(at("2026-06-21T00:00").toLocalDate(), sunset.toLocalDate())
+        assertTrue(sunset.toString(), sunset.toLocalTime() in LocalTime.of(0, 5)..LocalTime.of(1, 5))
+        // Between that sunset and the sunrise the light is closed; up again, it closes at the
+        // date's midnight, where the light of the day after is an occurrence of its own.
+        assertNull(end(RuleWindow.Daylight, sunset.plusMinutes(5).toString(), oslo, north))
+        assertEquals(at("2026-06-22T00:00"), end(RuleWindow.Daylight, "2026-06-21T23:30", oslo, north))
+    }
+
     @Test
     fun `a closed window and any hour have no end`() {
         assertNull(end(hours("07:00" to "09:00"), "2026-12-07T12:00"))

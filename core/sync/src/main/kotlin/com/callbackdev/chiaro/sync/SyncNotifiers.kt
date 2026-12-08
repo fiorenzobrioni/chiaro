@@ -83,8 +83,10 @@ interface SyncNotifiers {
      * «Domani: arancione», one said the same on the morning of the orange. [places] are the
      * reader's places with what the bulletin in hand still says of each
      * ([com.callbackdev.chiaro.domain.warnings.OfficialWarningEngine.standing]); null takes
-     * the place's notification away. A notification the reader has dismissed is never
-     * brought back. Nothing by default: a run that does not speak has nothing to rewrite.
+     * the place's notification away. A place no longer among them has its notification
+     * taken away when it is due, since nothing can keep it true (8 dic 2026). A notification
+     * the reader has dismissed is never brought back. Nothing by default: a run that does not
+     * speak has nothing to rewrite.
      */
     fun refreshOfficialWarnings(
         places: List<Pair<com.callbackdev.chiaro.domain.model.City, PlaceWarnings?>>,
@@ -107,12 +109,15 @@ interface SyncNotifiers {
      * The Aeronautica Militare's notifications still in the shade, written again without a
      * sound where they were written on an earlier day or one of their windows has ended
      * since (7 dic 2026): they speak from now, and never of a window that is over. [regions]
-     * maps each region read to what its notification still has to say
-     * ([com.callbackdev.chiaro.domain.warnings.AwarenessEngine.standing]); null takes it
-     * away. A notification the reader has dismissed is never brought back.
+     * maps each region read to what its notification becomes
+     * ([com.callbackdev.chiaro.domain.warnings.AwarenessEngine.rewriteOf]): what it still has
+     * to say, nothing (it goes), or a region not read (it stays as it is). A region not in the
+     * map has no followed place in it any more, and its notification, which nothing can keep
+     * true, goes when it is due (8 dic 2026). A notification the reader has dismissed is never
+     * brought back.
      */
     fun refreshAwareness(
-        regions: Map<String, com.callbackdev.chiaro.domain.warnings.PlaceAwareness?>,
+        regions: Map<String, com.callbackdev.chiaro.domain.warnings.AwarenessStanding>,
         now: java.time.Instant
     ) = Unit
 }

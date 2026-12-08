@@ -6,7 +6,10 @@ import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.domain.model.notificationKey
 import com.callbackdev.chiaro.domain.warnings.AwarenessFetchPolicy
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
  * The bulletin, fetched because a SCREEN asked — not because the periodic job woke up.
@@ -34,12 +37,27 @@ import kotlinx.coroutines.flow.first
  * and each of them asks — and the step's cadence does NOT stop them on a fresh install,
  * where `shouldFetch` answers true for as long as there is no bulletin in hand. Without a
  * guard, five saved places would mean five simultaneous downloads of the same bulletin. The
- * first caller wins and the rest return at once rather than queueing: they all wanted the
- * same document, and the store collector hands it to every page anyway.
+ * first caller runs; the others return at once rather than queueing, and leave a mark.
+ *
+ * **A mark, not a drop** (8 dic 2026). Until then the others were simply dropped: they all
+ * wanted the same document, and the store collector hands it to every page anyway. Not
+ * always the same, though. The run in hand read the places when it started, and an ask that
+ * came during it may be for a place it did not see (one just added, in a region the reading
+ * did not cover), or a pull, which skips the paces the run in hand obeyed: dropped, the
+ * page waited for its ten-minute tick, and the pull did nothing. So the caller that runs runs
+ * once more when it finds a mark, forced if any of the asks it absorbed was a pull. That
+ * second pass is gated by the steps' own paces like the first, and touches the network where
+ * the first would: for a region not yet read, for a pull (the head of a feed, 2 to 8 KB), and
+ * for the bulletin's own conditional look on an afternoon whose bulletin is not out yet. It
+ * runs to its end even when the caller running it is cancelled meanwhile (a page that left):
+ * the asks it carries are of callers that have already returned, and nobody else holds them.
  */
 object WarningRefresh {
 
     private val running = AtomicBoolean(false)
+
+    /** An ask that came while a run was going: null none, else whether one of them was a pull. */
+    private val missed = AtomicReference<Boolean?>(null)
 
     /**
      * Runs the warnings leg for the active place, or does nothing when there is no active
@@ -51,11 +69,31 @@ object WarningRefresh {
      *   morning costs nothing.
      */
     suspend fun run(context: Context, force: Boolean = false) {
-        if (!running.compareAndSet(false, true)) return
-        try {
-            fetch(context, force)
-        } finally {
-            running.set(false)
+        var ask: Boolean? = force
+        // Whether the pass carries other callers' asks, taken from the mark.
+        var carried = false
+        while (ask != null) {
+            val pull: Boolean = ask
+            if (!running.compareAndSet(false, true)) {
+                // Someone is running: they find the mark when they finish.
+                missed.getAndUpdate { (it ?: false) || pull }
+                // Unless they finished between the two lines above and nobody else took
+                // over: then the mark is this caller's to take back and run.
+                if (running.get()) return
+                ask = missed.getAndSet(null)
+                carried = true
+                continue
+            }
+            try {
+                if (carried) withContext(NonCancellable) { fetch(context, pull) } else fetch(context, pull)
+                // What came in while this run was going, as one more run.
+                ask = missed.getAndSet(null)
+            } finally {
+                running.set(false)
+            }
+            // A mark left between the read above and the release: this caller runs it too.
+            if (ask == null) ask = missed.getAndSet(null)
+            carried = true
         }
     }
 
@@ -70,14 +108,16 @@ object WarningRefresh {
             // Stable identity, not cacheKey — the same rule the worker follows, so the two
             // paths cannot burn different fingerprints for one place.
             val cityKey = city.notificationKey
-            val saved = ServiceLocator.cityStore(context).cities.first()
+            // Every page's place, the position's included whichever page is active (8 dic
+            // 2026): a reading is replaced whole and holds only the regions it was asked for.
+            val followed = ServiceLocator.cityStore(context).followed.first()
             // The Aeronautica Militare's awareness levels with it (Fase 20): the same
             // screen asks, and a failure of one must not cost the other. At a page's pace,
             // ten minutes, not the job's hour: MeteoAlarm's terms ask for what is shown to
             // be at most ten minutes behind the site (20.6).
             runCatching {
                 AwarenessStep(context).run(
-                    places = listOf(city) + saved,
+                    places = listOf(city) + followed,
                     force = force,
                     pace = AwarenessFetchPolicy.OnScreen
                 )
@@ -85,7 +125,7 @@ object WarningRefresh {
             OfficialWarningsStep(context).run(
                 active = city,
                 cityKey = cityKey,
-                others = saved,
+                others = followed,
                 settings = ServiceLocator.settingsStore(context).settings.first().notifications,
                 // No notifiers: this run fetches, it does not speak.
                 notifiers = null,

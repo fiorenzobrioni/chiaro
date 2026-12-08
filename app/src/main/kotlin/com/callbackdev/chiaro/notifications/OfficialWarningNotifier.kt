@@ -12,6 +12,7 @@ import com.callbackdev.chiaro.ui.shell.ShellTab
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.GpsCityId
+import com.callbackdev.chiaro.domain.model.notificationKey
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
 import com.callbackdev.chiaro.domain.warnings.WarningHazard
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
@@ -40,8 +41,9 @@ import java.time.format.FormatStyle
  *
  * Two channels, because Android lets the reader silence the yellow from the system
  * without losing the orange, and the «Avvisami da» row in Avvisi does the same from
- * inside: two honest roads to one choice. One fixed id per place: a new bulletin
- * replaces the old notification instead of stacking.
+ * inside: two honest roads to one choice. One notification per place, filed under the
+ * place's own tag ([tagOf]): a new bulletin replaces the old notification instead of
+ * stacking, and never another place's.
  *
  * **It stays true while it stays in the shade** (7 dic 2026, the committente): posted at
  * 16:00 with «Domani: arancione», it said the same the morning of the orange. The system
@@ -82,16 +84,47 @@ object OfficialWarningNotifier {
         zone: ZoneId,
         now: Instant = Instant.now()
     ) {
-        val shown = NotificationRewrite.shown(context)
-        if (shown.isEmpty()) return
+        val tagged = NotificationRewrite.shownTagged(context)
+        val untagged = NotificationRewrite.shown(context)
+        if (tagged.isEmpty() && untagged.isEmpty()) return
+        val manager = NotificationManagerCompat.from(context)
         places.forEach { (city, warnings) ->
-            val id = notificationId(city)
-            val posted = shown[id] ?: return@forEach
+            val tag = tagOf(city)
+            // One posted under the id alone, by a build before 8 dic 2026: this place's only
+            // where no other place passed here has the same id, and then moved under its tag.
+            val legacy = legacyId(city)
+                .takeIf { id -> places.count { legacyId(it.first) == id } == 1 }
+                ?.let(untagged::get)
+            val current = tagged[tag]
+            // A new one for the place already went under its tag: the old is superseded.
+            if (current != null && legacy != null) manager.cancel(legacyId(city))
+            val posted = current ?: legacy ?: return@forEach
             if (!NotificationRewrite.outdated(posted, today, now)) return@forEach
-            if (warnings == null || !post(context, warnings, city, today, zone, now, rewriteOf = posted)) {
-                NotificationManagerCompat.from(context).cancel(id)
-            }
+            // The reader's channels (8 dic 2026, the review): the place's highest level on a
+            // channel they muted, and a lower one on a channel they kept. The grid cannot be
+            // drawn without the level they muted, and taking the notification away would take
+            // the one they kept: it stays as it is, until its own midnight.
+            if (warnings != null && mutedAbove(context, manager, warnings)) return@forEach
+            val written = warnings != null &&
+                post(context, warnings, city, today, zone, now, rewriteOf = posted)
+            if (posted === legacy) manager.cancel(legacyId(city))
+            else if (!written) manager.cancel(tag, NotificationId)
         }
+        // A place no longer followed (8 dic 2026): nothing reads it any more, and nothing can
+        // keep its notification true. It goes when it is due, like one with nothing left.
+        val followed = places.map { tagOf(it.first) }.toSet()
+        tagged.filter { (tag, posted) ->
+            tag.startsWith(TagPrefix) && tag !in followed && NotificationRewrite.outdated(posted, today, now)
+        }.keys.forEach { manager.cancel(it, NotificationId) }
+    }
+
+    /** Whether [warnings]' highest level is on a muted channel while a lower one of it is not. */
+    private fun mutedAbove(context: Context, manager: NotificationManagerCompat, warnings: PlaceWarnings): Boolean {
+        ensureChannels(context, manager)
+        fun open(level: WarningLevel) =
+            manager.getNotificationChannelCompat(channelFor(level))?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+        if (warnings.maxLevel == WarningLevel.NONE || open(warnings.maxLevel)) return false
+        return warnings.days.flatMap { it.levels.values }.any { it != WarningLevel.NONE && open(it) }
     }
 
     /**
@@ -135,7 +168,7 @@ object OfficialWarningNotifier {
                 NotificationCompat.BigTextStyle()
                     .bigText(headline + "\n\n" + details.joinToString("\n"))
             )
-            .setContentIntent(openApp(context, notificationId(city)))
+            .setContentIntent(openApp(context, legacyId(city)))
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
         NotificationViews.quietAtNight(builder, urgent = level == WarningLevel.RED)
@@ -159,7 +192,7 @@ object OfficialWarningNotifier {
         }
         val built = builder.build()
         return try {
-            manager.notify(notificationId(city), built)
+            manager.notify(tagOf(city), NotificationId, built)
             true
         } catch (e: SecurityException) {
             false // POST_NOTIFICATIONS revoked between the check and the post
@@ -237,10 +270,26 @@ object OfficialWarningNotifier {
         if (level >= WarningLevel.ORANGE) CHANNEL_HIGH else CHANNEL_YELLOW
 
     /**
-     * One id per place: `3000` for the position, `3000 + id % 1000` for a saved place —
-     * a new bulletin for the same place replaces the notification, never stacks.
+     * The tag a place's notification is filed under, with [NotificationId] (8 dic 2026, the
+     * review): the tag says whose, so a new bulletin for the place replaces its notification
+     * and never another place's. Until then the id alone said it, `3000 + id % 1000` and
+     * `3000` for the position ([legacyId]): two places with the same remainder, or one whose
+     * id ends in 000 and the position, wrote over each other, and the rewrite of 7 dic took
+     * one place's notification away, or wrote it with the other's levels.
      */
-    internal fun notificationId(city: City): Int =
+    internal fun tagOf(city: City): String = TagPrefix + city.notificationKey
+
+    private const val TagPrefix = "warning:"
+
+    /** The id every place's notification shares under its own tag ([tagOf]). */
+    internal const val NotificationId = 3000
+
+    /**
+     * The id a place's notification had before [tagOf], read by [refresh] to move one still in
+     * the shade under its tag; and the request code of the tap, where a shared one would be
+     * harmless anyway (every tap opens Alerts).
+     */
+    internal fun legacyId(city: City): Int =
         if (city.id == GpsCityId) 3000 else 3000 + (city.id % 1000).toInt()
 
     private fun ensureChannels(context: Context, manager: NotificationManagerCompat) {

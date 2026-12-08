@@ -370,12 +370,19 @@ sections are a normal size and live here alone.
   dismissed never comes back. And each leaves the shade by itself once its last hour is over: the
   Aeronautica's when its last window ends, the Protezione Civile's at the midnight that closes
   its last day with a level, on a timer of the system's: the app is never woken for any of this.
+  Written again, a notification says only what it said, less what is over: a phenomenon or a
+  level it did not carry is news, and comes with a sound or not at all. A level whose channel
+  you muted is not written in, and no longer takes away the one you kept; a region whose
+  entries the app could not read keeps its notification as it was; and the notification of a
+  place you no longer follow goes when it is due. Two places no longer share one slot for the
+  Protezione Civile's notification, where one could be written over with the other's levels.
 - **Every notification leaves the shade when what it says is over**, on the same timer of the
   system's. «Rain on the way» goes when the rain it announced has stopped, and so do the storm,
   the gale and the heat; the morning summary at midnight; the evening summary at the midnight
   that starts the day it is about. Your own rules go with what they read: one on today at
   midnight, one on tomorrow at the end of tomorrow, one on the next hours at the end of the
-  morning or the afternoon it spoke in, one with hours of its own at the end of its band; one
+  hours it read («rain in the next 6 hours» said at 11:50 goes at 17:00, not at noon with the
+  rain still ahead), one with hours of its own at the end of its band; one
   on the conditions of now («wind over 50 km/h») when the condition is no longer true. A sky
   reminder goes when its moment is over, half an hour after it for a moment with no length, and
   one the phone delivers only after its moment is over is no longer posted.

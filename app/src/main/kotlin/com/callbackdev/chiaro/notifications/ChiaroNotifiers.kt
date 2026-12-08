@@ -8,6 +8,7 @@ import com.callbackdev.chiaro.domain.model.WeatherReport
 import com.callbackdev.chiaro.domain.rules.RuleTrigger
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.domain.warnings.AwarenessNotification
+import com.callbackdev.chiaro.domain.warnings.AwarenessStanding
 import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
 import com.callbackdev.chiaro.domain.warnings.WarningNotification
@@ -63,6 +64,6 @@ class ChiaroNotifiers(private val context: Context) : SyncNotifiers {
     override fun notifyAwareness(notification: AwarenessNotification, now: Instant): Boolean =
         AwarenessNotifier.notify(context, notification, now)
 
-    override fun refreshAwareness(regions: Map<String, PlaceAwareness?>, now: Instant) =
+    override fun refreshAwareness(regions: Map<String, AwarenessStanding>, now: Instant) =
         AwarenessNotifier.refresh(context, regions, now)
 }

@@ -34,7 +34,9 @@ class OfficialWarningsStep(private val context: Context) {
 
     /**
      * @param active the place the job evaluates, [cityKey] its notification key
-     * @param others the other saved places, for the inertness check only
+     * @param others the other places the reader follows (`CityStore.followed`, the position's
+     *   last fix included since 8 dic 2026): for the inertness check, and for the notifications
+     *   still in the shade that are written again
      * @param force skip the cadence (a pull to refresh)
      * @param notifiers who may speak, or **null for a run that does not speak** — which is
      *   what a SCREEN asking for the bulletin passes ([WarningRefresh]). In this app the
@@ -57,7 +59,14 @@ class OfficialWarningsStep(private val context: Context) {
         val activeZone = index.locate(active.coordinates, active.admin3)
         val anyoneGraded = activeZone != null ||
             others.any { index.locate(it.coordinates, it.admin3) != null }
-        if (!anyoneGraded) return
+        if (!anyoneGraded) {
+            // No place left in a graded zone: a notification still in the shade for one that was
+            // has nothing to keep it true, and goes when it is due (8 dic 2026).
+            if (notifiers != null && settings.officialWarnings) {
+                notifiers.refreshOfficialWarnings(emptyList(), now.atZone(source.zone).toLocalDate(), source.zone)
+            }
+            return
+        }
 
         val store = ServiceLocator.warningStore(context)
         val state = store.state(source.id).first()

@@ -116,16 +116,19 @@ class WeatherSyncWorker(
         if (city != null && report != null) {
             // Stable identity, not cacheKey: see [notificationKey].
             val cityKey = city.notificationKey
+            // The places the official documents are read for: every page's, the position's
+            // included while a saved place is the active one (8 dic 2026, [CityStore.followed]).
+            val followed = cityStore.followed.first()
 
             // The official warnings (Fase 11): one step per device, after the fetch and
             // BEFORE the alerts gate — the bulletin is content for Oggi and the widgets,
             // not only a notification, and whether it speaks is its own switch inside.
-            // Inert when no saved place is in a graded zone; never lets a failure out.
+            // Inert when no followed place is in a graded zone; never lets a failure out.
             runCatching {
                 OfficialWarningsStep(context).run(
                     active = city,
                     cityKey = cityKey,
-                    others = saved,
+                    others = followed,
                     settings = settings.notifications,
                     notifiers = notifiers
                 )
@@ -136,7 +139,7 @@ class WeatherSyncWorker(
             // for the active place's region, said behind its own switch (20.3).
             runCatching {
                 AwarenessStep(context).run(
-                    places = listOf(city) + saved,
+                    places = listOf(city) + followed,
                     speak = AwarenessStep.Speak(city, settings.notifications, notifiers)
                 )
             }

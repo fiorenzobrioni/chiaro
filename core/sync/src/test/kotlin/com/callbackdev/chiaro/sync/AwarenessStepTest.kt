@@ -15,6 +15,7 @@ import com.callbackdev.chiaro.domain.settings.NotificationSettings
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
 import com.callbackdev.chiaro.domain.warnings.AwarenessNotification
+import com.callbackdev.chiaro.domain.warnings.AwarenessStanding
 import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
@@ -279,8 +280,22 @@ class AwarenessStepTest {
         speak(milano, others = arrayOf(roma))
         val regions = notifiers.rewritten.single()
         assertEquals(setOf("Lombardia", "Lazio"), regions.keys)
-        assertEquals(AwarenessHazard.FOG, regions.getValue("Lombardia")!!.hazards.single().hazard)
-        assertNull(regions.getValue("Lazio"))
+        val lombardia = regions.getValue("Lombardia") as AwarenessStanding.Says
+        assertEquals(AwarenessHazard.FOG, lombardia.awareness.hazards.single().hazard)
+        assertEquals(AwarenessStanding.Over, regions.getValue("Lazio"))
+    }
+
+    /**
+     * The last place in Italy removed: no region is read, and a notification still in the shade
+     * has nothing to keep it true (8 dic 2026). Before, the run stopped with the reading gone,
+     * and the notification said «oggi» of yesterday until its own end.
+     */
+    @Test
+    fun `with no place in Italy left, a run that speaks hands over no region`() {
+        speak(milano)
+        notifiers.rewritten.clear()
+        speak(lugano, at = morning.plus(Duration.ofMinutes(5)))
+        assertEquals(emptyMap<String, AwarenessStanding>(), notifiers.rewritten.single())
     }
 
     @Test
@@ -318,8 +333,8 @@ class AwarenessStepTest {
             said += notification
             return posts
         }
-        val rewritten = mutableListOf<Map<String, PlaceAwareness?>>()
-        override fun refreshAwareness(regions: Map<String, PlaceAwareness?>, now: Instant) {
+        val rewritten = mutableListOf<Map<String, AwarenessStanding>>()
+        override fun refreshAwareness(regions: Map<String, AwarenessStanding>, now: Instant) {
             rewritten += regions
         }
     }

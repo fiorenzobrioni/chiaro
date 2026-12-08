@@ -3,6 +3,7 @@ package com.callbackdev.chiaro.notifications
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
+import android.os.Bundle
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -12,6 +13,7 @@ import com.callbackdev.chiaro.domain.warnings.AwarenessAreas
 import com.callbackdev.chiaro.domain.warnings.AwarenessEngine
 import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
 import com.callbackdev.chiaro.domain.warnings.AwarenessNotification
+import com.callbackdev.chiaro.domain.warnings.AwarenessStanding
 import com.callbackdev.chiaro.domain.warnings.AwarenessWindow
 import com.callbackdev.chiaro.domain.warnings.HazardAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
@@ -86,22 +88,64 @@ object AwarenessNotifier {
     /**
      * Writes again, without a sound, each region's notification still in the shade that was
      * written on an earlier day or lists a window ended since (7 dic 2026), from what it still
-     * has to say ([regions], from `AwarenessEngine.standing`); takes it away where nothing is
+     * has to say ([regions], from `AwarenessEngine.rewriteOf`); takes it away where nothing is
      * left. One the reader dismissed is not in the shade, and is never brought back.
+     *
+     * Since 8 dic 2026 (the review):
+     * - **only what it said**, less what is over: a phenomenon it did not carry, or a level
+     *   above the one it carried, is news, and news is [notify]'s, with a sound ([carried]);
+     * - **only the channels the reader left open**: a level whose channel is muted is not
+     *   written in, and does not take the levels they kept away with it. Before, the orange
+     *   channel muted, a yellow in the shade with an orange added was taken away whole;
+     * - **a region not read stays as it is**, until its end or a reading that can: the source
+     *   fails closed, and «nothing left» from a region read in no part was a silence;
+     * - **a region no followed place is in** (the place removed, the position gone to another
+     *   region) is not read any more, and nothing can keep its notification true: it goes.
      */
-    fun refresh(context: Context, regions: Map<String, PlaceAwareness?>, now: Instant) {
+    fun refresh(context: Context, regions: Map<String, AwarenessStanding>, now: Instant) {
         val shown = NotificationRewrite.shown(context)
         if (shown.isEmpty()) return
+        val manager = NotificationManagerCompat.from(context)
         val today = now.atZone(Zone).toLocalDate()
-        regions.forEach { (region, awareness) ->
+        AwarenessAreas.regions.forEach { region ->
             val id = notificationId(region)
             val posted = shown[id] ?: return@forEach
             if (!NotificationRewrite.outdated(posted, today, now)) return@forEach
-            if (awareness == null || !post(context, awareness, emptyList(), now, rewriteOf = posted)) {
-                NotificationManagerCompat.from(context).cancel(id)
+            when (val standing = regions[region]) {
+                AwarenessStanding.Unread -> Unit
+                null, AwarenessStanding.Over -> manager.cancel(id)
+                is AwarenessStanding.Says -> {
+                    val carried = carried(posted)
+                    ensureChannels(context, manager)
+                    val heard = standing.awareness
+                        .only { hazard, level -> carried == null || carried[hazard]?.let { level <= it } == true }
+                        .only { _, level -> channelOpen(manager, channelFor(level)) }
+                    if (heard.hazards.isEmpty() || !post(context, heard, emptyList(), now, rewriteOf = posted)) {
+                        manager.cancel(id)
+                    }
+                }
             }
         }
     }
+
+    /** What a notification says, phenomenon by phenomenon at its highest level, for [carried]. */
+    private const val ExtraCarried = "com.callbackdev.chiaro.notification.AWARENESS_CARRIED"
+
+    /**
+     * The phenomena [posted] says, each at its highest level; null for one posted before
+     * 8 dic 2026, which said it nowhere, and whose rewrite is not held to it.
+     */
+    internal fun carried(posted: Notification): Map<AwarenessHazard, WarningLevel>? =
+        posted.extras.getString(ExtraCarried)?.let { raw ->
+            raw.split('|').filter { it.isNotBlank() }.mapNotNull { pair ->
+                val hazard = AwarenessHazard.entries.firstOrNull { it.name == pair.substringBefore(':') }
+                val level = WarningLevel.entries.firstOrNull { it.name == pair.substringAfter(':') }
+                if (hazard == null || level == null) null else hazard to level
+            }.toMap()
+        }
+
+    private fun channelOpen(manager: NotificationManagerCompat, channel: String): Boolean =
+        manager.getNotificationChannelCompat(channel)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
 
     /**
      * The notification of [awareness], new ([rewriteOf] null) or written again over the one
@@ -142,6 +186,11 @@ object AwarenessNotifier {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
         NotificationViews.quietAtNight(builder)
         NotificationRewrite.mark(builder, now.atZone(Zone).toLocalDate(), awareness.nextEnd)
+        builder.addExtras(
+            Bundle().apply {
+                putString(ExtraCarried, awareness.hazards.joinToString("|") { "${it.hazard.name}:${it.level.name}" })
+            }
+        )
         NotificationViews.expireAt(builder, awareness.endsAt, now)
         rewriteOf?.let { NotificationRewrite.quietly(builder, it) }
         return try {

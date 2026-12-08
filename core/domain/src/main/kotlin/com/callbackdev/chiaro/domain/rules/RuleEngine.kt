@@ -4,6 +4,7 @@ import com.callbackdev.chiaro.domain.model.WeatherReport
 import com.callbackdev.chiaro.domain.zone
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 
 /** One rule whose conditions all hold — ready to notify. Exactly one of
  * [fingerprint]/[latchKey] is set, matching the rule's anti-noise semantics. */
@@ -20,9 +21,10 @@ data class RuleTrigger(
     /**
      * When what the notification says is over, on the place's clock (7 dic 2026, the
      * committente): the system takes it out of the shade then. The span the rule spoke for:
-     * the date of a fact about a day, the half-day of a rule on the next hours, the band of a
-     * rule with hours. Null for an instant rule, whose notification goes when its condition
-     * reads false again (the latch's [RuleEvaluation.unlatch]), and wherever no end is known.
+     * the date of a fact about a day, the hours a rule on the next hours read (8 dic 2026; the
+     * half-day it spoke in until then), the band of a rule with hours. Null for an instant
+     * rule, whose notification goes when its condition reads false again (the latch's
+     * [RuleEvaluation.unlatch]), and wherever no end is known.
      */
     val until: LocalDateTime? = null
 )
@@ -144,15 +146,11 @@ object RuleEngine {
                         from != null ->
                             if (now.toLocalTime() >= from) once(dayFingerprint, dayEnd) else null
                         // The next hours: what it read at nine is another stretch at three,
-                        // so it is over with its half of the day.
+                        // so it speaks once a half of the day; and what it said is over with
+                        // the hours it read (8 dic 2026, [readEnd]).
                         else -> {
                             val half = if (now.hour < 12) "AM" else "PM"
-                            val halfEnd = if (now.hour < 12) {
-                                now.toLocalDate().atTime(12, 0)
-                            } else {
-                                now.toLocalDate().plusDays(1).atStartOfDay()
-                            }
-                            once("$cityKey:rule:${rule.id}:${now.toLocalDate()}:$half", halfEnd)
+                            once("$cityKey:rule:${rule.id}:${now.toLocalDate()}:$half", readEnd(rule, now))
                         }
                     }
                     trigger?.let { triggers += it }
@@ -182,6 +180,25 @@ object RuleEngine {
 
     private const val TodayPrefix = "today."
     private const val TomorrowPrefix = "tomorrow."
+    private val NextHours = Regex("^next_(\\d+)h\\.")
+
+    /**
+     * When what a rule on the next hours read is over (8 dic 2026, the review): the end of the
+     * last hour its longest window reads (`next_6h` read at 11:50 is the hours from 11 to 16,
+     * over at 17:00), or the midnight that closes a day it reads beside them. Until then it was
+     * the end of the half-day it spoke in (7 dic 2026): a notification of 11:50 about rain at
+     * two went at noon, and nothing was in the shade until the job's next run.
+     */
+    internal fun readEnd(rule: NotificationRule, now: LocalDateTime): LocalDateTime? =
+        rule.conditions.mapNotNull { condition ->
+            val variable = condition.variable
+            when {
+                variable.startsWith(TodayPrefix) -> now.toLocalDate().plusDays(1).atStartOfDay()
+                variable.startsWith(TomorrowPrefix) -> now.toLocalDate().plusDays(2).atStartOfDay()
+                else -> NextHours.find(variable)?.groupValues?.get(1)?.toLongOrNull()
+                    ?.let { now.truncatedTo(ChronoUnit.HOURS).plusHours(it) }
+            }
+        }.maxOrNull()
 
     /**
      * When a rule with no hours of its own may first speak on a date, if it is a fact about a
