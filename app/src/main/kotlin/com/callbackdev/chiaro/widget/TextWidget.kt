@@ -163,8 +163,8 @@ internal fun TextWidgetContent(model: WidgetModel, schemes: WidgetSchemes, skyBi
  * The narrow one-row card: the place, the number, and the age of the data when it is old.
  * No sentence, because there is no column to put one in — three cells is where this card
  * gains one, and two is where it does without, exactly as the Now widget does without at
- * three. The block is centred on the row: with no drawing beside it there is nothing for
- * it to align to but the card.
+ * three. The place stands at the family's top inset and the number's baseline as far over
+ * the bottom as the place's capitals are under the top ([rowMargin]).
  */
 @Composable
 private fun LineContent(
@@ -175,34 +175,39 @@ private fun LineContent(
     edgeGive: Dp
 ) {
     val context = LocalContext.current
-    val icon = if (model.look.showIcon) textRowIconSize(size, fontScale(context)) else 0.dp
+    val scale = fontScale(context)
+    // The phone's own line box ([RowFace]), so the number's baseline mirrors the place's
+    // capitals ([rowMargin]) in the face the launcher draws.
+    val face = widgetRowFace()
+    val icon = if (model.look.showIcon) textRowIconSize(size, scale, face) else 0.dp
+    val air = rowAir(size.height, scale, textRowHeroSp(size, scale, stale = false, face = face), face)
     // A Box and not a Row: in a Row the glyph would take its width off the column, and the
     // place name — the one line this card fought to print whole — would start truncating
     // again. Overlaid, the words keep every dp they had and the glyph sits in the corner the
     // number leaves empty, under the place line and beside the figure.
     Box(contentAlignment = Alignment.BottomEnd, modifier = GlanceModifier.fillMaxSize()) {
-        // The place at the family's top inset, the number centred under it ([RowLeading]).
+        // The place at the family's top inset, the number under it ([RowLeading]).
         RowLeading(
             // The words keep the words' inset while the glyph meets the card at the glyph's:
             // the card's end padding is the drawing's here, so the column that holds every
             // line pays the difference back in one place.
             modifier = GlanceModifier.fillMaxSize().padding(end = edgeGive),
             top = RowPlaceTop,
-            place = { PlaceLineText(content, model, palette) }
+            place = { PlaceLineText(content, model, palette) },
+            air = air
         ) {
             HeroTemperature(
                 content, model, palette,
-                textRowHeroSp(size, fontScale(context), content.marked)
+                textRowHeroSp(size, scale, content.marked, face)
             )
             StaleLineText(content, palette)
         }
         // The glyph is the one thing on this form anchored to the CARD rather than to the
-        // block of words, so it is also the one thing the lent-back inset would have moved
-        // ([textCardPaddingVertical]): it keeps the snug 6 dp of its own, outside the size
-        // modifier, because padding inside one would be drawn out of the glyph instead of
-        // under it.
+        // block of words, so it stands on the block's own air, the number's line box beside
+        // it: outside the size modifier, because padding inside one would be drawn out of the
+        // glyph instead of under it.
         if (icon > 0.dp) {
-            Box(modifier = GlanceModifier.padding(bottom = WidgetCardPaddingSnug)) {
+            Box(modifier = GlanceModifier.padding(bottom = air)) {
                 ConditionGlyph(content, model, palette, icon)
             }
         }
@@ -228,6 +233,8 @@ private fun RowContent(
 ) {
     val context = LocalContext.current
     val scale = fontScale(context)
+    // The phone's own line box, as on the narrow form ([RowFace]).
+    val face = widgetRowFace()
     val sentenceOn = model.look.showSentence
     // The warning is settled on the card the reader would have WITHOUT it — the layout
     // depends on the budget and the budget on the layout, and the Today widget unties the
@@ -255,11 +262,12 @@ private fun RowContent(
         modifier = GlanceModifier.fillMaxSize()
     ) {
         // The name's column at the row's height: the place at the family's top inset, the
-        // number centred under it ([RowLeading]).
+        // number under it, its baseline mirroring the place's capitals ([RowLeading]).
         RowLeading(
             modifier = GlanceModifier.width(textLeadingColumn(size)).fillMaxHeight(),
             top = RowPlaceTop,
-            place = { PlaceLineText(content, model, palette) }
+            place = { PlaceLineText(content, model, palette) },
+            air = rowAir(size.height, scale, textRowHeroSp(size, scale, stale = false, face = face), face)
         ) {
             // Overlaid on the number's block for the reason the narrow form gives: a glyph that
             // took its width out of the column would truncate the place name. Here it sits
@@ -291,13 +299,13 @@ private fun RowContent(
                     modifier = GlanceModifier.fillMaxWidth()
                 ) {
                     HeroTemperature(
-                        content, model, palette, textRowHeroSp(size, scale, content.marked)
+                        content, model, palette, textRowHeroSp(size, scale, content.marked, face)
                     )
                     StaleLineText(content, palette)
                 }
                 ConditionGlyph(
                     content, model, palette,
-                    if (model.look.showIcon) textRowIconSize(size, scale) else 0.dp
+                    if (model.look.showIcon) textRowIconSize(size, scale, face) else 0.dp
                 )
             }
         }
@@ -702,8 +710,8 @@ private fun textSentenceStyle(palette: WidgetPalette, align: TextAlign): TextSty
 
 /**
  * The place, the card's label, with the position pin in front of it when the place is the
- * phone's own — the household's own [PlaceLine], at this card's fact size, in the label's
- * Medium since 7 dic 2026 (rank 3 until then: [PlaceLabelWeight]).
+ * phone's own — the household's own [PlaceLine], at this card's fact size, in the strong ink
+ * since 7 dic 2026 (rank 3 until then) and Regular ([PlaceWeight]).
  *
  * It is the eyebrow of the card rather than a line under the number: with nothing drawn,
  * the reader needs to know what the big figure is ABOUT before reading it, and a name set

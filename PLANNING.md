@@ -569,6 +569,19 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   stessa altezza; una card con i dati vecchi («Aggiornato…» intero, anche con il testo grande del
   telefono); «In parole» 4×1 con l'icona accesa. Con TalkBack (qui sotto, «La review del giorno»):
   sulle card a una riga e sul 4×2 con le ore il nome si legge per primo, poi il numero, poi la frase.
+  Dall'8 dic 2026 il nome è in Regular e il numero a 29 sp (casella qui sotto).
+
+- [ ] **Il margine basso come quello alto, sul telefono** («Il margine basso come quello alto, e il
+  nome intero con il segno della posizione», qui sotto, 8 dic 2026): «A colpo d'occhio» e «In
+  parole» 4×1 sotto il widget di Samsung, la linea di base del numero alla distanza dal fondo che
+  le maiuscole del nome hanno dall'alto (19,5 dp sullo screenshot), il margine alto com'era;
+  «Cavenago di Brianza» con il segno della posizione intero, in Regular; il 4×2 con le ore com'era.
+  Con i dati vecchi, «Aggiornato…» intero sotto il numero.
+
+- [ ] **«Aggiornato…» con il testo grande, su un 4×1 basso** (qui sotto, 8 dic 2026, «Una cosa
+  trovata, non fatta»): su 85 dp, dati vecchi e testo del telefono a 1,15 o più la colonna vuole
+  86,9 dp e il segno perde parte della discesa. Da decidere con il committente: il numero sotto il
+  suo pavimento a quei testi, o altro.
 
 ### Da decidere: se e quando
 
@@ -1010,3 +1023,83 @@ d'occhio» è diventata quella di «In parole» (4b5c755), e la colonna del nome
 `PlacePinGap` restano, li usa `PlaceLine`. La review l'aveva lasciata come una delle due cose minime
 (qui sopra, «La review del giorno»): resta l'altra, la frase composta anche quando è spenta.
 
+
+## Il margine basso come quello alto, e il nome intero con il segno della posizione (committente, 8 dic 2026)
+
+Il committente, con lo schermo di casa del suo telefono (un widget meteo di Samsung sopra «A colpo
+d'occhio» 4×1): «Ora la scritta della località se è lunga viene troncata… se c'è anche l'icona del
+GPS la scritta "Cavenago di Brianza" viene troncata. Vorrei che questa scritta ci stia per intero,
+se più lunga va bene troncare. Valuta anche tu se forse è meglio tornare ad uno stile di testo un
+po' meno "vistoso" per la località. Inoltre voglio che rivedi un attimo il layout in modo che il
+margine basso sia uguale a quello alto… Il margine superiore deve rimanere uguale a ora». E
+un'opinione: la località sotto e icona e temperatura sopra starebbe meglio o peggio?
+
+**Misurato sullo screenshot** (1080 × 2340, densità ~2,36): la card è ~398 × 96 dp; la cima delle
+maiuscole del nome a 19,5 dp dall'alto, la linea di base del numero a 15,7 dp dal basso, il piede
+del glifo a 12,7. Il widget di Samsung sopra è simmetrico, a meno di un dp.
+
+1. **Il margine basso è quello alto** (`rowMargin`, `rowHeroLine`, `rowAir`, `RowLeading`). Il
+   margine alto è lo spazio sopra le maiuscole del nome: i 14 dp del margine della famiglia e la
+   parte della riga sopra una maiuscola, 19,4 dp in Roboto. La linea di base del numero ora sta
+   alla stessa distanza dal fondo: le maiuscole in alto e le cifre in basso sono dove l'occhio misura
+   un blocco di parole. **La linea di base e non il glifo**, perché i disegni finiscono ad altezze
+   diverse (i raggi del sole, il piede piatto della nuvola, le gocce sotto): un margine misurato sul
+   glifo cambierebbe con il tempo che fa. Provate tutte e due il giorno stesso, disegnate e messe a
+   confronto: quella sul glifo lasciava il numero a 25,4 sp su 85 dp e a 22,9 su 82, sotto il
+   pavimento. Il blocco ora pende dal fondo: dove il numero è al suo tetto (44 sp) quel che avanza
+   va fra il nome e il numero, mai sotto la linea di base. Il margine alto non cambia (verificato:
+   la cima delle maiuscole sta dov'era).
+2. **Il numero paga di nuovo**: 29,0 sp sul 4×1 di riferimento da 85 dp (era 33,2; il glifo 38,3 dp
+   da 43,9), 26,2 sui 82 dp di due launcher, 39,5 sui 96 dp del telefono del committente (era 41,6).
+   I dati vecchi tengono l'aria della card fresca e pagano «Aggiornato…» con il numero: il piede del
+   blocco non si muove quando i dati invecchiano, e sul riferimento il numero sta al suo pavimento
+   (21 sp, era 22,2).
+3. **Misurato nel carattere del telefono** (`RowFace`, `widgetRowFace`). La stima di Roboto
+   (1,32 em di riga) metteva il numero 1,6 dp più in basso sul telefono del committente: la sua
+   riga è più alta della stima, e un margine fuori di 1,6 dp non è simmetria. Il telefono misura il
+   suo carattere (sopra e sotto la linea di base, e l'altezza di una «H»), come misurava già la
+   discesa (`widgetTextDescentEm`); i test usano Roboto. `WidgetRowMarginsTest` disegna le card
+   dalla registrazione e misura i due margini sulle viste vere: uguali entro mezzo dp (prima della
+   misura del carattere la differenza era 1,1 dp nel Roboto dei test).
+4. **Solo le card a una riga.** L'eroe del 4×2 con le ore ha le ore sotto, non il bordo della card:
+   tiene il suo numero (33,2 sp, `cardBottom = false`). La forma di «A colpo d'occhio» si decide su
+   quello stesso conto: con il numero più piccolo il glifo ci starebbe accanto a una frase anche a
+   tre celle, ma a tre celle la card è il nome e il numero per disegno, non per un dp; il margine
+   cambia il numero, mai la forma. «In parole» invece segue la sua regola del glifo (20 set 2026:
+   solo nell'aria che la card lascia già): a tre celle con il numero a 29 sp l'aria accanto è 45 dp
+   contro una riga di 38,3, e il glifo, se acceso, ora c'è anche lì.
+5. **Il nome in Regular** (`PlaceWeight`, che sostituisce `PlaceLabelWeight` e il parametro
+   `label`; cambia «Il nome della località in Medium», qui sopra). La mia valutazione, quella
+   chiesta: sì, meglio meno vistoso. Il Medium è il peso delle etichette delle card della famiglia,
+   ma quelle stanno sole in cima alla card; qui accanto al nome c'è la frase del giorno, 16 sp in
+   Medium e nello stesso bianco, e due righe nello stesso carattere sulla stessa fila chiedono di
+   essere lette insieme: sul telefono il nome gridava quanto la frase, che è la cosa per cui la card
+   c'è. Il Regular tiene quel che il nome aveva guadagnato (il bianco pieno e la riga in alto, alla
+   quota delle etichette della famiglia) e rimette l'ordine: il numero in grassetto, la frase in
+   Medium, il nome in Regular. In fondo ad «A colpo d'occhio» alto due righe era già Regular. La
+   «Finestra» resta in Medium: lì il nome è una didascalia su un'immagine, senza una frase del suo
+   tipo accanto.
+6. **La colonna del nome cresce oltre la card di riferimento** (`TextPlaceColumnRoomy`, 184 dp, e
+   `TextSentenceColumnReference`, 132). I 168 dp tengono «⌖ Cavenago di Brianza» con 3 dp d'avanzo
+   in Roboto, il carattere in cui erano misurati; quello del telefono, qualche percento più largo,
+   lo tagliava sulle ultime lettere. Una card più larga del riferimento ora dà i suoi primi 16 dp al
+   nome e il resto alla frase: il 4×1 di riferimento (340 dp) non cambia, 168 contro 132; quello del
+   committente (398) ha 184 contro 174, con 19 dp d'avanzo per il nome (un ottavo). Il Regular ne
+   rende un altro paio. `WidgetRowMarginsTest` disegna «Cavenago di Brianza» con il segno della
+   posizione a 398 × 96 e a 340 × 85, su «A colpo d'occhio» e «In parole»: intero.
+7. **L'opinione sull'inversione** (il nome sotto, icona e temperatura sopra), data in risposta e
+   scritta qui: peggio. Il nome in alto è quel che allinea la card alle etichette della famiglia (il
+   motivo del 7 dic); sotto, diventerebbe una didascalia, e la card sarebbe la copia del widget di
+   Samsung che le sta sopra, con la stessa disposizione e un carattere diverso; e un glifo alto due
+   righe come il suo toglierebbe larghezza proprio alla colonna del nome.
+
+**Una cosa trovata, non fatta.** Il test «the largest font on the shortest row» contava, dal 7 dic,
+gli 8 dp fra il margine stretto e quello della famiglia e non i 14 dal bordo: diceva 80,9 dp su 85 a
+testo 1,15. Contati giusti sono 86,9: su un 4×1 da 85 dp, con i dati vecchi e il testo del telefono
+a 1,15 o più, «Aggiornato…» perde parte della sua discesa (le code di «g» e «p»). Era così dal 7 dic,
+e la correzione di oggi non lo cambia. I dp che restano sono quelli del numero sotto il suo
+pavimento o del margine alto che il committente ha chiesto di tenere: due decisioni sue. Il test ora
+lo dice com'è; la casella è in «Aperto».
+
+`widgets.png` del README rigenerata e guardata: il nome in Regular, il numero a 26 sp sui 82 dp
+della card del README, i due margini pari; il 4×2 con le ore com'era. 198 test del widget verdi.

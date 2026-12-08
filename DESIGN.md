@@ -1729,8 +1729,8 @@ tipografia»). The measuring above no longer runs on the Now card and the Today 
 both lay their row out with the text card's numbers (`textLeadingColumn`, the number sized
 to the height by `textRowHeroSp`'s budget, the far edge filled by `textRowPlan`), the place
 on top at 16sp, under it the glyph and the Bold number on one line, the day's high and low
-with their ↑ ↓ marks. The glyph is the number's own line box (43.9dp beside 33.2sp on the
-reference 85dp row since 7 dic 2026; 51.9 beside 39.3 until then), so it takes no width from the place's column and no height from the
+with their ↑ ↓ marks. The glyph is the number's own line box (38.3dp beside 29.0sp on the
+reference 85dp row since 8 dic 2026; 43.9 beside 33.2 from 7 dic, 51.9 beside 39.3 until then), so it takes no width from the place's column and no height from the
 row: «Cavenago di Brianza» prints whole on the four-by-one, where the full-height glyph had
 cut it to «Cavenago di Bri…». The card's leading inset is the glyph's 4dp, and every line of
 words pays 10 back, so the place's first letter stands on the words' 14dp edge. **The glyph
@@ -1770,19 +1770,52 @@ rule (at 48dp or more, as it was, it would have left every one-row card). Laying
 box over the number's to keep the 39sp was measured the same day and dropped: a place's
 descenders came within a dp of the sun's rays, and «Bergamo» touched its own glyph.
 
+**A one-row card's bottom margin is its top one** (`rowMargin`, 8 dic 2026, committente, with the
+four-by-one under another weather card on his home screen: «il margine basso sia uguale a quello
+alto in modo da avere simmetria… Il margine superiore deve rimanere uguale a ora»). The top
+margin is the space over the place's capitals: the 14dp inset and the part of the place's line box
+above a capital, 19.4dp in Roboto, 19.5 measured on his phone. The number's baseline now stands
+the same distance over the card's bottom, where it stood ~16 (`rowHeroLine`, `rowAir`): the
+capitals at the top and the figures at the bottom are where the eye measures a block of words. The
+baseline and not the glyph, because the drawings end at different heights (a sun's rays, a
+cloud's flat foot, the drops under it) and a margin measured on one would move with the weather;
+the glyph mirror was measured the same day and left the number 25.4sp at 85dp, under the floor. The
+block hangs from the bottom (`RowLeading`'s air), so where the number is at its ceiling the more
+goes between the place and the number. **The number pays again**: 29.0sp on the reference 85dp
+row (38.3dp glyph), 26.2 on the 82dp row two launchers grant, 39.5 on his 96dp row. Old data keeps
+the fresh card's air and pays its marker out of the number, so the block's foot does not move when
+the data ages. **Measured in the phone's face** (`RowFace`, `widgetRowFace`): the line box over and
+under the baseline and the capital are read from the system font, as the descent already was,
+because Roboto's estimate put the number 1.6dp low on his phone, a margin out of true; the tests
+draw the card and measure the two margins within half a dp (`WidgetRowMarginsTest`). Only the
+one-row cards: the hours' card's hero has the hours under it and no bottom edge to mirror, and
+keeps its number (33.2sp, `cardBottom = false`); the Now card's form is decided on that same
+budget, so three cells stay the place and the number. The text card's optional glyph follows its
+own rule into the air the smaller number leaves, and three cells now draw it.
+
 **The place is the card's label** (7 dic 2026, committente, the same day: «scrivere in bianco
-pieno il nome della località», then «metti in Medium anche il nome»). Every card of the family
-writes a label at its top in Medium in the strong ink, and a home screen reads them as one
-voice; Chiaro's place, the first words on its cards, was 16sp Regular in the quiet ink, white at
-75% on a colour, and read grey and thin beside them. It is now the label (`PlaceLine`,
-`PlaceLabelWeight`) on every card where it stands at the top: the Now card's row, the text card's
-every form, the Today card's hero row, as the window card already wrote it. That gives it the sentence's own type, on purpose, and the
-two are told apart by their corners alone: the label at the top of the leading side, over the
-number; the sentence at the far side or under the number. Where the place closes the sentence
-instead, at the foot of the Now card two rows high, it stays Regular: Medium there would read as
-the sentence's last line. The weight costs «Cavenago di Brianza» 1.3dp (146.6 against 145.3 at
-16sp, by Roboto's own advances), and with the pin the position's name is 166.6dp, inside the place
-column's 168 (`TextPlaceColumnIdeal`): it stays whole on the four-by-one.
+pieno il nome della località»). Every card of the family writes a label at its top in the strong
+ink, and a home screen reads them as one voice; Chiaro's place, the first words on its cards, was
+16sp Regular in the quiet ink, white at 75% on a colour, and read grey and thin beside them. It is
+now in the strong ink (`PlaceLine`) on every card where it stands at the top: the Now card's row,
+the text card's every form, the Today card's hero row, as the window card already wrote it.
+**Regular, not the family's Medium** (`PlaceWeight`, 8 dic 2026, committente: «valuta anche tu se
+forse è meglio tornare ad uno stile di testo un po' meno "vistoso" per la località»). It was Medium
+for a day («metti in Medium anche il nome»), the weight the family's labels are written in; but
+those labels stand alone at their cards' tops, and this one has the day's sentence beside it in the
+same 16sp, Medium and in the same ink. Two lines in one type on one row ask to be read at once, and
+on his phone the name read as loud as the sentence the card is for. Regular keeps the strong ink
+and the top line, and gives the row its order: the number Bold, the sentence Medium, the place
+Regular. The window card keeps its Medium: its place is a caption over a picture, with no sentence
+in its type beside it.
+
+**The place's column grows past the reference card** (`TextPlaceColumnRoomy`, 8 dic 2026, the same
+day: «se c'è anche l'icona del GPS la scritta "Cavenago di Brianza" viene troncata»). 168dp
+(`TextPlaceColumnIdeal`) holds the name with the position's pin with 3dp to spare in Roboto, the
+face it was measured in; his phone's face, a few percent wider, cut it on its last letters on a
+398dp four-by-one. A card wider than the reference now gives the place the next 16dp before the
+sentence takes the rest: the reference four-cell card is unchanged (168 against 132), his card has
+184 against 174, and the name stands whole with 19dp to spare.
 
 **A hero temperature is Bold** (20 set 2026, committente, with the cards side by side on
 the home screen). It was the text widget's own weight for a day, on the argument that a

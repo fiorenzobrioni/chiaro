@@ -186,12 +186,19 @@ sections are a normal size and live here alone.
   there, and read more easily over a lit cloud.
 - **The place on the widgets in full white, and lower on a single row.** Every widget now writes
   the place in the strong colour of the words beside it, full white on a colour, where it was a
-  lighter shade, and in the slightly heavier weight of the words beside it when it heads the card,
-  as a label does («Cavenago di Brianza» still fits whole on a four-by-one). On
+  lighter shade, in the regular weight, a step quieter than the day's sentence beside it. On
   «At a glance» and «In words» one row high, and at the top of «At a glance» with the hours, the
   place now stands at the top margin other widgets keep, so the labels along a home screen read as
-  one line; the temperature beside it is a little smaller to make room (33 sp on a four-by-one,
-  from 39), and so is the weather icon in front of it.
+  one line.
+- **A single-row widget has the same margin at the bottom as at the top.** On «At a glance» and
+  «In words» one row high, the temperature now stands as far above the card's bottom edge as the
+  place's capitals stand below its top, measured in your phone's own font, so the card reads
+  balanced beside other widgets. The temperature is a little smaller to make room (29 sp on a
+  four-by-one, from 39), and so is the weather icon in front of it; «At a glance» with the hours
+  keeps its size. «In words» three cells wide now has room for the weather icon, when it is on.
+- **A long place name stays whole on a wide four-by-one.** A card wider than the usual four cells
+  gives the place a little more room before the sentence takes the rest, so «Cavenago di Brianza»
+  with the position mark no longer loses its last letters in a wider system font.
 - **The window widget takes the Glass finish.** In its settings, «Finish» now offers Flat and
   Glass: a thin line of light along the top edge, the glass of the window, over a picture that is
   otherwise left as the sky is.

@@ -95,13 +95,16 @@ class TodayWidgetLayoutTest {
         assertEquals(73f, todayHeroBand(DpSize(340.dp, 397.dp), fontScale = 1f, rain = true).value, 0.05f)
         // A squeezed grant gives the hero less, and the hero yields: 175 − 20 − 84.84 − 8.
         assertEquals(62.16f, todayHeroBand(DpSize(340.dp, 175.dp), fontScale = 1f, rain = true).value, 0.05f)
-        // The hero row at the band is the reference one-row card's, number and glyph.
+        // The hero row at the band is the reference one-row card's budget, number and glyph,
+        // before its bottom margin came to mirror its top one (8 dic 2026): this row has the
+        // hours under it, not the card's edge, so it keeps the number it had.
         val hero = todayHeroSize(fourByTwo, 1f, rain = true)
         assertEquals(85f, hero.height.value, 0.05f)
-        assertEquals(33.24f, nowRowHeroSp(hero, 1f, stale = false), 0.01f)
-        assertEquals(43.88f, nowRowGlyphSize(hero, 1f, stale = false).value, 0.05f)
+        assertEquals(33.24f, nowRowHeroSp(hero, 1f, stale = false, cardBottom = false), 0.01f)
+        assertEquals(43.88f, nowRowGlyphSize(hero, 1f, stale = false, cardBottom = false).value, 0.05f)
+        assertTrue(nowRowHeroSp(hero, 1f, stale = false) < nowRowHeroSp(hero, 1f, stale = false, cardBottom = false))
         // And the number the card keeps is one it can draw.
-        assertTrue(TodayHeroKeepSp <= nowRowHeroSp(hero, 1f, stale = false))
+        assertTrue(TodayHeroKeepSp <= nowRowHeroSp(hero, 1f, stale = false, cardBottom = false))
     }
 
     /** The days' row (23 set 2026): absent on the reference two-row cards whatever they

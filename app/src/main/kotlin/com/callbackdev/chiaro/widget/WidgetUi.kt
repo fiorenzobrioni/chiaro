@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.text.LineBreaker
 import android.os.Build
@@ -844,7 +845,7 @@ fun secondaryStyle(palette: WidgetPalette, size: TextUnit): TextStyle =
  * family's cards on the home screen: «scrivere in bianco pieno il nome della località che ora
  * sembra leggermente grigio»). The place is the card's label, the first words on it, and the
  * family writes its cards' labels in the strong ink; it was the quiet one, which on a coloured
- * card is white at 75%. Medium where it is the label at the top ([PlaceLabelWeight]).
+ * card is white at 75%. Regular, as the sentence beside it is not ([PlaceWeight]).
  */
 @Composable
 fun PlaceLine(
@@ -852,9 +853,7 @@ fun PlaceLine(
     fromGps: Boolean,
     palette: WidgetPalette,
     size: TextUnit,
-    modifier: GlanceModifier = GlanceModifier,
-    /** Whether the place is the card's label, the first words at its top ([PlaceLabelWeight]). */
-    label: Boolean = true
+    modifier: GlanceModifier = GlanceModifier
 ) {
     val context = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
@@ -874,7 +873,7 @@ fun PlaceLine(
             style = TextStyle(
                 color = palette.primary,
                 fontSize = size,
-                fontWeight = if (label) PlaceLabelWeight else FontWeight.Normal
+                fontWeight = PlaceWeight
             ),
             maxLines = 1
         )
@@ -882,29 +881,34 @@ fun PlaceLine(
 }
 
 /**
- * **A place at the top of a card is Medium** (committente, 7 dic 2026, the same day as its
- * strong ink: «metti in Medium anche il nome»). Each card of the family writes its label at the
- * top in Medium in the strong ink, and the place is this card's label: the first words on it.
- * It stands apart from the sentence, which is Medium too and the same size, by its corner: the
- * top of the leading side, the sentence at the far edge or under the number. Where the place
- * closes the sentence instead, at the foot of the glyph card two rows high, it stays Regular
- * (`label = false`): Medium there would read as the sentence's last line.
+ * **The place is Regular, in the strong ink** (committente, 8 dic 2026, on the four-by-one on
+ * his phone: «valuta anche tu se forse è meglio tornare ad uno stile di testo un po' meno
+ * "vistoso" per la località»). It was Medium for a day (7 dic 2026, «metti in Medium anche il
+ * nome»), the weight the family's cards write their labels in. Those labels stand alone at
+ * their cards' tops; this one has the day's sentence beside it in the same 16 sp, Medium and in
+ * the same ink, and two lines in one type on one row ask to be read at once: on the phone the
+ * name read as loud as the sentence, which is what the card is for. Regular keeps what the label
+ * was given, the strong ink and the top line the family's labels stand on, and gives the row its
+ * order back: the number Bold, the sentence Medium, the place Regular.
  *
- * The weight costs a long name a dp or two, and the place's column already had them:
- * «Cavenago di Brianza» at 16 sp is 146.6 dp in Roboto Medium against 145.3 in Regular (the
- * fonts' own advances; the tests' face measures the two alike), so with the pin and its gap the
- * position's name is 166.6 inside [TextPlaceColumnIdeal]'s 168, and stays whole.
+ * It also costs a long name less width: «Cavenago di Brianza» is 145.3 dp at 16 sp in Roboto
+ * Regular against 146.6 in Medium (the fonts' own advances), and a face that sets its Medium
+ * wider than Roboto's gives back more. The column the name stands in is [textLeadingColumn]'s.
  */
-internal val PlaceLabelWeight = FontWeight.Medium
+internal val PlaceWeight = FontWeight.Normal
 
 /**
  * A one-row card's leading column: [place] at the family's top inset ([RowPlaceTop], where the
- * reason is), and under it [block], the number and what goes with it, centred in what is left.
+ * reason is), and under it [block], the number and what goes with it, standing on [air]: on a
+ * one-row card [rowAir], so the number's baseline is as far over the card's bottom as the
+ * place's capitals are under its top ([rowMargin], 8 dic 2026). The block hangs from the
+ * bottom, so where the number is capped and the height has more than it, the more goes between
+ * the place and the number and never under the baseline.
  * [top] is that inset from the top of this column: the whole of it on a card with no top padding
  * of its own, less the card's own where it has some (the hours' card). [modifier] gives the
  * column its width and, on a one-row card, the row's height. The hours' card's hero wraps its
- * content instead ([NowHeroRow]'s `cardHigh`): there the column is its content's height, and the
- * row centres it, as it centred the block before.
+ * content instead ([NowHeroRow]'s `cardHigh`), with no air: there the column is its content's
+ * height, and the row centres it.
  *
  * **The place is in the column's flow, not drawn over the block** (review, 7 dic 2026). Drawn
  * over it, as it was for the morning of that day, it was the last child of its box, and Android
@@ -912,22 +916,20 @@ internal val PlaceLabelWeight = FontWeight.Medium
  * first: TalkBack read «6°, Domani ombrello dalle 21:00, Milano», the place last, where every
  * other card says the place first (measured on the recording, `WidgetReadingOrderTest`).
  *
- * The geometry is the overlay's. There the block, the place's room ([rowPlaceRoom]) over the
- * number, was centred between the snug insets; here the number is centred between the place's
- * line and the bottom with the snug inset's air under it, inside the box it is centred in, and
- * the two centres are the same point but for one thing: the room was the line's estimate
- * (21.12 dp at 16 sp) and the line is now the face's own (21.5 in the tests' Roboto), so the
- * number stands under the place's real line, 1 dp lower in the README's pictures. That air stays
- * in the box for the reason the card lends the snug insets back ([textCardPaddingVertical]): a
- * face that boxes taller than the estimate grows into it before the box clips a line. Where the
- * card pads its own top (the hours' card) the snug inset is the card's, and there is no air to
- * keep.
+ * The budget counts the place's line at the estimate (21.12 dp at 16 sp) and the face draws its
+ * own (21.5 in the tests' Roboto): the box under it is that much shorter, and the block, taller
+ * than its box by as much, gives it out of its last child, the air: the number stands under the
+ * place's real line, 0.4 dp lower than the budget, and the bottom margin is that much short of
+ * the top one. That air is the card's headroom for the
+ * reason the card lends its vertical insets back ([textCardPaddingVertical]): a face that boxes
+ * taller than the estimate grows into it before the box clips a line.
  */
 @Composable
 internal fun RowLeading(
     modifier: GlanceModifier,
     top: Dp,
     place: @Composable () -> Unit,
+    air: Dp,
     block: @Composable () -> Unit
 ) {
     Column(modifier = modifier) {
@@ -935,11 +937,11 @@ internal fun RowLeading(
         place()
         Box(
             modifier = GlanceModifier.defaultWeight().fillMaxWidth(),
-            contentAlignment = Alignment.CenterStart
+            contentAlignment = Alignment.BottomStart
         ) {
             Column(modifier = GlanceModifier.fillMaxWidth()) {
                 block()
-                Spacer(modifier = GlanceModifier.height(top + WidgetCardPaddingSnug - RowPlaceTop))
+                Spacer(modifier = GlanceModifier.height(air))
             }
         }
     }
@@ -1021,6 +1023,25 @@ fun widgetTextDescentEm(): Float {
         textSize = 100f
     }
     return (paint.fontMetrics.bottom / 100f).takeIf { it in 0.15f..0.45f } ?: TextDescentEm
+}
+
+/**
+ * The system font's line box and capitals, **measured** as [widgetTextDescentEm] is: what a
+ * one-row card needs to stand its number's baseline as far over the bottom as the place's
+ * capitals are under the top ([RowFace]). The capital is an «H»'s ink. A face that answers
+ * something implausible gets Roboto's own ([RobotoRowFace]).
+ */
+internal fun widgetRowFace(): RowFace {
+    val paint = Paint().apply {
+        typeface = Typeface.DEFAULT
+        textSize = 100f
+    }
+    val metrics = paint.fontMetrics
+    val capital = Rect().also { paint.getTextBounds("H", 0, 1, it) }
+    val face = RowFace(topEm = -metrics.top / 100f, bottomEm = metrics.bottom / 100f, capEm = -capital.top / 100f)
+    val plausible = face.topEm in 0.8f..1.4f && face.bottomEm in 0.15f..0.45f && face.capEm in 0.5f..0.9f &&
+        face.capEm < face.topEm
+    return if (plausible) face else RobotoRowFace
 }
 
 /** The air a measured width is given before it is used as a width: the launcher's font
