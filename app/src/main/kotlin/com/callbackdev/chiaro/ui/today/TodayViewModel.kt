@@ -347,9 +347,17 @@ class TodayViewModel(
             // no row of the Aeronautica until the minute tick or a pull (the committente, on
             // the phone, on every return to Today; reproduced in TodayViewModelPushTest, two
             // returns in eight). In line, the last build to send is the last to read.
+            //
+            // And what the build reads is changed in the same line (8 dic 2026), by [change].
+            // Changed outside it, the minute tick could read the levels' reading of before,
+            // lose the thread to the collector that wrote the new one and pushed it, and then
+            // write its own answer from the old reading over it and push that: the row of the
+            // Aeronautica off the page, or on it from a reading already replaced, until the
+            // next tick. In line, each change is made on what the change before it left.
             val pushLock = Mutex()
 
-            suspend fun push() = pushLock.withLock {
+            suspend fun push(change: () -> Unit = {}) = pushLock.withLock {
+                change()
                 val current = report
                 send(
                     if (current == null) {
@@ -477,9 +485,10 @@ class TodayViewModel(
                             zone = runCatching { reader.zoneOf(city) }.getOrNull()
                             zoneResolved = true
                         }
-                        bulletin = stored
-                        warningState = reader.state(zone, stored, reader.today())
-                        push()
+                        push {
+                            bulletin = stored
+                            warningState = reader.state(zone, stored, reader.today())
+                        }
                     }
                 }
             }
@@ -490,9 +499,10 @@ class TodayViewModel(
                             region = runCatching { reader.regionOf(city) }.getOrNull()
                             regionResolved = true
                         }
-                        awarenessFeed = feed
-                        placeAwareness = reader.state(region, feed, clock.instant())
-                        push()
+                        push {
+                            awarenessFeed = feed
+                            placeAwareness = reader.state(region, feed, clock.instant())
+                        }
                     }
                 }
             }
@@ -504,10 +514,7 @@ class TodayViewModel(
                     store.rules
                         .map { all -> all.filter { it.enabled } }
                         .distinctUntilChanged()
-                        .collect {
-                            rules = it
-                            push()
-                        }
+                        .collect { push { rules = it } }
                 }
             }
             if (isGps) {
@@ -515,10 +522,7 @@ class TodayViewModel(
                     cityStore.locationSettings
                         .map { settings -> settings.arrival?.let { GpsArrival.distanceKm(city, it) } }
                         .distinctUntilChanged()
-                        .collect {
-                            elsewhereKm = it
-                            push()
-                        }
+                        .collect { push { elsewhereKm = it } }
                 }
             }
             launch { fetch(userAsked = false) }
@@ -569,18 +573,19 @@ class TodayViewModel(
                         warningsAskedAt = now
                         refreshWarnings(userAsked = false)
                     }
-                    // The bulletin ages with the clock the way the report does: past
-                    // midnight yesterday's "tomorrow" is today and the day after it is
-                    // gone, and neither costs a byte to re-decide.
-                    warnings?.let { reader ->
-                        // The document in hand, not a fresh read: the collector above
-                        // holds it, and a tick that hit the disk once a minute for a
-                        // value that changes once a day is the cost this app does not pay.
-                        warningState = reader.state(zone, bulletin, reader.today())
+                    push {
+                        // The bulletin ages with the clock the way the report does: past
+                        // midnight yesterday's "tomorrow" is today and the day after it is
+                        // gone, and neither costs a byte to re-decide.
+                        warnings?.let { reader ->
+                            // The document in hand, not a fresh read: the collector above
+                            // holds it, and a tick that hit the disk once a minute for a
+                            // value that changes once a day is the cost this app does not pay.
+                            warningState = reader.state(zone, bulletin, reader.today())
+                        }
+                        // A window of the awareness ends at its own hour, with no fetch to say so.
+                        awareness?.let { placeAwareness = it.state(region, awarenessFeed, now) }
                     }
-                    // A window of the awareness ends at its own hour, with no fetch to say so.
-                    awareness?.let { placeAwareness = it.state(region, awarenessFeed, now) }
-                    push()
                 }
             }
             awaitClose { }

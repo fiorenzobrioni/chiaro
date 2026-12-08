@@ -146,6 +146,28 @@ class CityStoreTest {
         assertEquals(ActiveSource.Gps(gpsCity), store.activeSource.first())
     }
 
+    /**
+     * The places Today has a page for, whichever is active (8 dic 2026): the position is not
+     * a saved place, and the official documents read for «the active one and the saved ones»
+     * left it out while a saved page was active.
+     */
+    @Test
+    fun `followed holds the position whichever page is active, and only while it is on`() = runBlocking {
+        val store = store()
+        assertEquals(emptyList<City>(), store.followed.first())
+
+        store.setUseGps(true)
+        // Switched on and no fix yet: no place to read for.
+        assertEquals(emptyList<City>(), store.followed.first())
+        store.adoptGpsFix(gpsFix, fixedAt)
+        store.add(turin)
+        assertEquals(ActiveSource.Saved(turin), store.activeSource.first())
+        assertEquals(listOf(gpsCity, turin), store.followed.first())
+
+        store.setUseGps(false)
+        assertEquals(listOf(turin), store.followed.first())
+    }
+
     @Test
     fun `disabling gps while active falls back to the first saved city`() = runBlocking {
         val store = store()

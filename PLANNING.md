@@ -1103,3 +1103,51 @@ lo dice com'è; la casella è in «Aperto».
 
 `widgets.png` del README rigenerata e guardata: il nome in Regular, il numero a 26 sp sui 82 dp
 della card del README, i due margini pari; il 4×2 con le ore com'era. 198 test del widget verdi.
+
+
+## La card dell'Aeronautica resta sulla pagina della posizione (committente, 8 dic 2026)
+
+Il committente, con due schermate di Oggi a Cavenago di Brianza (la pagina della posizione, «Livello
+giallo per nebbia · Lombardia» nella seconda e non nella prima): «Ogni tanto mi sparisce la card con
+l'allerta meteo. Se mi sposto su un'altra località e faccio refresh, quando torno indietro non vedo
+più l'allerta meteo. Per rivederla ho due modi: fare un refresh, andare in Avvisi… Verifica se ci sono
+altre condizioni in cui potrebbe non comparire quando invece dovrebbe».
+
+**La causa.** La lettura dei livelli è un documento solo, riscritto intero a ogni lettura nuova e con
+le sole regioni chieste (`AwarenessSource`, `areas = wanted`); una regione che non c'è è una pagina
+senza card (`AwarenessEngine.forPlace`). La chiedevano, la schermata (`WarningRefresh`) e il job, per
+«il luogo attivo e i luoghi salvati»: la posizione non è un luogo salvato, e con un'altra pagina
+attiva restava fuori. Con gli altri luoghi fuori d'Italia la lettura lasciava il disco
+(`clearAwareness`: nessun luogo in Italia); con un luogo in un'altra regione, la prima lettura nuova
+(il timbro del feed cambiato) teneva solo quella. Tornati sulla posizione nessuno chiedeva di nuovo:
+la pagina chiede quando parte, con attiva ancora la pagina di prima, e poi ogni dieci minuti. Un
+trascinamento lì e Avvisi chiedevano con la posizione attiva, ed ecco perché la riportavano. Lo
+stesso faceva il job dell'ora con una pagina salvata attiva: il «ogni tanto».
+
+1. **I luoghi seguiti** (`CityStore.followed`): l'ultima posizione finché la posizione è accesa, e i
+   luoghi salvati, cioè le pagine di Oggi. I documenti ufficiali si leggono per questi e per il luogo
+   attivo, qualunque sia la pagina attiva: `WarningRefresh`, il job, i due passi. Per il bollettino
+   cambiano la verifica d'inerzia (un luogo all'estero attivo con la posizione in Italia non spegne
+   più il passo) e le notifiche riscritte del 7 dic («Ogni notifica se ne va quando quel che dice è
+   finito»): una notifica postata per la posizione si riscrive anche con un'altra pagina attiva, come
+   il commento di quel passo diceva già. Il costo in rete: una regione in più nella stessa lettura, e
+   i CAP delle sole sue voci.
+2. **Una richiesta durante un giro non si perde** (`WarningRefresh`). Chi arrivava mentre un altro
+   giro era in rete tornava subito, scartato: le pagine che chiedono all'arrivo su Oggi, e soprattutto
+   un trascinamento, che salta le cadenze e si perdeva senza una parola. Ora lascia un segno, e chi
+   gira fa un giro ancora, forzato se fra le richieste assorbite c'era un trascinamento. Il secondo
+   giro passa per le stesse cadenze del primo: va in rete solo per una regione mai letta o per un
+   trascinamento (la testa del feed, 2–8 KB), oltre al controllo con ETag del bollettino che ogni
+   richiesta fa già dalle 15:30 finché quello del giorno non c'è.
+3. **La race rimasta fra i thread di Oggi** (`TodayViewModel`). Il lock del 4 dic (archivio 20,
+   «Oggi perdeva la riga dell'Aeronautica al rientro: due preparazioni della pagina in gara») mette
+   in fila le costruzioni, ma lo stato si cambiava fuori: il
+   tick del minuto poteva leggere la lettura di prima, perdere il thread a favore del collector che
+   scriveva quella nuova e la spediva, e poi scriverci sopra la risposta vecchia e spedirla. La card
+   fuori dalla pagina, o su una lettura già sostituita, fino al tick dopo. Ora ogni cambio dello stato
+   della pagina si fa dentro lo stesso lock (`push { … }`).
+
+`WarningRefreshTest` rifà il caso sul feed registrato del 4 dic e sull'indice vero: la posizione a
+Cavenago, un trascinamento su Lugano (prima: la lettura cancellata) e su Roma con il feed cambiato
+(prima: il solo Lazio), e un trascinamento durante un giro, che ora fa il suo. `CityStoreTest` dice
+quali sono i luoghi seguiti.

@@ -34,7 +34,9 @@ class OfficialWarningsStep(private val context: Context) {
 
     /**
      * @param active the place the job evaluates, [cityKey] its notification key
-     * @param others the other saved places, for the inertness check only
+     * @param others the other places the reader follows (`CityStore.followed`, the position's
+     *   last fix included since 8 dic 2026): for the inertness check, and for the notifications
+     *   still in the shade that are written again
      * @param force skip the cadence (a pull to refresh)
      * @param notifiers who may speak, or **null for a run that does not speak** — which is
      *   what a SCREEN asking for the bulletin passes ([WarningRefresh]). In this app the

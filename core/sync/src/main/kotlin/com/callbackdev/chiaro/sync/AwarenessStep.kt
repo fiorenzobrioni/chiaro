@@ -30,7 +30,10 @@ class AwarenessStep(private val context: Context) {
     class Speak(val place: City, val settings: NotificationSettings, val notifiers: SyncNotifiers)
 
     /**
-     * @param places the active place and the saved ones: every region among them is read
+     * @param places the active place and every place the reader follows, the position's last
+     *   fix included whichever page is active (`CityStore.followed`, 8 dic 2026): every region
+     *   among them is read, and a reading holds no other, so a place left out here is a place
+     *   whose card goes
      * @param force skip the pace (a pull to refresh)
      * @param speak the active place and who posts, or **null for a run that does not speak**:
      *   what a screen asking for the levels passes ([WarningRefresh]), as it does for the
