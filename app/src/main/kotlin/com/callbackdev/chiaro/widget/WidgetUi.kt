@@ -7,8 +7,13 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.Typeface
+import android.graphics.text.LineBreaker
 import android.os.Build
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.View
@@ -835,6 +840,12 @@ fun secondaryStyle(palette: WidgetPalette, size: TextUnit): TextStyle =
  * The pin is sized on the name's own text size and the reader's font scale, like
  * [textInkBalance] and for the same reason: a glyph that stays put while the words
  * grow stops being part of the same line.
+ *
+ * **In the strong ink since 7 dic 2026** (committente, with the four-by-one over the
+ * family's cards on the home screen: «scrivere in bianco pieno il nome della località che ora
+ * sembra leggermente grigio»). The place is the card's label, the first words on it, and the
+ * family writes its cards' labels in the strong ink; it was the quiet one, which on a coloured
+ * card is white at 75%. Regular, as the sentence beside it is not ([PlaceWeight]).
  */
 @Composable
 fun PlaceLine(
@@ -852,12 +863,87 @@ fun PlaceLine(
                 // The pin's own words, so the card reads "My position, Cavenago"
                 // rather than showing a mark it never names.
                 contentDescription = context.getString(R.string.places_gps_title),
-                colorFilter = ColorFilter.tint(palette.secondary),
+                colorFilter = ColorFilter.tint(palette.primary),
                 modifier = GlanceModifier.size(placePinSize(context, size.value))
             )
             Spacer(modifier = GlanceModifier.width(PlacePinGap))
         }
-        Text(text = name, style = secondaryStyle(palette, size), maxLines = 1)
+        Text(
+            text = name,
+            style = TextStyle(
+                color = palette.primary,
+                fontSize = size,
+                fontWeight = PlaceWeight
+            ),
+            maxLines = 1
+        )
+    }
+}
+
+/**
+ * **The place is Regular, in the strong ink** (committente, 8 dic 2026, on the four-by-one on
+ * his phone: «valuta anche tu se forse è meglio tornare ad uno stile di testo un po' meno
+ * "vistoso" per la località»). It was Medium for a day (7 dic 2026, «metti in Medium anche il
+ * nome»), the weight the family's cards write their labels in. Those labels stand alone at
+ * their cards' tops; this one has the day's sentence beside it in the same 16 sp, Medium and in
+ * the same ink, and two lines in one type on one row ask to be read at once: on the phone the
+ * name read as loud as the sentence, which is what the card is for. Regular keeps what the label
+ * was given, the strong ink and the top line the family's labels stand on, and gives the row its
+ * order back: the number Bold, the sentence Medium, the place Regular.
+ *
+ * It also costs a long name less width: «Cavenago di Brianza» is 145.3 dp at 16 sp in Roboto
+ * Regular against 146.6 in Medium (the fonts' own advances), and a face that sets its Medium
+ * wider than Roboto's gives back more. The column the name stands in is [textLeadingColumn]'s.
+ */
+internal val PlaceWeight = FontWeight.Normal
+
+/**
+ * A one-row card's leading column: [place] at the family's top inset ([RowPlaceTop], where the
+ * reason is), and under it [block], the number and what goes with it, standing on [air]: on a
+ * one-row card [rowAir], so the number's baseline is as far over the card's bottom as the
+ * place's capitals are under its top ([rowMargin], 8 dic 2026). The block hangs from the
+ * bottom, so where the number is capped and the height has more than it, the more goes between
+ * the place and the number and never under the baseline.
+ * [top] is that inset from the top of this column: the whole of it on a card with no top padding
+ * of its own, less the card's own where it has some (the hours' card). [modifier] gives the
+ * column its width and, on a one-row card, the row's height. The hours' card's hero wraps its
+ * content instead ([NowHeroRow]'s `cardHigh`), with no air: there the column is its content's
+ * height, and the row centres it.
+ *
+ * **The place is in the column's flow, not drawn over the block** (review, 7 dic 2026). Drawn
+ * over it, as it was for the morning of that day, it was the last child of its box, and Android
+ * hands a card's views to a screen reader sorted by where they stand and, at a tie, the taller
+ * first: TalkBack read «6°, Domani ombrello dalle 21:00, Milano», the place last, where every
+ * other card says the place first (measured on the recording, `WidgetReadingOrderTest`).
+ *
+ * The budget counts the place's line at the estimate (21.12 dp at 16 sp) and the face draws its
+ * own (21.5 in the tests' Roboto): the box under it is that much shorter, and the block, taller
+ * than its box by as much, gives it out of its last child, the air: the number stands under the
+ * place's real line, 0.4 dp lower than the budget, and the bottom margin is that much short of
+ * the top one. That air is the card's headroom for the
+ * reason the card lends its vertical insets back ([textCardPaddingVertical]): a face that boxes
+ * taller than the estimate grows into it before the box clips a line.
+ */
+@Composable
+internal fun RowLeading(
+    modifier: GlanceModifier,
+    top: Dp,
+    place: @Composable () -> Unit,
+    air: Dp,
+    block: @Composable () -> Unit
+) {
+    Column(modifier = modifier) {
+        Spacer(modifier = GlanceModifier.height(top))
+        place()
+        Box(
+            modifier = GlanceModifier.defaultWeight().fillMaxWidth(),
+            contentAlignment = Alignment.BottomStart
+        ) {
+            Column(modifier = GlanceModifier.fillMaxWidth()) {
+                block()
+                Spacer(modifier = GlanceModifier.height(air))
+            }
+        }
     }
 }
 
@@ -890,6 +976,30 @@ fun measureWidgetText(context: Context, text: String, sizeSp: Float, medium: Boo
     return (paint.measureText(text) / metrics.density).dp
 }
 
+/**
+ * How many lines [text] takes in a column [width] wide: the platform's own line breaker, at
+ * the size, weight and face [measureWidgetText] measures with, and with a `TextView`'s own
+ * defaults (the high-quality strategy, no hyphens), so it breaks where the launcher's
+ * `TextView` will. Counted [RowFitSlack] narrower than the column, for that slack's reason: a
+ * face that comes out a little wider on the launcher's side breaks a word earlier, and the
+ * plan must already have paid for that line. A count, never a layout: the `Text` still
+ * breaks itself, so a sentence counted one line long that takes two is cut as before.
+ */
+fun widgetTextLines(context: Context, text: String, sizeSp: Float, medium: Boolean, width: Dp): Int {
+    val metrics = context.resources.displayMetrics
+    val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = if (medium) WidgetMediumTypeface else Typeface.DEFAULT
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, metrics)
+    }
+    val px = ((width - RowFitSlack).value * metrics.density).toInt().coerceAtLeast(1)
+    return StaticLayout.Builder.obtain(text, 0, text.length, paint, px)
+        .setBreakStrategy(LineBreaker.BREAK_STRATEGY_HIGH_QUALITY)
+        .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+        .setIncludePad(false)
+        .build()
+        .lineCount
+}
+
 /** `sans-serif-medium`, the family Glance's [FontWeight.Medium] resolves to on the
  * launcher's side: measuring Medium text with the Regular face reads ~2% narrow.
  *
@@ -898,16 +1008,6 @@ fun measureWidgetText(context: Context, text: String, sizeSp: Float, medium: Boo
  * `WidgetUi` onto a device. Nothing constructs it until something really measures. */
 private val WidgetMediumTypeface: Typeface by lazy {
     Typeface.create("sans-serif-medium", Typeface.NORMAL)
-}
-
-/**
- * The whole place line, pin included: what [PlaceLine] occupies on one line. The pin is
- * sized on the name's own text size, exactly as [placePinSize] sizes it, so a reader's
- * font scale moves the mark and the measurement together.
- */
-fun placeLineWidth(context: Context, name: String, fromGps: Boolean, sizeSp: Float): Dp {
-    val text = measureWidgetText(context, name, sizeSp, medium = false)
-    return if (fromGps) text + placePinSize(context, sizeSp) + PlacePinGap else text
 }
 
 /**
@@ -923,6 +1023,25 @@ fun widgetTextDescentEm(): Float {
         textSize = 100f
     }
     return (paint.fontMetrics.bottom / 100f).takeIf { it in 0.15f..0.45f } ?: TextDescentEm
+}
+
+/**
+ * The system font's line box and capitals, **measured** as [widgetTextDescentEm] is: what a
+ * one-row card needs to stand its number's baseline as far over the bottom as the place's
+ * capitals are under the top ([RowFace]). The capital is an «H»'s ink. A face that answers
+ * something implausible gets Roboto's own ([RobotoRowFace]).
+ */
+internal fun widgetRowFace(): RowFace {
+    val paint = Paint().apply {
+        typeface = Typeface.DEFAULT
+        textSize = 100f
+    }
+    val metrics = paint.fontMetrics
+    val capital = Rect().also { paint.getTextBounds("H", 0, 1, it) }
+    val face = RowFace(topEm = -metrics.top / 100f, bottomEm = metrics.bottom / 100f, capEm = -capital.top / 100f)
+    val plausible = face.topEm in 0.8f..1.4f && face.bottomEm in 0.15f..0.45f && face.capEm in 0.5f..0.9f &&
+        face.capEm < face.topEm
+    return if (plausible) face else RobotoRowFace
 }
 
 /** The air a measured width is given before it is used as a width: the launcher's font

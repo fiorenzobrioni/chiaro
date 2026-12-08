@@ -3,6 +3,7 @@ package com.callbackdev.chiaro.widget
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -21,6 +22,7 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -91,6 +93,14 @@ class NowWidget : GlanceAppWidget() {
  *
  * [wide] and [warning] are the hours' card's to settle when it is the caller — its budget
  * decides them for the whole card, strip included — and the row's own otherwise.
+ *
+ * The place stands at the family's top inset (7 dic 2026), the number under it with its
+ * baseline as far over the card's bottom as the place's capitals under its top (8 dic 2026,
+ * [RowLeading]): [placeTop] is that inset less whatever the card already pads above the row.
+ * [cardHigh] says whether the row is the card's height (a one-row card) or its content's (the
+ * hours' card's hero): only the first may stretch its leading column to the row, because Glance
+ * turns a container that wraps its content into one that fills as soon as a child fills, and
+ * the hero would take the hours' room.
  */
 @Composable
 internal fun NowHeroRow(
@@ -100,14 +110,20 @@ internal fun NowHeroRow(
     size: DpSize,
     modifier: GlanceModifier = GlanceModifier.fillMaxSize(),
     wide: Boolean = nowLayout(size) == NowLayout.WIDE,
-    warning: WarningSlot? = null
+    warning: WarningSlot? = null,
+    placeTop: Dp = RowPlaceTop,
+    cardHigh: Boolean = true
 ) {
     val context = LocalContext.current
     val scale = fontScale(context)
-    val heroSp = nowRowHeroSp(size, scale, content.marked)
-    val glyph = nowRowGlyphSize(size, scale, content.marked)
-    // Three children, against Glance's ten.
-    val leading: @Composable () -> Unit = {
+    // On a one-row card the number's baseline mirrors the place's capitals ([rowMargin]), in
+    // the phone's own face; the hours' card's row has the hours under it and no margin to
+    // mirror, and keeps the estimate its band was measured with.
+    val face = if (cardHigh) widgetRowFace() else RobotoRowFace
+    val heroSp = nowRowHeroSp(size, scale, content.marked, cardBottom = cardHigh, face = face)
+    val glyph = nowRowGlyphSize(size, scale, content.marked, cardBottom = cardHigh, face = face)
+    val air = if (cardHigh) nowRowAir(size, scale, face) else 0.dp
+    val place: @Composable () -> Unit = {
         PlaceLine(
             name = content.city.name,
             fromGps = model.fromGps,
@@ -115,6 +131,9 @@ internal fun NowHeroRow(
             size = TextFactSp.sp,
             modifier = GlanceModifier.padding(start = NowGlyphEdgeGive)
         )
+    }
+    // Two children, against Glance's ten.
+    val block: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (glyph > 0.dp) {
                 Box(modifier = GlanceModifier.padding(start = NowGlyphShift)) {
@@ -135,9 +154,7 @@ internal fun NowHeroRow(
         }
     }
     if (!wide) {
-        Column(verticalAlignment = Alignment.Vertical.CenterVertically, modifier = modifier) {
-            leading()
-        }
+        RowLeading(modifier = modifier, top = placeTop, place = place, air = air, block = block)
         return
     }
     val sentenceOn = model.look.showSentence
@@ -151,14 +168,25 @@ internal fun NowHeroRow(
         ownRow = nowRowHasWarningRow(size, scale, sentenceOn)
     )
     val day = content.week.firstOrNull()?.forecast?.takeIf { model.look.showDayRange }
-    val plan = nowRowPlan(size, scale, sentenceOn, slot.drawn, range = day != null)
+    val sentenceText = sentence(context, content, model.settings.units)
+    val plan = nowRowPlan(
+        size, scale, sentenceOn, slot.drawn, range = day != null,
+        // Counted, so a sentence that needs the column is never cut for the range.
+        sentenceNeeds = widgetTextLines(context, sentenceText, SentenceSp, medium = true, textSentenceColumn(size))
+    )
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         // A width and not a weight: the text card's column ([textLeadingColumn]), measured
-        // for the longest name, plus the 10 dp the glyph's inset lent it.
-        Column(
-            horizontalAlignment = Alignment.Start,
-            modifier = GlanceModifier.width(nowHeroLine(size, wide = true))
-        ) { leading() }
+        // for the longest name, plus the 10 dp the glyph's inset lent it. On a one-row card
+        // the row's height, so the place stands at its inset and the number is centred where
+        // the row centres; on the hours' card its content's, which the row centres.
+        val leading = GlanceModifier.width(nowHeroLine(size, wide = true))
+        RowLeading(
+            modifier = if (cardHigh) leading.fillMaxHeight() else leading,
+            top = placeTop,
+            place = place,
+            air = air,
+            block = block
+        )
         // Three children at most, against Glance's ten.
         Column(
             horizontalAlignment = Alignment.End,
@@ -166,7 +194,7 @@ internal fun NowHeroRow(
         ) {
             if (plan.sentenceLines > 0) {
                 Text(
-                    text = sentence(context, content, model.settings.units),
+                    text = sentenceText,
                     style = sentenceStyle(palette, TextAlign.End),
                     maxLines = plan.sentenceLines,
                     modifier = GlanceModifier.fillMaxWidth()
@@ -243,6 +271,7 @@ private fun TallContent(
             model.warning?.maxLevel?.takeIf { warning.drawn }?.let { level ->
                 WarningChipRow(level, palette, if (withSentence) WarningChipGap else 0.dp)
             }
+            // Under the sentence the place closes it rather than heading the card.
             PlaceLine(
                 name = content.city.name,
                 fromGps = model.fromGps,

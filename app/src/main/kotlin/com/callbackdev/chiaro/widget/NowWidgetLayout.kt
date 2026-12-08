@@ -69,15 +69,16 @@ internal val TallMinHeight = 150.dp
  * - the place on top, at [TextFactSp], in the column [textLeadingColumn] sizes — the same
  *   168 dp that prints «Cavenago di Brianza» whole;
  * - under it the number, sized to the grant by the same arithmetic as the text card's
- *   ([textRowHeroSp]'s room), Bold, with the stale marker under it when the data is old;
+ *   ([rowHeroLine]: its baseline as far over the bottom as the place's capitals under the
+ *   top), Bold, with the stale marker under it when the data is old;
  * - against the far edge the sentence, the warning and the day's range with its ↑ ↓,
  *   filled in the text card's order ([textRowPlan]).
  *
  * **What the glyph takes is the number's line, and nothing else.** It stands in front of
- * the number at the number's own line box (39.3 sp is 51.9 dp on the reference 85 dp row),
+ * the number at the number's own line box (29.0 sp is 38.3 dp on the reference 85 dp row),
  * so the place keeps its whole column and the sentence keeps its whole measure; the number
  * moves right by the glyph, its inset and its gap, which the 168 dp column has room for at
- * every number this app prints (5 + 52 + 8 + 83 for «−12°» is 148). The one thing that is not the
+ * every number this app prints (6 + 44 + 8 + 70 for «−12°» is 128). The one thing that is not the
  * text card's is the warning: here it is the coloured chip, as on every card with a drawing
  * on it, and the column pays the chip's box for it ([warningBlock]).
  *
@@ -90,8 +91,12 @@ internal fun nowRowIsWide(size: DpSize): Boolean {
     if (textForm(size) != TextForm.ROW) return false
     // At the reference font scale, and fresh: the form is the grant's, never the data's
     // age or the reader's font size, so a card cannot change shape while it is looked at.
-    val bare = nowRowBareSp(size, 1f, stale = false, column = textLeadingColumn(size))
-    return nowGlyphLineSp(size, 1f, stale = false, wide = true) >= bare
+    // On the budget the forms were measured on (`cardBottom = false`): the number the mirrored
+    // margin leaves (8 dic 2026) is 4 sp smaller and would fit its glyph beside a sentence at
+    // three cells, where this card is the place and the number by design, not for want of a
+    // dp; the margin changes the number, never the form.
+    val bare = nowRowBareSp(size, 1f, stale = false, column = textLeadingColumn(size), cardBottom = false)
+    return nowGlyphLineSp(size, 1f, stale = false, wide = true, cardBottom = false) >= bare
 }
 
 /**
@@ -122,34 +127,65 @@ internal val NowGlyphEdgeGive = WidgetCardPadding - WidgetCardPaddingLeading
  *
  * One number for every drawing, not each drawing's own margin: the temperature must not step
  * sideways when the weather changes. Paid out of the number's line, which has it to spare
- * wherever the height sets the number: the reference row allows 48.2 sp by width and draws
- * 39.3, and two cells on a launcher's 82 dp row allow 37.4 and draw 37.0. Only a two-cell
- * card on a row taller than 82.5 dp pays, a sp and a half at most.
+ * wherever the height sets the number.
+ *
+ * **Six since 7 dic 2026**, the same rule on a smaller glyph: the place went down to the
+ * family's inset ([RowPlaceTop]) and the number's line, which is the glyph, from 51.9 dp to
+ * 43.9, so the cloud's 9.2% is 4 dp and five would have left its ink at 13. Six put the
+ * cloud's at 14.0, the snow's at 13.6, the drizzle's at 13.3, the sun's at 16.8; on the
+ * 38.3 dp glyph the mirrored bottom margin leaves (8 dic 2026, [rowMargin]) the cloud's is at
+ * 13.5. The reference row allows 48.0 sp by width and draws 29.0, two cells on a launcher's
+ * 82 dp row allow 37.1 and draw 26.2: only a two-cell card on a row taller than 93 dp pays.
  */
-internal val NowGlyphShift = 5.dp
+internal val NowGlyphShift = 6.dp
 
-/** The height the number may take: the row inside its snug insets, less the place's line
- * and the stale marker's — the text card's own budget. */
-private fun nowHeroRoom(size: DpSize, fontScale: Float, stale: Boolean): Dp =
-    size.height - WidgetCardPaddingSnug * 2 - textLineHeight(TextFactSp, fontScale) -
+/**
+ * The height the number may take, the text card's own budget. Where the row's bottom is the
+ * card's ([cardBottom], a one-row card) the line whose baseline mirrors the place's capitals
+ * ([rowHeroLine], 8 dic 2026), with old data's marker paid out of it ([rowStaleLine]). Where it
+ * is not (the hours' card, whose hero stands over the hours) the row inside its snug insets,
+ * less the place's room ([rowPlaceRoom]) and the marker's line: a margin to mirror is the
+ * card's, and that row has the hours under it.
+ */
+private fun nowHeroRoom(size: DpSize, fontScale: Float, stale: Boolean, cardBottom: Boolean, face: RowFace): Dp = when {
+    !cardBottom -> size.height - WidgetCardPaddingSnug * 2 - rowPlaceRoom(fontScale) -
         (if (stale) textLineHeight(TextStaleSp, fontScale) else 0.dp)
+    stale -> rowStaleLine(size.height, fontScale, nowRowHeroSp(size, fontScale, stale = false, face = face), face)
+    else -> rowHeroLine(size.height, fontScale, face)
+}
 
 /** The number alone in a column [column] wide: the text card's [textRowHeroSp]. */
-private fun nowRowBareSp(size: DpSize, fontScale: Float, stale: Boolean, column: Dp): Float {
+private fun nowRowBareSp(
+    size: DpSize,
+    fontScale: Float,
+    stale: Boolean,
+    column: Dp,
+    cardBottom: Boolean,
+    face: RowFace = RobotoRowFace
+): Float {
     val byWidth = column.value / (TempEmWidth * fontScale.coerceAtLeast(0.1f))
-    return minOf(textSizeForLine(nowHeroRoom(size, fontScale, stale), fontScale), byWidth)
-        .coerceIn(TextHeroFloor, TextHeroRowMax)
+    return minOf(textSizeForLine(nowHeroRoom(size, fontScale, stale, cardBottom, face), fontScale), byWidth)
+        .coerceIn(rowHeroFloor(stale), TextHeroRowMax)
 }
 
 /**
  * The number with the glyph in front of it. The glyph is the number's line box, so a line
  * of *s* sp is `s × (TempEmWidth + 1.32) × fontScale` dp wide plus the gap; on the
- * reference four-cell card the width allows 49.7 sp and the height 39.3, which is the text
+ * reference four-cell card the width allows 48.0 sp and the height 29.0, which is the text
  * card's own number.
  */
-private fun nowGlyphLineSp(size: DpSize, fontScale: Float, stale: Boolean, wide: Boolean): Float =
-    minOf(textSizeForLine(nowHeroRoom(size, fontScale, stale), fontScale), nowGlyphLineWidthSp(size, fontScale, wide))
-        .coerceIn(TextHeroFloor, TextHeroRowMax)
+private fun nowGlyphLineSp(
+    size: DpSize,
+    fontScale: Float,
+    stale: Boolean,
+    wide: Boolean,
+    cardBottom: Boolean,
+    face: RowFace = RobotoRowFace
+): Float =
+    minOf(
+        textSizeForLine(nowHeroRoom(size, fontScale, stale, cardBottom, face), fontScale),
+        nowGlyphLineWidthSp(size, fontScale, wide)
+    ).coerceIn(rowHeroFloor(stale), TextHeroRowMax)
 
 /** The largest number whose line, glyph in front, the width holds. */
 private fun nowGlyphLineWidthSp(size: DpSize, fontScale: Float, wide: Boolean): Float {
@@ -165,9 +201,14 @@ private fun nowGlyphLineWidthSp(size: DpSize, fontScale: Float, wide: Boolean): 
  * not, and there the card is the place and the number — the number is what the card is
  * for, and the place is what makes a position card honest.
  */
-internal fun nowRowShowsIcon(size: DpSize, fontScale: Float): Boolean {
+internal fun nowRowShowsIcon(
+    size: DpSize,
+    fontScale: Float,
+    cardBottom: Boolean = true,
+    face: RowFace = RobotoRowFace
+): Boolean {
     val wide = nowLayout(size) == NowLayout.WIDE
-    val sp = nowGlyphLineSp(size, fontScale, stale = false, wide = wide)
+    val sp = nowGlyphLineSp(size, fontScale, stale = false, wide = wide, cardBottom = cardBottom, face = face)
     // The line holds the glyph and the widest number exactly when the width alone would
     // not push the number under its floor: asked that way, so a line that fits to the dp
     // is not lost to a rounding.
@@ -177,43 +218,67 @@ internal fun nowRowShowsIcon(size: DpSize, fontScale: Float): Boolean {
 
 /**
  * The smallest drawing the row puts in front of its number: the hour strip's own glyph,
- * the smallest sky these cards draw. A fresh card never comes near it; a stale one on the
- * reference row draws 37 dp, the stale number's own line.
+ * the smallest sky these cards draw. A fresh card never comes near it (44 dp on the
+ * reference row). It gates the fresh card only: a stale one on the reference row draws
+ * 29.4 dp, the stale number's own line ([TextHeroStaleFloor]), so a glyph does not come and
+ * go with the age of the data.
  */
 internal val NowGlyphMin = 32.dp
 
-/** The number on a one-row card at the reader's [fontScale], old data's marker paid. */
-internal fun nowRowHeroSp(size: DpSize, fontScale: Float, stale: Boolean): Float {
+/** The number on a one-row card at the reader's [fontScale], old data's marker paid.
+ * [cardBottom]: whether the row's bottom is the card's ([nowHeroRoom]); [face], the phone's
+ * line box, where it is ([RowFace]). */
+internal fun nowRowHeroSp(
+    size: DpSize,
+    fontScale: Float,
+    stale: Boolean,
+    cardBottom: Boolean = true,
+    face: RowFace = RobotoRowFace
+): Float {
     val wide = nowLayout(size) == NowLayout.WIDE
-    return if (nowRowShowsIcon(size, fontScale)) {
-        nowGlyphLineSp(size, fontScale, stale, wide)
+    return if (nowRowShowsIcon(size, fontScale, cardBottom, face)) {
+        nowGlyphLineSp(size, fontScale, stale, wide, cardBottom, face)
     } else {
-        nowRowBareSp(size, fontScale, stale, nowHeroLine(size, wide) - NowGlyphEdgeGive)
+        nowRowBareSp(size, fontScale, stale, nowHeroLine(size, wide) - NowGlyphEdgeGive, cardBottom, face)
     }
 }
 
-/** The glyph in front of the number: the number's own line box, or nothing. */
-internal fun nowRowGlyphSize(size: DpSize, fontScale: Float, stale: Boolean): Dp =
-    if (nowRowShowsIcon(size, fontScale)) {
-        textLineHeight(nowRowHeroSp(size, fontScale, stale), fontScale)
+/** The glyph in front of the number: the number's own line box in [face], or nothing. */
+internal fun nowRowGlyphSize(
+    size: DpSize,
+    fontScale: Float,
+    stale: Boolean,
+    cardBottom: Boolean = true,
+    face: RowFace = RobotoRowFace
+): Dp =
+    if (nowRowShowsIcon(size, fontScale, cardBottom, face)) {
+        face.line(nowRowHeroSp(size, fontScale, stale, cardBottom, face), fontScale)
     } else {
         0.dp
     }
 
+/** The air under a one-row card's block ([rowAir]), for the fresh number this card prints. */
+internal fun nowRowAir(size: DpSize, fontScale: Float, face: RowFace = RobotoRowFace): Dp =
+    rowAir(size.height, fontScale, nowRowHeroSp(size, fontScale, stale = false, face = face), face)
+
 /**
  * The far edge of a wide row, filled in the text card's order — a line of sentence, the
- * warning, the day's range, then more sentence — with the chip's box where that card has
- * a line of fact.
+ * warning, the lines the sentence needs, the day's range, then more sentence ([TextRowPlan])
+ * — with the chip's box where that card has a line of fact. The sentence is laid in the text
+ * card's own width ([textSentenceColumn]): the glyph's 4 dp inset and the 10 the leading
+ * column gives back are the words' 14.
  */
 internal fun nowRowPlan(
     size: DpSize,
     fontScale: Float,
     sentence: Boolean,
     warning: Boolean,
-    range: Boolean
+    range: Boolean,
+    sentenceNeeds: Int = 1
 ): TextRowPlan = textRowPlan(
     size, fontScale, sentence, warning, range,
-    warningLine = warningBlock(fontScale, drawn = true)
+    warningLine = warningBlock(fontScale, drawn = true),
+    sentenceNeeds = sentenceNeeds
 )
 
 /** Whether the far edge has a line for the chip of its own: the `ownRow` half of
@@ -363,14 +428,19 @@ internal const val HourListMax = 8
 internal const val TemperatureSp = WidgetType.Hero
 
 /**
- * The sentence and the place share one size, 16 sp, and differ by weight and ink: the
- * sentence Medium in the strong ink (the second thing read after the number), the place
- * Regular in the quiet one. **16 since 8 set 2026** (committente, with the screenshot
+ * The sentence and the place share one size, 16 sp: the sentence Medium in the strong ink
+ * (the second thing read after the number), the place Regular in the quiet ink until
+ * 7 dic 2026, apart by weight and ink. Since then the place is in the strong ink, Regular
+ * since 8 dic 2026 after a day in Medium ([PlaceWeight]): the two are told apart by weight and
+ * by their corners. **16 since 8 set 2026** (committente, with the screenshot
  * beside the launcher's own widget, whose description and place both sit at ~17 sp
  * under a ~30 sp number): they were 14 and 15, and read small. Sixteen under a 34 sp
- * hero keeps the reference's ratio, and it is the size at which every brief sentence
- * still takes two lines in a four-cell column and «Cavenago di Brianza» (145 dp,
- * measured) still fits the 154 dp a three-cell card leaves the words.
+ * hero keeps the reference's ratio, and it is the size at which most brief sentences
+ * take two lines in a four-cell column (26 of 35 kinds in Italian, counted on 7 dic 2026:
+ * the others take the whole column, and the range steps aside for them, [TextRowPlan]) and
+ * «Cavenago di Brianza» (145 dp,
+ * measured) still fits the 154 dp a three-cell
+ * card leaves the words.
  */
 internal const val SentenceSp = WidgetType.Body
 internal const val PlaceSp = WidgetType.Body

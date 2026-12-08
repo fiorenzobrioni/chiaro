@@ -554,6 +554,35 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   sincronizzazione dopo che la condizione è tornata falsa; un promemoria del cielo che dice «Alle
   18:32» (o il giorno, con l'anticipo di un giorno) e sparisce alla fine del suo momento.
 
+- [ ] **La frase intera sulle card a una riga, sul telefono** («La frase non si taglia più per
+  massima e minima», qui sotto, 7 dic 2026): «In parole» e «A colpo d'occhio» 4×1 con massima e
+  minima accese, un giorno con una frase di tre righe («Possibile temporale nel pomeriggio»,
+  «Raffiche fino a…»): la frase intera e niente massima e minima; un giorno di due righe: la frase
+  e sotto massima e minima, come prima. Con il testo grande del telefono, la frase non tagliata.
+
+- [ ] **Il nome all'altezza delle etichette della famiglia, sul telefono** («Il nome della località
+  all'altezza delle etichette della famiglia», qui sotto, 7 dic 2026): «A colpo d'occhio» 4×1 e
+  «In parole» 4×1 sopra le card 2×2 della famiglia, il nome sulla stessa riga delle loro etichette
+  e in bianco pieno e in Medium, come le loro etichette (qui sotto, «Il nome della località in
+  Medium»), il numero che regge accanto (33 sp); «Cavenago di Brianza» con la posizione intero sul
+  4×1 di «In parole»; «A colpo d'occhio» 4×2 con il nome alla
+  stessa altezza; una card con i dati vecchi («Aggiornato…» intero, anche con il testo grande del
+  telefono); «In parole» 4×1 con l'icona accesa. Con TalkBack (qui sotto, «La review del giorno»):
+  sulle card a una riga e sul 4×2 con le ore il nome si legge per primo, poi il numero, poi la frase.
+  Dall'8 dic 2026 il nome è in Regular e il numero a 29 sp (casella qui sotto).
+
+- [ ] **Il margine basso come quello alto, sul telefono** («Il margine basso come quello alto, e il
+  nome intero con il segno della posizione», qui sotto, 8 dic 2026): «A colpo d'occhio» e «In
+  parole» 4×1 sotto il widget di Samsung, la linea di base del numero alla distanza dal fondo che
+  le maiuscole del nome hanno dall'alto (19,5 dp sullo screenshot), il margine alto com'era;
+  «Cavenago di Brianza» con il segno della posizione intero, in Regular; il 4×2 con le ore com'era.
+  Con i dati vecchi, «Aggiornato…» intero sotto il numero.
+
+- [ ] **«Aggiornato…» con il testo grande, su un 4×1 basso** (qui sotto, 8 dic 2026, «Una cosa
+  trovata, non fatta»): su 85 dp, dati vecchi e testo del telefono a 1,15 o più la colonna vuole
+  86,9 dp e il segno perde parte della discesa. Da decidere con il committente: il numero sotto il
+  suo pavimento a quei testi, o altro.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -800,3 +829,277 @@ quel che dice è finito»), il dominio, il job e le notifiche.
 **Nessuna misura**: presentazione. **Verificato**: `SkyReminderTest` (un promemoria dopo il suo
 momento, uno senza fine), `RuleWindowTest` (la fascia fino alle 24:00), la suite intera e il lint.
 
+## Il nome della località all'altezza delle etichette della famiglia (committente, 7 dic 2026)
+
+Il committente, con lo screenshot della schermata home (il 4×1 di «A colpo d'occhio» sopra le card
+2×2 della famiglia): «Ti chiedo se è possibile fare in modo che il margine superiore sia uguale a
+quello delle app gemelle […] Il margine sinistro sembra già uguale alle altre app. Inoltre ti chiedo,
+se sei d'accordo, a scrivere in bianco pieno il nome della località che ora sembra leggermente
+grigio».
+
+**Misurato.** Sullo screenshot le maiuscole del nome stavano a ~11 dp dal bordo alto della card,
+quelle delle etichette della famiglia a ~17,5: ogni card della famiglia scrive la sua etichetta
+dall'alto del margine di 14 dp delle parole, mentre una card a una riga centrava il nome e il numero
+come un blocco solo nei 6 dp stretti (`WidgetCardPaddingSnug`). Il margine sinistro era già lo
+stesso, 14 dp. Il grigio c'era: il nome era nell'inchiostro tenue, il bianco al 75% sulle tinte
+(sul cielo era già bianco pieno dal 5 dic 2026).
+
+**Deciso.**
+
+1. **Il nome nell'inchiostro forte** (`PlaceLine`), su ogni card: l'etichetta della famiglia. Dalla
+   frase, alla stessa misura, lo separano il peso (Regular contro Medium) e l'angolo in cui sta.
+2. **Il nome al margine della famiglia sulle card a una riga** (`RowPlaceTop`, 14 dp; `RowPlace`):
+   disegnato sopra il blocco a 14 dp dall'alto; il blocco tiene sopra il numero il posto del nome e
+   gli 8 dp fino al margine (`rowPlaceRoom`), e **il numero paga gli 8 dp**: sul 4×1 di riferimento
+   (85 dp) da 39,3 a 33,2 sp, circa i 34 dell'hero della famiglia, l'icona da 51,9 a 43,9 dp; la
+   sua linea di base resta dov'era, ~16 dp sopra il bordo basso, dove stanno le ultime righe della
+   famiglia. Vale per «A colpo d'occhio» a una riga e per la riga in alto del suo 4×2 con le ore, e
+   per «In parole» a una riga.
+3. **L'alternativa, misurata e lasciata**: tenere il numero a 39,3 sovrapponendo la riga del nome a
+   quella del numero. Disegnata, lasciava un dp fra le gambe delle lettere e i raggi del sole:
+   «Bergamo» toccava la sua icona, e la card con i dati vecchi era stretta.
+4. **Quel che ne segue**, scritto con lei:
+   - **Una card a una riga con i dati vecchi ha un suo minimo del numero, 21 sp**
+     (`TextHeroStaleFloor`). Con «Aggiornato…» il 4×1 lascia al numero 29,4 dp, 22,2 sp, sotto i
+     26 del minimo; a 26 la colonna voleva 78 dp su 73, e con il testo grande del telefono (1,15)
+     88,5 su 85: il segno dei dati vecchi, l'ultima riga, tagliato. A 21 il 4×1 paga il suo conto
+     al dp, e a 1,15 la colonna è 80,9 (un carattere più alto del 4% ci sta ancora). Il minimo di
+     26 resta quello dei dati freschi e del cancello dell'icona: l'icona non va e viene con l'età
+     dei dati (sui dati vecchi è la riga del numero, 29,4 dp).
+   - **L'icona facoltativa di «In parole» a una riga è la riga del numero intera, o niente**, la
+     regola di «A colpo d'occhio»: con il minimo di 48 dp che aveva sarebbe sparita da ogni card a
+     una riga. A tre celle resta senza (36,2 dp d'aria contro 43,9: la decisione del 20 set 2026); a
+     272 dp torna.
+   - **L'icona di «A colpo d'occhio» a una riga sta 6 dp dentro il margine, non più 5**
+     (`NowGlyphShift`): la regola del 16 nov 2026 su un'icona più piccola. A 5 l'inchiostro della
+     nuvola stava a 13 dp; a 6 sta a 14,0, sul filo delle parole, il sole a 16,8. Non costa niente
+     dove l'altezza decide il numero, cioè ovunque sotto i 90 dp.
+   - **Il 4×2 con le ore tiene 30 sp** (`TodayHeroKeepSp`, `WidgetType.Display`), non più 34: il
+     numero più grande che la sua riga in alto disegna è ora 33,2, e un minimo che la riga non può
+     disegnare non è un minimo. Sul 4×2 il conto non cambia: la riga della pioggia c'è (92,3 dp
+     contro 84,8) e lascia il posto al segno dei dati vecchi come prima; il segnale d'allerta non
+     costa più niente alla riga (la sua colonna, 66,8, sta sotto i 68,7 del numero).
+
+**Nessuna misura**: presentazione. **Verificato**: i test dei widget con i numeri nuovi
+(`TextWidgetLayoutTest`, `NowWidgetLayoutTest`, `TodayWidgetLayoutTest`); le card disegnate e
+guardate (nomi lunghi, «Bergamo» col sole, i dati vecchi, il 4×2 con le ore, «In parole» con
+l'icona, due e tre celle); `widgets.png` del README rigenerata e guardata (gli altri disegni non
+cambiano); la suite intera e il lint. Da provare sul telefono: la casella in «Aperto».
+
+## Il nome della località in Medium (committente, 7 dic 2026)
+
+Il committente, dopo il bianco pieno (qui sopra): «Sì, metti in Medium anche il nome di Chiaro»,
+dopo che la data di Tempo era passata al Medium della «Spesa» di Tetto. Ogni card della famiglia
+scrive in alto un'etichetta in Medium nell'inchiostro forte; il nome di Chiaro era Regular.
+
+**Deciso.**
+
+1. **Il nome in alto su una card è la sua etichetta, in Medium** (`PlaceLabelWeight`, `PlaceLine`):
+   «A colpo d'occhio» a una riga e la riga in alto del suo 4×2 con le ore, ogni forma di «In
+   parole». La card della finestra lo scriveva già così (`widget_window_name.xml`, peso 500).
+2. **Cambia il punto 1 della sezione qui sopra** («Il nome della località all'altezza delle
+   etichette della famiglia»): lì il nome si separava dalla frase per il peso (Regular contro
+   Medium) e per l'angolo. Ora ha il tipo della frase, apposta, e lo separa **solo l'angolo**:
+   l'etichetta in alto sopra il numero, la frase dall'altra parte o sotto il numero. In «In parole»
+   il nome esce dai ranghi della tipografia (`TextWidgetLayout.kt`, la tabella): era il terzo, con
+   gli estremi del giorno e la parola dell'allerta, che restano Regular nell'inchiostro tenue.
+3. **Dove il nome chiude la frase resta Regular** (`label = false`): in fondo ad «A colpo d'occhio»
+   2×2, sotto la frase, il Medium lo farebbe leggere come l'ultima riga della frase.
+4. **La larghezza, misurata**: il volto dei test (Robolectric) misura Medium e Regular uguali, così
+   la misura è sulle avanzate dei font Roboto: «Cavenago di Brianza» a 16 sp è 146,6 dp in Medium
+   contro 145,3 in Regular (+0,9%), 166,6 con il segno della posizione e il suo spazio, dentro i 168
+   della colonna del nome (`TextPlaceColumnIdeal`): resta intero sul 4×1 di riferimento, e la
+   colonna non cambia. `placeLineWidth` misura nel peso dell'etichetta, il più largo dei due.
+
+**Nessuna misura**: presentazione. **Verificato**: le card disegnate e guardate con il nome in
+Medium (una riga, due e tre celle, il 4×2 con le ore, «In parole» in pila e a pannello, il 2×2 con
+il nome in fondo in Regular, la posizione con «Cavenago di Brianza»); `widgets.png` del README
+rigenerata e guardata; la suite intera e il lint. Da provare sul telefono: la casella in «Aperto».
+
+## La frase non si taglia più per massima e minima (committente, 7 dic 2026)
+
+Il committente, dopo il nome in Medium: «Sì, guarda la frase tagliata in «In parole» 4×1» (sullo
+screenshot del README, «Umbrella / tomorrow from 2…» sopra «↑ 10° ↓ 5°»). Il taglio c'era già
+prima del margine di oggi: è l'ordine in cui la colonna accanto al numero si riempie.
+
+**Misurato.** La colonna della frase sul 4×1 di riferimento è 132 dp (340 meno i margini, i 12 dp
+fra le colonne e i 168 del nome). L'ordine era: una riga di frase, l'allerta, massima e minima,
+poi altre righe di frase; sugli 85 dp della riga ci stanno tre righe, quindi con massima e minima
+la frase aveva due righe, sull'idea che ogni frase breve ne prenda due a quattro celle
+(`SentenceSp`). Contate con il line breaker della piattaforma (`widgetTextLines`), una frase per
+ogni tipo che una card stampa, a 132 dp: in italiano 26 su 35 ne prendono due, 9 tre o più
+(«Possibile temporale nel pomeriggio», «Raffiche fino a 70 km/h verso le 21:00», «Pioggia e neve
+per il resto del giorno», «Livello arancione per vento · Lombardia»…); in inglese 6 su 33
+(«Umbrella tomorrow from 21:00»). Quelle venivano tagliate sull'ora.
+
+**Deciso.**
+
+1. **La frase prende le righe che le servono prima di massima e minima** (`TextRowPlan`,
+   `fillColumn`, `sentenceNeeds`): una riga di frase, l'allerta, le righe che la frase richiede
+   alla larghezza della colonna, poi massima e minima, poi le righe che restano (la vecchia rete di
+   sicurezza, tenuta: se il telefono va a capo una parola prima, la riga c'è quando la card ce l'ha).
+   Un giorno in cui la frase ha bisogno di tutta la colonna, massima e minima si fanno da parte, e
+   tornano il giorno in cui la frase è più corta. Una frase tagliata sull'ora non dice niente;
+   massima e minima restano nella pagina dell'app.
+2. **L'allerta resta prima della seconda riga della frase**: è il fatto che una card non lascia per
+   la prosa. Con un'allerta e una frase di due righe la card scrive le due righe e l'allerta, senza
+   massima e minima (prima: una riga di frase tagliata, l'allerta, massima e minima).
+3. **Le righe si contano**, non si stimano (`widgetTextLines`, in `WidgetUi`): lo `StaticLayout`
+   della piattaforma alla misura, al peso e nel carattere della card, con le impostazioni di un
+   `TextView` (strategia di alta qualità, niente sillabazione), 4 dp più stretto della colonna
+   (`RowFitSlack`, il margine che ogni misura delle card tiene per un carattere un po' più largo dal
+   lato del launcher). Un conteggio e non un layout: il `Text` va a capo da sé.
+4. **Vale per le tre righe che riempiono la colonna così**: «In parole» a una riga, «A colpo
+   d'occhio» a una riga e la riga in alto del suo 4×2 con le ore. Larghezza la stessa
+   (`textSentenceColumn`): il margine di 4 dp dell'icona e i 10 che la colonna del nome restituisce
+   fanno i 14 delle parole. La colonna del nome non cambia (168 dp, il nome più lungo intero).
+5. **L'alternativa, lasciata**: stringere la colonna del nome al nome che tiene, così che con
+   «Milano» la frase abbia ~200 dp. Avrebbe aiutato i nomi corti e non «Cavenago di Brianza», e la
+   forma, il numero e l'icona della card sono calcolati su quella colonna: cambierebbero con il
+   posto. Il taglio sarebbe rimasto proprio dove il nome è lungo.
+
+**Nessuna misura dei dati**: presentazione. **Verificato**: i test del piano
+(`TextWidgetLayoutTest`, `NowWidgetLayoutTest`) e del conteggio (`WidgetTextLinesTest`, con la
+grafica nativa: con quella finta di Robolectric ogni testo sta su una riga); le card disegnate e
+guardate; `widgets.png` del README rigenerata e guardata; la suite intera e il lint. Da provare sul
+telefono: la casella in «Aperto».
+
+## La review del giorno: il nome letto per primo, e le ore del 4×2 (committente, 7 dic 2026)
+
+Il committente: «Intanto fai una review di controllo dell'implementazione fatta in questa
+sessione». Rilette le quattro modifiche del giorno (il margine superiore, il nome in Medium, la
+frase che non si taglia, la correzione del lint) e quella di Tempo (la data in Medium).
+
+**Trovato.**
+
+1. **TalkBack leggeva il nome per ultimo** sulle card a una riga e sul 4×2 con le ore: «6°, Domani
+   ombrello dalle 21:00, Milano», dove ogni altra card dice prima il posto. Lo aveva introdotto il
+   margine superiore della mattina: il nome era disegnato sopra il blocco del numero, ultimo figlio
+   del suo box, e Android consegna a un lettore di schermo le viste di un contenitore ordinate per
+   dove stanno e, a parità, prima la più alta; il blocco cominciava più in alto del nome ed era più
+   alto. Non si corregge con l'ordine dei figli: si corregge mettendo il nome nel flusso.
+2. **Il push di «La frase non si taglia più» era partito con il lint rosso** (`WrongConstant` su
+   `setBreakStrategy`: la costante di `Layout` al posto di quella di `LineBreaker`): il comando
+   concatenava il push senza guardare l'esito. Corretto subito dopo, e da allora il push parte solo
+   se la suite e il lint sono verdi.
+3. **Il resto regge**: i margini a 14 dp, il bilancio delle righe del 4×2 con le ore, i test del
+   piano, il Medium dentro i 168 dp della colonna del nome, l'ordine di inizializzazione della card
+   di Tempo. Due cose minime lasciate come sono: `placeLineWidth` non ha più chiamanti, e la frase
+   si compone anche quando è spenta (una stringa, nessun disegno).
+
+**Deciso.**
+
+1. **Il nome nel flusso della colonna** (`RowLeading`, al posto di `RowPlace` e `PlaceLineRoom`): uno
+   spazio fino al margine, il nome, e sotto, in un box che prende il resto, il numero centrato con i
+   6 dp d'aria sotto. Il centro è quello di prima ma per una cosa: prima il posto del nome era la
+   stima della sua riga (21,12 dp a 16 sp), ora è la riga vera del carattere (21,5 nel Roboto dei
+   test), e il numero sta 1 dp più in basso nelle immagini del README. Il nome non si muove.
+2. **Sul 4×2 con le ore la colonna non si allunga alla riga** (`NowHeroRow`, `cardHigh = false`):
+   Glance trasforma un contenitore che avvolge il contenuto in uno che riempie appena un figlio
+   riempie, e la riga in alto si prendeva la card e spingeva le ore fuori (visto nell'immagine del
+   README, rigenerata durante la correzione). Lì la colonna è alta quanto il suo contenuto e la
+   riga la centra, come centrava il blocco prima: il nome resta al margine finché la colonna è la
+   più alta della riga, che è il caso del 4×2 di riferimento.
+3. **Un test lo tiene** (`WidgetReadingOrderTest`): le card composte dalla registrazione di Milano
+   nelle `RemoteViews` che riceve un launcher, applicate a una vista attaccata a una finestra, lette
+   nell'ordine che la piattaforma dà a un servizio di accessibilità: il nome per primo su «A colpo
+   d'occhio» e «In parole» a quattro e a due celle, e sul 4×2 con le ore il nome, poi il numero, e
+   ogni testo dentro la card (le ore spinte fuori c'erano ancora nell'albero: solo la posizione le
+   tradiva).
+
+**Nessuna misura dei dati**: accessibilità e presentazione. **Verificato**: il test nuovo, che sul
+codice della mattina leggeva il nome per ultimo; `widgets.png` del README rigenerata, confrontata
+pixel per pixel con quella di prima (il numero 1 dp più in basso sulle card a una riga, la frase del
+4×2 di un pixel; l'icona delle 11:00 ora uguale a quella delle 12:00, che è lo stesso disegno: prima
+la cache del disegno la sfocava) e guardata; la suite intera e il lint. Da provare sul telefono: la
+casella in «Aperto», ora con TalkBack.
+
+## `placeLineWidth` tolta (committente, 7 dic 2026)
+
+Il committente, dopo la review: «Togli anche placeLineWidth, non serve più». Misurava la riga del
+nome con il segno della posizione; non ha più chiamanti da quando la riga a una cella di «A colpo
+d'occhio» è diventata quella di «In parole» (4b5c755), e la colonna del nome è una larghezza fissa
+(`TextPlaceColumnIdeal`, 168 dp) misurata una volta sul nome più lungo. Tolta; `placePinSize` e
+`PlacePinGap` restano, li usa `PlaceLine`. La review l'aveva lasciata come una delle due cose minime
+(qui sopra, «La review del giorno»): resta l'altra, la frase composta anche quando è spenta.
+
+
+## Il margine basso come quello alto, e il nome intero con il segno della posizione (committente, 8 dic 2026)
+
+Il committente, con lo schermo di casa del suo telefono (un widget meteo di Samsung sopra «A colpo
+d'occhio» 4×1): «Ora la scritta della località se è lunga viene troncata… se c'è anche l'icona del
+GPS la scritta "Cavenago di Brianza" viene troncata. Vorrei che questa scritta ci stia per intero,
+se più lunga va bene troncare. Valuta anche tu se forse è meglio tornare ad uno stile di testo un
+po' meno "vistoso" per la località. Inoltre voglio che rivedi un attimo il layout in modo che il
+margine basso sia uguale a quello alto… Il margine superiore deve rimanere uguale a ora». E
+un'opinione: la località sotto e icona e temperatura sopra starebbe meglio o peggio?
+
+**Misurato sullo screenshot** (1080 × 2340, densità ~2,36): la card è ~398 × 96 dp; la cima delle
+maiuscole del nome a 19,5 dp dall'alto, la linea di base del numero a 15,7 dp dal basso, il piede
+del glifo a 12,7. Il widget di Samsung sopra è simmetrico, a meno di un dp.
+
+1. **Il margine basso è quello alto** (`rowMargin`, `rowHeroLine`, `rowAir`, `RowLeading`). Il
+   margine alto è lo spazio sopra le maiuscole del nome: i 14 dp del margine della famiglia e la
+   parte della riga sopra una maiuscola, 19,4 dp in Roboto. La linea di base del numero ora sta
+   alla stessa distanza dal fondo: le maiuscole in alto e le cifre in basso sono dove l'occhio misura
+   un blocco di parole. **La linea di base e non il glifo**, perché i disegni finiscono ad altezze
+   diverse (i raggi del sole, il piede piatto della nuvola, le gocce sotto): un margine misurato sul
+   glifo cambierebbe con il tempo che fa. Provate tutte e due il giorno stesso, disegnate e messe a
+   confronto: quella sul glifo lasciava il numero a 25,4 sp su 85 dp e a 22,9 su 82, sotto il
+   pavimento. Il blocco ora pende dal fondo: dove il numero è al suo tetto (44 sp) quel che avanza
+   va fra il nome e il numero, mai sotto la linea di base. Il margine alto non cambia (verificato:
+   la cima delle maiuscole sta dov'era).
+2. **Il numero paga di nuovo**: 29,0 sp sul 4×1 di riferimento da 85 dp (era 33,2; il glifo 38,3 dp
+   da 43,9), 26,2 sui 82 dp di due launcher, 39,5 sui 96 dp del telefono del committente (era 41,6).
+   I dati vecchi tengono l'aria della card fresca e pagano «Aggiornato…» con il numero: il piede del
+   blocco non si muove quando i dati invecchiano, e sul riferimento il numero sta al suo pavimento
+   (21 sp, era 22,2).
+3. **Misurato nel carattere del telefono** (`RowFace`, `widgetRowFace`). La stima di Roboto
+   (1,32 em di riga) metteva il numero 1,6 dp più in basso sul telefono del committente: la sua
+   riga è più alta della stima, e un margine fuori di 1,6 dp non è simmetria. Il telefono misura il
+   suo carattere (sopra e sotto la linea di base, e l'altezza di una «H»), come misurava già la
+   discesa (`widgetTextDescentEm`); i test usano Roboto. `WidgetRowMarginsTest` disegna le card
+   dalla registrazione e misura i due margini sulle viste vere: uguali entro mezzo dp (prima della
+   misura del carattere la differenza era 1,1 dp nel Roboto dei test).
+4. **Solo le card a una riga.** L'eroe del 4×2 con le ore ha le ore sotto, non il bordo della card:
+   tiene il suo numero (33,2 sp, `cardBottom = false`). La forma di «A colpo d'occhio» si decide su
+   quello stesso conto: con il numero più piccolo il glifo ci starebbe accanto a una frase anche a
+   tre celle, ma a tre celle la card è il nome e il numero per disegno, non per un dp; il margine
+   cambia il numero, mai la forma. «In parole» invece segue la sua regola del glifo (20 set 2026:
+   solo nell'aria che la card lascia già): a tre celle con il numero a 29 sp l'aria accanto è 45 dp
+   contro una riga di 38,3, e il glifo, se acceso, ora c'è anche lì.
+5. **Il nome in Regular** (`PlaceWeight`, che sostituisce `PlaceLabelWeight` e il parametro
+   `label`; cambia «Il nome della località in Medium», qui sopra). La mia valutazione, quella
+   chiesta: sì, meglio meno vistoso. Il Medium è il peso delle etichette delle card della famiglia,
+   ma quelle stanno sole in cima alla card; qui accanto al nome c'è la frase del giorno, 16 sp in
+   Medium e nello stesso bianco, e due righe nello stesso carattere sulla stessa fila chiedono di
+   essere lette insieme: sul telefono il nome gridava quanto la frase, che è la cosa per cui la card
+   c'è. Il Regular tiene quel che il nome aveva guadagnato (il bianco pieno e la riga in alto, alla
+   quota delle etichette della famiglia) e rimette l'ordine: il numero in grassetto, la frase in
+   Medium, il nome in Regular. In fondo ad «A colpo d'occhio» alto due righe era già Regular. La
+   «Finestra» resta in Medium: lì il nome è una didascalia su un'immagine, senza una frase del suo
+   tipo accanto.
+6. **La colonna del nome cresce oltre la card di riferimento** (`TextPlaceColumnRoomy`, 184 dp, e
+   `TextSentenceColumnReference`, 132). I 168 dp tengono «⌖ Cavenago di Brianza» con 3 dp d'avanzo
+   in Roboto, il carattere in cui erano misurati; quello del telefono, qualche percento più largo,
+   lo tagliava sulle ultime lettere. Una card più larga del riferimento ora dà i suoi primi 16 dp al
+   nome e il resto alla frase: il 4×1 di riferimento (340 dp) non cambia, 168 contro 132; quello del
+   committente (398) ha 184 contro 174, con 19 dp d'avanzo per il nome (un ottavo). Il Regular ne
+   rende un altro paio. `WidgetRowMarginsTest` disegna «Cavenago di Brianza» con il segno della
+   posizione a 398 × 96 e a 340 × 85, su «A colpo d'occhio» e «In parole»: intero.
+7. **L'opinione sull'inversione** (il nome sotto, icona e temperatura sopra), data in risposta e
+   scritta qui: peggio. Il nome in alto è quel che allinea la card alle etichette della famiglia (il
+   motivo del 7 dic); sotto, diventerebbe una didascalia, e la card sarebbe la copia del widget di
+   Samsung che le sta sopra, con la stessa disposizione e un carattere diverso; e un glifo alto due
+   righe come il suo toglierebbe larghezza proprio alla colonna del nome.
+
+**Una cosa trovata, non fatta.** Il test «the largest font on the shortest row» contava, dal 7 dic,
+gli 8 dp fra il margine stretto e quello della famiglia e non i 14 dal bordo: diceva 80,9 dp su 85 a
+testo 1,15. Contati giusti sono 86,9: su un 4×1 da 85 dp, con i dati vecchi e il testo del telefono
+a 1,15 o più, «Aggiornato…» perde parte della sua discesa (le code di «g» e «p»). Era così dal 7 dic,
+e la correzione di oggi non lo cambia. I dp che restano sono quelli del numero sotto il suo
+pavimento o del margine alto che il committente ha chiesto di tenere: due decisioni sue. Il test ora
+lo dice com'è; la casella è in «Aperto».
+
+`widgets.png` del README rigenerata e guardata: il nome in Regular, il numero a 26 sp sui 82 dp
+della card del README, i due margini pari; il 4×2 con le ore com'era. 198 test del widget verdi.

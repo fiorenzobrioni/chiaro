@@ -38,9 +38,10 @@ internal fun todayStripHeight(fontScale: Float, rain: Boolean): Dp =
 
 /**
  * What the hero row must keep, the taller of its two columns: on the leading side the
- * place's line, the number's at [TodayHeroKeepSp] and the stale marker's when there is
- * one; on the trailing side the sentence's two lines, the chip and the range's one, each
- * when shown. The glyph stands on the number's line and costs the row no height of its own.
+ * place's room ([rowPlaceRoom]: its line, down at the family's inset since 7 dic 2026), the
+ * number's line at [TodayHeroKeepSp] and the stale marker's when there is one; on the
+ * trailing side the sentence's two lines, the chip and the range's one, each when shown. The
+ * glyph stands on the number's line and costs the row no height of its own.
  */
 internal fun todayHeroTextHeight(
     fontScale: Float,
@@ -50,7 +51,7 @@ internal fun todayHeroTextHeight(
     warning: Boolean = false
 ): Dp {
     val fact = textLineHeight(TextFactSp, fontScale)
-    val leading = fact + textLineHeight(TodayHeroKeepSp, fontScale) +
+    val leading = rowPlaceRoom(fontScale) + textLineHeight(TodayHeroKeepSp, fontScale) +
         (if (stale) textLineHeight(TextStaleSp, fontScale) else 0.dp)
     val trailing = (if (sentence) textLineHeight(SentenceSp, fontScale) * TallSentenceMaxLines else 0.dp) +
         warningBlock(fontScale, warning) +
@@ -59,11 +60,16 @@ internal fun todayHeroTextHeight(
 }
 
 /**
- * The number the hours' card keeps before a strip line is paid: the 34 sp this card always
- * printed. The row may draw it larger, up to the four-by-one's own number, out of whatever
- * the strip leaves ([todayHeroBand]); it never squeezes the hours to get there.
+ * The number the hours' card keeps before a strip line is paid. The row may draw it larger,
+ * up to the four-by-one's own number, out of whatever the strip leaves ([todayHeroBand]); it
+ * never squeezes the hours to get there.
+ *
+ * **30 sp since 7 dic 2026**, the family's step under the hero ([WidgetType.Display]): it was
+ * the 34 this card always printed until the place went down to the family's inset that day
+ * and the four-by-one's number, the most this row draws, became 33.2. A keep larger than
+ * anything the row can draw is not a keep; 30 is the step that fits under it.
  */
-internal const val TodayHeroKeepSp = TemperatureSp
+internal const val TodayHeroKeepSp = WidgetType.Display
 
 /**
  * Whether the warning chip fits on a line of its own under the sentence (Fase 11). It
@@ -85,7 +91,7 @@ internal fun todayHasWarningRow(
 /**
  * Whether the rain row fits under the hero's words: what is left after the hero and the
  * strip gap has to hold the strip WITH its rain line. On the reference four-by-two it does
- * (76.2 dp of room against the 66 the number and the place keep) — until a stale marker
+ * (76.2 dp of room against the 68.7 the number and the place keep) — until a stale marker
  * takes a third line; then the row stays home rather than being cut at the card's edge,
  * which is the honest failure: a section that does not fit is not drawn.
  */

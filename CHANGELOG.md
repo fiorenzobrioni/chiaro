@@ -184,6 +184,21 @@ sections are a normal size and live here alone.
 - **The names on the sky in full white.** The moon, the planets and the stars named over the sky
   on the Sky page and on the window widget are now written in full white, like every other word
   there, and read more easily over a lit cloud.
+- **The place on the widgets in full white, and lower on a single row.** Every widget now writes
+  the place in the strong colour of the words beside it, full white on a colour, where it was a
+  lighter shade, in the regular weight, a step quieter than the day's sentence beside it. On
+  «At a glance» and «In words» one row high, and at the top of «At a glance» with the hours, the
+  place now stands at the top margin other widgets keep, so the labels along a home screen read as
+  one line.
+- **A single-row widget has the same margin at the bottom as at the top.** On «At a glance» and
+  «In words» one row high, the temperature now stands as far above the card's bottom edge as the
+  place's capitals stand below its top, measured in your phone's own font, so the card reads
+  balanced beside other widgets. The temperature is a little smaller to make room (29 sp on a
+  four-by-one, from 39), and so is the weather icon in front of it; «At a glance» with the hours
+  keeps its size. «In words» three cells wide now has room for the weather icon, when it is on.
+- **A long place name stays whole on a wide four-by-one.** A card wider than the usual four cells
+  gives the place a little more room before the sentence takes the rest, so «Cavenago di Brianza»
+  with the position mark no longer loses its last letters in a wider system font.
 - **The window widget takes the Glass finish.** In its settings, «Finish» now offers Flat and
   Glass: a thin line of light along the top edge, the glass of the window, over a picture that is
   otherwise left as the sky is.
@@ -339,6 +354,12 @@ sections are a normal size and live here alone.
   the model's noise. Today is shorter without it.
 
 ### Fixed
+
+- **A widget one row high no longer cuts its sentence for the day's high and low.** On a
+  four-by-one with the high and low turned on, a sentence that needed three lines was cut on
+  its second: «Umbrella tomorrow from 2…», the hour gone. The sentence now gets the lines it
+  needs first; on a day it needs the whole row the high and low step aside, and they are back
+  the next day the sentence is shorter. A warning still comes before them both.
 
 - **A warning's notification stays true while it stays in the shade.** It said its days as
   they were when it arrived: posted at 16:00 with «Tomorrow: orange», the Protezione Civile's
