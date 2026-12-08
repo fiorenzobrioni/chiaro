@@ -429,6 +429,61 @@ class AwarenessEngineTest {
         assertNull(AwarenessEngine.standing(lombardia, "Lazio", WarningLevel.YELLOW, noon))
     }
 
+    /**
+     * A region with entries the app could not read keeps its notification as it is (8 dic
+     * 2026): what was read of it, or nothing, is not what the issuer says of it.
+     */
+    @Test
+    fun `at a rewrite a region not read stays, one read says or is over`() {
+        val says = AwarenessEngine.rewriteOf(lombardia, "Lombardia", WarningLevel.YELLOW, noon)
+        assertEquals(2, (says as AwarenessStanding.Says).awareness.hazards.single().windows.size)
+        assertEquals(
+            AwarenessStanding.Over,
+            AwarenessEngine.rewriteOf(lombardia, "Lombardia", WarningLevel.YELLOW, Instant.parse("2026-12-05T12:00:00Z"))
+        )
+        assertEquals(AwarenessStanding.Over, AwarenessEngine.rewriteOf(lombardia, "Lombardia", WarningLevel.ORANGE, noon))
+        // Nothing read of it, or a part: until that day the first was «over», and its
+        // notification went.
+        assertEquals(
+            AwarenessStanding.Unread,
+            AwarenessEngine.rewriteOf(feed(unread = setOf("IT003")), "Lombardia", WarningLevel.YELLOW, noon)
+        )
+        assertEquals(
+            AwarenessStanding.Unread,
+            AwarenessEngine.rewriteOf(lombardia.copy(unread = setOf("IT003")), "Lombardia", WarningLevel.YELLOW, noon)
+        )
+        // Another region's entries not read are not this one's.
+        assertTrue(
+            AwarenessEngine.rewriteOf(lombardia.copy(unread = setOf("IT012")), "Lombardia", WarningLevel.YELLOW, noon)
+                is AwarenessStanding.Says
+        )
+    }
+
+    @Test
+    fun `only - the windows let through, the phenomena left with one, their words`() {
+        val day = feed(
+            notice(hazard = AwarenessHazard.FOG, onset = "2026-12-04T00:00:00Z", expires = "2026-12-04T22:00:00Z")
+                .copy(texts = listOf(words("it", "giallo"))),
+            notice(
+                hazard = AwarenessHazard.WIND, level = WarningLevel.ORANGE,
+                onset = "2026-12-04T13:00:00Z", expires = "2026-12-04T22:59:00Z"
+            ).copy(texts = listOf(words("it", "arancione"))),
+            notice(hazard = AwarenessHazard.WIND, onset = "2026-12-05T06:00:00Z", expires = "2026-12-05T17:59:00Z")
+        )
+        val place = AwarenessEngine.forPlace(day, "Lombardia", noon)!!
+        val yellows = place.only { _, level -> level == WarningLevel.YELLOW }
+        assertEquals(setOf(AwarenessHazard.FOG, AwarenessHazard.WIND), yellows.hazards.map { it.hazard }.toSet())
+        assertEquals(WarningLevel.YELLOW, yellows.hazards.single { it.hazard == AwarenessHazard.WIND }.level)
+        assertEquals(listOf(WarningLevel.YELLOW), yellows.issuerTexts.map { it.level })
+        val fog = place.only { hazard, _ -> hazard == AwarenessHazard.FOG }
+        assertEquals(listOf(AwarenessHazard.FOG), fog.hazards.map { it.hazard })
+        // A level's words stay while one of its windows does, under any phenomenon.
+        val wind = place.only { hazard, _ -> hazard == AwarenessHazard.WIND }
+        assertEquals(listOf(WarningLevel.ORANGE, WarningLevel.YELLOW), wind.issuerTexts.map { it.level })
+        assertTrue(place.only { _, _ -> false }.hazards.isEmpty())
+        assertEquals(place, place.only { _, _ -> true })
+    }
+
     // --- the table and the pace --------------------------------------------------------
 
     @Test

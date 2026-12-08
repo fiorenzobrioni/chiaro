@@ -8,6 +8,7 @@ import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
 import com.callbackdev.chiaro.domain.warnings.AwarenessHazard.FOG
 import com.callbackdev.chiaro.domain.warnings.AwarenessHazard.WIND
 import com.callbackdev.chiaro.domain.warnings.AwarenessNotification
+import com.callbackdev.chiaro.domain.warnings.AwarenessStanding
 import com.callbackdev.chiaro.domain.warnings.AwarenessWindow
 import com.callbackdev.chiaro.domain.warnings.HazardAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
@@ -248,7 +249,7 @@ class AwarenessNotifierTest {
         postLastNightAndNext()
         val first = posted()
         val afterLunch = Instant.parse("2026-12-04T12:30:00Z")
-        AwarenessNotifier.refresh(context, mapOf("Lombardia" to nextNightOnly), afterLunch)
+        AwarenessNotifier.refresh(context, mapOf("Lombardia" to says(nextNightOnly)), afterLunch)
         val again = posted()
         val rows = expanded().lines()
         assertTrue(rows.toString(), rows.none { it.contains("13:00") && it.contains("fino") })
@@ -263,7 +264,7 @@ class AwarenessNotifierTest {
     fun `the next morning it is written again in the day's words`() {
         postLastNightAndNext()
         val morning = Instant.parse("2026-12-05T06:00:00Z")
-        AwarenessNotifier.refresh(context, mapOf("Lombardia" to nextNightOnly), morning)
+        AwarenessNotifier.refresh(context, mapOf("Lombardia" to says(nextNightOnly)), morning)
         assertEquals("Nebbia, fino alle 13:00 · Aeronautica Militare", collapsed())
         assertFalse(expanded(), expanded().contains("domani", ignoreCase = true))
         assertEquals("2026-12-05", posted().extras.getString(NotificationRewrite.ExtraDay))
@@ -274,14 +275,89 @@ class AwarenessNotifierTest {
         postLastNightAndNext()
         val first = expanded()
         val later = Instant.parse("2026-12-04T10:40:00Z")
-        AwarenessNotifier.refresh(context, mapOf("Lombardia" to nextNightOnly), later)
+        AwarenessNotifier.refresh(context, mapOf("Lombardia" to says(nextNightOnly)), later)
         assertEquals(first, expanded())
         val nextNoon = Instant.parse("2026-12-05T11:00:00Z")
-        AwarenessNotifier.refresh(context, mapOf("Lombardia" to null), nextNoon)
+        AwarenessNotifier.refresh(context, mapOf("Lombardia" to AwarenessStanding.Over), nextNoon)
         assertTrue(shadowOf(manager).allNotifications.isEmpty())
         postLastNightAndNext()
         manager.cancel(AwarenessNotifier.notificationId("Lombardia"))
-        AwarenessNotifier.refresh(context, mapOf("Lombardia" to nextNightOnly), nextNoon)
+        AwarenessNotifier.refresh(context, mapOf("Lombardia" to says(nextNightOnly)), nextNoon)
+        assertTrue(shadowOf(manager).allNotifications.isEmpty())
+    }
+
+    private fun says(awareness: PlaceAwareness) = AwarenessStanding.Says(awareness)
+
+    private val nextMorning: Instant = Instant.parse("2026-12-05T06:00:00Z")
+
+    /**
+     * The review of 8 dic 2026, point 5: a rewrite says what the notification said, less what is
+     * over. A phenomenon it did not carry, or a level above the one it carried, is news, and news
+     * comes with a sound or not at all.
+     */
+    @Test
+    fun `a rewrite adds no phenomenon and no level the notification did not carry`() {
+        postLastNightAndNext()
+        val wind = hazard(WIND, ORANGE, onset = "2026-12-05T08:00:00Z", expires = "2026-12-05T20:00:00Z")
+        val fogOrange = HazardAwareness(
+            FOG, nextNightOnly.hazards.single().windows + AwarenessWindow(
+                ORANGE, Instant.parse("2026-12-05T14:00:00Z"), Instant.parse("2026-12-05T18:00:00Z")
+            )
+        )
+        AwarenessNotifier.refresh(context, mapOf("Lombardia" to says(place(fogOrange, wind))), nextMorning)
+        assertEquals("Livello giallo · Lombardia", title())
+        assertFalse(expanded(), expanded().contains("Vento"))
+        assertFalse(expanded(), expanded().contains("arancione"))
+        assertEquals(mapOf(FOG to YELLOW), AwarenessNotifier.carried(posted()))
+    }
+
+    /**
+     * The review of 8 dic 2026, point 4: a region with entries the app could not read keeps its
+     * notification as it was.
+     */
+    @Test
+    fun `a region not read keeps its notification as it is`() {
+        postLastNightAndNext()
+        val first = expanded()
+        AwarenessNotifier.refresh(context, mapOf("Lombardia" to AwarenessStanding.Unread), nextMorning)
+        assertEquals(first, expanded())
+    }
+
+    /**
+     * The review of 8 dic 2026, point 7: a region no followed place is in any more is not read,
+     * and its notification goes.
+     */
+    @Test
+    fun `a region no longer read loses its notification when it is due`() {
+        postLastNightAndNext()
+        AwarenessNotifier.refresh(context, emptyMap(), tenForty)
+        assertEquals(1, shadowOf(manager).allNotifications.size)
+        AwarenessNotifier.refresh(context, emptyMap(), nextMorning)
+        assertTrue(shadowOf(manager).allNotifications.isEmpty())
+    }
+
+    /**
+     * The review of 8 dic 2026, point 3: the orange channel muted, a yellow in the shade, an
+     * orange added to its fog. The orange is not written in, and does not take the yellow away
+     * with it.
+     */
+    @Test
+    fun `a muted channel neither enters a rewrite nor takes the kept level away`() {
+        post(place(hazard(FOG, ORANGE), hazard(WIND)))
+        manager.getNotificationChannel(AwarenessNotifier.CHANNEL_HIGH).let {
+            it.importance = NotificationManager.IMPORTANCE_NONE
+            manager.createNotificationChannel(it)
+        }
+        AwarenessNotifier.refresh(
+            context, mapOf("Lombardia" to says(place(hazard(FOG, ORANGE), hazard(WIND)))), nextMorning
+        )
+        assertEquals("Livello giallo · Lombardia", title())
+        assertTrue(expanded(), expanded().contains("Vento"))
+        assertFalse(expanded(), expanded().contains("Nebbia"))
+        // Nothing left on an open channel: it goes.
+        AwarenessNotifier.refresh(
+            context, mapOf("Lombardia" to says(place(hazard(FOG, ORANGE)))), nextMorning.plusSeconds(86_400)
+        )
         assertTrue(shadowOf(manager).allNotifications.isEmpty())
     }
 

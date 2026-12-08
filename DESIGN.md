@@ -4532,15 +4532,27 @@ notification to remove. What changed is **when** they speak:
   Protezione Civile's at the midnight closing its last graded day. The timer is the system's,
   so nothing of the app wakes for it, and the rewrite rides on the job's run: no wake-up of its
   own. Between midnight and the first run after it the old words stand; it is night.
+  What a rewrite may say (8 dic 2026, the review): **only what it said**, less what is over. The
+  Aeronautica's carries the phenomena it told, each at its level, and a phenomenon it did not
+  carry, or a higher level, is news, which comes with a sound or not at all. **The reader's
+  channels**: a level on a channel they muted is not written in, and does not take away the
+  level they kept (the Aeronautica's is written without it; the Protezione Civile's, whose grid
+  cannot be drawn without its highest level, stays as it is until its midnight). **A region not
+  read** (entries the app could not read) keeps its notification as it was: the source fails
+  closed. **A place no longer followed** is not read any more, and its notification goes when it
+  is due. The Protezione Civile's notification is filed under the place's own tag: until that
+  day the id alone said whose, `3000 + id % 1000`, and two places could write over each other.
 - **Every other notification leaves when what it says is over** (7 dic 2026, the committente),
   on the same system timer, so nothing of the app wakes for it: «In arrivo» (rain, storm, gale,
   heat) at the end of its run of hours, and an open-ended run (the data stop before the
   weather does) at the end of the forecast in hand; the morning summary at the midnight closing
   its day; the evening one at the midnight that starts the day it is about, when that day's
   morning summary takes over. The reader's rules: one on today at midnight, one on tomorrow at
-  the midnight closing tomorrow, one on the next hours at the end of the half-day it spoke in,
-  one with hours of its own at the end of the band (the sunset, for «con la luce»), except a
-  rule on a day's facts, which stays for its date: «domani gelo» said in a 7–9 band is still
+  the midnight closing tomorrow, one on the next hours at the end of the hours it read (8 dic
+  2026: `next_6h` said at 11:50 reads 11 to 16 and goes at 17:00; until then the end of the
+  half-day it spoke in, which took it away at noon with the rain still ahead), one with hours
+  of its own at the end of the band (the sunset, for «con la luce»), except a rule on a day's
+  facts, which stays for its date: «domani gelo» said in a 7–9 band is still
   tomorrow's at ten. A rule on the conditions of now (`current.*`, «vento oltre 50 km/h») has
   no hour: its notification is taken away at the run that finds the condition false again,
   when its latch re-arms, and only the one posted for that place. A sky reminder at the end of

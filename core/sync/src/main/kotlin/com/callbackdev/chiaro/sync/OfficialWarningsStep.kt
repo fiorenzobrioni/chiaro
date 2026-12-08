@@ -59,7 +59,14 @@ class OfficialWarningsStep(private val context: Context) {
         val activeZone = index.locate(active.coordinates, active.admin3)
         val anyoneGraded = activeZone != null ||
             others.any { index.locate(it.coordinates, it.admin3) != null }
-        if (!anyoneGraded) return
+        if (!anyoneGraded) {
+            // No place left in a graded zone: a notification still in the shade for one that was
+            // has nothing to keep it true, and goes when it is due (8 dic 2026).
+            if (notifiers != null && settings.officialWarnings) {
+                notifiers.refreshOfficialWarnings(emptyList(), now.atZone(source.zone).toLocalDate(), source.zone)
+            }
+            return
+        }
 
         val store = ServiceLocator.warningStore(context)
         val state = store.state(source.id).first()

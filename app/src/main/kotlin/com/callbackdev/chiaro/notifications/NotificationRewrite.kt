@@ -62,6 +62,16 @@ internal object NotificationRewrite {
     }.getOrDefault(emptyMap())
 
     /**
+     * The same, for the notifications filed under a tag of their own, by tag (8 dic 2026: the
+     * Protezione Civile's, one per place).
+     */
+    fun shownTagged(context: Context): Map<String, Notification> = runCatching {
+        context.getSystemService(NotificationManager::class.java)?.activeNotifications.orEmpty()
+            .mapNotNull { posted -> posted.tag?.let { it to posted.notification } }
+            .toMap()
+    }.getOrDefault(emptyMap())
+
+    /**
      * A rewrite is a correction of words, not news: no sound, no heads-up, a red included, and
      * under the time the reader was first told, so it neither rings nor climbs the shade.
      */

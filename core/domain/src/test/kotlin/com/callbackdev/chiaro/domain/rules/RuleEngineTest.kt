@@ -404,10 +404,26 @@ class RuleEngineTest {
         assertEquals(day("2023-10-28T00:00"), evaluate(uv).triggers.single().until)
         val mild = rule(RuleCondition("tomorrow.high_c", RuleOp.GTE, 15.0))
         assertEquals(day("2023-10-29T00:00"), evaluate(mild).triggers.single().until)
-        // The next hours: the end of the half-day it was said in.
+        // The next hours: the end of the hours it read (8 dic 2026), the hour under way counted:
+        // at 14:30 the six from 14 to 19, over at 20:00; at 11:50 from 11 to 16, over at 17:00,
+        // and no more at noon with the rain still ahead.
         val warm = rule(RuleCondition("next_6h.temp_c_max", RuleOp.GTE, 19.0))
-        assertEquals(day("2023-10-28T00:00"), evaluate(warm).triggers.single().until)
-        assertEquals(day("2023-10-27T12:00"), evaluate(warm, at = now.withHour(10)).triggers.single().until)
+        assertEquals(day("2023-10-27T20:00"), evaluate(warm).triggers.single().until)
+        assertEquals(
+            day("2023-10-27T17:00"),
+            evaluate(warm, at = now.withHour(11).withMinute(50)).triggers.single().until
+        )
+        // The longest window it reads, and a day it reads beside them holds it to that day.
+        val both = rule(
+            RuleCondition("next_6h.temp_c_max", RuleOp.GTE, 19.0),
+            RuleCondition("next_12h.temp_c_max", RuleOp.GTE, 19.0)
+        )
+        assertEquals(day("2023-10-28T02:00"), evaluate(both).triggers.single().until)
+        val withToday = rule(
+            RuleCondition("next_6h.temp_c_max", RuleOp.GTE, 19.0),
+            RuleCondition("today.uv_max", RuleOp.GTE, 1.0)
+        )
+        assertEquals(day("2023-10-28T00:00"), evaluate(withToday).triggers.single().until)
         // Hours of the reader's own: the end of the band, across midnight included.
         val inBand = rule(RuleCondition("current.temp_c", RuleOp.GT, 15.0), window = band(7, 9))
         assertEquals(day("2023-10-27T09:00"), evaluate(inBand, at = now.withHour(8)).triggers.single().until)

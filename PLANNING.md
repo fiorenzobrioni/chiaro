@@ -587,11 +587,13 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   dell'Aeronautica resta sulla pagina della posizione»): con un livello per la regione della
   posizione, un trascinamento su un'altra pagina (all'estero, o in un'altra regione) e il ritorno
   sulla posizione: la card c'è, senza toccare niente e senza passare da Avvisi.
-- [ ] **Due luoghi in una casella di notifica della Protezione Civile** (qui sotto, 8 dic 2026, «La
+- [x] **Due luoghi in una casella di notifica della Protezione Civile** (qui sotto, 8 dic 2026, «La
   review»): l'id è `3000 + id % 1000` e la posizione è 3000, così due luoghi con lo stesso resto
   (o un luogo con l'id che finisce in 000 e la posizione) si scrivono sopra, e la riscrittura del
   7 dic toglie o riscrive la notifica dell'uno con i livelli dell'altro. C'era da prima; da decidere
   un id senza collisioni, con quel che resta nel pannello all'aggiornamento.
+  Chiusa l'8 dic 2026 (qui sotto, «I sette punti della review, uno per uno», punto 2): ogni luogo
+  ha la sua etichetta, e una notifica sotto il vecchio id passa sotto la sua alla prima riscrittura.
 
 ### Da decidere: se e quando
 
@@ -1174,3 +1176,74 @@ Una cosa di prima, non fatta: gli id delle notifiche della Protezione Civile si 
 (`3000 + id % 1000`, la posizione a 3000), e la riscrittura del 7 dic agisce sulla notifica
 sbagliata. Il cambio di oggi lo allarga appena: la posizione ora si riscrive anche con un'altra
 pagina attiva, e si scontra solo con un luogo il cui id finisce in 000. La casella è in «Aperto».
+
+## I sette punti della review, uno per uno (committente, 8 dic 2026)
+
+Il committente, dopo «La review» qui sopra: «Sì, verifica i punti della review uno per uno e
+correggi». Sono i sette punti che la review aveva seguito fino alle notifiche del 7 dic, fuori dal
+cambio della card. Verificati nel codice: sei veri, corretti; uno no, con un test che lo tiene.
+
+1. **Una regola sulle prossime ore se ne andava a mezza giornata.** Detta alle 11:50 per la
+   pioggia alle 14, la sua scadenza era mezzogiorno: dieci minuti nel pannello, e nessuna voce fino
+   al giro dopo del job. Ora se ne va **alla fine delle ore che ha letto** (`RuleEngine.readEnd`):
+   `next_6h` alle 11:50 legge dalle 11 alle 16, e va alle 17:00; con un fatto del giorno accanto,
+   alla più lontana delle due fini. L'impronta resta di mezza giornata: una voce la mattina e una il
+   pomeriggio, come prima. **Cambia** la regola 3 di «Ogni notifica se ne va quando quel che dice è
+   finito» (7 dic 2026, qui sopra: «sulle prossime ore alla fine della mezza giornata in cui ha
+   parlato») e la prima voce di «Riletti, e lasciati come sono» in «La review delle notifiche di
+   oggi» (7 dic 2026, qui sopra): «l'ora o meno senza notifica» era la notifica tolta con la pioggia
+   ancora davanti.
+2. **Due luoghi in una casella della Protezione Civile.** Ogni luogo ha ora la sua etichetta
+   (`notify(tag, id)`, `warning:` più la chiave del luogo, `OfficialWarningNotifier.tagOf`) e lo
+   stesso id: la notifica di un luogo non si scrive più sopra quella di un altro. Quel che è nel
+   pannello all'aggiornamento, sotto il vecchio id (`legacyId`), è di un luogo solo se nessun altro
+   luogo seguito ha lo stesso id; allora alla prima riscrittura passa sotto l'etichetta, e se ne
+   è già arrivata una nuova la vecchia si toglie. Con due luoghi sullo stesso vecchio id non si
+   sa di chi sia: resta com'è fino alla sua mezzanotte. La casella in «Aperto» è chiusa.
+3. **Un canale silenziato toglieva il livello tenuto.** Arancione silenziato, giallo tenuto: una
+   nebbia gialla nel pannello a cui la lettura aggiungeva un vento arancione si riscriveva sul
+   canale arancione, la pubblicazione falliva, e la notifica si toglieva. Ora la riscrittura
+   dell'Aeronautica **non scrive i livelli dei canali silenziati** e tiene il resto; quella della
+   Protezione Civile, la cui griglia non si disegna senza il livello più alto, con il più alto
+   silenziato e un altro aperto **resta com'è** fino alla sua mezzanotte. Senza niente su un
+   canale aperto se ne va, come senza niente da dire.
+4. **Una regione non letta diventava silenzio.** Con le voci di una regione illeggibili, la
+   riscrittura trovava «niente da dire» e toglieva la notifica, un arancione compreso. Ora
+   `AwarenessEngine.rewriteOf` risponde **«non letta»** (`AwarenessStanding.Unread`) e la notifica
+   resta com'era, fino alla sua fine o a una lettura che la legga: la fonte fallisce chiusa, come
+   a schermo.
+5. **Una riscrittura da una lettura vecchia.** L'annuncio scarta una lettura di più di sei ore
+   (un livello può essere stato ritirato), la riscrittura no, e poteva scrivere fenomeni mai
+   annunciati. Scelto di **non** saltare la riscrittura sulla lettura vecchia: la notifica nel
+   pannello dice comunque quel che diceva, e saltarla la lascerebbe con «oggi» di ieri, il
+   problema del 7 dic. Ora una riscrittura dice **solo quel che la notifica diceva**, meno quel che
+   è finito: la notifica porta i fenomeni detti con il loro livello (un extra), e un fenomeno che
+   non portava o un livello più alto sono una notizia, che arriva con il suo suono o non arriva.
+   Vale per ogni lettura, vecchia o no. Una notifica pubblicata prima di oggi, senza l'extra, si
+   riscrive come prima una volta, e da lì lo porta.
+6. **La luce dopo mezzanotte**, dove il sole tramonta dopo le 24: la review diceva che la fine
+   trovata fosse il tramonto della notte dopo. **Non è così**: il tramonto si cerca dall'inizio
+   della data (`AstronomyEngine.crossing` parte dalla sua mezzanotte), e il primo che trova è
+   quello della notte in cui si è. Un test a 65,5°N al solstizio (il sole sotto l'orizzonte per poco
+   più di un'ora verso l'una) lo tiene: la luce delle 00:05 finisce al tramonto di quella notte, e
+   la luce della sera alla mezzanotte, dove comincia l'occorrenza del giorno dopo. Niente cambia
+   nel codice.
+7. **Le notifiche di un luogo o di una regione non più seguiti.** La riscrittura passava solo per
+   i luoghi seguiti e le regioni lette: una notifica di un luogo tolto, o di una regione da cui la
+   posizione è uscita, restava con «oggi» di ieri fino alla sua fine. Ora, quando è da riscrivere,
+   se ne va: niente la legge più, e niente la può tenere vera. Anche quando non resta nessun luogo
+   in Italia, o in una zona della Protezione Civile: prima il passo si fermava prima di riscrivere.
+
+**Nessuna misura**: presentazione e notifiche, niente di nuovo sul tempo. **Nessuna richiesta in
+più**: il peso resta 9.1 chiamate a fetch.
+
+**Verificato**: `RuleEngineTest` (la fine delle prossime ore, con un fatto del giorno accanto),
+`OfficialWarningNotifierTest` (un luogo per etichetta, due luoghi con lo stesso resto, il vecchio id
+spostato sotto l'etichetta, il canale più alto silenziato, il luogo non più seguito),
+`AwarenessNotifierTest` (niente fenomeni né livelli non portati, la regione non letta, la regione non
+più letta, il canale silenziato), `AwarenessEngineTest` (`rewriteOf`, `only`), `RuleWindowTest` (la
+luce dopo mezzanotte a 65,5°N), `AwarenessStepTest` e `OfficialWarningsStepTest` (nessun luogo
+rimasto). I quattro test dei punti 3, 4 e 5 falliscono senza la correzione. La suite intera; il lint
+lo fa la CI. Sul telefono si vede con le caselle che ci sono già in «Aperto», «Le notifiche degli
+avvisi restano vere nel pannello» e «Le altre notifiche se ne vanno alla loro ora». DESIGN §8.17b e
+il CHANGELOG lo dicono.

@@ -160,6 +160,41 @@ data class PlaceAwareness(
 
     /** A region that was read, whole, and has nothing ahead: «nothing reported». */
     val quiet: Boolean get() = hazards.isEmpty() && !unread
+
+    /**
+     * The same, with only the windows [keep] lets through, and the phenomena left with one
+     * (8 dic 2026): what a notification written again may say, against what it said before and
+     * the channels the reader left open.
+     */
+    fun only(keep: (AwarenessHazard, WarningLevel) -> Boolean): PlaceAwareness {
+        val kept = hazards.mapNotNull { hazard ->
+            hazard.windows.filter { keep(hazard.hazard, it.level) }
+                .takeIf { it.isNotEmpty() }
+                ?.let { hazard.copy(windows = it) }
+        }
+        val levels = kept.flatMap { hazard -> hazard.windows.map { it.level } }.toSet()
+        return copy(hazards = kept, issuerTexts = issuerTexts.filter { it.level in levels })
+    }
+}
+
+/**
+ * What a region's notification still in the shade becomes when it is due to be written again
+ * (8 dic 2026, the review), from [AwarenessEngine.rewriteOf].
+ */
+sealed interface AwarenessStanding {
+
+    /** What it still has to say, at the reader's level ([AwarenessEngine.standing]). */
+    data class Says(val awareness: PlaceAwareness) : AwarenessStanding
+
+    /** Nothing left at the reader's level: it goes. */
+    data object Over : AwarenessStanding
+
+    /**
+     * The region has entries the app could not read: the notification stays as it is, until
+     * its own end or a reading that can. The source fails closed, and a rewrite from the part
+     * that was read would make the part that was not a silence.
+     */
+    data object Unread : AwarenessStanding
 }
 
 /**
@@ -349,12 +384,27 @@ object AwarenessEngine {
      * The reading in hand even when it is old: its notices hold until their own hours, and
      * what is written again is what the notification already said, told from now and less
      * what is over. What is new in it is [notificationFor]'s to say, with a sound, once a
-     * look has confirmed it.
+     * look has confirmed it: the notifier keeps a rewrite to what the notification carried
+     * (8 dic 2026; until then this was only said here, and a rewrite could add a phenomenon,
+     * or a level, that no notification had told).
      */
     fun standing(feed: AwarenessFeed?, region: String, minLevel: WarningLevel, now: Instant): PlaceAwareness? {
         val read = forPlace(feed, region, now) ?: return null
         val from = maxOf(minLevel, WarningLevel.YELLOW)
         return read.copy(hazards = read.hazards.filter { it.level >= from }).takeIf { it.hazards.isNotEmpty() }
+    }
+
+    /**
+     * What the notification of [region], a region [feed] covers, becomes at a rewrite (8 dic
+     * 2026, the review): [standing], unless the region has entries the app could not read.
+     * Then it is [AwarenessStanding.Unread], and stays as it is: until that day [standing]
+     * read what it could, a region read in no part had nothing left, and its notification,
+     * an orange included, went as if the issuer had withdrawn it.
+     */
+    fun rewriteOf(feed: AwarenessFeed, region: String, minLevel: WarningLevel, now: Instant): AwarenessStanding {
+        val code = AwarenessAreas.codeOf(region)
+        if (code != null && code in feed.unread) return AwarenessStanding.Unread
+        return standing(feed, region, minLevel, now)?.let(AwarenessStanding::Says) ?: AwarenessStanding.Over
     }
 
     /**

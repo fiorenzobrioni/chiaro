@@ -130,6 +130,11 @@ class OfficialWarningsStepTest {
         run(city = lugano, at = sept9.atTime(16, 0))
         assertEquals(emptyList<WarningFetchState>(), source.calls)
         assertEquals(0, notifiers.warnings.size)
+        // No place left to read (8 dic 2026): a notification still in the shade for one that
+        // was graded is handed over with nothing to keep it, and goes when it is due.
+        assertEquals(emptyList<Pair<City, PlaceWarnings?>>(), notifiers.rewritten.single().first)
+        run(city = lugano, at = sept9.atTime(16, 10), silent = true)
+        assertEquals(1, notifiers.rewritten.size)
     }
 
     @Test
