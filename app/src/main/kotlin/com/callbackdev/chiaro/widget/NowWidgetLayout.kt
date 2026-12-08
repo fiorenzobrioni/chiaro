@@ -278,18 +278,19 @@ internal fun nowRowHeroSp(
  *
  * Until that day it was the number's own line box, centred on it: the drawing was the
  * number's companion at the number's optical size, and on the committente's 96 dp row that
- * made a 35 dp drawing beside a 29 dp «6». Now the drawing's ink is given the height between
- * the place and the number's baseline: its top [NowGlyphPlaceAir] under the place's line, its
- * foot [NowGlyphBaselineDrop] under the figures' baseline, where a cloud's flat foot reads as
- * standing on the same ground as the digits. The box is that ink over [NowGlyphInk], the share
- * of its box every drawing is normalised to.
+ * made a 35 dp drawing beside a 29 dp «6». Now the drawing is sized on the height between the
+ * place and the number's baseline: an ink from [NowGlyphPlaceAir] under the place's line to
+ * [NowGlyphBaselineDrop] under the figures' baseline, over [NowGlyphInk], the share of its box
+ * every drawing is normalised to. That band sizes the drawing and no longer places it: since
+ * the evening of the same day the box is centred on the figures ([nowRowGlyphBottom]), so the
+ * ink stands a little lower than the band, never higher.
  *
  * On the reference 85 dp row 42.0 dp (38.3 until then) beside the same 29.0 sp number; on the
  * committente's 96 dp row 57.9 beside 34 sp (52.1 beside 39.5): the ink 1.65 times the
  * figures' height, where it was 1.2 (35 dp beside a 29 dp «6», on his screenshot). The
  * drawing stands out of the row's flow, over the
- * leading column ([nowRowGlyphBottom]): its box reaches into the place's line, where a box has
- * only its own empty margin.
+ * leading column ([nowRowGlyphBottom]): its box may reach into the place's line, where a box
+ * has only its own empty margin.
  *
  * Never wider than the line leaves beside the widest number this card prints, never lower
  * than the column's foot, and never smaller than the number's line box ([nowRowGlyph]). Old data's number stands higher (its marker under it), so its
@@ -308,9 +309,35 @@ internal fun nowRowGlyphSize(
 ): Dp = nowRowGlyph(size, fontScale, stale, cardBottom, face).size
 
 /**
- * Where the glyph's box ends over the foot of the leading column: its ink's foot
- * [NowGlyphBaselineDrop] under the number's baseline, less the empty margin a drawing keeps
- * under its ink ([NowGlyphInkTop], the same as over it).
+ * Where the glyph's box ends over the foot of the leading column: **the box centred on the
+ * figures**, its middle half a capital over the number's baseline (committente, 8 dic 2026, on
+ * six screenshots of his four-by-one: «sembra un po' sfalsato verso il basso»), and never lower
+ * than the column's foot.
+ *
+ * Until then the box was placed as it is sized ([nowRowGlyphSize]), its ink's foot
+ * [NowGlyphBaselineDrop] under the baseline, so all the height the drawing has over the
+ * figures went upwards. Measured on his 96 dp row (2.35 px a dp, figures 56 px tall), the
+ * drawings' middle stood 10 to 11 px over the figures' on all six, about 4.5 dp; and a cloud,
+ * whose ink ends at 0.75 of its box where the sun's ends at 0.845 (measured on the shipped
+ * drawings), had its foot 6 px over the baseline: neither on the figures' ground nor centred on
+ * them, and the number read as dropped.
+ *
+ * **The number did not move**, which was the first thing asked: with a two-line sentence its
+ * baseline is the day's range's on the far edge to the pixel (338 px both, four cards of six),
+ * and it is the bottom margin that mirrors the top one ([rowMargin]); 4 dp up would have broken
+ * both. One rule for every drawing: the shipped drawings keep their body at the middle of
+ * their box (the sun, the sun with its clouds, the clear night, the cloud, the overcast sky:
+ * 0.50, measured on the drawables; the drops, the flakes and the fog's lines hang under it like
+ * a descender), so the glyph does not move with the weather. On the reference row the box goes
+ * 2.7 dp down, the sun's rays end 4.2 dp under the baseline and 15.2 over the card's edge, and
+ * their top stands 5.7 dp under the place's line; on his row 6.4 dp down, 7.9 under the
+ * baseline, 11.5 over the edge, 9.4 under the place.
+ *
+ * Where the column's foot stops it, it stands as low as the column lets it, its middle over the
+ * figures': the hours' card, whose column ends at the number's descent (its box ends there as it
+ * did), and a one-row card from about 100 dp up (on 340 × 101, 1.1 dp over the middle). The
+ * glyph that is the number's own line box ([nowRowGlyph]) stays centred on that line, which is
+ * 0.03 em over the figures' middle (0.7 dp at old data's 21 sp), and out of the place's line.
  */
 internal fun nowRowGlyphBottom(
     size: DpSize,
@@ -341,11 +368,16 @@ private fun nowRowGlyph(size: DpSize, fontScale: Float, stale: Boolean, cardBott
     val band = (overBaseline + NowGlyphBaselineDrop - NowGlyphPlaceAir) / NowGlyphInk
     val wide = nowLayout(size) == NowLayout.WIDE
     val byWidth = nowHeroLine(size, wide) - NowGlyphShift - IconTextGap - (sp * TempEmWidth * fontScale).dp
+    // No larger than a foot on the baseline's drop would fit over the column's foot: it binds
+    // where the column ends close under the number (the hours' card), and keeps those glyphs
+    // the size they had.
     val byFoot = (under - NowGlyphBaselineDrop) / NowGlyphInkTop
     val drawn = minOf(band, byWidth, byFoot)
     val line = face.line(sp, fontScale)
     return if (drawn >= line) {
-        RowGlyph(drawn, under - NowGlyphBaselineDrop - drawn * NowGlyphInkTop)
+        // The figures' middle over the column's foot, less half the box ([nowRowGlyphBottom]).
+        val figuresMiddle = under + (face.capEm * sp * fontScale / 2).dp
+        RowGlyph(drawn, (figuresMiddle - drawn / 2).coerceAtLeast(0.dp))
     } else {
         RowGlyph(line, (under - (face.bottomEm * sp * fontScale).dp).coerceAtLeast(0.dp))
     }
@@ -383,10 +415,12 @@ private fun nowRowUnderBaseline(
 internal val NowGlyphPlaceAir = 3.dp
 
 /**
- * How far the glyph's ink goes under the number's baseline: the foot of a cloud a little
- * under the digits' line, as a round figure's own overshoot is, so the two read as standing
- * on one ground. The drawings that go lower (rain's drops, fog's lines) hang under it like a
- * descender.
+ * How far under the number's baseline the band the glyph is sized on reaches
+ * ([nowRowGlyphSize]): a round figure's own overshoot. It placed the ink's foot too until the
+ * evening of 8 dic 2026, meant as a cloud standing on the digits' ground; a cloud's ink ends
+ * at 0.75 of its box, not the sun's 0.845, so its foot stood over the baseline instead, and the
+ * box is centred on the figures since ([nowRowGlyphBottom]). Kept for the size: the glyphs
+ * stay the size they were.
  */
 internal val NowGlyphBaselineDrop = 1.5.dp
 

@@ -200,10 +200,12 @@ sections are a normal size and live here alone.
   gives the place a little more room before the sentence takes the rest, so «Cavenago di Brianza»
   with the position mark no longer loses its last letters in a wider system font.
 - **A bigger weather icon on a single-row «At a glance».** The temperature now stops at the size
-  of the big numbers on the cards around it (34 sp), and the icon in front of it takes the height
-  from under the place to the number's baseline: on a tall four-by-one its drawing is now more
-  than one and a half times as tall as the figures, where it was barely taller. «At a glance» with
-  the hours grows its icon too.
+  of the big numbers on the cards around it (34 sp), and the icon in front of it is sized on the
+  height from under the place to the number's baseline: on a tall four-by-one its drawing is now
+  more than one and a half times as tall as the figures, where it was barely taller. It stands
+  centred on the figures, so a cloud no longer floats above a number that looks dropped; the
+  temperature keeps its place, on the same line as the day's high and low. «At a glance» with the
+  hours grows its icon too.
 - **A lighter degree sign on the widgets.** The degree after the big temperature is now a small
   ring at the top of the figures, a third of their height, instead of your phone's own «°», which
   stood almost half their height and as heavy as a figure. A screen reader still says «6°».

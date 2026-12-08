@@ -194,12 +194,13 @@ class WidgetRowMarginsTest {
     }
 
     /**
-     * The four-by-one's glyph is the band under the place (8 dic 2026, [nowRowGlyphSize]): its
-     * ink's top at least [NowGlyphPlaceAir] under the place's line, its foot [NowGlyphBaselineDrop]
-     * under the number's baseline, in front of the number, read where the views really stand.
+     * The four-by-one's glyph is sized on the band under the place ([nowRowGlyphSize]) and
+     * centred on the figures (8 dic 2026, [nowRowGlyphBottom]): its ink's top at least
+     * [NowGlyphPlaceAir] under the place's line, the box's middle on the middle of the figures'
+     * capitals, in front of the number, read where the views really stand.
      */
     @Test
-    fun `the glyph's ink stands between the place and the number's baseline`() {
+    fun `the glyph is centred on the figures, under the place`() {
         listOf(Committente, Reference, DpSize(340.dp, 82.dp)).forEach { size ->
             val read = card(size) { NowWidgetContent(atCavenago(WidgetKind.NOW), schemes, null) }
             val at = "at $size"
@@ -207,12 +208,13 @@ class WidgetRowMarginsTest {
             val number = read.lines.maxBy { it.sizePx }
             val glyph = read.drawings.filter { it.right <= number.left + 0.5f }.maxBy { it.height }
             val inkTop = glyph.top + glyph.height * NowGlyphInkTop
-            val inkFoot = glyph.bottom - glyph.height * NowGlyphInkTop
             assertTrue("$at: the ink at $inkTop, the place's line ends at ${place.bottom}", inkTop >= place.bottom + NowGlyphPlaceAir.value - 0.5f)
             // To a pixel in each of the two views (xhdpi: half a dp each): a padding reaches the
-            // launcher in whole pixels, and the baseline is a whole pixel too.
-            assertEquals("$at: the ink's foot", number.baseline + NowGlyphBaselineDrop.value, inkFoot, 1f)
+            // launcher in whole pixels, and the capitals' top and the baseline are whole pixels.
+            val figures = (number.capTop + number.baseline) / 2
+            assertEquals("$at: the box's middle", figures, (glyph.top + glyph.bottom) / 2, 1f)
             assertTrue("$at: a glyph of ${glyph.height} dp", glyph.height > number.bottom - number.capTop)
+            assertTrue("$at: the glyph's foot ${glyph.bottom} on the card", glyph.bottom <= size.height.value + 0.5f)
         }
     }
 

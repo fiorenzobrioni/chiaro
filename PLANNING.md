@@ -593,6 +593,11 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   come i loro, l'icona dalla riga del nome alla linea di base senza toccare il nome; i gradi un
   anello piccolo sulla cima delle cifre, anche su «In parole» e sul 4×2 con le ore; con i dati
   vecchi l'icona più piccola e intera; con TalkBack la temperatura letta «6°», una volta.
+- [ ] **L'icona centrata sulle cifre, sul telefono** (qui sotto, 8 dic 2026, «L'icona centrata sulle
+  cifre, il numero fermo»): «A colpo d'occhio» 4×1 con una nuvola, un sole e una pioggia, il centro
+  dell'icona sul centro delle cifre (stimato ~1 dp sotto), i raggi e le gocce sotto la linea di base
+  senza arrivare al bordo, più aria fra il nome e l'icona; con la frase su due righe massima e
+  minima ancora sulla linea di base del numero; il 4×2 con le ore com'era.
 - [x] **Due luoghi in una casella di notifica della Protezione Civile** (qui sotto, 8 dic 2026, «La
   review»): l'id è `3000 + id % 1000` e la posizione è 3000, così due luoghi con lo stesso resto
   (o un luogo con l'id che finisce in 000 e la posizione) si scrivono sopra, e la riscrittura del
@@ -1331,4 +1336,70 @@ prima; `WidgetReadingOrderTest`: «6°» letto una volta); le card disegnate e g
 340 × 85, 82 e 101 dp, due e tre celle, i dati vecchi, «−12°», «In parole» con e senza icona, il 4×2
 con le ore, le forme alte); `widgets.png` del README rigenerata, confrontata con quella di prima e
 guardata (le altre immagini non cambiano); la suite intera (4 063 test) e il lint, verdi. Da provare
+sul telefono: la casella in «Aperto».
+
+## L'icona centrata sulle cifre, il numero fermo (committente, 8 dic 2026)
+
+Il committente, con sei screenshot di «A colpo d'occhio» 4×1 (Hopedale, Wenzhou, La Clarita,
+Cavenago di Brianza, Londra, Numazu): «Il layout generale è ottimo. Solo ti curioso se pensi che
+alzare un attimo il testo della temperatura corrente lo renderà più centrato verticalmente con le
+icone meteo. Adesso sembra un po' sfalsato verso il basso. Cosa ne pensi onestamente? Verifica anche
+che rimanga graficamente corretta rispetto ai testi di destra». Il parere dato: lo sfalsamento c'è,
+ma va abbassata l'icona e non alzato il numero, con il confronto delle tre varianti (com'è, il
+numero 4 dp più su, l'icona 4 dp più giù) ricavato spostando i pixel dei suoi screenshot. «Procedi».
+
+**Misurato sugli screenshot** (la card 398 × 96 dp, 2,35 px a dp): le cifre alte 56 px, da 282 a
+338, il loro centro a 310; il centro dell'inchiostro delle icone fra 298 e 301,5 su tutte e sei,
+cioè 10–11 px (~4,5 dp) più in alto. La nuvola di Londra finisce a 332, 6 px **sopra** la linea di
+base: l'inchiostro di `mc3_cloudy` va dal 24,7% al 75,3% della scatola, mentre il piede era contato
+sull'84,5% del sole (misurato sui drawable). Così l'icona non era né posata sulla riga delle cifre né
+centrata su di loro, e il numero sembrava caduto. A destra: con la frase su due righe (Wenzhou, La
+Clarita, Londra, Numazu) la linea di base di massima e minima è a 338 px, come quella del numero;
+con una riga (Hopedale, Cavenago) la colonna di destra è centrata per conto suo, da 233 a 314. I due
+margini: la cima della «L» di «Londra» 19,75 dp sotto la cima della card, la linea di base del
+numero 20,6 dp sopra il fondo.
+
+**Deciso.**
+
+1. **Il numero non si muove.** Alzato di 4 dp, la sua linea di base si sarebbe staccata da quella di
+   massima e minima in quattro card su sei, due righe a 4 dp l'una dall'altra in fondo alla card, e
+   il margine basso non sarebbe più stato uguale all'alto (qui sopra, «Il margine basso come quello
+   alto, e il nome intero con il segno della posizione»): 59 px contro 46.
+2. **L'icona centrata sulle cifre** (`nowRowGlyphBottom`): il centro della sua scatola a mezza
+   maiuscola sopra la linea di base del numero, mai sotto il piede della colonna. **La misura non
+   cambia**: resta la fascia fra il nome e la linea di base della sezione qui sopra («Il numero al
+   tetto della famiglia, l'icona più grande e i gradi ad anello», punto 2), che d'ora in poi
+   dimensiona l'icona e non la posa più (`NowGlyphBaselineDrop` resta per la misura). Una regola
+   sola per tutti i disegni: il loro corpo sta a metà della scatola (il sole, il sole con le nuvole,
+   la notte serena, la nuvola, il coperto: 0,50, misurato sui drawable), e gocce, fiocchi e nebbia
+   pendono sotto come una discesa, così l'icona non si sposta con il tempo che fa. Sul riferimento
+   da 85 dp la scatola scende di 2,7 dp: i raggi del sole finiscono 4,2 dp sotto la linea di base e
+   15,2 sopra il bordo, la loro cima 5,7 dp sotto la riga del nome (era 3). Sui 96 dp del
+   committente scende di 6,4 dp: 7,9 sotto la linea di base, 11,5 sopra il bordo, 9,4 sotto il nome.
+3. **Dove il piede della colonna la ferma, sta più in basso che può**, con il centro un po' sopra
+   quello delle cifre: il 4×2 con le ore resta com'era (la sua colonna finisce alla discesa del
+   numero, e la scatola già ci si posava), e un 4×1 da circa 100 dp in su (su 340 × 101 il centro
+   1,1 dp sopra). L'icona che è la riga del numero (il testo grande sulle righe più basse) resta
+   centrata su quella riga, 0,03 em sopra il centro delle cifre.
+
+**Cosa aspettarsi sul telefono.** Sugli screenshot il numero sta ~0,85 dp più in alto di dove lo
+mette il calcolo (20,6 dp sopra il fondo contro i 19,75 del margine alto, il carattere del telefono
+contro la stima), e l'icona si posa sul numero calcolato: stimata ~1 dp (2 px) sotto il centro
+esatto delle cifre, contro i ~4,5 dp sopra di adesso. Non corretto: è un dp, e il confronto lo dirà
+il telefono (la casella in «Aperto»).
+
+**Nessuna misura dei dati**: presentazione. **Nessuna richiesta in più**: il peso resta 9.1
+chiamate a fetch.
+
+**Verificato**: `NowWidgetLayoutTest` (la scatola centrata sulle cifre a ogni misura, testo e età
+dei dati, o posata sul piede della colonna con il centro sopra quello delle cifre, mai sotto;
+l'inchiostro sempre almeno 3 dp sotto la riga del nome; i numeri del riferimento, dei 96 dp e dei 101
+qui sopra; le misure delle icone invariate); `TodayWidgetLayoutTest` (il 4×2 con le ore com'era, la
+scatola sul piede della colonna); sulle viste come le riceve un launcher (`WidgetRowMarginsTest`: il
+centro della scatola sul centro delle maiuscole delle cifre, a un pixel, su 398 × 96, 340 × 85 e
+340 × 82). Le card disegnate e guardate su 398 × 96 e 340 × 85 con nuvola, pioggia, neve, sole,
+sole con nuvola e nebbia: il centro dell'icona entro mezzo pixel (un quarto di dp) da quello delle
+cifre. `widgets.png` del README rigenerata, confrontata con quella di prima e guardata: cambia solo
+il 4×1 di «At a glance», il sole velato di Milano 2 px più giù e centrato sul «6» (prima 3,5 px
+sopra); il 4×2 con le ore resta identico. La suite intera (4 063 test) e il lint, verdi. Da provare
 sul telefono: la casella in «Aperto».
