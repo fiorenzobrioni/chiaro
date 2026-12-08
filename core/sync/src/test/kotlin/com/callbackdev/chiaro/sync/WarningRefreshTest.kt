@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
@@ -157,6 +158,27 @@ class WarningRefreshTest {
         first.join(10_000)
         // The first run ran it after itself: a second look, which the ten-minute pace alone
         // would not have let through.
+        assertEquals(2, transport.feedAsks)
+    }
+
+    /**
+     * The caller running is a page that leaves while it is in the network: the asks it took
+     * in are run all the same, because their callers have returned and nobody else has them.
+     */
+    @Test
+    fun `the asks taken in are run even when the caller running is cancelled`() = runBlocking {
+        onThePosition()
+        transport.feedAsks = 0
+        val hold = CountDownLatch(1)
+        val reached = CountDownLatch(1)
+        transport.hold = hold
+        transport.reached = reached
+        val page = CoroutineScope(Dispatchers.Default).launch { WarningRefresh.run(context, force = true) }
+        assertTrue(reached.await(10, TimeUnit.SECONDS))
+        WarningRefresh.run(context, force = true)
+        page.cancel()
+        hold.countDown()
+        page.join()
         assertEquals(2, transport.feedAsks)
     }
 

@@ -7,7 +7,9 @@ import com.callbackdev.chiaro.domain.model.notificationKey
 import com.callbackdev.chiaro.domain.warnings.AwarenessFetchPolicy
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
  * The bulletin, fetched because a SCREEN asked — not because the periodic job woke up.
@@ -46,7 +48,9 @@ import kotlinx.coroutines.flow.first
  * once more when it finds a mark, forced if any of the asks it absorbed was a pull. That
  * second pass is gated by the steps' own paces like the first, and touches the network where
  * the first would: for a region not yet read, for a pull (the head of a feed, 2 to 8 KB), and
- * for the bulletin's own conditional look on an afternoon whose bulletin is not out yet.
+ * for the bulletin's own conditional look on an afternoon whose bulletin is not out yet. It
+ * runs to its end even when the caller running it is cancelled meanwhile (a page that left):
+ * the asks it carries are of callers that have already returned, and nobody else holds them.
  */
 object WarningRefresh {
 
@@ -66,6 +70,8 @@ object WarningRefresh {
      */
     suspend fun run(context: Context, force: Boolean = false) {
         var ask: Boolean? = force
+        // Whether the pass carries other callers' asks, taken from the mark.
+        var carried = false
         while (ask != null) {
             val pull: Boolean = ask
             if (!running.compareAndSet(false, true)) {
@@ -75,10 +81,11 @@ object WarningRefresh {
                 // over: then the mark is this caller's to take back and run.
                 if (running.get()) return
                 ask = missed.getAndSet(null)
+                carried = true
                 continue
             }
             try {
-                fetch(context, pull)
+                if (carried) withContext(NonCancellable) { fetch(context, pull) } else fetch(context, pull)
                 // What came in while this run was going, as one more run.
                 ask = missed.getAndSet(null)
             } finally {
@@ -86,6 +93,7 @@ object WarningRefresh {
             }
             // A mark left between the read above and the release: this caller runs it too.
             if (ask == null) ask = missed.getAndSet(null)
+            carried = true
         }
     }
 

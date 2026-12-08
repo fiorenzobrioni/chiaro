@@ -583,6 +583,16 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   86,9 dp e il segno perde parte della discesa. Da decidere con il committente: il numero sotto il
   suo pavimento a quei testi, o altro.
 
+- [ ] **La card dell'Aeronautica sulla posizione, sul telefono** (qui sotto, 8 dic 2026, «La card
+  dell'Aeronautica resta sulla pagina della posizione»): con un livello per la regione della
+  posizione, un trascinamento su un'altra pagina (all'estero, o in un'altra regione) e il ritorno
+  sulla posizione: la card c'è, senza toccare niente e senza passare da Avvisi.
+- [ ] **Due luoghi in una casella di notifica della Protezione Civile** (qui sotto, 8 dic 2026, «La
+  review»): l'id è `3000 + id % 1000` e la posizione è 3000, così due luoghi con lo stesso resto
+  (o un luogo con l'id che finisce in 000 e la posizione) si scrivono sopra, e la riscrittura del
+  7 dic toglie o riscrive la notifica dell'uno con i livelli dell'altro. C'era da prima; da decidere
+  un id senza collisioni, con quel che resta nel pannello all'aggiornamento.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -1150,4 +1160,17 @@ stesso faceva il job dell'ora con una pagina salvata attiva: il «ogni tanto».
 `WarningRefreshTest` rifà il caso sul feed registrato del 4 dic e sull'indice vero: la posizione a
 Cavenago, un trascinamento su Lugano (prima: la lettura cancellata) e su Roma con il feed cambiato
 (prima: il solo Lazio), e un trascinamento durante un giro, che ora fa il suo. `CityStoreTest` dice
-quali sono i luoghi seguiti.
+quali sono i luoghi seguiti. I tre casi falliscono sul codice di prima.
+
+### La review
+
+Chiesta dal committente dopo il commit. Una cosa mia, corretta: il giro in più per le richieste
+assorbite girava nella coroutine di chi lo faceva, e se quella era cancellata nel frattempo (una
+pagina uscita mentre era in rete) il giro falliva subito e le richieste si perdevano lo stesso. Ora
+quel giro va fino in fondo (`NonCancellable`): le richieste che porta sono di chiamanti già
+tornati, e nessun altro le ha. Un test lo rifà, e fallisce senza la correzione.
+
+Una cosa di prima, non fatta: gli id delle notifiche della Protezione Civile si scontrano fra luoghi
+(`3000 + id % 1000`, la posizione a 3000), e la riscrittura del 7 dic agisce sulla notifica
+sbagliata. Il cambio di oggi lo allarga appena: la posizione ora si riscrive anche con un'altra
+pagina attiva, e si scontra solo con un luogo il cui id finisce in 000. La casella è in «Aperto».
