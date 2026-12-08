@@ -676,7 +676,8 @@ private fun ConditionGlyph(
  * is the one that can afford all three. Since 20 set 2026 the Now and Today cards set their
  * hero the same way, which costs this card nothing — there the number is 34 sp against a
  * 16 sp fact, here it is 26 to 64 against the same 16, and the rank is the distance.
- * One line, always — a temperature that wrapped would have stopped being a number.
+ * One line, always — a temperature that wrapped would have stopped being a number. Its
+ * degree is a ring of its own since 8 dic 2026 ([HeroFigure]).
  */
 @Composable
 private fun HeroTemperature(
@@ -685,16 +686,12 @@ private fun HeroTemperature(
     palette: WidgetPalette,
     sizeSp: Float
 ) {
-    Text(
+    HeroFigure(
         text = Formats.temperature(
             content.report.current.tempC, model.settings.units.temperature, glanceLocale()
         ),
-        style = TextStyle(
-            color = palette.primary,
-            fontSize = sizeSp.sp,
-            fontWeight = FontWeight.Bold
-        ),
-        maxLines = 1
+        sizeSp = sizeSp,
+        palette = palette
     )
 }
 

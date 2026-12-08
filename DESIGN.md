@@ -1729,9 +1729,11 @@ tipografia»). The measuring above no longer runs on the Now card and the Today 
 both lay their row out with the text card's numbers (`textLeadingColumn`, the number sized
 to the height by `textRowHeroSp`'s budget, the far edge filled by `textRowPlan`), the place
 on top at 16sp, under it the glyph and the Bold number on one line, the day's high and low
-with their ↑ ↓ marks. The glyph is the number's own line box (38.3dp beside 29.0sp on the
-reference 85dp row since 8 dic 2026; 43.9 beside 33.2 from 7 dic, 51.9 beside 39.3 until then), so it takes no width from the place's column and no height from the
-row: «Cavenago di Brianza» prints whole on the four-by-one, where the full-height glyph had
+with their ↑ ↓ marks. The glyph stands in front of the number, its ink from under the place
+to the number's baseline (42.0dp beside 29.0sp on the reference 85dp row since the evening of
+8 dic 2026, below; until then the number's own line box: 38.3 beside 29.0 that morning, 43.9
+beside 33.2 from 7 dic, 51.9 beside 39.3 before), so it takes no width from the place's column
+and no height from the row: «Cavenago di Brianza» prints whole on the four-by-one, where the full-height glyph had
 cut it to «Cavenago di Bri…». The card's leading inset is the glyph's 4dp, and every line of
 words pays 10 back, so the place's first letter stands on the words' 14dp edge. **The glyph
 stands 6dp further in than the inset** (`NowGlyphShift`, 16 nov 2026, committente, with the
@@ -1793,6 +1795,24 @@ keeps its number (33.2sp, `cardBottom = false`); the Now card's form is decided 
 budget, so three cells stay the place and the number. The text card's optional glyph follows its
 own rule into the air the smaller number leaves, and three cells now draw it.
 
+**A one-row card's number stops at the family's hero, and its glyph takes the height under the
+place** (`NowRowHeroMax`, `nowRowGlyphSize`, 8 dic 2026, committente, with the four-by-one over the
+family's cards: «la temperatura attuale mi sembra troppo grande da soffocare l'icona del meteo»).
+Measured on his screenshot (398 × 96dp): the number at ~39.5sp, its «6» 29dp tall, the sun's ink
+~35dp, 1.2 times the figures; the family's big numbers beside it at 34sp. The number on the Now
+card's one-row forms now stops at the family's hero (`WidgetType.Hero`, 34sp), and the glyph is
+the band between the place's line and the baseline: its ink's top 3dp under the place's line
+(`NowGlyphPlaceAir`), its foot 1.5dp under the baseline (`NowGlyphBaselineDrop`, where a drawing's
+foot reads as standing on the line), sized by the drawings' ink, 69% of the box from 15.5% to
+84.5%. On his row 57.9dp beside 34sp (52.1 beside 39.5 would have been the same rule on the old
+number), the ink 1.65 times the figures' height; on the reference 85dp row 42.0 beside 29.0, where
+the height already set the number and only the glyph grows. Capped by the line's width (two cells
+of a 101dp row: 55.6) and by the column's foot, and **never smaller than the number's line box**:
+where the band is shorter (old data on a low row, a large font scale) the glyph is that line,
+centred on it, as before. The text card is not touched: its icon is optional and its rule is that
+switching it on never changes a word or a number (20 set 2026), so its number keeps its 44sp
+ceiling. The hours' card's hero takes the same rule over its number's line (48.4dp, from 43.9).
+
 **The place is the card's label** (7 dic 2026, committente, the same day: «scrivere in bianco
 pieno il nome della località»). Every card of the family writes a label at its top in the strong
 ink, and a home screen reads them as one voice; Chiaro's place, the first words on its cards, was
@@ -1828,6 +1848,24 @@ strip's own hours stay Regular for the same reason — seven bold figures under 
 is two heroes. The re-measure the change owes: Bold costs +2.3% of Medium's advance in
 Google Sans and +2.0% in Inter over «−12°», ~1.5dp at 34sp, which the Now card's 66dp
 number column absorbs (`TemperatureColumnMin`).
+
+**The hero's degree is a ring a third of the figures' height** (`DegreeRingShare`, `HeroFigure`,
+8 dic 2026, committente: «il pallino indicativo dei gradi nella temperatura attuale mi sembra
+grande… sembra un po' massiccio»). A widget is set in the phone's face, and on his phone its «°»
+stood at 48% of the figures' height with a stroke of 11px against the «6»'s 14: a second figure in
+miniature. The launcher's own weather card beside it draws 38%, Google Sans 34%. The figures are
+now a text and the degree a drawn ring after them, on every card's hero (the Now card, the text
+card, the Today card's hero row): its top on the figures' top, 36% of their height, its stroke a
+quarter of its width, 4% of an em of air before it (`DegreeRingGapEm`), tinted with the figures'
+ink. A ring and not the font's sign in a lighter weight, because only a drawing stands at the same
+place and the same proportion on every phone; it is placed by the phone's own bold face, measured at
+1000px (`widgetHeroFace`: at 100px an «H» reads in whole pixels, 0.72em where Roboto's is 0.711).
+A screen reader hears the figures' description, the whole temperature («6°»), and nothing from
+the ring. The figures stay Bold: the lighter number he asked about would have stood thinner than
+the family's 34sp Bold numbers on the same screen (stroke over height, measured on his screenshot:
+0.21 here and on the family's cards, 0.17 on the launcher's). Only the hero: at 16sp the font's
+own sign is in proportion (the day's high and low, the hours). `WidgetRowMarginsTest` draws the
+cards and measures the ring's top and side on the real views, to a pixel.
 
 **The day's high and low are sorted by their marks where they have them** (20 set 2026).
 `DayRange` has two dresses and they no longer share an emphasis: with ↑ and ↓ in front of

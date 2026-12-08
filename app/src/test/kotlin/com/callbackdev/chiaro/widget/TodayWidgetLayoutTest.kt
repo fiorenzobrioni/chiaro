@@ -97,11 +97,15 @@ class TodayWidgetLayoutTest {
         assertEquals(62.16f, todayHeroBand(DpSize(340.dp, 175.dp), fontScale = 1f, rain = true).value, 0.05f)
         // The hero row at the band is the reference one-row card's budget, number and glyph,
         // before its bottom margin came to mirror its top one (8 dic 2026): this row has the
-        // hours under it, not the card's edge, so it keeps the number it had.
+        // hours under it, not the card's edge, so it keeps the number it had. Its glyph takes
+        // the band under the place down to the baseline, as the four-by-one's does since the
+        // same day: (34.87 + 1.5 − 3) / 0.69 = 48.36 dp, the number's line (43.88) until then.
         val hero = todayHeroSize(fourByTwo, 1f, rain = true)
         assertEquals(85f, hero.height.value, 0.05f)
         assertEquals(33.24f, nowRowHeroSp(hero, 1f, stale = false, cardBottom = false), 0.01f)
-        assertEquals(43.88f, nowRowGlyphSize(hero, 1f, stale = false, cardBottom = false).value, 0.05f)
+        assertEquals(48.36f, nowRowGlyphSize(hero, 1f, stale = false, cardBottom = false).value, 0.05f)
+        // Its box ends on the column's foot, the number's line's, so the row stays its height.
+        assertEquals(0f, nowRowGlyphBottom(hero, 1f, stale = false, cardBottom = false).value, 0.05f)
         assertTrue(nowRowHeroSp(hero, 1f, stale = false) < nowRowHeroSp(hero, 1f, stale = false, cardBottom = false))
         // And the number the card keeps is one it can draw.
         assertTrue(TodayHeroKeepSp <= nowRowHeroSp(hero, 1f, stale = false, cardBottom = false))

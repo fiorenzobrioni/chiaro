@@ -74,11 +74,13 @@ internal val TallMinHeight = 150.dp
  * - against the far edge the sentence, the warning and the day's range with its ↑ ↓,
  *   filled in the text card's order ([textRowPlan]).
  *
- * **What the glyph takes is the number's line, and nothing else.** It stands in front of
- * the number at the number's own line box (29.0 sp is 38.3 dp on the reference 85 dp row),
+ * **What the glyph takes is the height under the place, and no width the words need.** It
+ * stands in front of the number, its ink from the place's line to the number's baseline
+ * ([nowRowGlyphSize], 8 dic 2026: 42.0 dp on the reference 85 dp row, 57.9 on a 96 dp one),
  * so the place keeps its whole column and the sentence keeps its whole measure; the number
  * moves right by the glyph, its inset and its gap, which the 168 dp column has room for at
- * every number this app prints (6 + 44 + 8 + 70 for «−12°» is 128). The one thing that is not the
+ * every number this app prints (6 + 58 + 8 + 71 for «−12°» at 34 sp is 143, and the glyph is
+ * capped by the width where the line is shorter). The one thing that is not the
  * text card's is the warning: here it is the coloured chip, as on every card with a drawing
  * on it, and the column pays the chip's box for it ([warningBlock]).
  *
@@ -133,8 +135,11 @@ internal val NowGlyphEdgeGive = WidgetCardPadding - WidgetCardPaddingLeading
  * family's inset ([RowPlaceTop]) and the number's line, which is the glyph, from 51.9 dp to
  * 43.9, so the cloud's 9.2% is 4 dp and five would have left its ink at 13. Six put the
  * cloud's at 14.0, the snow's at 13.6, the drizzle's at 13.3, the sun's at 16.8; on the
- * 38.3 dp glyph the mirrored bottom margin leaves (8 dic 2026, [rowMargin]) the cloud's is at
- * 13.5. The reference row allows 48.0 sp by width and draws 29.0, two cells on a launcher's
+ * 38.3 dp glyph the mirrored bottom margin left that morning (8 dic 2026, [rowMargin]) the
+ * cloud's was at 13.5, and on the band under the place since that evening ([nowRowGlyphSize]:
+ * 42.0 dp on the reference row, 57.9 on a 96 dp one) it is at 13.9 and 15.3, the sun's at 16.5
+ * and 19.0: the margin grows with the drawing, so a larger glyph never reads as nearer the
+ * edge. The reference row allows 48.0 sp by width and draws 29.0, two cells on a launcher's
  * 82 dp row allow 37.1 and draw 26.2: only a two-cell card on a row taller than 93 dp pays.
  */
 internal val NowGlyphShift = 6.dp
@@ -169,10 +174,11 @@ private fun nowRowBareSp(
 }
 
 /**
- * The number with the glyph in front of it. The glyph is the number's line box, so a line
- * of *s* sp is `s × (TempEmWidth + 1.32) × fontScale` dp wide plus the gap; on the
- * reference four-cell card the width allows 48.0 sp and the height 29.0, which is the text
- * card's own number.
+ * The number with the glyph in front of it. The width is reckoned with a glyph the size of
+ * the number's line box, so a line of *s* sp is `s × (TempEmWidth + 1.32) × fontScale` dp
+ * wide plus the gap; on the reference four-cell card the width allows 48.0 sp and the
+ * height 29.0, which is the text card's own number. On a one-row card ([cardBottom]) the
+ * number stops at [NowRowHeroMax]; the glyph is sized afterwards ([nowRowGlyphSize]).
  */
 private fun nowGlyphLineSp(
     size: DpSize,
@@ -185,7 +191,28 @@ private fun nowGlyphLineSp(
     minOf(
         textSizeForLine(nowHeroRoom(size, fontScale, stale, cardBottom, face), fontScale),
         nowGlyphLineWidthSp(size, fontScale, wide)
-    ).coerceIn(rowHeroFloor(stale), TextHeroRowMax)
+    ).coerceIn(rowHeroFloor(stale), if (cardBottom) NowRowHeroMax else TextHeroRowMax)
+
+/**
+ * **A one-row card's number stops at the family's hero, and its glyph takes the rest**
+ * (committente, 8 dic 2026, with the four-by-one over the family's cards on his home screen:
+ * «la temperatura attuale mi sembra troppo grande da soffocare l'icona del meteo»).
+ *
+ * Measured on his screenshot (96 dp row): the number was 39.5 sp, its «6» 29 dp tall, the
+ * largest figure on a screen whose other cards print theirs at 34 sp («5.798», the same
+ * Bold); the drawing's ink 35 dp, the smallest drawing there, where the family's cards draw
+ * their rings at ~80. The family's grammar is a large drawing and a 34 sp number; this card
+ * had it the other way round, because the glyph was the number's line box and grew only with
+ * the number, so the height a taller row has went to the number alone.
+ *
+ * So on a one-row card with its glyph the number stops at [WidgetType.Hero], and the glyph is
+ * sized by the band under the place instead ([nowRowGlyphSize]). Nothing changes where the
+ * height already keeps the number under 34 sp: the reference 85 dp row prints 29.0 as before.
+ * The card without its glyph (the provider's narrowest grant) keeps [TextHeroRowMax]: there
+ * is no drawing to give the height to. The hours' card's row never reaches 34 sp
+ * ([TodayHeroBandMax]).
+ */
+internal const val NowRowHeroMax = WidgetType.Hero
 
 /** The largest number whose line, glyph in front, the width holds. */
 private fun nowGlyphLineWidthSp(size: DpSize, fontScale: Float, wide: Boolean): Float {
@@ -195,8 +222,9 @@ private fun nowGlyphLineWidthSp(size: DpSize, fontScale: Float, wide: Boolean): 
 }
 
 /**
- * Whether the row draws its glyph: where the glyph at the fresh number's size is at least
- * [NowGlyphMin] and the line still holds the widest number beside it. Every one-row grant
+ * Whether the row draws its glyph: where the fresh number's line is at least [NowGlyphMin]
+ * (the glyph is never smaller than that line, [nowRowGlyphSize]) and the line still holds the
+ * widest number beside it. Every one-row grant
  * from two cells up does (51 dp at 159 dp of width); the provider's 110 dp minimum does
  * not, and there the card is the place and the number — the number is what the card is
  * for, and the place is what makes a position card honest.
@@ -218,10 +246,11 @@ internal fun nowRowShowsIcon(
 
 /**
  * The smallest drawing the row puts in front of its number: the hour strip's own glyph,
- * the smallest sky these cards draw. A fresh card never comes near it (44 dp on the
- * reference row). It gates the fresh card only: a stale one on the reference row draws
- * 29.4 dp, the stale number's own line ([TextHeroStaleFloor]), so a glyph does not come and
- * go with the age of the data.
+ * the smallest sky these cards draw. A fresh card never comes near it (the reference row's
+ * number has a 38.3 dp line and draws a 42.0 dp glyph). It gates the fresh card only: a stale
+ * one on the reference row draws 29.8 dp, the band its marker leaves, more than the stale
+ * number's own line ([TextHeroStaleFloor]), so a glyph does not come and go with the age of
+ * the data.
  */
 internal val NowGlyphMin = 32.dp
 
@@ -243,19 +272,134 @@ internal fun nowRowHeroSp(
     }
 }
 
-/** The glyph in front of the number: the number's own line box in [face], or nothing. */
+/**
+ * **The glyph in front of the number: the band under the place, down to the number's
+ * baseline** (committente, 8 dic 2026, [NowRowHeroMax]), or nothing.
+ *
+ * Until that day it was the number's own line box, centred on it: the drawing was the
+ * number's companion at the number's optical size, and on the committente's 96 dp row that
+ * made a 35 dp drawing beside a 29 dp «6». Now the drawing's ink is given the height between
+ * the place and the number's baseline: its top [NowGlyphPlaceAir] under the place's line, its
+ * foot [NowGlyphBaselineDrop] under the figures' baseline, where a cloud's flat foot reads as
+ * standing on the same ground as the digits. The box is that ink over [NowGlyphInk], the share
+ * of its box every drawing is normalised to.
+ *
+ * On the reference 85 dp row 42.0 dp (38.3 until then) beside the same 29.0 sp number; on the
+ * committente's 96 dp row 57.9 beside 34 sp (52.1 beside 39.5): the ink 1.65 times the
+ * figures' height, where it was 1.2 (35 dp beside a 29 dp «6», on his screenshot). The
+ * drawing stands out of the row's flow, over the
+ * leading column ([nowRowGlyphBottom]): its box reaches into the place's line, where a box has
+ * only its own empty margin.
+ *
+ * Never wider than the line leaves beside the widest number this card prints, never lower
+ * than the column's foot, and never smaller than the number's line box ([nowRowGlyph]). Old data's number stands higher (its marker under it), so its
+ * band is shorter and its glyph smaller; it is drawn wherever the fresh card's is
+ * ([nowRowShowsIcon]), so a glyph does not come and go with the age of the data.
+ *
+ * The hours' card's row ([cardBottom] false) takes the same rule: its leading column wraps
+ * its content, so the number's line stands right under the place's.
+ */
 internal fun nowRowGlyphSize(
     size: DpSize,
     fontScale: Float,
     stale: Boolean,
     cardBottom: Boolean = true,
     face: RowFace = RobotoRowFace
-): Dp =
-    if (nowRowShowsIcon(size, fontScale, cardBottom, face)) {
-        face.line(nowRowHeroSp(size, fontScale, stale, cardBottom, face), fontScale)
+): Dp = nowRowGlyph(size, fontScale, stale, cardBottom, face).size
+
+/**
+ * Where the glyph's box ends over the foot of the leading column: its ink's foot
+ * [NowGlyphBaselineDrop] under the number's baseline, less the empty margin a drawing keeps
+ * under its ink ([NowGlyphInkTop], the same as over it).
+ */
+internal fun nowRowGlyphBottom(
+    size: DpSize,
+    fontScale: Float,
+    stale: Boolean,
+    cardBottom: Boolean = true,
+    face: RowFace = RobotoRowFace
+): Dp = nowRowGlyph(size, fontScale, stale, cardBottom, face).bottom
+
+private class RowGlyph(val size: Dp, val bottom: Dp)
+
+/**
+ * The glyph's box and its foot over the column's. **Never smaller than the number's line
+ * box**, the glyph this row drew until 8 dic 2026: where the band is shorter than that line
+ * (a large font on the shortest rows, where the column is already fuller than the card and
+ * the number stands at its floor right under the place) the row draws the glyph it drew,
+ * centred on the number's line.
+ */
+private fun nowRowGlyph(size: DpSize, fontScale: Float, stale: Boolean, cardBottom: Boolean, face: RowFace): RowGlyph {
+    if (!nowRowShowsIcon(size, fontScale, cardBottom, face)) return RowGlyph(0.dp, 0.dp)
+    val sp = nowRowHeroSp(size, fontScale, stale, cardBottom, face)
+    val under = nowRowUnderBaseline(size, fontScale, stale, cardBottom, face, sp)
+    val overBaseline = if (cardBottom) {
+        size.height - under - RowPlaceTop - face.line(TextFactSp, fontScale)
     } else {
-        0.dp
+        (face.topEm * sp * fontScale).dp
     }
+    val band = (overBaseline + NowGlyphBaselineDrop - NowGlyphPlaceAir) / NowGlyphInk
+    val wide = nowLayout(size) == NowLayout.WIDE
+    val byWidth = nowHeroLine(size, wide) - NowGlyphShift - IconTextGap - (sp * TempEmWidth * fontScale).dp
+    val byFoot = (under - NowGlyphBaselineDrop) / NowGlyphInkTop
+    val drawn = minOf(band, byWidth, byFoot)
+    val line = face.line(sp, fontScale)
+    return if (drawn >= line) {
+        RowGlyph(drawn, under - NowGlyphBaselineDrop - drawn * NowGlyphInkTop)
+    } else {
+        RowGlyph(line, (under - (face.bottomEm * sp * fontScale).dp).coerceAtLeast(0.dp))
+    }
+}
+
+/**
+ * How far the number's baseline stands over the foot of the leading column: the number's
+ * descent, the stale marker's line under it, and on a one-row card the air under the block
+ * ([nowRowAir]). Where the block is taller than the column under the place (old data on the
+ * shortest rows, the marker paid out of a number already at its floor) the column squeezes
+ * the air and the number's line stands right under the place's, so the baseline is the
+ * lower of the two.
+ */
+private fun nowRowUnderBaseline(
+    size: DpSize,
+    fontScale: Float,
+    stale: Boolean,
+    cardBottom: Boolean,
+    face: RowFace,
+    sp: Float
+): Dp {
+    val block = (face.bottomEm * sp * fontScale).dp +
+        (if (stale) face.line(StaleSp, fontScale) else 0.dp)
+    if (!cardBottom) return block
+    val planned = block + nowRowAir(size, fontScale, face)
+    val squeezed = size.height - RowPlaceTop - face.line(TextFactSp, fontScale) - (face.topEm * sp * fontScale).dp
+    return minOf(planned, squeezed)
+}
+
+/**
+ * The air between the place's line and the top of the glyph's ink: the line box already
+ * reaches ~1 dp under a descender, so a sun's top ray stands ~4 dp under the «g» of
+ * «Bergamo». One dp was measured on 7 dic 2026 and read as touching.
+ */
+internal val NowGlyphPlaceAir = 3.dp
+
+/**
+ * How far the glyph's ink goes under the number's baseline: the foot of a cloud a little
+ * under the digits' line, as a round figure's own overshoot is, so the two read as standing
+ * on one ground. The drawings that go lower (rain's drops, fog's lines) hang under it like a
+ * descender.
+ */
+internal val NowGlyphBaselineDrop = 1.5.dp
+
+/**
+ * The share of its box a drawing's ink takes: the importer's own target (`tools/icon_ink.py`,
+ * `TARGET`), 0.69, which on the sun, the sun with its clouds and the clear night is the ink's
+ * height to the hundredth (measured on the shipped drawings: 0.155 to 0.845 of the box). The
+ * other drawings are lower or flatter inside the same box.
+ */
+internal const val NowGlyphInk = 0.69f
+
+/** The empty margin over the ink of those drawings, and under it: (1 − [NowGlyphInk]) / 2. */
+internal const val NowGlyphInkTop = 0.155f
 
 /** The air under a one-row card's block ([rowAir]), for the fresh number this card prints. */
 internal fun nowRowAir(size: DpSize, fontScale: Float, face: RowFace = RobotoRowFace): Dp =

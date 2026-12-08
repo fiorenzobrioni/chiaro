@@ -697,6 +697,31 @@ class TextWidgetLayoutTest {
         assertTrue(TextHeroStackFloor in TextHeroFloor..TextHeroMax)
         assertTrue(TextHeroMax < TextHeroPanelMax)
     }
+
+    /**
+     * The hero's degree (8 dic 2026, [DegreeRingShare]): a ring 36% of the figures' height, its
+     * top on theirs, inside their line box over the baseline; at the committente's 34 sp, 8.7 dp
+     * on figures of 24.2, where the phone's own sign stood 11.6. With its air it takes 0.30 em,
+     * under the 0.4 the width guard counts for the font's sign ([TempEmWidth]).
+     */
+    @Test
+    fun `the hero's degree is a ring on the figures' top`() {
+        val em = 34.dp
+        val face = RobotoRowFace
+        val figures = em * face.capEm
+        assertEquals(8.70f, degreeRingSize(em, face).value, 0.01f)
+        assertEquals(DegreeRingShare, degreeRingSize(em, face) / figures, 0.001f)
+        // Its top is where the capitals start under the line box's top, and its foot is over
+        // the baseline: a mark at the figures' shoulder, never beside their foot.
+        assertEquals((em * face.topEm - figures).value, degreeRingTop(em, face).value, 0.001f)
+        assertTrue(degreeRingTop(em, face) + degreeRingSize(em, face) < em * face.topEm)
+        assertEquals(1.36f, degreeRingGap(em).value, 0.01f)
+        assertTrue((degreeRingGap(em) + degreeRingSize(em, face)) / em < 0.4f)
+        // At every size it scales with the figures, so it is one proportion on every card.
+        listOf(16.dp, 21.dp, 29.05.dp, 44.dp, 56.dp).forEach { size ->
+            assertEquals(DegreeRingShare, degreeRingSize(size, face) / (size * face.capEm), 0.001f)
+        }
+    }
 }
 
 /**

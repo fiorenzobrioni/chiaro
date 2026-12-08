@@ -940,8 +940,45 @@ private fun heroSp(room: Dp, column: Dp, fontScale: Float, max: Float, floor: Fl
 }
 
 /** «−12°»: a minus (~0.55 em), two digits (~0.57 each) and a degree sign (~0.4) of Roboto
- * Bold, rounded up so the guard errs towards the smaller number. */
+ * Bold, rounded up so the guard errs towards the smaller number. The hero's degree is a ring
+ * of its own since 8 dic 2026, [DegreeRingGapEm] and [DegreeRingShare] of the figures, ~0.30 em
+ * where the font's sign was ~0.4: the guard still errs the same way. */
 internal const val TempEmWidth = 2.1f
+
+/**
+ * **The hero number's degree is a ring a third of the figures' height** (committente, 8 dic
+ * 2026, on the four-by-one on his phone: «il pallino indicativo dei gradi nella temperatura
+ * attuale mi sembra grande… sembra un po' massiccio»).
+ *
+ * Measured on his screenshot: the phone's face draws its «°» at 48% of the figures' height,
+ * with a stroke of 11 px against the «6»'s 14, a second figure in miniature at the hero's size;
+ * the launcher's own weather card beside it, 38%; Google Sans, the app's face, 34%. A widget is
+ * drawn in the phone's face and never the app's, so the sign's size was the phone's to choose.
+ * Now the figures are a text and the degree a ring drawn after them ([HeroFigure]): its top on
+ * the figures' top, 36% of their height, its stroke a quarter of its width, so it is a mark
+ * beside the number rather than a second one, on every phone alike. The committente chose it on
+ * a drawing of his own card (option «A1», the same day) over a lighter number, which would
+ * have stood thinner than the family's 34 sp Bold on the same screen.
+ *
+ * The figures keep their whole description for a screen reader («6°»): the ring says nothing.
+ * Only the hero's: at 16 sp the font's own sign is in proportion (the day's high and low, the
+ * hours).
+ */
+internal const val DegreeRingShare = 0.36f
+
+/** The air between the figures and the ring, after the figure's own side bearing: about a
+ * tenth of the figures' height in all, as drawn on the committente's card. */
+internal const val DegreeRingGapEm = 0.04f
+
+/** The ring's side at a hero of [em] (the text size the `TextView` really draws, in dp). */
+internal fun degreeRingSize(em: Dp, face: RowFace): Dp = em * (DegreeRingShare * face.capEm)
+
+/** How far under the top of the figures' line box the ring stands: the font padding over a
+ * capital, so its top is the figures' top. */
+internal fun degreeRingTop(em: Dp, face: RowFace): Dp = em * (face.topEm - face.capEm)
+
+/** The air before the ring. */
+internal fun degreeRingGap(em: Dp): Dp = em * DegreeRingGapEm
 
 /**
  * Below this a temperature stops being a hero and becomes just another line.

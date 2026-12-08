@@ -70,7 +70,9 @@ class WidgetReadingOrderTest {
             if (view is TextView && view.text.isNotEmpty()) {
                 val at = IntArray(2).also { view.getLocationInWindow(it) }
                 val card = IntArray(2).also { root.getLocationInWindow(it) }
-                read += Read(view.text.toString(), at[1] - card[1] + view.height)
+                // What a screen reader says: the description where there is one (the hero's
+                // figures carry the whole temperature, its ring is a drawing, 8 dic 2026).
+                read += Read((view.contentDescription ?: view.text).toString(), at[1] - card[1] + view.height)
             }
             if (view is ViewGroup) {
                 val children = ArrayList<View>()
@@ -103,7 +105,7 @@ class WidgetReadingOrderTest {
         val size = DpSize(340.dp, 189.dp)
         val read = readingOrder(size) { NowWidgetContent(now, schemes, null) }
         assertEquals(place, read[0].text)
-        assertTrue(read[1].text.endsWith("°"))
+        assertTrue(read[1].text, read[1].text.endsWith("°"))
         // The hero wraps its content: a leading column stretched to the row once made the row
         // fill the card, and the strip went out of it with every hour still in the tree.
         val bottom = (size.height.value * app.resources.displayMetrics.density).toInt()

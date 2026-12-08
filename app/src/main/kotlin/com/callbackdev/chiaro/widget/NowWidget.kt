@@ -122,6 +122,7 @@ internal fun NowHeroRow(
     val face = if (cardHigh) widgetRowFace() else RobotoRowFace
     val heroSp = nowRowHeroSp(size, scale, content.marked, cardBottom = cardHigh, face = face)
     val glyph = nowRowGlyphSize(size, scale, content.marked, cardBottom = cardHigh, face = face)
+    val glyphBottom = nowRowGlyphBottom(size, scale, content.marked, cardBottom = cardHigh, face = face)
     val air = if (cardHigh) nowRowAir(size, scale, face) else 0.dp
     val place: @Composable () -> Unit = {
         PlaceLine(
@@ -132,29 +133,41 @@ internal fun NowHeroRow(
             modifier = GlanceModifier.padding(start = NowGlyphEdgeGive)
         )
     }
-    // Two children, against Glance's ten.
+    // Two children, against Glance's ten. The number keeps the glyph's room in front of it:
+    // the drawing is not in this row but over the column ([leadingWithGlyph]), so the row is
+    // the number's line and the number's baseline stands where the margins put it.
     val block: @Composable () -> Unit = {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (glyph > 0.dp) {
-                Box(modifier = GlanceModifier.padding(start = NowGlyphShift)) {
-                    HeroIcon(content, model, palette, glyph)
-                }
-            }
-            Temperature(
-                content, model, palette, heroSp,
-                modifier = GlanceModifier.padding(
-                    start = if (glyph > 0.dp) IconTextGap else NowGlyphEdgeGive
-                )
+        Temperature(
+            content, model, palette, heroSp,
+            modifier = GlanceModifier.padding(
+                start = if (glyph > 0.dp) NowGlyphShift + glyph + IconTextGap else NowGlyphEdgeGive
             )
-        }
+        )
         if (content.marked) {
             Box(modifier = GlanceModifier.padding(start = NowGlyphEdgeGive)) {
                 StaleLine(content, palette)
             }
         }
     }
+    // The leading column with the glyph laid over it, its box's foot [glyphBottom] over the
+    // column's: the drawing's box reaches up into the place's line, where it has only its own
+    // empty margin, which a box in the column's flow could not do without pushing the number
+    // down. Two children, against Glance's ten.
+    val leadingWithGlyph: @Composable (GlanceModifier, GlanceModifier) -> Unit = { outer, column ->
+        Box(modifier = outer, contentAlignment = Alignment.BottomStart) {
+            RowLeading(modifier = column, top = placeTop, place = place, air = air, block = block)
+            if (glyph > 0.dp) {
+                Box(modifier = GlanceModifier.padding(start = NowGlyphShift, bottom = glyphBottom)) {
+                    HeroIcon(content, model, palette, glyph)
+                }
+            }
+        }
+    }
+    // On the hours' card the column wraps its content, and a child that filled the height
+    // would make every container round it fill: the strip would be pushed off the card.
+    val column = if (cardHigh) GlanceModifier.fillMaxSize() else GlanceModifier.fillMaxWidth()
     if (!wide) {
-        RowLeading(modifier = modifier, top = placeTop, place = place, air = air, block = block)
+        leadingWithGlyph(modifier, column)
         return
     }
     val sentenceOn = model.look.showSentence
@@ -180,13 +193,7 @@ internal fun NowHeroRow(
         // the row's height, so the place stands at its inset and the number is centred where
         // the row centres; on the hours' card its content's, which the row centres.
         val leading = GlanceModifier.width(nowHeroLine(size, wide = true))
-        RowLeading(
-            modifier = if (cardHigh) leading.fillMaxHeight() else leading,
-            top = placeTop,
-            place = place,
-            air = air,
-            block = block
-        )
+        leadingWithGlyph(if (cardHigh) leading.fillMaxHeight() else leading, column)
         // Three children at most, against Glance's ten.
         Column(
             horizontalAlignment = Alignment.End,
@@ -360,7 +367,8 @@ private fun HeroIcon(
  * on the three cards where the temperature IS the hero it is Bold, and the weight sorts
  * it from the sentence and the place under it the way size and ink already did.
  *
- * One line, always — a temperature that wrapped would have stopped being a number.
+ * One line, always — a temperature that wrapped would have stopped being a number. Its
+ * degree is a ring of its own since 8 dic 2026 ([HeroFigure]).
  */
 @Composable
 private fun Temperature(
@@ -370,16 +378,12 @@ private fun Temperature(
     sizeSp: Float = TemperatureSp,
     modifier: GlanceModifier = GlanceModifier
 ) {
-    Text(
+    HeroFigure(
         text = Formats.temperature(
             content.report.current.tempC, model.settings.units.temperature, glanceLocale()
         ),
-        style = TextStyle(
-            color = palette.primary,
-            fontSize = sizeSp.sp,
-            fontWeight = FontWeight.Bold
-        ),
-        maxLines = 1,
+        sizeSp = sizeSp,
+        palette = palette,
         modifier = modifier
     )
 }

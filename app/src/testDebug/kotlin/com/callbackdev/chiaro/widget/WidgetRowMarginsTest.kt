@@ -7,6 +7,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -47,12 +48,32 @@ class WidgetRowMarginsTest {
         widgetSchemes(app, MilanRecording.settings.dynamicColor, MilanRecording.settings.palette)
     }
 
-    /** A text on the card: its words, whether the line was cut, where its capitals start
-     * and where its baseline stands, from the card's top, in dp. */
-    private data class Line(val text: String, val ellipsized: Boolean, val sizePx: Float, val capTop: Float, val baseline: Float)
+    /** A text on the card: its words, what a screen reader hears, whether the line was cut,
+     * where its capitals start, where its baseline stands and where its box starts and ends,
+     * from the card's top and leading edge, in dp. */
+    private data class Line(
+        val text: String,
+        val spoken: String,
+        val ellipsized: Boolean,
+        val sizePx: Float,
+        val capTop: Float,
+        val baseline: Float,
+        val left: Float = 0f,
+        val right: Float = 0f,
+        val bottom: Float = 0f
+    )
+
+    /** A drawing on the card: its box, from the card's top and leading edge, in dp. */
+    private data class Drawing(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+        val height get() = bottom - top
+    }
+
+    private class Card(val lines: List<Line>, val drawings: List<Drawing>)
+
+    private fun lines(size: DpSize, content: @Composable () -> Unit): List<Line> = card(size, content).lines
 
     @OptIn(ExperimentalGlanceRemoteViewsApi::class)
-    private fun lines(size: DpSize, content: @Composable () -> Unit): List<Line> {
+    private fun card(size: DpSize, content: @Composable () -> Unit): Card {
         val clock = Clock.fixed(MilanRecording.now, placeZone(MilanRecording.report, MilanRecording.city))
         val composed = runBlocking {
             GlanceRemoteViews().compose(app, size) {
@@ -70,22 +91,32 @@ class WidgetRowMarginsTest {
         shadowOf(Looper.getMainLooper()).idle()
         val card = IntArray(2).also { root.getLocationInWindow(it) }
         val found = mutableListOf<Line>()
+        val drawn = mutableListOf<Drawing>()
         fun walk(view: View) {
+            val at = IntArray(2).also { view.getLocationInWindow(it) }
+            val left = (at[0] - card[0]) / density
+            val top = (at[1] - card[1]) / density
             if (view is TextView && view.text.isNotEmpty() && view.visibility == View.VISIBLE) {
-                val at = IntArray(2).also { view.getLocationInWindow(it) }
-                val baseline = (at[1] - card[1] + view.baseline) / density
+                val baseline = top + view.baseline / density
                 found += Line(
                     text = view.text.toString(),
+                    spoken = (view.contentDescription ?: view.text).toString(),
                     ellipsized = (view.layout?.getEllipsisCount(0) ?: 0) > 0,
                     sizePx = view.textSize,
                     capTop = baseline + Rect().also { view.paint.getTextBounds("H", 0, 1, it) }.top / density,
-                    baseline = baseline
+                    baseline = baseline,
+                    left = left,
+                    right = left + view.width / density,
+                    bottom = top + view.height / density
                 )
+            }
+            if (view is ImageView && view.drawable != null && view.visibility == View.VISIBLE && view.width > 0) {
+                drawn += Drawing(left, top, left + view.width / density, top + view.height / density)
             }
             if (view is ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
         }
         walk(root)
-        return found
+        return Card(found, drawn)
     }
 
     private fun atCavenago(kind: WidgetKind): WidgetModel {
@@ -119,12 +150,69 @@ class WidgetRowMarginsTest {
                 }
                 val top = read.single { it.text == Cavenago }.capTop
                 val number = read.maxBy { it.sizePx }
-                assertTrue("$kind at $size: the number is «${number.text}»", number.text.endsWith("°"))
+                assertTrue("$kind at $size: the number says «${number.spoken}»", number.spoken.endsWith("°"))
                 val bottom = size.height.value - number.baseline
                 // To the pixel's rounding: the budget is the face's own line box ([RowFace]).
                 assertEquals("$kind at $size: top $top, bottom $bottom", top, bottom, 0.5f)
                 assertEquals("$kind at $size: the top margin", rowMargin(1f, widgetRowFace()).value, top, 0.5f)
             }
+        }
+    }
+
+    /**
+     * The hero's degree is a ring after the figures (8 dic 2026, [DegreeRingShare]): its top on
+     * the figures' top, 36% of their height, a little air after the figure; and the figures say
+     * the whole temperature to a screen reader, the ring nothing.
+     */
+    @Test
+    fun `the hero's degree is a ring on the figures' top, a third of their height`() {
+        listOf(Committente, Reference, DpSize(159.dp, 189.dp), DpSize(340.dp, 189.dp)).forEach { size ->
+            listOf(WidgetKind.NOW, WidgetKind.TEXT).forEach { kind ->
+                val read = card(size) {
+                    if (kind == WidgetKind.NOW) {
+                        NowWidgetContent(atCavenago(kind), schemes, null)
+                    } else {
+                        TextWidgetContent(atCavenago(kind), schemes, null)
+                    }
+                }
+                val at = "$kind at $size"
+                val number = read.lines.maxBy { it.sizePx }
+                assertTrue("$at: «${number.text}»", !number.text.endsWith("°"))
+                assertEquals("$at: what is heard", number.text + "°", number.spoken)
+                val figures = number.baseline - number.capTop
+                val ring = read.drawings.single {
+                    it.left >= number.right - 0.5f && it.left <= number.right + figures && it.bottom <= number.baseline
+                }
+                // To a pixel in each of the two views (xhdpi: half a dp each): the figures'
+                // line box starts at a whole pixel over their baseline (the face's top rounded
+                // out), and the ring's padding reaches the launcher in whole pixels.
+                assertEquals("$at: the ring's top", number.capTop, ring.top, 1f)
+                assertEquals("$at: the ring's side", DegreeRingShare * figures, ring.height, 0.5f)
+                assertTrue("$at: the ring after the figures", ring.left > number.right - 0.01f)
+            }
+        }
+    }
+
+    /**
+     * The four-by-one's glyph is the band under the place (8 dic 2026, [nowRowGlyphSize]): its
+     * ink's top at least [NowGlyphPlaceAir] under the place's line, its foot [NowGlyphBaselineDrop]
+     * under the number's baseline, in front of the number, read where the views really stand.
+     */
+    @Test
+    fun `the glyph's ink stands between the place and the number's baseline`() {
+        listOf(Committente, Reference, DpSize(340.dp, 82.dp)).forEach { size ->
+            val read = card(size) { NowWidgetContent(atCavenago(WidgetKind.NOW), schemes, null) }
+            val at = "at $size"
+            val place = read.lines.single { it.text == Cavenago }
+            val number = read.lines.maxBy { it.sizePx }
+            val glyph = read.drawings.filter { it.right <= number.left + 0.5f }.maxBy { it.height }
+            val inkTop = glyph.top + glyph.height * NowGlyphInkTop
+            val inkFoot = glyph.bottom - glyph.height * NowGlyphInkTop
+            assertTrue("$at: the ink at $inkTop, the place's line ends at ${place.bottom}", inkTop >= place.bottom + NowGlyphPlaceAir.value - 0.5f)
+            // To a pixel in each of the two views (xhdpi: half a dp each): a padding reaches the
+            // launcher in whole pixels, and the baseline is a whole pixel too.
+            assertEquals("$at: the ink's foot", number.baseline + NowGlyphBaselineDrop.value, inkFoot, 1f)
+            assertTrue("$at: a glyph of ${glyph.height} dp", glyph.height > number.bottom - number.capTop)
         }
     }
 

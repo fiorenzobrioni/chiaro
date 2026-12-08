@@ -948,6 +948,61 @@ internal fun RowLeading(
 }
 
 /**
+ * **The hero temperature: the figures in Bold, the degree a ring of its own** (committente,
+ * 8 dic 2026, [DegreeRingShare]). [text] is the formatted temperature («6°», «−12°»); its
+ * figures are one `Text`, and the ring after them an `Image` with its top on the figures'
+ * top, measured in the phone's bold face ([widgetHeroFace]) at the size the `TextView`
+ * really draws (a non-linear font scale included, as [measureWidgetText] resolves it).
+ *
+ * A screen reader hears the figures' description, the whole temperature, and nothing from
+ * the ring: «6°», as before the two were split. The row is the figures' line box, so every
+ * budget that counts this number's line counts this row; its width is under the old one
+ * ([TempEmWidth]). Two children, against Glance's ten; the ring's air is its wrapper's, never
+ * its own box's (`WidgetGlyphBoxTest`'s rule).
+ */
+@Composable
+internal fun HeroFigure(
+    text: String,
+    sizeSp: Float,
+    palette: WidgetPalette,
+    modifier: GlanceModifier = GlanceModifier
+) {
+    val context = LocalContext.current
+    val figures = text.removeSuffix("°")
+    Row(verticalAlignment = Alignment.Top, modifier = modifier) {
+        Text(
+            text = figures,
+            style = TextStyle(
+                color = palette.primary,
+                fontSize = sizeSp.sp,
+                fontWeight = FontWeight.Bold
+            ),
+            maxLines = 1,
+            modifier = GlanceModifier.semantics { contentDescription = text }
+        )
+        if (figures.length < text.length) {
+            val em = widgetTextEm(context, sizeSp)
+            val face = widgetHeroFace()
+            Box(modifier = GlanceModifier.padding(start = degreeRingGap(em), top = degreeRingTop(em, face))) {
+                Image(
+                    provider = ImageProvider(R.drawable.widget_degree_ring),
+                    contentDescription = null, // the figures' own description says the degree
+                    colorFilter = ColorFilter.tint(palette.primary),
+                    modifier = GlanceModifier.size(degreeRingSize(em, face))
+                )
+            }
+        }
+    }
+}
+
+/** The size a widget's `TextView` draws [sizeSp] at, in dp: the platform's own conversion,
+ * so a reader's non-linear font scale is the one applied. */
+internal fun widgetTextEm(context: Context, sizeSp: Float): Dp {
+    val metrics = context.resources.displayMetrics
+    return (TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, metrics) / metrics.density).dp
+}
+
+/**
  * The width one line of a widget's text really takes, **measured and not estimated**
  * (20 set 2026). Glance cannot measure text and a layout that has to share a row between
  * two blocks of words has to know how wide one of them is, so the measuring happens where
@@ -1043,6 +1098,37 @@ internal fun widgetRowFace(): RowFace {
         face.capEm < face.topEm
     return if (plausible) face else RobotoRowFace
 }
+
+/**
+ * The hero figures' face, measured as [widgetRowFace] is: what stands the degree ring on the
+ * figures' top ([degreeRingTop]). Two differences, both for a ring that has to sit on an
+ * edge to the pixel at a hero's size. The face is the bold one the figures are drawn in, so a
+ * phone whose bold has a line box of its own gets its own. And it is read at 1000 px, because
+ * an «H»'s ink comes back in whole pixels: at 100 px Roboto's 0.711 em capitals read 0.72,
+ * and the ring stood half a dp over the figures at 56 sp (measured on the drawn card,
+ * 8 dic 2026). A face that answers something implausible gets the regular one's.
+ */
+internal fun widgetHeroFace(): RowFace {
+    val paint = Paint().apply {
+        typeface = WidgetBoldTypeface
+        textSize = HeroFaceProbePx
+    }
+    val metrics = paint.fontMetrics
+    val capital = Rect().also { paint.getTextBounds("H", 0, 1, it) }
+    val face = RowFace(
+        topEm = -metrics.top / HeroFaceProbePx,
+        bottomEm = metrics.bottom / HeroFaceProbePx,
+        capEm = -capital.top / HeroFaceProbePx
+    )
+    val plausible = face.topEm in 0.8f..1.4f && face.bottomEm in 0.15f..0.45f && face.capEm in 0.5f..0.9f &&
+        face.capEm < face.topEm
+    return if (plausible) face else widgetRowFace()
+}
+
+private const val HeroFaceProbePx = 1000f
+
+/** Built when something measures, for the reason [WidgetMediumTypeface] gives. */
+private val WidgetBoldTypeface: Typeface by lazy { Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
 
 /** The air a measured width is given before it is used as a width: the launcher's font
  * is not this process's font, and a block that asks for exactly what it measured wraps
