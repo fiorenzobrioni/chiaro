@@ -587,6 +587,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   dell'Aeronautica resta sulla pagina della posizione»): con un livello per la regione della
   posizione, un trascinamento su un'altra pagina (all'estero, o in un'altra regione) e il ritorno
   sulla posizione: la card c'è, senza toccare niente e senza passare da Avvisi.
+- [ ] **Il numero a 34 sp, l'icona più grande e i gradi ad anello, sul telefono** (qui sotto,
+  8 dic 2026, «Il numero al tetto della famiglia, l'icona più grande e i gradi ad anello»): «A
+  colpo d'occhio» 4×1 sotto il widget di Samsung e sopra le card della famiglia, il numero a 34 sp
+  come i loro, l'icona dalla riga del nome alla linea di base senza toccare il nome; i gradi un
+  anello piccolo sulla cima delle cifre, anche su «In parole» e sul 4×2 con le ore; con i dati
+  vecchi l'icona più piccola e intera; con TalkBack la temperatura letta «6°», una volta.
 - [x] **Due luoghi in una casella di notifica della Protezione Civile** (qui sotto, 8 dic 2026, «La
   review»): l'id è `3000 + id % 1000` e la posizione è 3000, così due luoghi con lo stesso resto
   (o un luogo con l'id che finisce in 000 e la posizione) si scrivono sopra, e la riscrittura del
@@ -1247,3 +1253,82 @@ rimasto). I quattro test dei punti 3, 4 e 5 falliscono senza la correzione. La s
 lo fa la CI. Sul telefono si vede con le caselle che ci sono già in «Aperto», «Le notifiche degli
 avvisi restano vere nel pannello» e «Le altre notifiche se ne vanno alla loro ora». DESIGN §8.17b e
 il CHANGELOG lo dicono.
+
+## Il numero al tetto della famiglia, l'icona più grande e i gradi ad anello (committente, 8 dic 2026)
+
+Il committente, con lo screenshot della schermata home (il 4×1 di «A colpo d'occhio» sopra le card
+della famiglia): «Ora la temperatura attuale mi sembra troppo grande da soffocare l'icona del meteo.
+Tu cosa ne dici?». Proposta l'opzione A (il numero al più 34 sp, l'icona che prende l'altezza sotto
+il nome), accettata: «L'opzione A va bene. Però prima di procedere ti chiedo due cose: il font
+della temperatura attuale può essere un po' meno bold? […] il pallino indicativo dei gradi […] mi
+sembra grande […] sembra un po' massiccio», con lo screenshot del widget di Samsung («la
+temperatura è un po' più soft»). Proposta A1 (la cifra Bold, i gradi più piccoli), poi «Procedi».
+
+**Misurato sugli screenshot** (densità ~2,37; la card 398 × 96 dp): il numero a ~39,5 sp, il suo
+«6» alto 29 dp, l'inchiostro del sole ~35 dp, 1,2 volte le cifre; il numero di Passo accanto («5.798») a
+34 sp. Il tratto sull'altezza delle cifre: 0,21 per Chiaro e Passo, 0,20 per Tetto, 0,17
+per Samsung. Il «°» del telefono: il 48% dell'altezza delle cifre, con un tratto di 11 px contro i
+14 del «6», una seconda cifra in piccolo; quello di Samsung il 38%, quello di Google Sans il 34%.
+
+**Deciso.**
+
+1. **Il numero di «A colpo d'occhio» a una riga si ferma all'hero della famiglia**, 34 sp
+   (`NowRowHeroMax`, `WidgetType.Hero`, in `nowGlyphLineSp`): 34 sui 96 dp del committente (era
+   39,5) e sui 101 dp di un altro launcher (era 44). Dove l'altezza decide già il numero non
+   cambia niente: 29,0 sp sul 4×1 di riferimento da 85 dp, 26,2 sugli 82 dp.
+2. **L'icona prende la fascia fra il nome e la linea di base** (`nowRowGlyphSize`,
+   `nowRowGlyphBottom`): la cima del suo inchiostro 3 dp sotto la riga del nome
+   (`NowGlyphPlaceAir`), il piede 1,5 dp sotto la linea di base del numero (`NowGlyphBaselineDrop`,
+   dove il piede di un disegno si legge posato sulla riga), contata sull'inchiostro dei disegni
+   Meteocons, il 69% della scatola dal 15,5% all'84,5% (`NowGlyphInk`, `NowGlyphInkTop`). Sui 96 dp
+   57,9 dp accanto a 34 sp, l'inchiostro 1,65 volte le cifre; sul riferimento 42,0 (era 38,3); 65,2
+   su 340 × 101; 55,6 su due celle da 101 dp, dove la ferma la larghezza della riga; 37,6 sugli 82
+   dp. **Mai più piccola della riga del numero**: dove la fascia è più corta (i dati vecchi su una
+   riga bassa, il testo grande del telefono) l'icona è quella riga, centrata, come prima, così non
+   rimpicciolisce mai rispetto a ieri. Non sta più nella riga del numero ma sopra la colonna
+   (`NowHeroRow`, un `Box` con la colonna e l'icona): la riga del numero tiene il posto dell'icona
+   davanti a sé, e la sua linea di base resta dove la mette il margine basso (sezione qui sopra, «Il
+   margine basso come quello alto»). Lo spostamento dal bordo resta 6 dp (`NowGlyphShift`):
+   l'inchiostro della nuvola sta a 13,9 dp sul riferimento e a 15,3 sui 96 dp, quello del sole a
+   16,5 e 19,0.
+3. **Il 4×2 con le ore** prende la stessa regola sulla riga del suo numero, che non ha un fondo
+   della card sotto: l'icona da 43,9 a 48,4 dp, il numero com'era (33,2 sp).
+4. **«In parole» tiene il suo numero.** Proposto come «il numero al massimo a 34 sp sulle card a
+   una riga con l'icona»: su «In parole» l'icona è facoltativa e la sua regola è che accenderla
+   non cambia una parola né un numero (20 set 2026), e senza icona non c'è niente da far
+   respirare. Il suo numero tiene il tetto di 44 sp (39,5 sui 96 dp del committente). Cambiano
+   solo i gradi (punto 5).
+5. **I gradi sono un anello disegnato** (`HeroFigure`, `widget_degree_ring.xml`, `DegreeRingShare`
+   0,36, `DegreeRingGapEm` 0,04), sull'hero di ogni card: «A colpo d'occhio», «In parole», il 4×2
+   con le ore. La cima sulla cima delle cifre, il 36% della loro altezza, il tratto un quarto della
+   larghezza (2,2 dp a 34 sp, contro i ~5 della cifra), nell'inchiostro delle cifre. **Proposto «più
+   piccoli e in Medium»**, cioè il «°» del carattere più piccolo e più leggero: fatto con un disegno,
+   perché il segno del carattere sta dove lo mette il carattere del telefono, a un'altezza e in una
+   proporzione che cambiano da telefono a telefono (il motivo per cui era grosso), mentre il disegno
+   sta allo stesso posto e nella stessa proporzione su tutti; il suo tratto è quello di un Medium.
+   Le cifre portano la descrizione della temperatura intera, così TalkBack dice «6°» una volta e
+   l'anello niente (`WidgetReadingOrderTest` legge la descrizione). Gli altri numeri (massima e
+   minima, le ore, a 16 sp) tengono il segno del carattere, che a quella misura è in proporzione.
+6. **La cifra resta Bold.** Il parere dato: il Bold è il peso dei numeri grandi delle card della
+   famiglia sulla stessa schermata (il tratto misurato al punto sopra), e un numero più leggero
+   accanto ai loro si leggerebbe più sottile; quel che rende morbido il widget di Samsung è
+   soprattutto il segno dei gradi piccolo. Il committente ha scelto A1.
+7. **L'anello si posa con il carattere in grassetto del telefono, letto a 1000 px**
+   (`widgetHeroFace`): a 100 px l'altezza di una «H» torna in pixel interi, 0,72 em dove quella di
+   Roboto è 0,711, e sulla card disegnata l'anello stava mezzo dp sopra le cifre a 56 sp.
+   `widgetRowFace` resta com'è: misura i margini che il committente ha detto giusti.
+
+**Nessuna misura dei dati**: presentazione. **Nessuna richiesta in più**: il peso resta 9.1
+chiamate a fetch.
+
+**Verificato**: i test del piano con i numeri nuovi (`NowWidgetLayoutTest`: il numero fino a 34 sp,
+la fascia sotto il nome, l'inchiostro fra il nome e la linea di base a ogni misura e testo, l'icona
+e il numero più largo nella riga anche con i dati vecchi; `TodayWidgetLayoutTest`;
+`TextWidgetLayoutTest`: l'anello); sulle viste come le riceve un launcher (`WidgetRowMarginsTest`:
+l'anello sulla cima delle cifre e il suo lato, a un pixel, su «A colpo d'occhio» e «In parole» a una
+riga e alti due; l'inchiostro dell'icona fra il nome e la linea di base; i due margini pari come
+prima; `WidgetReadingOrderTest`: «6°» letto una volta); le card disegnate e guardate (398 × 96,
+340 × 85, 82 e 101 dp, due e tre celle, i dati vecchi, «−12°», «In parole» con e senza icona, il 4×2
+con le ore, le forme alte); `widgets.png` del README rigenerata, confrontata con quella di prima e
+guardata (le altre immagini non cambiano); la suite intera (4 063 test) e il lint, verdi. Da provare
+sul telefono: la casella in «Aperto».

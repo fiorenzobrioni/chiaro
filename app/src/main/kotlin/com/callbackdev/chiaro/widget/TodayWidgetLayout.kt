@@ -41,7 +41,8 @@ internal fun todayStripHeight(fontScale: Float, rain: Boolean): Dp =
  * place's room ([rowPlaceRoom]: its line, down at the family's inset since 7 dic 2026), the
  * number's line at [TodayHeroKeepSp] and the stale marker's when there is one; on the
  * trailing side the sentence's two lines, the chip and the range's one, each when shown. The
- * glyph stands on the number's line and costs the row no height of its own.
+ * glyph stands over the number's line, its ink from that line's top to the baseline
+ * ([nowRowGlyphSize], 8 dic 2026), and costs the row no height of its own.
  */
 internal fun todayHeroTextHeight(
     fontScale: Float,
