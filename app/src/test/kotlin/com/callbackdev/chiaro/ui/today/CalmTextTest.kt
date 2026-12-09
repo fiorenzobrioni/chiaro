@@ -2,6 +2,8 @@ package com.callbackdev.chiaro.ui.today
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.callbackdev.chiaro.domain.DayPart
+import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -73,5 +75,26 @@ class CalmTextTest {
         assertEquals("Massima 23°, 4° più di ieri", text(warmer))
         val cooler = Headline.Calm(Headline.Calm.Dry.Days(7), peak.copy(vsYesterdayC = -3.2))
         assertEquals("Asciutto per i prossimi 7 giorni, massima 23°, 3° meno di ieri", text(cooler))
+    }
+
+    /** A quiet morning that still changes (9 dic 2026): its turn in the spell's place, then the
+     * peak; on a card, the turn alone. */
+    @Test
+    fun `a quiet morning's turn takes the spell's place`() {
+        val turn = OpenDaySentence.Sentence(
+            sky = listOf(
+                OpenDaySentence.Sky(WmoCode.OVERCAST.code, listOf(DayPart.MORNING)),
+                OpenDaySentence.Sky(WmoCode.MAINLY_CLEAR.code, listOf(DayPart.AFTERNOON, DayPart.EVENING))
+            ),
+            falls = emptyList(),
+            skip = 1,
+            nowCode = WmoCode.OVERCAST.code
+        )
+        val calm = Headline.Calm(null, Headline.Calm.Warmth.Peak(LocalDateTime.of(2026, 12, 9, 13, 0), 8.0), turn)
+        assertEquals("Quasi sereno dal pomeriggio, massima 8° verso le 13:00", text(calm))
+        assertEquals("Quasi sereno dal pomeriggio", text(calm, brief = true))
+        // A card with no line for the sky, the morning summary: the sky of now first.
+        assertEquals("Coperto, quasi sereno dal pomeriggio, massima 8° verso le 13:00", text(calm.sayingNow()))
+        assertEquals("Coperto, quasi sereno dal pomeriggio", text(calm.sayingNow(), brief = true))
     }
 }

@@ -104,9 +104,57 @@ object OpenDaySentence {
      */
     data class Storm(val parts: List<DayPart>, val timed: Boolean)
 
-    /** [sky] is empty when a steady fall takes the whole day; [falls] when nothing falls;
-     * [storm] null when no storm is possible beyond what the hours say. */
-    data class Sentence(val sky: List<Sky>, val falls: List<Fall>, val storm: Storm? = null, val frost: Boolean = false)
+    /**
+     * [sky] is empty when a steady fall takes the whole day; [falls] when nothing falls;
+     * [storm] null when no storm is possible beyond what the hours say.
+     *
+     * The last three are a quiet morning's turn ([turn], 9 dic 2026). [skip] is the leading
+     * stretches of [sky] the sky's word for now says already, left unsaid; [nowCode] is the code
+     * of that word, the hero's ([com.callbackdev.chiaro.domain.model.CurrentConditions.condition]);
+     * [sayNow] says it first, on a surface that has no such word of its own: a card with no line
+     * for the sky, the morning summary. «Velato, nuvoloso in serata» there, «Nuvoloso in serata»
+     * under the hero's «Velato».
+     */
+    data class Sentence(
+        val sky: List<Sky>,
+        val falls: List<Fall>,
+        val storm: Storm? = null,
+        val frost: Boolean = false,
+        val skip: Int = 0,
+        val nowCode: Int? = null,
+        val sayNow: Boolean = false
+    )
+
+    /** The sentence of a row of the week, as its open segment prints it. */
+    fun of(row: WeekDay, timed: Boolean): Sentence? =
+        of(row.forecast.condition.wmoCode, row.hours, timed, row.storm, row.frost)
+
+    /**
+     * The rest of today as the hero says it on a quiet morning (committente, 9 dic 2026;
+     * PLANNING, «La frase del mattino e il gelo della sera»): today's row's [sentence] when the
+     * day still changes — a second stretch of sky, or something falling too little for a rung
+     * of its own — and null when it holds one sky with nothing falling, which the quiet sentence
+     * says better («Asciutto per i prossimi 7 giorni…»).
+     *
+     * What the reader is in is the hero's, whose word is [nowCode]'s ([Sentence.skip]): the
+     * stretch of sky that holds the part of the day [now] is in is left unsaid, and so is a
+     * stretch after it, or before the morning, that the same word names. Under «Nuvoloso»,
+     * «Coperto al mattino, quasi sereno dal pomeriggio» named the same sky twice in two words;
+     * «Quasi sereno dal pomeriggio» says only what is coming, and «Nuvoloso in serata» under
+     * «Nuvoloso» would say a change that is none. A day with nothing left to say once those are
+     * gone has no turn. Before the morning (the night's hours belong to no stretch) the morning
+     * is still to come, and is said unless it is the sky of now.
+     */
+    fun turn(sentence: Sentence?, now: java.time.LocalDateTime, nowCode: Int): Sentence? {
+        sentence ?: return null
+        if (sentence.sky.size < 2 && sentence.falls.isEmpty()) return null
+        val part = DayPart.of(now)
+        val word = ConditionWord.of(nowCode)
+        var skip = if (sentence.sky.firstOrNull()?.parts?.contains(part) == true) 1 else 0
+        while (skip < sentence.sky.size && ConditionWord.of(sentence.sky[skip].code) == word) skip++
+        if (skip == sentence.sky.size && sentence.falls.isEmpty() && sentence.storm == null) return null
+        return sentence.copy(skip = skip, nowCode = nowCode)
+    }
 
     /**
      * The sentence of a day whose label is [dayCode] and whose hours are [day] (one local day,

@@ -40,7 +40,8 @@
     <string name="headline_wet_now_brief">Pioggia per il resto del giorno</string>
     <string name="headline_snow_now_brief">Neve per il resto del giorno</string>
     <!-- La frase anticipa (9 set 2026): pioggia possibile oggi, pioggia probabile domani,
-         gelo entro domattina, nebbia in arrivo, vento forte adesso. -->
+         gelo stanotte, nebbia in arrivo, vento forte adesso. Domani dal picco del giorno
+         (9 dic 2026). -->
     <string name="headline_wet_maybe">Possibile pioggia verso le %1$s</string>
     <string name="headline_snow_maybe">Possibile neve verso le %1$s</string>
     <string name="headline_wet_tomorrow">Domani ombrello dalle %1$s</string>
@@ -55,8 +56,14 @@
     <string name="headline_mixed_now_brief">Pioggia e neve per il resto del giorno</string>
     <string name="headline_mixed_maybe">Possibile pioggia mista a neve verso le %1$s</string>
     <string name="headline_mixed_tomorrow">Domani pioggia e neve dalle %1$s</string>
-    <string name="headline_frost">Gelo verso le %1$s, minima %2$s</string>
-    <string name="headline_frost_brief">Gelo verso le %1$s</string>
+    <!-- Il gelo (9 dic 2026): fino al picco del giorno la notte in cui si è, senza parola per la
+         notte; dopo il picco la notte che viene, «stanotte», con la minima e la sua ora, o solo
+         l'ora dal tramonto, quando la minima la scrive già l'hero. L'ora è quella della minima,
+         mai quella in cui comincia a gelare. -->
+    <string name="headline_frost">Gelo verso le %1$s</string>
+    <string name="headline_frost_tonight">Gelo stanotte, minima %1$s verso le %2$s</string>
+    <string name="headline_frost_tonight_hardest">Gelo stanotte, più intenso verso le %1$s</string>
+    <string name="headline_frost_tonight_brief">Gelo stanotte, %1$s</string>
     <!-- Il caldo (14.6, 27 ott 2026): prima, il picco percepito del giorno e la sua ora; dentro,
          fino a quando, con il picco finché deve ancora venire; domani come ultimo gradino. -->
     <string name="headline_heat">Caldo: percepiti %1$s verso le %2$s</string>
@@ -602,7 +609,7 @@
     <string name="guide_today_title">Oggi</string>
     <string name="guide_today_p1">Il cielo disegnato in cima non è una fotografia: è calcolato per questo minuto dall\'altezza del sole, dalle nuvole, dalla pioggia e dalla luna, così alle tre di notte con il sereno è lo stesso blu profondo che vedresti fuori. Le nuvole sono quante ne prevede quest\'ora, velate quando sono alte, con il bordo verso il sole più chiaro, e il sole e la luna si vedono attraverso un velo alto ma non dietro un banco basso e spesso; le stelle compaiono solo quando il cielo è buio e sgombro, e sono quelle vere: il cielo che hai davanti guardando a sud (a nord, dove a mezzogiorno il sole sta a nord), ognuna dove sta, con la Via Lattea dove passa nelle notti buie e senza luna. Il sole e la luna sono disegnati come sono davvero, ma tengono una striscia loro fra il nome del luogo e il numero grande, quindi la distanza fra la luna e una stella sullo schermo non è quella del cielo. La pioggia e la neve cadono solo quando cadono davvero, la nebbia è disegnata quando l\'ora è nella nebbia, un temporale lampeggia dentro le sue nuvole, e tutto si muove col vento di adesso; nella notte di picco di uno sciame di meteore importante, ogni tanto una scia attraversa il buio. Il nastro sottile sotto è la giornata da mezzanotte a mezzanotte, con il cielo ora per ora: la parte già passata è più tenue, il pallino è l\'ora in cui sei, e sotto ci sono l\'alba e il tramonto. Trascina il pallino lungo il nastro, avanti o indietro, e il cielo sopra diventa quello di quell\'ora, con la sua pioggia o la sua neve e la sua temperatura: la previsione per le ore che vengono, e per quelle già passate la stima dei modelli, che non è una misura e lo dice. Lascialo e torna adesso.</string>
     <string name="guide_today_headline_title">La frase</string>
-    <string name="guide_today_headline_body">Quando c\'è qualcosa che vale la pena dire — ombrello verso le cinque, temporale alle tre, qualche temporale possibile nel pomeriggio, gelo entro domattina, caldo nel pomeriggio, nebbia in arrivo, vento forte nel pomeriggio, o l\'ombrello di domani — è scritto sotto il numero grande. La frase anticipa: quello che succede adesso lo dice già il numero grande. Nei giorni tranquilli dice quando è attesa la prossima pioggia e quando farà più caldo, o la sera, se la notte gela il suolo, la brina: due fatti della previsione, mai una frase di circostanza. Sopra la frase, sotto la parola del cielo, di giorno ci sono la massima e la minima; dal tramonto la minima di stanotte e la massima di domani, che di sera sono i numeri che servono.</string>
+    <string name="guide_today_headline_body">Quando c\'è qualcosa che vale la pena dire — ombrello verso le cinque, temporale alle tre, qualche temporale possibile nel pomeriggio, gelo stanotte, caldo nel pomeriggio, nebbia in arrivo, vento forte nel pomeriggio, o l\'ombrello di domani — è scritto sotto il numero grande. La frase anticipa: quello che succede adesso lo dice già il numero grande. Fino all\'ora più calda parla della giornata, dopo della notte e di domani: il gelo di stanotte e l\'ombrello di domani arrivano dal pomeriggio. Nei giorni tranquilli dice quando è attesa la prossima pioggia e quando farà più caldo (al mattino, se il cielo cambia, come cambia: «Quasi sereno dal pomeriggio»), o la sera, se la notte gela il suolo, la brina: due fatti della previsione, mai una frase di circostanza. Sopra la frase, sotto la parola del cielo, di giorno ci sono la massima e la minima; dal tramonto la minima di stanotte e la massima di domani, che di sera sono i numeri che servono.</string>
     <string name="guide_today_rain_title">Sta per piovere?</string>
     <string name="guide_today_rain_body">La risposta è in tre punti: la frase in cima, subito sotto le probabilità ora per ora, ciascuna con la sua barra, alta quanto è probabile, e una riga che dice quando la probabilità tocca il massimo, e nei dettagli quanti millimetri sono previsti oggi e per quante ore. Chiaro descrive la pioggia nella lingua in cui arrivano i dati: quanto è probabile, quanta, da che ora a che ora.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>

@@ -29,6 +29,7 @@ import com.callbackdev.chiaro.ui.today.Headline
 import com.callbackdev.chiaro.ui.today.HeadlineEngine
 import com.callbackdev.chiaro.ui.today.HeadlineText
 import com.callbackdev.chiaro.ui.today.OpenDaySentenceText
+import com.callbackdev.chiaro.ui.today.TodayStateBuilder
 import com.callbackdev.chiaro.ui.today.WeatherText
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -56,7 +57,8 @@ import kotlin.math.absoluteValue
  *
  * **The two summaries lead with the day's sentence** (21 ott 2026): the one Oggi's hero
  * and the widgets say, from [HeadlineEngine] — an orange warning, a storm, the umbrella's
- * hour, frost by morning, the wind, or on a quiet day its dry spell and its warmth. Until
+ * hour, a night's frost, the wind, or on a quiet day its dry spell and its warmth (on a quiet
+ * morning that still changes, the turn in the spell's place, 9 dic 2026). Until
  * then the summary was the one surface of the app that led with the model's code and its
  * numbers («Coperto. Minima 17°, massima 23°, pioggia 8%»), against the product's first
  * rule, a sentence before any number. The sentence is offered in its longest form that
@@ -226,10 +228,15 @@ object AlertNotifier {
         val forms: List<String> = if (ladder != null) {
             listOfNotNull(say(ladder), say(ladder, brief = true))
         } else {
-            val calm = HeadlineEngine.calm(read, now) ?: return null
+            // The morning's turn (9 dic 2026) is read off today's row, as the hero reads it, and
+            // says the sky's word for now first: the shade has no hero above its line.
+            val todayRow = TodayStateBuilder.todaySentence(read, report.zone(), now)
+            val calm = HeadlineEngine.calm(read, now, todayRow = todayRow)?.sayingNow() ?: return null
             listOfNotNull(
                 say(calm),
                 calm.dry?.let { say(Headline.Calm(it, null)) },
+                calm.turn?.let { say(Headline.Calm(null, null, it)) },
+                calm.turn?.let { say(calm, brief = true) },
                 calm.warmth?.let { say(Headline.Calm(null, it)) }
             )
         }.distinct()

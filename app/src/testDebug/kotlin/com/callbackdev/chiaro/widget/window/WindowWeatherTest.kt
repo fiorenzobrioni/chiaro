@@ -17,6 +17,7 @@ import com.callbackdev.chiaro.ui.today.WeatherText
 import com.callbackdev.chiaro.ui.today.Headline
 import com.callbackdev.chiaro.widget.headline
 import com.callbackdev.chiaro.widget.laterHours
+import com.callbackdev.chiaro.widget.sentence
 import java.time.Instant
 import java.util.Locale
 import com.callbackdev.chiaro.widget.WidgetKind
@@ -115,5 +116,27 @@ class WindowWeatherTest {
             WindowText.caption(app, quiet.copy(look = model.look), night = false, at = at),
             WindowText.caption(app, quiet, night = false, at = at)
         )
+    }
+
+    /**
+     * A quiet morning that still changes (9 dic 2026): the recorded Milan at 09:40, «High cloud»
+     * and partly cloudy in the evening. A card with no line for the sky says the word first; the
+     * window with the hour's weather, whose line says it, gets the turn alone, never the word twice.
+     */
+    @Test
+    fun `a card says the sky of now before the turn, the window's weather line keeps it`() {
+        val model = MilanRecording.widget(app, WidgetKind.WINDOW)
+        val content = checkNotNull(model.content)
+        val calm = content.headline as Headline.Calm
+        assertTrue("the recording's morning has its turn", calm.turn != null)
+        val word = app.getString(WeatherText.condition(content.report.current.condition.wmoCode))
+        val turn = checkNotNull(headline(app, content, model.settings.units))
+        assertFalse(turn, turn.startsWith(word))
+        val card = sentence(app, content, model.settings.units)
+        assertEquals("$word, ${turn.replaceFirstChar { it.lowercase(Locale.ENGLISH) }}", card)
+
+        val weather = model.copy(look = model.look.copy(windowWeather = true))
+        assertEquals(turn, WindowText.caption(app, weather, night = false, at = Instant.now()))
+        assertTrue(WindowText.weatherLine(app, content, weather).endsWith(word))
     }
 }

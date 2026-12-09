@@ -169,10 +169,19 @@ object HeadlineText {
                 Formats.temperature(headline.peakC, units.temperature, locale),
                 t(headline.peakAt)
             )
+            // The frost (9 dic 2026): the night ahead says its night and its low, the low's hour
+            // with it; from sunset the hero prints that low, and the sentence says only when the
+            // frost is hardest. The night the reader is in, after midnight, needs no word for its
+            // night, and its low is the day's on the hero's line. The cards keep the night and
+            // the number, which the reader dresses and scrapes the car by.
             is Headline.Frost -> {
                 val low = Formats.temperature(headline.minC, units.temperature, locale)
-                if (brief) context.getString(R.string.headline_frost_brief, t(headline.at))
-                else context.getString(R.string.headline_frost, t(headline.at), low)
+                when {
+                    !headline.tonight -> context.getString(R.string.headline_frost, t(headline.at))
+                    brief -> context.getString(R.string.headline_frost_tonight_brief, low)
+                    headline.lowShown -> context.getString(R.string.headline_frost_tonight_hardest, t(headline.at))
+                    else -> context.getString(R.string.headline_frost_tonight, low, t(headline.at))
+                }
             }
             is Headline.Fog -> context.getString(R.string.headline_fog, t(headline.at))
             is Headline.Wind -> {
@@ -205,8 +214,11 @@ object HeadlineText {
             )
             // A quiet day's sentence (12 ott 2026) is the screen's, not the cards': the
             // brief register keeps its own fallback, the sky right now, which is what a
-            // card with three short lines is for.
-            is Headline.Calm -> if (brief) null else calm(context, headline, ::t, units, locale)
+            // card with three short lines is for. A day that still changes (9 dic 2026) gives
+            // the cards its first change, which the sky's word under an icon of it cannot say.
+            is Headline.Calm ->
+                if (brief) headline.turn?.let { OpenDaySentenceText.brief(context, it) }
+                else calm(context, headline, ::t, units, locale)
         }
     }
 
@@ -331,7 +343,9 @@ object HeadlineText {
     }
 
     /** «Prossima pioggia domenica, massima 23° verso le 16:00»: the dry spell, then the
-     * warmth, either alone when the other is missing. */
+     * warmth, either alone when the other is missing. On a morning that still changes the
+     * turn in the spell's place (9 dic 2026): «Quasi sereno dal pomeriggio, massima 8° verso
+     * le 13:00», in today's row's own words. */
     private fun calm(
         context: Context,
         headline: Headline.Calm,
@@ -340,7 +354,7 @@ object HeadlineText {
         locale: Locale
     ): String? {
         val dry = when (val d = headline.dry) {
-            null -> null
+            null -> headline.turn?.let { OpenDaySentenceText.of(context, it, rest = true) }
             is Headline.Calm.Dry.Until -> context.getString(
                 d.falling.pick(R.string.headline_next_rain, R.string.headline_next_snow, R.string.headline_next_mixed),
                 if (d.daysAhead == 1) {
