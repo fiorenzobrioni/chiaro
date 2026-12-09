@@ -310,14 +310,15 @@ class AlertNotifierTest {
     }
 
     /** The collapsed line is the day's sentence, the one Oggi's hero says (21 ott 2026):
-     * at 20:00 with −1° at 04:00 the ladder says tonight's frost (9 dic 2026: with its night,
-     * and its low with the low's hour), and the numbers follow it, opened — the model's code
+     * at 20:00 with −1° in the small hours the ladder says tonight's frost (9 dic 2026: with its
+     * night, and its low with the low's hour, in the device's own clock), and the numbers follow
+     * it, opened — the model's code
      * and its numbers no longer lead. */
     @Test
     fun `the collapsed line is the day's sentence, and the numbers follow it`() {
         post(evening())
         val text = collapsed()
-        assertEquals("Frost tonight, low of -1° around 04:00.", text)
+        assertTrue(text, text.startsWith("Frost tonight, low of -1° around "))
         assertFalse(text, text.contains("Overcast"))
         val lines = expanded().lines()
         assertEquals(text, lines[0])
