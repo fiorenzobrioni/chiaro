@@ -1299,6 +1299,19 @@ the autumn.
   physics for both. **The dew point**: a condition `t − dew point ≤ d` never entered the best
   rules. **The model's surface** (`soil_temperature_0cm`, day 1 only: the runs of the day before do
   not carry it): Insubria 0.49 / 0.44, the plain and valleys 0.47 / 0.45, under the rule.
+- **The morning** (9 Dec 2026, the committente, after a «brina» at Cavenago that the morning did
+  not keep; `tools/analyze_frost.py --morning`, `PLANNING.md`, «La brina del mattino: la variante
+  misurata»). The sentences promise the morning, and target A is the night: target **M** is the
+  grass at 0 °C or less from two hours before the station's dawn to one hour after. The rule
+  reads M as well as A, and says it as often as it happens (Insubria's winter, day 1: Heidke 0.62,
+  FAR 0.26, bias 0.99; on the nights whose forecast air stays over zero, those of «brina», 0.54,
+  FAR 0.34). A rule that asks the ground frozen in those same hours (one, two or three hours
+  before dawn) cuts the false alarms and loses more mornings: 0.59, 0.48 on the nights of «brina»,
+  worse in all four of Insubria's cells; the forecast's frost of the small hours says the morning's
+  better than the forecast's dawn, whose cloud and air are hours off. Stricter in other ways is no
+  better either: k = 5 the same score with fewer alarms and fewer frosts (0.54, FAR 0.26, bias
+  0.76), two frosty hours in a row better in the autumn and worse in the winter, the air within
+  3 °C of its dew point far worse (0.35). The rule stays as it is.
 
 ## 12. The witnesses
 

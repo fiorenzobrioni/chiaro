@@ -1671,3 +1671,41 @@ c'è già (`tools/measurements/frost-2025-10-01-2026-11-30.json.gz`, zero chiama
 contare, contro «l'erba sotto zero all'alba», la regola com'è e una variante che chiede il suolo
 gelato ancora nelle ultime ore prima dell'alba, con quante notti vere si perdono. Da decidere con il
 committente.
+
+## La brina del mattino: la variante misurata (committente, 9 dic 2026)
+
+**La domanda.** Dopo la brina di Cavenago (qui sopra) il committente ha chiesto di misurare la
+variante proposta, di ricontrollarla prima («deve essere una regola pensata attentamente e che
+poggi su regole corrette»), e un parere sulla sua idea che una regola più rigida eviti più falsi
+positivi.
+
+**La variante, ricontrollata prima di misurarla.** La regola risponde a «il suolo gela in qualche
+ora della notte?» ed è misurata contro quello (bersaglio A); le frasi promettono il mattino. La
+variante chiede il suolo gelato (la stessa stima, aria − 6 × sereno, col vento fino a 12 km/h)
+nelle ore in cui si guarda, da due ore prima dell'alba del luogo a un'ora dopo: la brina c'è al
+mattino se il suolo è ancora sotto zero allora. Controlli: il 6 e il 12 non si ritoccano (dicono il
+suolo, non l'ora); la finestra si prova a una, due e tre ore prima dell'alba, per non scegliere un
+numero fortunato; il bersaglio nuovo **M** è l'erba a 0 °C o meno nelle stesse ore del mattino, la
+domanda vera; si leggono a parte le notti in cui la previsione tiene l'aria sopra zero, quelle in cui
+l'app dice «brina». Sull'archivio che c'è (`tools/measurements/frost-2025-10-01-2026-11-30.json.gz`,
+zero chiamate), con `tools/analyze_frost.py --morning`, che rifà tutto.
+
+**Il risultato: la variante no, la regola resta.** Contro M la regola dell'app fa quanto contro A e
+dice la brina quante volte c'è (Insubria, inverno, giorno 1: HSS 0,62, FAR 0,26, bias 0,99). La
+variante taglia qualche falso allarme e perde più mattine vere: HSS 0,59 a due ore, peggio in tutti
+e quattro i casi dell'Insubria; sulle sole notti della brina 0,48 contro 0,54. La lettura: il gelo
+delle ore piccole nella previsione dice il mattino meglio della previsione dell'alba, le cui nubi e
+la cui aria sbagliano di ore, come a Cavenago, al contrario.
+
+**La regola più rigida** (l'idea del committente), provata in tre forme sulle notti della brina,
+contro M: k = 5 dà lo stesso punteggio con meno allarmi e meno brine vere (Insubria, inverno: HSS
+0,54 come oggi, FAR da 0,34 a 0,26, ma una mattina gelata su quattro non detta, bias 0,76); due ore
+di fila meglio in autunno e peggio in inverno; l'aria vicina alla rugiada molto peggio (0,35). Più
+rigida vuol dire meno falsi positivi e altrettanti mancati: non più giusta. Oggi, sulle notti della
+brina, una su tre al mattino non la tiene (FAR 0,34): è il prezzo di prenderne due su tre, e la
+notte di Cavenago è una di quelle.
+
+**Nessun cambio** alla regola né alle parole: «al mattino» è una promessa che la regola tiene quanto
+«stanotte». Scritto in STATES §11, «The morning's frost», «The morning». k = 5 resta un'opzione di
+gusto (meno avvisi, più mattine gelate non dette), non un miglioramento: da decidere con il
+committente, se la vuole.

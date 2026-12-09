@@ -30,8 +30,17 @@ notte conta solo se l'osservazione ne copre almeno l'80%, e la previsione altret
 Punteggi: POD (le notti viste che la regola ha detto), FAR (le notti dette che non c'erano),
 CSI, HSS (contro il caso, come per la nebbia, STATES §11), bias (dette / viste).
 
+**Il mattino** (`--morning`, 9 dic 2026, PLANNING «La brina del mattino: la variante misurata»): le
+frasi promettono il mattino («brina al mattino», «sul vetro dell'auto al mattino»), e il bersaglio
+A e' la notte. Il bersaglio M e' l'erba a 0 °C o meno nelle ore in cui si guarda, da due ore prima
+dell'alba del luogo a un'ora dopo (l'alba di NOAA, sulle coordinate della stazione). Contro M si
+leggono la regola dell'app, la variante che chiede il suolo gelato in quelle stesse ore (o da una o
+tre ore prima dell'alba), e tre forme piu' rigide (k = 5, due ore di fila, l'aria vicina alla
+rugiada), anche sulle sole notti in cui la previsione tiene l'aria sopra zero: quelle della brina.
+
     python tools/analyze_frost.py
     python tools/analyze_frost.py tools/measurements/frost-2025-10-01-2026-11-30.json.gz
+    python tools/analyze_frost.py --morning
 """
 
 import argparse
@@ -40,6 +49,7 @@ import glob
 import gzip
 import itertools
 import json
+import math
 import os
 import sys
 from zoneinfo import ZoneInfo
@@ -258,6 +268,116 @@ def use_mean_cloud(document):
     return found
 
 
+def sunrise(lat, lon, day):
+    """NOAA's sunrise (zenith 90.833 degrees) for [day], UTC; None in a polar night or day."""
+    gamma = 2 * math.pi / 365 * (day.timetuple().tm_yday - 1)
+    eqt = 229.18 * (0.000075 + 0.001868 * math.cos(gamma) - 0.032077 * math.sin(gamma)
+                    - 0.014615 * math.cos(2 * gamma) - 0.040849 * math.sin(2 * gamma))
+    decl = (0.006918 - 0.399912 * math.cos(gamma) + 0.070257 * math.sin(gamma)
+            - 0.006758 * math.cos(2 * gamma) + 0.000907 * math.sin(2 * gamma)
+            - 0.002697 * math.cos(3 * gamma) + 0.00148 * math.sin(3 * gamma))
+    x = (math.cos(math.radians(90.833)) / (math.cos(math.radians(lat)) * math.cos(decl))
+         - math.tan(math.radians(lat)) * math.tan(decl))
+    if abs(x) > 1:
+        return None
+    minutes = 720 - 4 * (lon + math.degrees(math.acos(x))) - eqt
+    return dt.datetime.combine(day, dt.time(0), UTC) + dt.timedelta(minutes=minutes)
+
+
+def dawn_hours(period, station, day, before, after=1):
+    """The hour indices whose start lies from [before] hours before the station's dawn to
+    [after] hours after it: the morning a reader looks at the grass and the car."""
+    first = dt.datetime.fromisoformat(period["start"]).replace(tzinfo=UTC)
+    rise = sunrise(station["lat"], station["lon"], day)
+    if rise is None:
+        return range(0)
+    a = math.ceil((rise - dt.timedelta(hours=before) - first).total_seconds() / 3600)
+    b = math.ceil((rise + dt.timedelta(hours=after) - first).total_seconds() / 3600)
+    return range(max(a, 0), min(b, period["hours"]))
+
+
+def frozen_morning(obs, hours):
+    """M: the grass at 0 °C or less in some hour of the morning, or None when the station saw
+    too little of it."""
+    seen = [obs["t5_min"][i] for i in hours if obs["t5_min"][i] is not None]
+    if not seen or len(seen) < 0.6 * len(hours):
+        return None
+    return any(value <= 0 for value in seen)
+
+
+def stricter(k=6, consecutive=1, dew_gap=None):
+    """The app's rule (k = 6, calm at 12 km/h) made stricter one way at a time: a smaller k, a
+    frost of [consecutive] hours in a row, or the air within [dew_gap] of its dew point."""
+    def rule(fc, hours):
+        t2, cc, wind, td = fc["t2"], fc["cc"], fc["wind"], fc["td"]
+        if sum(t2[i] is not None for i in hours) < COVERAGE * len(hours):
+            return None
+        run = 0
+        for i in hours:
+            ok = False
+            if t2[i] is not None:
+                calm = wind[i] is not None and wind[i] <= 12
+                clear = 0.0 if cc[i] is None else 1 - cc[i] / 100
+                ok = t2[i] - (k * clear if calm else 0) <= 0
+                if ok and dew_gap is not None:
+                    ok = td[i] is not None and t2[i] - td[i] <= dew_gap
+            run = run + 1 if ok else 0
+            if run >= consecutive:
+                return True
+        return False
+    return rule
+
+
+def morning(document):
+    """The rule against the morning (M) and the night (A), and the variants (`--morning`)."""
+    app = stricter()
+    rules = [("regola dell'app (la notte)", lambda fc, hours, dawn: app(fc, hours))]
+    for before in (1, 2, 3):
+        rules.append((f"variante: il suolo gelato da {before} h prima dell'alba a 1 h dopo",
+                      lambda fc, hours, dawn, before=before: app(fc, [i for i in dawn[before] if i in hours])
+                      if any(i in hours for i in dawn[before]) else None))
+    for label, rule in (("k = 5", stricter(k=5)), ("due ore di fila", stricter(consecutive=2)),
+                        ("aria - rugiada <= 3", stricter(dew_gap=3))):
+        rules.append((label, lambda fc, hours, dawn, rule=rule: rule(fc, hours)))
+    for brina in (False, True):
+        title = "solo le notti della brina (l'aria prevista sopra zero)" if brina else "tutte le notti"
+        print(f"## Il mattino: {title}\n")
+        print("| fetta | periodo | anticipo | regola | bersaglio | notti | viste | dette | colpite | "
+              "POD | FAR | CSI | HSS | bias |")
+        print("|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+        for name, parts in (("insubria", ("insubria",)), ("pianura e valli", LOWLAND)):
+            for p, period_name in enumerate(PERIOD_NAMES):
+                for lead in ("day0", "day1"):
+                    for label, rule in rules:
+                        tables = {"M": Table(), "A": Table()}
+                        for station in document["stations"]:
+                            if station["slice"] not in parts:
+                                continue
+                            period = station["periods"][p]
+                            fc = period.get(lead) or {}
+                            if not fc.get("t2"):
+                                continue
+                            for day, hours in nights(period):
+                                night = observed(period["obs"], hours)
+                                if night is None:
+                                    continue
+                                if brina and any(fc["t2"][i] is not None and fc["t2"][i] <= 0 for i in hours):
+                                    continue
+                                dawn = {b: dawn_hours(period, station, day, b) for b in (1, 2, 3)}
+                                said = rule(fc, hours, dawn)
+                                if said is None:
+                                    continue
+                                tables["A"].add(said, night[0])
+                                seen = frozen_morning(period["obs"], dawn[2])
+                                if seen is not None:
+                                    tables["M"].add(said, seen)
+                        day_name = "giorno 1" if lead == "day0" else "un giorno prima"
+                        for target in ("M", "A"):
+                            print(row(f"{name} | {period_name} | {day_name} | {label} | {target}",
+                                      tables[target]))
+        print()
+
+
 def has_forecasts(document):
     return any(period.get("day0") for station in document["stations"]
                for period in station["periods"])
@@ -270,6 +390,9 @@ def main():
     parser.add_argument("--cloud", choices=("mean", "best"), default="mean",
                         help="la copertura dell'app, la media dei tre modelli (di norma), o "
                              "quella del solo best_match, su cui e' stato misurato il 19.1")
+    parser.add_argument("--morning", action="store_true",
+                        help="la regola contro la brina del mattino, la variante dell'alba e le "
+                             "forme piu' rigide (9 dic 2026)")
     parser.add_argument("--rule", help="la regola da leggere al posto della scelta della "
                                        "griglia: k,vento (es. 5,12; vento 'any' per nessuna soglia)")
     args = parser.parse_args()
@@ -284,6 +407,9 @@ def main():
     print(f"# {os.path.basename(path)}, {len(document['stations'])} stazioni, "
           f"copertura: {cloud}\n")
 
+    if args.morning:
+        morning(document)
+        return
     base_rates(document)
     if not has_forecasts(document):
         print("Nessuna previsione nel file: solo le osservazioni.")
