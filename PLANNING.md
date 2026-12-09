@@ -361,9 +361,10 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
   decisione»).
   Chiusa il 16 nov 2026: la neve di notte vista dal committente sul telefono con la luce
   nuova (archivio 15, «Quel che cade di notte: una luce sua», «Sul telefono»).
-- [ ] **L'icona di «A colpo d'occhio» più dentro, sul telefono** (archivio 15, ««A colpo d'occhio»:
+- [x] **L'icona di «A colpo d'occhio» più dentro, sul telefono** (archivio 15, ««A colpo d'occhio»:
   l'icona cinque dp più dentro», 16 nov 2026): il 4×1 accanto a «In parole» e al widget di
   Passo, con il coperto e con il sole; il 2×1; la scheda delle ore.
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
 - [x] **La finitura dei widget, sul telefono** (il registro, «Una finitura per lo sfondo dei
   widget», 1 dic 2026): ogni finitura su «A colpo d'occhio» 4×1 e 4×2 e su «In parole», su un
   colore, su chiaro e scuro e al 60%; il filo del Vetro lungo l'angolo del launcher; i quattro
@@ -412,11 +413,12 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
   confonda con nessuno dei due, fermo e in movimento. E sull'inverno, con «Il cielo d'inverno
   contro il satellite»: `tools/analyze_against_metar.py --veiled` sull'archivio che avrà il
   satellite di dicembre (archivio 16, ««Velato»: fatto», «Cosa conferma solo il vivo»).
-- [ ] **Le stelle cadenti, sul telefono** (archivio 16, «Le stelle cadenti si vedono», 17 nov 2026):
+- [x] **Le stelle cadenti, sul telefono** (archivio 16, «Le stelle cadenti si vedono», 17 nov 2026):
   una notte di picco (le Geminidi, 13–14 dicembre, o le Leonidi se si fa in tempo) con il
   «Cielo animato» acceso, l'hero del Cielo e quello di Oggi: la scia sotto la riga del luogo e
   sopra le parole, lunga abbastanza da seguirla con l'occhio, fluida; una ogni tre quarti di
   minuto circa. E se la frequenza va bene così.
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
 - [x] **14.1** La sonda del provider, il quarto d'ora dove è calcolato, le regole (Fase 14). Fatto il 27 ott 2026 (archivio 07, «14.1»).
 - [x] **14.2** La nebbia senza la visibilità di ICON: la misura. Fatto il 27 ott 2026 (archivio 07, «14.2»): la regola scelta entra con 14.3, subito.
 - [x] **14.3** La nebbia senza la visibilità di ICON: il codice, e il tile. Fatto il 27 ott 2026 (archivio 07, «14.3»): la regola di 14.2 è nel motore e vale da oggi, un mese prima di DWD.
@@ -490,7 +492,8 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **19.5** La chiusura della Fase 19: la rilettura, i documenti, la guida, il CHANGELOG. Fatto il 2 dic 2026 (archivio 18, «19.5 — La chiusura della Fase 19»): la Fase 19 è chiusa.
 - [x] **La brina, dal vivo** (archivio 18, «19.3»; «La brina nella frase tranquilla della sera», 2 dic 2026): una sera serena e calma con l'aria sopra zero, sul telefono. Dopo il picco, se non c'è nebbia, vento o pioggia da dire, la frase di Oggi «Asciutto per i prossimi N giorni, brina stanotte» (o «Prossima pioggia…, brina stanotte»); di giorno, prima del picco, la massima come sempre; la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; il mattino dopo, il prato o il vetro dell'auto che dicono se era vero. Una sera con la pioggia di domani, che dice la pioggia. Una notte di gelo che resta «Gelo verso le…». L'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima. Provata dal committente fra il 2 e il 3 dic 2026 («La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): la sera a Busnago «brina adesso» con la brina nei campi, due mattine di gelo con la brina su prati e auto a Cavenago e a Segrate, che l'app aveva dette «Gelo».
 - [ ] **La brina, quel che resta da vedere dal vivo** (archivio 19, «La brina dal vivo: Busnago, Cavenago, Segrate», 3 dic 2026): una sera di sola brina con l'aria che resta sopra zero, e il mattino dopo il vetro dell'auto (le notti provate erano di gelo); la sintesi della sera con «Brina: possibile sul vetro dell'auto al mattino»; una sera con la pioggia di domani, che dice la pioggia; l'idea «Ghiaccio domattina» aggiunta di nuovo, che suona la sera prima.
-- [ ] **Il cielo dei widget, sul telefono** (archivio 20, «Il cielo dei widget più vivo, e la finitura anche lì», 5 dic 2026): «A colpo d'occhio» 4×1 e 4×2 sullo sfondo «Il cielo di adesso» all'80%, accanto ai widget della famiglia, a un mattino sereno, a mezzogiorno, all'ora d'oro, all'ora blu, di notte e con il coperto; i colori più vivi e non più cupi, la scritta che si legge; la Luce e il Vetro sul cielo, distinti dal cielo piatto; i tre riquadri nelle impostazioni, e un'Aurora scelta prima su un colore che sul cielo resta il cielo piatto. Dal pomeriggio (archivio 20, «Un solo bianco sul cielo dei widget, e le righe della finestra», 5 dic 2026): tutta la scritta in bianco pieno, le righe tenui comprese, e la gerarchia che regge con la sola misura; l'icona del sole che si stacca dal cielo più chiaro di mezzogiorno; le righe sotto il cielo della «Finestra» alta nella tinta dell'orizzonte. E (archivio 20, «La Finitura della finestra: il Vetro come filo», 5 dic 2026) la «Finestra» con la finitura Vetro: il filo sul bordo alto che si vede, di notte e di giorno, con gli angoli che seguono quelli del widget; i due riquadri nelle impostazioni.
+- [x] **Il cielo dei widget, sul telefono** (archivio 20, «Il cielo dei widget più vivo, e la finitura anche lì», 5 dic 2026): «A colpo d'occhio» 4×1 e 4×2 sullo sfondo «Il cielo di adesso» all'80%, accanto ai widget della famiglia, a un mattino sereno, a mezzogiorno, all'ora d'oro, all'ora blu, di notte e con il coperto; i colori più vivi e non più cupi, la scritta che si legge; la Luce e il Vetro sul cielo, distinti dal cielo piatto; i tre riquadri nelle impostazioni, e un'Aurora scelta prima su un colore che sul cielo resta il cielo piatto. Dal pomeriggio (archivio 20, «Un solo bianco sul cielo dei widget, e le righe della finestra», 5 dic 2026): tutta la scritta in bianco pieno, le righe tenui comprese, e la gerarchia che regge con la sola misura; l'icona del sole che si stacca dal cielo più chiaro di mezzogiorno; le righe sotto il cielo della «Finestra» alta nella tinta dell'orizzonte. E (archivio 20, «La Finitura della finestra: il Vetro come filo», 5 dic 2026) la «Finestra» con la finitura Vetro: il filo sul bordo alto che si vede, di notte e di giorno, con gli angoli che seguono quelli del widget; i due riquadri nelle impostazioni.
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
 - [x] **20.1** La fonte, il modello e Oggi: il feed italiano di MeteoAlarm letto per le regioni dei luoghi, i livelli dell'Aeronautica Militare come seconda voce, la riga su Oggi sotto l'allerta con il suo foglio, la guida, le fonti, la privacy (Fase 20). Fatto il 4 dic 2026 («Fase 20 — I livelli dell'Aeronautica Militare», «20.1»).
 - [x] **20.1, sul telefono** (archivio 19, «Fase 20», «Come è stato verificato»): un luogo in Lombardia, Piemonte, Veneto o Emilia-Romagna in un giorno di giallo per nebbia mostra la riga sotto l'hero, «Livello giallo per nebbia», con la regione, l'ora e «Aeronautica Militare»; il foglio con le finestre e «Cosa vuol dire»; un luogo in una regione senza segnalazioni non mostra niente; un luogo fuori dall'Italia non mostra niente; la riga va via da sola all'ora della scadenza. Il distintivo giallo sul fondo della card, di giorno e di notte, e su One UI. **Visto dal committente il 4 dic 2026** con l'APK della CI (PR #197), per un luogo in Lombardia: la riga «Livello giallo per nebbia» con «Lombardia, dalle 18:00…» («La riga dell'Aeronautica vista sul telefono», 4 dic 2026). Restano il foglio, una regione senza segnalazioni e un luogo all'estero, il distintivo di giorno e di notte, la riga che va via alla scadenza. **Tutti i punti verificati dal committente lo stesso giorno**, «tutto ok» («Il segno al posto del distintivo», 4 dic 2026); resta da vedere sul telefono il segno nuovo, e stasera la riga che passa a «fino a domani alle 08:00». **Segnata fatta dal committente il 4 dic 2026** («Tutti i test vecchi di questa fase segnali come fatti»; «Le prove vecchie della Fase 20, segnate fatte»).
 - [x] **20.2** Avvisi: la card della Protezione Civile dice anche i livelli dell'Aeronautica, con l'assenza detta («Nessun fenomeno intenso segnalato per la Lombardia») e l'età quando la lettura è vecchia. Su Oggi l'assenza resta silenzio, come per l'allerta: è Avvisi la pagina che risponde «e oggi?» (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.2 — Avvisi dice anche i livelli dell'Aeronautica, e la loro assenza»): una seconda risposta sotto quella dell'allerta, la regione nell'etichetta e non nella frase, l'età dell'ultimo sguardo.
@@ -502,7 +505,7 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [x] **20.5** La sonda e la misura: il feed nella sonda mensile, accanto al bollettino (`tools/probe_dpc.py`), e tre o quattro settimane registrate per contare quanti giorni un giallo per nebbia è acceso per regione e quante volte i METAR della regione gli danno ragione, il nord Italia per primo (Fase 20, «I passi», «Quel che non è misurato»). Fatti il 4 dic 2026 la sonda e gli strumenti («20.5 — La sonda e la registrazione dei livelli»): `probe_meteoalarm.py` nella sonda mensile, `record_awareness.py` ogni tre ore su un ramo suo, `analyze_awareness.py` contro i METAR. La misura è caduta il 4 dic 2026 per decisione del committente (archivio 20, «I livelli dell'Aeronautica così come sono»): gli strumenti della registrazione sono stati tolti, la sonda resta.
 - [x] **20.5, la misura** (archivio 19, «20.5 — La sonda e la registrazione dei livelli», «Quel che resta»): dopo il merge, il primo sguardo del workflow `Record awareness` sul ramo `measurements/awareness-it`; dopo tre settimane almeno, `analyze_awareness.py` sul file, il nord per primo: quanti giorni il giallo per nebbia è acceso per regione, POD, FAR e CSI per ora e per giorno contro i METAR, e le ore del feed. Con quei numeri si rilegge la riga discreta del giallo (se acceso quasi sempre o sbagliato quasi sempre), `AwarenessEngine.StaleAfter` (sei ore, un giudizio) e se l'età di `<updated>` può fare da sentinella nella sonda; poi si decide se il workflow resta o va via. L'archivio di MeteoAlarm non serve: sta dietro un accesso (archivio 20, «L'archivio di MeteoAlarm sta dietro un accesso», 4 dic 2026), e la registrazione in avanti resta la strada. **Non si fa** (4 dic 2026, il committente: «Non farei un check con misure per la nebbia»; «I livelli dell'Aeronautica così come sono»): i livelli si mostrano così come l'emittente li scrive, la registrazione e l'analisi sono tolte, la sonda resta.
 - [x] **20.6** La chiusura: le condizioni d'uso di MeteoAlarm rilette prima della release, il testo dell'emittente per livello nel foglio (se regge), le immagini del README se c'è qualcosa da mostrare, la rilettura (Fase 20, «I passi»). Fatto il 4 dic 2026 («20.6 — La chiusura della Fase 20»): il testo dell'Aeronautica nel foglio, la frase sui ritardi, dieci minuti a schermo, «Cosa vuol dire» accorciata nel foglio e tolta dalla notifica; nessuna immagine nuova nel README.
-- [ ] **20.6, sul telefono** (archivio 19, «20.6 — La chiusura della Fase 20», «Come è stato verificato, e cosa no»): il foglio di un giallo per nebbia con «Cosa vuol dire» in due frasi, sotto il divisore il testo dell'Aeronautica in italiano (e in inglese con l'app in inglese), la fonte con l'ora di emissione, la frase sui ritardi, di giorno e di notte; l'ora di emissione sotto il titolo e non più in fondo, il ripiego su due righe di una regione lunga
+- [x] **20.6, sul telefono** (archivio 19, «20.6 — La chiusura della Fase 20», «Come è stato verificato, e cosa no»): il foglio di un giallo per nebbia con «Cosa vuol dire» in due frasi, sotto il divisore il testo dell'Aeronautica in italiano (e in inglese con l'app in inglese), la fonte con l'ora di emissione, la frase sui ritardi, di giorno e di notte; l'ora di emissione sotto il titolo e non più in fondo, il ripiego su due righe di una regione lunga
 (archivio 20, «L'ora di emissione in alto, e la riga dell'Aeronautica allineata», 5 dic 2026), e su Oggi le due
 card della stessa famiglia, gialla anche quella dell'Aeronautica, che vanno a capo solo fra una
 frase e l'altra, e su Avvisi le due risposte gialle separate (archivio 20, «Le due card dei pericoli, una famiglia
@@ -510,18 +513,20 @@ sola», 5 dic 2026); su Oggi l'ora di emissione anche nella card dell'Aeronautic
 la sua ora su una riga, «emesso alle» su un telefono largo e «ore» su uno stretto, e lo stesso nella
 card della Protezione Civile (archivio 20, «L'ora di emissione anche sulla card dell'Aeronautica», 5 dic 2026);
 la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti più di dieci minuti in un giorno di emissione che prendono il livello nuovo senza un tocco; e la riga dell'Aeronautica su Oggi a ogni rientro, da un'altra schermata e dopo aver chiuso l'app, senza refresh (archivio 20, «Oggi perdeva la riga dell'Aeronautica al rientro», 4 dic 2026).
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
 - [ ] **I rovesci possibili, dal vivo** (archivio 20, «I rovesci possibili, e il quarto d'ora dell'hero lasciato
   com'è» e «Il rovescio possibile ha il suo disegno», 6 dic 2026): un giorno di rovesci leggeri
   sotto il 60%, la striscia con il sole e due gocce chiare accanto a un'ora di rovescio vero, la
   stessa ora di sera con la luna, l'hero e i widget su quell'ora, la riga della settimana che dice
   «Rovesci» e la frase del giorno aperto che li dice possibili, con le parti del giorno.
-- [ ] **Le notifiche che vanno a capo fra le frasi, sul telefono e su un tablet** (archivio 20, «Le notifiche
+- [x] **Le notifiche che vanno a capo fra le frasi, sul telefono e su un tablet** (archivio 20, «Le notifiche
   vanno a capo dove le frasi si separano», 6 dic 2026): sul S24 Ultra la sintesi della sera aperta,
   ogni riga intera o divisa al «·» e mai dentro una frase; il giallo per nebbia dell'Aeronautica
   aperto, con «Nebbia, livello giallo:» sopra le sue finestre e la fonte divisa solo fra
   «Servizio Meteorologico» e «dell'Aeronautica Militare»; su un tablet, in verticale e in
   orizzontale, il grafico alto come sul telefono, allineato al testo, e le righe sotto di lui.
-- [ ] **La frase di oggi e la riga della sera, sul telefono** (archivio 20, «La frase sulla riga di oggi e la riga
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
+- [x] **La frase di oggi e la riga della sera, sul telefono** (archivio 20, «La frase sulla riga di oggi e la riga
   della sera dell'hero», 7 dic 2026):
   - la riga di oggi aperta al mattino, al pomeriggio e la sera, con la frase che dice solo le parti
     che restano;
@@ -530,15 +535,17 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
     e senza «Domani tra…» nella frase;
   - dopo mezzanotte, di nuovo la massima e la minima;
   - in italiano, sul S24 Ultra e su un telefono stretto, la riga intera su una riga con la percepita.
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
 
-- [ ] **La notifica dell'Aeronautica che parla da adesso, sul telefono** («La notifica
+- [x] **La notifica dell'Aeronautica che parla da adesso, sul telefono** («La notifica
   dell'Aeronautica parla da adesso», qui sotto, 7 dic 2026): la mattina di una nebbia che continua
   dalla notte e ne annuncia una nuova, la notifica dell'emissione delle 10:30 con la riga
   «Nebbia, da domani alle…» (o «dalle…» per la sera), aperta «Nebbia, livello giallo: fino alle
   13:00» sopra la finestra nuova e nessun «ieri»; il foglio che invece tiene la finestra intera,
   con il suo inizio.
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
 
-- [ ] **Le notifiche degli avvisi restano vere nel pannello, sul telefono** («Le notifiche degli
+- [x] **Le notifiche degli avvisi restano vere nel pannello, sul telefono** («Le notifiche degli
   avvisi restano vere finché restano nel pannello», qui sotto, 7 dic 2026): una notifica
   dell'Aeronautica lasciata nel pannello che dopo la fine della sua prima finestra (alla
   sincronizzazione dopo) non la elenca più, e dopo mezzanotte dice le ore con le parole del giorno
@@ -546,21 +553,24 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   finestra. Una della Protezione Civile arrivata il pomeriggio con «Domani:» che la mattina dopo
   dice «Oggi:» e «bollettino di ieri», e sparisce alla mezzanotte dopo il suo ultimo giorno con un
   livello. Una notifica cancellata a mano che non ritorna.
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
 
-- [ ] **Le altre notifiche se ne vanno alla loro ora, sul telefono** («Ogni notifica se ne va
+- [x] **Le altre notifiche se ne vanno alla loro ora, sul telefono** («Ogni notifica se ne va
   quando quel che dice è finito», qui sotto, 7 dic 2026): una «Pioggia in arrivo» che sparisce
   quando la pioggia annunciata è finita; il riepilogo della mattina a mezzanotte, quello della
   sera alla mezzanotte che apre il giorno di cui parla; una regola su `current.*` che se ne va alla
   sincronizzazione dopo che la condizione è tornata falsa; un promemoria del cielo che dice «Alle
   18:32» (o il giorno, con l'anticipo di un giorno) e sparisce alla fine del suo momento.
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
 
-- [ ] **La frase intera sulle card a una riga, sul telefono** («La frase non si taglia più per
+- [x] **La frase intera sulle card a una riga, sul telefono** («La frase non si taglia più per
   massima e minima», qui sotto, 7 dic 2026): «In parole» e «A colpo d'occhio» 4×1 con massima e
   minima accese, un giorno con una frase di tre righe («Possibile temporale nel pomeriggio»,
   «Raffiche fino a…»): la frase intera e niente massima e minima; un giorno di due righe: la frase
   e sotto massima e minima, come prima. Con il testo grande del telefono, la frase non tagliata.
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
 
-- [ ] **Il nome all'altezza delle etichette della famiglia, sul telefono** («Il nome della località
+- [x] **Il nome all'altezza delle etichette della famiglia, sul telefono** («Il nome della località
   all'altezza delle etichette della famiglia», qui sotto, 7 dic 2026): «A colpo d'occhio» 4×1 e
   «In parole» 4×1 sopra le card 2×2 della famiglia, il nome sulla stessa riga delle loro etichette
   e in bianco pieno e in Medium, come le loro etichette (qui sotto, «Il nome della località in
@@ -570,35 +580,40 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   telefono); «In parole» 4×1 con l'icona accesa. Con TalkBack (qui sotto, «La review del giorno»):
   sulle card a una riga e sul 4×2 con le ore il nome si legge per primo, poi il numero, poi la frase.
   Dall'8 dic 2026 il nome è in Regular e il numero a 29 sp (casella qui sotto).
+  Segnata fatta dal committente il 9 dic 2026, tranne TalkBack, che passa alla casella «Le prove con TalkBack, sul telefono» (qui sotto, «Le prove sul telefono, chiuse»).
 
-- [ ] **Il margine basso come quello alto, sul telefono** («Il margine basso come quello alto, e il
+- [x] **Il margine basso come quello alto, sul telefono** («Il margine basso come quello alto, e il
   nome intero con il segno della posizione», qui sotto, 8 dic 2026): «A colpo d'occhio» e «In
   parole» 4×1 sotto il widget di Samsung, la linea di base del numero alla distanza dal fondo che
   le maiuscole del nome hanno dall'alto (19,5 dp sullo screenshot), il margine alto com'era;
   «Cavenago di Brianza» con il segno della posizione intero, in Regular; il 4×2 con le ore com'era.
   Con i dati vecchi, «Aggiornato…» intero sotto il numero.
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
 
 - [ ] **«Aggiornato…» con il testo grande, su un 4×1 basso** (qui sotto, 8 dic 2026, «Una cosa
   trovata, non fatta»): su 85 dp, dati vecchi e testo del telefono a 1,15 o più la colonna vuole
   86,9 dp e il segno perde parte della discesa. Da decidere con il committente: il numero sotto il
   suo pavimento a quei testi, o altro.
 
-- [ ] **La card dell'Aeronautica sulla posizione, sul telefono** (qui sotto, 8 dic 2026, «La card
+- [x] **La card dell'Aeronautica sulla posizione, sul telefono** (qui sotto, 8 dic 2026, «La card
   dell'Aeronautica resta sulla pagina della posizione»): con un livello per la regione della
   posizione, un trascinamento su un'altra pagina (all'estero, o in un'altra regione) e il ritorno
   sulla posizione: la card c'è, senza toccare niente e senza passare da Avvisi.
-- [ ] **Il numero a 34 sp, l'icona più grande e i gradi ad anello, sul telefono** (qui sotto,
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
+- [x] **Il numero a 34 sp, l'icona più grande e i gradi ad anello, sul telefono** (qui sotto,
   8 dic 2026, «Il numero al tetto della famiglia, l'icona più grande e i gradi ad anello»): «A
   colpo d'occhio» 4×1 sotto il widget di Samsung e sopra le card della famiglia, il numero a 34 sp
   come i loro, l'icona dalla riga del nome alla linea di base senza toccare il nome; i gradi un
   anello piccolo sulla cima delle cifre, anche su «In parole» e sul 4×2 con le ore; con i dati
   vecchi l'icona più piccola e intera; con TalkBack la temperatura letta «6°», una volta.
-- [ ] **L'icona centrata sulle cifre, sul telefono** (qui sotto, 8 dic 2026, «L'icona centrata sulle
+  Segnata fatta dal committente il 9 dic 2026, tranne TalkBack, che passa alla casella «Le prove con TalkBack, sul telefono» (qui sotto, «Le prove sul telefono, chiuse»).
+- [x] **L'icona centrata sulle cifre, sul telefono** (qui sotto, 8 dic 2026, «L'icona centrata sulle
   cifre, il numero fermo»): «A colpo d'occhio» 4×1 con una nuvola, un sole e una pioggia, il centro
   dell'icona sul centro delle cifre (stimato ~1 dp sotto), i raggi e le gocce sotto la linea di base
   senza arrivare al bordo, più aria fra il nome e l'icona; con la frase su due righe massima e
   minima ancora sulla linea di base del numero; il 4×2 con le ore com'era.
-- [ ] **La frase del mattino e il gelo della sera, sul telefono** (qui sotto, 9 dic 2026, «La frase
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
+- [x] **La frase del mattino e il gelo della sera, sul telefono** (qui sotto, 9 dic 2026, «La frase
   del mattino e il gelo della sera»): una mattina tranquilla che cambia, sull'hero e su «In parole»
   (la frase del cambio senza il tratto che l'hero mostra, la massima dopo; sulla card la parola
   del cielo di adesso e una proposizione, «Velato, nuvoloso in serata», qui sotto, «La parola di
@@ -606,6 +621,13 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   dice già; la lunghezza della frase sulle card la segue il committente nelle settimane di prova); un giorno con il gelo nella notte che viene: niente al mattino, «Gelo stanotte,
   minima … verso le …» dal picco, «più intenso verso le …» dal tramonto con «Stanotte» sull'hero,
   «Gelo verso le …» dopo mezzanotte; il riassunto del mattino con la stessa frase.
+  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
+- [ ] **Le prove con TalkBack, sul telefono** (qui sotto, 9 dic 2026, «Le prove sul telefono,
+  chiuse»; restano fuori dalle prove fatte, il committente per ora non riesce a farle): sulle card a
+  una riga e sul 4×2 con le ore il nome si legge per primo, poi il numero, poi la frase (dalla
+  casella «Il nome all'altezza delle etichette della famiglia» e da «La review del giorno», 7 dic
+  2026); la temperatura letta «6°», una volta, anche con i gradi ad anello (dalla casella «Il
+  numero a 34 sp, l'icona più grande e i gradi ad anello», 8 dic 2026).
 - [x] **Due luoghi in una casella di notifica della Protezione Civile** (qui sotto, 8 dic 2026, «La
   review»): l'id è `3000 + id % 1000` e la posizione è 3000, così due luoghi con lo stesso resto
   (o un luogo con l'id che finisce in 000 e la posizione) si scrivono sopra, e la riscrittura del
@@ -1580,3 +1602,35 @@ mattina piatta con il cambio e senza il campo di domani, che torna alle 13:00. I
 di Cavenago leggono ora l'alba in Brianza (il report d'esempio è New York). La suite intera e il
 lint; le immagini del README rigenerate, che non cambiano perché la registrazione è un mattino con il
 picco davanti.
+
+## Le prove sul telefono, chiuse (committente, 9 dic 2026)
+
+Prima del merge della PR #212 il committente: «chiudi tutti i punti relativi a prove da fare sul
+telefono perché le ho fatte. Anche quelle passate. Mi rimangono fuori solo quelle relative a
+TalkBack che per il momento non riesco a fare».
+
+**Segnate fatte**, in «Aperto», le sedici caselle delle prove sul telefono ancora aperte: l'icona
+di «A colpo d'occhio» più dentro; le stelle cadenti; il cielo dei widget; 20.6; le notifiche che
+vanno a capo fra le frasi (telefono e tablet); la frase di oggi e la riga della sera; la notifica
+dell'Aeronautica che parla da adesso; le notifiche degli avvisi che restano vere nel pannello; le
+altre notifiche che se ne vanno alla loro ora; la frase intera sulle card a una riga; il nome
+all'altezza delle etichette della famiglia; il margine basso come quello alto; la card
+dell'Aeronautica sulla posizione; il numero a 34 sp con l'icona più grande e i gradi ad anello;
+l'icona centrata sulle cifre; la frase del mattino e il gelo della sera (la lunghezza della frase
+sulle card la segue il committente nelle settimane di prova, come aveva detto).
+
+**Resta aperto, delle prove sul telefono, solo TalkBack**, raccolto in una casella sola («Le prove
+con TalkBack, sul telefono»): le due caselle che lo contenevano (il nome all'altezza delle
+etichette, il numero a 34 sp) sono chiuse per tutto il resto.
+
+**Restano aperte, perché non sono prove sul telefono**, le caselle che aspettano un tempo o una
+stagione, una misura o una decisione:
+
+- dal vivo, quando il cielo lo porta: la nebbia dei due modelli, l'hero nelle ore da 0,1 mm,
+  «Velato», la brina che resta da vedere (una sera di sola brina), i rovesci possibili, e
+  d'estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre
+  modelli;
+- le misure: il cielo d'inverno contro il satellite (da febbraio 2027) e i rovesci in pianura
+  padana ricontati con l'HSS (dopo l'estate 2027);
+- un caso raro nel codice: il temporale possibile accanto a un'ora vuota;
+- una decisione: «Aggiornato…» con il testo grande su un 4×1 basso.
