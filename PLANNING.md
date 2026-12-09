@@ -1706,6 +1706,9 @@ brina, una su tre al mattino non la tiene (FAR 0,34): è il prezzo di prenderne 
 notte di Cavenago è una di quelle.
 
 **Nessun cambio** alla regola né alle parole: «al mattino» è una promessa che la regola tiene quanto
-«stanotte». Scritto in STATES §11, «The morning's frost», «The morning». k = 5 resta un'opzione di
-gusto (meno avvisi, più mattine gelate non dette), non un miglioramento: da decidere con il
-committente, se la vuole.
+«stanotte». Scritto in STATES §11, «The morning's frost», «The morning». k = 5 era un'opzione di
+gusto (meno avvisi, più mattine gelate non dette), non un miglioramento: il committente ha deciso
+di lasciare tutto com'è («Ok, lasciamo così»), il 6 e le parole. Anche «brina possibile» no: nell'app
+«possibile» è delle cose giuste circa una volta su due (il temporale possibile, la pioggia
+possibile), e la brina, giusta due volte su tre, sta con quelle dette senza riserve; il «possibile»
+della sintesi della sera resta, perché dice il vetro, un po' più caldo dell'erba misurata.
