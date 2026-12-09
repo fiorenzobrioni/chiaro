@@ -613,15 +613,18 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   senza arrivare al bordo, più aria fra il nome e l'icona; con la frase su due righe massima e
   minima ancora sulla linea di base del numero; il 4×2 con le ore com'era.
   Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
-- [x] **La frase del mattino e il gelo della sera, sul telefono** (qui sotto, 9 dic 2026, «La frase
+- [ ] **La frase del mattino e il gelo della sera, sul telefono** (qui sotto, 9 dic 2026, «La frase
   del mattino e il gelo della sera»): una mattina tranquilla che cambia, sull'hero e su «In parole»
   (la frase del cambio senza il tratto che l'hero mostra, la massima dopo; sulla card la parola
   del cielo di adesso e una proposizione, «Velato, nuvoloso in serata», qui sotto, «La parola di
   adesso sulle card»; sulla «Finestra» con il meteo dell'ora senza la parola, che la riga sopra
   dice già; la lunghezza della frase sulle card la segue il committente nelle settimane di prova); un giorno con il gelo nella notte che viene: niente al mattino, «Gelo stanotte,
   minima … verso le …» dal picco, «più intenso verso le …» dal tramonto con «Stanotte» sull'hero,
-  «Gelo verso le …» dopo mezzanotte; il riassunto del mattino con la stessa frase.
-  Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
+  «Gelo verso le …» dopo mezzanotte; il riassunto del mattino con la stessa frase. Dalla review
+  (qui sotto, «La review della frase del mattino: mezzogiorno, l'alba e un test»): la notte che
+  viene e il domani solo dal picco e da mezzogiorno; «Gelo verso le 09:00» per un minimo dopo l'alba.
+  Riaperta lo stesso giorno: è di questa PR, e il committente non l'ha ancora provata (qui sotto,
+  «Le prove sul telefono, chiuse»).
 - [ ] **Le prove con TalkBack, sul telefono** (qui sotto, 9 dic 2026, «Le prove sul telefono,
   chiuse»; restano fuori dalle prove fatte, il committente per ora non riesce a farle): sulle card a
   una riga e sul 4×2 con le ore il nome si legge per primo, poi il numero, poi la frase (dalla
@@ -1609,7 +1612,7 @@ Prima del merge della PR #212 il committente: «chiudi tutti i punti relativi a 
 telefono perché le ho fatte. Anche quelle passate. Mi rimangono fuori solo quelle relative a
 TalkBack che per il momento non riesco a fare».
 
-**Segnate fatte**, in «Aperto», le sedici caselle delle prove sul telefono ancora aperte: l'icona
+**Segnate fatte**, in «Aperto», le sedici caselle (quindici, dopo la riapertura detta sotto) delle prove sul telefono ancora aperte: l'icona
 di «A colpo d'occhio» più dentro; le stelle cadenti; il cielo dei widget; 20.6; le notifiche che
 vanno a capo fra le frasi (telefono e tablet); la frase di oggi e la riga della sera; la notifica
 dell'Aeronautica che parla da adesso; le notifiche degli avvisi che restano vere nel pannello; le
@@ -1617,7 +1620,9 @@ altre notifiche che se ne vanno alla loro ora; la frase intera sulle card a una 
 all'altezza delle etichette della famiglia; il margine basso come quello alto; la card
 dell'Aeronautica sulla posizione; il numero a 34 sp con l'icona più grande e i gradi ad anello;
 l'icona centrata sulle cifre; la frase del mattino e il gelo della sera (la lunghezza della frase
-sulle card la segue il committente nelle settimane di prova, come aveva detto).
+sulle card la segue il committente nelle settimane di prova, come aveva detto). **Quest'ultima è
+riaperta lo stesso giorno**: è nata in questa PR e il committente non l'ha ancora provata («Quelle
+nate in questa PR non le ho ancora provate»); le altre quindici restano chiuse.
 
 **Resta aperto, delle prove sul telefono, solo TalkBack**, raccolto in una casella sola («Le prove
 con TalkBack, sul telefono»): le due caselle che lo contenevano (il nome all'altezza delle
@@ -1634,3 +1639,35 @@ stagione, una misura o una decisione:
   padana ricontati con l'HSS (dopo l'estate 2027);
 - un caso raro nel codice: il temporale possibile accanto a un'ora vuota;
 - una decisione: «Aggiornato…» con il testo grande su un 4×1 basso.
+
+## La brina di Cavenago del 9 dic 2026, verificata (committente, 9 dic 2026)
+
+**Il caso.** La sera dell'8 dic 2026 l'app diceva la brina per il mattino a Cavenago di Brianza;
+alle 08:00 del 9 il committente non ne ha vista su campi e alberi. Verificato lo stesso giorno, con
+poche chiamate: la previsione di Open-Meteo per Cavenago (l'archivio del giorno stesso e la corsa
+del giorno prima, la copertura dei due testimoni: 4 chiamate), i METAR di Linate e Orio al Serio
+(2), e la stazione MeteoSwiss più vicina con l'aria a 5 cm sull'erba, Stabio, a 55 km.
+
+**Cosa ha letto la regola** (`MorningFrost`, STATES §6): aria fra +1,2° e +2,0°, vento 2–3 km/h e
+copertura media dei tre modelli fra 23% e 55% dalle 02:00 alle 05:00, cioè il suolo stimato fra
+−1,2° e −3,3°: brina. Dalle 06:00 la copertura tornava all'84–99% e la regola taceva.
+
+**Cosa è successo.** Linate e Orio: cielo sereno dalle 23:00 circa alle 03:30, aria fra 0° e +2°,
+vento sotto i 4 nodi, a Linate aria satura e foschia; dalle 03:50 nubi basse a 750–1000 m (sparse,
+poi a tratti coperto), l'aria che sale a +2/+3° alle 05:00 e a +3/+4° alle 08:00. Le nubi sono
+arrivate un paio d'ore prima della previsione. A Stabio, rimasta serena, l'erba era fra −1° e −5°
+da mezzanotte alle 09:30: lì la brina c'era di sicuro.
+
+**La lettura, non una misura.** A Cavenago non c'è un'osservazione del suolo. Il quadro più
+probabile: una brina leggera nelle ore piccole, sciolta sotto le nubi e l'aria a +3/+4° prima delle
+08:00. La regola ha fatto quel per cui è misurata (una notte in cui il suolo gela in qualche ora,
+il riferimento dell'archivio MeteoSwiss), ma le frasi promettono il mattino («Brina: possibile sul
+vetro dell'auto al mattino» nella sintesi della sera, «brina al mattino» sulla riga di domani), e
+questa notte il mattino non l'ha tenuta. In parte è la previsione delle nubi, sbagliata di due ore,
+che nessuna regola corregge; in parte è la domanda a cui la regola risponde.
+
+**Proposta, non lanciata** (le regole delle misure, «Come è fatto»): sull'archivio della brina che
+c'è già (`tools/measurements/frost-2025-10-01-2026-11-30.json.gz`, zero chiamate, pochi minuti)
+contare, contro «l'erba sotto zero all'alba», la regola com'è e una variante che chiede il suolo
+gelato ancora nelle ultime ore prima dell'alba, con quante notti vere si perdono. Da decidere con il
+committente.
