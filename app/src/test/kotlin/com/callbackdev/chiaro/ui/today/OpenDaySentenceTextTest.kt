@@ -235,17 +235,30 @@ class OpenDaySentenceTextTest {
 
     /**
      * A quiet morning's turn (9 dic 2026): the stretch the reader is in goes, the hero says it; on
-     * a card, one clause, what falls first.
+     * a card, one clause, what falls first. Where nothing beside it says the sky of now (a card,
+     * the morning summary), that word comes first.
      */
     @Test
     fun `the turn leaves the stretch the hero shows`() {
         val sky = listOf(Sky(WmoCode.OVERCAST.code, listOf(DayPart.MORNING)), Sky(WmoCode.MAINLY_CLEAR.code, listOf(DayPart.AFTERNOON, DayPart.EVENING)))
-        val turn = Sentence(sky, emptyList(), omitsNow = true)
+        val turn = Sentence(sky, emptyList(), skip = 1, nowCode = WmoCode.VEILED.code)
         assertEquals("Quasi sereno dal pomeriggio", OpenDaySentenceText.of(context, turn, rest = true))
         assertEquals("Quasi sereno dal pomeriggio", OpenDaySentenceText.brief(context, turn))
-        val wet = Sentence(overcast, listOf(rain(DayPart.EVENING)), omitsNow = true)
+        val wet = Sentence(overcast, listOf(rain(DayPart.EVENING)), skip = 1, nowCode = WmoCode.OVERCAST.code)
         assertEquals("Pioggia in serata", OpenDaySentenceText.of(context, wet, rest = true))
-        val turningWet = Sentence(sky, listOf(rain(DayPart.EVENING)), omitsNow = true)
+        val turningWet = Sentence(sky, listOf(rain(DayPart.EVENING)), skip = 1, nowCode = WmoCode.VEILED.code)
         assertEquals("Pioggia in serata", OpenDaySentenceText.brief(context, turningWet))
+    }
+
+    @Test
+    fun `where nothing says the sky of now, the turn says it first`() {
+        val sky = listOf(Sky(WmoCode.OVERCAST.code, listOf(DayPart.MORNING)), Sky(WmoCode.MAINLY_CLEAR.code, listOf(DayPart.AFTERNOON, DayPart.EVENING)))
+        val turn = Sentence(sky, emptyList(), skip = 1, nowCode = WmoCode.VEILED.code, sayNow = true)
+        assertEquals("Velato, quasi sereno dal pomeriggio", OpenDaySentenceText.of(context, turn, rest = true))
+        assertEquals("Velato, quasi sereno dal pomeriggio", OpenDaySentenceText.brief(context, turn))
+        val wet = turn.copy(falls = listOf(rain(DayPart.EVENING)))
+        assertEquals("Velato, pioggia in serata", OpenDaySentenceText.brief(context, wet))
+        // Before dawn the morning is said too, after the night's sky.
+        assertEquals("Sereno, coperto al mattino", OpenDaySentenceText.brief(context, turn.copy(skip = 0, nowCode = WmoCode.CLEAR.code)))
     }
 }

@@ -151,7 +151,8 @@ sections are a normal size and live here alone.
   prints tonight's low itself. Tomorrow's umbrella and heat wait for the afternoon too. On a quiet
   morning whose sky is going to change, the sentence says how, leaving out the part the hero
   already shows: under «Cloudy», «Mostly clear from the afternoon, high of 8° around 13:00». The
-  widgets and the morning summary say the same.
+  widgets and the morning summary say the same, after the sky's word for now, which they print
+  nowhere else: «Cloudy, mostly clear from the afternoon».
 - **In the evening the hero looks at the night.** From sunset to midnight the line under the
   sky's word no longer says the day's high and low, which by then are behind you, but tonight's
   low and tomorrow's high: «Stanotte 3° · domani 11°» (in English «Tonight 3° · tomorrow 11°»).

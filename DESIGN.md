@@ -2232,7 +2232,10 @@ sentence** (committente, 9 Dec 2026): until it, today's news; past it, the night
 or brings something falling says its turn (today's row of the week) in the dry spell's place,
 without the stretch the hero already names: «Quasi sereno dal pomeriggio, massima 8° verso le
 13:00» under «Nuvoloso», where «Prossima pioggia domani» used to say the next day first. A card
-gets the turn's one clause, «Quasi sereno dal pomeriggio». **At least 280dp plus the status
+has no line for the sky's word, so it says that word first and then the turn's one clause,
+«Nuvoloso, quasi sereno dal pomeriggio», and so does the morning summary's line; the window, whose
+weather line says the word already, gets the clause alone. A turn to the sky of now is none: under
+«Quasi sereno» an afternoon «quasi sereno» is not said, and the quiet sentence stays. **At least 280dp plus the status
 bar, and taller when its text needs it** (8 set 2026): everything on it is measured in sp
 and the block was measured in dp, so at 100% type a two-line sentence left 2dp before the
 hero climbed into the place row, and at 115% they overlapped by 30dp. The row's seat and

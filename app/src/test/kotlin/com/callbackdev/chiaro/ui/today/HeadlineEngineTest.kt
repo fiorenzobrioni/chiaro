@@ -457,7 +457,19 @@ class HeadlineEngineTest {
         val morning = at(9, 7, 54)
         val calm = HeadlineEngine.calm(cavenago(morning), morning, todayRow = morningTurn)!!
         assertNull(calm.dry)
-        assertEquals(morningTurn.copy(omitsNow = true), calm.turn)
+        // The sky of now is the first hour's, clear.
+        assertEquals(morningTurn.copy(skip = 1, nowCode = WmoCode.CLEAR.code), calm.turn)
+        assertTrue(calm.warmth is Headline.Calm.Warmth.Peak)
+        assertTrue(calm.sayingNow().turn!!.sayNow)
+    }
+
+    /** Under «Quasi sereno», an afternoon «quasi sereno» is no turn: the quiet sentence stays. */
+    @Test
+    fun `a turn to the sky of now is none`() {
+        val morning = at(9, 7, 54)
+        val mostlyClear = cavenagoTemps.map { Hour(WeatherCondition(WmoCode.MAINLY_CLEAR.code), 5, tempC = it) }
+        val calm = HeadlineEngine.calm(cavenago(morning, mostlyClear), morning, todayRow = morningTurn)!!
+        assertNull(calm.turn)
         assertTrue(calm.warmth is Headline.Calm.Warmth.Peak)
     }
 

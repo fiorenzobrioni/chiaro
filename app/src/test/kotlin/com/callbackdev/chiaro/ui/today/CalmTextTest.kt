@@ -87,10 +87,14 @@ class CalmTextTest {
                 OpenDaySentence.Sky(WmoCode.MAINLY_CLEAR.code, listOf(DayPart.AFTERNOON, DayPart.EVENING))
             ),
             falls = emptyList(),
-            omitsNow = true
+            skip = 1,
+            nowCode = WmoCode.OVERCAST.code
         )
         val calm = Headline.Calm(null, Headline.Calm.Warmth.Peak(LocalDateTime.of(2026, 12, 9, 13, 0), 8.0), turn)
         assertEquals("Quasi sereno dal pomeriggio, massima 8° verso le 13:00", text(calm))
         assertEquals("Quasi sereno dal pomeriggio", text(calm, brief = true))
+        // A card with no line for the sky, the morning summary: the sky of now first.
+        assertEquals("Coperto, quasi sereno dal pomeriggio, massima 8° verso le 13:00", text(calm.sayingNow()))
+        assertEquals("Coperto, quasi sereno dal pomeriggio", text(calm.sayingNow(), brief = true))
     }
 }

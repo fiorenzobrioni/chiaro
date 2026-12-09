@@ -197,8 +197,14 @@ sealed interface Headline {
      * week, said on a morning whose day still changes («Quasi sereno dal pomeriggio, massima 8°
      * verso le 13:00»), in [dry]'s place: in the morning the reader plans today, and the dry
      * spell is the week's fact, back past the day's peak. Null on a day that holds one sky.
+     * It leaves unsaid the sky the hero's word says; [sayingNow] is the form for a surface with
+     * no such word, which says it first.
      */
     data class Calm(val dry: Dry?, val warmth: Warmth?, val turn: OpenDaySentence.Sentence? = null) : Headline {
+
+        /** This sentence where the sky's word for now is not printed beside it (9 dic 2026): a
+         * card with no line for the sky, the morning summary. «Velato, nuvoloso in serata». */
+        fun sayingNow(): Calm = turn?.let { copy(turn = it.copy(sayNow = true)) } ?: this
 
         sealed interface Dry {
             /** The first later day with something falling, [daysAhead] from today. */
@@ -626,7 +632,8 @@ object HeadlineEngine {
      *   stays, which is no number; the evening's summary, which has no such line, keeps it all.
      * - **The turn** (9 dic 2026): while the day is ahead ([dayAhead]), [todayRow] — today's row
      *   of the week in its sentence ([OpenDaySentence]) — takes the dry spell's place when the day
-     *   still changes ([OpenDaySentence.turn]). The warmth stays.
+     *   still changes from the sky of now, the hero's word ([OpenDaySentence.turn]). The warmth
+     *   stays.
      */
     fun calm(
         report: WeatherReport,
@@ -690,7 +697,10 @@ object HeadlineEngine {
 
         // The morning's own news (9 dic 2026): while the day is ahead, a day that still changes
         // says how, in the dry spell's place; the spell is the week's, and is back past the peak.
-        if (day) OpenDaySentence.turn(todayRow, now)?.let { return Headline.Calm(dry = null, warmth = warmth, turn = it) }
+        if (day) {
+            OpenDaySentence.turn(todayRow, now, report.current.condition.wmoCode)
+                ?.let { return Headline.Calm(dry = null, warmth = warmth, turn = it) }
+        }
 
         return if (dry == null && warmth == null) null else Headline.Calm(dry, warmth)
     }

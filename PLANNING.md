@@ -600,8 +600,10 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   minima ancora sulla linea di base del numero; il 4×2 con le ore com'era.
 - [ ] **La frase del mattino e il gelo della sera, sul telefono** (qui sotto, 9 dic 2026, «La frase
   del mattino e il gelo della sera»): una mattina tranquilla che cambia, sull'hero e su «In parole»
-  (la frase del cambio senza il tratto che l'hero mostra, la massima dopo; sulla card una
-  proposizione); un giorno con il gelo nella notte che viene: niente al mattino, «Gelo stanotte,
+  (la frase del cambio senza il tratto che l'hero mostra, la massima dopo; sulla card la parola
+  del cielo di adesso e una proposizione, «Velato, nuvoloso in serata», qui sotto, «La parola di
+  adesso sulle card»; sulla «Finestra» con il meteo dell'ora senza la parola, che la riga sopra
+  dice già; la lunghezza della frase sulle card la segue il committente nelle settimane di prova); un giorno con il gelo nella notte che viene: niente al mattino, «Gelo stanotte,
   minima … verso le …» dal picco, «più intenso verso le …» dal tramonto con «Stanotte» sull'hero,
   «Gelo verso le …» dopo mezzanotte; il riassunto del mattino con la stessa frase.
 - [x] **Due luoghi in una casella di notifica della Protezione Civile** (qui sotto, 8 dic 2026, «La
@@ -1487,3 +1489,46 @@ massima 10° verso le 14:00» sull'hero («Partly cloudy in the evening, high of
 nell'inglese del README), e «Nuvoloso in serata» sulle card e nel riassunto del mattino. È la
 conseguenza voluta dei punti 3 e 4 insieme: un mattino che cambia dice il cambio, e la pioggia di
 domani (88% sulla riga di martedì) torna nella frase dal picco.
+
+## La parola di adesso sulle card (committente, 9 dic 2026)
+
+**La domanda.** Nelle immagini rigenerate poco sopra le card dicevano «Partly cloudy in the
+evening» come l'hero, ma l'hero ha sopra la frase la parola del cielo di adesso («High cloud») e le
+card no: il cielo di adesso, a parole, non c'era. È giusto così?
+
+**No, ed era un errore della sezione precedente.** Togliere il tratto di adesso dalla frase del
+cambio ha senso solo dove la parola di adesso sta scritta subito sopra, cioè sull'hero. Sulle card
+la frase del cambio aveva preso il posto proprio di quella parola, che un mattino tranquillo
+stampava come ripiego (`NowWidget.sentence`, «il cielo di adesso, che è quello per cui la card
+esiste»): su «In parole», che di serie non ha l'icona, il cielo di adesso era sparito del tutto; su
+«A colpo d'occhio» restava solo l'icona, e quella del velato è sottile. Lo stesso nella riga
+chiusa del riassunto del mattino, che ha il cielo di adesso solo da aperta.
+
+**Le decisioni** (proposte e accettate: «Sì, implementa i tuoi suggerimenti»):
+
+1. **Allineare quel che si dice, non la stringa.** Hero e card dicono le stesse due cose, il cielo
+   di adesso e il cambio; l'hero su due righe, la card in una frase, nel suo registro breve.
+2. **Sulle card la parola di adesso, poi il cambio**: «Velato, nuvoloso in serata»
+   (`Headline.Calm.sayingNow`, `OpenDaySentence.Sentence.sayNow`); è la parola dell'hero e la prima
+   proposizione della sua frase. Lo stesso nel riassunto del mattino: «Velato, nuvoloso in serata,
+   massima 10° verso le 14:00.», e se non sta in una riga «Velato, nuvoloso in serata.». La
+   «Finestra» con il meteo dell'ora no: la sua riga sopra dice già «6° · Velato»
+   (`NowWidget.headline`, per le card che stampano la parola altrove).
+3. **Un cambio verso il cielo di adesso non è un cambio** (`OpenDaySentence.turn`). Oltre al tratto
+   in cui si è, si tacciono i tratti seguenti con la stessa parola del cielo di adesso (letta da
+   `ConditionWord`, la stessa per l'hero e per la riga); se non resta niente da dire, nemmeno
+   qualcosa che cade, non c'è cambio e torna la frase tranquilla. Sotto «Quasi sereno» una
+   mattinata coperta nel complesso e un pomeriggio quasi sereno davano «Quasi sereno dal
+   pomeriggio», un cambio che non c'è. Vale anche sull'hero. Prima del mattino si tace anche il
+   mattino, se è il cielo della notte.
+
+**Le alternative scartate.** Il solo «Velato» sulle card, come prima, perdeva il cambio che il
+committente aveva chiesto al mattino. La frase intera della riga di oggi («Velato fino al
+pomeriggio, nuvoloso in serata») è lunga per una card, e il suo primo tratto riassume la mattina e
+può non essere l'icona dell'ora. Una riga in più sulle card con la parola, come l'hero, cambiava le
+4×1 appena allineate al dp con la famiglia.
+
+**Il costo.** La frase delle card si allunga di una parola: in italiano di solito due righe, i casi
+lunghi tre («Poco nuvoloso, quasi sereno dal pomeriggio»), dove su «In parole» 4×1 la regola del
+7 dic 2026 lascia la frase intera e toglie massima e minima. Il committente la segue sul telefono
+nelle prossime settimane («se la frase si allunga mi va bene, la tengo controllata io»).

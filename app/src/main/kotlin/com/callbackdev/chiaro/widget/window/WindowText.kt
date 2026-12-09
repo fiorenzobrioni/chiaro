@@ -36,7 +36,8 @@ internal object WindowText {
      * headline as «In words» prints it (committente, 21 ott 2026): the line above says the
      * hour, this one what the day does next. On a quiet day there is no headline, and the
      * sky's sentence stays rather than repeat the word of the line above; a quiet morning that
-     * still changes has its turn (9 dic 2026), which is what the day does next. */
+     * still changes has its turn (9 dic 2026), which is what the day does next, without the
+     * sky's word the line above says ([headline], not [sentence]). */
     fun caption(context: Context, model: WidgetModel, night: Boolean, at: Instant, withMoon: Boolean = true): String {
         val content = model.content ?: return ""
         if (model.look.windowWeather) headline(context, content, model.settings.units)?.let { return it }

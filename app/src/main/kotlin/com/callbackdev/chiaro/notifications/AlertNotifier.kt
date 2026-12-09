@@ -228,9 +228,10 @@ object AlertNotifier {
         val forms: List<String> = if (ladder != null) {
             listOfNotNull(say(ladder), say(ladder, brief = true))
         } else {
-            // The morning's turn (9 dic 2026) is read off today's row, as the hero reads it.
+            // The morning's turn (9 dic 2026) is read off today's row, as the hero reads it, and
+            // says the sky's word for now first: the shade has no hero above its line.
             val todayRow = TodayStateBuilder.todaySentence(read, report.zone(), now)
-            val calm = HeadlineEngine.calm(read, now, todayRow = todayRow) ?: return null
+            val calm = HeadlineEngine.calm(read, now, todayRow = todayRow)?.sayingNow() ?: return null
             listOfNotNull(
                 say(calm),
                 calm.dry?.let { say(Headline.Calm(it, null)) },

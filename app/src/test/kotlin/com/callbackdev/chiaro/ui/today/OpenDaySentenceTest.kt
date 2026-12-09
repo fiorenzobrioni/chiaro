@@ -349,21 +349,39 @@ class OpenDaySentenceTest {
         falls = emptyList()
     )
 
+    private val wetEvening = Fall(ConditionWord.RAIN, WmoCode.Phase.LIQUID, Register.FULL, listOf(DayPart.EVENING), false)
+
     @Test
     fun `a day in two skies is a turn, without the stretch the reader is in`() {
-        val turn = OpenDaySentence.turn(morningTurn, at(8))!!
-        assertTrue(turn.omitsNow)
+        val turn = OpenDaySentence.turn(morningTurn, at(8), veiled)!!
+        assertEquals(1, turn.skip)
+        assertEquals(veiled, turn.nowCode)
+        assertFalse(turn.sayNow)
         assertEquals(morningTurn.sky, turn.sky)
         // Before dawn the morning is still to come: the whole sentence.
-        assertFalse(OpenDaySentence.turn(morningTurn, at(3))!!.omitsNow)
+        assertEquals(0, OpenDaySentence.turn(morningTurn, at(3), clear)!!.skip)
+        // Unless the night's sky is the morning's: then it goes without saying, as the stretch now does.
+        assertEquals(1, OpenDaySentence.turn(morningTurn, at(3), overcast)!!.skip)
+    }
+
+    /** Under «Quasi sereno», a morning overcast as a whole and an afternoon «quasi sereno» are no
+     * change from now: «Quasi sereno dal pomeriggio» would say one that is none (9 dic 2026). */
+    @Test
+    fun `a stretch the sky of now names is no turn`() {
+        assertNull(OpenDaySentence.turn(morningTurn, at(8), mostlyClear))
+        // What falls later still is.
+        val wet = OpenDaySentence.turn(morningTurn.copy(falls = listOf(wetEvening)), at(8), mostlyClear)!!
+        assertEquals(2, wet.skip)
+        // A third stretch, another sky: what is said starts there.
+        val three = morningTurn.copy(sky = morningTurn.sky.take(1) + Sky(mostlyClear, listOf(DayPart.AFTERNOON)) + Sky(clear, listOf(DayPart.EVENING)))
+        assertEquals(2, OpenDaySentence.turn(three, at(8), mostlyClear)!!.skip)
     }
 
     @Test
     fun `one sky is no turn, one sky with something falling is`() {
         val holds = Sentence(listOf(Sky(overcast, listOf(DayPart.MORNING, DayPart.AFTERNOON, DayPart.EVENING))), emptyList())
-        assertNull(OpenDaySentence.turn(holds, at(8)))
-        val wet = holds.copy(falls = listOf(Fall(ConditionWord.RAIN, WmoCode.Phase.LIQUID, Register.FULL, listOf(DayPart.EVENING), false)))
-        assertTrue(OpenDaySentence.turn(wet, at(8))!!.omitsNow)
-        assertNull(OpenDaySentence.turn(null, at(8)))
+        assertNull(OpenDaySentence.turn(holds, at(8), overcast))
+        assertEquals(1, OpenDaySentence.turn(holds.copy(falls = listOf(wetEvening)), at(8), overcast)!!.skip)
+        assertNull(OpenDaySentence.turn(null, at(8), overcast))
     }
 }

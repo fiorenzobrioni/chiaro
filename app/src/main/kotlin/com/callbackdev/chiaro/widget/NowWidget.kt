@@ -37,6 +37,7 @@ import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.format.LocalClock
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import com.callbackdev.chiaro.domain.settings.UnitSettings
+import com.callbackdev.chiaro.ui.today.Headline
 import com.callbackdev.chiaro.ui.today.HeadlineText
 import com.callbackdev.chiaro.ui.today.TodayUiState
 import com.callbackdev.chiaro.ui.today.WeatherText
@@ -410,18 +411,27 @@ private fun StaleLine(content: TodayUiState.Content, palette: WidgetPalette) {
  * true thing about the sky right now, which is what this card is for, and a slot that
  * went blank on every quiet day would read as a card that failed to load. Shared with
  * the Today widget, which prints the same slot for the same reason.
+ *
+ * A quiet morning that still changes (committente, 9 dic 2026) says its turn after that same
+ * word, which the hero prints on a line of its own and this card has nowhere else: «Velato,
+ * nuvoloso in serata» ([Headline.Calm.sayingNow]). Until then the turn took the word's place,
+ * and «In parole», with no icon, said nothing of the sky right now.
  */
 internal fun sentence(context: Context, content: TodayUiState.Content, units: UnitSettings): String =
-    headline(context, content, units)
+    brief(context, (content.headline as? Headline.Calm)?.sayingNow() ?: content.headline, units)
         ?: context.getString(WeatherText.condition(content.report.current.condition.wmoCode))
 
 /** The day's headline in its brief register, null on a quiet day: [sentence] without its
- * fallback, for a card that already prints the sky's word elsewhere and would say it twice. */
-internal fun headline(context: Context, content: TodayUiState.Content, units: UnitSettings): String? {
+ * fallback, for a card that already prints the sky's word elsewhere and would say it twice
+ * (the window's weather line, «20° · Velato»): a quiet morning's turn without the word too. */
+internal fun headline(context: Context, content: TodayUiState.Content, units: UnitSettings): String? =
+    brief(context, content.headline, units)
+
+private fun brief(context: Context, headline: Headline?, units: UnitSettings): String? {
     val timeFmt = Formats.timeFormatter(
         android.text.format.DateFormat.is24HourFormat(context), Locale.getDefault()
     )
-    return HeadlineText.of(context, content.headline, timeFmt, units, brief = true)
+    return HeadlineText.of(context, headline, timeFmt, units, brief = true)
 }
 
 /** The sentence's dress on every form: 16 sp Medium in the strong ink — the second

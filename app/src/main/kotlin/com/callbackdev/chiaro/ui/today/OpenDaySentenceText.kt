@@ -27,7 +27,7 @@ object OpenDaySentenceText {
     fun of(context: Context, sentence: OpenDaySentence.Sentence?, rest: Boolean = false): String? {
         sentence ?: return null
         val locale = Locale.getDefault()
-        val clauses = skyToSay(context, sentence, rest) +
+        val clauses = listOfNotNull(nowToSay(context, sentence)) + skyToSay(context, sentence, rest) +
             sentence.falls.map { fall(context, it) } +
             listOfNotNull(sentence.storm?.let { storm(context, it.parts, it.timed) }) +
             // The morning's ground frost (19.3), the very last clause: «brina al mattino».
@@ -41,21 +41,29 @@ object OpenDaySentenceText {
     /**
      * The turn of a quiet morning on a card of three short lines (committente, 9 dic 2026): one
      * clause, what falls when something does, else the first sky still to come — «Quasi sereno
-     * dal pomeriggio». The rest of the sentence is the app's page.
+     * dal pomeriggio» — after the sky's word for now when the card has no line of its own for
+     * it ([OpenDaySentence.Sentence.sayNow]): «Velato, quasi sereno dal pomeriggio». The rest of
+     * the sentence is the app's page.
      */
     fun brief(context: Context, sentence: OpenDaySentence.Sentence): String? {
         val clause = sentence.falls.firstOrNull()?.let { fall(context, it) }
             ?: skyToSay(context, sentence, rest = true).firstOrNull()
             ?: sentence.storm?.let { storm(context, it.parts, it.timed) }
             ?: return null
-        return clause.replaceFirstChar { it.titlecase(Locale.getDefault()) }
+        return listOfNotNull(nowToSay(context, sentence), clause).joinToString(", ")
+            .replaceFirstChar { it.titlecase(Locale.getDefault()) }
     }
 
-    /** The sky's clauses as the sentence says them: without the stretch the reader is in when
-     * the hero says it already ([OpenDaySentence.Sentence.omitsNow], 9 dic 2026). */
+    /** The sky's clauses as the sentence says them: without the stretches the sky's word for now
+     * says already ([OpenDaySentence.Sentence.skip], 9 dic 2026). */
     private fun skyToSay(context: Context, sentence: OpenDaySentence.Sentence, rest: Boolean): List<String> =
         sky(context, sentence.sky, alone = sentence.falls.isEmpty() && sentence.storm == null, rest = rest)
-            .drop(if (sentence.omitsNow) 1 else 0)
+            .drop(sentence.skip)
+
+    /** The sky's word for now, first, where the surface has none of its own (9 dic 2026): the
+     * hero's word, on a card or in the morning summary. */
+    private fun nowToSay(context: Context, sentence: OpenDaySentence.Sentence): String? =
+        sentence.nowCode?.takeIf { sentence.sayNow }?.let { word(context, it) }
 
     /**
      * The words TalkBack says for a week row's wet marks on the rows the sentence speaks for
