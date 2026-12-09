@@ -1474,3 +1474,16 @@ riga della notte, aperta, dice anche lei: la riga chiusa deve reggersi da sola.
 `OpenDaySentenceText.brief`, `HeadlineText`, le stringhe IT/EN, `TodayStateBuilder` e
 `AlertNotifier`; VISION §3.3, DESIGN §8.1 e la riga della brina, STATES §6 e §7, la guida («La
 frase»), il CHANGELOG.
+
+**Come è stato verificato.** I test del motore sulla giornata di Cavenago ora per ora (07:54 e
+12:30 niente gelo; 13:10 «stanotte»; dal tramonto con la minima dell'hero; 00:30 la notte in cui si
+è; 05:10 niente, gela già; un giorno piatto; l'ombrello e il caldo di domani dal picco; il cambio
+della mattina e la sua assenza dopo il picco o con un cielo solo), quelli di `OpenDaySentence.turn`,
+delle parole del gelo in italiano e in inglese, del cambio senza il tratto dell'ora e sulle card;
+la suite intera e il lint. Le immagini del README rigenerate e guardate: cambiano `today-now`,
+`today-foldable`, `widgets` e `notification-summary`. Nella registrazione di Milano (lunedì 23
+novembre, 09:40, «Velato») la frase era l'ombrello di domani; ora è il cambio, «Nuvoloso in serata,
+massima 10° verso le 14:00» sull'hero («Partly cloudy in the evening, high of 10° around 14:00»
+nell'inglese del README), e «Nuvoloso in serata» sulle card e nel riassunto del mattino. È la
+conseguenza voluta dei punti 3 e 4 insieme: un mattino che cambia dice il cambio, e la pioggia di
+domani (88% sulla riga di martedì) torna nella frase dal picco.
