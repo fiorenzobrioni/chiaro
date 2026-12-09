@@ -2226,7 +2226,13 @@ massima 23° verso le 16:00». When today's high is three degrees or more from y
 hour gives way to the difference — «massima 26°, 4° più di ieri» (13 ott 2026) — yesterday's
 high read off the history, the newest commit of yesterday's date and the `high_c` it wrote for
 it: no fetch, no new field, and silence on a phone that did not fetch yesterday. Facts the forecast holds, never a filler; the widgets' brief
-register leaves a quiet day to their own fallback, the sky right now. **At least 280dp plus the status
+register leaves a quiet day to their own fallback, the sky right now. **The day's peak divides the
+sentence** (committente, 9 Dec 2026): until it, today's news; past it, the night's and tomorrow's
+(the frost of the night ahead, tomorrow's umbrella and heat). A quiet morning whose sky still turns
+or brings something falling says its turn (today's row of the week) in the dry spell's place,
+without the stretch the hero already names: «Quasi sereno dal pomeriggio, massima 8° verso le
+13:00» under «Nuvoloso», where «Prossima pioggia domani» used to say the next day first. A card
+gets the turn's one clause, «Quasi sereno dal pomeriggio». **At least 280dp plus the status
 bar, and taller when its text needs it** (8 set 2026): everything on it is measured in sp
 and the block was measured in dp, so at 100% type a two-line sentence left 2dp before the
 hero climbed into the place row, and at 115% they overlapped by 30dp. The row's seat and
@@ -4656,8 +4662,9 @@ notification to remove. What changed is **when** they speak:
   and the UV. The two summaries carry the same line when their sentence does not say it. The
   Ministero della Salute's bulletins (three levels, 27 cities) stay out: no open feed per city.
 - **The ground frost is the quiet evening's second half** (Fase 19.3, 1–2 Dec 2026, committente;
-  `docs/STATES.md` §6 and §7): where the air itself freezes the Today sentence keeps «Gelo verso
-  le 07:00, minima −2°»; where it stays over zero and a clear, calm night freezes the ground, the
+  `docs/STATES.md` §6 and §7): where the air itself freezes the Today sentence keeps the frost
+  (since 9 Dec 2026 «Gelo stanotte, minima −2° verso le 07:00» from the day's peak, «Gelo verso
+  le 07:00» in the night the reader is in); where it stays over zero and a clear, calm night freezes the ground, the
   quiet day's sentence, past the day's peak, says «Asciutto per i prossimi 7 giorni, brina
   stanotte» («Dry for the next 7 days, ground frost tonight») where it said «domani tra 0° e 8°»,
   the week's first row again; «brina adesso» once it is on the ground. **One sentence, two facts,

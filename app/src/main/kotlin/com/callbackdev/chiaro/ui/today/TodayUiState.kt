@@ -335,6 +335,9 @@ object TodayStateBuilder {
         // The evening's figures (7 dic 2026): from sunset the hero prints tomorrow's high, and
         // the quiet sentence does not say it a second time.
         val tonight = Tonight.of(trimmed, now, zone, coords)
+        // The week's rows, today's among them: the quiet morning's sentence is today's row's own
+        // (9 dic 2026), read once here so the hero and the row cannot say two days.
+        val week = week(trimmed, zone, coords, local)
 
         return TodayUiState.Content(
             city = city,
@@ -374,8 +377,13 @@ object TodayStateBuilder {
             headline = HeadlineEngine.headline(
                 trimmed, local, graded,
                 nextRain = HeadlineEngine.nextRain(nowcast, zone, trimmed.current.condition.wmoCode),
-                awareness = awareness
-            ) ?: HeadlineEngine.calm(trimmed, local, yesterdayHighC, tomorrowShown = tonight != null),
+                awareness = awareness,
+                tonightLowC = tonight?.lowC
+            ) ?: HeadlineEngine.calm(
+                trimmed, local, yesterdayHighC,
+                tomorrowShown = tonight != null,
+                todayRow = todaySentence(week, local)
+            ),
             strip = trimmed.hourly.drop(1).take(STRIP_HOURS).map { stripHour(it, zone, coords) },
             timeline = timeline(
                 trimmed, today, zone, local,
@@ -386,7 +394,7 @@ object TodayStateBuilder {
                 // of Milano's day, whatever Bormio's forecast says.
                 rules = rules.filter { RulePlaces.readsActive(it, city) }
             ),
-            week = week(trimmed, zone, coords, local),
+            week = week,
             lastSync = report.systemInfo.lastSync,
             cloudsFromModels = report.systemInfo.cloudsFromModels,
             isStale = WeatherFreshness.isStale(report.systemInfo.lastSync, updateFrequencyMin, now),
@@ -811,6 +819,19 @@ object TodayStateBuilder {
         // two offsets, which is a guess the mapper already answered exactly.
         night = AstronomyEngine.sunAltitude(hour.at, coords) < 0.0
     )
+
+    /**
+     * Today's row of the week in its sentence, as its open segment says it (7 dic 2026): the
+     * quiet morning's sentence on the hero reads it (committente, 9 dic 2026), so the hero and
+     * the row say one day. Null when the week has no today, or the row nothing to say.
+     */
+    internal fun todaySentence(week: List<WeekDay>, local: LocalDateTime): OpenDaySentence.Sentence? =
+        week.firstOrNull { it.forecast.date == local.toLocalDate() }?.let { OpenDaySentence.of(it, timed = true) }
+
+    /** The same from a report trimmed to [local], for a surface that draws no week: the
+     * morning summary says the hero's sentence, and reads it from the same row. */
+    internal fun todaySentence(report: WeatherReport, zone: ZoneId, local: LocalDateTime): OpenDaySentence.Sentence? =
+        todaySentence(week(report, zone, report.location.coordinates, local), local)
 
     /** The week's rows, each with its light, its hours for the tap-to-expand, its sky, and its
      * possible storm: today's as much of it as is still ahead at [local]. */

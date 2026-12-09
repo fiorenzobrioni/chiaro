@@ -46,7 +46,8 @@
     <string name="headline_wet_now_brief">Rain for the rest of the day</string>
     <string name="headline_snow_now_brief">Snow for the rest of the day</string>
     <!-- The sentence looks ahead (9 set 2026): rain possible today, rain likely tomorrow,
-         frost by morning, fog on the way, a strong wind now. -->
+         frost tonight, fog on the way, a strong wind now. Tomorrow from the day's peak
+         (9 Dec 2026). -->
     <string name="headline_wet_maybe">Rain possible around %1$s</string>
     <string name="headline_snow_maybe">Snow possible around %1$s</string>
     <string name="headline_wet_tomorrow">Umbrella tomorrow from %1$s</string>
@@ -61,8 +62,14 @@
     <string name="headline_mixed_now_brief">Rain and snow for the rest of the day</string>
     <string name="headline_mixed_maybe">Rain and snow possible around %1$s</string>
     <string name="headline_mixed_tomorrow">Rain and snow tomorrow from %1$s</string>
-    <string name="headline_frost">Frost around %1$s, low %2$s</string>
-    <string name="headline_frost_brief">Frost around %1$s</string>
+    <!-- The frost (9 Dec 2026): until the day's peak the night the reader is in, with no word
+         for its night; past the peak the night ahead, «tonight», with its low and the low's
+         hour, or the hour alone from sunset, when the hero prints the low already. The hour is
+         the low's, never the one the frost starts at. -->
+    <string name="headline_frost">Frost around %1$s</string>
+    <string name="headline_frost_tonight">Frost tonight, low of %1$s around %2$s</string>
+    <string name="headline_frost_tonight_hardest">Frost tonight, hardest around %1$s</string>
+    <string name="headline_frost_tonight_brief">Frost tonight, %1$s</string>
     <!-- The heat (14.6, 27 Oct 2026): ahead of it, the day's peak feels-like and its hour; in
          it, when it lets up, with the peak while it is still to come; tomorrow's as the last
          rung. The brief register keeps the hour and drops the peak clause. -->
@@ -629,7 +636,7 @@
     <string name="guide_today_title">Today</string>
     <string name="guide_today_p1">The sky at the top is not a photograph: it is computed for this minute from the height of the sun, the clouds, the rain and the moon, so at three in the morning under a clear sky it is the same deep blue you would see outside. The clouds are as many as this hour has, veils when they are high, their edge toward the sun the brighter one, and the sun and the moon show through a high veil but not behind a thick low deck; the stars come out only when the sky is dark and open, and they are the real ones: the sky in front of you facing south (north, where the noon sun stands in the north), each where it stands, with the Milky Way where it crosses on a dark, moonless night. The sun and the moon are drawn as they really look, but keep a strip of their own between the place name and the big number, so the distance between the moon and a star on the screen is not the one in the sky. Rain and snow fall only when they are really falling, fog is drawn when the hour is in fog, a thunderstorm flashes inside its clouds, and all of it moves with the wind blowing now; on the peak night of a strong meteor shower a trail crosses the dark every so often. The thin ribbon under it is the day from midnight to midnight, with the sky hour by hour: the part already gone is paler, the dot is the hour you are in, and sunrise and sunset are written underneath. Drag the dot along the ribbon, forward or back, and the sky above becomes that hour\'s, with its rain or snow and its temperature: the forecast for the hours to come, and for the hours already gone the models\' estimate, which is not a measurement and says so. Let go and it is now again.</string>
     <string name="guide_today_headline_title">The sentence</string>
-    <string name="guide_today_headline_body">When there is something worth saying — an umbrella around five, a thunderstorm at three, a chance of thunderstorms in the afternoon, frost by morning, heat in the afternoon, fog on the way, strong wind later, or tomorrow\'s umbrella — it is written under the big number. The sentence looks ahead: what is happening now, the big number already says. On a quiet day it says when the next rain is due and when it will be warmest, or in the evening, if the night freezes the ground, the ground frost: two facts from the forecast, never a filler. Above the sentence, under the word for the sky, are the day\'s high and low; from sunset, tonight\'s low and tomorrow\'s high, the numbers an evening needs.</string>
+    <string name="guide_today_headline_body">When there is something worth saying — an umbrella around five, a thunderstorm at three, a chance of thunderstorms in the afternoon, frost tonight, heat in the afternoon, fog on the way, strong wind later, or tomorrow\'s umbrella — it is written under the big number. The sentence looks ahead: what is happening now, the big number already says. Until the warmest hour it is about the day, after it about the night and tomorrow: tonight\'s frost and tomorrow\'s umbrella come from the afternoon. On a quiet day it says when the next rain is due and when it will be warmest (in the morning, if the sky is going to change, how: «Mostly clear from the afternoon»), or in the evening, if the night freezes the ground, the ground frost: two facts from the forecast, never a filler. Above the sentence, under the word for the sky, are the day\'s high and low; from sunset, tonight\'s low and tomorrow\'s high, the numbers an evening needs.</string>
     <string name="guide_today_rain_title">Is it about to rain?</string>
     <string name="guide_today_rain_body">Three places answer that: the sentence at the top, right below it the chances hour by hour, each with its bar, as tall as it is likely, and a line saying when the chance peaks, and in the details how many millimetres are expected today and over how many hours. Chiaro describes rain the way its data arrives — how likely, how much, from when to when.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>

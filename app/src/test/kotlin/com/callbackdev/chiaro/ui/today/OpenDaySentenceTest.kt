@@ -7,11 +7,13 @@ import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.WeatherCondition
 import com.callbackdev.chiaro.ui.today.OpenDaySentence.Fall
 import com.callbackdev.chiaro.ui.today.OpenDaySentence.Register
+import com.callbackdev.chiaro.ui.today.OpenDaySentence.Sentence
 import com.callbackdev.chiaro.ui.today.OpenDaySentence.Sky
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -338,5 +340,30 @@ class OpenDaySentenceTest {
     fun `no possible storm, no clause`() {
         assertNull(withStorm(rain, day(codes = mapOf(15 to rain)), emptyList())!!.storm)
         assertNull(of(rain, day(codes = mapOf(15 to rain)))!!.storm)
+    }
+
+    // ------------------------------------------- the quiet morning's turn (9 dic 2026)
+
+    private val morningTurn = Sentence(
+        sky = listOf(Sky(overcast, listOf(DayPart.MORNING)), Sky(mostlyClear, listOf(DayPart.AFTERNOON, DayPart.EVENING))),
+        falls = emptyList()
+    )
+
+    @Test
+    fun `a day in two skies is a turn, without the stretch the reader is in`() {
+        val turn = OpenDaySentence.turn(morningTurn, at(8))!!
+        assertTrue(turn.omitsNow)
+        assertEquals(morningTurn.sky, turn.sky)
+        // Before dawn the morning is still to come: the whole sentence.
+        assertFalse(OpenDaySentence.turn(morningTurn, at(3))!!.omitsNow)
+    }
+
+    @Test
+    fun `one sky is no turn, one sky with something falling is`() {
+        val holds = Sentence(listOf(Sky(overcast, listOf(DayPart.MORNING, DayPart.AFTERNOON, DayPart.EVENING))), emptyList())
+        assertNull(OpenDaySentence.turn(holds, at(8)))
+        val wet = holds.copy(falls = listOf(Fall(ConditionWord.RAIN, WmoCode.Phase.LIQUID, Register.FULL, listOf(DayPart.EVENING), false)))
+        assertTrue(OpenDaySentence.turn(wet, at(8))!!.omitsNow)
+        assertNull(OpenDaySentence.turn(null, at(8)))
     }
 }

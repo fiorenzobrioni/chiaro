@@ -52,7 +52,7 @@ sections are a normal size and live here alone.
   prossimi 7 giorni, brina stanotte»), where it used to repeat tomorrow's range; and the evening
   summary's night line says «Ground frost: possibly on the car by morning», and tomorrow's row on
   the week ends its sentence with «ground frost in the morning». Fog, wind and rain
-  still come first, and a freezing night still says «Frost around 07:00, low −2°». Measured
+  still come first, and a freezing night still says «Frost tonight, low of −2° around 07:00». Measured
   against the ground of 27 Swiss stations: at the edge of the Po plain the air at zero caught one
   frozen night in four, this rule two in three.
 - **A finish for the widgets.** In a widget's settings, under its background, choose how a
@@ -143,6 +143,15 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **The morning sentence is about the morning.** Until the warmest hour of the day the sentence
+  under the temperature speaks of today; after it, of tonight and tomorrow. At breakfast it no
+  longer announces a frost 21 hours away («Frost around 05:00, low 0°»): the night's frost comes
+  from the afternoon, and says it is tonight's, «Frost tonight, low of 0° around 05:00» (in
+  Italian «Gelo stanotte, minima 0° verso le 05:00»), or «hardest around 05:00» once the hero
+  prints tonight's low itself. Tomorrow's umbrella and heat wait for the afternoon too. On a quiet
+  morning whose sky is going to change, the sentence says how, leaving out the part the hero
+  already shows: under «Cloudy», «Mostly clear from the afternoon, high of 8° around 13:00». The
+  widgets and the morning summary say the same.
 - **In the evening the hero looks at the night.** From sunset to midnight the line under the
   sky's word no longer says the day's high and low, which by then are behind you, but tonight's
   low and tomorrow's high: «Stanotte 3° · domani 11°» (in English «Tonight 3° · tomorrow 11°»).

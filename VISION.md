@@ -140,7 +140,12 @@ accounts and tracking, that works offline with the last data it managed to fetch
    for the people who want them. On a day with nothing to warn about (since 12 ott 2026) the line says
    what a quiet day is still planned by: when the next rain is due and when it will be warmest —
    "Next rain Sunday, high of 23° around 16:00", or "4° warmer than yesterday" when the history
-   has yesterday — never a filler.
+   has yesterday — never a filler. **The day's peak divides it** (committente, 9 Dec 2026): until
+   the warmest hour the line is about today, past it about tonight and tomorrow. A frost of the
+   night ahead is said from the peak on, with its night ("Frost tonight, low of 0° around
+   05:00"), never at breakfast 21 hours early; tomorrow's umbrella and heat wait for the peak as
+   well. A quiet morning whose sky still turns says how, without the stretch the hero already
+   shows: "Mostly clear from the afternoon, high of 8° around 13:00".
 3. **Every number says what to do with it.** UV 7 is not a number, it is "burns in about 25 minutes,
    wear something". AQI 112 is "fine for a walk, not for a run". This is the mainstream inversion of
    the series' evidence rule: tweather ships the arithmetic with the verdict, Chiaro ships the

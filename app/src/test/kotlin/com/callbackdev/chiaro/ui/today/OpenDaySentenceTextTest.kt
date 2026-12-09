@@ -232,4 +232,20 @@ class OpenDaySentenceTextTest {
             text(Sentence(overcast, listOf(rain(*allDay.toTypedArray(), scattered = true).copy(timed = false))))
         )
     }
+
+    /**
+     * A quiet morning's turn (9 dic 2026): the stretch the reader is in goes, the hero says it; on
+     * a card, one clause, what falls first.
+     */
+    @Test
+    fun `the turn leaves the stretch the hero shows`() {
+        val sky = listOf(Sky(WmoCode.OVERCAST.code, listOf(DayPart.MORNING)), Sky(WmoCode.MAINLY_CLEAR.code, listOf(DayPart.AFTERNOON, DayPart.EVENING)))
+        val turn = Sentence(sky, emptyList(), omitsNow = true)
+        assertEquals("Quasi sereno dal pomeriggio", OpenDaySentenceText.of(context, turn, rest = true))
+        assertEquals("Quasi sereno dal pomeriggio", OpenDaySentenceText.brief(context, turn))
+        val wet = Sentence(overcast, listOf(rain(DayPart.EVENING)), omitsNow = true)
+        assertEquals("Pioggia in serata", OpenDaySentenceText.of(context, wet, rest = true))
+        val turningWet = Sentence(sky, listOf(rain(DayPart.EVENING)), omitsNow = true)
+        assertEquals("Pioggia in serata", OpenDaySentenceText.brief(context, turningWet))
+    }
 }

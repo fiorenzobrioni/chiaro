@@ -2,6 +2,7 @@ package com.callbackdev.chiaro.ui.today
 
 import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.DayPart
+import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.WeatherCondition
 import com.callbackdev.chiaro.domain.model.WeatherReport
@@ -326,6 +327,147 @@ class HeadlineEngineTest {
         val hours = List(6) { i -> Hour(clear, 5, tempC = if (i == 0) 1.0 else 1.5) }
         val report = clearAndCalm(report(hours, start = six))
         assertEquals(Headline.Calm.Warmth.Frost(ongoing = true), HeadlineEngine.calm(report, six.plusMinutes(30))?.warmth)
+    }
+
+    // ------------------------------------- the day's peak divides the sentence (9 dic 2026)
+
+    /**
+     * Cavenago di Brianza on 9 dic 2026 as the screens showed it, from 07:00: 1° at seven, 8°
+     * from 13:00 to 15:00, a night down to 0° at 05:00 on the 10th, then a morning back over
+     * zero. At 07:54 the sentence said «Gelo verso le 05:00, minima 0°», of a night 21 hours
+     * away (committente, «il gelo che ci sarà tra quasi 24 ore»).
+     */
+    private val cavenagoTemps = listOf(
+        1.0, 2.0, 2.0, 4.0, 5.0, 7.0, 8.0, 8.0, 8.0, 6.0, 5.0, 4.0, 3.5, 3.0, 2.5, 2.0, 1.5, // 07–23
+        1.0, 0.8, 0.5, 0.3, 0.1, 0.0, 0.2, 0.5, 1.5, 3.0, 4.5, 6.0, 7.0 // 00–12 of the 10th
+    )
+    private val cavenagoStart: LocalDateTime = LocalDateTime.of(2026, 12, 9, 7, 0)
+
+    /** Cavenago read at [at]: the hours from the one [at] is in, as `WeatherRecency` trims them. */
+    private fun cavenago(at: LocalDateTime, hours: List<Hour> = cavenagoTemps.map { Hour(clear, 5, tempC = it) }): WeatherReport {
+        val from = java.time.Duration.between(cavenagoStart, at.withMinute(0)).toHours().toInt()
+        return report(hours.drop(from), start = at.withMinute(0))
+    }
+
+    private fun at(day: Int, hour: Int, minute: Int = 0) = LocalDateTime.of(2026, 12, day, hour, minute)
+
+    @Test
+    fun `the morning does not say the next night's frost`() {
+        val morning = at(9, 7, 54)
+        assertTrue(HeadlineEngine.dayAhead(cavenago(morning), morning))
+        assertNull(HeadlineEngine.headline(cavenago(morning), morning))
+        // Half past twelve: 7° now, 8° at one, a degree more: still the day's.
+        val noon = at(9, 12, 30)
+        assertNull(HeadlineEngine.headline(cavenago(noon), noon))
+    }
+
+    @Test
+    fun `from the day's peak the night ahead's frost is said, with its night`() {
+        val one = at(9, 13, 10)
+        assertFalse(HeadlineEngine.dayAhead(cavenago(one), one))
+        val frost = HeadlineEngine.headline(cavenago(one), one) as Headline.Frost
+        assertEquals(at(10, 5), frost.at)
+        assertEquals(0.0, frost.minC, 0.0)
+        assertTrue(frost.tonight)
+        assertFalse(frost.lowShown)
+    }
+
+    /** From sunset the hero prints «Stanotte 0°» ([Tonight]): the same hour's number. */
+    @Test
+    fun `from sunset the frost's low is the hero's, and is not said twice`() {
+        val evening = at(9, 17, 5)
+        val shown = HeadlineEngine.headline(cavenago(evening), evening, tonightLowC = 0.0) as Headline.Frost
+        assertTrue(shown.tonight)
+        assertTrue(shown.lowShown)
+        // A low the hero's night does not hold (a frost after its dawn) keeps its number.
+        val other = HeadlineEngine.headline(cavenago(evening), evening, tonightLowC = 0.4) as Headline.Frost
+        assertFalse(other.lowShown)
+    }
+
+    @Test
+    fun `after midnight the night the reader is in needs no word for its night`() {
+        val late = at(10, 0, 30)
+        val frost = HeadlineEngine.headline(cavenago(late), late) as Headline.Frost
+        assertEquals(at(10, 5), frost.at)
+        assertFalse(frost.tonight)
+        // At five it freezes: the hero's number says it, the sentence does not.
+        val five = at(10, 5, 10)
+        assertFalse(HeadlineEngine.headline(cavenago(five), five) is Headline.Frost)
+    }
+
+    @Test
+    fun `the night the reader is in comes before the night ahead`() {
+        // A flat grey day, under half a degree gained: past its peak from the morning. 09:00 freezes,
+        // and tomorrow's dawn harder: the sentence says the hour coming first.
+        val eight = at(9, 8, 0)
+        val flat = List(30) { i -> Hour(clear, 5, tempC = when (i) { 1 -> -0.2; 22 -> -2.0; else -> 0.6 + (if (i in 4..7) 0.4 else 0.0) }) }
+        val report = report(flat, start = eight)
+        assertFalse(HeadlineEngine.dayAhead(report, eight))
+        val frost = HeadlineEngine.headline(report, eight) as Headline.Frost
+        assertEquals(eight.plusHours(1), frost.at)
+        assertFalse(frost.tonight)
+        // Without the morning's: the night ahead, said from the morning of a day with no warmth ahead.
+        val ahead = HeadlineEngine.headline(report(flat.map { if (it.tempC == -0.2) it.copy(tempC = 0.6) else it }, start = eight), eight) as Headline.Frost
+        assertEquals(eight.plusHours(22), ahead.at)
+        assertTrue(ahead.tonight)
+    }
+
+    @Test
+    fun `tomorrow's umbrella waits for the peak, and the quiet sentence names it`() {
+        // Rain at 90% from 09:00 on the 10th.
+        val wet = cavenagoTemps.mapIndexed { i, t -> if (i >= 26) Hour(rain, 90, tempC = t) else Hour(clear, 5, tempC = t) }
+        val morning = at(9, 7, 54)
+        val report = cavenago(morning, wet).let { r ->
+            r.copy(daily = listOf(9, 10, 11).map { d -> r.daily.first().copy(date = at(d, 0).toLocalDate(), condition = clear) })
+        }
+        // The frost waits too: at 07:54 the ladder has nothing for today.
+        assertNull(HeadlineEngine.headline(report, morning))
+        val calm = HeadlineEngine.calm(report, morning)!!
+        assertEquals(1, (calm.dry as Headline.Calm.Dry.Until).daysAhead)
+        val afternoon = at(9, 14, 0)
+        // From the peak the frost comes first, then tomorrow's umbrella when it does not freeze.
+        assertTrue(HeadlineEngine.headline(cavenago(afternoon, wet), afternoon) is Headline.Frost)
+        val mild = wet.map { it.copy(tempC = it.tempC + 3.0) }
+        assertTrue(HeadlineEngine.headline(cavenago(afternoon, mild), afternoon) is Headline.WetTomorrow)
+    }
+
+    @Test
+    fun `tomorrow's heat waits for the peak`() {
+        // Rome's 30 July at 07:00 is hot itself; read the 31st's heat from a mild 30th.
+        val seven = romeMorning
+        val mild = rome(seven) { if (it.time.toLocalDate() == seven.toLocalDate()) 28.0 else it.feelsLikeC }
+        assertTrue(HeadlineEngine.dayAhead(mild, seven))
+        assertFalse(HeadlineEngine.headline(mild, seven) is Headline.HeatTomorrow)
+        val evening = seven.withHour(20)
+        assertTrue(HeadlineEngine.headline(rome(evening) { if (it.time.toLocalDate() == seven.toLocalDate()) 28.0 else it.feelsLikeC }, evening) is Headline.HeatTomorrow)
+    }
+
+    // ------------------------------------------- the quiet morning's turn (9 dic 2026)
+
+    private val morningTurn = OpenDaySentence.Sentence(
+        sky = listOf(
+            OpenDaySentence.Sky(WmoCode.OVERCAST.code, listOf(DayPart.MORNING)),
+            OpenDaySentence.Sky(WmoCode.MAINLY_CLEAR.code, listOf(DayPart.AFTERNOON, DayPart.EVENING))
+        ),
+        falls = emptyList()
+    )
+
+    @Test
+    fun `a quiet morning that still changes says its turn in the dry spell's place`() {
+        val morning = at(9, 7, 54)
+        val calm = HeadlineEngine.calm(cavenago(morning), morning, todayRow = morningTurn)!!
+        assertNull(calm.dry)
+        assertEquals(morningTurn.copy(omitsNow = true), calm.turn)
+        assertTrue(calm.warmth is Headline.Calm.Warmth.Peak)
+    }
+
+    @Test
+    fun `past the peak, or on a day that holds one sky, there is no turn`() {
+        val afternoon = at(9, 14, 0)
+        assertNull(HeadlineEngine.calm(cavenago(afternoon), afternoon, todayRow = morningTurn)?.turn)
+        val morning = at(9, 7, 54)
+        val holds = OpenDaySentence.Sentence(listOf(OpenDaySentence.Sky(WmoCode.OVERCAST.code, listOf(DayPart.MORNING, DayPart.AFTERNOON))), emptyList())
+        assertNull(HeadlineEngine.calm(cavenago(morning), morning, todayRow = holds)?.turn)
     }
 
     @Test

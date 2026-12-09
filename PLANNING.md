@@ -598,6 +598,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   dell'icona sul centro delle cifre (stimato ~1 dp sotto), i raggi e le gocce sotto la linea di base
   senza arrivare al bordo, più aria fra il nome e l'icona; con la frase su due righe massima e
   minima ancora sulla linea di base del numero; il 4×2 con le ore com'era.
+- [ ] **La frase del mattino e il gelo della sera, sul telefono** (qui sotto, 9 dic 2026, «La frase
+  del mattino e il gelo della sera»): una mattina tranquilla che cambia, sull'hero e su «In parole»
+  (la frase del cambio senza il tratto che l'hero mostra, la massima dopo; sulla card una
+  proposizione); un giorno con il gelo nella notte che viene: niente al mattino, «Gelo stanotte,
+  minima … verso le …» dal picco, «più intenso verso le …» dal tramonto con «Stanotte» sull'hero,
+  «Gelo verso le …» dopo mezzanotte; il riassunto del mattino con la stessa frase.
 - [x] **Due luoghi in una casella di notifica della Protezione Civile** (qui sotto, 8 dic 2026, «La
   review»): l'id è `3000 + id % 1000` e la posizione è 3000, così due luoghi con lo stesso resto
   (o un luogo con l'id che finisce in 000 e la posizione) si scrivono sopra, e la riscrittura del
@@ -1403,3 +1409,68 @@ cifre. `widgets.png` del README rigenerata, confrontata con quella di prima e gu
 il 4×1 di «At a glance», il sole velato di Milano 2 px più giù e centrato sul «6» (prima 3,5 px
 sopra); il 4×2 con le ore resta identico. La suite intera (4 063 test) e il lint, verdi. Da provare
 sul telefono: la casella in «Aperto».
+
+## La frase del mattino e il gelo della sera (committente, 9 dic 2026)
+
+**Il caso.** Cavenago di Brianza, 9 dic 2026, alle 07:54 e ancora alle 08:45: l'hero e i widget
+dicevano «Gelo verso le 05:00, minima 0°», di una notte a 21 ore, mentre la riga di Oggi della
+settimana diceva «Coperto al mattino, quasi sereno dal pomeriggio». La domanda del committente: è
+giusto per le regole e per logica, o appena svegli serve altro, «tipo mattinata nuvolosa»?
+
+**Per le regole era giusto, per l'utilità no.** Il gradino del gelo (il quarto della scala) guardava
+da adesso a domattina alle 10:00 a qualunque ora, e la frase non diceva di quale notte: alle otto
+la notizia della giornata era la notte dopo, e il gelo non era nemmeno detto «stanotte». Contato
+sull'archivio della brina della Fase 19 (`tools/measurements/frost-2025-10-01-2026-11-30.json.gz`,
+la previsione del giorno stesso, dicembre 2025–febbraio 2026): alle 08:30 il gradino scattava nel
+6–9% delle mattine d'inverno in Insubria e sull'altopiano, con una mediana di 21–24 ore fra la frase
+e l'ora del gelo. Raro, e quando c'era parlava d'altro.
+
+**Apple e Google, solo come confronto** (il committente: «solo come spunto, senza copiare, qui
+teniamo la nostra identità»). In cima, al mattino, tutt'e due mettono la giornata: le prossime ore
+e il cielo di oggi, con la notte e il domani più in basso o più tardi. Chiaro tiene la sua
+forma: una frase sola prima di ogni numero, i fatti della previsione letti dal suo motore, mai una
+frase di circostanza.
+
+**Le decisioni** (proposte e accettate dal committente: «1. Cambio di frase al picco, come
+consigliato 2. Sposta come consigliato 3. Va bene»):
+
+1. **Il picco del giorno divide la frase** (`HeadlineEngine.dayAhead`). Prima della prima ora che
+   stampa la massima di oggi, se è ancora avanti e almeno 1° più calda dell'ora in corso, la frase
+   parla di oggi; dopo, di stanotte e di domani. È lo stesso interruttore che la frase tranquilla
+   usava dal 12 ott 2026 (il picco, poi il campo di domani) e la brina dal 2 dic 2026: uno solo per
+   tutta la frase. Un giorno piatto (nebbia, mezzo grado di guadagno) è oltre il picco dalla
+   mattina: non ha caldo da pianificare, e la notte è la prossima cosa. Prima dell'alba il giorno è
+   avanti.
+2. **Il gelo della notte che viene si dice dal picco, con la sua notte.** Prima la notte in cui si
+   è (fino alle 10:00 di oggi), poi, solo dal picco, quella che viene (fino alle 10:00 di domani).
+   Le parole: «Gelo stanotte, minima 0° verso le 05:00»; dal tramonto, quando l'hero stampa già
+   «Stanotte 0°» (`Tonight`, 7 dic 2026), «Gelo stanotte, più intenso verso le 05:00», per non dire
+   due volte lo stesso numero (lo stesso numero della stessa riga, confrontato uguale); nella
+   notte in cui si è, dopo mezzanotte, «Gelo verso le 05:00», che non ha bisogno di dire quale
+   notte. Sulle card «Gelo stanotte, 0°» (le card non hanno la riga della sera dell'hero). In
+   inglese «Frost tonight, low of 0° around 05:00», «Frost tonight, hardest around 05:00», «Frost
+   around 05:00», «Frost tonight, 0°».
+3. **Anche l'ombrello e il caldo di domani aspettano il picco** (i gradini 8 e 9): al mattino la
+   frase tranquilla nomina già la pioggia di domani («Prossima pioggia domani») quando oggi non ha
+   altro da dire, e la notizia di domani torna intera dal pomeriggio.
+4. **La mattina tranquilla che cambia dice come** (`OpenDaySentence.turn`). Finché il giorno è
+   avanti, se la riga di oggi della settimana ha due cieli o qualcosa che cade, la sua frase prende
+   il posto della frase sull'asciutto, **senza il tratto che l'hero mostra già** (il tratto che
+   contiene la parte del giorno in cui si è): sotto «Nuvoloso», «Quasi sereno dal pomeriggio,
+   massima 8° verso le 13:00», e non «Coperto al mattino, …», che contraddirebbe la parola
+   dell'hero con un sinonimo. Il periodo asciutto è della settimana e torna dopo il picco. Sulle
+   card una proposizione sola: quel che cade, se c'è, altrimenti il primo cielo che viene («Quasi
+   sereno dal pomeriggio»). La stessa frase arriva al riassunto del mattino
+   (`TodayStateBuilder.todaySentence`). Contato sullo stesso archivio (`cloud_cover` della
+   previsione, con il voto per parte del giorno della riga): una mattina su tre fra ottobre e
+   aprile (35–37%) ha un cambio di cielo dopo le 09:00; la riga di oggi in due tratti era giusta
+   il 61–65% delle volte dal mattino (misura del 6 dic 2026, archivio 20). Un giorno di un cielo
+   solo e niente che cade resta alla frase sull'asciutto.
+
+**Un limite accettato.** Nel riassunto della sera la riga chiusa ripete il numero del gelo che la
+riga della notte, aperta, dice anche lei: la riga chiusa deve reggersi da sola.
+
+**Dove sta scritto.** `HeadlineEngine` (la scala, `dayAhead`, `calm`), `OpenDaySentence.turn`,
+`OpenDaySentenceText.brief`, `HeadlineText`, le stringhe IT/EN, `TodayStateBuilder` e
+`AlertNotifier`; VISION §3.3, DESIGN §8.1 e la riga della brina, STATES §6 e §7, la guida («La
+frase»), il CHANGELOG.

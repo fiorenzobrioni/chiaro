@@ -105,8 +105,40 @@ object OpenDaySentence {
     data class Storm(val parts: List<DayPart>, val timed: Boolean)
 
     /** [sky] is empty when a steady fall takes the whole day; [falls] when nothing falls;
-     * [storm] null when no storm is possible beyond what the hours say. */
-    data class Sentence(val sky: List<Sky>, val falls: List<Fall>, val storm: Storm? = null, val frost: Boolean = false)
+     * [storm] null when no storm is possible beyond what the hours say. [omitsNow] is the
+     * hero's reading ([turn]): the first stretch of [sky] is the one the reader is in, which
+     * the hero's own word says already, and is left unsaid. */
+    data class Sentence(
+        val sky: List<Sky>,
+        val falls: List<Fall>,
+        val storm: Storm? = null,
+        val frost: Boolean = false,
+        val omitsNow: Boolean = false
+    )
+
+    /** The sentence of a row of the week, as its open segment prints it. */
+    fun of(row: WeekDay, timed: Boolean): Sentence? =
+        of(row.forecast.condition.wmoCode, row.hours, timed, row.storm, row.frost)
+
+    /**
+     * The rest of today as the hero says it on a quiet morning (committente, 9 dic 2026;
+     * PLANNING, «La frase del mattino e il gelo della sera»): today's row's [sentence] when the
+     * day still changes — a second stretch of sky, or something falling too little for a rung
+     * of its own — and null when it holds one sky with nothing falling, which the quiet sentence
+     * says better («Asciutto per i prossimi 7 giorni…»).
+     *
+     * What the reader is in is the hero's: the stretch of sky that holds the part of the day
+     * [now] is in is left unsaid ([Sentence.omitsNow]). Under «Nuvoloso», «Coperto al mattino,
+     * quasi sereno dal pomeriggio» named the same sky twice in two words; «Quasi sereno dal
+     * pomeriggio» says only what is coming. Before the morning (the night's hours belong to no
+     * stretch) nothing is the reader's yet, and the whole day is said.
+     */
+    fun turn(sentence: Sentence?, now: java.time.LocalDateTime): Sentence? {
+        sentence ?: return null
+        if (sentence.sky.size < 2 && sentence.falls.isEmpty()) return null
+        val part = DayPart.of(now)
+        return sentence.copy(omitsNow = sentence.sky.firstOrNull()?.parts?.contains(part) == true)
+    }
 
     /**
      * The sentence of a day whose label is [dayCode] and whose hours are [day] (one local day,
