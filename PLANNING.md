@@ -613,7 +613,7 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   senza arrivare al bordo, più aria fra il nome e l'icona; con la frase su due righe massima e
   minima ancora sulla linea di base del numero; il 4×2 con le ore com'era.
   Segnata fatta dal committente il 9 dic 2026 (qui sotto, «Le prove sul telefono, chiuse»).
-- [ ] **La frase del mattino e il gelo della sera, sul telefono** (qui sotto, 9 dic 2026, «La frase
+- [x] **La frase del mattino e il gelo della sera, sul telefono** (qui sotto, 9 dic 2026, «La frase
   del mattino e il gelo della sera»): una mattina tranquilla che cambia, sull'hero e su «In parole»
   (la frase del cambio senza il tratto che l'hero mostra, la massima dopo; sulla card la parola
   del cielo di adesso e una proposizione, «Velato, nuvoloso in serata», qui sotto, «La parola di
@@ -624,7 +624,8 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   (qui sotto, «La review della frase del mattino: mezzogiorno, l'alba e un test»): la notte che
   viene e il domani solo dal picco e da mezzogiorno; «Gelo verso le 09:00» per un minimo dopo l'alba.
   Riaperta lo stesso giorno: è di questa PR, e il committente non l'ha ancora provata (qui sotto,
-  «Le prove sul telefono, chiuse»).
+  «Le prove sul telefono, chiuse»). Provata dal committente con l'APK della CI della PR #212, e
+  chiusa lo stesso giorno (qui sotto, «La frase del mattino provata sul telefono»).
 - [ ] **Le prove con TalkBack, sul telefono** (qui sotto, 9 dic 2026, «Le prove sul telefono,
   chiuse»; restano fuori dalle prove fatte, il committente per ora non riesce a farle): sulle card a
   una riga e sul 4×2 con le ore il nome si legge per primo, poi il numero, poi la frase (dalla
@@ -1712,3 +1713,10 @@ di lasciare tutto com'è («Ok, lasciamo così»), il 6 e le parole. Anche «bri
 «possibile» è delle cose giuste circa una volta su due (il temporale possibile, la pioggia
 possibile), e la brina, giusta due volte su tre, sta con quelle dette senza riserve; il «possibile»
 della sintesi della sera resta, perché dice il vetro, un po' più caldo dell'erba misurata.
+
+## La frase del mattino provata sul telefono (committente, 9 dic 2026)
+
+Il committente ha provato sul telefono, con l'APK della CI della PR #212, la frase del mattino e il
+gelo della sera, la parola di adesso sulle card e le correzioni della review («Ho provato. Chiudi la
+prova sul telefono»): la casella in «Aperto» è chiusa. Delle prove sul telefono resta aperta solo
+quella con TalkBack. Poi l'unione a `main`.
