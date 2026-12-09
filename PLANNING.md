@@ -1532,3 +1532,16 @@ può non essere l'icona dell'ora. Una riga in più sulle card con la parola, com
 lunghi tre («Poco nuvoloso, quasi sereno dal pomeriggio»), dove su «In parole» 4×1 la regola del
 7 dic 2026 lascia la frase intera e toglie massima e minima. Il committente la segue sul telefono
 nelle prossime settimane («se la frase si allunga mi va bene, la tengo controllata io»).
+
+**Come è stato verificato.** I test di `OpenDaySentence.turn` (il tratto in cui si è, la notte
+prima del mattino, il cambio verso il cielo di adesso che non c'è, quel che cade dopo che resta, un
+terzo tratto), delle parole (la parola di adesso prima, nella forma intera e sulla card; prima del
+mattino «Sereno, coperto al mattino»), del motore (il cambio con il suo codice di adesso; sotto
+«Quasi sereno» nessun cambio e la frase tranquilla) e della frase tranquilla con `sayingNow`; la
+suite intera e il lint. Le immagini del README rigenerate e guardate: cambiano `widgets` e
+`notification-summary`, l'hero no. Le card e il riassunto dicono «High cloud, partly cloudy in the
+evening». In inglese la frase va su tre righe sulle due 4×1, e su «In parole» massima e minima
+escono, come vuole la regola del 7 dic 2026; in italiano «Velato, nuvoloso in serata» è più corta
+(26 caratteri contro 40) e non l'ho disegnata. Nel riassunto aperto «Velato» si legge due volte,
+nella prima riga e in «Adesso 6° · Velato»: è lo stesso limite accettato per il gelo della sera,
+la riga chiusa deve reggersi da sola.
