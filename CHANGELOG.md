@@ -148,7 +148,9 @@ sections are a normal size and live here alone.
   longer announces a frost 21 hours away («Frost around 05:00, low 0°»): the night's frost comes
   from the afternoon, and says it is tonight's, «Frost tonight, low of 0° around 05:00» (in
   Italian «Gelo stanotte, minima 0° verso le 05:00»), or «hardest around 05:00» once the hero
-  prints tonight's low itself. Tomorrow's umbrella and heat wait for the afternoon too. On a quiet
+  prints tonight's low itself. Tomorrow's umbrella and heat wait for the afternoon too: from the day's
+  warmest hour, and never before midday, so a day that cools from midnight or a flat grey morning
+  does not speak of the wrong night. On a quiet
   morning whose sky is going to change, the sentence says how, leaving out the part the hero
   already shows: under «Cloudy», «Mostly clear from the afternoon, high of 8° around 13:00». The
   widgets and the morning summary say the same, after the sky's word for now, which they print

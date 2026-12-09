@@ -2227,8 +2227,10 @@ hour gives way to the difference — «massima 26°, 4° più di ieri» (13 ott 
 high read off the history, the newest commit of yesterday's date and the `high_c` it wrote for
 it: no fetch, no new field, and silence on a phone that did not fetch yesterday. Facts the forecast holds, never a filler; the widgets' brief
 register leaves a quiet day to their own fallback, the sky right now. **The day's peak divides the
-sentence** (committente, 9 Dec 2026): until it, today's news; past it, the night's and tomorrow's
-(the frost of the night ahead, tomorrow's umbrella and heat). A quiet morning whose sky still turns
+sentence** (committente, 9 Dec 2026): until it, today's news; past it, and past midday (a day that
+cools from midnight or never warms has its peak behind from the start), the night's and tomorrow's
+(the frost of the night ahead, «stanotte» only for an hour before the dawn; tomorrow's umbrella,
+heat and range). A quiet morning whose sky still turns
 or brings something falling says its turn (today's row of the week) in the dry spell's place,
 without the stretch the hero already names: «Quasi sereno dal pomeriggio, massima 8° verso le
 13:00» under «Nuvoloso», where «Prossima pioggia domani» used to say the next day first. A card

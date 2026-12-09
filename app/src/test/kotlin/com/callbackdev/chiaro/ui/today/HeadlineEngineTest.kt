@@ -346,8 +346,17 @@ class HeadlineEngineTest {
     /** Cavenago read at [at]: the hours from the one [at] is in, as `WeatherRecency` trims them. */
     private fun cavenago(at: LocalDateTime, hours: List<Hour> = cavenagoTemps.map { Hour(clear, 5, tempC = it) }): WeatherReport {
         val from = java.time.Duration.between(cavenagoStart, at.withMinute(0)).toHours().toInt()
-        return report(hours.drop(from), start = at.withMinute(0))
+        return inBrianza(report(hours.drop(from), start = at.withMinute(0)))
     }
+
+    /** The sample report is New York's: the dawn the frost's night ends at is read at the place,
+     * and the hours here are stamped in Rome's zone. */
+    private fun inBrianza(report: WeatherReport) = report.copy(
+        location = report.location.copy(
+            coordinates = com.callbackdev.chiaro.domain.model.Coordinates(45.58, 9.42),
+            timezone = "Europe/Rome"
+        )
+    )
 
     private fun at(day: Int, hour: Int, minute: Int = 0) = LocalDateTime.of(2026, 12, day, hour, minute)
 
@@ -401,15 +410,74 @@ class HeadlineEngineTest {
         // and tomorrow's dawn harder: the sentence says the hour coming first.
         val eight = at(9, 8, 0)
         val flat = List(30) { i -> Hour(clear, 5, tempC = when (i) { 1 -> -0.2; 22 -> -2.0; else -> 0.6 + (if (i in 4..7) 0.4 else 0.0) }) }
-        val report = report(flat, start = eight)
+        val report = inBrianza(report(flat, start = eight))
         assertFalse(HeadlineEngine.dayAhead(report, eight))
         val frost = HeadlineEngine.headline(report, eight) as Headline.Frost
         assertEquals(eight.plusHours(1), frost.at)
         assertFalse(frost.tonight)
-        // Without the morning's: the night ahead, said from the morning of a day with no warmth ahead.
-        val ahead = HeadlineEngine.headline(report(flat.map { if (it.tempC == -0.2) it.copy(tempC = 0.6) else it }, start = eight), eight) as Headline.Frost
-        assertEquals(eight.plusHours(22), ahead.at)
-        assertTrue(ahead.tonight)
+    }
+
+    /**
+     * A flat grey day is past its peak from the morning, and the night ahead waited only for the
+     * peak: at 08:00 it said «Gelo stanotte» of a night 22 hours away, the case of Cavenago again,
+     * and «stanotte» at breakfast reads as the night just gone (review, 9 dic 2026). Midday too.
+     */
+    @Test
+    fun `a flat day keeps its night ahead for after midday`() {
+        val eight = at(9, 8, 0)
+        val flat = List(30) { i -> Hour(clear, 5, tempC = when (i) { 22 -> -2.0; in 4..7 -> 1.0; else -> 0.6 }) }
+        val morning = inBrianza(report(flat, start = eight))
+        assertFalse(HeadlineEngine.dayAhead(morning, eight))
+        assertFalse(HeadlineEngine.nightAhead(morning, eight))
+        assertNull(HeadlineEngine.headline(morning, eight))
+        val noon = at(9, 12, 0)
+        val frost = HeadlineEngine.headline(inBrianza(report(flat.drop(4), start = noon)), noon) as Headline.Frost
+        assertEquals(at(10, 6), frost.at)
+        assertTrue(frost.tonight)
+    }
+
+    /** A day that cools from midnight (a cold front) has its peak at 00:00: at 00:30 «Gelo
+     * stanotte… verso le 05:00» was a night 28 hours away, read as the one the reader is in. */
+    @Test
+    fun `a day that cools from midnight keeps its night ahead for after midday`() {
+        // 3° at midnight on the 9th, down to −2° at 05:00 on the 10th, the night the reader is in over zero.
+        val temps = List(36) { i -> if (i <= 29) 3.0 - i * 5.0 / 29 else -2.0 + (i - 29) * 0.5 }
+        fun read(at: LocalDateTime) =
+            inBrianza(report(temps.drop(at.hour).map { Hour(clear, 5, tempC = it) }, start = at.withMinute(0)))
+        val late = at(9, 0, 30)
+        assertFalse(HeadlineEngine.dayAhead(read(late), late))
+        assertNull(HeadlineEngine.headline(read(late), late))
+        val one = at(9, 13, 0)
+        val frost = HeadlineEngine.headline(read(one), one) as Headline.Frost
+        assertEquals(at(10, 5), frost.at)
+        assertTrue(frost.tonight)
+    }
+
+    /** A front that brings its low at nine, after the dawn, is no night's: «Gelo stanotte… verso le
+     * 09:00» put a morning hour in the night. Its hour alone says it. */
+    @Test
+    fun `a low after dawn is said by its hour, not as tonight's`() {
+        val two = at(9, 14, 0)
+        // From 14:00: 6°, a night at +1°, −1° at 09:00 on the 10th (Brianza's dawn is near 08:00).
+        val temps = List(22) { i -> when (i) { 0 -> 6.0; 19 -> -1.0; else -> 1.0 } }
+        val frost = HeadlineEngine.headline(inBrianza(report(temps.map { Hour(clear, 5, tempC = it) }, start = two)), two) as Headline.Frost
+        assertEquals(at(10, 9), frost.at)
+        assertFalse(frost.tonight)
+    }
+
+    /** Before midday a flat morning is the day's: no tomorrow's range, and its turn if it has one. */
+    @Test
+    fun `a flat morning says the day, tomorrow's range waits for midday`() {
+        val eight = at(9, 8, 0)
+        val flat = List(30) { Hour(clear, 5, tempC = 5.0) }
+        fun read(at: LocalDateTime) = inBrianza(report(flat, start = at)).let { r ->
+            r.copy(daily = listOf(9, 10).map { d -> r.daily.first().copy(date = at(d, 0).toLocalDate(), condition = clear, lowC = 2.0, highC = 6.0) })
+        }
+        assertNull(HeadlineEngine.calm(read(eight), eight)?.warmth)
+        assertTrue(HeadlineEngine.calm(read(eight), eight, todayRow = morningTurn)?.turn != null)
+        val one = at(9, 13, 0)
+        assertTrue(HeadlineEngine.calm(read(one), one)?.warmth is Headline.Calm.Warmth.Tomorrow)
+        assertNull(HeadlineEngine.calm(read(one), one, todayRow = morningTurn)?.turn)
     }
 
     @Test

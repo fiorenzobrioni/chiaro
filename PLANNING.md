@@ -1545,3 +1545,38 @@ escono, come vuole la regola del 7 dic 2026; in italiano «Velato, nuvoloso in s
 (26 caratteri contro 40) e non l'ho disegnata. Nel riassunto aperto «Velato» si legge due volte,
 nella prima riga e in «Adesso 6° · Velato»: è lo stesso limite accettato per il gelo della sera,
 la riga chiusa deve reggersi da sola.
+
+## La review della frase del mattino: mezzogiorno, l'alba e un test (committente, 9 dic 2026)
+
+**La review** chiesta dal committente prima di chiudere la sessione ha trovato quattro cose, e il
+committente ha chiesto di correggerle tutte («Sì, correggi tutti e quattro i punti»).
+
+1. **Il gelo della notte dopo detto «stanotte» nel posto sbagliato.** La notte che viene si
+   apriva con il solo picco del giorno passato. Un giorno che si raffredda da mezzanotte (un fronte
+   freddo) ha il picco alle 00:00, e alle 00:30 la frase diceva «Gelo stanotte, minima −2° verso le
+   05:00» di una notte a 28 ore, letta come quella in cui si è. Un giorno grigio e piatto (meno di
+   un grado di guadagno, frequente in pianura padana d'inverno) è oltre il picco dalla mattina, e
+   alle 08:00 tornava il caso di Cavenago, con «stanotte» che a colazione si legge come la notte
+   appena passata. **Ora la notte che viene e il domani chiedono il picco e mezzogiorno**
+   (`HeadlineEngine.nightAhead`, `LATER_FROM`): prima di tutti e due la frase è della giornata.
+2. **Lo stesso per l'ombrello e il caldo di domani**, che dopo mezzanotte dicevano «domani» del
+   giorno dopo quello appena cominciato. C'era da prima (scattavano a ogni ora); lo stesso cancello
+   lo chiude. Lo stesso anche nella frase tranquilla: la brina della notte che viene e il campo di
+   domani solo da mezzogiorno, «brina adesso» a ogni ora; il cambio della mattina vale fino a quel
+   punto, così una mattina piatta che cambia dice il cambio, e prima di mezzogiorno non dice il
+   domani.
+3. **«Stanotte» per un'ora del mattino.** La notte che viene arriva alle 10:00 di domani, e un
+   minimo alle 09:00 (un fronte del mattino) diventava «Gelo stanotte, … verso le 09:00». Ora
+   «stanotte» solo per un'ora prima dell'alba del posto (`SkyAlmanac`, come `Tonight`); dopo l'alba
+   la frase dice l'ora sola, «Gelo verso le 09:00».
+4. **Un test per le card e la «Finestra».** Nessun test teneva la differenza fra le card, che dicono
+   la parola di adesso prima del cambio, e la «Finestra» con il meteo dell'ora, che no: ora la tiene
+   `WindowWeatherTest`, sulla Milano registrata alle 09:40, che ha proprio un cambio.
+
+**Come è stato verificato.** I test nuovi del motore: un giorno piatto alle 08:00 (niente) e a
+mezzogiorno («stanotte», 06:00); un giorno che si raffredda da mezzanotte, alle 00:30 (niente) e
+alle 13:00 («stanotte», 05:00); un minimo alle 09:00 dopo l'alba di Brianza (senza «stanotte»); una
+mattina piatta con il cambio e senza il campo di domani, che torna alle 13:00. I test della giornata
+di Cavenago leggono ora l'alba in Brianza (il report d'esempio è New York). La suite intera e il
+lint; le immagini del README rigenerate, che non cambiano perché la registrazione è un mattino con il
+picco davanti.

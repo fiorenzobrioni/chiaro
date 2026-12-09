@@ -532,8 +532,9 @@ How the screens say it is §7's.
   when either: «tutto il giorno» would read as a storm all day.
 - **The morning's frost is said in the quiet evening's sentence** (Fase 19.3, 1–2 Dec 2026,
   committente; §6). Where the air itself freezes, Today's sentence keeps its frost rung
-  (since 9 Dec 2026, committente: the night ahead only from the day's peak, «Gelo stanotte,
-  minima… verso le…», and «Gelo verso le…» in the night the reader is in; `HeadlineEngine`). Where it does not and the ground freezes, the frost is no rung of
+  (since 9 Dec 2026, committente: the night ahead only from the day's peak and midday, «Gelo
+  stanotte, minima… verso le…» for a low before the dawn, and «Gelo verso le…» in the night the
+  reader is in or for a low after the dawn; `HeadlineEngine`). Where it does not and the ground freezes, the frost is no rung of
   the ladder: it is **the second half of the quiet day's sentence, past the day's peak**, in
   tomorrow's range's place, which only repeated the week's first row: «Asciutto per i prossimi 7
   giorni, brina stanotte» («…, ground frost tonight»: «Frost» alone is the air's), «brina
