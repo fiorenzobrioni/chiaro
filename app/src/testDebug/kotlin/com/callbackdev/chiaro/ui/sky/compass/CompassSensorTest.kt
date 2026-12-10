@@ -19,8 +19,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.SensorEventBuilder
 import org.robolectric.shadows.ShadowSensor
-import org.robolectric.shadows.ShadowSensorManager
 
 /**
  * The compass as the screens hold it (DESIGN §8.8c, and Fase 16, step 16.10): **when** it
@@ -54,11 +54,10 @@ class CompassSensorTest {
      * by [liftDeg] about its own X (90 is upright facing north, more is leaning back). */
     private fun lifted(liftDeg: Double) {
         val half = Math.toRadians(liftDeg) / 2.0
-        val event = ShadowSensorManager.createSensorEvent(4, Sensor.TYPE_ROTATION_VECTOR)
-        event.values[0] = kotlin.math.sin(half).toFloat()
-        event.values[1] = 0f
-        event.values[2] = 0f
-        event.values[3] = kotlin.math.cos(half).toFloat()
+        val event = SensorEventBuilder.newBuilder()
+            .setSensor(ShadowSensor.newInstance(Sensor.TYPE_ROTATION_VECTOR))
+            .setValues(floatArrayOf(kotlin.math.sin(half).toFloat(), 0f, 0f, kotlin.math.cos(half).toFloat()))
+            .build()
         compose.runOnUiThread { sensors.sendSensorEventToListeners(event) }
         compose.waitForIdle()
     }
