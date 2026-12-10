@@ -75,7 +75,7 @@ class DpcBulletinSource(
             if (response.code == 304) return Discovery.NotModified
             if (!response.isSuccessful) return Discovery.Failed(WarningFetchFailure.SERVICE)
             val tag = response.header("ETag")
-            val shas = CommitId.findAll(response.body?.string().orEmpty())
+            val shas = CommitId.findAll(response.body.string())
                 .map { it.groupValues[1] }
                 .take(COMMITS_TO_TRY)
                 .toList()
@@ -92,7 +92,7 @@ class DpcBulletinSource(
     private fun stampOf(sha: String): String? =
         get("$siteBase/commit/$sha.diff").use { response ->
             if (!response.isSuccessful) return null
-            val firstLine = response.body?.source()?.readUtf8Line() ?: return null
+            val firstLine = response.body.source().readUtf8Line() ?: return null
             Stamp.find(firstLine)?.value
         }
 
@@ -113,8 +113,7 @@ class DpcBulletinSource(
 
     /** The `Cap_<stamp>.xml` inside the zip, read into a bulletin. */
     private fun readCapZip(response: Response, stamp: String?, feedTag: String?): WarningFetchResult {
-        val body = response.body ?: return WarningFetchResult.Failed(WarningFetchFailure.MALFORMED)
-        ZipInputStream(body.byteStream()).use { zip ->
+        ZipInputStream(response.body.byteStream()).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
                 val name = entry.name.substringAfterLast('/')

@@ -1066,7 +1066,10 @@ che lo stesso cambio avrebbe potuto spostare di un fotogramma: ridisegnate da un
 regole nuove, **16 su 16 identiche byte per byte** a quelle nel repo.
 
 Gli avvisi del compilatore: 150 dopo l'ambiente nuovo, 101 dopo la pulizia (contati sulla run
-della #219), 66 dopo questo passo. Quelli che restano sono le deprecazioni di Material 3 in
+della #219), 66 dopo questo passo. Sulla prima run di questa PR erano 76: dieci li aveva
+portati OkHttp 5, dove il corpo di una risposta non è più annullabile (cinque punti nelle due
+fonti degli avvisi, che controllavano un `null` che non può più arrivare). Tolti qui: i rami
+erano già morti, niente cambia in quel che le fonti fanno. Quelli che restano sono le deprecazioni di Material 3 in
 «Aperto», il campo dei segnaposto (il lavoro dopo) e i campi della piattaforma che i test
 leggono apposta.
 

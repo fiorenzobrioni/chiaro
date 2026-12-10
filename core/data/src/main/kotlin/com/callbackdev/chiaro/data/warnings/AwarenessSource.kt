@@ -72,8 +72,7 @@ class AwarenessSource(
         val body = Buffer()
         client.newCall(Request.Builder().url(feedUrl).build()).execute().use { response ->
             if (!response.isSuccessful) return AwarenessFetchResult.Failed(WarningFetchFailure.SERVICE)
-            val source = response.body?.source()
-                ?: return AwarenessFetchResult.Failed(WarningFetchFailure.MALFORMED)
+            val source = response.body.source()
             // The head of the feed, up to its own <updated> (before the first entry: an
             // entry has an <updated> too), and no further when it is the one in hand.
             var stamp: String? = null
@@ -147,7 +146,7 @@ class AwarenessSource(
     private fun cap(url: HttpUrl): List<AwarenessNotice>? =
         client.newCall(Request.Builder().url(url).build()).execute().use { response ->
             if (!response.isSuccessful) return null
-            val stream = response.body?.byteStream() ?: return null
+            val stream = response.body.byteStream()
             try {
                 AwarenessEngine.notices(CapParser.parse(stream))
             } catch (e: IOException) {
