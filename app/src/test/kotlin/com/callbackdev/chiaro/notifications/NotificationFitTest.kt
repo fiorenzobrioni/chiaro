@@ -234,4 +234,33 @@ class NotificationFitTest {
         assertTrue("$atBig lines at 1.3 against $atNormal", atBig > atNormal)
         assertTrue(NotificationFit.paint(big).textSize > NotificationFit.paint(normal).textSize)
     }
+
+    /** The view reads its size in whole pixels; a fit that measured at 32.8 px counted as one
+     * line a row the view, at 33, wrapped (10 dic 2026). */
+    @Test
+    @Config(qualifiers = "sw384dp-w384dp-h832dp-xhdpi", fontScale = 1.15f)
+    fun `the text is measured at the size the view draws it, in whole pixels`() {
+        val scaled: Context = ApplicationProvider.getApplicationContext()
+        val exact = android.util.TypedValue.applyDimension(
+            android.util.TypedValue.COMPLEX_UNIT_SP, NotificationFit.TextSp, scaled.resources.displayMetrics
+        )
+        assertTrue("the scale gives a size between two pixels ($exact)", exact != Math.round(exact).toFloat())
+        assertEquals(Math.round(exact).toFloat(), NotificationFit.paint(scaled).textSize, 0f)
+    }
+
+    /** The template redesigned in 2025 starts its content 20 dp further in: on a narrow phone
+     * that is less than the maker's share leaves, and the row is flowed in it. */
+    @Test
+    fun `a row is flowed in the narrower of the maker's share and the redesigned template`() {
+        fun phone(sw: Int) = context.createConfigurationContext(
+            android.content.res.Configuration(context.resources.configuration).apply {
+                smallestScreenWidthDp = sw; screenWidthDp = sw; screenHeightDp = sw * 2
+            }
+        )
+        val density = context.resources.displayMetrics.density
+        // 320 dp: the stock column is 228, the maker's share of it 209.8, the redesigned 208.
+        assertEquals(208f, NotificationFit.textWidthPx(phone(320)) / density, 0.5f)
+        // 360 dp: 268, of which the share is 246.6 and the redesigned 248; the share stands.
+        assertEquals(246.6f, NotificationFit.textWidthPx(phone(360)) / density, 0.5f)
+    }
 }

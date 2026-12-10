@@ -60,6 +60,16 @@ internal object NotificationFit {
     const val TemplateInsetsDp = 68f
 
     /**
+     * What the template redesigned in 2025 takes more at the content's start: its icon stands
+     * in a 40 dp circle and the content begins at 72 dp where it began at 52 (AOSP
+     * `notification_2025_content_margin_start`). It is the template of Android 17's image:
+     * measured 10 dic 2026, 248 dp of text at a 360 dp screen where Android 16's has 268, and
+     * 272 at 384 where it had 292. A phone does not say which of the two it draws, so a row is
+     * flowed in the narrower of this and the maker's share ([textWidthPx]).
+     */
+    const val RedesignedStartDp = 20f
+
+    /**
      * The share of the stock width the body is flowed in. A maker's font (One UI's) is wider
      * than Roboto and its margins are not narrower, and the estimate must err on the side
      * of a line left out rather than a line cut. Confirmed by the device on 6 dic 2026: on
@@ -161,9 +171,15 @@ internal object NotificationFit {
         return minOf(portrait, split, contentWidthDp(context)).coerceAtLeast(1f)
     }
 
-    /** The width a line of the body is flowed in, for this phone and this reader. */
+    /**
+     * The width a line of the body is flowed in, for this phone and this reader: the
+     * narrower of the column a maker's font leaves ([MakerShare]) and the column of the
+     * redesigned template ([RedesignedStartDp]). From 342 dp up the maker's share is the
+     * narrower and nothing changes; under it (a 320 dp phone) the redesigned template is.
+     */
     fun textWidthPx(context: Context): Int {
-        val dp = textColumnDp(context) * MakerShare
+        val column = textColumnDp(context)
+        val dp = minOf(column * MakerShare, column - RedesignedStartDp)
         return (dp * context.resources.displayMetrics.density).roundToInt().coerceAtLeast(1)
     }
 
@@ -183,11 +199,17 @@ internal object NotificationFit {
         return floor(room / (DetailLineDp * scale)).toInt().coerceIn(0, MaxDetailLines)
     }
 
-    /** The body's type: the notification's size at the reader's font scale, the default face. */
+    /**
+     * The body's type: the notification's size at the reader's font scale, the default face.
+     * In whole pixels, as the view reads its size from the layout (`getDimensionPixelSize`):
+     * at a scale of 1.15 on a 2x screen the size is 32.8 px and the view draws at 33, and the
+     * same row measured 556 px here and 574 in the view (10 dic 2026), a line the fit counted
+     * as one and the view wrapped. The maker's share had been hiding it.
+     */
     fun paint(context: Context): TextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_SP, TextSp, context.resources.displayMetrics
-        )
+        ).roundToInt().coerceAtLeast(1).toFloat()
         typeface = Typeface.DEFAULT
     }
 
