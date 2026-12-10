@@ -760,4 +760,15 @@ proviamo direttamente su CI»), niente di questo è stato compilato sul suo PC: 
 della PR. Da guardare lì: il task `:app:testDebugRenderUnitTest` che parte con `./gradlew test`
 e trova la sua classe, la copia delle immagini scritta e ripresa alla run dopo.
 
+**La run della PR (#214, 10 dic 2026).** Verde. `:app:testDebugRenderUnitTest` è partito con
+`./gradlew test`, dopo la suite di debug, e ha trovato la sua classe (un filtro che non trova
+niente fa fallire il task). La copia delle immagini è stata scritta (190 MB); il giro intero,
+scritta e poi ripresa dalla run dopo senza riscriverla, si è visto lo stesso giorno sulla PR di
+Tetto, che ha gli stessi passi. Il workflow delle schermate del README, partito perché il suo
+file è cambiato, è verde anche lui e non ha committato niente. **Non esercitati sul runner**: il
+rilancio e il caricamento dei rapporti della JVM, perché in questa run nessuna JVM è caduta; li
+prova il primo crash vero. E una cosa imparata: i test di un modulo che non è cambiato arrivano
+dalla cache di build di Gradle (`FROM-CACHE`), e una run in cui nessun test gira non chiede
+nessuna immagine.
+
 **Resta aperto.** La causa del crash: la casella in «Aperto».
