@@ -677,7 +677,10 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   `main`, installato prima di un tag. Le pagine si aprono e scorrono, i widget si ridisegnano, la
   notifica del mattino arriva, niente di quel che era salvato è perso. Quel che si cerca è un
   crash che ha solo la build minificata (R8 è quello di AGP 9.5; l'ultimo, di settembre, era una
-  risorsa Java caricata per nome).
+  risorsa Java caricata per nome). Dal passo 2 (targetSdk 37, dieci mesi di Compose, Material 3
+  1.5.0): un componente Material che ha cambiato aspetto; le tre fonti che rispondono (previsione,
+  bollettino, livelli dell'Aeronautica); la card più grande sul tablet, in verticale e in
+  orizzontale, che si ridisegna (il limite di memoria dei widget di Android 17).
 
 ### Da decidere: se e quando
 
@@ -819,3 +822,63 @@ Il bytecode resta Java 17 e il minSdk 33.
 compili sempre la CI»), niente è stato compilato sul suo PC: la prova della build, dei test e di
 lint è la run della PR. Non è la prova dell'app: l'APK di release esce da un R8 nuovo, e nessuna
 run lo avvia. Da qui la casella in «Aperto».
+
+## L'ambiente di compilazione al livello del giorno, passo 2: le librerie, Robolectric, targetSdk 37 (committente, 10 dic 2026)
+
+**La richiesta.** La stessa del passo 1 qui sopra; il targetSdk 37 è del committente: «Ok, parti
+con questo piano e targetSdk 37 per tutti i repo» (avevo proposto di tenerlo per un passo a parte).
+
+**Quel che cambia.**
+
+- **Le librerie di Google all'ultima stabile**: Compose BOM 2026.02.01 → 2026.12.00 (Compose
+  1.10.4 → 1.13.1, Material 3 1.5.0), core-ktx 1.16.0 → 1.19.1, core-splashscreen 1.0.1 → 1.2.0,
+  activity 1.12.4 → 1.13.0, lifecycle 2.10.0 → 2.11.1, Navigation 3 1.1.4 → 1.2.2, DataStore
+  1.1.1 → 1.3.0, Room 2.8.4 → 2.8.5; kotlinx.serialization 1.8.1 → 1.13.0 e coroutines 1.10.2 →
+  1.11.0; nei test androidx.test.ext 1.3.0, Espresso 3.7.0.
+- **Robolectric 4.16 → 4.18.1**, sull'immagine di Android 16 come prima (`sdk=36`, passo 1).
+- **targetSdk 36 → 37.**
+
+**Android 17 per chi dichiara 37: il codice riletto.** La pagina dei cambi di comportamento
+(developer.android.com/about/versions/17/behavior-changes-17, letta quel giorno) contro il codice:
+
+- nessun blocco di orientamento o di ridimensionamento nel manifest (su schermi grandi non
+  valgono più), nessun avvio di attività dallo sfondo, nessun codice nativo, nessuna riflessione
+  su campi `static final`, nessuna rete locale;
+- la rete: Certificate Transparency è attiva di serie e si prova ECH. Le tre fonti (Open-Meteo,
+  GitHub per il bollettino, MeteoAlarm) hanno certificati di CA pubbliche; **da vedere dal vivo**
+  che le tre risposte arrivino;
+- **il limite di memoria delle bitmap dei widget**: 6 byte per pixel dello schermo per ogni
+  aggiornamento, tutte le taglie insieme; chi dichiara 37 non riceve più un avviso ma il rifiuto
+  dell'aggiornamento (`IllegalArgumentException`). Una card porta una bitmap grande quanto sé
+  (il cielo o il fondo dipinto, ARGB) per taglia, e le taglie sono due (verticale, orizzontale):
+  8 byte per pixel della card contro 6 per pixel dello schermo. Sta sotto finché la card è più
+  piccola di circa tre quarti dello schermo; **da vedere** la card più grande sul tablet, nei due
+  versi.
+
+**Lasciato dov'è, apposta.** Retrofit 3 e OkHttp 5 (salti maggiori dello strato di rete, non
+ambiente di compilazione), Room 3 (un pacchetto nuovo, una migrazione a sé), WorkManager (la
+versione provata sul telefono sotto i widget), le icone Material 1.7.8 (l'ultima del set).
+
+**Il crash nativo.** Con Robolectric 4.18.1 il terreno sotto il crash dei test di debug cambia:
+il conto di «La CI che cade e passa al rilancio» (9 in 340 run) vale fino a qui, e riparte da
+questo merge. La casella resta aperta: se non torna in qualche settimana lo dirà il conto, non
+questo cambio.
+
+**Non provato in locale.** Come il passo 1: la prova della build, dei test e di lint è la run
+della PR. Non è la prova dell'app: la casella in «Aperto».
+
+**Le run (PR #215 e #216, 10 dic 2026).** Verdi tutte e due, con l'APK di release minificato
+costruito. Tre cose trovate lungo la strada, ognuna da una run rossa:
+
+- passo 1: i test Robolectric delle due librerie non partivano (l'immagine detta in
+  `robolectric.properties`, qui sopra);
+- passo 2: `CompassSensorTest` non compilava, perché Robolectric 4.18 non ha più
+  `ShadowSensorManager.createSensorEvent`; la lettura del vettore di rotazione si costruisce con
+  `SensorEventBuilder`, stesso tipo di sensore e stessi quattro valori;
+- Kotlin 2.4 avvisa di una decina di `!!` superflui (dominio e test): avvisi, non errori,
+  lasciati dove sono perché non sono di questo lavoro.
+
+**Le schermate del README**, ridisegnate sul runner dal commit del passo 2
+(`readme-screenshots`, run 48578626695) e confrontate byte per byte con quelle committate:
+**sedici su sedici identiche**, widget e notifica compresi. Dieci mesi di Compose e Material 3
+1.5.0 non hanno spostato un pixel di quel che il README mostra; nessuna è da ricommittare.

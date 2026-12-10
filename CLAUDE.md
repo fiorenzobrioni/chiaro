@@ -50,7 +50,7 @@ Stack: Kotlin 2.4 (compiled by AGP 9's built-in Kotlin: no kotlin-android plugin
 (Material 3), Gradle 9.8 / AGP 9.5, version catalog in `gradle/libs.versions.toml`.
 Package/applicationId: `com.callbackdev.chiaro`. minSdk 33 (system per-app language picker,
 one runtime path for POST_NOTIFICATIONS, themed icons, full java.time), compileSdk 37.2,
-targetSdk 36. Robolectric's tests run on the Android 16 image (`robolectric.properties`,
+targetSdk 37. Robolectric's tests run on the Android 16 image (`robolectric.properties`,
 `sdk=36`), whatever the target.
 
 - Build debug APK: `./gradlew :app:assembleDebug` (output: `app/build/outputs/apk/debug/app-debug.apk`)
