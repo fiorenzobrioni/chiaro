@@ -1104,7 +1104,7 @@ describing where Chiaro came from, not a sibling it has to stay in step with.
 ### 7.4 Engineering rules kept
 
 The series' stack, brought forward since (10 dic 2026: Kotlin 2.4, Compose M3, Gradle 9.8/AGP 9.5,
-version catalog, minSdk 33, compile 37, target 36), same CI shape (tests and lint before any APK, artifacts for debug and release plus the
+version catalog, minSdk 33, compile 37.2, target 36), same CI shape (tests and lint before any APK, artifacts for debug and release plus the
 R8 mapping), same signing arrangement (committed debug keystore, real key outside the repo behind
 four properties, `-PsignReleaseWithDebugKey` for smoke tests), same `applicationIdSuffix ".debug"`
 so the dev build installs side by side. `applicationId`: `com.callbackdev.chiaro`. License: GPL-3.0,

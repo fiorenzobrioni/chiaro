@@ -8,7 +8,11 @@ plugins {
 
 android {
     namespace = "com.callbackdev.chiaro.core.data"
-    compileSdk = 37
+    // 37.2: Android 17's second minor platform, the newest stable one (10 dic 2026). The
+    // Compose of the day asks for 37.1 at least. A target has no minor.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         minSdk = 33

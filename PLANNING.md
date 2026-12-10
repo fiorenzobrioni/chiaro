@@ -798,8 +798,17 @@ Gradle.
   di compilazione. Le cartelle `src/*/kotlin` si dichiarano con `directories.add`.
 - **Kotlin 2.2.20 → 2.4.21**, **KSP 2.2.20-2.0.4 → 2.3.15** (KSP non porta più nel numero la
   versione di Kotlin).
-- **compileSdk 36 → 37.** Il targetSdk resta 36 fino al passo 2: Robolectric 4.16 non ha
-  l'immagine di Android 17, e i test girano al livello del target.
+- **compileSdk 36 → 37.2**, la seconda piattaforma minore di Android 17 e l'ultima stabile: il
+  Compose di oggi (1.13) chiede almeno 37.1, e 37.2 è il livello che AGP 9.5.3 stesso nomina.
+  Il targetSdk resta 36 fino al passo 2; un target non ha minore.
+- **L'immagine Android dei test di Robolectric è detta, non lasciata alla build**
+  (`robolectric.properties`, `sdk=36`, in `:app` e in `:core:data`, la cui cartella legge anche
+  `:core:sync`). La prima run della PR è caduta lì: da AGP 9 il target di una libreria nei
+  test è il suo livello di compilazione, 37, e Robolectric 4.16 non ne ha l'immagine; ogni
+  test Robolectric di `:core:data` e `:core:sync` falliva prima di partire (`DefaultSdkPicker`).
+  36 è l'immagine su cui giravano. Così né il compileSdk né, al passo 2, il targetSdk spostano
+  il terreno sotto i test che confrontano pixel; passare all'immagine di Android 17 è un passo
+  a sé, da decidere.
 
 **Lasciato dov'è, apposta.** **Kotlin 2.5.0** (2 dic 2026): la sua tabella delle versioni provate
 si ferma ad AGP 9.4.1 e Gradle 9.8.1, e né KSP né Hilt lo nominano ancora; alla sua prima patch.
