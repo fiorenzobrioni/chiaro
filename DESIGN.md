@@ -3760,12 +3760,19 @@ Alerts' followed with its review of 12 nov 2026, «In Today's shape» below.)
 - **The message's placeholders are words on a chip** (15.8, 28 Oct 2026; the review's point 9).
   The saved message keeps `{current.temp_c}`, the engine's and the notification's; the field
   paints it as its phrase, «la temperatura adesso», on a chip of `secondaryContainer` with
-  `onSecondaryContainer` ink and a thin space each side, by a `VisualTransformation`
-  (`PlaceholderTransformation`) that maps the cursor: a saved offset inside an id is the chip's
-  end, a painted offset inside a chip is the saved offset after its `}`, so the id has no
-  inside on screen. A backspace after a chip takes it whole (`PlaceholderWords.wholeDeletion`
-  reads the one-brace deletion the field made and removes the placeholder instead); a name the
-  registry does not know stays as typed, because a typo is the one thing the reader must see.
+  `onSecondaryContainer` ink and a thin space each side, and the id has no inside on screen:
+  the arrows step over a chip, a tap lands on its nearer edge, a backspace after it takes the
+  placeholder whole. Since 10 Dec 2026 that is the field's own doing: the field holds the
+  saved text in a state and `PlaceholderChips` (an output transformation) replaces each
+  placeholder with its words, and a range a transformation replaced is one piece for the
+  field, for the keys and for the keyboard, which is handed the words and never the id.
+  `PlaceholderCursor` adds the one case the field leaves open: a cursor asked for by its
+  offset in the saved text (an accessibility service) goes after the chip, and a selection
+  that ends inside one takes it whole. Until that day a `VisualTransformation` mapped the
+  offsets by hand and a rule rewrote the one-brace deletion; Compose 1.13 deprecates that
+  road, and the two fields draw the same (rendered side by side in both themes at 384 dp).
+  A name the registry does not know stays as typed, because a typo is the one thing the
+  reader must see.
   «Aggiungi un valore» inserts the id as before, and the chip appears where it lands. The field
   used to show «Si pedala: {current.temp_c} e pioggia al {next_6h.precip_chance_max}», the one
   place the dotted ids reached a screen (CLAUDE.md); «Direbbe: …» at the head of the editor still

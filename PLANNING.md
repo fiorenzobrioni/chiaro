@@ -702,6 +702,16 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   nuovo `onDismiss` toglie la riga dopo l'animazione e non prima. Ognuna con le immagini prima
   e dopo da un runner; il committente decide.
 
+- [ ] **Il campo del messaggio di un avviso, sul telefono, prima del merge** (qui sotto, «Il campo
+  dei segnaposto sul campo con lo stato», 10 dic 2026; la PR è una bozza per questo). Con la
+  tastiera di tutti i giorni, in un avviso con due valori nel messaggio: scrivere prima, dopo e
+  tra due chip, con le parole suggerite e con lo scorrimento sui tasti; cancellare un chip col
+  tasto della tastiera (deve andarsene intero); toccare un chip (il cursore va a un suo bordo);
+  doppio tocco e pressione lunga su un chip e sul testo (la selezione prende il chip intero, il
+  menu Taglia/Copia/Incolla funziona); «Aggiungi un valore» col cursore in mezzo al testo;
+  chiudere e riaprire l'avviso (il messaggio salvato è quello scritto); ruotare il telefono a
+  metà scrittura. Con TalkBack, se c'è tempo: il campo legge le parole e non gli identificativi.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -1059,3 +1069,50 @@ Gli avvisi del compilatore: 150 dopo l'ambiente nuovo, 101 dopo la pulizia (cont
 della #219), 66 dopo questo passo. Quelli che restano sono le deprecazioni di Material 3 in
 «Aperto», il campo dei segnaposto (il lavoro dopo) e i campi della piattaforma che i test
 leggono apposta.
+
+## Il campo dei segnaposto sul campo con lo stato (committente, 10 dic 2026)
+
+Il quinto lavoro della lista, l'altra metà: l'unica deprecazione che toccava un comportamento
+scritto a mano. Compose 1.13 depreca `VisualTransformation` e con lei la strada su cui stava il
+campo del messaggio di un avviso (archivio 09, «15.8 — Le graffe diventano parole»): una trasformazione che dipingeva
+`{current.temp_c}` come «la temperatura adesso» su un chip, una mappa degli offset fatta a mano
+perché il cursore non entrasse nell'identificativo, e una regola che leggeva la cancellazione
+di una graffa e toglieva il segnaposto intero.
+
+**Prima di scrivere, misurato** (un test usa e getta su un runner, sul campo nuovo di Material
+3 con `TextFieldState` e una `OutputTransformation` che sostituisce il segnaposto con le sue
+parole). Un intervallo che la trasformazione ha sostituito, per il campo è un pezzo solo:
+
+- il backspace dopo un chip e il tasto Canc prima lo tolgono intero, cursore dove cominciava;
+- la strada della tastiera vera (`InputConnection`): alla tastiera arrivano le parole, mai
+  l'identificativo, e il suo `deleteSurroundingText(1, 0)` dopo un chip toglie il segnaposto
+  intero. Era il caso per cui esisteva `wholeDeletion`;
+- le frecce saltano il chip; un tocco dentro il chip lascia il cursore a un suo bordo;
+- **un caso restava aperto**: una selezione chiesta con gli offset del testo salvato (lo fa un
+  servizio di accessibilità) metteva il cursore dentro l'identificativo, e la lettera dopo lo
+  rompeva: «{curZrent.temp_c}» a schermo, proprio quel che il campo non deve mostrare.
+
+**Fatto.** `PlaceholderChips` (la trasformazione d'uscita: le parole al posto del segnaposto,
+poi il fondo del chip) e `PlaceholderCursor` (una trasformazione d'ingresso che chiude il caso
+aperto: un cursore dentro un identificativo va dopo il chip, una selezione che finisce dentro
+lo prende intero). La mappa degli offset e `wholeDeletion` sono tolte: le fa il campo.
+Nell'editor il messaggio è lo stato del campo (`TextFieldState`, salvato come prima per avviso);
+«Aggiungi un valore» scrive dove sta il cursore, come prima. Il campo è un composable suo,
+`RuleMessageField`, perché un test lo possa tenere in mano.
+
+**I test.** `PlaceholderWordsTest` tiene l'aritmetica rimasta (dove stanno i segnaposto, dove va
+un cursore chiesto dentro). `PlaceholderFieldTest`, nuovo, tiene il campo ai comportamenti
+misurati: nove test, tra cui la tastiera per la sua strada e una fila di tocchi lungo la prima
+riga, chip compreso, nessuno dei quali lascia il cursore dentro un identificativo. Verdi su un
+runner prima della PR.
+
+**L'aspetto non cambia**: i due campi, vecchio e nuovo, disegnati uno sopra l'altro con lo stesso
+messaggio su due righe, in chiaro e in scuro a 384 dp: stesse righe, stessi chip, stessa
+etichetta e stesso testo d'aiuto. Nessuna schermata del README mostra l'editor.
+
+**Quel che un runner non dice, e perché la PR è una bozza.** Il doppio tocco e la pressione
+lunga aprono il menu della selezione, che nella sandbox non ha una superficie su cui
+disegnarsi: non provati. Una tastiera vera fa più di cancellare e scrivere (le parole
+suggerite, la composizione, lo scorrimento): la strada è quella provata, i casi no. La prova
+sul telefono è in «Aperto», con l'APK di debug della run di questa PR; la PR resta bozza finché
+non è fatta.
