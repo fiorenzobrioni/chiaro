@@ -119,6 +119,39 @@ if (providers.gradleProperty("updateScreenshots").isPresent) {
     }
 }
 
+// `NotificationFitRenderTest` runs in a JVM of its own (10 dic 2026). CI's debug tests died
+// nine times between 29 ott and 9 dic 2026 with a crash in native code (SIGSEGV in libc, exit
+// 134, no test failed; a re-run of the same commit was green). Never the release tests, which
+// do not have this class, and in the three runs whose reports were read the JVM died right
+// after it had finished: 4 runs in 284 until 5 dic, 5 in 56 from 6 dic, when the class took
+// the tablet widths. The cause is not known yet (the workflow now keeps the JVM's crash
+// report). Apart, a crash costs this one class and not the suite, and the suite's other
+// classes no longer share a JVM with what it leaves behind.
+//
+// `./gradlew test` runs it with the rest; by itself it is `:app:testDebugRenderUnitTest`, and
+// `:app:testDebugUnitTest --tests` no longer finds it.
+val renderTest = "com.callbackdev.chiaro.notifications.NotificationFitRenderTest"
+tasks.withType<Test>().configureEach {
+    if (name == "testDebugUnitTest") filter { excludeTestsMatching(renderTest) }
+}
+val renderTests = tasks.register<Test>("testDebugRenderUnitTest") {
+    group = "verification"
+    description = "Runs NotificationFitRenderTest in a JVM of its own."
+    // The debug unit tests' own classes, classpath and inputs (the merged resources and the
+    // manifest Robolectric reads), so that what builds them builds this one's too.
+    val suite = tasks.named<Test>("testDebugUnitTest").get()
+    testClassesDirs = suite.testClassesDirs
+    classpath = suite.classpath
+    inputs.files(suite.inputs.files)
+    // Where every test task of the build writes: said here, since this one is not the plugin's.
+    binaryResultsDirectory.set(layout.buildDirectory.dir("test-results/testDebugRenderUnitTest/binary"))
+    reports.junitXml.outputLocation.set(layout.buildDirectory.dir("test-results/testDebugRenderUnitTest"))
+    reports.html.outputLocation.set(layout.buildDirectory.dir("reports/tests/testDebugRenderUnitTest"))
+    filter { includeTestsMatching(renderTest) }
+    mustRunAfter(suite)
+}
+tasks.matching { it.name == "test" }.configureEach { dependsOn(renderTests) }
+
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:sync"))

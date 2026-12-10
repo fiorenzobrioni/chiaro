@@ -22,6 +22,7 @@ import com.callbackdev.chiaro.data.remote.dto.AirQualityResponseDto
 import com.callbackdev.chiaro.data.remote.dto.ForecastResponseDto
 import com.callbackdev.chiaro.data.remote.dto.GeocodingResponseDto
 import com.callbackdev.chiaro.domain.model.City
+import com.callbackdev.chiaro.ui.endWork
 import com.callbackdev.chiaro.domain.model.Coordinates
 import com.callbackdev.chiaro.domain.model.notificationKey
 import com.callbackdev.chiaro.domain.rules.NotificationRule
@@ -84,6 +85,7 @@ class AlertsViewModelTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val viewModels = mutableListOf<AlertsViewModel>()
 
     private fun prefs(name: String) = PreferenceDataStoreFactory.create(scope = scope) { tmp.newFile(name) }
 
@@ -149,6 +151,7 @@ class AlertsViewModelTest {
 
     @After
     fun tearDown() {
+        endWork(viewModels)
         ServiceLocator.overrideForTests()
         database.close()
         scope.cancel()
@@ -178,7 +181,7 @@ class AlertsViewModelTest {
         warningReader = null,
         clock = Clock.fixed(at, ZoneOffset.UTC),
         awarenessReader = awarenessReader
-    )
+    ).also { viewModels += it }
 
     private suspend fun rule(name: String) = checkNotNull(ruleStore.add(name, warm, "m"))
 
