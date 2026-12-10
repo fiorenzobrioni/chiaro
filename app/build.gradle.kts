@@ -18,7 +18,7 @@ android {
         // one runtime path for POST_NOTIFICATIONS, themed icons, full java.time.
         // Same floor as the rest of the series, for the same reasons.
         minSdk = 33
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 3
         versionName = "2.0.0"
 
