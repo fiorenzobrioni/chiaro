@@ -718,7 +718,7 @@ object SkyStateBuilder {
                     moonIlluminationPct = moonAt?.let {
                         (AstronomyEngine.moonIllumination(it).illuminatedFraction * 100).roundToInt()
                     },
-                    moonQuarterAt = if (phase != null && moonAt != null) {
+                    moonQuarterAt = if (phase != null) {
                         MoonOfTheNight.quarterOf(phase, moonAt)?.at
                     } else null,
                     // Measured at the middle of a window rather than at its start: the

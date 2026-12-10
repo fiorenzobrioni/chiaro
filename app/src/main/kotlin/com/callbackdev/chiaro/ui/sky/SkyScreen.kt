@@ -556,7 +556,7 @@ private fun SkyContent(
                 onBell = event.lead?.let { lead ->
                     { leadDialog = LeadDialog.ForMoment(event.job.id, lead, event.followsDefault) }
                 },
-                onNight = if (night != null && coordinates != null) {
+                onNight = if (night != null) {
                     {
                         // The night's list is worked out here, at the tap, and not for every row.
                         SkyEventNights.of(event, content.zone, coordinates, content.subscribedIds)?.let(onExploreNight)

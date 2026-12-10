@@ -40,6 +40,7 @@ import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExecutorCoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
@@ -69,6 +70,7 @@ import org.robolectric.annotation.Config
  * Real stores on temp files, the README's recorded Milan as the forecast (cached after the
  * first page, as on a phone coming back), a real main thread, and a yellow fog in hand.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
 class TodayViewModelPushTest {
@@ -100,10 +102,11 @@ class TodayViewModelPushTest {
     private val now: Instant = Instant.parse("2026-09-25T10:15:22Z")
 
     private object Recorded : OpenMeteoForecastApi {
+        private val json = Json { ignoreUnknownKeys = true }
         override suspend fun forecast(
             latitude: Double, longitude: Double, current: String, hourly: String, daily: String,
             timezone: String, forecastDays: Int, minutely15: String, forecastQuarters: Int, pastQuarters: Int
-        ): ForecastResponseDto = Json { ignoreUnknownKeys = true }.decodeFromString(
+        ): ForecastResponseDto = json.decodeFromString(
             ForecastResponseDto.serializer(),
             checkNotNull(javaClass.getResource("/readme/forecast.json")).readText()
         )

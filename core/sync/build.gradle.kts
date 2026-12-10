@@ -43,7 +43,7 @@ android {
             java.directories.add("src/test/kotlin")
             // The recorded Open-Meteo answers of :core:data's tests (15.11, 29 Oct 2026): the
             // worker reads two places' forecasts, and a forecast is a real response or nothing.
-            resources.srcDir("../data/src/test/resources")
+            resources.directories.add("../data/src/test/resources")
         }
     }
 }

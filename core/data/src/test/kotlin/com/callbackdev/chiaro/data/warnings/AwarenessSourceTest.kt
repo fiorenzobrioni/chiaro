@@ -79,7 +79,7 @@ class AwarenessSourceTest {
         AwarenessFeedParser.parse(feedBytes.inputStream()).entries.forEach { entry ->
             val (onset, expires) = Windows.getValue(entry.identifier!!)
             transport.route(entry.capUrl!!.substringAfter("meteoalarm.org")) {
-                transport.respond(it, 200, capFor(entry.identifier!!, entry.areaCode!!, onset, expires))
+                transport.respond(it, 200, capFor(entry.identifier, entry.areaCode!!, onset, expires))
             }
         }
     }

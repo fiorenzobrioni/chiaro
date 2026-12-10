@@ -694,6 +694,14 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   testo. Prima, se si può, uno sguardo a un telefono con Android 17: il verdetto di stanotte è
   più alto di 4 dp come sull'immagine, o no.
 
+- [ ] **Le deprecazioni di Material 3 1.5 che cambiano qualcosa, da proporre con le immagini** (qui
+  sotto, «WorkManager 2.12 e la pulizia», 10 dic 2026): `ListItem` in 12 punti (Avvisi, Luoghi,
+  Cielo, la guida), la cui forma nuova è il disegno di Material 3 Expressive e non la riga di
+  oggi; i tre fogli che si aprono a metà (`ChiaroSheet`, l'evento del cielo, l'arcobaleno), dove
+  lo stato nuovo tiene sempre la sosta a metà; lo scorrimento che toglie un luogo, che col
+  nuovo `onDismiss` toglie la riga dopo l'animazione e non prima. Ognuna con le immagini prima
+  e dopo da un runner; il committente decide.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -957,3 +965,50 @@ stessi test sulle due immagini, con le misure stampate.
 **Quel che resta della lista**, nell'ordine dato: WorkManager 2.12.0 con le deprecazioni e la
 pulizia; OkHttp 5 e Retrofit 3; il campo dei segnaposto (`VisualTransformation`) e le regole di
 test v2, ognuno per conto suo. Di ognuno si scrive nella sua PR.
+
+## WorkManager 2.12 e la pulizia dopo l'ambiente nuovo (committente, 10 dic 2026)
+
+Il terzo lavoro della lista («Parti nell'ordine che hai proposto»). Una regola l'ha tenuto
+stretto: **qui entra solo quel che non cambia niente di quel che il lettore vede o fa**. Quel
+che cambia qualcosa è in «Aperto», da proporre con le immagini.
+
+**Fatto.**
+
+- **WorkManager 2.10.5 → 2.12.0.** Provato da solo su un ramo usa e getta prima di entrare: test,
+  lint e APK minificato verdi. Il lavoro periodico non è toccato; sul telefono si guarda con
+  l'APK di release (la casella che c'è già).
+- **Gli avvisi di Kotlin 2.4 che non sono deprecazioni: 37, tutti tolti.** `!!` su valori che il
+  compilatore sa già non nulli (`SkySights`, `AstronomyEngine`, sei test), tre condizioni sempre
+  vere e una chiamata sicura superflua nelle pagine (`AlertsScreen`, `SkyScreen`, `SkyUiState`,
+  `PlacesSheet`), un cast, sei `toDouble()` su un `Double`, tre `Json { }` creati a ogni uso nei
+  test, un opt-in mancante. Nessuno cambia quel che il codice fa: è il compilatore che ora
+  vede quel che prima andava detto.
+- **Le due deprecazioni di Material 3 1.5 con la stessa semantica.** I due fogli che si aprono
+  interi (l'editor di un avviso, i luoghi) passano da `rememberModalBottomSheetState(
+  skipPartiallyExpanded = true)` a `rememberBottomSheetState` con i soli stati «chiuso» e
+  «aperto»: letto nei sorgenti della 1.5.0, senza la sosta a metà la differenza tra le due
+  funzioni non ha effetto. I due cursori (la soglia di un avviso, l'opacità di una card)
+  passano alla forma con `SliderState`, col corpo che la funzione deprecata aveva dentro: lo
+  stato ricordato sui passi e sull'intervallo, il valore detto a ogni composizione.
+- **Diciassette risorse che nessuno legge**, dopo averle cercate per nome in tutto il repo: undici
+  stringhe (in italiano e in inglese: `tl_sunrise` e le altre sei della linea del giorno di
+  prima, `sky_too_far`, `timeline_rainbow_desc`, i due `warning_day_*_short`), i due colori
+  del sole dell'anteprima dell'arco, i quattro stili dell'anteprima delle ore (`styles.xml`
+  era solo loro, ed è tolto).
+- `core/sync/build.gradle.kts`: `resources.srcDir` → `resources.directories.add`, l'ultima
+  funzione deprecata nei file di build.
+
+**Lasciato com'è, e perché.**
+
+- I due controlli `SDK_INT >= S` che lint dice superflui: `ChiaroTheme` porta scritto perché
+  resta (il giorno in cui l'app sostiene un'API più vecchia il compilatore non deve essere
+  l'ultimo a saperlo), e `WidgetUi` è lo stesso controllo. La cartella `mipmap-anydpi-v26`
+  idem: rinominarla non dà niente.
+- I 12 `UseKtx` di lint (`createBitmap`, `toUri`): stile, non un difetto.
+- Nei test, i campi della piattaforma deprecati che i test leggono apposta (`bigContentView`,
+  `createBigContentView`: è il corpo che il sistema disegna) e `ShadowSensor` di Robolectric,
+  che la 4.18 depreca senza che il test abbia ancora un altro modo di costruire il sensore.
+- `VisualTransformation` (il campo dei segnaposto) e le regole di test v2: sono i lavori dopo.
+
+**Gli avvisi del compilatore dopo questo passo** si leggono dalla run della PR: restano le
+deprecazioni dette qui sopra e in «Aperto».

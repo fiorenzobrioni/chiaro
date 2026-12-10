@@ -16,7 +16,7 @@ import kotlin.math.pow
 class SkyPaletteTest {
 
     private fun channel(c: Float) =
-        if (c <= 0.03928f) c / 12.92 else ((c + 0.055) / 1.055).toDouble().pow(2.4)
+        if (c <= 0.03928f) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
 
     private fun luminance(c: androidx.compose.ui.graphics.Color) =
         0.2126 * channel(c.red) + 0.7152 * channel(c.green) + 0.0722 * channel(c.blue)

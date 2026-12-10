@@ -39,6 +39,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -493,6 +494,10 @@ internal fun <T> ConfigChoices(options: List<Pair<T, String>>, selected: T, onPi
 /** How solid the card is: the name and the value on one line, the slider under them. */
 @Composable
 internal fun OpacityRow(pct: Int, onChange: (Int) -> Unit, onDone: () -> Unit) {
+    // The thumb stands where the settings say: the state is told the value at every
+    // composition.
+    val slider = remember { SliderState(steps = 19, trackRange = 0f..100f) }
+    slider.value = pct.toFloat()
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -511,11 +516,9 @@ internal fun OpacityRow(pct: Int, onChange: (Int) -> Unit, onDone: () -> Unit) {
             )
         }
         Slider(
-            value = pct.toFloat(),
+            state = slider,
             onValueChange = { raw -> onChange((raw / 5f).roundToInt() * 5) },
-            onValueChangeFinished = onDone,
-            valueRange = 0f..100f,
-            steps = 19
+            onValueChangeFinished = onDone
         )
     }
 }

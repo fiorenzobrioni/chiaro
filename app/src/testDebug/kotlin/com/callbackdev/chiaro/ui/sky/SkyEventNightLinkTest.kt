@@ -46,7 +46,7 @@ class SkyEventNightLinkTest {
             subscriptions = SkyJobCatalog.defaults.map { SkySubscription(it.id) },
             settings = MilanRecording.settings,
             now = MilanRecording.now
-        ) as SkyUiState.Content
+        )
         compose.setContent {
             ChiaroTheme(dynamicColor = false) {
                 CompositionLocalProvider(LocalClock provides Clock.fixed(MilanRecording.now, state.zone)) {
