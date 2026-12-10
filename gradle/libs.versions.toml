@@ -2,8 +2,11 @@
 # UI rather than a hand-rolled editor kit; everything else is the same graph, because
 # it is the same data layer talking to the same provider.
 [versions]
-agp = "8.13.0"
-kotlin = "2.2.20"
+agp = "9.5.3"
+# AGP 9 compiles Kotlin itself ("built-in Kotlin", 10 dic 2026): there is no kotlin-android
+# plugin to apply. The compose and serialization compiler plugins below put this Kotlin
+# Gradle plugin on the build classpath, and AGP uses it instead of its own.
+kotlin = "2.4.21"
 coreKtx = "1.16.0"
 coreSplashscreen = "1.0.1"
 activityCompose = "1.12.4"
@@ -25,7 +28,7 @@ datastore = "1.1.1"
 room = "2.8.4"
 work = "2.10.5"
 glance = "1.2.0"
-ksp = "2.2.20-2.0.4"
+ksp = "2.3.15"
 junit = "4.13.2"
 androidxJunit = "1.2.1"
 espresso = "3.6.1"
@@ -75,7 +78,6 @@ cron-utils = { group = "com.cronutils", name = "cron-utils", version.ref = "cron
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

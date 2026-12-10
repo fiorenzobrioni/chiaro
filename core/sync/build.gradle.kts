@@ -4,12 +4,15 @@
 // decides WHEN to speak, never what to say.
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
 }
 
 android {
     namespace = "com.callbackdev.chiaro.core.sync"
-    compileSdk = 36
+    // 37.2: Android 17's second minor platform, the newest stable one (10 dic 2026). The
+    // Compose of the day asks for 37.1 at least. A target has no minor.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         minSdk = 33
@@ -28,12 +31,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-        }
-    }
-
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -41,13 +38,21 @@ android {
     }
 
     sourceSets {
-        getByName("main") { java.srcDirs("src/main/kotlin") }
+        getByName("main") { java.directories.add("src/main/kotlin") }
         getByName("test") {
-            java.srcDirs("src/test/kotlin")
+            java.directories.add("src/test/kotlin")
             // The recorded Open-Meteo answers of :core:data's tests (15.11, 29 Oct 2026): the
             // worker reads two places' forecasts, and a forecast is a real response or nothing.
             resources.srcDir("../data/src/test/resources")
         }
+    }
+}
+
+// Kotlin's bytecode at Java's level. AGP compiles Kotlin itself since 9 (10 dic 2026), so the
+// level is set on its compile tasks: there is no kotlin-android plugin whose block would take it.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
