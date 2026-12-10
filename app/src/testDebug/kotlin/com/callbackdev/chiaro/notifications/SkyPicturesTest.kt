@@ -3,7 +3,7 @@ package com.callbackdev.chiaro.notifications
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.data.AppPalette
 import com.callbackdev.chiaro.domain.placeZone
