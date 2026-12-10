@@ -226,7 +226,7 @@ class SkyShaderPixelTest {
         val gradient = SkyPalette.Paper.gradient(50.0)
         val scene = scene(gradient, 50.0)
         val bitmap = render(gradient, scene, canvasW, canvasH, bandTop, bandHeight, "sun-clear-noon")
-        val (sx, sy) = placed(scene.sun!!.across, scene.sun!!.up, canvasW, bandTop, bandHeight)
+        val (sx, sy) = placed(scene.sun!!.across, scene.sun.up, canvasW, bandTop, bandHeight)
         val centre = colorAt(bitmap, sx, sy)
         assertTrue("the disc's centre is white, not $centre", centre.red >= 0.96f && centre.green >= 0.96f && centre.blue >= 0.96f)
         // A few discs away the sky is still a sky: lit by the sun, not white.
@@ -248,7 +248,7 @@ class SkyShaderPixelTest {
         val gradient = SkyPalette.Paper.gradient(50.0, 100)
         val scene = scene(gradient, 50.0, cloudPct = 100, layers = CloudLayers(100, 0, 0))
         val bitmap = render(gradient, scene, canvasW, canvasH, bandTop, bandHeight, "sun-closed-deck")
-        val (sx, sy) = placed(scene.sun!!.across, scene.sun!!.up, canvasW, bandTop, bandHeight)
+        val (sx, sy) = placed(scene.sun!!.across, scene.sun.up, canvasW, bandTop, bandHeight)
         val centre = colorAt(bitmap, sx, sy).luminance()
         val away = colorAt(bitmap, sx + (8 * BodyRadius.value * density).roundToInt(), sy + (3 * BodyRadius.value * density).roundToInt()).luminance()
         assertTrue("centre $centre is not white", centre < 0.85f)
@@ -419,7 +419,7 @@ class SkyShaderPixelTest {
         ).copy(stars = 0f)
         val upright = moon(90.0)
         val bitmap = render(gradient, upright, canvasW, canvasH, bandTop, bandHeight, "moon-seas-upright")
-        val (mx, my) = placed(upright.moon!!.across, upright.moon!!.up, canvasW, bandTop, bandHeight)
+        val (mx, my) = placed(upright.moon!!.across, upright.moon.up, canvasW, bandTop, bandHeight)
         val r = BodyRadius.value * density * 0.9f
         // Imbrium, up and to the left; the highlands, down and a little to the right.
         fun at(b: Bitmap, u: Float, v: Float) = colorAt(b, mx + (u * r).roundToInt(), my - (v * r).roundToInt()).luminance()
@@ -550,7 +550,7 @@ class SkyShaderPixelTest {
         )
         val sunset = render(dusk, low, canvasW, canvasH, bandTop, bandHeight, "closed-deck-sunset")
         val without = render(dusk, low.copy(sun = null), canvasW, canvasH, bandTop, bandHeight)
-        val (sx, sy) = placed(low.sun!!.across, low.sun!!.up, canvasW, bandTop, bandHeight)
+        val (sx, sy) = placed(low.sun!!.across, low.sun.up, canvasW, bandTop, bandHeight)
         assertEquals(
             "a sun on the horizon leaves no patch on a closed deck",
             colorAt(without, sx, sy).luminance(), colorAt(sunset, sx, sy).luminance(), 0.02f
@@ -639,7 +639,7 @@ class SkyShaderPixelTest {
             SkyPalette.Paper, gradient, -30.0, 300.0, 40.0, 150.0, 0.3, -90.0, false, 0, null, 0, SkyFall.NONE, 0.0, 15.0, 270
         ).copy(stars = 0f)
         val bitmap = render(gradient, scene, canvasW, canvasH, bandTop, bandHeight, "moon-lit-below")
-        val (mx, my) = placed(scene.moon!!.across, scene.moon!!.up, canvasW, bandTop, bandHeight)
+        val (mx, my) = placed(scene.moon!!.across, scene.moon.up, canvasW, bandTop, bandHeight)
         val r = BodyRadius.value * density * 0.9f
         val below = colorAt(bitmap, mx, my + (0.6f * r).roundToInt()).luminance()
         val above = colorAt(bitmap, mx, my - (0.6f * r).roundToInt()).luminance()
@@ -676,7 +676,7 @@ class SkyShaderPixelTest {
         val scene = scene(gradient, -30.0, moonAltitudeDeg = 40.0, moonIllumination = 0.25).copy(stars = 0f)
         assertEquals(0f, scene.moon!!.limbAngleDeg, 1e-6f)
         val bitmap = render(gradient, scene, canvasW, canvasH, bandTop, bandHeight, "moon-crescent")
-        val (mx, my) = placed(scene.moon!!.across, scene.moon!!.up, canvasW, bandTop, bandHeight)
+        val (mx, my) = placed(scene.moon.across, scene.moon.up, canvasW, bandTop, bandHeight)
         val r = BodyRadius.value * density * 0.9f
         val lit = colorAt(bitmap, mx + (0.5f * r).roundToInt(), my + (0.6f * r).roundToInt()).luminance()
         val dark = colorAt(bitmap, mx - (0.6f * r).roundToInt(), my).luminance()
@@ -697,7 +697,7 @@ class SkyShaderPixelTest {
             val gradient = SkyPalette.Paper.gradient(sunAlt, 0, 0, k, 40.0)
             val scene = scene(gradient, sunAlt, moonAltitudeDeg = 40.0, moonIllumination = k).copy(stars = 0f)
             val bitmap = render(gradient, scene, canvasW, canvasH, bandTop, bandHeight, "moon-dark-${sunAlt.toInt()}-${(k * 100).toInt()}")
-            val (mx, my) = placed(scene.moon!!.across, scene.moon!!.up, canvasW, bandTop, bandHeight)
+            val (mx, my) = placed(scene.moon!!.across, scene.moon.up, canvasW, bandTop, bandHeight)
             val r = BodyRadius.value * density * 0.9f
             // Lit from the right: the dark part is on the left.
             val dark = colorAt(bitmap, mx - (0.75f * r).roundToInt(), my).luminance()
@@ -717,7 +717,7 @@ class SkyShaderPixelTest {
             val gradient = SkyPalette.Paper.gradient(-30.0, 0, 0, 1.0, moonAlt)
             val scene = scene(gradient, -30.0, moonAltitudeDeg = moonAlt, moonIllumination = 1.0).copy(stars = 0f)
             val bitmap = render(gradient, scene, canvasW, canvasH, bandTop, bandHeight, "moon-low-${moonAlt.toInt()}")
-            val (mx, my) = placed(scene.moon!!.across, scene.moon!!.up, canvasW, bandTop, bandHeight)
+            val (mx, my) = placed(scene.moon!!.across, scene.moon.up, canvasW, bandTop, bandHeight)
             val centre = colorAt(bitmap, mx, my)
             return centre.red - centre.blue
         }

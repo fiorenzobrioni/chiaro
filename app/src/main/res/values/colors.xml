@@ -24,13 +24,4 @@
     <color name="widget_preview_card">#FF0F3B6B</color>
     <color name="widget_preview_ink">#FFFFFFFF</color>
     <color name="widget_preview_ink_dim">#BFFFFFFF</color>
-
-    <!-- The arc preview (9 set 2026): the day's bands are the arc's own sky, not the
-         card's, so they keep the scrim arithmetic — the vivid sky's midday anchor under
-         the §3.6 scrim (scrim × 0.55 + sky × 0.45, in sRGB values, as
-         `skyGradientBitmap` does it), the night band's mid stop (#111A2D) and the
-         horizon's (#E58800) under the same scrim, the veil the painter
-         lays over the past (black at 40%), and the sun's two inks from ArcPalette. -->
-    <color name="widget_preview_sun">#F9B233</color>
-    <color name="widget_preview_sun_glow">#FFD27A</color>
 </resources>

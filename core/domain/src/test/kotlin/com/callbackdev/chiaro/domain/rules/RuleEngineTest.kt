@@ -72,7 +72,7 @@ class RuleEngineTest {
         val passes = RuleEngine.check(secondFails, report, now) as RuleCheck.Passes
         // The condition that does not hold, and what it read (the Alerts review, point 11).
         assertEquals(secondFails.conditions[1], passes.failed)
-        assertTrue(passes.value != null && passes.value!! < 7.0)
+        assertTrue(passes.value != null && passes.value < 7.0)
     }
 
     @Test

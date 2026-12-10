@@ -130,18 +130,11 @@
     <string name="section_details">Dettagli</string>
 
     <!-- La timeline unificata -->
-    <string name="tl_sunrise">Alba</string>
     <!-- How soon the next moment of the day is, under it (design review, 23 set 2026). -->
     <string name="tl_in_minutes">tra %d min</string>
     <string name="tl_in_hours">tra %d h</string>
     <string name="tl_in_hours_minutes">tra %1$d h %2$d min</string>
     <string name="tl_golden_morning_end">Finisce l\'ora d\'oro</string>
-    <string name="tl_golden_evening">Ora d\'oro</string>
-    <string name="tl_sunset">Tramonto</string>
-    <string name="tl_blue_evening">Ora blu</string>
-    <string name="tl_dark">Buio pieno</string>
-    <string name="tl_moonrise">Sorge la luna</string>
-    <string name="tl_moonset">Tramonta la luna</string>
     <string name="tl_rain_start">La pioggia diventa probabile (%1$d%%)</string>
     <string name="tl_rain_stop">La pioggia dovrebbe smettere</string>
 
@@ -927,7 +920,6 @@
     <string name="compass_disturbed">Qualcosa qui vicino disturba la bussola: un oggetto di metallo, un magnete, una cover con la calamita. Spostati di qualche passo; calibrarla non basta.</string>
     <string name="compass_unsupported">Questo telefono non ha una bussola: guarda verso %1$s.</string>
     <string name="sky_moon_line">%1$s · %2$d%% illuminata</string>
-    <string name="sky_too_far">Troppo lontano per dirlo</string>
 
     <!-- L\'evidenza dei verdetti: il numero che ha deciso la parola accanto -->
     <string name="sky_evidence_cloud" formatted="false">nuvole %1$d%%</string>
@@ -1257,7 +1249,6 @@
     <string name="compass_w">ovest</string>
     <string name="compass_nw">nord-ovest</string>
     <string name="timeline_rainbow">Sole basso e pioggia (%1$d%%): un arcobaleno starebbe a %2$s</string>
-    <string name="timeline_rainbow_desc">Finestra arcobaleno, dalle %1$s alle %2$s, guardando a %3$s</string>
     <!-- La pagina dell'arcobaleno (15 ott 2026): cos'è, quanto è alto, e la bussola. -->
     <string name="rainbow_title">Arcobaleno possibile</string>
     <string name="rainbow_when">Dalle %1$s alle %2$s · pioggia %3$d%%</string>
@@ -1541,8 +1532,6 @@
     <string name="warning_adjective_yellow">gialla</string>
     <string name="warning_adjective_orange">arancione</string>
     <string name="warning_adjective_red">rossa</string>
-    <string name="warning_day_today_short">oggi</string>
-    <string name="warning_day_tomorrow_short">domani</string>
     <string name="warning_zone_unnamed">una zona della regione %1$s</string>
     <string name="warning_banner_detail">%1$s · %2$s</string>
     <string name="warning_banner_detail_stacked">%1$s\n%2$s</string>

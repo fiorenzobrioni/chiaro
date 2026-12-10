@@ -27,7 +27,7 @@ class ScrimContractTest {
     private val alpha = SkyPalette.ScrimAlpha
 
     private fun channel(c: Float) =
-        if (c <= 0.03928f) c / 12.92 else ((c + 0.055) / 1.055).toDouble().pow(2.4)
+        if (c <= 0.03928f) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
 
     private fun luminance(color: Color) =
         0.2126 * channel(color.red) + 0.7152 * channel(color.green) + 0.0722 * channel(color.blue)

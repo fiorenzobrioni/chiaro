@@ -40,7 +40,8 @@ import retrofit2.Response
  */
 class TransientRetryTest {
 
-    private val milan: ForecastResponseDto = Json { ignoreUnknownKeys = true }.decodeFromString(
+    private val json = Json { ignoreUnknownKeys = true }
+    private val milan: ForecastResponseDto = json.decodeFromString(
         ForecastResponseDto.serializer(),
         javaClass.getResource("/openmeteo/milan-2026-09-24.json")!!.readText()
     )

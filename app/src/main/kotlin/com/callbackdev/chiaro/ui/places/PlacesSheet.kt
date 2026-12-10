@@ -29,6 +29,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -37,7 +38,7 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -122,7 +123,10 @@ fun PlacesSheet(
     // does not move the sheet while the reader types.
     ChiaroSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+        ),
         fillHeight = true
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -293,7 +297,7 @@ private fun GpsRow(
                     when {
                         gpsState == GpsState.Acquiring ->
                             stringResource(R.string.places_gps_acquiring)
-                        enabled && location?.gpsCity != null ->
+                        enabled && location.gpsCity != null ->
                             listOfNotNull(
                                 location.gpsCity?.name,
                                 if (isActive) stringResource(R.string.places_active) else null

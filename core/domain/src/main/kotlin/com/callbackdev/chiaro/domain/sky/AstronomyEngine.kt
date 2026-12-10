@@ -924,7 +924,7 @@ object AstronomyEngine {
             val current = offset(bounded)
             if (start != null && previous < 0 && current >= 0) {
                 // Rising edge: the run ends where the body crosses back up.
-                runs += start!!..bisect(previousAt, bounded) { offset(it) }
+                runs += start..bisect(previousAt, bounded) { offset(it) }
                 start = null
             } else if (start == null && previous >= 0 && current < 0) {
                 start = bisect(previousAt, bounded) { -offset(it) }

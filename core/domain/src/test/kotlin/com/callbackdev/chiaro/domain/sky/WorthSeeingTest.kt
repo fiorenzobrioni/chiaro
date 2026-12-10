@@ -318,7 +318,7 @@ class WorthSeeingTest {
             // a quarter of an hour, which the test asks the radiant; on no other, ever.
             val target = SkyTarget.Fixed(shower.radiantRaDeg, shower.radiantDecDeg)
             val night = SkyScheduler.darkNight(evening, rome, milan).night as SkyOccurrence.At
-            val window = maxOf(peak.start, night.start)..peak.end!!
+            val window = maxOf(peak.start, night.start)..peak.end
             val up = AstronomyEngine.watchRuns(target, window, milan, WorthSeeing.RADIANT_MIN_ALTITUDE)
                 .any { Duration.between(it.start, it.endInclusive) >= WorthSeeing.MIN_WINDOW }
             assertEquals(shower.id, if (up) listOf(evening) else emptyList<LocalDate>(), nights)

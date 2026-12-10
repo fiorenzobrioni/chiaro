@@ -85,12 +85,14 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
@@ -220,7 +222,7 @@ fun AlertsRoute(
     val content = state as? AlertsUiState.Content
     val editingCard = content?.rules?.firstOrNull { it.rule.id == editingRuleId }
     val editing = editingCard?.rule
-    if (editing != null && content != null) {
+    if (editing != null) {
         RuleEditorSheet(
             rule = editing,
             place = editingCard.place,
@@ -2162,7 +2164,10 @@ private fun RuleEditorSheet(
         // is for content that continues past the fold, and this content does not —
         // stopping at half made the reader drag the sheet before reading it
         // (device review, 4 set).
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+        )
     ) {
         Column(
             modifier = Modifier
@@ -2992,6 +2997,12 @@ private fun ValuePickerDialog(
     var moved by remember { mutableStateOf<Double?>(null) }
     val threshold = moved?.let { RuleVariables.canonicalValue(kind, it, units) } ?: condition.threshold
     val shown = moved ?: RuleVariables.displayValue(kind, condition.threshold, units)
+    // The thumb stands where the page says, not where the finger left it: the state is
+    // told the value at every composition, snapped as the label shows it.
+    val range = spec.min.toFloat()..spec.max.toFloat()
+    val ticks = RuleText.ticks(spec)
+    val slider = remember(ticks, range) { SliderState(steps = ticks, trackRange = range) }
+    slider.value = shown.coerceIn(spec.min, spec.max).toFloat()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rule_pick_value)) },
@@ -3002,12 +3013,10 @@ private fun ValuePickerDialog(
                     style = MaterialTheme.typography.headlineSmall
                 )
                 Slider(
-                    value = shown.coerceIn(spec.min, spec.max).toFloat(),
+                    state = slider,
                     // Snapped to the step so the label never shows a value the thumb
                     // cannot come back to, with the ticks drawn or not.
-                    onValueChange = { moved = RuleText.snap(spec, it.toDouble()) },
-                    valueRange = spec.min.toFloat()..spec.max.toFloat(),
-                    steps = RuleText.ticks(spec)
+                    onValueChange = { moved = RuleText.snap(spec, it.toDouble()) }
                 )
             }
         },

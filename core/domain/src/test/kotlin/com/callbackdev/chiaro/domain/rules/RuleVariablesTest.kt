@@ -368,7 +368,7 @@ class RuleVariablesTest {
         val bare = report.copy(
             daily = report.daily.map { it.copy(precipMm = null, rainMm = null, snowCm = null, gustMaxKph = null) },
             hourly = report.hourly.map { it.copy(gustKph = null) },
-            airQuality = report.airQuality!!.copy(europeanAqi = null)
+            airQuality = report.airQuality.copy(europeanAqi = null)
         )
         listOf("today.precip_mm", "today.snow_cm", "today.gust_max_kph", "current.aqi_eu_index", "next_6h.gust_max_kph")
             .forEach { assertNull(it, RuleVariables.byId(it)!!.resolve(bare, now)) }

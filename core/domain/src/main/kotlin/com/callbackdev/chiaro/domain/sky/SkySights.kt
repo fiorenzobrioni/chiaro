@@ -287,7 +287,7 @@ object SkySights {
                 }
                 cursor = cursor.plus(VISIBILITY_STEP)
             }
-            if (start != null && end != null && end!!.isAfter(start!!)) return start!!..end!!
+            if (start != null && end != null && end.isAfter(start)) return start..end
         }
         return null
     }

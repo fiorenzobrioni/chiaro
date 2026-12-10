@@ -117,10 +117,11 @@ class AlertsViewModelTest {
      * [Recorded.fetchedAt]. */
     private object Recorded : OpenMeteoForecastApi {
         val fetchedAt: Instant = Instant.parse("2026-09-25T10:10:22Z")
+        private val json = Json { ignoreUnknownKeys = true }
         override suspend fun forecast(
             latitude: Double, longitude: Double, current: String, hourly: String, daily: String,
             timezone: String, forecastDays: Int, minutely15: String, forecastQuarters: Int, pastQuarters: Int
-        ): ForecastResponseDto = Json { ignoreUnknownKeys = true }.decodeFromString(
+        ): ForecastResponseDto = json.decodeFromString(
             ForecastResponseDto.serializer(),
             checkNotNull(javaClass.getResource("/readme/forecast.json")).readText()
         )

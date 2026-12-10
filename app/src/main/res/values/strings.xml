@@ -137,18 +137,11 @@
     <string name="section_details">Details</string>
 
     <!-- The merged timeline -->
-    <string name="tl_sunrise">Sunrise</string>
     <!-- How soon the next moment of the day is, under it (design review, 23 set 2026). -->
     <string name="tl_in_minutes">in %d min</string>
     <string name="tl_in_hours">in %d h</string>
     <string name="tl_in_hours_minutes">in %1$d h %2$d min</string>
     <string name="tl_golden_morning_end">Golden hour ends</string>
-    <string name="tl_golden_evening">Golden hour</string>
-    <string name="tl_sunset">Sunset</string>
-    <string name="tl_blue_evening">Blue hour</string>
-    <string name="tl_dark">Fully dark sky</string>
-    <string name="tl_moonrise">Moonrise</string>
-    <string name="tl_moonset">Moonset</string>
     <string name="tl_rain_start">Rain gets likely (%1$d%%)</string>
     <string name="tl_rain_stop">Rain should ease off</string>
 
@@ -963,7 +956,6 @@
     <string name="compass_disturbed">Something nearby is pulling the compass: a metal object, a magnet, a case with a magnetic clasp. Move a few steps away; calibrating will not fix this one.</string>
     <string name="compass_unsupported">This phone has no compass: look towards %1$s.</string>
     <string name="sky_moon_line">%1$s · %2$d%% lit</string>
-    <string name="sky_too_far">Too far out to say</string>
 
     <!-- Verdict evidence: the number that decided the word next to it -->
     <string name="sky_evidence_cloud" formatted="false">cloud %1$d%%</string>
@@ -1293,7 +1285,6 @@
     <string name="compass_w">west</string>
     <string name="compass_nw">north-west</string>
     <string name="timeline_rainbow">Low sun and rain (%1$d%%): a rainbow would stand to the %2$s</string>
-    <string name="timeline_rainbow_desc">Rainbow window, %1$s to %2$s, looking %3$s</string>
     <!-- The rainbow's page (15 ott 2026): what it is, how high, and the compass. -->
     <string name="rainbow_title">A rainbow is possible</string>
     <string name="rainbow_when">%1$s to %2$s · rain %3$d%%</string>
@@ -1588,8 +1579,6 @@
     <string name="warning_adjective_yellow">yellow</string>
     <string name="warning_adjective_orange">orange</string>
     <string name="warning_adjective_red">red</string>
-    <string name="warning_day_today_short">today</string>
-    <string name="warning_day_tomorrow_short">tomorrow</string>
     <!-- Thirteen zones were never given a name by their Region and the files repeat the
          code; a code must never reach a screen, so those print their region instead. -->
     <string name="warning_zone_unnamed">a zone in the %1$s region</string>

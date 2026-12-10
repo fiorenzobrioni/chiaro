@@ -677,8 +677,8 @@ class SkyStateBuilderTest {
         assertNull("no verdict on hours gone by", tonight.verdict)
         assertNull(tonight.clearStretch)
         // The night's hours are all there, the evening's first ones as the estimate.
-        assertEquals(40, cloudAt(tonight.hours, tonight.night!!.start))
-        assertTrue(hourAt(tonight.hours, tonight.night!!.start)!!.estimate)
+        assertEquals(40, cloudAt(tonight.hours, tonight.night.start))
+        assertTrue(hourAt(tonight.hours, tonight.night.start)!!.estimate)
         assertEquals(40, meanCloud(tonight.hours))
         // The subscribed dark-window row still answers «when is the next one».
         content.moments.firstOrNull { it.job.id == SkyJobCatalog.DarknessWindow.id }?.let {
