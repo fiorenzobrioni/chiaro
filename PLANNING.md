@@ -865,5 +865,20 @@ questo merge. La casella resta aperta: se non torna in qualche settimana lo dir�
 questo cambio.
 
 **Non provato in locale.** Come il passo 1: la prova della build, dei test e di lint è la run
-della PR; le schermate del README sono ridisegnate sul runner e confrontate con quelle
-committate (qui sotto, quando la run finisce). Non è la prova dell'app: la casella in «Aperto».
+della PR. Non è la prova dell'app: la casella in «Aperto».
+
+**Le run (PR #215 e #216, 10 dic 2026).** Verdi tutte e due, con l'APK di release minificato
+costruito. Tre cose trovate lungo la strada, ognuna da una run rossa:
+
+- passo 1: i test Robolectric delle due librerie non partivano (l'immagine detta in
+  `robolectric.properties`, qui sopra);
+- passo 2: `CompassSensorTest` non compilava, perché Robolectric 4.18 non ha più
+  `ShadowSensorManager.createSensorEvent`; la lettura del vettore di rotazione si costruisce con
+  `SensorEventBuilder`, stesso tipo di sensore e stessi quattro valori;
+- Kotlin 2.4 avvisa di una decina di `!!` superflui (dominio e test): avvisi, non errori,
+  lasciati dove sono perché non sono di questo lavoro.
+
+**Le schermate del README**, ridisegnate sul runner dal commit del passo 2
+(`readme-screenshots`, run 48578626695) e confrontate byte per byte con quelle committate:
+**sedici su sedici identiche**, widget e notifica compresi. Dieci mesi di Compose e Material 3
+1.5.0 non hanno spostato un pixel di quel che il README mostra; nessuna è da ricommittare.
