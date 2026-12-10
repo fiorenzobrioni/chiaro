@@ -929,7 +929,7 @@ stessi test sulle due immagini, con le misure stampate.
    Robolectric la disegna appena lo chiede, e sporca non la si trova mai. La pagina fa lo stesso
    sulle due: 1, 1, 2, 2, 3 disegni agli stessi passi. I test ora contano i disegni chiesti, quelli
    fatti più quello in attesa, che è la regola su entrambe. **Nessun cambio nell'app.**
-2. **Le notifiche: cinque corpi su 240 finivano coi puntini** (`NotificationFitRenderTest`: 360 e
+2. **Le notifiche: cinque corpi su 300 finivano coi puntini** (`NotificationFitRenderTest`: 360 e
    384 dp, caratteri a 1,15 e 1,3). Qui l'app c'entra, per due cose:
    - il modello ridisegnato nel 2025, quello che l'immagine di Android 17 disegna, fa cominciare
      il contenuto a 72 dp e non a 52 (AOSP, `notification_2025_content_margin_start`, letto quel
