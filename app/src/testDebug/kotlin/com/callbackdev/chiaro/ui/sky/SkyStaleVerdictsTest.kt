@@ -3,7 +3,7 @@ package com.callbackdev.chiaro.ui.sky
 import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.data.SkySubscription
