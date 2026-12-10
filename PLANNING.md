@@ -1041,3 +1041,21 @@ il codice è passato da R8. La build minificata è verde (la run di prova di ogg
 di questa PR) e l'APK pesa 33 KB in più; che le tre fonti rispondano dall'APK di release è la
 casella che c'è già in «Aperto» («L'APK di release dopo l'ambiente di compilazione nuovo»), e
 da questa PR è il suo punto più importante.
+
+## I test di Compose sulle regole v2 (committente, 10 dic 2026)
+
+Il quinto lavoro della lista, la sua metà meccanica. Compose 1.13 depreca `createComposeRule` e
+`createAndroidComposeRule` per le loro gemelle in `androidx.compose.ui.test.junit4.v2`, che
+fanno girare la composizione su un `StandardTestDispatcher`: le coroutine vanno in coda e non
+partono subito, come in `runTest`. Trentacinque file di test cambiano una riga, l'import.
+
+Il rischio era un test che contava, senza dirlo, su una coroutine partita subito. Misurato
+prima di aprire la PR, su un ramo usa e getta: **tutti i 1492 test dell'app verdi alla prima**
+(i due task, quello di resa sulle due immagini), nessuno toccato. E le schermate del README,
+che lo stesso cambio avrebbe potuto spostare di un fotogramma: ridisegnate da un runner sulle
+regole nuove, **16 su 16 identiche byte per byte** a quelle nel repo.
+
+Gli avvisi del compilatore: 150 dopo l'ambiente nuovo, 101 dopo la pulizia (contati sulla run
+della #219), 66 dopo questo passo. Quelli che restano sono le deprecazioni di Material 3 in
+«Aperto», il campo dei segnaposto (il lavoro dopo) e i campi della piattaforma che i test
+leggono apposta.
