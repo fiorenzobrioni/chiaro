@@ -4552,7 +4552,13 @@ What the review changed:
   column, and on a large screen the narrower of its portrait panel and the half of a split
   shade (AOSP's `sw600dp`/`sw720dp` margins; 492dp of column at 800×1280); the 8% maker
   allowance was measured on One UI 8 the same day (269dp of text at 384, where it gives
-  268.6).
+  268.6). Since 10 Dec 2026 it is also never wider than the column of the template redesigned
+  in 2025, the one Android 17's image draws, which starts the content 20dp further in (248dp
+  of text at 360 where Android 16's has 268; `NotificationFit.RedesignedStartDp`): under 342dp
+  of screen that is the narrower of the two. And the text is measured at the size the view
+  draws it, in whole pixels: at 1.15 on a 2x screen the exact size is 32.8px, the view's 33,
+  and a row measured at the first was 3% shorter than the view made it. The render test runs
+  on both Android images, 16's and 17's: they are two templates.
 - **The picture stops at 95dp** (`notif_chart_max_height`, 6 Dec 2026) and stands at the
   column's start, under the text's edge: on a phone it spans the column as before, and on a
   tablet a picture that kept its proportions grew to 137dp at 600 and 192 at 800, took the body

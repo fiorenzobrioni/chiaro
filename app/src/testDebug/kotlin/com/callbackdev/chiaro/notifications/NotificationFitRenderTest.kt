@@ -46,13 +46,18 @@ import org.robolectric.annotation.GraphicsMode
  * measured at the shade's width, and each of its three text views must show every character
  * it was given: the fit before the post is what makes that true.
  *
+ * On two Android images, 16's and 17's (10 dic 2026), because they are two templates: the
+ * one redesigned in 2025, which Android 17's image draws, starts the content 20 dp further
+ * in, and on it five bodies of the larger fonts ended in an ellipsis that Android 16's did
+ * not show ([NotificationFit.RedesignedStartDp], and the text's size in whole pixels).
+ *
  * And the rows break where their phrases meet (6 dic 2026, from a screenshot on the S24
  * Ultra): from 384 dp up, a line that does not fit is stacked at its seam, so no row with a
  * seam wraps and no visual line begins or ends on the seam's dot.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "sw384dp-w384dp-h832dp-xhdpi")
+@Config(qualifiers = "sw384dp-w384dp-h832dp-xhdpi", sdk = [36, 37])
 class NotificationFitRenderTest {
 
     private val app: Application = ApplicationProvider.getApplicationContext()

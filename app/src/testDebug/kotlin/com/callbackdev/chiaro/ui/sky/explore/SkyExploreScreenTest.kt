@@ -373,39 +373,47 @@ class SkyExploreScreenTest {
 
     /**
      * The battery's rule (Fase 16, «Le regole comuni»): nothing in this sky moves by itself.
-     * Read off the view: once it has been drawn, half a minute of looking asks for no other
-     * drawing, and a zoom asks for one. With no hour held the page follows the clock, and
-     * a clock that has not moved asks for nothing either.
+     * Read off the drawings it asks for ([asked]): once it has been drawn, half a minute of
+     * looking asks for no other drawing, and a zoom asks for one. With no hour held the page
+     * follows the clock, and a clock that has not moved asks for nothing either.
      */
     @Test
     fun `it draws when the camera or the hour changes and at no other time`() {
         show(held = null, now = dark)
         renderWindow()
         assertEquals("it drew the sky it opened on", 1, frames)
-        val view = composeView()
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(90_000)
-        compose.runOnIdle { assertTrue("a minute and a half of looking asked for no drawing", !view.isDirty) }
+        assertEquals("a minute and a half of looking asked for no drawing", 1, asked())
 
         // The camera moved, by the screen reader's action: a button would add its own ripple.
         val right = sky.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.CustomActions]
             .first { it.label == app.getString(R.string.explore_turn_right) }
         compose.mainClock.autoAdvance = true
         compose.runOnUiThread { right.action() }
-        compose.runOnIdle { assertTrue("a turn asks for one", view.isDirty) }
+        assertEquals("a turn asks for one", 2, asked())
         renderWindow()
         assertEquals(2, frames)
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(30_000)
-        compose.runOnIdle { assertTrue("and then no more", !view.isDirty) }
+        assertEquals("and then no more", 2, asked())
 
         // Another hour held on the ribbon, by the screen reader's own step: one drawing.
         compose.mainClock.autoAdvance = true
         ribbon.performSemanticsAction(SemanticsActions.SetProgress) { it(0.25f) }
-        compose.runOnIdle { assertTrue("another hour asks for one", view.isDirty) }
+        assertEquals("another hour asks for one", 3, asked())
         renderWindow()
         assertEquals(3, frames)
     }
+
+    /**
+     * The drawings the page has asked for so far: the ones done and the one waiting. Both,
+     * because who draws a window that asked is the Android image's and not the page's: on
+     * Android 16's it waits, dirty, for the test to draw it; on Android 17's the window is
+     * drawn as soon as it asks, and is never found dirty (measured 10 Dec 2026, the same
+     * steps on the two images: 1, 1, 2, 2, 3 on both). The count is the rule on either.
+     */
+    private fun asked(): Int = compose.runOnIdle { frames + if (composeView().isDirty) 1 else 0 }
 
     /** The view Compose draws into: the one that is asked to draw again when something changed. */
     private fun composeView(): android.view.View {
@@ -1252,14 +1260,13 @@ class SkyExploreScreenTest {
         pointSwitch()
         aimAt(225f, 50f)
         renderWindow()
-        val view = composeView()
-        val before = frames
+        val before = asked()
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(30_000)
-        compose.runOnIdle { assertTrue("half a minute of holding still asked for no drawing", !view.isDirty) }
+        assertEquals("half a minute of holding still asked for no drawing", before, asked())
         compose.mainClock.autoAdvance = true
         aimAt(226f, 50f)
-        compose.runOnIdle { assertTrue("a degree of turning asks for one", view.isDirty) }
+        assertEquals("a degree of turning asks for one", before + 1, asked())
         renderWindow()
         assertEquals(before + 1, frames)
     }
