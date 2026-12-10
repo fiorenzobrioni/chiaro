@@ -1306,3 +1306,31 @@ per nome e leggere dal punto giusto. Il registro del periodo corrente non c'è: 
   - L1023: La riga della sera dell'hero
   - L1049: Cosa è cambiato
   - L1069: Come è stato verificato
+
+## [21-dicembre-7-10.md](21-dicembre-7-10.md): PLANNING, archivio 21: 7-10 dicembre 2026: le notifiche che restano vere e se ne vanno da sole, il nome della località e il numero sulle card, la frase del mattino, il gelo e la brina nella frase
+
+- L22: La notifica dell'Aeronautica parla da adesso (committente, 7 dic 2026)
+- L78: Le notifiche degli avvisi restano vere finché restano nel pannello (committente, 7 dic 2026)
+- L139: Ogni notifica se ne va quando quel che dice è finito (committente, 7 dic 2026)
+- L203: La review delle notifiche di oggi (committente, 7 dic 2026)
+- L235: Il nome della località all'altezza delle etichette della famiglia (committente, 7 dic 2026)
+- L292: Il nome della località in Medium (committente, 7 dic 2026)
+- L322: La frase non si taglia più per massima e minima (committente, 7 dic 2026)
+- L370: La review del giorno: il nome letto per primo, e le ore del 4×2 (committente, 7 dic 2026)
+- L420: `placeLineWidth` tolta (committente, 7 dic 2026)
+- L430: Il margine basso come quello alto, e il nome intero con il segno della posizione (committente, 8 dic 2026)
+- L511: La card dell'Aeronautica resta sulla pagina della posizione (committente, 8 dic 2026)
+  - L558: La review
+- L571: I sette punti della review, uno per uno (committente, 8 dic 2026)
+- L642: Il numero al tetto della famiglia, l'icona più grande e i gradi ad anello (committente, 8 dic 2026)
+- L721: L'icona centrata sulle cifre, il numero fermo (committente, 8 dic 2026)
+- L787: La frase del mattino e il gelo della sera (committente, 9 dic 2026)
+- L865: La parola di adesso sulle card (committente, 9 dic 2026)
+- L921: La review della frase del mattino: mezzogiorno, l'alba e un test (committente, 9 dic 2026)
+- L956: Le prove sul telefono, chiuse (committente, 9 dic 2026)
+- L990: La brina di Cavenago del 9 dic 2026, verificata (committente, 9 dic 2026)
+- L1022: La brina del mattino: la variante misurata (committente, 9 dic 2026)
+- L1063: La frase del mattino provata sul telefono (committente, 9 dic 2026)
+- L1070: Il gelo: l'ora dopo l'alba e il picco del giorno intero (committente, 10 dic 2026)
+- L1153: Le parole del gelo, la brina del mattino e la brina sulle card (committente, 10 dic 2026)
+- L1226: Le due scelte lasciate al committente: sempre «brina stanotte», e il cambio dopo la brina (committente, 10 dic 2026)
