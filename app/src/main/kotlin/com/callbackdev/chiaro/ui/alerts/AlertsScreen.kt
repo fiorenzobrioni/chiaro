@@ -63,6 +63,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -115,7 +116,6 @@ import com.callbackdev.chiaro.notifications.RuleNotifier
 import com.callbackdev.chiaro.ui.components.rememberMutedChannels
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -2112,33 +2112,34 @@ private fun RuleEditorSheet(
     // closing the rule keeps the name it had (15.4, 28 Oct 2026): the name is the card's title
     // and the notification's, and two «Bici» confuse before their history does.
     val nameTaken = RuleText.isTaken(name, takenNames)
-    // A TextFieldValue rather than a String: a value picked from the list lands where
+    // The field's own state rather than a String: a value picked from the list lands where
     // the cursor is, and a cursor is something only the field itself knows about. It
     // starts at the end of the message, so a value picked before the field is ever
     // touched appends instead of jumping to the front.
-    var message by rememberSaveable(rule.id, stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue(rule.message, TextRange(rule.message.length)))
+    val message = rememberSaveable(rule.id, saver = TextFieldState.Saver) {
+        TextFieldState(rule.message, TextRange(rule.message.length))
     }
+    val messageText = message.text.toString()
     var dialog by remember { mutableStateOf<EditorDialog?>(null) }
     var preview by remember { mutableStateOf<RulePreview?>(null) }
     val scroll = rememberScrollState()
 
     fun close() {
         val keptName = RuleText.keptName(name, rule.name, takenNames)
-        if (keptName != rule.name || message.text != rule.message) {
-            viewModel.update(rule.copy(name = keptName, message = message.text))
+        val typed = message.text.toString()
+        if (keptName != rule.name || typed != rule.message) {
+            viewModel.update(rule.copy(name = keptName, message = typed))
         }
         onDismiss()
     }
 
     /** A picked value replaces the selection, and the cursor lands after it. */
     fun insert(placeholder: String) {
-        val start = message.selection.min
-        val end = message.selection.max
-        message = TextFieldValue(
-            text = message.text.replaceRange(start, end, placeholder),
+        message.edit {
+            val start = selection.min
+            replace(start, selection.max, placeholder)
             selection = TextRange(start + placeholder.length)
-        )
+        }
     }
 
     // The answer answers the rule on screen, every time it changes (the Alerts review, point
@@ -2150,10 +2151,10 @@ private fun RuleEditorSheet(
     //
     // And again every minute, and at every report that lands (15.1, 28 Oct 2026): the card
     // under the sheet was read again on both, and the answer at its head stood still.
-    LaunchedEffect(rule.conditions, rule.window, rule.place, message.text, lastSync) {
+    LaunchedEffect(rule.conditions, rule.window, rule.place, messageText, lastSync) {
         if (preview != null) kotlinx.coroutines.delay(PreviewSettle)
         while (true) {
-            preview = viewModel.preview(rule.copy(message = message.text))
+            preview = viewModel.preview(rule.copy(message = messageText))
             kotlinx.coroutines.delay(PreviewMinute)
         }
     }
@@ -2269,39 +2270,11 @@ private fun RuleEditorSheet(
                 )
             }
 
-            // The placeholders as words on chips (15.8, 28 Oct 2026; the review's point 9):
-            // the saved text keeps the ids, the field paints their phrases on a chip of
-            // `secondaryContainer`, a name the registry does not know stays as typed, and a
-            // backspace after a chip takes the chip whole (`PlaceholderWords.wholeDeletion`),
-            // never a letter of an id nobody sees. The field used to show «Si pedala:
-            // {current.temp_c} e pioggia al {next_6h.precip_chance_max}», the one place the
-            // dotted ids reached a screen.
             val fieldRes = LocalContext.current.resources
             val placeholderPhrase: (String) -> String? = remember(fieldRes) {
                 { name -> RuleText.placeholderPhrase(fieldRes, name) }
             }
-            val chipStyle = SpanStyle(
-                background = MaterialTheme.colorScheme.secondaryContainer,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-            val placeholderChips = remember(placeholderPhrase, chipStyle) {
-                PlaceholderTransformation(placeholderPhrase, chipStyle)
-            }
-            OutlinedTextField(
-                value = message,
-                onValueChange = { typed ->
-                    message = PlaceholderWords.wholeDeletion(
-                        message.text, typed.text, typed.selection.start, placeholderPhrase
-                    )
-                        ?.takeIf { typed.selection.collapsed }
-                        ?.let { (text, cursor) -> TextFieldValue(text, TextRange(cursor)) }
-                        ?: typed
-                },
-                visualTransformation = placeholderChips,
-                label = { Text(stringResource(R.string.rule_message_label)) },
-                supportingText = { Text(stringResource(R.string.rule_message_help)) },
-                modifier = Modifier.fillMaxWidth()
-            )
+            RuleMessageField(state = message, phrase = placeholderPhrase, modifier = Modifier.fillMaxWidth())
             // Every variable of the registry interpolates into the message, not only
             // the trigger's two, and until now nothing on the screen said so (asked by
             // the committente, 4 set). A list you tap is the only way this product can
@@ -2323,7 +2296,7 @@ private fun RuleEditorSheet(
                 // No «Eliminare questo avviso?» since the Alerts review (point 10, 14 ott
                 // 2026): the snackbar's «Annulla» puts it back, as the Sky's does a moment.
                 onClick = {
-                    onDelete(rule.copy(name = RuleText.keptName(name, rule.name, takenNames), message = message.text))
+                    onDelete(rule.copy(name = RuleText.keptName(name, rule.name, takenNames), message = message.text.toString()))
                 },
                 contentPadding = FlushTextButtonPadding
             ) {
@@ -2795,6 +2768,33 @@ private fun ConditionChips(
             }
         }
     }
+}
+
+/**
+ * The message, its placeholders as words on chips (15.8, 28 Oct 2026; the review's point 9):
+ * the saved text keeps the ids, the field paints their phrases on a chip of
+ * `secondaryContainer`, a name the registry does not know stays as typed, and a backspace
+ * after a chip takes the chip whole, never a letter of an id nobody sees
+ * ([PlaceholderChips], [PlaceholderCursor]). The field used to show «Si pedala:
+ * {current.temp_c} e pioggia al {next_6h.precip_chance_max}», the one place the dotted ids
+ * reached a screen.
+ */
+@Composable
+internal fun RuleMessageField(state: TextFieldState, phrase: (String) -> String?, modifier: Modifier = Modifier) {
+    val chipStyle = SpanStyle(
+        background = MaterialTheme.colorScheme.secondaryContainer,
+        color = MaterialTheme.colorScheme.onSecondaryContainer
+    )
+    val chips = remember(phrase, chipStyle) { PlaceholderChips(phrase, chipStyle) }
+    val cursor = remember(phrase) { PlaceholderCursor(phrase) }
+    OutlinedTextField(
+        state = state,
+        inputTransformation = cursor,
+        outputTransformation = chips,
+        label = { Text(stringResource(R.string.rule_message_label)) },
+        supportingText = { Text(stringResource(R.string.rule_message_help)) },
+        modifier = modifier
+    )
 }
 
 // ---------------------------------------------------------------------------------
