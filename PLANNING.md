@@ -682,6 +682,18 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   bollettino, livelli dell'Aeronautica); la card più grande sul tablet, in verticale e in
   orizzontale, che si ridisegna (il limite di memoria dei widget di Android 17).
 
+- [ ] **Una notifica coi caratteri grandi, su un telefono con Android 17 o un Pixel** (qui sotto,
+  «Dopo l'ambiente nuovo», 10 dic 2026): il riepilogo del mattino espanso coi caratteri a 1,15 e
+  a 1,3, nessuna riga che finisce coi puntini. Il modello ridisegnato dà al testo 20 dp in meno;
+  il calcolo è corretto sull'immagine di Android 17, non visto su un telefono.
+
+- [ ] **I test sull'immagine di Android 17, da decidere** (qui sotto, «Dopo l'ambiente nuovo»,
+  10 dic 2026): oggi girano su quella di Android 16 (`sdk=36`), le notifiche su tutte e due. Per
+  spostarli: la soglia di `TonightStageTest` (il palco al 59,9% della tela dove il test chiede
+  più del 60) e le schermate del README ridisegnate, 14 su 16 diverse di qualche pixel nel
+  testo. Prima, se si può, uno sguardo a un telefono con Android 17: il verdetto di stanotte è
+  più alto di 4 dp come sull'immagine, o no.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -882,3 +894,66 @@ costruito. Tre cose trovate lungo la strada, ognuna da una run rossa:
 (`readme-screenshots`, run 48578626695) e confrontate byte per byte con quelle committate:
 **sedici su sedici identiche**, widget e notifica compresi. Dieci mesi di Compose e Material 3
 1.5.0 non hanno spostato un pixel di quel che il README mostra; nessuna è da ricommittare.
+
+## Dopo l'ambiente nuovo: il controllo del codice, e i test sull'immagine di Android 17 (committente, 10 dic 2026)
+
+**La richiesta.** Mergiato l'ambiente di compilazione, il committente: «per Chiaro, che è la mia
+app di punta, [...] fare un controllo se è necessario intervenire sul codice dopo l'upgrade
+dell'ambiente di sviluppo. Verifica se ci sono upgrade, o altro consigliate da fare.» Alla lista
+che ne è uscita: «Parti nell'ordine che hai proposto.» Niente è compilato in locale, come nei due
+passi qui sopra: ogni misura è una run, su rami usa e getta poi cancellati.
+
+**Il passo 2 non era su `main`.** La PR #216 era impilata sul ramo della #215 ed è stata mergiata
+otto secondi dopo di lei, prima che GitHub ne spostasse la base: è finita nel ramo, poi
+cancellato. L'ho trovato rileggendo `main` prima del controllo; gli stessi tre commit sono
+entrati con la #217. Da qui in poi nessuna PR ha per base il ramo di un'altra.
+
+**Quel che il controllo ha misurato** (sul codice della #217):
+
+- avvisi del compilatore: 75 prima dell'ambiente nuovo, 150 dopo, nessun errore. I nuovi sono
+  API che Material 3 1.5 depreca (`ListItem` in 12 punti, `rememberModalBottomSheetState` in 5,
+  `Slider` in 2, `confirmValueChange` dello swipe in 1, `VisualTransformation` in
+  `PlaceholderWords`) e una ventina di `!!` e simili che Kotlin 2.4 vede superflui;
+- lint sull'app: 0 errori; dei 3720 avvisi 3624 sono i disegni Meteocons che il repo porta e
+  l'APK no (voluto). Gradle con `--warning-mode all`: nessuna funzione deprecata;
+- le librerie rimaste indietro, provate una per ramo: WorkManager 2.12.0 verde; OkHttp 5.5.1 con
+  Retrofit 3.0.0 verde senza toccare il codice (APK +33 KB); i test sull'immagine di Android 17
+  (`sdk=37`) rossi in quattro punti, che sono questo lavoro.
+
+**I test sull'immagine di Android 17: quattro rossi, tre cause.** Misurati facendo girare gli
+stessi test sulle due immagini, con le misure stampate.
+
+1. **Due test del cielo da esplorare contavano i ridisegni dalla vista «sporca»**
+   (`SkyExploreScreenTest`, la regola della batteria). Sull'immagine di Android 16 una finestra
+   che chiede un disegno aspetta che il test la disegni, e resta sporca; su quella di Android 17
+   Robolectric la disegna appena lo chiede, e sporca non la si trova mai. La pagina fa lo stesso
+   sulle due: 1, 1, 2, 2, 3 disegni agli stessi passi. I test ora contano i disegni chiesti, quelli
+   fatti più quello in attesa, che è la regola su entrambe. **Nessun cambio nell'app.**
+2. **Le notifiche: cinque corpi su 240 finivano coi puntini** (`NotificationFitRenderTest`: 360 e
+   384 dp, caratteri a 1,15 e 1,3). Qui l'app c'entra, per due cose:
+   - il modello ridisegnato nel 2025, quello che l'immagine di Android 17 disegna, fa cominciare
+     il contenuto a 72 dp e non a 52 (AOSP, `notification_2025_content_margin_start`, letto quel
+     giorno): 248 dp di testo su uno schermo di 360 dove Android 16 ne dà 268. La quota del
+     costruttore (il 92% della colonna, 246,6 dp) lo copre ancora da 342 dp in su, per 1,4 dp;
+     ora una riga è misurata nella più stretta delle due (`RedesignedStartDp`);
+   - `NotificationFit` misurava il testo alla grandezza esatta (32,8 px a 1,15 su uno schermo 2x)
+     e la vista lo disegna a pixel interi (33): la stessa riga era 556 px per il calcolo e 574
+     nella vista, **sulle due immagini**. I 20 dp di agio del modello di Android 16 lo
+     nascondevano. Il pennello ora prende la grandezza della vista.
+
+   Il test gira sulle due immagini d'ora in poi (`sdk = [36, 37]`): sono due modelli. Sul
+   telefono del committente (One UI) il modello è del costruttore e la colonna misurata il 6 dic
+   (269 dp a 384) non cambia; cambia di un pixel al più la grandezza a cui il calcolo misura.
+3. **Il testo dell'immagine di Android 17 è più alto di qualche pixel**, con targetSdk 36 come
+   con 37 (provato): è dell'immagine, non del target, e la pagina dei cambi di Android 17 non ne
+   parla. Sul palco di stanotte il verdetto («A moonlit night», 40 sp su una riga di 48) occupa
+   54 dp e non 50, e il palco scende da 368 a 364 dp, il 59,9% della tela dove
+   `TonightStageTest` chiede più del 60 (su Android 16 passa col 60,5). Le schermate del README
+   disegnate su quell'immagine cambiano in 14 su 16, di uno-quattro pixel dove c'è testo; niente
+   è tagliato o sovrapposto (guardate affiancate). **Non toccato**: la soglia del 60% è una
+   scelta di disegno, e spostare i test su quell'immagine vuol dire ridisegnare le schermate.
+   In «Aperto».
+
+**Quel che resta della lista**, nell'ordine dato: WorkManager 2.12.0 con le deprecazioni e la
+pulizia; OkHttp 5 e Retrofit 3; il campo dei segnaposto (`VisualTransformation`) e le regole di
+test v2, ognuno per conto suo. Di ognuno si scrive nella sua PR.
