@@ -343,6 +343,26 @@ class AlertNotifierTest {
         assertTrue(collapsed(), collapsed().startsWith("Ground frost tonight"))
     }
 
+    /** The morning after (committente, 10 dic 2026): at seven the ground still freezes under an
+     * air at +5, and the morning summary opens with the frost, as Oggi's sentence does; past the
+     * last frosty hour it is the quiet day's sentence again. */
+    @Test
+    fun `the morning summary opens with the morning's ground frost`() {
+        val frosty = report().let { base ->
+            base.copy(
+                hourly = base.hourly.mapIndexed { i, h ->
+                    h.copy(tempC = nightAndDay[i] + 3.0, cloudCoverPct = 0, windKph = 4.0, condition = cloudy, precipChancePct = 10)
+                }
+            )
+        }
+        val morning = evening().copy(kind = AlertKind.DAILY_SUMMARY, fingerprint = tomorrow.toString(), lowC = 2.0, precipPct = 10)
+        fun at(hour: Int) = frosty.copy(location = frosty.location.copy(localTime = tomorrow.atTime(hour, 0)))
+        post(morning, at(7))
+        assertTrue(collapsed(), collapsed().startsWith("Ground frost this morning"))
+        post(morning, at(9))
+        assertFalse(collapsed(), collapsed().contains("frost"))
+    }
+
     /** With no sentence to say (a day the ladder and the quiet day's own sentence have
      * nothing on), the factual line stays — and its rain clause only from the headline's
      * «possible» floor: «rain 10%» and «rain 0%» are numbers nobody acts on. */

@@ -231,9 +231,13 @@ object AlertNotifier {
             // The morning's turn (9 dic 2026) is read off today's row, as the hero reads it, and
             // says the sky's word for now first: the shade has no hero above its line.
             val todayRow = TodayStateBuilder.todaySentence(read, report.zone(), now)
-            val calm = HeadlineEngine.calm(read, now, todayRow = todayRow)?.sayingNow() ?: return null
+            val calm = HeadlineEngine.calm(read, now, todayRow = todayRow)
+                ?.sayingNow(read.current.condition.wmoCode) ?: return null
             listOfNotNull(
                 say(calm),
+                // The morning's ground frost alone (10 dic 2026), before the turn or the high
+                // alone: on a narrow line the frost is the half to keep.
+                say(Headline.Calm(null, null, morningFrost = true)).takeIf { calm.morningFrost },
                 calm.dry?.let { say(Headline.Calm(it, null)) },
                 calm.turn?.let { say(Headline.Calm(null, null, it)) },
                 calm.turn?.let { say(calm, brief = true) },

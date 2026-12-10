@@ -51,7 +51,12 @@ sections are a normal size and live here alone.
   second half, «Dry for the next 7 days, ground frost tonight» (in Italian «Asciutto per i
   prossimi 7 giorni, brina stanotte»), where it used to repeat tomorrow's range; and the evening
   summary's night line says «Ground frost: possibly on the car by morning», and tomorrow's row on
-  the week ends its sentence with «ground frost in the morning». Fog, wind and rain
+  the week ends its sentence with «ground frost in the morning». On the morning itself the
+  sentence opens with it, until the frost is over, and goes on with how the day changes or, when
+  it does not, with the high: «Ground frost this morning, mostly clear from the afternoon»
+  («Brina stamattina, quasi sereno dal pomeriggio»), «Ground frost this morning, high of 8° around
+  13:00». The widgets say it as well, after the
+  sky's word: «Clear, ground frost tonight», «Clear, ground frost this morning». Fog, wind and rain
   still come first, and a freezing night still says «Frost tonight, low of −2° around 07:00». Measured
   against the ground of 27 Swiss stations: at the edge of the Po plain the air at zero caught one
   frozen night in four, this rule two in three.
@@ -150,7 +155,12 @@ sections are a normal size and live here alone.
   Italian «Gelo stanotte, minima 0° verso le 05:00»), or «hardest around 05:00» once the hero
   prints tonight's low itself. Tomorrow's umbrella and heat wait for the afternoon too: from the day's
   warmest hour, and never before midday, so a day that cools from midnight or a flat grey morning
-  does not speak of the wrong night. On a quiet
+  does not speak of the wrong night. Tonight runs to the hour after sunrise, where a clear night
+  is coldest, as the hero's «Tonight» already counted it; and an evening hour that turns a degree
+  milder no longer brings the day's sentence back for that hour. In the night you are in, the
+  frost says what its hour is, «Frost, hardest around 06:00» («Gelo, più intenso verso le 06:00»),
+  where «Frost around 06:00» read as the hour it starts; a front's low later in the morning is
+  «Frost tomorrow morning, low of −1° around 09:00». On a quiet
   morning whose sky is going to change, the sentence says how, leaving out the part the hero
   already shows: under «Cloudy», «Mostly clear from the afternoon, high of 8° around 13:00». The
   widgets and the morning summary say the same, after the sky's word for now, which they print

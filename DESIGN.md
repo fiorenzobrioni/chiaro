@@ -2226,11 +2226,13 @@ massima 23° verso le 16:00». When today's high is three degrees or more from y
 hour gives way to the difference — «massima 26°, 4° più di ieri» (13 ott 2026) — yesterday's
 high read off the history, the newest commit of yesterday's date and the `high_c` it wrote for
 it: no fetch, no new field, and silence on a phone that did not fetch yesterday. Facts the forecast holds, never a filler; the widgets' brief
-register leaves a quiet day to their own fallback, the sky right now. **The day's peak divides the
+register leaves a quiet day to their own fallback, the sky right now, but for its turn (9 Dec 2026) and its ground frost (10 Dec 2026), said after that word. **The day's peak divides the
 sentence** (committente, 9 Dec 2026): until it, today's news; past it, and past midday (a day that
 cools from midnight or never warms has its peak behind from the start), the night's and tomorrow's
-(the frost of the night ahead, «stanotte» only for an hour before the dawn; tomorrow's umbrella,
-heat and range). A quiet morning whose sky still turns
+(the frost of the night ahead, «stanotte» up to the hour after the dawn, the night the hero's
+evening line counts, since 10 Dec 2026; tomorrow's umbrella,
+heat and range). The peak is the first hour left that prints the whole day's high (10 Dec 2026):
+read on the hours left alone, a warmer evening hour made the day begin again. A quiet morning whose sky still turns
 or brings something falling says its turn (today's row of the week) in the dry spell's place,
 without the stretch the hero already names: «Quasi sereno dal pomeriggio, massima 8° verso le
 13:00» under «Nuvoloso», where «Prossima pioggia domani» used to say the next day first. A card
@@ -4668,13 +4670,22 @@ notification to remove. What changed is **when** they speak:
   Ministero della Salute's bulletins (three levels, 27 cities) stay out: no open feed per city.
 - **The ground frost is the quiet evening's second half** (Fase 19.3, 1–2 Dec 2026, committente;
   `docs/STATES.md` §6 and §7): where the air itself freezes the Today sentence keeps the frost
-  (since 9 Dec 2026 «Gelo stanotte, minima −2° verso le 07:00» from the day's peak, «Gelo verso
-  le 07:00» in the night the reader is in); where it stays over zero and a clear, calm night freezes the ground, the
+  (since 9 Dec 2026 «Gelo stanotte, minima −2° verso le 07:00» from the day's peak; since 10 Dec
+  2026 «Gelo, più intenso verso le 07:00» in the night the reader is in, where «Gelo verso le
+  07:00» read as the hour it starts, and «Gelo domattina, minima −1° verso le 09:00» for a
+  front's low past the night); where it stays over zero and a clear, calm night freezes the ground, the
   quiet day's sentence, past the day's peak, says «Asciutto per i prossimi 7 giorni, brina
   stanotte» («Dry for the next 7 days, ground frost tonight») where it said «domani tra 0° e 8°»,
-  the week's first row again; «brina adesso» once it is on the ground. **One sentence, two facts,
-  as the quiet day's always was**: the frost takes the weakest half's place, and only in the
-  evening, never the dry spell's and never the day's peak. **No hour** (the ground often freezes
+  the week's first row again, and «brina stanotte» also once it is on the ground (until 10 Dec
+  2026 «brina adesso», which held hour by hour twice in three). **One sentence, two facts,
+  as the quiet day's always was**: in the evening the frost takes the weakest half's place, never
+  the dry spell's and never the day's peak. **In the morning it is on, the first half** (10 Dec
+  2026, committente): from midnight to the night's last frosty hour, in the dry spell's place,
+  and after it how the day changes, «Brina stamattina, quasi sereno dal pomeriggio», or the peak
+  on a day that holds one sky, «Brina stamattina, massima 8° verso le 13:00» (the high is on the
+  hero's line already, the turn nowhere); «stamattina», never «adesso». **On the cards too**
+  (same day): after the sky's word for now, «Sereno, brina stanotte», «Sereno, brina stamattina»,
+  and alone on the window's line when its weather line says the word. **No hour** (the ground often freezes
   right after sunset, and «dalle 18:00» read oddly) and **never «sui vetri»**: the rule is measured
   on the night and on the ground. The evening summary's night line says «Brina: possibile sul
   vetro dell'auto al mattino» where it said «Notte fredda, cappotto se esci». Never a notification

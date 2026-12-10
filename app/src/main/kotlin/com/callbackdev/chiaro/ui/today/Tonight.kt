@@ -40,11 +40,20 @@ object Tonight {
         if (now.isBefore(sunset)) return null
         val tomorrow = today.plusDays(1)
         val sunrise = SkyAlmanac.solarDay(tomorrow, zone, coords).sunrise ?: return null
-        val night = report.hourly.filter { it.at.isBefore(sunrise.plus(HOUR)) }
+        val night = report.hourly.filter { inNight(it.at, sunrise) }
         if (night.isEmpty() || night.last().at.plus(HOUR).isBefore(sunrise)) return null
         val high = report.daily.firstOrNull { it.date == tomorrow }?.highC ?: return null
         return Range(lowC = night.minOf { it.tempC }, tomorrowHighC = high)
     }
+
+    /**
+     * Whether an hour starting at [at] is still the night that ends with [sunrise]: up to the
+     * hour after it, where a night's cold bottoms out. One edge for the low this line prints and
+     * for the frost the sentence calls tonight's ([HeadlineEngine], 10 dic 2026): until then the
+     * sentence stopped at the dawn itself, and a low in the hour after it, which «Stanotte −2°»
+     * counted, was said with no night and no number.
+     */
+    internal fun inNight(at: Instant, sunrise: Instant): Boolean = at.isBefore(sunrise.plus(HOUR))
 
     private val HOUR: Duration = Duration.ofHours(1)
 }

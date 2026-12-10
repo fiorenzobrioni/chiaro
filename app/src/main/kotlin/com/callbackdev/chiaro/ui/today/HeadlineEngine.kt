@@ -156,19 +156,31 @@ sealed interface Headline {
      * Which night is the day's peak's to say (committente, 9 dic 2026; [HeadlineEngine.nightAhead]):
      * until the peak, and midday, the night the reader is in, up to mid-morning; past both the
      * night ahead, up to tomorrow's mid-morning, which is [tonight] when its coldest hour comes
-     * before the dawn (a low a front brings at nine is said by its hour alone). Until that day the window ran from any hour to
+     * by the hour after the dawn, the night the hero's own line counts (10 dic 2026; a low a front
+     * brings at nine is said by its hour alone). Until that day the window ran from any hour to
      * tomorrow at ten, and at 07:54 in Cavenago the sentence said «Gelo verso le 05:00» of the
      * next night, 21 hours away, over the morning's own news and with no word for its day.
      *
-     * [at] is the coldest hour, and is said as the low's hour, never as the frost's start.
+     * [at] is the coldest hour, and is said as the low's hour, never as the frost's start: in
+     * every form the words say so (10 dic 2026, «più intenso verso le…», «minima… verso le…»).
+     * Until then the night the reader is in said «Gelo verso le 06:00», the shape of «Nebbia
+     * verso le…», whose hour is a start: it read as one, and the air was under zero two hours or
+     * more before the hour said on 45% of the times it was said in an Insubrian winter.
      * [lowShown] is the hero printing that low already, from sunset («Stanotte −2°», [Tonight]):
      * the sentence then says only when the frost is hardest.
+     *
+     * [tomorrowMorning] is the night ahead's low past the hour after its dawn, a front's (10 dic
+     * 2026): «Gelo domattina, minima −1° verso le 09:00». It is not the night's, so not
+     * «stanotte», and the hour alone, said at two in the afternoon, named no day; its low is
+     * never the hero's «Stanotte», which stops before it, so it is always said. Neither flag is
+     * the night the reader is in: «Gelo, più intenso verso le 06:00».
      */
     data class Frost(
         val at: LocalDateTime,
         val minC: Double,
         val tonight: Boolean = false,
-        val lowShown: Boolean = false
+        val lowShown: Boolean = false,
+        val tomorrowMorning: Boolean = false
     ) : Headline
 
 
@@ -201,12 +213,33 @@ sealed interface Headline {
      * spell is the week's fact, back past the day's peak. Null on a day that holds one sky.
      * It leaves unsaid the sky the hero's word says; [sayingNow] is the form for a surface with
      * no such word, which says it first.
+     *
+     * [morningFrost] (committente, 10 dic 2026) is the ground frost of the night the reader is
+     * in, from midnight to its last frosty hour, under an air that stays over zero: the
+     * sentence's first half, in [dry]'s place, which is null with it. The second half is how the
+     * day changes, «Brina stamattina, quasi sereno dal pomeriggio» ([turn]; [warmth] is null
+     * then: the hero prints the high above the sentence, and nothing prints the turn), or, on a
+     * day that holds one sky, the peak: «Brina stamattina, massima 8° verso le 13:00». Until
+     * then the morning never said it: the peak ahead kept the frost's place ([Warmth.Frost]), on
+     * 78 frosty winter mornings out of 78 in Insubria at 06:30. «Stamattina» and never «adesso»:
+     * the rule is measured on the morning, and hour by hour it holds three times in four there,
+     * once in two on the Swiss plateau.
+     *
+     * [nowCode] is the sky's state for now where the surface prints no word for it ([sayingNow]):
+     * a card says the frost after it, «Sereno, brina stanotte» (10 dic 2026).
      */
-    data class Calm(val dry: Dry?, val warmth: Warmth?, val turn: OpenDaySentence.Sentence? = null) : Headline {
+    data class Calm(
+        val dry: Dry?,
+        val warmth: Warmth?,
+        val turn: OpenDaySentence.Sentence? = null,
+        val morningFrost: Boolean = false,
+        val nowCode: Int? = null
+    ) : Headline {
 
         /** This sentence where the sky's word for now is not printed beside it (9 dic 2026): a
-         * card with no line for the sky, the morning summary. «Velato, nuvoloso in serata». */
-        fun sayingNow(): Calm = turn?.let { copy(turn = it.copy(sayNow = true)) } ?: this
+         * card with no line for the sky, the morning summary. «Velato, nuvoloso in serata»; and
+         * since 10 dic 2026 the frost on a card, «Sereno, brina stanotte», after [nowCode]'s word. */
+        fun sayingNow(nowCode: Int): Calm = copy(turn = turn?.copy(sayNow = true), nowCode = nowCode)
 
         sealed interface Dry {
             /** The first later day with something falling, [daysAhead] from today. */
@@ -233,10 +266,13 @@ sealed interface Headline {
              * zero (Fase 19.3, committente, 2 dic 2026; [com.callbackdev.chiaro.domain.MorningFrost]):
              * «brina stanotte» in [Tomorrow]'s place, which only repeats the week's first row
              * under it. No hour: the rule is measured on the night, and the ground often
-             * freezes right after sunset, an hour that reads oddly and helps nobody. [ongoing]
-             * when the frost is already on the ground («brina adesso»).
+             * freezes right after sunset, an hour that reads oddly and helps nobody. And no
+             * «brina adesso» for a frost already on the ground (committente, 10 dic 2026; it
+             * was the form of 2 dic 2026): hour by hour the grass was at zero or less 61 to 76
+             * times in a hundred in Insubria, 39 to 51 on the Swiss plateau, and «stanotte» is
+             * the night the rule is measured on.
              */
-            data class Frost(val ongoing: Boolean) : Warmth
+            data object Frost : Warmth
         }
     }
 
@@ -306,7 +342,8 @@ sealed interface Headline {
  * domani»).
  *
  * The ground frost of a night whose air stays over zero (Fase 19.3) is no rung: it is the
- * second half of the quiet day's sentence in the evening ([calm], [Headline.Calm.Warmth.Frost]).
+ * second half of the quiet day's sentence in the evening ([calm], [Headline.Calm.Warmth.Frost]),
+ * and since 10 dic 2026 its first half in the morning the frost is on ([Headline.Calm.morningFrost]).
  *
  * Until 9 set 2026 the ladder stopped at step 3 and step 3 looked six hours out, so a
  * dry morning before a wet evening, a dry day before a wet tomorrow, a 60% afternoon
@@ -492,14 +529,16 @@ object HeadlineEngine {
             val inNight = frostOf(ahead.filter { !it.time.isAfter(thisMorning) })
             val nextNight = if (!later) null else frostOf(ahead.filter { it.time.isAfter(thisMorning) && !it.time.isAfter(tomorrowMorning) })
             (inNight ?: nextNight)?.let { coldest ->
+                // «Stanotte» for an hour of the night, the one after the dawn included: a low
+                // the morning brings later (a front at nine) is tomorrow morning's.
+                val tonight = inNight == null && inTheNight(report, coldest, today)
                 return Headline.Frost(
                     at = coldest.time,
                     minC = coldest.tempC,
-                    // «Stanotte» for an hour of the night: a low the morning brings after dawn
-                    // (a front at nine) is said by its hour alone.
-                    tonight = inNight == null && beforeDawn(report, coldest, today),
+                    tonight = tonight,
                     // The same hour's number, read from the same rows: equal, or not the same low.
-                    lowShown = tonightLowC == coldest.tempC
+                    lowShown = tonightLowC == coldest.tempC,
+                    tomorrowMorning = inNight == null && !tonight
                 )
             }
         }
@@ -572,12 +611,14 @@ object HeadlineEngine {
      *
      * A day whose warmth is behind, or flat (a foggy day that gains half a degree), is past its
      * peak from the morning: it has no warmth left to plan by, and its night is the next thing.
-     * Before dawn it is ahead, the afternoon still to come. [report] is trimmed to now.
+     * Before dawn it is ahead, the afternoon still to come. [report] is trimmed to now, and the
+     * high is the whole day's ([todaysPeak], 10 dic 2026): an evening hour warmer than now is not
+     * the day beginning again.
      */
     internal fun dayAhead(report: WeatherReport, now: LocalDateTime): Boolean {
         val hours = report.hourly
         val current = hours.firstOrNull() ?: return false
-        val peak = todaysPeak(hours, now.toLocalDate()) ?: return false
+        val peak = todaysPeak(report, now.toLocalDate()) ?: return false
         return peak.time.isAfter(current.time) && peak.tempC - current.tempC >= CALM_PEAK_MARGIN_C
     }
 
@@ -592,21 +633,41 @@ object HeadlineEngine {
     internal fun nightAhead(report: WeatherReport, now: LocalDateTime): Boolean =
         !now.toLocalTime().isBefore(LATER_FROM) && !dayAhead(report, now)
 
-    /** Whether [hour] is still the night's: on the evening of [today], or before its own dawn
-     * (the place's sunrise; a day with none is all night or all day, and freezes only in the
-     * first). */
-    private fun beforeDawn(report: WeatherReport, hour: HourlyForecast, today: LocalDate): Boolean {
+    /**
+     * Whether [hour] is still the night's: on the evening of [today], or up to the hour after its
+     * own dawn (the place's sunrise; a day with none is all night or all day, and freezes only in
+     * the first). The hour after the dawn is the night's since 10 dic 2026 ([Tonight.inNight]): a
+     * clear night's air is coldest right at sunrise, the hero's «Stanotte −2°» counts that hour,
+     * and stopping at the dawn itself said one frost in ten of an Insubrian winter, one in three
+     * of its autumn, as «Gelo verso le 08:00» at two in the afternoon, with no night and no low
+     * (PLANNING, «Il gelo: l'ora dopo l'alba e il picco del giorno intero»). A front's low
+     * later in the morning is still said by its hour alone.
+     */
+    private fun inTheNight(report: WeatherReport, hour: HourlyForecast, today: LocalDate): Boolean {
         if (hour.time.toLocalDate() == today) return true
         val sunrise = SkyAlmanac.solarDay(hour.time.toLocalDate(), report.zone(), report.location.coordinates).sunrise
-        return sunrise == null || hour.at.isBefore(sunrise)
+        return sunrise == null || Tonight.inNight(hour.at, sunrise)
     }
 
-    /** The first of today's [hours] that prints the day's high, not the hundredth of a degree
+    /**
+     * The first of the hours left today that prints the day's high, not the hundredth of a degree
      * above it: 22.7° at 16:00 and 22.9° at 17:00 both read «23°» in the strip, and the sentence
-     * must name the hour the reader sees the number at. */
-    private fun todaysPeak(hours: List<HourlyForecast>, today: LocalDate): HourlyForecast? {
-        val todays = hours.filter { it.time.toLocalDate() == today }
-        return todays.maxByOrNull { it.tempC }?.let { top -> todays.first { it.tempC > top.tempC - PEAK_SAME_PRINT_C } }
+     * must name the hour the reader sees the number at. Null when no hour left does: the day's
+     * high is behind.
+     *
+     * The high is the whole day's, the hours already gone included
+     * ([WeatherReport.hoursSoFar]), since 10 dic 2026. Until then it was the highest of the hours
+     * left, and an evening hour a degree warmer than now (a föhn, a cloud deck coming in) was a
+     * «peak» again: the day went back to being ahead, «Gelo stanotte» fell silent for that hour
+     * (on one frosty evening in nine of an Insubrian winter) and the quiet sentence called 4° at
+     * ten at night the day's «massima». A report with no hours gone (one read at midnight, a
+     * test's) reads as before.
+     */
+    private fun todaysPeak(report: WeatherReport, today: LocalDate): HourlyForecast? {
+        val left = report.hourly.filter { it.time.toLocalDate() == today }
+        val top = (report.hoursSoFar.filter { it.time.toLocalDate() == today } + left)
+            .maxOfOrNull { it.tempC } ?: return null
+        return left.firstOrNull { it.tempC > top - PEAK_SAME_PRINT_C }
     }
 
     /**
@@ -641,8 +702,8 @@ object HeadlineEngine {
      * The sentence for a day [headline] has nothing to say about (12 ott 2026), or null
      * when even that has nothing true to offer. Kept apart from the ladder on purpose:
      * [headline] still answers "is there anything to warn about", and null there still
-     * means no. The widgets' brief register says only the turn of a quiet day (9 dic 2026), and
-     * keeps its own fallback, the sky right now, for the rest.
+     * means no. The widgets' brief register says the turn of a quiet day (9 dic 2026) or its
+     * ground frost (10 dic 2026), and keeps its own fallback, the sky right now, for the rest.
      *
      * - **Dry**: only when no hour left today has something falling (the state engine's
      *   own call for the day, so a likely hour does not count, a possible shower and a wet
@@ -663,6 +724,10 @@ object HeadlineEngine {
      *   already prints tomorrow's high under the sky's word, from sunset ([Tonight], 7 dic
      *   2026) — tomorrow's range is not said: the same number twice in four lines. The frost
      *   stays, which is no number; the evening's summary, which has no such line, keeps it all.
+     * - **The morning's frost** (10 dic 2026): from midnight to the last frosty hour of the night
+     *   the reader is in, under an air over zero, the ground frost is the first half, in the dry
+     *   spell's place ([Headline.Calm.morningFrost]); the second is the turn when the day
+     *   changes, the warmth when it does not.
      * - **The turn** (9 dic 2026): until the day is behind ([nightAhead]), [todayRow] — today's row
      *   of the week in its sentence ([OpenDaySentence]) — takes the dry spell's place when the day
      *   still changes from the sky of now, the hero's word ([OpenDaySentence.turn]). The warmth
@@ -706,9 +771,15 @@ object HeadlineEngine {
 
         val day = dayAhead(report, now)
         val later = nightAhead(report, now)
+        // The ground frost still to say (19.3): of the night the reader is in until its morning
+        // ends, of the night ahead after. A night whose air freezes has said «Gelo» on the
+        // ladder already, or freezes now under the hero's number, and the quiet sentence is not
+        // asked.
+        val frost = MorningFrost.ahead(hours, now)?.takeUnless { it.airFreezes }
+        val thisMorning = now.toLocalTime().isBefore(MorningFrost.MORNING)
         val warmth: Headline.Calm.Warmth? =
             if (day) {
-                val peak = todaysPeak(hours, today)!!
+                val peak = todaysPeak(report, today)!!
                 // Today's high against yesterday's, both the day's own `highC` — the figure
                 // the history wrote down for yesterday — so the two are the same kind of
                 // number. Under the margin it is not news, and the hour stays.
@@ -720,15 +791,13 @@ object HeadlineEngine {
                 }
                 Headline.Calm.Warmth.Peak(at = peak.time, tempC = peak.tempC, vsYesterdayC = vsYesterday)
             } else {
-                // The ground frost before tomorrow's range (19.3, committente, 2 dic 2026): a night
-                // whose air stays over zero and whose ground freezes. A night whose air freezes
-                // has said «Gelo» on the ladder already, and the quiet sentence is not asked.
-                // A night still to come, and tomorrow's range, only once the day is behind
-                // ([nightAhead], 9 dic 2026); a frost on the ground now is «brina adesso» at any
-                // hour. Before that, a flat morning's warmth is nothing, and the turn says the day.
-                MorningFrost.ahead(hours, now)?.takeUnless { it.airFreezes }
-                    ?.takeIf { later || !it.from.isAfter(now) }
-                    ?.let { Headline.Calm.Warmth.Frost(ongoing = !it.from.isAfter(now)) }
+                // The ground frost before tomorrow's range (19.3, committente, 2 dic 2026): the
+                // night ahead's, and tomorrow's range, only once the day is behind ([nightAhead],
+                // 9 dic 2026), «brina stanotte» also when it is on the ground already. The frost
+                // of the night the reader is in, after midnight, is the sentence's first half
+                // (below, 10 dic 2026), and a flat morning's warmth is nothing.
+                frost?.takeIf { later }
+                    ?.let { Headline.Calm.Warmth.Frost }
                     ?: report.daily.takeIf { later }?.takeUnless { tomorrowShown }
                         ?.firstOrNull { it.date == today.plusDays(1) }
                         ?.let { Headline.Calm.Warmth.Tomorrow(lowC = it.lowC, highC = it.highC) }
@@ -736,10 +805,17 @@ object HeadlineEngine {
 
         // The morning's own news (9 dic 2026): until the day is behind, a day that still changes
         // says how, in the dry spell's place; the spell is the week's, and is back after.
-        if (!later) {
-            OpenDaySentence.turn(todayRow, now, report.current.condition.wmoCode)
-                ?.let { return Headline.Calm(dry = null, warmth = warmth, turn = it) }
+        val turn = if (later) null else OpenDaySentence.turn(todayRow, now, report.current.condition.wmoCode)
+
+        // The frost of the morning the reader is in (10 dic 2026), from midnight to its last
+        // frosty hour: the first half, in the spell's place. After it the turn, when the day
+        // changes, and the peak only when it does not: the hero prints the day's high above the
+        // sentence, the summaries under it, and nothing else says the turn.
+        if (thisMorning && frost != null) {
+            return Headline.Calm(dry = null, warmth = warmth.takeIf { turn == null }, turn = turn, morningFrost = true)
         }
+
+        if (turn != null) return Headline.Calm(dry = null, warmth = warmth, turn = turn)
 
         return if (dry == null && warmth == null) null else Headline.Calm(dry, warmth)
     }

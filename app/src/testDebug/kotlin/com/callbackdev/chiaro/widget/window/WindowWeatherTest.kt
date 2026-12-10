@@ -139,4 +139,24 @@ class WindowWeatherTest {
         assertEquals(turn, WindowText.caption(app, weather, night = false, at = Instant.now()))
         assertTrue(WindowText.weatherLine(app, content, weather).endsWith(word))
     }
+
+    /**
+     * A quiet evening of ground frost (10 dic 2026): the cards say the frost after the sky's word
+     * for now, as they say a morning's turn; the window with the hour's weather the frost alone.
+     * Until then a frosty evening left the cards to the sky's word and nothing else.
+     */
+    @Test
+    fun `a card says the ground frost after the sky of now, the window's weather line the frost alone`() {
+        val model = MilanRecording.widget(app, WidgetKind.WINDOW)
+        val frosty = checkNotNull(model.content).copy(
+            headline = Headline.Calm(Headline.Calm.Dry.Days(7), Headline.Calm.Warmth.Frost)
+        )
+        val word = app.getString(WeatherText.condition(frosty.report.current.condition.wmoCode))
+        assertEquals("$word, ground frost tonight", sentence(app, frosty, model.settings.units))
+        assertEquals("Ground frost tonight", headline(app, frosty, model.settings.units))
+        val morning = frosty.copy(headline = Headline.Calm(null, null, morningFrost = true))
+        assertEquals("$word, ground frost this morning", sentence(app, morning, model.settings.units))
+        val weather = model.copy(content = frosty, look = model.look.copy(windowWeather = true))
+        assertEquals("Ground frost tonight", WindowText.caption(app, weather, night = true, at = Instant.now()))
+    }
 }
