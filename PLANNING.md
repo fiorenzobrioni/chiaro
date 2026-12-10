@@ -1012,3 +1012,32 @@ che cambia qualcosa è in «Aperto», da proporre con le immagini.
 
 **Gli avvisi del compilatore dopo questo passo** si leggono dalla run della PR: restano le
 deprecazioni dette qui sopra e in «Aperto».
+
+## OkHttp 5 e Retrofit 3 (committente, 10 dic 2026)
+
+Il quarto lavoro della lista. **OkHttp 4.12.0 → 5.5.1, Retrofit 2.11.0 → 3.0.0**, senza una riga
+di codice cambiata: il client dell'app (i tre orologi, lo User-Agent, il log in debug), le
+quattro interfacce di Open-Meteo e le due fonti degli avvisi compilano e passano i loro test
+come sono. La 4.12 è del 2023 e la 5 è la linea che riceve le correzioni; Retrofit 3 è Retrofit 2
+su OkHttp 4.12 come minimo, e l'app gli dà la 5.5.1 (una sola versione nell'APK: letto
+dall'albero delle dipendenze della build di release, dove per Android entra `okhttp-android`).
+
+**Provato dal vivo, da un runner** (ship bar: un build verde non basta), con un test usa e getta
+che costruisce il client come l'app e chiama le fonti vere, il 10 dic alle 18:02 UTC:
+
+- Open-Meteo, Milano: previsione, testimoni, aria e ricerca dei luoghi, tutte 200 e lette dal
+  convertitore nei loro DTO (la previsione con l'ora corrente giusta, 3,9° e 98% di umidità;
+  «Milano» trovata in italiano). TLS 1.3, risposta compressa, HTTP/1.1;
+- il bollettino della Protezione Civile: scoperta su GitHub (HTTP/2), lo zip del CAP da
+  `raw.githubusercontent.com`, letto: il bollettino delle 13:48 di quel giorno;
+- i livelli dell'Aeronautica Militare: l'Atom di MeteoAlarm e i CAP della Lombardia, letti: un
+  giallo per nebbia dalle 18 del 10 alle 10 dell'11.
+
+Il peso delle richieste non cambia (9,1 chiamate a fetch): stesse variabili, stesse richieste.
+La prova è costata due fetch.
+
+**Quel che la prova non dice.** Il runner è una JVM: sul telefono il TLS è quello di Android e
+il codice è passato da R8. La build minificata è verde (la run di prova di oggi e quella
+di questa PR) e l'APK pesa 33 KB in più; che le tre fonti rispondano dall'APK di release è la
+casella che c'è già in «Aperto» («L'APK di release dopo l'ambiente di compilazione nuovo»), e
+da questa PR è il suo punto più importante.
