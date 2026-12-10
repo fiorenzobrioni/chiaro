@@ -665,6 +665,13 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   Chiusa l'8 dic 2026 (archivio 21, «I sette punti della review, uno per uno», punto 2): ogni luogo
   ha la sua etichetta, e una notifica sotto il vecchio id passa sotto la sua alla prima riscrittura.
 
+- [ ] **Il crash nativo dei test di debug: la causa** (qui sotto, «La CI che cade e passa al
+  rilancio», 10 dic 2026). Dal 10 dic 2026 un crash rilanciato lascia la run verde con un avviso e
+  il rapporto della JVM tra gli artefatti (`jvm-crash-reports`). Al primo che arriva: leggere lo
+  stack nativo in `hs_err_pid*.log` e decidere la correzione alla radice (Robolectric, o la forma
+  di `NotificationFitRenderTest`); guardare anche se il crash è nel task del test di resa o in
+  quello degli altri, che è quel che l'averlo messo a parte deve dire.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -697,3 +704,60 @@ forma che sta in una riga», «Il widget «Le prossime ore» va via».
 ---
 
 ## Registro dal 10 dic 2026, dopo l'archivio 21
+
+## La CI che cade e passa al rilancio (committente, 10 dic 2026)
+
+**La richiesta.** «In questi 5 repo capita ogni tanto che la CI generi questo errore ma che se
+riavvio tutto termina con successo […] Vorrei risolverlo una volta per tutte.» I cinque repo sono
+quelli della famiglia; qui sta la parte di Chiaro. Il via dopo il resoconto: «procedi prima
+allora con i punti 1-3. Poi pusha tutto e prepara le PR».
+
+**Quel che c'era.** Letti i log delle run rilanciate e poi verdi (5 qui dal 29 ott 2026) e delle
+rosse rimaste tali da metà novembre. Tre cause, non una:
+
+- **Il crash nativo della JVM dei test** (SIGSEGV dentro `libc`, uscita 134, nessun test
+  fallito): nove volte dal 29 ott al 9 dic 2026, sempre in `:app:testDebugUnitTest` e mai nei
+  test di release, che non hanno `NotificationFitRenderTest`. Nei tre report letti (29 ott, due
+  del 7 dic) la JVM muore subito dopo quella classe. 4 run su 284 fino al 5 dic, 5 su 56 dal
+  6 dic, quando la classe ha preso le larghezze da tablet. **La causa non è nota**: il rapporto
+  della JVM (`hs_err_pid*.log`) non era tra gli artefatti, e l'indirizzo dentro `libc` cambia da
+  una run all'altra.
+- **Maven Central che risponde 429** allo scaricamento dell'immagine Android di Robolectric (una
+  run rilanciata il 27 nov, due rosse il 20 e il 22 nov sullo stesso scaricamento). Dal mirror
+  del 1 dic 2026 (archivio 18, «La CI passa dal mirror di Google») non è più capitato, in dieci
+  giorni; ma l'immagine si scaricava a ogni run, perché Robolectric la mette in `~/.m2`, fuori
+  dalla cache di Gradle.
+- **`PlacesViewModelTest`** rosso due volte (12 nov e 5 dic 2026) su `Dispatchers.resetMain()`:
+  il lavoro del view model torna su Main dai thread degli store mentre il test lo sta togliendo.
+
+**Quel che cambia.**
+
+- **L'immagine di Robolectric resta tra una run e l'altra** (`actions/cache`, nei tre workflow
+  che lanciano i test). La copia ha per nome l'elenco delle immagini che contiene: se ne scrive
+  una nuova solo quando i test ne hanno chiesta una che mancava, e solo dopo test passati. Un
+  ramo legge la sua o quella di `main`. Senza copia si scarica come prima, dal mirror: la cache
+  toglie quasi tutti gli scaricamenti, il mirror resta sotto.
+- **`NotificationFitRenderTest` in una JVM sua** (`:app:testDebugRenderUnitTest`, in
+  `app/build.gradle.kts`; `./gradlew test` lo lancia con gli altri). Un crash costa quella classe
+  e non la suite, e le altre classi non dividono più la JVM con quel che lascia.
+- **Il rilancio lo fa la CI, uno solo e solo per il crash** (`tools/retry_on_jvm_crash.sh`): se la
+  JVM ha lasciato il suo rapporto e nessun test è fallito, il comando gira una seconda volta. Un
+  test fallito non si rilancia mai. La run lo dice (un avviso, il riepilogo), e i rapporti della
+  JVM si caricano sempre, anche a run verde. Provato a secco con un comando finto nei sei casi
+  (passa; fallisce senza crash; crash e poi passa; crash con un test fallito; crash due volte;
+  crash con un errore di test).
+- **I tre test dei view model su thread veri** (`PlacesViewModelTest`, `AlertsViewModelTest`,
+  `TodayViewModelPushTest`, che hanno la stessa chiusura) fermano il lavoro dei view model e lo
+  aspettano prima di togliere Main (`ui/ViewModelWork.kt`).
+
+**Deviazioni da quel che era stato detto.** Il rilancio non è «di quel solo passo» ma del
+comando dei test intero: Gradle non rifà i task già riusciti, quindi rigira solo quello caduto.
+E i tre test sono corretti aspettando il lavoro, non con il tempo virtuale: girano su thread
+veri (DataStore, Room), dove un orologio finto non c'è.
+
+**Non provato in locale.** Su richiesta del committente («non eseguire compilazioni qui […] le
+proviamo direttamente su CI»), niente di questo è stato compilato sul suo PC: la prova è la run
+della PR. Da guardare lì: il task `:app:testDebugRenderUnitTest` che parte con `./gradlew test`
+e trova la sua classe, la copia delle immagini scritta e ripresa alla run dopo.
+
+**Resta aperto.** La causa del crash: la casella in «Aperto».

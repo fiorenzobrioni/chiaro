@@ -23,6 +23,7 @@ import com.callbackdev.chiaro.data.warnings.AwarenessReader
 import com.callbackdev.chiaro.data.warnings.OfficialWarningReader
 import com.callbackdev.chiaro.data.warnings.OfficialWarningStore
 import com.callbackdev.chiaro.domain.model.City
+import com.callbackdev.chiaro.ui.endWork
 import com.callbackdev.chiaro.domain.model.Coordinates
 import com.callbackdev.chiaro.domain.model.GeoFix
 import com.callbackdev.chiaro.domain.warnings.AwarenessFeed
@@ -77,6 +78,7 @@ class TodayViewModelPushTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val viewModels = mutableListOf<TodayViewModel>()
     private fun prefs(name: String) = PreferenceDataStoreFactory.create(scope = scope) { tmp.newFile(name) }
 
     private val settingsStore = SettingsStore(prefs("settings.preferences_pb"))
@@ -133,6 +135,7 @@ class TodayViewModelPushTest {
 
     @After
     fun tearDown() {
+        endWork(viewModels)
         ServiceLocator.overrideForTests()
         database.close()
         scope.cancel()
@@ -159,7 +162,7 @@ class TodayViewModelPushTest {
             },
             awareness = AwarenessReader(warningStore) { index },
             clock = clock
-        )
+        ).also { viewModels += it }
     }
 
     @Test

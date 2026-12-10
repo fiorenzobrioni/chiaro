@@ -54,6 +54,10 @@ full java.time), compile/targetSdk 36.
 - Build debug APK: `./gradlew :app:assembleDebug` (output: `app/build/outputs/apk/debug/app-debug.apk`)
 - All unit tests: `./gradlew test :app:testDebugUnitTest`
 - One module: `./gradlew :core:domain:test` — one class: `--tests "com.callbackdev.chiaro.domain.SomeTest"`
+- `NotificationFitRenderTest` runs in a JVM of its own since 10 Dec 2026 (the native crash of
+  CI's debug tests, `PLANNING.md`, «La CI che cade e passa al rilancio»): `./gradlew test` runs
+  it with the rest, by itself it is `./gradlew :app:testDebugRenderUnitTest`, and
+  `:app:testDebugUnitTest --tests` no longer finds it.
 - Lint: `./gradlew :app:lintDebug`
 - Installable minified build: `./gradlew :app:assembleRelease -PsignReleaseWithDebugKey`
 - On a machine with no system JDK, prepend `JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"`.
@@ -87,7 +91,11 @@ installable for testing (R8 breakage shows up nowhere else), and stays opt-in so
 unconfigured checkout can never produce an installable release by accident.
 
 **CI**: `.github/workflows/android-ci.yml` runs on every push. Tests and lint run *before*
-the APKs: a red suite must never produce an installable artifact.
+the APKs: a red suite must never produce an installable artifact. Since 10 Dec 2026 the unit
+tests run through `tools/retry_on_jvm_crash.sh`: when a test JVM crashes in native code and no
+test failed, they run once more, the run says so, and the JVM's report is in the
+`jvm-crash-reports` artifact (read it: the cause is still open in `PLANNING.md`). A test that
+failed is never run again. Robolectric's Android images are kept between runs (`actions/cache`).
 
 ## Design constraints (non-negotiable)
 

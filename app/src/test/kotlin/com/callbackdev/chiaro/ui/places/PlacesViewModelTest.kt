@@ -21,6 +21,7 @@ import com.callbackdev.chiaro.domain.WeatherException
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.Coordinates
 import com.callbackdev.chiaro.domain.model.GeoFix
+import com.callbackdev.chiaro.ui.endWork
 import java.io.IOException
 import java.time.Clock
 import java.time.Duration
@@ -71,6 +72,7 @@ class PlacesViewModelTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val viewModels = mutableListOf<PlacesViewModel>()
 
     private fun prefs(name: String) = PreferenceDataStoreFactory.create(scope = scope) { tmp.newFile(name) }
 
@@ -131,6 +133,7 @@ class PlacesViewModelTest {
 
     @After
     fun tearDown() {
+        endWork(viewModels)
         database.close()
         scope.cancel()
         Dispatchers.resetMain()
@@ -145,7 +148,7 @@ class PlacesViewModelTest {
             historyDao = database.weatherHistoryDao(),
             clock = clock
         )
-        return PlacesViewModel(repository, cityStore, searchHistory, provider, clock)
+        return PlacesViewModel(repository, cityStore, searchHistory, provider, clock).also { viewModels += it }
     }
 
     /** Completes when the view model tells the sheet to close. Subscribed before the tap:

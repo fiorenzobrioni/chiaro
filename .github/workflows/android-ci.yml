@@ -31,11 +31,46 @@ jobs:
           mkdir -p "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
           cp tools/maven-mirror.init.gradle.kts "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/"
 
+      # Robolectric downloads the Android image its tests run on (android-all, some 190 MB for
+      # each API level) while they run, into ~/.m2, which Gradle's cache does not hold: every
+      # run fetched it again, and a download refused failed the run before a test had started
+      # (10 Dec 2026). The folder is kept between runs instead: the newest copy is taken, this
+      # branch's or main's. Without one the images are downloaded as before, through the mirror.
+      - name: Restore Robolectric's Android images
+        id: robolectric-images
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-images-newest
+          restore-keys: robolectric-images-
+
       # Before the APKs on purpose: a red suite must not produce an artifact
       # someone could install and trust. `test` covers every module, which since
       # Fase 0 means the 248 tests the engines arrived with.
+      # Through `tools/retry_on_jvm_crash.sh` (10 Dec 2026): the debug tests died nine times in
+      # six weeks with a crash in native code, no test failed, green on a re-run by hand. The
+      # script takes that one re-run by itself, only when the JVM left its crash report and no
+      # test failed, and says so on the run.
       - name: Unit tests
-        run: ./gradlew test :app:testDebugUnitTest
+        run: bash tools/retry_on_jvm_crash.sh ./gradlew test :app:testDebugUnitTest
+
+      # The copy is named after the images it holds, so one is written only when the tests asked
+      # for an image the restored copy did not have (a new API level, a new Robolectric), and
+      # only after tests that passed on it.
+      - name: Name Robolectric's Android images
+        id: robolectric-held
+        run: |
+          images="$HOME/.m2/repository/org/robolectric/android-all-instrumented"
+          if [ -d "$images" ]; then
+            echo "key=robolectric-images-$(ls "$images" | sort | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Keep Robolectric's Android images
+        if: steps.robolectric-held.outputs.key != '' && steps.robolectric-held.outputs.key != steps.robolectric-images.outputs.cache-matched-key
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric-held.outputs.key }}
 
       - name: Lint
         run: ./gradlew :app:lintDebug
@@ -74,6 +109,18 @@ jobs:
           path: app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: error
           retention-days: 90
+
+      # A JVM that crashes in native code writes its own report where it ran: the one place
+      # that names the library and the call. Kept whatever the outcome, since a crash retried
+      # by the unit tests' step leaves the run green.
+      - name: Upload JVM crash reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: jvm-crash-reports
+          path: '**/hs_err_pid*.log'
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Upload reports on failure
         if: failure()
