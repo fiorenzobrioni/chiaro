@@ -415,15 +415,19 @@ private fun StaleLine(content: TodayUiState.Content, palette: WidgetPalette) {
  * A quiet morning that still changes (committente, 9 dic 2026) says its turn after that same
  * word, which the hero prints on a line of its own and this card has nowhere else: «Velato,
  * nuvoloso in serata» ([Headline.Calm.sayingNow]). Until then the turn took the word's place,
- * and «In parole», with no icon, said nothing of the sky right now.
+ * and «In parole», with no icon, said nothing of the sky right now. A quiet evening or morning
+ * of ground frost says the frost the same way (10 dic 2026): «Sereno, brina stanotte».
  */
-internal fun sentence(context: Context, content: TodayUiState.Content, units: UnitSettings): String =
-    brief(context, (content.headline as? Headline.Calm)?.sayingNow() ?: content.headline, units)
-        ?: context.getString(WeatherText.condition(content.report.current.condition.wmoCode))
+internal fun sentence(context: Context, content: TodayUiState.Content, units: UnitSettings): String {
+    val now = content.report.current.condition.wmoCode
+    return brief(context, (content.headline as? Headline.Calm)?.sayingNow(now) ?: content.headline, units)
+        ?: context.getString(WeatherText.condition(now))
+}
 
 /** The day's headline in its brief register, null on a quiet day: [sentence] without its
  * fallback, for a card that already prints the sky's word elsewhere and would say it twice
- * (the window's weather line, «20° · Velato»): a quiet morning's turn without the word too. */
+ * (the window's weather line, «20° · Velato»): a quiet morning's turn, or a ground frost,
+ * without the word too. */
 internal fun headline(context: Context, content: TodayUiState.Content, units: UnitSettings): String? =
     brief(context, content.headline, units)
 

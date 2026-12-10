@@ -147,7 +147,10 @@ accounts and tracking, that works offline with the last data it managed to fetch
    05:00"), never at breakfast 21 hours early; tomorrow's umbrella and heat wait for the peak as
    well. A quiet morning whose sky still turns says how, without the stretch the hero already
    shows: "Mostly clear from the afternoon, high of 8° around 13:00"; a widget, which prints no
-   word for the sky, says it first: "Cloudy, mostly clear from the afternoon".
+   word for the sky, says it first: "Cloudy, mostly clear from the afternoon". A morning whose
+   ground is frozen under an air above zero opens with that (10 Dec 2026): "Ground frost this
+   morning, mostly clear from the afternoon", with the high in the turn's place on a day that
+   holds one sky, and on a widget "Clear, ground frost this morning".
 3. **Every number says what to do with it.** UV 7 is not a number, it is "burns in about 25 minutes,
    wear something". AQI 112 is "fine for a walk, not for a run". This is the mainstream inversion of
    the series' evidence rule: tweather ships the arithmetic with the verdict, Chiaro ships the

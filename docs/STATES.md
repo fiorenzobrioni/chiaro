@@ -533,17 +533,37 @@ How the screens say it is §7's.
 - **The morning's frost is said in the quiet evening's sentence** (Fase 19.3, 1–2 Dec 2026,
   committente; §6). Where the air itself freezes, Today's sentence keeps its frost rung
   (since 9 Dec 2026, committente: the night ahead only from the day's peak and midday, «Gelo
-  stanotte, minima… verso le…» for a low before the dawn, and «Gelo verso le…» in the night the
-  reader is in or for a low after the dawn; `HeadlineEngine`). Where it does not and the ground freezes, the frost is no rung of
+  stanotte, minima… verso le…» for a low by the hour after the dawn, the night the hero's «Stanotte»
+  counts (10 Dec 2026, `Tonight.inNight`), «Gelo, più intenso verso le…» in the night the
+  reader is in, and «Gelo domattina, minima… verso le…» for a front's low later in the morning
+  (10 Dec 2026: the hour is the low's, and every form now says so, where «Gelo verso le…» read
+  as the hour the frost starts; `HeadlineEngine`). The day's peak is the first
+  hour left that prints the whole day's high, the hours gone included (10 Dec 2026): an evening
+  hour warmer than now does not put the day ahead again. Where it does not and the ground freezes, the frost is no rung of
   the ladder: it is **the second half of the quiet day's sentence, past the day's peak**, in
   tomorrow's range's place, which only repeated the week's first row: «Asciutto per i prossimi 7
-  giorni, brina stanotte» («…, ground frost tonight»: «Frost» alone is the air's), «brina
-  adesso» once it is on the ground. By day the peak keeps its place, and anything the ladder says
-  (the fog, the wind, the rain of today and tomorrow) comes first. **No hour**: the rule is
+  giorni, brina stanotte» («…, ground frost tonight»: «Frost» alone is the air's), also once
+  it is on the ground: «brina adesso», the form of 2 Dec 2026, left on 10 Dec 2026 (committente),
+  because hour by hour the grass was at zero or less 61 to 76 times in a hundred in Insubria and
+  39 to 51 on the plateau, and the night is what the rule is measured on. By day the peak keeps its place, and anything the ladder says
+  (the fog, the wind, the rain of today and tomorrow) comes first. **In the morning the frost is on**
+  (10 Dec 2026, committente), from midnight to the night's last frosty hour, it is the sentence's
+  **first half**, in the dry spell's place. The second half is how the day changes, «Brina
+  stamattina, quasi sereno dal pomeriggio», and the peak only on a day that holds one sky,
+  «Brina stamattina, massima 8° verso le 13:00»: the hero prints the high above the sentence
+  and the summaries under it, and nothing else says the turn. Until then no morning said it (the peak ahead kept its
+  place on 78 frosty winter mornings out of 78 in Insubria at 06:30). «Stamattina», never
+  «adesso»: where it is said at 06:30 the grass freezes in some hour left of the morning on 75%
+  of the winter's mornings in Insubria and 59% on the plateau, and hour by hour less. A turn that
+  brings something falling is said after the frost like any other («Brina stamattina, coperto dal
+  pomeriggio, qualche goccia in serata»); a card, with room for one clause, keeps what falls. **No hour**: the rule is
   measured on the night, and the ground often freezes right after sunset (on four frosty nights in
   ten at 18:00, seen and said alike), an hour that reads oddly and helps nobody. **Never «sui
-  vetri»**: the rule is measured on the ground (§10). The widgets' brief register leaves a quiet
-  day to the sky's state, the frost with it; the summaries say the quiet sentence or its halves.
+  vetri»**: the rule is measured on the ground (§10). The widgets say it since 10 Dec 2026, after
+  the sky's word for now as they say a morning's turn, «Sereno, brina stanotte», «Sereno, brina
+  stamattina» (the frost alone where the card prints the word on a line of its own); until then
+  their brief register left a quiet day to the sky's state, the frost with it. The summaries say
+  the quiet sentence or its halves.
   **Tomorrow's row** says it too, as the open day's last clause, «brina al mattino», and no other
   row does: the rule is measured on the night ahead and said the day before (Heidke 0.57 in
   Insubria), and from the day after the cloud and wind it reads are not measured.

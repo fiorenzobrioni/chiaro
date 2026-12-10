@@ -626,6 +626,30 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   Riaperta lo stesso giorno: è di questa PR, e il committente non l'ha ancora provata (qui sotto,
   «Le prove sul telefono, chiuse»). Provata dal committente con l'APK della CI della PR #212, e
   chiusa lo stesso giorno (qui sotto, «La frase del mattino provata sul telefono»).
+- [ ] **Il gelo dell'ora dopo l'alba e la sera che non tace, sul telefono** (qui sotto, 10 dic
+  2026, «Il gelo: l'ora dopo l'alba e il picco del giorno intero»): un pomeriggio con la minima
+  della notte nell'ora subito dopo l'alba, «Gelo stanotte, minima … verso le 08:00» e dal tramonto
+  «più intenso verso le 08:00», sull'hero e sulle card («Gelo stanotte, …°»); una sera in cui
+  l'aria risale di un grado (föhn, nubi), con la frase del gelo che resta e nessuna «massima» detta
+  di un'ora della sera.
+- [x] **Da decidere: le parole del gelo nella notte in cui si è, la brina al mattino e sulle card**
+  (qui sotto, 10 dic 2026, «Il gelo: l'ora dopo l'alba e il picco del giorno intero», «Proposto,
+  non deciso»): tre proposte della review. Decise e fatte lo stesso giorno (qui sotto, «Le parole
+  del gelo, la brina del mattino e la brina sulle card»).
+- [ ] **Le parole del gelo, la brina del mattino e sulle card, sul telefono** (qui sotto, 10 dic
+  2026, «Le parole del gelo, la brina del mattino e la brina sulle card»): dopo mezzanotte «Gelo,
+  più intenso verso le …», sull'hero e sulle card, e quanto è lunga sulle 4×1; una mattina di
+  brina con l'aria sopra zero, «Brina stamattina, massima … verso le …» sull'hero fino all'ultima
+  ora di brina e poi la frase di prima, e con un cielo che cambia «Brina stamattina, … dal
+  pomeriggio» senza la massima (qui sotto, «Le due scelte lasciate al committente»); «Sereno,
+  brina stamattina» sulle card, «Brina stamattina» sulla «Finestra» con il meteo dell'ora, e il
+  riassunto del mattino con la stessa frase dell'hero; una sera di brina, «… brina stanotte»
+  sull'hero anche con la brina già a terra, e «Sereno, brina stanotte» sulle card; un fronte con
+  la minima a metà mattina, «Gelo domattina, minima … verso le …».
+- [x] **Da decidere: «brina adesso» la sera, e il cambio del cielo nel mattino di brina** (qui
+  sotto, 10 dic 2026, «Le parole del gelo, la brina del mattino e la brina sulle card», «Lasciato
+  al committente»): due scelte proposte. Decise e fatte lo stesso giorno (qui sotto, «Le due
+  scelte lasciate al committente: sempre «brina stanotte», e il cambio dopo la brina»).
 - [ ] **Le prove con TalkBack, sul telefono** (qui sotto, 9 dic 2026, «Le prove sul telefono,
   chiuse»; restano fuori dalle prove fatte, il committente per ora non riesce a farle): sulle card a
   una riga e sul 4×2 con le ore il nome si legge per primo, poi il numero, poi la frase (dalla
@@ -1720,3 +1744,198 @@ Il committente ha provato sul telefono, con l'APK della CI della PR #212, la fra
 gelo della sera, la parola di adesso sulle card e le correzioni della review («Ho provato. Chiudi la
 prova sul telefono»): la casella in «Aperto» è chiusa. Delle prove sul telefono resta aperta solo
 quella con TalkBack. Poi l'unione a `main`.
+
+## Il gelo: l'ora dopo l'alba e il picco del giorno intero (committente, 10 dic 2026)
+
+**La richiesta.** Una review completa delle regole con cui «Gelo» e «Brina» arrivano alla frase
+dell'hero di Oggi e ai widget, un parere («le ritieni corrette?») e un confronto con Apple e
+Google. Poi: «Correggi i punti 1 e 2 e esponimi le tue proposte per i punti 3, 4 e 5».
+
+**Come è stata contata.** Le regole lette nel codice (`HeadlineEngine`, `HeadlineText`,
+`MorningFrost`, `Tonight`, `NowWidget.sentence`) e rifatte in Python sull'archivio della brina che
+c'è già (`tools/measurements/frost-2025-10-01-2026-11-30.json.gz`, la previsione del giorno stesso,
+27 stazioni, zero chiamate), ora per ora, come se la frase fosse letta alle HH:30. Gli script sono
+di lavoro e non stanno nel repository: i numeri qui sotto sono i loro, non del motore Kotlin.
+L'Insubria prima, le altre fasce nello stesso verso.
+
+**Cosa regge.** Quando la frase dice «Gelo» l'aria osservata è scesa sotto zero in 67 notti su 71
+dell'inverno in Insubria (94%). Il cancello del 9 dic 2026 (il picco e mezzogiorno) fa dire «Gelo
+stanotte» entro le 14:30 in 70 sere su 71. Il numero non è mai detto due volte.
+
+**Punto 1, corretto: «stanotte» finiva all'alba, la riga dell'hero un'ora dopo.** `Tonight` conta
+nella notte l'ora dopo l'alba («dove il freddo tocca il fondo»), `HeadlineEngine.beforeDawn` si
+fermava all'alba. Una notte serena ha il minimo proprio lì: letto alle 15:30, il minimo cadeva
+nell'ora dopo l'alba in 7 sere di gelo su 71 d'inverno e in 9 su 27 d'autunno in Insubria (16% e
+31% sull'altopiano, una su due in primavera), e la frase era «Gelo verso le 08:00» alle due del
+pomeriggio, senza notte e senza minima, sotto un hero che dal tramonto stampava «Stanotte −2°» di
+quella stessa ora: il caso di Cavenago del 9 dic 2026 da un'altra porta. **Ora un solo confine**,
+`Tonight.inNight`, per la riga dell'hero e per la frase: «Gelo stanotte, minima −2° verso le
+08:00», e dal tramonto «più intenso verso le 08:00». Il minimo di un fronte più tardi nel mattino
+(dall'1 al 4% in Insubria) resta all'ora sola, come deciso il 9 dic 2026 («La review della frase
+del mattino», punto 3), che questa sezione cambia solo nel confine: dall'alba all'ora dopo.
+
+**Punto 2, corretto: il picco del giorno era letto sulle sole ore rimaste.** `todaysPeak` prendeva
+la massima delle ore da adesso a mezzanotte: la sera, un'ora di un grado più calda di adesso (un
+föhn, le nubi che arrivano) tornava a essere «il picco», il giorno tornava avanti, e per quell'ora
+«Gelo stanotte» taceva; la frase tranquilla al suo posto avrebbe detto «massima 4° verso le 22:00»
+di un giorno arrivato a 8° (letto nel codice, non visto a schermo). Contato: 8 sere di gelo su 71
+d'inverno e 5 su 27 d'autunno in Insubria, 17 su 104 nelle valli, quasi tutte dopo le 16:00. **Ora
+la massima è del giorno intero**, le ore passate comprese (`WeatherReport.hoursSoFar`), e il picco
+è la prima ora rimasta che la stampa; se nessuna la stampa il picco è alle spalle. Dopo: 1 su 71 e
+0 su 27 in Insubria, 5 su 104 nelle valli (quel che resta è un pomeriggio che scende e risale alla
+sua massima, dove il picco è davvero ancora avanti). Vale per tutto quello che gira su `dayAhead`:
+l'ombrello e il caldo di domani, il campo di domani, la brina, il cambio della mattina.
+- **Non «la prima ora del giorno che stampa la massima»**, scartata: una notte mite che stampa lo
+  stesso numero del pomeriggio (7,6° all'una, 8,0° alle 15:00) avrebbe messo il giorno alle spalle
+  alle otto del mattino.
+- **Quel che cambia al mattino**: un giorno che ha avuto la massima nella notte (un fronte) non
+  dice più «massima 5° verso le 14:00» del rimbalzo del pomeriggio, che contraddiceva il «Massima
+  6°» dell'hero: alle 08:30 succede nell'1% delle mattine in Insubria, fino al 3% nelle valli.
+- **Un report senza ore passate** (letto a mezzanotte, o un test) si legge come prima.
+
+**Proposto, non deciso** (i punti 3, 4 e 5 della review; la casella in «Aperto»):
+3. **«Gelo verso le 06:00» si legge come un inizio**, come «Nebbia verso le…», ed è l'ora della
+   minima: nella notte in cui si è, l'ora detta cade due ore o più dopo la prima ora sotto zero nel
+   45% delle volte d'inverno in Insubria (24 su 37 alle 00:30).
+4. **«Brina adesso» al mattino non esce**: 0 volte su 78 mattine d'inverno con la brina sul suolo
+   alle 06:30 secondo la regola, perché il picco è avanti e tiene il posto (STATES §7, «By day the
+   peak keeps its place»). Contato per la proposta: dove la regola dice il suolo gelato nell'ora,
+   l'erba era a 0 °C o meno in quell'ora o nella seguente in 58 mattine su 78 d'inverno in
+   Insubria alle 06:30 (74%; 79% alle 07:30; 73% d'autunno), nell'83% nelle valli e nel 56%
+   sull'altopiano: «adesso» è una parola forte per un'ora, «stamattina» regge meglio.
+5. **La brina non arriva alle card**, ed è spesso un gelo vero: nelle notti dette «brina» l'aria
+   osservata è scesa sotto zero nel 45% dei casi d'inverno in Insubria (57 su 128; l'osservato è la
+   minima dell'ora, e Stabio e Magadino sono conche fredde: un'indicazione, non una misura).
+
+**Apple e Google, solo come confronto.** Nessuna delle due ha una parola né una regola per il gelo
+o la brina: il gelo arriva come numero (la minima) o come allerta ufficiale, in cima alla pagina,
+dove il paese la fornisce. Chiaro dice di più, con una regola misurata.
+
+**Dove sta scritto.** `HeadlineEngine` (`inTheNight`, `todaysPeak`, `dayAhead`), `Tonight.inNight`,
+`HeadlineEngineTest`; STATES §7, DESIGN §8.1, il CHANGELOG. Le stringhe non cambiano.
+
+**Come è stato verificato.** Tre test nuovi del motore (`HeadlineEngineTest`): un minimo alle
+08:00, minuti dopo l'alba di Brianza, è «stanotte» e con la minima dell'hero non ripete il numero;
+la sera di Cavenago con 4,5° alle 22:00 sopra i 3° delle 20:00 non riapre il giorno (e senza le
+ore passate sì, come prima); una notte mite che stampa la massima del pomeriggio non mette il
+picco alle spalle, un fronte con la massima a mezzanotte sì. Il minimo di un fronte alle 09:00
+resta senza «stanotte», con il suo test del 9 dic 2026. La suite intera e il lint, verdi. Il
+riconteggio in Python sull'archivio, con le due regole nuove: i numeri scritti sopra. Le immagini
+del README non sono rigenerate: nella registrazione di Milano (23 novembre, 09:40) la massima del
+giorno è alle 14:00–15:00, davanti, nessuna ora passata la supera e nessuna ora gela. Da provare
+sul telefono: la casella in «Aperto».
+
+**Il registro ha passato le ~1 000 righe** (dal 7 dic 2026): l'archivio 21 è da fare, come passo
+suo («Come è fatto»).
+
+## Le parole del gelo, la brina del mattino e la brina sulle card (committente, 10 dic 2026)
+
+**La richiesta.** Dopo le due correzioni qui sopra: «Sì, implementa tutte e tre le proposte», cioè
+i punti 3, 4 e 5 della review. E una regola per il lavoro: dove una scelta dipende da una decisione
+del 9 dic 2026 e la review consiglia altro, dirlo, perché le decisioni si possono cambiare:
+«l'importante è fare una scelta migliore per l'utente che utilizza l'app».
+
+**3. Le parole del gelo dicono che l'ora è della minima.** Nella notte in cui si è, «Gelo, più
+intenso verso le 06:00» al posto di «Gelo verso le 06:00», sull'hero e sulle card: la stessa ora e
+la stessa affermazione, con le parole che la sera usa già dal tramonto. La forma di prima era
+quella di «Nebbia verso le…», la cui ora è un inizio, e si leggeva così: l'aria era sotto zero due
+ore o più prima dell'ora detta nel 45% delle volte d'inverno in Insubria. Non l'ora d'inizio
+(«Gelo dalle 02:00»): esclusa il 9 dic 2026, e l'ora in cui la previsione passa lo zero si sposta
+di ore per mezzo grado (un giudizio, non una misura). **La minima di un fronte oltre l'ora dopo
+l'alba** (`Headline.Frost.tomorrowMorning`), detta il pomeriggio prima, è «Gelo domattina, minima
+−1° verso le 09:00», e sulle card «Gelo domattina, −1°»: l'ora sola, decisa il 9 dic 2026 («La
+review della frase del mattino», punto 3), alle due del pomeriggio non diceva di quale giorno. Con
+la minima sempre, anche dal tramonto, e questo è in più rispetto alla proposta: lo «Stanotte» dell'hero si ferma
+all'ora dopo l'alba e quel numero non lo stampa mai.
+
+**4. La brina del mattino in cui si è.** Da mezzanotte all'ultima ora di brina della notte in corso
+(le 10:00 al più), con l'aria che resta sopra zero, la frase tranquilla **comincia** con la brina e
+tiene il picco: «Brina stamattina, massima 8° verso le 13:00» (`Headline.Calm.morningFrost`). Al
+suo posto cedono il periodo asciutto («Asciutto per i prossimi 7 giorni», «Prossima pioggia
+domani») o il cambio del cielo della mattina, che tornano quando la brina è finita. **Un cambio
+che porta qualcosa che cade resta lui**, e la brina tace: quel che cade oggi viene prima del gelo,
+nella frase tranquilla come sulla scala. Tutto quel che dice la scala viene prima, come la sera.
+- **«Stamattina», non «adesso».** Contato sull'archivio: dove la frase la dice alle 06:30, l'erba
+  gela in qualche ora rimasta del mattino in 78 mattine su 104 d'inverno in Insubria (75%; 66%
+  d'autunno), nell'84% nelle valli e nel 59% sull'altopiano; ora per ora («adesso») 74% in Insubria
+  e 56% sull'altopiano. Alle 09:30, con una sola ora rimasta, sull'altopiano scende al 36%.
+- **Quanto spesso**: alle 06:30 in 104 mattine d'inverno su 450 in Insubria (23%), quando la scala
+  tace; prima del cambio, zero.
+- **«Brina adesso» dopo mezzanotte non c'è più**: usciva solo nelle mattine piatte (il picco non
+  avanti), ed è «Brina stamattina» anche lì. Resta la sera, dalle 18:00.
+- **Cambia la decisione 4 del 9 dic 2026** («La frase del mattino e il gelo della sera»): nel
+  mattino di brina il cambio del cielo non è detto. Detto al committente, con l'alternativa.
+
+**5. La brina sulle card.** Le card dicono la brina dopo la parola del cielo di adesso, come
+dicono il cambio della mattina: «Sereno, brina stanotte» la sera (e «Sereno, brina adesso»),
+«Sereno, brina stamattina» al mattino (`Headline.Calm.sayingNow(nowCode)`, `HeadlineText.
+frostBrief`). Sulla «Finestra» con il meteo dell'ora, che la parola la scrive sopra, la brina
+sola, «Brina stanotte», **al posto della frase del cielo della notte** o del prossimo momento di
+luce: è la riga che lì dice che cosa fa il giorno, come fa già con «Gelo stanotte, −2°». Fino a
+ieri le card lasciavano la brina alla pagina dell'app (STATES §7, 2 dic 2026, che questa sezione
+cambia), e una sera di brina diceva «Sereno» e basta. Il perché: nelle notti dette «brina» l'aria
+osservata è scesa sotto zero nel 45% dei casi d'inverno in Insubria, non è una notizia minore.
+**La soglia fra gelo e brina non si tocca**: con l'aria prevista fra 0° e 1° il gelo vero c'è stato
+18 volte su 38, «Gelo» scenderebbe dal 94% di volte giuste, e il numero a schermo resterebbe +1°.
+
+**Lasciato al committente** (la casella in «Aperto»):
+- **«Brina adesso» la sera** (Fase 19.3, 2 dic 2026): ora per ora regge il 61–76% delle volte in
+  Insubria e il 39–51% sull'altopiano (l'erba a 0 °C o meno nell'ora o nella seguente). La proposta:
+  «brina stanotte» sempre, che è la notte misurata.
+- **Nel mattino di brina, il cambio del cielo o il picco.** Fatto come proposto e accettato: la
+  brina e il picco. L'alternativa: la brina e il cambio, quando c'è («Brina stamattina, quasi
+  sereno dal pomeriggio»), perché la massima l'hero la stampa già e il cambio no.
+
+**Le decisioni del 9 dic 2026, rilette.** Confermate: il picco e mezzogiorno che dividono la
+frase; il gelo della notte che viene dal pomeriggio, con «stanotte», la minima e la sua ora, e
+dal tramonto «più intenso»; l'ombrello e il caldo di domani dal picco; la parola di adesso sulle
+card prima del cambio; un cambio verso il cielo di adesso che non è un cambio; la regola della
+brina con il 6 e le parole «al mattino». Cambiate oggi, tutte dette: il confine di «stanotte»
+(dall'alba all'ora dopo), come si legge il picco (la massima del giorno intero), le parole del
+gelo nella notte in cui si è, il minimo di un fronte («domattina» con la minima), il cambio del
+cielo che nel mattino di brina cede il posto.
+
+**Dove sta scritto.** `HeadlineEngine` (`Headline.Frost.tomorrowMorning`, `Headline.Calm.
+morningFrost` e `nowCode`, `calm`), `HeadlineText` (`frostBrief`), le stringhe IT/EN
+(`headline_frost`, `headline_frost_morning`, `headline_frost_morning_brief`,
+`headline_calm_frost_morning`, la guida), `NowWidget.sentence`, `AlertNotifier.daySentence`;
+STATES §7, DESIGN §8.1 e la riga della brina, il CHANGELOG.
+
+## Le due scelte lasciate al committente: sempre «brina stanotte», e il cambio dopo la brina (committente, 10 dic 2026)
+
+**La richiesta.** Sulle due scelte lasciate aperte qui sopra («Le parole del gelo, la brina del
+mattino e la brina sulle card», «Lasciato al committente»): «ti dò l'ok per cambiarli. 1. Ok.
+2. Direi la seconda che dà più informazione. La temperatura massima è già visibile nell'hero.»
+
+**1. «Brina adesso» non c'è più.** La sera la brina è «brina stanotte» anche quando è già a terra,
+sull'hero, sulle card («Sereno, brina stanotte») e nei riassunti. Cambia la forma della Fase 19.3
+del 2 dic 2026 (`Headline.Calm.Warmth.Frost(ongoing)`, ora un oggetto senza campi; la stringa
+`headline_calm_frost_now` tolta). Il perché, contato sull'archivio: dove la frase diceva «adesso»,
+l'erba era a 0 °C o meno in quell'ora o nella seguente 19 volte su 25 alle 18:30, 27 su 44 alle
+20:30 e 31 su 44 alle 22:30 d'inverno in Insubria (61–76%), e 39–51% sull'altopiano; «stanotte» è
+la notte su cui la regola è misurata. Dopo mezzanotte resta «Brina stamattina».
+
+**2. Nel mattino di brina, dopo la brina il cambio del cielo.** Quando il giorno cambia, la
+seconda metà è il cambio e la massima non è detta: «Brina stamattina, quasi sereno dal
+pomeriggio». Quando il giorno tiene un cielo solo resta la massima: «Brina stamattina, massima 8°
+verso le 13:00». Il perché è del committente: la massima l'hero la stampa sopra la frase (e i
+riassunti nella riga sotto, «Minima …, massima …»), il cambio non lo dice nessun altro. Si perde
+l'ora del picco, che resta nelle ore.
+- **Cade l'eccezione scritta qui sopra** («un cambio che porta qualcosa che cade resta lui, e la
+  brina tace»): era la regola di quando una delle due cedeva. Ora si dicono tutte e due, la brina
+  prima perché è del mattino: «Brina stamattina, coperto dal pomeriggio, qualche goccia in
+  serata». Non è nella risposta del committente parola per parola: è la stessa scelta portata al
+  caso vicino, e gli è stata detta. Quante volte capita non è contato: l'archivio della brina
+  non ha le precipitazioni.
+- **Senza la parola del cielo di adesso** dopo la brina, anche nel riassunto del mattino: la
+  brina ha già detto il mattino.
+- **Le card non cambiano**: hanno posto per una frase dopo la parola del cielo, ed è la brina
+  («Sereno, brina stamattina»); se il cambio porta qualcosa che cade, quello («Sereno, qualche
+  goccia in serata»), come prima.
+- **Il riassunto del mattino**, se la frase intera non entra nella riga chiusa, tiene la brina
+  sola, prima del cambio o della massima soli.
+
+**Dove sta scritto.** `HeadlineEngine.calm` e `Headline.Calm` (`morningFrost` con `turn`,
+`Warmth.Frost`), `HeadlineText` (`calm`, il ramo breve), `AlertNotifier.daySentence` (l'ordine
+delle forme), le stringhe IT/EN; STATES §7, DESIGN §8.1 e la riga della brina, VISION §3, il
+CHANGELOG.

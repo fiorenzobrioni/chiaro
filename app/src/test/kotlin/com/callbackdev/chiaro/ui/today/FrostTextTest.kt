@@ -42,11 +42,22 @@ class FrostTextTest {
         assertEquals("Gelo stanotte, 0°", text(shown, brief = true))
     }
 
+    /** The hour is the low's, and the words say so (10 dic 2026): «Gelo verso le 05:00» read as
+     * the hour the frost starts, as «Nebbia verso le…» is. */
     @Test
-    fun `the night the reader is in is the hour alone`() {
+    fun `the night the reader is in says when the frost is hardest`() {
         val now = Headline.Frost(five, -0.4)
-        assertEquals("Gelo verso le 05:00", text(now))
-        assertEquals("Gelo verso le 05:00", text(now, brief = true))
+        assertEquals("Gelo, più intenso verso le 05:00", text(now))
+        assertEquals("Gelo, più intenso verso le 05:00", text(now, brief = true))
+    }
+
+    /** A front's low past the night (10 dic 2026): tomorrow morning's, and always with its
+     * number, which the hero's «Stanotte» never holds. */
+    @Test
+    fun `a low past the night is tomorrow morning's`() {
+        val nine = Headline.Frost(five.withHour(9), -1.2, tomorrowMorning = true, lowShown = true)
+        assertEquals("Gelo domattina, minima -1° verso le 09:00", text(nine))
+        assertEquals("Gelo domattina, -1°", text(nine, brief = true))
     }
 
     @Test
@@ -55,6 +66,8 @@ class FrostTextTest {
         assertEquals("Frost tonight, low of -2° around 05:00", text(Headline.Frost(five, -2.0, tonight = true)))
         assertEquals("Frost tonight, hardest around 05:00", text(Headline.Frost(five, -2.0, tonight = true, lowShown = true)))
         assertEquals("Frost tonight, -2°", text(Headline.Frost(five, -2.0, tonight = true), brief = true))
-        assertEquals("Frost around 05:00", text(Headline.Frost(five, -2.0)))
+        assertEquals("Frost, hardest around 05:00", text(Headline.Frost(five, -2.0)))
+        assertEquals("Frost tomorrow morning, low of -2° around 05:00", text(Headline.Frost(five, -2.0, tomorrowMorning = true)))
+        assertEquals("Frost tomorrow morning, -2°", text(Headline.Frost(five, -2.0, tomorrowMorning = true), brief = true))
     }
 }

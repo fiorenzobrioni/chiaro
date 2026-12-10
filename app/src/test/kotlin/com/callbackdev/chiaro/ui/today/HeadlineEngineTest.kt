@@ -285,7 +285,7 @@ class HeadlineEngineTest {
         val hours = List(20) { i -> Hour(clear, 5, tempC = if (i == 15) 1.0 else 7.0) }
         val report = clearAndCalm(report(hours))
         assertNull(HeadlineEngine.headline(report, now))
-        assertEquals(Headline.Calm.Warmth.Frost(ongoing = false), HeadlineEngine.calm(report, now)?.warmth)
+        assertEquals(Headline.Calm.Warmth.Frost, HeadlineEngine.calm(report, now)?.warmth)
         // Under cloud the same air is only cold: tomorrow's range keeps its place.
         assertFalse(HeadlineEngine.calm(clearAndCalm(report(hours), cloud = 100), now)?.warmth is Headline.Calm.Warmth.Frost)
         // Nor in a wind: the rows of the other tests carry none.
@@ -320,13 +320,65 @@ class HeadlineEngineTest {
         assertTrue(HeadlineEngine.headline(clearAndCalm(report(hours)), now) is Headline.Frost)
     }
 
+    /** In the evening a frost already on the ground is tonight's all the same (committente,
+     * 10 dic 2026): «brina adesso» held hour by hour twice in three in Insubria. */
     @Test
-    fun `a frost already on the ground is said as now`() {
-        // 06:30, a flat cold morning (no peak a degree above the hour): the 06:00 hour freezes.
-        val six = now.toLocalDate().plusDays(1).atTime(6, 0)
-        val hours = List(6) { i -> Hour(clear, 5, tempC = if (i == 0) 1.0 else 1.5) }
-        val report = clearAndCalm(report(hours, start = six))
-        assertEquals(Headline.Calm.Warmth.Frost(ongoing = true), HeadlineEngine.calm(report, six.plusMinutes(30))?.warmth)
+    fun `in the evening a frost already on the ground is still tonight's`() {
+        val six = now.withHour(18)
+        val report = clearAndCalm(report(List(16) { Hour(clear, 5, tempC = 1.0) }, start = six))
+        val calm = HeadlineEngine.calm(report, six.plusMinutes(30))!!
+        assertEquals(Headline.Calm.Warmth.Frost, calm.warmth)
+        assertFalse(calm.morningFrost)
+    }
+
+    /**
+     * The morning the frost is on (committente, 10 dic 2026): from midnight to the night's last
+     * frosty hour it is the sentence's first half, and the peak keeps the second. Until then the
+     * peak ahead kept the frost's place, and no morning said it.
+     */
+    @Test
+    fun `the morning's frost is the quiet sentence's first half, the peak after it`() {
+        // Cavenago at 07:54 under a clear, calm sky: +1° and +2° until ten, the ground under zero.
+        val morning = at(9, 7, 54)
+        val report = clearAndCalm(cavenago(morning))
+        assertNull(HeadlineEngine.headline(report, morning))
+        val calm = HeadlineEngine.calm(report, morning)!!
+        assertTrue(calm.morningFrost)
+        assertNull(calm.dry)
+        assertEquals(at(9, 13), (calm.warmth as Headline.Calm.Warmth.Peak).at)
+        // After midnight too, the night the reader is in: never «stanotte» of it.
+        val small = at(10, 0, 30)
+        val mild = cavenagoTemps.map { Hour(clear, 5, tempC = it + 1.0) }
+        val night = HeadlineEngine.calm(clearAndCalm(cavenago(small, mild)), small)!!
+        assertTrue(night.morningFrost)
+        assertFalse(night.warmth is Headline.Calm.Warmth.Frost)
+        // Under cloud the same morning is only cold.
+        assertFalse(HeadlineEngine.calm(clearAndCalm(cavenago(morning), cloud = 100), morning)?.morningFrost == true)
+    }
+
+    /** On a frosty morning whose day changes, the turn is the second half and the peak is not
+     * said (committente, 10 dic 2026): the hero prints the high, and nothing else says the turn. */
+    @Test
+    fun `the morning's frost is followed by the day's turn, in the peak's place`() {
+        val morning = at(9, 7, 54)
+        val report = clearAndCalm(cavenago(morning))
+        val sky = HeadlineEngine.calm(report, morning, todayRow = morningTurn)!!
+        assertTrue(sky.morningFrost)
+        assertEquals(morningTurn.sky, sky.turn?.sky)
+        assertNull(sky.warmth)
+        assertNull(sky.dry)
+        // What falls later is a turn like any other: the frost first, the rain after.
+        val drops = OpenDaySentence.Fall(
+            com.callbackdev.chiaro.domain.ConditionWord.RAIN, WmoCode.Phase.LIQUID,
+            OpenDaySentence.Register.LIGHT, listOf(DayPart.EVENING)
+        )
+        val wet = HeadlineEngine.calm(report, morning, todayRow = morningTurn.copy(falls = listOf(drops)))!!
+        assertTrue(wet.morningFrost)
+        assertEquals(listOf(drops), wet.turn?.falls)
+        // Past the last frosty hour the morning's sentence is the turn and the peak again.
+        val late = at(9, 10, 20)
+        val after = HeadlineEngine.calm(clearAndCalm(cavenago(late)), late, todayRow = morningTurn)!!
+        assertFalse(after.morningFrost)
     }
 
     // ------------------------------------- the day's peak divides the sentence (9 dic 2026)
@@ -399,6 +451,7 @@ class HeadlineEngineTest {
         val frost = HeadlineEngine.headline(cavenago(late), late) as Headline.Frost
         assertEquals(at(10, 5), frost.at)
         assertFalse(frost.tonight)
+        assertFalse(frost.tomorrowMorning)
         // At five it freezes: the hero's number says it, the sentence does not.
         val five = at(10, 5, 10)
         assertFalse(HeadlineEngine.headline(cavenago(five), five) is Headline.Frost)
@@ -463,6 +516,63 @@ class HeadlineEngineTest {
         val frost = HeadlineEngine.headline(inBrianza(report(temps.map { Hour(clear, 5, tempC = it) }, start = two)), two) as Headline.Frost
         assertEquals(at(10, 9), frost.at)
         assertFalse(frost.tonight)
+        // Tomorrow morning's since 10 dic 2026: the hour alone named no day.
+        assertTrue(frost.tomorrowMorning)
+    }
+
+    /**
+     * A clear night is coldest right at sunrise, and the hero's «Stanotte −1°» counts the hour
+     * after it ([Tonight.inNight]): that low is tonight's, with its number (10 dic 2026). Until
+     * then «stanotte» stopped at the dawn, and at two in the afternoon this was «Gelo verso le
+     * 08:00», of no night.
+     */
+    @Test
+    fun `a low in the hour after dawn is tonight's`() {
+        val two = at(9, 14, 0)
+        // From 14:00: 6°, a night at +1°, −1° at 08:00 on the 10th, minutes after Brianza's dawn.
+        val temps = List(22) { i -> when (i) { 0 -> 6.0; 18 -> -1.0; else -> 1.0 } }
+        val report = inBrianza(report(temps.map { Hour(clear, 5, tempC = it) }, start = two))
+        val frost = HeadlineEngine.headline(report, two, tonightLowC = -1.0) as Headline.Frost
+        assertEquals(at(10, 8), frost.at)
+        assertTrue(frost.tonight)
+        assertTrue(frost.lowShown)
+    }
+
+    /**
+     * The day's high is the whole day's, the hours gone included (10 dic 2026). Read on the hours
+     * left alone, an evening hour a degree warmer than now (a föhn, a cloud deck) was a peak
+     * again: the day went back to being ahead and «Gelo stanotte» fell silent until it passed.
+     */
+    @Test
+    fun `an evening hour warmer than now is not the day's peak again`() {
+        // Cavenago with 4.5° at 22:00 over 3° at 20:00, under a day that reached 8° at 13:00.
+        val temps = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = if (i == 15) 4.5 else t) }
+        val evening = at(9, 20, 30)
+        val left = cavenago(evening, temps)
+        // A report with no hours gone has only the evening to read, and the day begins again.
+        assertTrue(HeadlineEngine.dayAhead(left, evening))
+        val read = left.copy(hoursSoFar = report(temps.take(13), start = cavenagoStart).hourly)
+        assertFalse(HeadlineEngine.dayAhead(read, evening))
+        assertTrue((HeadlineEngine.headline(read, evening) as Headline.Frost).tonight)
+        assertFalse(HeadlineEngine.calm(read, evening)?.warmth is Headline.Calm.Warmth.Peak)
+    }
+
+    /** The peak is the first hour LEFT that prints the day's high: a mild small hour that printed
+     * the same figure does not put the afternoon behind, a midnight warmer than it does. */
+    @Test
+    fun `the hours gone decide the day's high, not where its peak is`() {
+        val eight = at(9, 8, 0)
+        fun read(left: List<Double>, gone: List<Double>) =
+            inBrianza(report(left.map { Hour(clear, 5, tempC = it) }, start = eight))
+                .copy(hoursSoFar = report(gone.map { Hour(clear, 5, tempC = it) }, start = at(9, 0)).hourly)
+        // 5° at 08:00 up to 8.0° at 15:00; 7.6° at 01:00 printed «8°» too.
+        val afternoon = List(16) { i -> if (i < 7) 5.0 + i * 0.4 else 8.0 - (i - 7) * 0.5 }
+        val mildNight = read(afternoon, gone = List(8) { i -> if (i == 1) 7.6 else 5.5 })
+        assertTrue(HeadlineEngine.dayAhead(mildNight, eight))
+        assertEquals(at(9, 15), (HeadlineEngine.calm(mildNight, eight)?.warmth as Headline.Calm.Warmth.Peak).at)
+        // A front: 6° at midnight, 3° at 08:00, 5.2° at 14:00. The day's «6°» is behind.
+        val bump = List(16) { i -> if (i == 6) 5.2 else 3.0 }
+        assertFalse(HeadlineEngine.dayAhead(read(bump, gone = List(8) { i -> 6.0 - i * 0.4 }), eight))
     }
 
     /** Before midday a flat morning is the day's: no tomorrow's range, and its turn if it has one. */
@@ -528,7 +638,7 @@ class HeadlineEngineTest {
         // The sky of now is the first hour's, clear.
         assertEquals(morningTurn.copy(skip = 1, nowCode = WmoCode.CLEAR.code), calm.turn)
         assertTrue(calm.warmth is Headline.Calm.Warmth.Peak)
-        assertTrue(calm.sayingNow().turn!!.sayNow)
+        assertTrue(calm.sayingNow(WmoCode.CLEAR.code).turn!!.sayNow)
     }
 
     /** Under «Quasi sereno», an afternoon «quasi sereno» is no turn: the quiet sentence stays. */

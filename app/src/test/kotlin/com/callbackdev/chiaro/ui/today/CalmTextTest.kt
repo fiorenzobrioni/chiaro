@@ -2,6 +2,7 @@ package com.callbackdev.chiaro.ui.today
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.callbackdev.chiaro.domain.ConditionWord
 import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.settings.UnitSettings
@@ -17,7 +18,8 @@ import org.robolectric.annotation.Config
 
 /**
  * The quiet day's sentence in words (12 ott 2026): the dry spell and the warmth, each
- * alone or both, and nothing at all in the widgets' brief register.
+ * alone or both; in the widgets' brief register only its turn (9 dic 2026) or its ground frost
+ * (10 dic 2026).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "it")
@@ -54,9 +56,60 @@ class CalmTextTest {
      * place, with no hour and never «sui vetri». */
     @Test
     fun `a frosty evening's second half is the frost`() {
-        val frost = Headline.Calm(Headline.Calm.Dry.Days(7), Headline.Calm.Warmth.Frost(ongoing = false))
+        val frost = Headline.Calm(Headline.Calm.Dry.Days(7), Headline.Calm.Warmth.Frost)
         assertEquals("Asciutto per i prossimi 7 giorni, brina stanotte", text(frost))
-        assertEquals("Brina adesso", text(Headline.Calm(null, Headline.Calm.Warmth.Frost(ongoing = true))))
+        // Alone too, and never «brina adesso» (10 dic 2026).
+        assertEquals("Brina stanotte", text(Headline.Calm(null, Headline.Calm.Warmth.Frost)))
+    }
+
+    /** The morning the frost is on (10 dic 2026): the first half; after it how the day changes,
+     * or the high on a day that holds one sky. */
+    @Test
+    fun `a frosty morning's first half is the frost`() {
+        val morning = Headline.Calm(null, Headline.Calm.Warmth.Peak(LocalDateTime.of(2026, 12, 9, 13, 0), 8.0), morningFrost = true)
+        assertEquals("Brina stamattina, massima 8° verso le 13:00", text(morning))
+        assertEquals("Brina stamattina", text(Headline.Calm(null, null, morningFrost = true)))
+        // The morning summary has no hero above its line, and says the frost first all the same.
+        assertEquals("Brina stamattina, massima 8° verso le 13:00", text(morning.sayingNow(WmoCode.CLEAR.code)))
+    }
+
+    /** A frosty morning whose sky turns (committente, 10 dic 2026): the turn after the frost, and
+     * no high, which the hero prints above the sentence. A card keeps the frost. */
+    @Test
+    fun `a frosty morning says its turn after the frost`() {
+        val sky = listOf(
+            OpenDaySentence.Sky(WmoCode.CLEAR.code, listOf(DayPart.MORNING)),
+            OpenDaySentence.Sky(WmoCode.OVERCAST.code, listOf(DayPart.AFTERNOON, DayPart.EVENING))
+        )
+        val turn = OpenDaySentence.Sentence(sky = sky, falls = emptyList(), skip = 1, nowCode = WmoCode.CLEAR.code)
+        val morning = Headline.Calm(null, null, turn, morningFrost = true)
+        assertEquals("Brina stamattina, coperto dal pomeriggio", text(morning))
+        // No word for now after the frost, on the summary either.
+        assertEquals("Brina stamattina, coperto dal pomeriggio", text(morning.sayingNow(WmoCode.CLEAR.code)))
+        assertEquals("Sereno, brina stamattina", text(morning.sayingNow(WmoCode.CLEAR.code), brief = true))
+        assertEquals("Brina stamattina", text(morning, brief = true))
+
+        // Something falling later is said after the frost too; a card, with room for one clause,
+        // keeps what falls.
+        val drops = OpenDaySentence.Fall(ConditionWord.RAIN, WmoCode.Phase.LIQUID, OpenDaySentence.Register.LIGHT, listOf(DayPart.EVENING))
+        val wet = Headline.Calm(null, null, turn.copy(falls = listOf(drops)), morningFrost = true)
+        assertEquals("Brina stamattina, coperto dal pomeriggio, qualche goccia in serata", text(wet))
+        assertEquals("Qualche goccia in serata", text(wet, brief = true))
+        assertEquals("Sereno, qualche goccia in serata", text(wet.sayingNow(WmoCode.CLEAR.code), brief = true))
+    }
+
+    /** On a card the frost comes after the sky's word for now, as a morning's turn does (10 dic
+     * 2026); alone where the card prints that word on a line of its own. */
+    @Test
+    fun `a card says the frost after the sky of now`() {
+        val evening = Headline.Calm(Headline.Calm.Dry.Days(7), Headline.Calm.Warmth.Frost)
+        assertEquals("Sereno, brina stanotte", text(evening.sayingNow(WmoCode.CLEAR.code), brief = true))
+        assertEquals("Brina stanotte", text(evening, brief = true))
+        val morning = Headline.Calm(null, peak, morningFrost = true)
+        assertEquals("Sereno, brina stamattina", text(morning.sayingNow(WmoCode.CLEAR.code), brief = true))
+        assertEquals("Brina stamattina", text(morning, brief = true))
+        // A quiet day with no frost still leaves the card to the sky's word.
+        assertNull(text(Headline.Calm(Headline.Calm.Dry.Days(7), peak).sayingNow(WmoCode.CLEAR.code), brief = true))
     }
 
     @Test
@@ -94,7 +147,7 @@ class CalmTextTest {
         assertEquals("Quasi sereno dal pomeriggio, massima 8° verso le 13:00", text(calm))
         assertEquals("Quasi sereno dal pomeriggio", text(calm, brief = true))
         // A card with no line for the sky, the morning summary: the sky of now first.
-        assertEquals("Coperto, quasi sereno dal pomeriggio, massima 8° verso le 13:00", text(calm.sayingNow()))
-        assertEquals("Coperto, quasi sereno dal pomeriggio", text(calm.sayingNow(), brief = true))
+        assertEquals("Coperto, quasi sereno dal pomeriggio, massima 8° verso le 13:00", text(calm.sayingNow(WmoCode.OVERCAST.code)))
+        assertEquals("Coperto, quasi sereno dal pomeriggio", text(calm.sayingNow(WmoCode.OVERCAST.code), brief = true))
     }
 }
