@@ -537,9 +537,9 @@ How the screens say it is §7's.
   counts (10 Dec 2026, `Tonight.inNight`), «Gelo, più intenso verso le…» in the night the
   reader is in, and «Gelo domattina, minima… verso le…» for a front's low later in the morning
   (10 Dec 2026: the hour is the low's, and every form now says so, where «Gelo verso le…» read
-  as the hour the frost starts; `HeadlineEngine`). The day's peak is the first
+  as the hour the frost starts); `HeadlineEngine`). The day's peak is the first
   hour left that prints the whole day's high, the hours gone included (10 Dec 2026): an evening
-  hour warmer than now does not put the day ahead again. Where it does not and the ground freezes, the frost is no rung of
+  hour warmer than now does not put the day ahead again. Where the air does not freeze and the ground does, the frost is no rung of
   the ladder: it is **the second half of the quiet day's sentence, past the day's peak**, in
   tomorrow's range's place, which only repeated the week's first row: «Asciutto per i prossimi 7
   giorni, brina stanotte» («…, ground frost tonight»: «Frost» alone is the air's), also once
