@@ -2,14 +2,13 @@
 // DataStore stores, inherited from tweather. Everything user-visible stays out.
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
 
 android {
     namespace = "com.callbackdev.chiaro.core.data"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 33
@@ -33,12 +32,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-        }
-    }
-
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -46,8 +39,16 @@ android {
     }
 
     sourceSets {
-        getByName("main") { java.srcDirs("src/main/kotlin") }
-        getByName("test") { java.srcDirs("src/test/kotlin") }
+        getByName("main") { java.directories.add("src/main/kotlin") }
+        getByName("test") { java.directories.add("src/test/kotlin") }
+    }
+}
+
+// Kotlin's bytecode at Java's level. AGP compiles Kotlin itself since 9 (10 dic 2026), so the
+// level is set on its compile tasks: there is no kotlin-android plugin whose block would take it.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 

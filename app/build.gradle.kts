@@ -1,13 +1,12 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
 
 android {
     namespace = "com.callbackdev.chiaro"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.callbackdev.chiaro"
@@ -81,16 +80,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-        }
-    }
-
     buildFeatures {
         compose = true
         // The Application reads VERSION_NAME for the User-Agent it hands the data
-        // layer; AGP 8 does not generate BuildConfig unless asked.
+        // layer; AGP does not generate BuildConfig unless asked.
         buildConfig = true
     }
 
@@ -101,8 +94,16 @@ android {
     }
 
     sourceSets {
-        getByName("main") { java.srcDirs("src/main/kotlin") }
-        getByName("test") { java.srcDirs("src/test/kotlin") }
+        getByName("main") { java.directories.add("src/main/kotlin") }
+        getByName("test") { java.directories.add("src/test/kotlin") }
+    }
+}
+
+// Kotlin's bytecode at Java's level. AGP compiles Kotlin itself since 9 (10 dic 2026), so the
+// level is set on its compile tasks: there is no kotlin-android plugin whose block would take it.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 

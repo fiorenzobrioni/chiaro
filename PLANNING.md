@@ -672,6 +672,13 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   di `NotificationFitRenderTest`); guardare anche se il crash è nel task del test di resa o in
   quello degli altri, che è quel che l'averlo messo a parte deve dire.
 
+- [ ] **L'APK di release dopo l'ambiente di compilazione nuovo, sul telefono** (qui sotto,
+  «L'ambiente di compilazione al livello del giorno», 10 dic 2026): l'APK di release della run di
+  `main`, installato prima di un tag. Le pagine si aprono e scorrono, i widget si ridisegnano, la
+  notifica del mattino arriva, niente di quel che era salvato è perso. Quel che si cerca è un
+  crash che ha solo la build minificata (R8 è quello di AGP 9.5; l'ultimo, di settembre, era una
+  risorsa Java caricata per nome).
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -772,3 +779,34 @@ dalla cache di build di Gradle (`FROM-CACHE`), e una run in cui nessun test gira
 nessuna immagine.
 
 **Resta aperto.** La causa del crash: la casella in «Aperto».
+
+## L'ambiente di compilazione al livello del giorno, passo 1: Gradle, AGP 9, Kotlin (committente, 10 dic 2026)
+
+**La richiesta.** «Vorrei anche portare tutti i repo […] allineati a gradle, file di progetto, sdk e
+altro consigliati da Google alla data attuale.» Il livello proposto e il via: «Ok, parti con questo
+piano e targetSdk 37 per tutti i repo». I repo sono i cinque della famiglia; in Chiaro il lavoro è
+in due passi, perché un rosso o una regressione sul telefono dica da dove viene: questo, gli
+attrezzi; il prossimo, le librerie, Robolectric e il targetSdk 37.
+
+**Quel che cambia.** Ogni numero letto quel giorno da Google Maven, Maven Central e dall'elenco di
+Gradle.
+
+- **Gradle 9.1.0 → 9.8.2.** Il jar del wrapper è quello di quella versione, preso dalla
+  distribuzione: la sua SHA-256 è quella che Gradle pubblica (`3b8a2577…`).
+- **AGP 8.13.0 → 9.5.3.** Da AGP 9 Kotlin lo compila AGP stesso: il plugin `kotlin-android` esce
+  dai tre moduli Android e dal catalogo, e il livello del bytecode di Kotlin si dà ai suoi task
+  di compilazione. Le cartelle `src/*/kotlin` si dichiarano con `directories.add`.
+- **Kotlin 2.2.20 → 2.4.21**, **KSP 2.2.20-2.0.4 → 2.3.15** (KSP non porta più nel numero la
+  versione di Kotlin).
+- **compileSdk 36 → 37.** Il targetSdk resta 36 fino al passo 2: Robolectric 4.16 non ha
+  l'immagine di Android 17, e i test girano al livello del target.
+
+**Lasciato dov'è, apposta.** **Kotlin 2.5.0** (2 dic 2026): la sua tabella delle versioni provate
+si ferma ad AGP 9.4.1 e Gradle 9.8.1, e né KSP né Hilt lo nominano ancora; alla sua prima patch.
+**Gradle 9.9.4**, l'ultima: AGP 9.5 chiede 9.6.0, AGP 9.6 chiederà 9.8.2, ed è lì che ci si ferma.
+Il bytecode resta Java 17 e il minSdk 33.
+
+**Non provato in locale.** Su indicazione del committente per questa sessione («lasciamo che
+compili sempre la CI»), niente è stato compilato sul suo PC: la prova della build, dei test e di
+lint è la run della PR. Non è la prova dell'app: l'APK di release esce da un R8 nuovo, e nessuna
+run lo avvia. Da qui la casella in «Aperto».
