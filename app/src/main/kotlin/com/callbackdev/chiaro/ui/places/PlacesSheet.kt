@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.callbackdev.chiaro.ui.components.ChiaroSheet
+import com.callbackdev.chiaro.ui.components.rowShapes
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.data.ActiveSource
 import com.callbackdev.chiaro.data.LocationSettings
@@ -283,6 +284,7 @@ private fun GpsRow(
     val enabled = location?.useGps == true
     Column {
         ListItem(
+            shapes = rowShapes(),
             leadingContent = {
                 // The pin "my position" carries everywhere else (Today's header, the
                 // guide, the widgets), in the row's own content color. The compass it
@@ -391,6 +393,7 @@ internal fun SavedAndRecents(
             recents.forEach { term ->
                 item(key = "recent:$term") {
                     ListItem(
+                        shapes = rowShapes(),
                         leadingContent = {
                             Icon(Icons.Outlined.Search, contentDescription = null)
                         },
@@ -481,6 +484,7 @@ private fun SavedRow(
         }
     ) {
         ListItem(
+            shapes = rowShapes(),
             content = { Text(place.city.name) },
             supportingContent = {
                 val where = listOfNotNull(place.city.region, place.city.country)
@@ -529,6 +533,7 @@ private fun SavedRow(
 @Composable
 private fun ResultRow(city: City, onClick: () -> Unit) {
     ListItem(
+        shapes = rowShapes(),
         content = { Text(city.name) },
         supportingContent = {
             Text(listOfNotNull(city.region, city.country).joinToString(", "))

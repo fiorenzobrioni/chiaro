@@ -46,6 +46,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.mutableIntStateOf
+import com.callbackdev.chiaro.ui.components.rowShapes
 import com.callbackdev.chiaro.ui.components.segmentShape
 import androidx.activity.compose.BackHandler
 import com.callbackdev.chiaro.data.SkySubscription
@@ -587,6 +588,7 @@ private fun SkyContent(
     // these are). Adding is the moments' title's since Fase 16.2.
     blocks.right {
         ListItem(
+            shapes = rowShapes(),
             leadingContent = {
                 Icon(
                     imageVector = Icons.Outlined.Info,
@@ -1371,6 +1373,7 @@ private fun CatalogSheet(
                     val subscribed = job.id in subscribedIds
                     val name = stringResource(SkyText.nameRes(job.id))
                     ListItem(
+                        shapes = rowShapes(),
                         // The mark goes here as well as on the agenda rows, and this is
                         // the place it earns most: the catalog is where somebody BROWSES
                         // for an event worth going out for, and a mark that only appears
@@ -1411,6 +1414,7 @@ private fun CatalogSheet(
             if (query.isBlank() && (previous != null || differsFromDefaults(subscriptions))) {
                 item {
                     ListItem(
+                        shapes = rowShapes(),
                         content = {
                             Text(stringResource(if (previous != null) R.string.sky_catalog_reset_done else R.string.sky_catalog_reset))
                         },
