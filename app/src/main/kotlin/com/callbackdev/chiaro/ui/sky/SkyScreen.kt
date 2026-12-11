@@ -46,6 +46,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.mutableIntStateOf
+import com.callbackdev.chiaro.ui.components.rowShapes
 import com.callbackdev.chiaro.ui.components.segmentShape
 import androidx.activity.compose.BackHandler
 import com.callbackdev.chiaro.data.SkySubscription
@@ -94,8 +95,9 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -586,6 +588,7 @@ private fun SkyContent(
     // these are). Adding is the moments' title's since Fase 16.2.
     blocks.right {
         ListItem(
+            shapes = rowShapes(),
             leadingContent = {
                 Icon(
                     imageVector = Icons.Outlined.Info,
@@ -593,7 +596,7 @@ private fun SkyContent(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
-            headlineContent = { Text(stringResource(R.string.sky_guide_entry_title)) },
+            content = { Text(stringResource(R.string.sky_guide_entry_title)) },
             supportingContent = {
                 Text(stringResource(R.string.sky_guide_entry_subtitle))
             },
@@ -1370,12 +1373,13 @@ private fun CatalogSheet(
                     val subscribed = job.id in subscribedIds
                     val name = stringResource(SkyText.nameRes(job.id))
                     ListItem(
+                        shapes = rowShapes(),
                         // The mark goes here as well as on the agenda rows, and this is
                         // the place it earns most: the catalog is where somebody BROWSES
                         // for an event worth going out for, and a mark that only appears
                         // once the line is already subscribed is a mark that arrives after
                         // the decision it was meant to help with (committente, Fase 28b).
-                        headlineContent = { SkyHeadline(name, job.photographic) },
+                        content = { SkyHeadline(name, job.photographic) },
                         supportingContent = { Text(stringResource(SkyText.explanationRes(job.id))) },
                         trailingContent = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1410,7 +1414,8 @@ private fun CatalogSheet(
             if (query.isBlank() && (previous != null || differsFromDefaults(subscriptions))) {
                 item {
                     ListItem(
-                        headlineContent = {
+                        shapes = rowShapes(),
+                        content = {
                             Text(stringResource(if (previous != null) R.string.sky_catalog_reset_done else R.string.sky_catalog_reset))
                         },
                         supportingContent = if (previous == null) {
@@ -1605,7 +1610,7 @@ internal fun AgendaPageSheet(
         LaunchedEffect(jobId) { onDismiss() }
         return
     }
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     var compassOpen by rememberSaveable(jobId) { mutableStateOf(false) }
     ChiaroSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         val direction = look?.let { stringResource(SkyText.bearingRes(it.bearingDeg)) }

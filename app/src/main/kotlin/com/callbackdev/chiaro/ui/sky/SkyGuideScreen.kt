@@ -42,6 +42,7 @@ import com.callbackdev.chiaro.ui.icons.WeatherIconSize
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.theme.GroupTop
 import com.callbackdev.chiaro.ui.theme.SectionBottom
+import com.callbackdev.chiaro.ui.components.rowShapes
 
 /**
  * The guide to the sky events: the index of all sixty-two, and a page for each.
@@ -166,6 +167,7 @@ private fun SkyGuideIndex(onOpen: (String) -> Unit, modifier: Modifier = Modifie
                 val job = group.jobs[index]
                 val name = stringResource(SkyText.nameRes(job.id))
                 ListItem(
+                    shapes = rowShapes(),
                     leadingContent = {
                         Icon(
                             imageVector = jobIcon(job),
@@ -176,7 +178,7 @@ private fun SkyGuideIndex(onOpen: (String) -> Unit, modifier: Modifier = Modifie
                             modifier = Modifier.size(WeatherIconSize.Sky)
                         )
                     },
-                    headlineContent = { Text(name) },
+                    content = { Text(name) },
                     supportingContent = {
                         Text(stringResource(SkyText.explanationRes(job.id)))
                     },

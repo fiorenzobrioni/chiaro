@@ -42,7 +42,9 @@ class SkyFootTest {
     private val state = MilanRecording.sky()
 
     /** The page with [pageFoot] as the shell gives it; the px between the bottom of the last
-     * row's words and the page's. */
+     * row and the page's. The row and not its words (11 dic 2026): what a row keeps under its
+     * words is Material's, 8dp until the item of Material 3 1.5 and 10 since, and the foot is
+     * the page's. */
     private fun underTheFoot(pageFoot: Dp): Float {
         compose.setContent {
             ChiaroTheme(dynamicColor = false) {
@@ -66,15 +68,15 @@ class SkyFootTest {
         list.performScrollToNode(foot)
         repeat(3) { list.performTouchInput { swipeUp() } }
         compose.waitForIdle()
-        val line = compose.onNode(foot, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val row = compose.onNode(foot).fetchSemanticsNode().boundsInRoot
         val page = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        return page.bottom - line.bottom
+        return page.bottom - row.bottom
     }
 
     private val density get() = app.resources.displayMetrics.density
 
-    /** The page's 16dp and the row's own 8dp under its words. */
-    private val margin get() = 24 * density
+    /** The page's 16dp. */
+    private val margin get() = 16 * density
 
     @Test
     fun `over the shell's bar the last row stands on the page's margin`() {

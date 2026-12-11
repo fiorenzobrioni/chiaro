@@ -4,6 +4,7 @@ import com.callbackdev.chiaro.ui.components.ChiaroSheet
 import com.callbackdev.chiaro.ui.components.TabHeader
 import com.callbackdev.chiaro.ui.components.SegmentGap
 import com.callbackdev.chiaro.ui.components.SegmentedGroup
+import com.callbackdev.chiaro.ui.components.rowShapes
 import com.callbackdev.chiaro.ui.components.segmentShape
 import com.callbackdev.chiaro.ui.theme.tabular
 import com.callbackdev.chiaro.ui.theme.balanced
@@ -865,10 +866,11 @@ private fun IdeaRow(
     iconTint: Color = Color.Unspecified
 ) {
     ListItem(
+        shapes = rowShapes(),
         leadingContent = {
             Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(RowIcon))
         },
-        headlineContent = { Text(title) },
+        content = { Text(title) },
         supportingContent = { Text(description) },
         trailingContent = {
             Icon(
@@ -2622,7 +2624,8 @@ private fun RulePlaceSheet(
 @Composable
 private fun PlaceChoice(headline: String, supporting: String?, chosen: Boolean, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(headline) },
+        shapes = rowShapes(),
+        content = { Text(headline) },
         supportingContent = supporting?.let { { Text(it) } },
         trailingContent = if (chosen) {
             {
@@ -2875,7 +2878,8 @@ private fun PlaceholderPickerSheet(
 @Composable
 private fun PlaceholderRow(name: String, onPick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(name) },
+        shapes = rowShapes(),
+        content = { Text(name) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(role = Role.Button, onClick = onPick)
     )
@@ -2906,7 +2910,8 @@ private fun VariablePickerSheet(
                     val id = group.ids[index]
                     val chosen = id == selected
                     ListItem(
-                        headlineContent = { Text(stringResource(RuleText.nameRes(id))) },
+                        shapes = rowShapes(),
+                        content = { Text(stringResource(RuleText.nameRes(id))) },
                         trailingContent = if (chosen) {
                             {
                                 Icon(

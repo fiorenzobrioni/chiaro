@@ -35,11 +35,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.callbackdev.chiaro.ui.components.ChiaroSheet
+import com.callbackdev.chiaro.ui.components.rowShapes
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.data.ActiveSource
 import com.callbackdev.chiaro.data.LocationSettings
@@ -282,6 +284,7 @@ private fun GpsRow(
     val enabled = location?.useGps == true
     Column {
         ListItem(
+            shapes = rowShapes(),
             leadingContent = {
                 // The pin "my position" carries everywhere else (Today's header, the
                 // guide, the widgets), in the row's own content color. The compass it
@@ -291,7 +294,7 @@ private fun GpsRow(
                     contentDescription = null
                 )
             },
-            headlineContent = { Text(stringResource(R.string.places_gps_title)) },
+            content = { Text(stringResource(R.string.places_gps_title)) },
             supportingContent = {
                 Text(
                     when {
@@ -329,7 +332,7 @@ private fun GpsRow(
 // -----------------------------------------------------------------------------------
 
 @Composable
-private fun SavedAndRecents(
+internal fun SavedAndRecents(
     places: List<SavedPlace>,
     recents: List<String>,
     active: ActiveSource?,
@@ -390,10 +393,11 @@ private fun SavedAndRecents(
             recents.forEach { term ->
                 item(key = "recent:$term") {
                     ListItem(
+                        shapes = rowShapes(),
                         leadingContent = {
                             Icon(Icons.Outlined.Search, contentDescription = null)
                         },
-                        headlineContent = { Text(term) },
+                        content = { Text(term) },
                         // A cross rather than the saved rows' swipe: this is the row
                         // whose removal the reader could not find, and a gesture is
                         // exactly as invisible as what was there before.
@@ -454,15 +458,15 @@ private fun SavedRow(
     val moveUp = stringResource(R.string.places_move_up)
     val moveDown = stringResource(R.string.places_move_down)
     val removeLabel = stringResource(R.string.places_remove)
-    val dismissState = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            if (value != SwipeToDismissBoxValue.Settled) onRemove()
-            true
-        }
-    )
+    // Remembered and not saved: a row that is in the list is at rest. The removal runs once
+    // the row has left the screen (`onDismiss`), so a saved state would hold «swiped away»,
+    // and the row the undo puts back would come back off the screen and be removed again.
+    val threshold = SwipeToDismissBoxDefaults.positionalThreshold
+    val dismissState = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
     SwipeToDismissBox(
         state = dismissState,
         modifier = modifier,
+        onDismiss = { onRemove() },
         backgroundContent = {
             Box(
                 modifier = Modifier
@@ -480,7 +484,8 @@ private fun SavedRow(
         }
     ) {
         ListItem(
-            headlineContent = { Text(place.city.name) },
+            shapes = rowShapes(),
+            content = { Text(place.city.name) },
             supportingContent = {
                 val where = listOfNotNull(place.city.region, place.city.country)
                     .joinToString(", ")
@@ -528,7 +533,8 @@ private fun SavedRow(
 @Composable
 private fun ResultRow(city: City, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(city.name) },
+        shapes = rowShapes(),
+        content = { Text(city.name) },
         supportingContent = {
             Text(listOfNotNull(city.region, city.country).joinToString(", "))
         },
