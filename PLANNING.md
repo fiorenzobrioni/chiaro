@@ -1242,7 +1242,10 @@ quel giorno dalle firme e oggi dai sorgenti della 1.5.0:
   cambia e che resta suo (DESIGN §6, «A list built out of `ListItem` looks right because it
   follows the platform»):
   - 12 dp e non 16 tra il disegno davanti e il testo, e prima di quel che sta in coda;
-  - 10 dp e non 12 sopra e sotto una riga di tre righe di testo (4 dp più bassa);
+  - 10 dp sopra e sotto ogni riga. Erano 12 per una riga di tre righe di testo, che ora è 4 dp
+    più bassa, e 8 per una di una o due, dove contano solo quando il contenuto supera
+    l'altezza minima della riga (56 e 72 dp): lì la riga è 4 dp più alta, per esempio coi
+    caratteri grandi;
   - un bottone in coda disposto ai suoi 40 dp e non tenuto a 48: la riga di una ricerca recente
     è alta 60 dp e non 64, la croce sta 4 dp più verso il bordo. **Il tocco resta largo 48 dp**
     (`RecentSearchRowTest`: un dito 3 dp fuori dal disegno toglie la ricerca e non la apre).
@@ -1258,6 +1261,12 @@ quel giorno dalle firme e oggi dai sorgenti della 1.5.0:
   rimette tornerebbe fuori dallo schermo e sarebbe tolto un'altra volta. `SavedPlacesSwipeTest`
   lo tiene: tolto una volta, rimesso al suo posto fermo, e uno scorrimento lasciato presto non
   toglie niente. Per il test `SavedAndRecents` è `internal`.
+
+- **`SkyFootTest` misura la riga, non le sue parole.** Chiedeva 24 dp tra le parole
+  dell'ultima riga di Cielo e il fondo della pagina: i 16 della pagina e gli 8 della riga, che
+  erano della libreria e ora sono 10 (la prima run della PR: 26 dove chiedeva 24, 74 dove
+  chiedeva 72). Il piede è della pagina: il test ora chiede i 16 dp sotto la riga, e quel che
+  la riga tiene sotto le parole non lo riguarda. Misurato su un runner: 16 e 64, come deve.
 
 ### Le immagini, prima e dopo
 
@@ -1275,7 +1284,8 @@ Le sedici schermate del README non cambiano: nessuna mostra una di queste righe.
 
 ### Come è stato verificato
 
-Su un runner: i due test nuovi e le immagini. Il resto della suite gira con la PR. Sul telefono
+Su un runner: i due test nuovi e le immagini. Il resto della suite gira con la PR: la prima
+run ha dato rossi i due di `SkyFootTest`, qui sopra, e nessun altro. Sul telefono
 resta quel che un runner non dice, in «Aperto»: il gesto vero dello scorrimento con «Annulla», e
 i fogli sotto il dito.
 

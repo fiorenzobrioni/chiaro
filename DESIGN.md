@@ -1988,9 +1988,10 @@ constants give.
 
 The same holds for what Material 3 1.5 changed in the item (11 dic 2026, when the app left
 the overload that 1.5 deprecates): 12dp and not 16 between the drawing in front and the text
-and before what stands at the end, 10dp and not 12 over and under a row of three lines, and a
-button at the end laid out at its own 40dp, whose touch is still 48dp wide
-(`RecentSearchRowTest`). They are the platform's and they stay. **One thing is ours: the
+and before what stands at the end, 10dp over and under every row (it was 8 for a row of one
+or two lines, where it counts only once the content is taller than the row's minimum, and 12
+for a row of three), and a button at the end laid out at its own 40dp, whose touch is still
+48dp wide (`RecentSearchRowTest`). They are the platform's and they stay. **One thing is ours: the
 corners are square** (`rowShapes()`). The item now rounds its container by the theme's
 extra-small corner, 4dp; this app's rows are bands as wide as what holds them, one against
 the next, and rounded they showed the ground behind in a notch at each end of every seam,
