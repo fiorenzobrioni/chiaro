@@ -18,10 +18,7 @@ import com.callbackdev.chiaro.data.AppFont
 import com.callbackdev.chiaro.data.AppPalette
 import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.data.ThemeMode
-import com.callbackdev.chiaro.data.WeatherIcons
 import com.callbackdev.chiaro.ui.components.LocalAnimatedSky
-import com.callbackdev.chiaro.ui.icons.LocalAnimatedIcons
-import com.callbackdev.chiaro.ui.icons.LocalWeatherIcons
 import com.callbackdev.chiaro.ui.shell.ChiaroRoot
 import com.callbackdev.chiaro.ui.shell.ShellDestination
 import com.callbackdev.chiaro.ui.shell.ShellTab
@@ -82,8 +79,6 @@ class MainActivity : ComponentActivity() {
                 font = settings?.font ?: AppFont.GOOGLE_SANS
             ) {
                 CompositionLocalProvider(
-                    LocalWeatherIcons provides (settings?.weatherIcons ?: WeatherIcons.FILL),
-                    LocalAnimatedIcons provides (settings?.animatedIcons ?: true),
                     LocalAnimatedSky provides (settings?.animatedSky ?: true)
                 ) {
                     ChiaroRoot(

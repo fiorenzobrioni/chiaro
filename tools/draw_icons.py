@@ -23,16 +23,13 @@ The rules of the family:
   below is measured against the surfaces of both dresses every time this runs, and the run
   fails under 3:1 (`ChiaroFamilyTest` measures the files again).
 - **Few bricks.** Sun, moon, cloud, drop, flake, bolt, veil and star: every state and every
-  mark is a composition of them and of plain strokes, so nothing lacks a drawing and nothing is
-  composed from another family's.
-- **The sky climbs in steps**, as it did (ChiaroIcons.conditionLineRes): the cloud is 0, 52%,
-  82% and 100% of itself from clear to overcast, and what falls from a closed sky falls from
-  one cloud.
+  mark is a composition of them and of plain strokes, so nothing lacks a drawing.
+- **The sky climbs in steps** (ChiaroIcons.conditionDrawing): the cloud is 0, 52%, 82% and 100%
+  of itself from clear to overcast, and what falls from a closed sky falls from one cloud.
 - **Possible is one sign fewer, and lighter**: two drops or flakes at POSSIBLE_ALPHA. That is
-  under 3:1 on the paper (measured below and printed), where the rule the composed Meteocons
-  followed was «60%, or as light as 3:1 allows». It is kept as approved; the shape says it too
-  (one sign fewer). The echo under the horizon and the two outer trails of the meteor are
-  lighter in the same way: a second sign beside a first one that holds the floor.
+  under 3:1 on the paper (measured below and printed). It is kept as approved; the shape says
+  it too (one sign fewer). The echo under the horizon and the two outer trails of the meteor
+  are lighter in the same way: a second sign beside a first one that holds the floor.
 - **A mark says its level with what the tile already says** (DESIGN §1.2): the UV is the sun
   with its number, drawn in strokes because a vector has no text; a pollen is its plant with
   four points under it, as many full as the level.
@@ -111,7 +108,7 @@ WITHIN = {
     "light": {"numeral": "#7A4A00", "shade": "#8D7BBE"},
     "dark": {"numeral": "#7A4A00", "shade": "#3B3452"},
 }
-#: The surfaces a set can meet: both dresses (DESIGN §2.5), as `IconContrastTest` reads them.
+#: The surfaces a set can meet: both dresses (DESIGN §2.5), as `ChiaroFamilyTest` reads them.
 GROUNDS = {"light": ("#FCF9F3", "#F6FAFF"), "dark": ("#16130E", "#0D141B")}
 FLOOR = 3.0
 POSSIBLE_ALPHA = 0.6
@@ -645,43 +642,6 @@ def marks():
     return out
 
 
-#: The marks whose name here is the metric's and not the drawing's it replaces.
-RENAMED = {
-    "precipitation": "mc3_raindrops", "uv": "mc3_uv_index", "pressure": "mc3_barometer",
-    "colder": "mc3_thermometer_colder", "visibility": "mc3_mist", "air": "mc3_smoke",
-    "frost": "mc3_snowflake", "blue-hour": "mc3_horizon_star",
-}
-
-
-def replaced_by_mark(name: str) -> str:
-    if name in RENAMED:
-        return RENAMED[name]
-    if name.startswith("uv-"):
-        return "mc3_uv_index_" + name[3:].replace("-", "_")
-    return "mc3_" + name.replace("-", "_")
-
-
-#: Which drawing of the family each one replaces: the id `ChiaroIcons` is keyed on, the line
-#: drawing on a light ground, so the policy that picks a drawing for a code does not move.
-REPLACES = {
-    "clear-day": "mc3_clear_day", "clear-night": "mc3_clear_night",
-    "mostly-clear-day": "mc3_sun_one_cloud_day", "mostly-clear-night": "mc3_sun_one_cloud_night",
-    "partly-cloudy-day": "mc3_sun_half_cloud_day", "partly-cloudy-night": "mc3_sun_half_cloud_night",
-    "overcast": "mc3_cloudy",
-    "veiled-day": "mc3_sun_veiled_day", "veiled-night": "mc3_sun_veiled_night",
-    "fog-day": "mc3_fog_day", "fog-night": "mc3_fog_night",
-    "drizzle": "mc3_drizzle", "rain": "mc3_rain", "rain-possible": "mc3_rain_possible",
-    "showers-day": "mc3_sun_half_cloud_rain_day", "showers-night": "mc3_sun_half_cloud_rain_night",
-    "showers-possible-day": "mc3_sun_half_cloud_rain_possible_day",
-    "showers-possible-night": "mc3_sun_half_cloud_rain_possible_night",
-    "snow": "mc3_snow", "snow-possible": "mc3_snow_possible",
-    "snow-showers-day": "mc3_sun_half_cloud_snow_day", "snow-showers-night": "mc3_sun_half_cloud_snow_night",
-    "sleet": "mc3_sleet", "freezing-rain": "mc3_freezing_rain", "freezing-drizzle": "mc3_freezing_drizzle",
-    "thunderstorm": "mc3_thunderstorms_rain", "thunderstorm-dry": "mc3_thunderstorms",
-    "not-available": "mc3_not_available",
-}
-
-
 # ---------------------------------------------------------------- the files
 
 NL = "\n"
@@ -769,47 +729,36 @@ def res_name(name: str, ground: str) -> str:
     return ("ch_" if ground == "light" else "chn_") + name.replace("-", "_")
 
 
-def table(conditions, replaces) -> str:
-    def rows(ground):
-        return NL.join(f"        R.drawable.{old} to R.drawable.{res_name(n, ground)}," for n, old in replaces.items())
-
-    by_name = NL.join(f'        "{n}" to R.drawable.{res_name(n, "light")},' for n in replaces)
-    names = NL.join("        " + ", ".join(f'"{n}"' for n in conditions[i:i + 4]) + "," for i in range(0, len(conditions), 4))
+def table(conditions, names) -> str:
+    dark = NL.join(f"        R.drawable.{res_name(n, 'light')} to R.drawable.{res_name(n, 'dark')}," for n in names)
+    by_name = NL.join(f'        "{n}" to R.drawable.{res_name(n, "light")},' for n in names)
+    states = NL.join("        " + ", ".join(f'"{n}"' for n in conditions[i:i + 4]) + "," for i in range(0, len(conditions), 4))
     return f'''package com.callbackdev.chiaro.ui.icons
 
 import com.callbackdev.chiaro.R
 
 /**
- * Chiaro's own weather icons: the {len(replaces)} drawings of the family, one per ground.
+ * Chiaro's own weather icons: the {len(names)} drawings of the family, each drawn twice.
  *
  * **Written by `tools/draw_icons.py`, never edited by hand**: the head of the tool says what
- * the family is and why. The key is the id `ChiaroIcons` has always turned on, the line drawing
- * on a light ground of the drawing each one replaces, so the policies that give a code, a
- * metric or a moment of the sky its drawing did not move.
- *
- * One variant: the reader's icon style does not choose between two of these, and none has a
- * moving twin yet.
+ * the family is and why. A drawing is named by its `ch_*` file, the one for a light ground;
+ * [darkOf] gives the `chn_*` one drawn for a dark ground.
  */
 internal object ChiaroFamily {{
 
-    /** On a light ground. */
-    val lightOf: Map<Int, Int> = mapOf(
-{rows("light")}
-    )
-
-    /** On a dark ground. */
+    /** The drawing for a dark ground, by the one for a light ground. */
     val darkOf: Map<Int, Int> = mapOf(
-{rows("dark")}
+{dark}
     )
 
-    /** The drawings by their name in the tool, on a light ground. */
+    /** The drawings by their name in the tool, for a light ground. */
     val byName: Map<String, Int> = mapOf(
 {by_name}
     )
 
     /** The names of the conditions among them: what an hour or a day can be. */
     val conditions: Set<String> = setOf(
-{names}
+{states}
     )
 }}
 '''
@@ -914,13 +863,10 @@ def main() -> int:
         return 1
 
     states = conditions()
-    assert set(states) == set(REPLACES), set(states) ^ set(REPLACES)
     others = marks()
     assert not set(states) & set(others), set(states) & set(others)
     drawn = {**states, **others}
-    replaces = {**{n: REPLACES[n] for n in states}, **{n: replaced_by_mark(n) for n in others}}
-    assert len(set(replaces.values())) == len(replaces), "two drawings replace one"
-    files = {TABLE: table(list(states), replaces)}
+    files = {TABLE: table(list(states), list(drawn))}
     for name, shapes in drawn.items():
         for ground in ("light", "dark"):
             files[RES / (res_name(name, ground) + ".xml")] = vector(name, ground, shapes)

@@ -154,8 +154,7 @@ sections are a normal size and live here alone.
   pastel shapes lit from the upper left, in the app's three colours: amber for the sun, blue for
   what falls, violet for the night. A possible rain or snow is one sign fewer, and lighter. The
   UV mark carries its number and a pollen its plant with its level in four points. They are one
-  drawing, still: «Weather icons» and «Animated icons» in the settings no longer change them.
-  The Sky tab of the bar is the same moon and stars, in one colour.
+  drawing, and still. The Sky tab of the bar is the same moon and stars, in one colour.
 
 - **The morning sentence is about the morning.** Until the warmest hour of the day the sentence
   under the temperature speaks of today; after it, of tonight and tomorrow. At breakfast it no
@@ -387,6 +386,10 @@ sections are a normal size and live here alone.
   when a short drizzle is no shower, it stays out of the way. Snow showers are as before.
 
 ### Removed
+
+- **«Weather icons» and «Animated icons» in the settings, and the icon style in a widget's
+  settings.** The weather icons are one family now, the app's own, in one variant and still:
+  there is nothing left to choose between. «Animated sky» stays where it was.
 
 - **«What changed»**, the section of Today that said how the latest update moved the days ahead.
   Measured on a summer and a winter of forecasts, a day's high moves by a degree or more from one

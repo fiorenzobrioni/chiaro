@@ -513,7 +513,7 @@ veil was measured for full white (§3.6), and the card's quiet ink, white at 75%
 **The rule.** Every stop comes down in OKLCH lightness, keeping its hue and its chroma (as much of
 it as sRGB holds there), until white reads on it at **4.8:1** (`SkyInkContrast`): the 4.6 a word is
 owed (§2.6) and a little more, because at 4.6 the brightest ground (Y 0.178) left the weather icon's
-sun at 2.9:1, and at 4.8 (Y 0.169) the sun keeps the 3:1 of §13.1. The three come down together, toward the depth the veil took them to, the scrim's own lightness (0.18), by the one
+sun at 2.9:1, and at 4.8 (Y 0.169) that sun kept its 3:1 (the sun of the family before 11 Dec 2026; the app's own stands at 2.6:1 there, declared in §13.1). The three come down together, toward the depth the veil took them to, the scrim's own lightness (0.18), by the one
 share the stop with least room needs: so the sky keeps its shape, a zenith deeper than its
 horizon. Pressed toward black instead, a clear day's zenith came out deeper than under the veil and
 a twentieth less colourful, which the depth of the scrim does not do. A stop at or under that
@@ -546,8 +546,9 @@ overcast and a wet sky (`WidgetSkyGroundTest` holds each line):
   with nearly twice its colour, and from the blue hour on it is lighter still; the night is the
   night.
 - **The price, said plainly**: the brightest ground is Y 0.169, over the veiled sky's 0.149, so more
-  of the icon family's colours fall under 3:1 there (§13.1, a declared exception); the sun does not,
-  by construction, and a test holds it.
+  of the icon family's colours fall under 3:1 there (§13.1, a declared exception). The sun of the
+  family before 11 Dec 2026 did not, by construction; the app's own sun is at 2.6:1 there, and
+  `ChiaroFamilyTest` holds it to that.
 - An overcast stays grey: it has no hue to give back, and the table says what it says.
 
 **The window's rows** (the same afternoon, from «hai verificato anche i colori del widget La
@@ -2056,135 +2057,41 @@ fade like everything else. At Today's root back belongs to the system
 
 ### 7.1 The weather moves
 
-The weather icons are Meteocons' **animated** drawings since 7 set 2026 (committente),
-and the motion is the illustrator's own: every source SVG in the family carries SMIL, and
-`tools/import_meteocons_v3.py` carries it across as an `AnimatedVectorDrawable` instead
-of dropping it. The sun turns once in 45 seconds, the moon rocks, cloud banks drift, drops
-fall in 0.7 seconds and out of step with each other, the bolt flickers. Nothing was
-invented here; a rewrite would have been a second opinion about somebody else's drawing.
-
-**The sky moves with them** (15 ott 2026, §3.5, §3.9): the canvas' clouds drift with the wind,
-its stars twinkle, its rain and snow fall, under the same rules as the icons — the system's
-animations, the page at rest — and battery saver besides, because the sky is the one moving
-thing on the screen that costs a shader a frame.
+**The sky moves; the icons do not.** The canvas' clouds drift with the wind, its stars twinkle,
+its rain and snow fall (15 ott 2026, §3.5, §3.9). The weather icons are still drawings since
+11 Dec 2026, when the family became the app's own (§13.1): the committente asked for it without
+animation for now. From 7 set 2026 to that day the conditions were the animated drawings of the
+family before, each an `AnimatedVectorDrawable` in an `ImageView` over its still twin, under a
+switch of their own, «Animated icons». The switch left with them. What that machinery was (the
+twin, the hiding while a page scrolls, the conversion of the source's animation, the tests that
+held it) is this section in the file's history before that date, for the day motion comes back.
 
 **Under a switch of its own** (committente, 10 nov 2026): **Settings → Appearance → Animated
-sky**, on as shipped, for Today's canvas and the Sky's, which are one shader.
-Until then the sky moved under «Animated icons», whose label and note spoke of icons only,
-so a reader who wanted a still sky had no way to know that switch was the one, and one who
-turned the icons off lost the sky without being told. And the two do not cost alike: the
-icons are a dozen vector loops the RenderThread plays, the sky is a shader over the whole
-canvas fifteen or thirty times a second (§3.5), and its figure on a phone is still the open
-check of that section. The switch is where a reader on an older phone holds the sky still
-and keeps the icons, or the other way round. Off, the canvas is one still frame of the same
-sky, drawn again when the sky changes, and the ribbon dragged through the hours (§4) still
-shows each hour's sky, without the glide between them.
+sky**, on as shipped, for Today's canvas and the Sky's, which are one shader: a shader over the
+whole canvas fifteen or thirty times a second (§3.5), the one moving thing on the screen, whose
+figure on a phone is still the open check of that section. The switch is where a reader on an
+older phone holds the sky still. Off, the canvas is one still frame of the same sky, drawn again
+when the sky changes, and the ribbon dragged through the hours (§4) still shows each hour's sky,
+without the glide between them.
 
-**Only the condition family moves.** A metric tile's mark labels a quantity — a barometer
-that spins forever is decoration, and §1.4 is where decoration goes. `mc3_not_available`
-does not move either, because the family has no animation for "we do not know", which is
-the right amount of motion for it. `ChiaroIcons.movingRes` returns **null** for those
-rather than a still frame dressed as a moving one, and the caller falls back.
+The switch is half the answer. The sky also holds still when the system asks for less motion,
+the same `ANIMATOR_DURATION_SCALE` every other animation in the app reads (§7), so «Remove
+animations» stops the weather too; and under battery saver, because the sky is the one moving
+thing on the screen that costs a shader a frame.
 
-Four things must all be true before an icon moves, and they are checked in this order:
+**The sky holds still while the page moves** (9 set 2026 for the icons of that day, the sky's
+rule since 15 ott 2026). For as long as a scroll is in progress, Today's list, a strip of hours
+or the pager between places (`LocalMotionPaused`), the canvas draws no new frame, so the frames
+of the scroll are the scroll's alone. The local flows down, so a strip dragged sideways could
+only speak for itself: a nested scroller reports its scroll to the page (`PageScrolls`,
+`ReportScrolling`), and the page holds its sky still while the list, the pager or any strip on
+it moves. `PageScrollsTest` holds it, including a strip that leaves mid-fling.
 
-1. the reader left **Settings → Appearance → Animated icons** on (it ships on);
-2. the system is not asking for less motion — the same `ANIMATOR_DURATION_SCALE` every
-   other animation in the app reads (§7), so «Remove animations» stops the weather too;
-3. this drawing HAS a moving sibling;
-4. this is not a Compose preview, where the `AndroidView` that hosts it renders as nothing.
+**Not while the ribbon is dragged** (committente, 10 nov 2026). A finger on the hero's ribbon
+walks the hours ahead (§4), and the canvas is redrawn at every frame of its glide (§3.5): the
+sky is the thing the finger moves.
 
-**Where it moves**: the hour strip and the week rows on Today — every condition icon the
-app draws, which is the same list. About thirteen at once in the worst case, because the
-strip is a `LazyRow` that composes what fits and the week is seven. **Not the widgets**,
-and not by choice: `RemoteViews` cannot run an `AnimatedVectorDrawable` at all.
-
-**What it costs**, and why the answer is the platform's rather than a promise made here:
-a view that is not drawn is a render node hwui does not prepare, and the animators of a
-node it does not prepare do not run. Scrolling a cell away or backgrounding the app
-therefore stops the work without a lifecycle observer of our own. (Corrected 9 set 2026:
-this paragraph used to credit `ImageView.onVisibilityAggregated` → `setVisible(false)`
-with pausing the animator set. It does call it, but the RenderThread animator's `pause()`
-and `resume()` are two TODOs in AOSP, so on that thread the call is a no-op — it is not
-being drawn that stops the work, and that is enough.)
-
-**The weather holds still while the page moves** (9 set 2026, after the device still
-reported a slight hitch with the loops on). The remaining cost was the RenderThread's:
-about fourteen vector loops re-rasterized at every vsync while the same thread moves the
-layers of the scroll. For as long as a scroll is in progress — Today's list, the hour
-strip's row, or the pager between places (`LocalMotionPaused`) — each moving icon hides
-its animated twin and shows its still drawing, which is composed underneath it at all
-times so that the first frame of a scroll composes nothing. Hidden, not paused, for the
-reason above; and not stopped, because `stop()` jumps the drawing to the loop's end frame
-(for the rain, the frame with no drops in it) and `start()` would replay from the cloud at
-every rest. When the page stops the twin is drawn again and its loop is where the clock
-puts it, because the animators run on frame time. The visible price is a change of pose
-at the two ends of a scroll: the moving drawing snaps to its still pose as the finger
-moves, and back when it stops.
-
-**The whole page holds still, whatever is moving on it** (committente, 15 ott 2026).
-`LocalMotionPaused` flows down, so a strip dragged sideways could only pause its own icons:
-with a day of the week open, dragging through its hours held that strip's weather still while
-every other icon on the page went on moving, and the drag stuttered. A nested scroller now
-reports its scroll to the page (`PageScrolls`, `ReportScrolling`), and Today holds all its
-weather still while the list, the pager or any strip on it moves. `PageScrollsTest` holds it,
-including a strip that leaves mid-fling.
-
-**And while the ribbon is dragged** (committente, 10 nov 2026). A finger on the hero's ribbon
-walks the hours ahead (§4), and for as long as it does the canvas is redrawn at every frame
-of its glide (§3.5): with the icons looping under it the page flickered. The icons hold still
-for the drag as they do for a scroll, and come back when the finger lifts. The sky does not
-hold still, being the thing the finger moves: the canvas keeps the page's own answer and only
-the paper under it is told to wait. An hour reached by the ribbon's two accessibility actions
-stays with no finger down, and the icons move under it as on a page at rest.
-
-**Why an `ImageView` and not a Compose painter** — corrected 8 set 2026. The first
-version of this section said Compose's `AnimatedImageVector` could not play an endless
-loop; it can (its parser reads `repeatCount="infinite"` and builds an infinite
-`repeatable`), and the reason it is not used is a better one: it animates by recomposing
-the vector's tree every frame and rasterizing it on the UI thread, and the UI thread is
-what a scroll needs. The platform's `AnimatedVectorDrawable` in a hardware-accelerated
-`ImageView` runs on the RenderThread (`VectorDrawableAnimatorRT`, verified in the AOSP
-source), so while the icons move the UI thread pays nothing per frame.
-
-**What the interop costs instead**, measured in the source after the strip and the page
-were reported "slightly choppy" (8 set 2026), and what was done about each:
-
-- Every `AndroidView` in a lazy list gets `View.layout()` called on every scroll frame —
-  Compose's `AndroidViewHolder` does it from `onGloballyPositioned` — and lazy items are
-  otherwise placed on layers and moved without redrawing. Inherent to the interop, small
-  per icon, left alone.
-- The drawable was `mutate()`d after `getDrawable`, which for an AVD is a second deep copy
-  of the vector tree: the private constructor already copies it for every instance
-  (`AnimatedVectorDrawableState(copy, …)` in AOSP). Removed.
-- A recycled cell threw its drawable away in `onReset` and re-inflated on reuse even when
-  the weather was the same. It now only stops the loop, and `ConditionIcon`'s
-  `MovingIconView` restarts it when the resource matches; the drawable goes in `onRelease`.
-- The strip's cells were keyed by position, so at the top of every hour all the visible
-  cells changed content and re-inflated in one frame. `HourCell.key` is the hour now.
-- The week was one lazy item, so its seven icons were inflated in the frame it entered.
-  It is seven items now, one per row, on the same 12dp rhythm the list already had, so
-  the prefetcher takes them one at a time.
-
-What remains is the animation itself: about fourteen vector caches re-rasterized on the
-RenderThread every vsync while they are on screen. That is the price of the feature, the
-one lever on it is how many move at once, and it is measured on a device, not here.
-
-**How the conversion works**, because it is the only place in the app where a file format
-was translated rather than copied. Four SMIL forms appear in the family, all linear, all
-endless: `rotate` and `translate` become a `<group>` with its pivot animating `rotation`
-or `translateX`/`translateY`; `opacity` becomes the group's paths animating `fillAlpha`
-and `strokeAlpha`; a `gradientTransform` is dropped with the gradient the importer had
-already flattened. Two things SMIL has that AVD does not:
-
-- **`additive="sum"`** stacks two transforms on one element. AVD gives a group exactly
-  one, so two transforms become two nested groups, outermost first — the order SMIL
-  multiplies them in.
-- **A negative `begin`** is a phase, not a delay: it is what makes three raindrops fall
-  out of step instead of in a chorus line. AVD's `startOffset` is the opposite, so the
-  phase is baked into the keyframes instead. An instantaneous wrap is drawn as two
-  keyframes one thousandth of a cycle apart, which under a millisecond at the family's
-  shortest loop and inside a single frame.
+**A widget's sky is a picture**: the card's bitmap, drawn when the widget is (§2.8).
 
 ---
 
@@ -2675,7 +2582,7 @@ with the bare rows.
   alle 19:15»); **the sunset's own row is folded into it** (15 ott 2026) — «fino alle 19:15»
   over «Tramonto 19:15» said one minute twice. Once the golden hour has begun its row is gone
   and the sunset is a row again. The blue hour runs to the sun at −6°, with a mark of its
-  own since 25 ott 2026 (§13.1, `horizon-star`: since 9 nov 2026 the sun dashed under the line,
+  own since 25 ott 2026 (§13.1, `blue-hour`: since 9 nov 2026 the sun dashed under the line,
   the first stars).
 - **The next moment** is marked as Alerts' next card marks its own: «Il
   prossimo, oggi · tra 6 h 20 min» at `labelLarge` in `primary` over its name (on the Sky,
@@ -2779,8 +2686,8 @@ about 190%.
 
 **8.5b The week and the open day** — **every day is a segment of the week's group** (§8.0, 15
 ott 2026): seven `surfaceContainer` segments, 2dp apart, the row inside each with 12dp of air
-at its sides and 10 above and below; still one lazy item each, so the seven moving icons arrive
-a row at a time. On a segment the range bar's empty track (and the colour the ribbon's night
+at its sides and 10 above and below; still one lazy item each, so the seven rows arrive
+one at a time. On a segment the range bar's empty track (and the colour the ribbon's night
 leans toward) is `outlineVariant`: `surfaceContainerHighest` measured 1.11:1 against
 `surfaceContainer` and the bar had no track (committente, device, when only the open day was a
 card); with `outlineVariant` it is 1.46:1 in the light theme, 1.74 in the dark, and today's disc
@@ -2801,7 +2708,7 @@ consequence is said for its sunny spells («Nelle schiarite scotta in circa 45 m
 as a promise for the whole day.
 
 **The snow line** (Fase 14.8, 28 ott 2026): «Neve oltre i 1 200 m», the glyph the snowing
-cloud (`mc3_snow`, not the flake of the centimetres above it), the height **to the hundred
+cloud (`ch_snow`, not the flake of the centimetres above it), the height **to the hundred
 metres** grouped the locale's way («1.200 m», «1,200 m»: a snow line is a band a few hundred
 metres deep, never a contour, and the hundred is what the Swiss and Italian services print).
 The number is the model's own `snowfall_height` where the model carries one; otherwise the
@@ -2818,7 +2725,7 @@ the same words (§8.17).
 §7): «Possibile qualche temporale nel pomeriggio», a fact row after what falls, with
 «Tieni d'occhio il cielo» under it (the committente's choice over «Succede circa un giorno su
 due», 19 nov 2026), and the last clause of the open day's sentence. The glyph is the storm
-cloud without rain (`mc3_thunderstorms`), the drawing of an hour the provider calls a possible
+cloud without rain (`ch_thunderstorm_dry`), the drawing of an hour the provider calls a possible
 storm; such an hour is never on a day that carries this row (the code speaks there, and the row
 is not drawn), so one drawing never says two things in one segment. The one fact with no
 number: what it says is that the air could. The part of the day as the sentence says a fall,
@@ -2904,11 +2811,11 @@ exception this makes). The glyphs are ten of the outlined **Material Icons**
 (`MetricIcons`: umbrella for the rain, snowflake, sun for the UV, air for the wind, cloud,
 drop for the humidity, gauge for the pressure, eye for the visibility, particles for the air,
 flower for the pollen), copied with their path data unchanged rather than depended on, since
-the library is thousands of glyphs for ten. Until then the eyebrow was a 34–38dp Meteocon in
+the library is thousands of glyphs for ten. Until then the eyebrow was a 34–38dp weather drawing in
 its own colours: ten drawings of ten styles side by side — a blue drop, a gauge with a red
 needle, a green plant with a badge — the loudest and least consistent thing on the page, louder
 than the values they introduced. They could not simply be tinted: a flat tint collapses a
-Meteocon into its silhouette (device, 4 set 2026, «due sembrano uguali»). The label keeps one
+coloured drawing into its silhouette (device, 4 set 2026, «due sembrano uguali»). The label keeps one
 line by budget, not by truncation: beside a 20dp glyph a tile at 360dp leaves it some 100dp,
 the widest («Qualità aria») wants 77; past that it wraps and keeps its words.
 
@@ -4475,8 +4382,6 @@ screens are now built from one kit (`WidgetConfigKit.kt`), so the five read as o
   heading over one switch, became one group, «Altro sulla card»; reset is the outlined button in
   the error colour, as in Settings.
 - **Opacity is a row** with its value in the primary ink at the end, the slider under it.
-- **The icon family follows the switch that brings it** on the text card: it is offered only once
-  the glyph is on, so it sits under the content, not above it.
 - **Notes say what the card does, not what another card does**: the text card prints the warning
   as a word, so its note no longer promises a chip; the range note names its two arrows.
 
@@ -4889,10 +4794,9 @@ ui/theme/
 Two generators sit behind those files and neither's output is hand-edited:
 `tools/gen_scheme.py` (the four schemes) and `tools/gen_vivid.py` (the vivid semantic
 tokens under §2.5's ceiling, and the sky bands under that ceiling plus §3.7's floor), both
-on the shared color arithmetic in `tools/color_math.py`. There was a third,
-`gen_vivid_icons.py`, for the `mcn_*` icon set; Fase 13 gave every style a set per ground
-and left it with nothing to generate (§13.1). The icon palette now reads the same
-arithmetic through `tools/reanchor.py`.
+on the shared color arithmetic in `tools/color_math.py`. The icons' colours are a third
+tool's, `tools/draw_icons.py` (§13.1), which measures every contour with the same arithmetic
+before it writes a file.
 
 Seven tests keep this document from rotting, in the series' habit of turning a design rule
 into something CI can fail:
@@ -4928,14 +4832,12 @@ into something CI can fail:
   the same luminances, and drift by at most 0.0112 between anchors — because the blend is
   perceptual and a midpoint between two saturated colors is not the midpoint between two
   dull ones.
-- **`AnimatedIconTest`** holds §7.1: a moving icon is the still icon (same paths in
-  the same order, same colors in the same order — the strongest thing a JVM test can say
-  about a drawing it cannot render), every `<target>` names an element the vector really
-  has, every animated property belongs to the kind of element it is aimed at, and every
-  loop is endless, positive and linear with keyframes that go forwards. Each of those
-  four fails silently on a device: an icon that simply does not move, discovered by a
-  person. It found its first defect the day it was written — two keyframes of an
-  instantaneous jump rounded onto the same instant, which is a jump that never happens.
+- **`ChiaroFamilyTest`** holds §13.1: every state the engine can say, every job of the Sky's
+  catalog and every phase of the moon has a drawing of the family on both grounds; the app
+  names every drawing the tool writes and no other weather drawing; every contour holds 3:1
+  on the surfaces of both dresses, with the declared exceptions each held to the drawings it
+  is for; and the platform's renderer, which is the widgets' and the notifications', draws
+  each file with its contour.
 - **`MotionTest`** holds §7's table and the one rule under it: the three springs are the
   three springs, and every one of them becomes the same 100 ms fade when motion is reduced.
 - **`TextScaleTest`** holds §10's two rules; **`DayRowSplitTest`** the week row's own
@@ -4950,9 +4852,10 @@ renders both palettes to an HTML sheet, reading the hexes out of the Kotlin sour
 can never drift from them. Run it and look at the result whenever a color moves: it is
 what found that the golden hour was not golden at 3°, which every contrast and
 monotonicity test in the suite had passed without complaint.
-**`tools/icon_filmstrip.py`** is the same idea for §7.1: it evaluates every animator at a
-series of instants and writes the frames out as SVG, because a test can say the rain has
-a valid animator and only a person can say the rain falls downward.
+**`ChiaroFamilyTest`** does the same for §13.1 when `CHIARO_RENDER_DIR` names a folder: it
+draws the whole family through the platform's renderer, on a light and a dark ground, at the
+board's size and at the size of an hour's cell, because a test can say a contour holds 3:1 and
+only a person can say a cloud looks like a cloud.
 
 ---
 
@@ -4999,9 +4902,8 @@ a valid animator and only a person can say the rain falls downward.
    zodiacal light is a light and not a body: it has no contour and fades from the horizon up,
    as the halo fades outwards, and the horizon and the stars hold the floor. The number of the
    UV stands on the sun's disc, the same on both grounds, and is measured against the disc:
-   `#7A4A00`, 4.34:1 on its full tone. On a widget's sky card at its brightest (Y 0.169, §2.5)
-   the sun is under the 3:1 the family it replaced kept there: contour 2.6:1, fill 2.8:1 to
-   4.1:1, by hand and not by a test, an open point for a phone at noon.
+   `#7A4A00`, 4.34:1 on its full tone. The widget's sky card is the last one, and it has a
+   paragraph of its own below.
 
    **Few bricks.** Sun, moon, cloud, drop, flake, bolt, veil and star: a state or a mark is a
    composition of them and of plain strokes, so nothing lacks a drawing. The sky climbs in
@@ -5022,575 +4924,72 @@ a valid animator and only a person can say the rain falls downward.
    Material's weight (a 2 dp line, 20 dp of drawing); the sun keeps its rays, which the
    family's sun does not have, because one colour cannot draw a halo; the bell is Material's.
 
-   **What follows is the family this one replaced.** No screen shows a drawing of it any more;
-   its files and tables stay in the repo, and its line ids are the keys `ChiaroIcons` still
-   turns on, until it leaves. It was **shipped in Fase 2, rebuilt on Meteocons v3 in Fase 13**
-   (github.com/basmilius/meteocons, MIT). Fase 2 imported **v2.0.0**, 122 drawings in
-   two styles; v3 is a different family — **519 drawings in four styles**, published as
-   an npm package and a versioned CDN instead of a repository to clone, drawn in a
-   **128-unit box** where v2 used 64, and still carrying the illustrator's own **SMIL**
-   (the Lottie build is the other road and was not taken: it wants a runtime dependency
-   for a 34dp glyph and does not run inside a Glance widget at all).
+   **The family before this one was Meteocons** (github.com/basmilius/meteocons, MIT): v2 from
+   Fase 2, v3 from Fase 13, brought in by an importer, with the drawings it lacked composed
+   from its own, in a line and a filled style, each for two grounds, the conditions animated
+   since 7 set 2026. It left the repo on 11 Dec 2026 (the committente: «togli tutto»): 4 164
+   drawables, twelve tools, four tables, eight tests, and the three choices that picked among
+   its variants, «Weather icons» and «Animated icons» in Settings and a card's own icon style
+   in a widget's. Its account, some 570 lines, is this section in the file's history before
+   that date. What it learned and still holds is said here, in the present.
 
-   **The tools are seven, and each one is a seam.** `tools/import_meteocons_v3.py` is the
-   importer of record — re-running it IS the import; `tools/svg_paths.py` holds the path
-   arithmetic and the mask conversion; `tools/reanchor.py` holds the colour rule;
-   `tools/shipped_icons.py` holds the list; `tools/compose_sun_cloud.py` composes the
-   skies the family does not have the way this app needs them (below: the mostly clear, the
-   partly cloudy and its showers, and since 17 nov 2026 the veiled);
-   `tools/compose_falls.py` composes the four the state table needed and the family lacks
-   (Fase 14.13, 27 ott 2026, below);
-   `tools/compose_sky_marks.py` composes the sky catalog's marks it does not have at all
-   (14 ott 2026, below). The Kotlin lookup tables are **generated**
-   into `ui/icons/MeteoconsSets.kt`, `ui/icons/ComposedIcons.kt`, `ui/icons/ComposedFalls.kt`
-   and `ui/icons/SkyMarks.kt`;
-   what stays
-   hand-written in `ChiaroIcons` is the policy — which weather code gets which drawing,
-   which metric gets which mark — because that is the part a person argues about.
+   **The reasons of the mapping are beside its arms** in `ChiaroIcons`, and `ConditionIconsTest`
+   and `SkyMomentIconTest` hold the table: codes 0 to 3 are four drawings a reader tells apart
+   (codes 1 and 2 shared one for three phases, and no test asked); overcast is one cloud, a
+   second behind it read as a moon, and everything that falls from a closed sky falls from
+   that cloud; a shower is the «poco nuvoloso» sky with what falls; a possible state has one
+   sign fewer and lighter; freezing rain is what falls with the crystal where the ice forms.
 
-   **Eight sky marks are composed too** (three on 14 ott 2026, review of the Sky screen,
-   point 7; the fourth on 25 ott 2026; the review of 9 nov 2026, committente: «alcune non mi
-   convincono, tipo stelle cadenti e ora blu. Verificale tutte», redrew two and added four),
-   still faces only, because nothing in the sky catalog moves. The sixty moments were read
-   against their drawings; six said the opposite of their event or could not be told from
-   another, and these are the result:
-   - **`meteor`**, the showers: a star of `star` at 45%, falling down-left with three trails
-     behind it, the sign everyone reads as a shooting star. It was `falling-stars` without
-     its moon (14 ott 2026), whose stars stood halfway along one streak across the box: in a
-     row it read as a strike-through, and at 20 px as a dash.
-   - **`horizon-star`**, the blue hours and, since 9 nov 2026, the white nights: the horizon's
-     line, the sun under it **dashed as the new moon is** (there, not seen; five dashes in the
-     sun's colour of `horizon`), and the first two stars over it. It was the dome of `horizon`
-     above the line with a star on top (25 ott 2026): it read as a pawn or a trophy, and a dome
-     above the line is the sun still above the horizon, where the blue hour is the sun −4° to
-     −6° under it. The white nights were the starry night with its moon, the opposite of
-     nights that never get dark.
-   - **`three-stars`**, full darkness and the Milky Way's core: three stars and no moon. Full
-     darkness is the astronomical night *with the moon under the horizon*, and the moon is what
-     the Milky Way's core cannot stand; both were the starry night's crescent.
-   - **`full-moonrise`**, the full moon at dusk: `moonrise` with `moon-full`'s disc in the
-     crescent's place, inside the same clip over the notched line. It was the crescent.
-   - **`lunar-eclipse`**: `moon-full` with the Earth's shadow over it in the red of the alerts
-     (`code-red`), clipped to the moon. It was the full moon itself, so «Luna piena» and
-     «Eclissi di Luna» were one picture in the list.
-   - **`zodiacal-light`**: the horizon's line, a narrow cone of light rising aslant in the
-     sun's colour, two stars. It was `horizon`, a sun with its rays (the equinoxes' drawing,
-     and nearly the sunrise's) for a light seen only in full darkness. The weakest of the six,
-     said with it: the cone can still read as a sail.
-   - **`moon-star`** (the crescent of `clear-night` at 80% with a star of `star` at 42%) and
-     **`two-stars`** (the star at 62% and 40%), unchanged, are the conjunctions, the only rows of
-     the catalog that are two things in one place. Venus and Jupiter keep the star (the
-     evening star is their name to the eye), and so do the nautical twilights.
+   **The sizes are one ladder, `ui/icons/WeatherIconSize`**: the hour strip 32dp, the week row
+   38, the agenda's and the Sky's rows 34, a page's one glyph 42, the events guide's index 51,
+   each with its measurement in that file. The order is the reading order: the strip is
+   scanned sideways, the week is read down, a line of prose leads with the smallest glyph. The
+   rungs were set on the family before, and this one fills its box alike: the ink of the 28
+   conditions is 48 units of 64 wide at the median, and the plain cloud is 32 tall where the
+   old one was 30 (measured 11 Dec 2026 on the files the tool writes). The widgets are not on
+   the ladder: a card sizes its glyph against the cell, on a leading margin of 7 to 8 units
+   of 64 for everything with a cloud and 16 for the sun's disc (its halo comes to 8.5).
 
-   The day's ladder now climbs in readable steps: the sun (golden hour), the sun on the line
-   (sunset), the sun dashed under the line with the first stars (blue hour), the star alone
-   (nautical twilight), the stars and the moon (astronomical twilight), the stars without the
-   moon (full darkness). **Since 9 nov 2026 the tool also draws** what no Meteocons drawing has
-   (the trails, the horizon's line, the dashed sun, the cone, the shadow), on two rules: a
-   stroke has the family's line (4 units in the 128 box, `horizon`'s and the streak of
-   `falling-stars`), and **no colour is invented**: each takes its colour from a family drawing
-   of the same face (the star from `star`, the line and the sun from `horizon`, the red from
-   `code-red`), which `SkyMarksTest` checks face by face.
-   Pieces are copied path for path and colour for colour from each face; only
-   `strokeWidth` is divided by the piece's scale, so a smaller star keeps the family's line
-   (`SkyMarksTest`).
+   **The graded marks, the rule in two halves** (Fase 13, and a device report of 11 set 2026):
+   a glyph may only say a level the tile already computes and already says in words (§1.2),
+   **and that a reader can actually see.** So the UV is graded per unit, because the tile
+   prints the integer, and a pollen at the four levels the tile says, with no drawing for
+   «none», which the tile does not draw. The wind is not graded: its words have five bands,
+   and the Beaufort number is said nowhere on screen. The pressure is not graded either: what
+   tells one dial from another is where a needle points, and at a tile's size that is not a
+   thing a reader sees. The details grid's eyebrows are not this family's at all (§8.6): ten
+   Material glyphs in one ink, where the level is the value's and the track's to say.
 
-   **One drawing is composed here, not imported** (12 set 2026): `sun-one-cloud-day` and
-   `-night`, which WMO code 1 takes. It is `clear-day` untouched — the same paths, the
-   same 0.92 scale, the same place — plus `cloudy`'s silhouette at 48.88% in the
-   bottom-right corner, cut out of the sun by the very mask `partly-cloudy` already
-   carries. Every piece stays its original **to the letter** and only the mask's hole is
-   computed, so `ComposedIconsTest` compares the composed file with its sources path by
-   path: that is what catches a re-import changing the drawings underneath, and it says to
-   re-run the composer rather than leaving it quietly behind. Measured: the cloud is
-   **43.1 units against partly-cloudy's 99.2** (43%; Meteocons' own `mostly-clear`, which
-   this replaces, sits at 72%, which is why it is on the shelf), the air between cloud and
-   rays is **1.80–2.45** against Meteocons' own 2.48, and the line style **re-strokes** the
-   cloud at the family's 4 units (`strokeWidth` = 4 / scale) instead of shrinking a ring to
-   2.0 beside a 3.7 sun. It is also the one drawing that is **not normalised**: no
-   `mc3scale` group, ink at **0.711** of the box against the family's 0.690, because
-   normalising it would shrink the sun and then it would not be `clear-day` any more. The
-   3% is under the family's own 0.88 extent cap. `ComposedIcons.kt` is a separate file from
-   `MeteoconsSets.kt` for the reason that makes the whole thing safe: the importer rewrites
-   that one on every run and never touches this one.
+   **The one ground the family does not clear, declared.** The widget's **Cielo** card is the
+   sky brought down in its own hues for one white ink (§2.8), and at its brightest that ground
+   is **Y 0.169**, a mid-tone: an ink clears 3:1 there only at Y ≥ 0.61 or Y ≤ 0.02, with
+   nothing in between, and most of a weather family lives between those two. On it the card
+   draws the dark ground's drawings (measured 11 Dec 2026 on the files the tool writes):
 
-   **And a second one, for WMO 2** (13 ott 2026, after the widget review):
-   `sun-half-cloud-day` and `-night`, the same untouched sun with `cloudy` at **78%**, over
-   35% of the disc and the south and south-east rays, the six others whole. It replaced
-   Meteocons' `partly-cloudy` (a full cloud, a sliver of sun in the corner) because the four
-   skies did not climb in steps: from 1 to 2 the sun went from whole to a sliver and moved
-   corner, and at the strip's 32 dp the sliver was a few pixels, so 2 read as 3. Now the
-   cloud grows 0 → 49% → 78% → 100% and the sun goes whole → whole → a third hidden → gone.
-   Each recipe has its own day and night centre (`RECIPES`): at night the cloud sits at
-   (84, 80) instead of (77, 86), where the crescent's lower horn goes under it instead of
-   poking out beside it. The composer now refuses three kinds of splinter: a ray cut
-   lengthwise (since 12 set), a ray tip left in the air between hole and cloud (`tips`, at a
-   tenth of a unit: the «quasi sereno» left one in the flat style, and its cloud moved up
-   half a unit, from y 94.5 to 94, to lose it), and a piece of crescent cut off from the
-   rest (`moon_fragments`). `partly-cloudy-day/-night` and `partly-cloudy-*-rain/-snow`
-   stay shipped and unused on screen, because the composer reads its mask, its drops and
-   its flakes from them.
+   | | light tone | full tone | contour |
+   |---|---|---|---|
+   | cloud | 4.68:1 | 3.05:1 | 1.88:1 |
+   | sun | 4.12:1 | 2.78:1 | 2.62:1 |
+   | lightning | 3.91:1 | 2.42:1 | 2.62:1 |
+   | storm cloud | 3.85:1 | 2.13:1 | 1.39:1 |
+   | drop | 3.66:1 | 1.78:1 | 2.51:1 |
 
-   **The showers are WMO 2 with what falls** (same day): `sun-half-cloud-rain-*` (80, 81) and
-   `sun-half-cloud-snow-*` (85, 86) are code 2's sun and cloud with the drops or flakes of
-   Meteocons' `partly-cloudy-*-rain/-snow` hung from the cloud's floor (`FALLS`,
-   `fall_matrix`), copied to the letter with their animations. They used to take those
-   drawings whole, the sliver of sun code 2 had just left, so beside the ladder a shower read
-   as another sky; now 2 → 80 changes one thing, the drops. The fall is at **95%** of the
-   source, a drop 11.4 units long re-stroked at 4 like the cloud: shrunk with the cloud
-   (78%) it was 9 units, and at the strip's size a shower no longer read apart from code 2.
-   In the `line` style the cloud **loses its floor**, as Meteocons' own rain clouds do
-   (`floorless`), so the drops fall out of it instead of crossing a line. The animated fall
-   ends 0.7 units lower than the family's own rain (`rain`, 132.7 of a 128 box) at 100%,
-   which is why the step is 95%: the composer refuses a fall that leaves the box further
-   than the drawings the family already ships (`fall_room`).
+   Every ramp's light tone clears the floor, so every shape is there from its lit side; only
+   the cloud's full tone does, and 9 of the family's 11 contours fall short. The sun is the
+   case a reader looks at: its contour is at 2.62:1 and its fill runs from 4.12 down to 2.78,
+   where the sun of the family before stood at 3.00, which is what `SkyInkContrast` is 4.8
+   rather than 4.6 for (§2.8). `ChiaroFamilyTest` holds the new sun to 2.6, so it cannot get
+   lighter unseen; whether 2.6 is enough at noon is a phone's to say, and it is open
+   (`PLANNING.md`, «Le icone di Chiaro»).
 
-   **The possible shower is the shower with one drop fewer, lighter** (committente, 6 Dec
-   2026; STATES §3, rule 3, and §8): `sun-half-cloud-rain-possible-*` (1080) is
-   `sun-half-cloud-rain` without its middle drop (the first and third stay, symmetric under the
-   cloud) and with the two left at the lightness of `rain-possible`, read from
-   `compose_falls.py` (`alpha_for`: 0.60 on light grounds, 0.65 on dark), their animated alpha
-   frames scaled by it (`lightened`, the same function). It is the rule the family already
-   draws a possibility by, on the sky the state belongs to: a shower of its day, a possibility
-   of its hour. On the ladder 2 → 1080 → 80 adds the drops and then their certainty, one thing
-   at a time; with `rain-possible` in its place, for the hours before it was drawn, a possible
-   shower beside a real one changed sky (the sun gone under a closed cloud) where only the
-   rain's certainty changed. `ComposedIconsTest` holds the drops to the source's paths and
-   colours to the letter, minus the middle one, and their alpha, still and moving, to
-   `rain-possible`'s in the same face. The sheet at 32, 38 and 52 dp, beside the shower and the
-   possible rain, was looked at on both grounds by day and by night.
+   Three ways out were measured in September 2026 and turned down, and the reasoning stands.
+   Putting **every** colour above the floor means a near-white family where a cloud, a
+   raindrop and a sun stop being different things. Raising the scrim needs alpha ≈ 0.93,
+   which is a black card with the memory of a sky behind it. Tinting the glyph to the card's
+   own ink is the cheap and complete fix, and **the committente turned it down on product
+   grounds: the coloured icons are much of what makes the widget worth looking at, and a
+   monochrome silhouette buys a ratio at the cost of the thing itself.**
 
-   **And «Velato», the sky the engine added on 17 nov 2026** (STATES §3, rule 6; chosen by
-   the committente on a board of candidates beside the four skies, at the strip's 32 dp and
-   the hero's 80, in the four faces): `sun-veiled-day` and `-night`, `clear-day` or
-   `clear-night` untouched, crossed by **two strokes of `haze`** — its grey in each face, its
-   line on screen (3 × 1.2202 = **3.66**, the sun's 3.68 within two hundredths), its round
-   cap — over the top of the disc, at **47 and 58** of 128 by day (48 and 59 at night),
-   staggered by 12 units (`VEILS`). **No cloud**: what covers the sky is a sheet, and the sun
-   is whole under it, as the satellite sees it in 73% of those hours. It is the only sky drawn
-   with strokes, so at 32 dp its shape tells it from the one cloud and the larger one it sits
-   between. The height is measured, not aesthetic (`ray_report`, `veil_pieces`): across the
-   middle of the disc (60/71, the first proposal) the veil kept 54% of the left level ray; at
-   50/60, 61% of the right one and a 1.8-unit crumb of ring between the strokes; at 43/54, 60–69%
-   of the upper diagonals; across the lower half it read as a sunset. At 47/58 the level rays
-   are whole and the two upper diagonals lose the tip of their inner end, across (97% kept).
-   The hole is each stroke widened by **2.2** a side (`VEIL_GAP`, a little under the cloud's
-   2.45: a stroke is thinner than a cloud, and at 2.45 the ring between the strokes turned to
-   a splinter), and the composer refuses any piece of sun or crescent smaller than a dot of
-   the line (`veil_specks`, π·1.84² = 10.6 square units; the smallest left is 15.8, the ring
-   between the strokes in the line style). The strokes **drift as `fog-day`'s upper line
-   does**, read from that file: 3 units over 3 s, the hole with them, the sun under it held
-   still. `haze` and `fog-day` are shipped already; the composer reads its strokes from the
-   first and its drift from the second.
-
-   **Four more are composed for the states the engine has and the family does not**
-   (committente, Fase 14.13, 27 ott 2026; `tools/compose_falls.py`, `ComposedFallsTest`).
-   Three pairs of states shared a drawing in a way the eye could not tell, and a verdict is a
-   glyph and a word before it is a colour (§2.3). **`freezing-rain`** (66, 67) and
-   **`freezing-drizzle`** (56, 57) are `rain` and `drizzle` untouched — same paths, same
-   scale, same place, their drops falling as in the source — with the crystal of `snowflake`
-   at **28%** under the cloud, bottom right, its ink centred at (108, 113): where the ice
-   forms, on the ground. The place is measured, not aesthetic: at x 108 the cloud's right
-   lobe ends at y 93.5 and the crystal's top, stroke included, starts at 98.4; the third drop
-   ends at x 82.2 and the crystal begins at 93.4, so the animated fall never crosses it; at
-   32% the crystal touched the lobe, left of the drops it read as a fourth drop, under them
-   the drops fell through it. The crystal is **26.8 units wide with its stroke**, 7 px in the
-   hour strip at 32 dp, 8 in the week row at 38, 11 in the widget's hero at 52, and keeps the
-   family's line (`strokeWidth` / 0.28, as the sky marks do); it rocks 6° in 3 s as
-   `snowflake` does on its own, the cloud's own tempo. Until then freezing rain drew plain
-   rain, the one danger of the table without a glyph of its own (STATES §8).
-   **`rain-possible`** (1061) and **`snow-possible`** (1071) are the clouds of `drizzle` and
-   `snow` with **one drop or flake fewer** (the middle one goes: the first and third stay,
-   symmetric) **and the two left lighter**, the possibility drawn as such; until then a 60%
-   chance and a drizzle that falls were one drawing wherever there are no words. Lighter is
-   `strokeAlpha` / `fillAlpha` on what falls, **60%, or as light as 3:1 on the ground allows
-   (§10), whichever is darker**, measured on both dresses' surfaces (§2.5): the drops go to
-   0.60 on light grounds (the floor is 0.55) and 0.65 on dark (0.62); the flakes to 0.60 on
-   dark (0.43) and only to **0.85 and 0.80 on light** (0.81 and 0.80: their blue-green sits at
-   4.2:1 at full strength), where the count says the possibility more than the colour does.
-   The source's fall animations are copied to the letter and their alpha keyframes
-   multiplied by the same lightness, because an `objectAnimator` replaces the property: a
-   drop that came back full as soon as it moved would say rain, not possibility
-   (`ComposedFallsTest` re-measures the written alpha against the real schemes). The
-   sheet at the three sizes, beside the old neighbours, is in `PLANNING.md` («14.13»).
-
-   **Overcast (WMO 3) draws `cloudy`, one cloud** (review of 12 ott 2026). Meteocons'
-   `overcast` puts a second, darker cloud over the first's shoulder, and at the strip's and
-   the week's sizes that sliver read as a crescent: «partly cloudy at night» at 13:00, beside
-   the real night glyph at 04:00.
-
-   **And so does everything that falls from a closed sky** (icon review, 13 ott 2026, after
-   the showers): drizzle, rain, sleet and snow draw Meteocons' single-cloud `drizzle`,
-   `rain`, `sleet`, `snow`, not `overcast-*`, whose back cloud was the same crescent beside
-   the drops; heavy showers (82) draw `rain` instead of `extreme-rain` (the darker double
-   cloud), and the storms draw `thunderstorms-rain` and `thunderstorms` instead of
-   `thunderstorms-day/night-*`, the sliver of sun behind a full cloud that code 2 and the
-   showers had just left. A storm is a closed sky, so it has no night variant any more,
-   like rain. The family now has two skies and no third: a whole sun or moon with a cloud
-   that grows (1, 2, 80, 85), and one cloud with what falls from it (3 to 77, 82, 95). The
-   intensity is the word's and the amount's, as it already was for heavy rain. The
-   drawings no screen names left `SHIPPED` for `PLANNED`.
-
-   **The repo carries the whole family; the APK carries the list.** All 519 drawings are
-   converted into `res/drawable`; only the ones a screen actually names appear in the
-   generated tables, and `shrinkResources` drops the rest. The cost of the ones nobody
-   draws was measured on two release builds: **64 bytes each, all of it in
-   `resources.arsc`** — the drawings themselves are gone, the resource-table entry is not.
-   Growing what ships is one line in `shipped_icons.py`, with no re-import and no network,
-   and that is the whole reason the family lives in the repo.
-
-   **Two styles, `line` and `flat`** (`WeatherIcons.LINE` / `.FILL` — the enum kept its
-   old constant because v3's `flat` IS what this app already shipped as its filled set:
-   the v2 `fill` with every gradient flattened by the importer). `fill` and `monochrome`
-   are converted too and shipped by nothing. **Flat (filled) is the default a fresh install
-   sees since 15 ott 2026** (committente; line from 6 set): the icons stand on the paper now,
-   in the hours, the week and the agenda, where the solid shapes carry their colours at a
-   glance. v3's line is not v2's: it is not a traced stroke but a filled
-   `evenOdd` ring, which Android draws natively and which needs no stroke conversion at
-   all.
-
-   **The sizes are one ladder, `ui/icons/WeatherIconSize`** — hour strip **42dp**, week
-   row **38dp**, metric tile **38dp** since 11 set 2026, timeline row **34dp** (the Sky's
-   rows too since Fase 16.2), with the **51dp** rung of the events guide's index off to the
-   side (§8.8: the Sky's own page until then) — and the
-   move to v3 did not touch them: the box went 64 → 128 but that is `viewportWidth`, and a
-   dp is a dp. The measurements behind the ladder are the ones the 8 set 2026 pass made and
-   they stand: the 56dp hour cell keeps 7dp of air per side and the week's temperature bar
-   and the timeline's prose give up 10dp apiece. **The tile rung did move**, once, on 11 set
-   2026: v3's drawings are worth looking at and were asking to be bigger. Its label budget
-   is `118 − icon` on a 360dp screen against a widest label of 76.7dp, so the ceiling is
-   **41.3dp**; 38dp leaves 3.3dp of margin, 40dp leaves 1.3, 42dp wraps. The note that stood
-   here said a fourth step would wrap the label — the arithmetic says one step fits, and the
-   arithmetic is right. What it costs is the ladder's strict order: the tile now equals the
-   week row instead of sitting under it, and a tile label beside a week row is not a
-   comparison a reader ever makes. The order of the rungs is the reading order: the strip is
-   scanned sideways and carries the most weight, the week is read down, a line of prose
-   leads with the smallest glyph.
-
-   **One tile is off the ladder, and it is aimed at a detail rather than at a drawing**:
-   UV, at **55dp** since 12 set 2026. Its glyph carries the index as a badge, and the
-   pollen glyph carries its level the same way — the same 30-unit rounded square in the
-   same 128 box — but the normalisation scales the two drawings differently (the UV sun
-   already reaches the corners and takes 0.92; the pollen sprig is compact and takes
-   1.3382), so at one box size the pollen badge is 1.45× the UV one. On a device the UV
-   number read small next to it. The only lever left at the call site is the box, so the
-   box is what moved: `38 × 1.3382 / 0.92 = 55.3`, which puts the two badges 0.6% apart.
-   What it costs is that the UV glyph is plainly the biggest thing in the details grid and
-   its header row grows 17dp, which its neighbour pays too — a pair of tiles shares one
-   height. What it does not cost is the label budget: `118 − 55` still leaves 63dp at
-   360dp for the two letters "UV". `MeteoconScaleTest` measures the two badges in the
-   shipped drawables rather than trusting the numbers in this paragraph.
-
-   **What the conversion cannot say verbatim, and what is done instead.** Each of these
-   is a departure from «use the original», and each is declared by the importer's own
-   report rather than discovered later:
-
-   - **Masks.** v3 composes its skies with SVG `<mask>`, which VectorDrawable does not
-     have. A mask that says «the whole canvas except this shape» becomes a `<clip-path>`
-     with the inner subpath **reversed**, because Android's clip applies NON-ZERO and has
-     no `fillType`. That the two are the same area is not argued, it is rasterised:
-     `tools/spike_mask_clip.py` compares the even-odd original against the non-zero
-     conversion on a 128×128 grid over every mask of all four styles — **1 345 of 1 345
-     identical, zero pixels apart**. The reversal is done on the path COMMANDS, never on
-     a flattened polyline: a reversed cubic is `P1,C2,C1,P0` and a reversed arc keeps its
-     radii and flips `sweep`. Where the mask itself MOVES — the cloud drifting while the
-     sun beneath it holds still — a group transform would drag the clip and the drawing
-     together, so the clip goes in an outer group that moves and the drawing in an inner
-     one that moves back by the same amount on the same interpolator.
-   - **Dashes, which were two problems.** A still dash (`12 9`, 112 drawings: haze, fog,
-     smoke, all of them straight lines) is **redrawn as real segments**, as v2 did, and
-     here exactly rather than approximately. A dash with its offset animated (`50`, 34
-     drawings: the wind lines) is not a dash at all but a **window running along the
-     stroke**, which Android calls `trimPathStart`/`trimPathEnd` with `trimPathOffset`
-     animated. The two have neither unit nor direction in common — SVG's offset is in
-     drawing units and moves the pattern backwards, `trimPathOffset` is a fraction and
-     moves it forwards — so the run is converted into laps of the path and animated from
-     1 to 0. One declared approximation: `trimPath` has ONE window, so where a stroke is
-     longer than the dash period (100 units; the longest measures 111) the SVG would show
-     two.
-   - **Gradients are flattened to their face colour**, as in v2 and for the same reason.
-     With line and flat this is a corner and not the style: **15 drawings out of 1 038**.
-   - **Filters are dropped** — a drop shadow on `compass*`, and VectorDrawable has none.
-     Neither line nor flat uses one at all.
-   - **A `<clipPath>` shape can carry a transform, and it has to be baked in.**
-     VectorDrawable's `<clip-path>` has no transform of its own, and hanging one on the
-     enclosing group would move the drawing along with the clip. So the matrix is cooked
-     into the coordinates (an arc keeps its radii under a rigid transform and turns its
-     axis; a non-uniform scale is refused rather than drawn wrong). Ignoring it was a
-     real defect, found on a device on 11 set 2026: the barometer's clip is a rectangle
-     rotated 45°, and without the rotation it landed in the top-left corner and **erased
-     the needle**. Twenty drawings, every `barometer*` and `compass*`, two of them
-     shipped then (only the barometer since 17 ott 2026) — and «the dial has no
-     indicator» is exactly how it was reported.
-   - **A group can be left behind**: `DROP_GROUPS`, and it is about language, never about
-     size. `compass` carries **N E S W drawn as paths**, and in Italian the west is O — the
-     same English-text-inside-an-image the `wind-direction-*` glyphs were turned down for.
-     Its `Letters` group is dropped, which also returns it to the v2 drawing (housing and
-     needle) the places row was tuned with. That row no longer draws it (17 ott 2026): the
-     housing is dark ink, gone on the dark sheet, and «my position» takes the location pin
-     it carries everywhere else, so `compass` is back in `PLANNED`.
-   - **Two drawings do not convert**: `pressure-high-alt` and `pressure-low-alt`, whose
-     mask is a Figma stroke outline applied to a single shape. Neither is shipped.
-
-   **On colour, the departure this document exists to argue: the palette is re-anchored,
-   not copied — and since Fase 13 the rule is a function, not a table.** Meteocons is
-   drawn for a neutral backdrop. On this app's paper its cloud bodies measure
-   **1.02–1.10:1** and are simply invisible; on the dark surface its near-black details
-   are. In the hour strip the icon is the only carrier of «what kind of weather» — the
-   word beside it lives in the accessibility description, not on the screen — so the marks
-   owe §10's 3:1 non-text floor. Hue is kept and **luminance** is moved, because WCAG
-   contrast is a function of luminance alone: it is the only lever that changes the ratio
-   and the one that shows least.
-
-   Two things changed with v3, and the second is a gain:
-
-   - **A family is compressed, not a colour shifted.** A cloud is three greys, and a rule
-     applied to each of them alone can swap them. Colours are grouped by hue (neutrals,
-     under 0.03 of chroma, group together) and the family is compressed whole, holding
-     still **the end that was already fine**: against a ceiling the darkest stays put and
-     the lightest comes down, against a floor the lightest stays and the darkest comes up.
-     Order and Oklab spacing survive. A colour that already cleared and that the
-     compression leaves where it was is emitted **byte-identical**, because changing a hex
-     that did not need changing is noise in a diff somebody has to read.
-   - **Each set owes ONE surface.** v2 asked a single line set to clear both, which pinned
-     every colour into `Y ∈ [0.120, 0.283]` — correct arithmetic, muted result, and the
-     reason that set's sun was a bronze. There are now four sets picked by style and
-     ground — `mc3_`/`mc3n_` for line, `mc3f_`/`mc3fn_` for flat — so each meets only the
-     surface it was measured against, the ceiling is gone on dark, and the sun there is a
-     real gold (`#f8af18` → `#ffc25e`). After the re-anchor, **zero colours fall below
-     3:1 on either surface for either style**. `IconContrastTest` re-measures the emitted
-     XML per set on every build, in the same spirit as `PaletteContrastTest`: assert the
-     outcome, not the method.
-
-   **The dress no longer picks an icon**, and the fourth set that existed only for it is
-   gone along with `tools/gen_vivid_icons.py`. `mcn_*` was the line set with the
-   both-grounds ceiling taken off so the vivid palette could have a brighter sun on dark
-   grounds; with a set per ground that ceiling is not there for anybody, and the vivid
-   reader and the paper reader see the same drawing. The icons keep their own colours
-   under every theme (they depict the world, like the canvas — §2.1's other justified
-   exception).
-
-   **The motion is the illustrator's** (7 set 2026, committente): each of the four sets
-   has an animated twin — `mc3a_`, `mc3an_`, `mc3fa_`, `mc3fan_` — carrying v3's own SMIL
-   as an `AnimatedVectorDrawable`, for the 23 shipped drawings of the condition family
-   that have any. The rule for which move and when is §7.1. Two things v2 did not need:
-   `calcMode="spline"` becomes a generated `<pathInterpolator>` per distinct pair of
-   controls, and a `keyTimes` list under a negative `begin` needs the cycle rotated on
-   uneven points — the raindrops, which fall out of step rather than in a chorus line.
-
-   **The details grid is no longer Meteocons'** (second review of Today, 15 ott 2026, §8.6).
-   Its eyebrows are ten outlined Material Icons in one ink (`MetricIcons`), and that is the
-   one place a quantity is not drawn by this family: the weather's states (the hours, the
-   week, the agenda, the widgets) and the open day's facts keep their Meteocons in colour,
-   and Alerts keeps them beside its variables. What follows about graded marks and the
-   barometer was written for the grid and holds where the marks are still drawn: the open
-   day's UV, the widgets and Alerts. In the grid the level is the value's and the track's to
-   say, and a 20dp eyebrow names the quantity, nothing more.
-
-   **The graded marks** (Fase 13). v3 draws several metrics at their own levels, and the
-   rule for using one is the rule a second verdict has to pass (§1.2). It has **two**
-   halves, and the second was learned from a device report on 11 set 2026: a glyph may
-   only say a level the tile already computes and already says in words, **and that a
-   reader can actually see.**
-
-   So the pollen mark names the plant at its level (three levels above nothing, not
-   Meteocons' four), the UV mark is graded per unit because the tile prints the integer,
-   and visibility's two hazy bands shared one drawing because a glyph that under-claims is
-   honest where one that over-claims is not (the bands went on 27 ott 2026, with the tile
-   that is now drawn only in fog, §8.6).
-
-   The air-quality mark is `smoke` and not `smoke-particles` (11 set 2026,
-   committente): the particles drawn alone fill a third of their box and are the
-   smallest, mutest thing in the grid, while `smoke` is the same particles with the air
-   they hang in. The cost is declared — in visibility's hazy band the tile beside it
-   draws a cloud with lines while this one draws a cloud with dots, and at 34dp those
-   are close — and it is paid below 10km, where the words differ anyway.
-
-   **Two metrics are deliberately not graded**, one by each half of the rule. The wind
-   fails the first: `windMeaning` has five bands, the windsocks are three, and the
-   Beaufort number is said nowhere on screen. The **barometer** fails the second, and it
-   is the one that had to be seen to be believed: Meteocons draws five dials and the app
-   has three bands, so the arithmetic lined up, but what tells them apart is a needle
-   **2 units wide in a 128-unit box**, half a device-independent pixel at the tile's 34dp.
-   Arithmetically right and optically absent, a dial that looks like it should be pointing
-   at something and is not. It ships ungraded, and the band stays where it reads, in
-   «Nella norma».
-
-   **The window is the illustrator's; the size inside it is the app's** (committente,
-   11 set 2026, reversing his own rule of that morning). Meteocons does not draw every
-   icon at the same size inside its 128-unit square, and at a single dp rung that shows:
-   measured over the whole shipping list, the ink spanned from **33%** of the box
-   (`smoke-particles`) to **81%** (`uv-index-11-plus`), a **2.48×** range — 11.2dp of
-   drawing against 27.6dp at the agenda's 34dp.
-
-   That range is the drawing, not the conversion: `tools/icon_ink.py --confronto` measures
-   the ink box on the source SVG and on the generated drawable and finds **519 icons × 2
-   styles, 0 out of tolerance**. It is kept where it is honest and removed where it is not.
-   The window is still never cropped and the `viewBox` still comes over untouched; what the
-   importer adds is one wrapper group, `mc3scale`. **What it equalises is the geometric mean
-   of the two ink sides, taken to 0.69**, under a ceiling that keeps the longer side at or
-   under 0.88 and a second that keeps the ink inside the box.
-
-   **The mean and not the longer side**, and the reason is the half-day the first version
-   lasted (committente, from a device, 11 set 2026). Normalising `max(w, h)` to 0.75 is the
-   textbook rule and it has a defect that only shows on a screen: inside a square box a
-   square drawing reaches the target **in height as well**, a flat one reaches it in width
-   and stays 0.43 tall. So the moons came out big and the clouds, the meteor shower and the
-   rainbow came out low — the same complaint the normalisation was meant to end, moved to a
-   different pair of icons. The geometric mean reads the two sides together: it takes the
-   square drawings down and the flat ones up until they meet. Measured over the shipping
-   list, it lands between **0.49 and 0.69** (1.41×) where the source spanned 2.48×, with the
-   width between 0.37 and 0.88 and the height between 0.27 and 0.88.
-
-   Four things about the rule, each of which was a decision:
-
-   - **One scale per drawing, not per style.** It is measured on the union of `line` and
-     `flat`, because an icon that changed size when the reader changes style in Settings
-     would be the opposite of what the scale is for.
-   - **A ceiling on extent, 0.88.** The mean alone pushes a very flat drawing almost to the
-     edge of its box (`rainbow` measured 0.97 wide). It binds 7 of the 79 shipped icons; the
-     mean decides the other 72.
-   - **The pivot is the centre of the box, not the centre of the ink.** Re-centring would
-     move the compositions that are deliberately off-centre (`sunrise` sits low because the
-     sun comes up off a line) and would shift the optical centring the hour strip was tuned
-     on. The third constraint — nothing leaves the box — is what makes that safe, and with
-     the mean in charge it binds nothing.
-   - **The pen scales with the drawing.** Half of the `line` family draws its outlines as
-     filled `evenOdd` rings rather than strokes, and a ring cannot be thinned back;
-     compensating the strokes and not the rings would make the family uneven in place of the
-     icons. So the whole drawing is zoomed, brush included, and the cost is declared: at the
-     shipping list's largest scale (`smoke-particles`, 2.27×) the line is more than twice
-     `clear-day`'s, which sits at 0.92.
-   - **One cloud, one size** (committente, from a widget, 14 Nov 2026). `cloudy` and `rain`
-     are the same cloud in the source, and the mean gave them two sizes because the drops
-     make `rain`'s box taller: `cloudy` came out at 1.3966, its cloud 7.7% wider than the
-     rain's (1.2967), on the 0.88 ceiling, and in `flat` the heaviest drawing in the strip
-     (35.6% of its box inked, against the sun's 11.6% and the moon's 26.4%). A grey hour
-     beside a rainy one changed two things where one changes. So a drawing that is only
-     another drawing's cloud takes that drawing's scale (`icon_ink.SAME_CLOUD`, pinned by
-     `MeteoconScaleTest`): `cloudy` is drawn at rain's 1.2967.
-
-   **What no size rule can fix**, and the measurement that settles it: a rule based on ink
-   *mass* rather than extent was tried first and is unusable, because the eight moon phases
-   are one geometry with eleven times the mass between them (`moon-new` covers 1.71% of its
-   box, `moon-full` 19.70%) — normalising on mass would ship a new moon 3.4× the size of a
-   full one. And extent cannot reach inside a composition: Meteocons shrinks the moon when
-   the drawing holds anything else, in three clean steps — **0.50 of the box alone, 0.34
-   with two or three companions (`falling-stars`, `starry-night`), 0.20 behind a cloud** —
-   so the moon of a meteor shower stays smaller than the moon that is the whole icon. That
-   is a composition choice of the illustrator's, it survives the normalisation, and the only
-   lever on it is which drawing a screen asks for.
-
-   **What the reader actually notices is weight, not extent**, and that is worth recording
-   because it sends any future attempt to the right place. The moon fills 0.47 of its box
-   and the partly-cloudy sky 0.66, yet the moon reads heavier: a solid shape outweighs a
-   hollow one. In v2 a cloud was a declared stroke, **3 units in a 64 box, 4.69%**; in v3's
-   `line` it is a filled `evenOdd` ring **4 units in 128, 3.13%** — a third thinner in
-   proportion, 1.3dp of line at 42dp against 2.0dp before. Next to a sun that is a filled
-   disc with filled rays, that ring weighs less. The `flat` style does not have the problem
-   at all, and it is one tap away in Settings; thickening the rings (a stroke of the fill's
-   own colour on the filled path, mechanical and exact) is the other lever and has not been
-   taken.
-
-   **And the rung did not move for the badges either**, which is worth writing down
-   because it was asked for. `uv-index-*` and `pollen-*-*` carry the value as a badge, and
-   the badge is **30 × 30 units in a 128 box** in both — 8dp at the tile's 34, with a digit
-   inside about 3.2dp. The budget in [WeatherIconSize] allows exactly one more step (38dp
-   leaves 80dp of label against the 76.7dp «Qualità aria» needs, 42dp leaves 76 and
-   wraps), and one step buys the digit **0.4dp**. It is not enough to make a number
-   readable and it spends more than half the margin, so the badge stays what it honestly
-   is at this size — a mark of colour, not a figure. The value is printed under it in
-   32sp, which is where a reader reads it.
-
-   **Code 1 takes the plain sun, and the `mostly-clear` drawing is imported and left on
-   the shelf** (committente, 11 set 2026). The family has it — half the reason the import
-   was redone — and it is deliberately unused, because it draws a sky cloudier than its own
-   name. Measured in the source: its cloud is **56 units of 128 against partly-cloudy's
-   80**, so 70% of the cloud for a sky that carries 39% of the cover (25% median against
-   64%), and the sun's disc shrinks from 36 units to 23 while at a quarter of cover the sun
-   is fully out. Used for code 1 it reproduced the original defect in a milder form —
-   overstating cloud instead of understating sun — and on a strip scanned at a glance it
-   read as the cloudy end of the sky rather than the clear one.
-
-   The cost is real and is written here rather than waved past: the hour strip and the week
-   row carry no words, so **0 and 1 now look the same there**, and that is 17.2% of hours
-   drawn as a clear sky over a quarter-covered one. Today's hero still tells them apart in
-   words. Most apps make the same collapse for a poorer reason, having no such drawing at
-   all — Home Assistant's Open-Meteo integration maps both 0 and 1 to `sunny` — and Open-
-   Meteo's own source puts code 1 at 20–49% of cover. Here it is a choice and not a
-   vocabulary limit, the drawing stays in `res/drawable` and in `PLANNED`, and
-   `ConditionIconsTest` pins both halves: code 1 must equal code 0, and must still differ
-   from code 2, which is the confusion that opened the phase and must never come back.
-
-   **The golden hour lost its horizon line** (11 set 2026, from a screenshot).
-   `sunrise`, `horizon` and `sunset` are one drawing apart from a bump in the middle of
-   the line — **6 units in a 128 box**, 1.6dp at the agenda's 34 — so «Ora d'oro» at
-   19:02 and «Tramonto» at 19:41 were two rows carrying one picture. Meteocons has no
-   golden-hour drawing; the plain sun says the thing that actually separates them, which
-   is that in the golden hour the sun is still **above** the horizon while at sunrise and
-   sunset it is crossing it. Whoever crosses keeps the line. **The blue hour's plain
-   star is left as it is and known to be weak**: it reads as a rating star more than as
-   the first star of the evening, and nothing in v3 is better without taking a drawing
-   another row already owns.
-
-   **The wind direction is words, and the arrow beside them is gone** (11 set 2026). It
-   had been a hand-drawn arrow since 8 set and then, briefly, Meteocons' own needle: the
-   eight `wind-direction-*` glyphs were turned down because eight fixed points would round
-   a bearing this app shows exactly into 45° buckets, because each of them carries **N E S
-   W drawn as paths** and in Italian the west is O, and because Meteocons' needle points
-   where the wind comes FROM, the opposite of the convention the row records. So the
-   importer learned to take half a drawing — keeping the `Pointer` group, dropping
-   `Letters`, cropped to a window centred on the hub — and the needle was turned by the
-   real degrees.
-
-   Then it was looked at in the tile and taken out. Not because it said too little: it
-   said MORE than the sixteen-point label beside it. Because at 16dp it was not good
-   looking, and in a tile where everything else is a line of text it was the one thing
-   that drew the eye for the wrong reason. The direction was already written, so nothing
-   was lost but a drawing. The machinery went with it when the illustrator's box became
-   untouchable: it cropped, and nothing crops any more.
-
-
-   **The one ground no icon set clears, declared** (7 set 2026, from a device report that
-   the app's sun looked darker than the widget's — which it did, and by design;
-   **re-measured on the v3 sets, 11 set 2026**). The widget's **Cielo** card is the
-   scrimmed sky, and at its brightest that ground is `#5C6E7B`, **Y 0.149** — a mid-tone.
-   An ink clears 3:1 there only at Y ≥ 0.546 or Y ≤ 0.016, with nothing in between, and
-   most of a weather family lives between those two. (Since 5 dic 2026 the card wears the sky
-   brought down in its own hues for one white ink, §2.8, and its brightest ground is **Y 0.169**,
-   a little brighter: on the sets as they ship today, 32 of 56 `mc3n_` colours fall short on
-   `#5C6E7B` and 39 of 56 there, 34 and 40 of 61 `mc3fn_` ones. The sun keeps 3:1, at **3.00** and
-   3.02: the card's white is held at 4.8:1 rather than 4.6 for it, and `IconContrastTest` now
-   asserts it.)
-
-   The card uses the dark-ground sets, and the numbers moved a long way when the
-   both-surfaces ceiling came off:
-
-   | | short of 3:1 on `#5C6E7B` | the sun |
-   |---|---|---|
-   | v2 line (`mc_*`) | 8 of 8 | 1.57:1 |
-   | v2 line, vivid (`mcn_*`) | 8 of 8 | 2.68:1 |
-   | **v3 line, dark (`mc3n_*`)** | **17 of 34** | **3.31:1** |
-   | **v3 flat, dark (`mc3fn_*`)** | **20 of 38** | **3.33:1** |
-
-   **The icon a reader actually looks at now clears the floor**, which it never did
-   before: half the colours still fall short, so the exception stands and is still an
-   exception, but the headline case is fixed and it was fixed by arithmetic rather than by
-   a concession — a set that owes one surface has room a set that owes two does not.
-
-   Three ways out were measured back in September and all three were turned down, and the
-   reasoning survives v3. Splitting the line set by ground the way the fill set was split
-   is now simply what happens, and it is what produced the table above; it does not close
-   the gap because closing it would mean putting **every** colour above Y 0.546 — a
-   near-white family where a cloud, a raindrop and a sun stop being different things.
-   Raising the scrim needs alpha ≈ 0.93 to bring the ground to Y 0.013, which is a black
-   card with the memory of a sky behind it. Tinting the glyph to the card's own ink is the
-   cheap and complete fix — white measures 5.29:1 there, `ColorFilter.tint` is already how
-   the position pin is drawn — and **the committente turned it down on product grounds:
-   the coloured icons are much of what makes the widget worth looking at, and a monochrome
-   silhouette buys a ratio at the cost of the thing itself.**
-
-   plate under the glyph: contrast without giving up the color.
 2. ~~Dynamic color default~~ — **resolved 7 set 2026, the other way**: dynamic color
    ships **off**, and the generated vivid scheme of §2.5 is what a fresh install wears.
    The reason the item existed was that a wallpaper-derived scheme makes every store

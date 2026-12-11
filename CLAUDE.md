@@ -144,50 +144,24 @@ The full system is `DESIGN.md`; these are the rules that get broken by accident.
   dual-axis chart. Scales anchor to the world (15 °C, 0-100%), never to what is on screen.
 - **No jargon.** Not translated jargon: absent jargon. The dot-notation identifiers
   (`golden_hour.pm`, `current.temp_c`) stay in the code and never reach a screen.
-- **No emoji as iconography.** The weather icons are a vector family (`DESIGN.md` §13.1):
-  Meteocons v3, imported by `tools/import_meteocons_v3.py` (+ `svg_paths.py`,
-  `reanchor.py`, `shipped_icons.py`). **Nothing under `res/drawable/mc3*`,
-  `ui/icons/MeteoconsSets.kt`, `ui/icons/ComposedIcons.kt`, `ui/icons/ComposedFalls.kt` or
-  `ui/icons/SkyMarks.kt` is
-  edited by hand** — re-running the tool IS the drawing. Four tools write there and they
-  do not overlap: the importer owns every name that exists in Meteocons, and
-  `tools/compose_sun_cloud.py` owns
-  `sun-one-cloud-*` and `sun-half-cloud-*`, the «quasi sereno» and the «poco nuvoloso» this
-  repo composes from `clear-day` and `cloudy`, so that WMO codes 0 to 3 climb in steps (the
-  family has no honest drawing for code 1, and its code 2 jumped), the showers
-  (`sun-half-cloud-rain-*`, `-snow-*`), code 2 with the drops or flakes of
-  `partly-cloudy-*-rain/-snow`, since 6 Dec 2026 the possible shower
-  (`sun-half-cloud-rain-possible-*`: the shower with one drop fewer and the two left at
-  `rain-possible`'s lightness), and since 17 Nov 2026 `sun-veiled-*`, the «Velato» (1003):
-  `clear-day` or `clear-night` untouched with two strokes of `haze` over the top of the disc. `tools/compose_falls.py` owns the icons that were missing
-  (Fase 14.13, 27 Oct 2026): `freezing-rain` and `freezing-drizzle` (the drops of `rain` and
-  `drizzle` with the crystal of `snowflake` under the cloud, bottom right, where the ice
-  forms), `rain-possible` and `snow-possible` (the cloud of `drizzle` and `snow` with one
-  drop or flake fewer, and the two left lighter: 60%, or as light as 3:1 on the ground
-  allows), with the source's animations copied and their alpha frames scaled by the same
-  lightness. `tools/compose_sky_marks.py` owns the sky catalog's marks
-  Meteocons does not have (14 Oct 2026, reviewed 9 Nov 2026): `meteor` (a star falling with
-  three trails), `moon-star` and `two-stars` (the conjunctions), `horizon-star` (the blue hour
-  and the white nights: the sun dashed under the line, the first stars), `three-stars` (full
-  darkness, the Milky Way), `full-moonrise`, `lunar-eclipse` and `zodiacal-light`, still faces
-  only. Since 9 Nov 2026 it also draws a few strokes no Meteocons drawing has, in the family's
-  line (4 units) and only in colours it reads from a family drawing of the same face. Run the three
-  composers again after any re-import: `ComposedIconsTest`, `ComposedFallsTest` and
-  `SkyMarksTest` compare the
-  composed drawings with their sources path by path and fail when they drift. The repo carries all 519 drawings; only what a screen
-  names reaches the APK, so adding one to a screen means adding it to `shipped_icons.py`
-  and re-running, and `MeteoconsSetsTest` fails the build if you forget.
-  **Since 11 Dec 2026 every weather drawing a screen shows is Chiaro's own** (`PLANNING.md`, «Le
-  icone di Chiaro»; DESIGN §13.1): `tools/draw_icons.py` draws the 89 of them (the 28 conditions,
-  the marks of the metrics with the graded UV and pollens, the Sky's events, the moon's phases),
-  one variant, for a light and a dark ground, still, and owns `res/drawable/ch_*`, `chn_*`,
-  `ui/icons/ChiaroFamily.kt` and the two silhouettes of the navigation bar, `ic_tab_today.xml`
-  and `ic_tab_sky.xml`. Nothing there is edited by hand either; `python tools/draw_icons.py
-  --check` says whether the files are what it draws. A new drawing is a new entry in the tool;
-  `ChiaroFamilyTest` reads the app's sources and fails over a drawing named there that the
-  family does not have. The Meteocons drawings stay in the repo and in their tables for now:
-  no screen shows them, and their line ids are the keys `ChiaroIcons` still turns on
-  (`styledRes` looks in `ChiaroFamily` first).
+- **No emoji as iconography.** The weather icons are a vector family, and since 11 Dec 2026
+  it is **Chiaro's own** (`DESIGN.md` §13.1; `PLANNING.md`, «Le icone di Chiaro»):
+  `tools/draw_icons.py` draws its 89 drawings (the 28 conditions, the marks of the metrics
+  with the graded UV and pollens, the Sky's events, the moon's phases), one variant, for a
+  light and a dark ground, still. **Nothing under `res/drawable/ch_*`, `chn_*`,
+  `ui/icons/ChiaroFamily.kt`, `ic_tab_today.xml` or `ic_tab_sky.xml` (the navigation bar's two
+  silhouettes) is edited by hand**: re-running the tool IS the drawing, and `python
+  tools/draw_icons.py --check` says whether the files are what it draws. A drawing is named by
+  its light-ground id (`R.drawable.ch_*`) and `ChiaroIcons.onGround` gives the one for the
+  ground it stands on; a new drawing is a new entry in the tool. `ChiaroFamilyTest` reads the
+  app's sources and fails over a drawing named there that the family does not have, over one
+  the family has and no screen names, and over a contour under 3:1 that is not one of the
+  declared exceptions; `ConditionIconsTest` and `SkyMomentIconTest` hold which drawing a state
+  and a moment of the sky take. Until that day the family was Meteocons v3, imported and
+  composed by tools of its own, in a line and a filled style, animated: it left the repo with
+  its tools, its tables, its tests and the settings that chose among its variants (the
+  committente, «togli tutto»). There is no icon style and no animated icon to bring back by
+  accident: one drawing per thing.
 - **The app icon is a script's output.** `tools/draw_launcher_icon.py` writes
   `ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml` and
   `ic_stat_chiaro.xml`: change the script and re-run it, never the XML (`DESIGN.md` §3.8). The

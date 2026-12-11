@@ -64,7 +64,7 @@ class ChiaroApplication : Application() {
             Handler(Looper.getMainLooper())
         )
         // The widgets follow the reader everywhere the data does not: a new active
-        // place, a unit change, the icon style, the opacity. One process-lifetime
+        // place, a unit change, the opacity. One process-lifetime
         // collector covers every path that edits either store (Fase 8).
         appScope.launch {
             combine(

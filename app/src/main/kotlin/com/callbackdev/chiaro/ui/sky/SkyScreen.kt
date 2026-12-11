@@ -32,7 +32,7 @@ import com.callbackdev.chiaro.ui.today.StatusBarIcons
 import com.callbackdev.chiaro.ui.today.barCrossfade
 import com.callbackdev.chiaro.ui.today.canvasTop
 import com.callbackdev.chiaro.ui.today.heroUnderBar
-import com.callbackdev.chiaro.ui.icons.LocalMotionPaused
+import com.callbackdev.chiaro.ui.components.LocalMotionPaused
 import com.callbackdev.chiaro.ui.theme.SkyPalette
 import com.callbackdev.chiaro.ui.theme.reducedMotion
 import com.callbackdev.chiaro.ui.theme.skyInkShadow
@@ -1254,7 +1254,7 @@ private fun eventIcon(event: UpcomingEvent) = when (event.quarter) {
 
 /**
  * The drawing for a moment, by the job that names it. **The table is
- * [ChiaroIcons.skyJobLineRes] and it is shared with the Sky widget** (21 set 2026): this
+ * [ChiaroIcons.skyJobDrawing] and it is shared with the Sky widget** (21 set 2026): this
  * screen and that card each carried one, the catalog grew twice, and only this one was
  * kept up — see there for the twenty-five jobs the card was drawing as meteor showers.
  */

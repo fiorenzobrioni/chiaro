@@ -187,7 +187,7 @@ private fun soonText(now: LocalDateTime, at: LocalDateTime): String? {
     }
 }
 
-/** The Sky's moments take the Sky's drawing, from the one table ([ChiaroIcons.skyJobLineRes],
+/** The Sky's moments take the Sky's drawing, from the one table ([ChiaroIcons.skyJobDrawing],
  * 21 set 2026): this list carried a copy of it, and the blue hour's own mark (25 ott 2026)
  * reached the Sky screen and the widget but not the day's rows. The weather's turns, the
  * rainbow and the reader's rules have no page on the Sky and keep their own drawing. */

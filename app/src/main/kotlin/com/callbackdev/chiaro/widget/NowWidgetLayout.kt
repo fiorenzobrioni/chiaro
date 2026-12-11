@@ -110,7 +110,7 @@ internal fun nowHeroLine(size: DpSize, wide: Boolean): Dp =
 
 /**
  * What a words' edge gives a glyph's: the card's leading inset is 4 dp because the
- * drawings carry 9 to 12.5 dp of margin of their own, and every line that is words pays
+ * drawings carry about 10 dp of margin of their own, and every line that is words pays
  * the other 10 back, so the place starts where the text card's place starts.
  */
 internal val NowGlyphEdgeGive = WidgetCardPadding - WidgetCardPaddingLeading
@@ -141,6 +141,14 @@ internal val NowGlyphEdgeGive = WidgetCardPadding - WidgetCardPaddingLeading
  * and 19.0: the margin grows with the drawing, so a larger glyph never reads as nearer the
  * edge. The reference row allows 48.0 sp by width and draws 29.0, two cells on a launcher's
  * 82 dp row allow 37.1 and draw 26.2: only a two-cell card on a row taller than 93 dp pays.
+ *
+ * **Those shares are the drawings' of that day.** Since 11 Dec 2026 the drawings are the
+ * app's own, and their margins are wider: 12.3% for the cloud and for everything that falls
+ * from it, 25.6% for the sun's disc with its halo out to 13.3% (measured on the ink the tool
+ * draws). With the same six, on the reference row's 42.0 dp glyph the cloud's ink stands at
+ * 15.2 dp and the sun's disc at 20.8, its halo at 15.6, against the 14 dp of the place: a dp
+ * and a half inside the words' edge where it was on it. Left as it is until a phone says
+ * otherwise (`PLANNING.md`, «Le icone di Chiaro»).
  */
 internal val NowGlyphShift = 6.dp
 
@@ -425,10 +433,17 @@ internal val NowGlyphPlaceAir = 3.dp
 internal val NowGlyphBaselineDrop = 1.5.dp
 
 /**
- * The share of its box a drawing's ink takes: the importer's own target (`tools/icon_ink.py`,
- * `TARGET`), 0.69, which on the sun, the sun with its clouds and the clear night is the ink's
- * height to the hundredth (measured on the shipped drawings: 0.155 to 0.845 of the box). The
- * other drawings are lower or flatter inside the same box.
+ * The share of its box a drawing's ink takes, 0.69 from 0.155 to 0.845 of the box: the height
+ * every drawing of the family before 11 Dec 2026 was brought to, measured on the sun, the sun
+ * with its clouds and the clear night.
+ *
+ * The app's own drawings are not brought to one height (measured that day on the files
+ * `tools/draw_icons.py` writes): everything with the closed cloud over what falls runs from
+ * 0.139 to 0.87–0.92, the sun's disc from 0.256 to 0.744 with its halo out to 0.133–0.867,
+ * the showers from 0.10 (0.07 at night) to 0.92–0.95. So on the reference row's 42 dp glyph a
+ * rain's drops end 2 to 3 dp under the line this share puts the ink's foot on, and a shower's
+ * sun starts 2 to 4 dp over its top. Left as it is until a phone says otherwise
+ * (`PLANNING.md`, «Le icone di Chiaro»).
  */
 internal const val NowGlyphInk = 0.69f
 
@@ -559,7 +574,7 @@ internal const val TallTemperatureMax = TextHeroMax
  * the chip is paid for, against the glyph's own floor. On the reference two-by-two
  * (159 × 189 dp) with the sentence on it does NOT — 68.96 dp of room minus the chip's
  * 24.5 is 44.5, under the family's 52 — and the yellow chip stays home rather than
- * pushing the glyph below the size at which Meteocons stops being legible. Turn the
+ * pushing the glyph below the size at which a drawing stops being legible. Turn the
  * sentence off on that same card and the two lines it gives back pay for the chip twice
  * over. A section that does not fit is not drawn: the Today widget's own rule.
  */

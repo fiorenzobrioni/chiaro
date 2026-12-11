@@ -636,9 +636,8 @@ internal fun LaterTable(
 /**
  * The one picture on the card, and only where the card had room for it already
  * ([TextWidgetLayout]'s slot functions, which answer 0 dp when it does not). It is the
- * household's own drawing — the same family, the same day/night and ground resolution the
- * other four cards use through [WidgetModel.iconStyle] — so five widgets on one home screen
- * cannot draw two different skies.
+ * household's own drawing — the same day/night and ground resolution the other four cards
+ * use — so five widgets on one home screen cannot draw two different skies.
  *
  * It says nothing to a screen reader while the sentence is drawn, because the sentence says
  * it in words and saying it twice is worse than not saying it. With the sentence turned off
@@ -658,8 +657,7 @@ private fun ConditionGlyph(
     Image(
         provider = ImageProvider(
             ChiaroIcons.conditionRes(
-                current.condition.wmoCode, content.night,
-                model.iconStyle, palette.darkGround
+                current.condition.wmoCode, content.night, palette.darkGround
             )
         ),
         contentDescription = if (model.look.showSentence) {

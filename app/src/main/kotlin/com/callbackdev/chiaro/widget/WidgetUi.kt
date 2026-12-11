@@ -267,17 +267,16 @@ val WidgetCardPaddingSnug = 6.dp
  * icon a little too close to the leading edge, the words decidedly close to the trailing
  * one). An edge carries either a glyph or words, and the two need different numbers.
  *
- * **A glyph edge takes 4 dp.** A Meteocons glyph brings a margin of its own — measured
- * by rasterising all 160 condition drawables, 6.5/64 of the box at the tightest
- * (`partly_cloudy_day`) and 9/64 at the median, which is 9 to 12.5 dp at the ~89 dp box
- * a one-cell grant leaves — so the edge only needs the difference. 4 dp since 8 set 2026,
- * halved from 8 with the home screen beside a second weather widget for scale: the
- * previous pass read the margin off the family's median, and the median is not what a
- * night home screen shows — `clear_night`, the crescent, keeps 22.5% of its box empty on
- * that side, so at 8 dp its ink stopped ~22 dp in while the neighbour's moon stopped at
- * 16. At 4 the crescent lands within a dp or two of it and the median glyph still clears
- * the edge by ~12. Since the three-form layout (8 set, evening) the same 4 dp is also
- * the tall card's trailing inset, because there it is the glyph that meets that edge.
+ * **A glyph edge takes 4 dp.** A weather drawing brings a margin of its own, so the edge
+ * only needs the difference. Measured on the ink of the 28 conditions as the tool draws them
+ * (11 Dec 2026): 7.1/64 of the box at the tightest (`showers_night`) and 7.9/64 at the
+ * median, which is 10 to 11 dp at the ~89 dp box a one-cell grant leaves. 4 dp since 8 set
+ * 2026, halved from 8 with the home screen beside a second weather widget for scale: the
+ * median is not what a night home screen shows, and `clear_night`, the crescent, keeps 29%
+ * of its box empty on that side (22.5% in the family before this one, which the 4 dp was
+ * chosen on: the crescent stands about 6 dp further in than it did). Since the three-form
+ * layout (8 set, evening) the same 4 dp is also the tall card's trailing inset, because
+ * there it is the glyph that meets that edge.
  *
  * **A words edge takes [WidgetCardPadding], 14 dp** — the inset every widget's words
  * write at, since the same evening. It was 12 (the other one-cell widget's) while the
@@ -307,7 +306,7 @@ fun WidgetCard(
     contentPadding: Dp = WidgetCardPadding,
     /**
      * The two horizontal edges on their own, because what sits against them is not
-     * the same thing: a Meteocons glyph carries a margin of its own and text carries
+     * the same thing: a weather drawing carries a margin of its own and text carries
      * none. The Now widget is the one card that needs the distinction — see
      * [WidgetCardPaddingLeading] for the measured numbers.
      */
@@ -594,9 +593,11 @@ internal val SkyInks: List<Color> = listOf(SkyInk)
 
 /**
  * How far every colour the sky card paints keeps [SkyInk]: 4.8:1, past the 4.6 a word is owed,
- * because the brightest ground white at 4.6 would allow (Y 0.178) drops the weather icon's sun
- * to 2.9:1, and at 4.8 (Y 0.169) the sun keeps the 3:1 it had on the veiled sky (DESIGN §13.1).
- * `IconContrastTest` holds the sun to it; `WidgetSkyGroundTest`, the sky.
+ * because the brightest ground white at 4.6 would allow (Y 0.178) dropped the weather icon's sun
+ * to 2.9:1, and at 4.8 (Y 0.169) that sun kept the 3:1 it had on the veiled sky. That was the
+ * sun of the family before 11 Dec 2026; the app's own stands at 2.6:1 on that ground, a declared
+ * exception (DESIGN §13.1) that `ChiaroFamilyTest` holds it to. `WidgetSkyGroundTest` holds
+ * the sky.
  */
 internal const val SkyInkContrast: Float = 4.8f
 
@@ -1214,9 +1215,9 @@ fun staleText(context: Context, lastSync: Instant, now: Instant): String {
 /**
  * The hero glyph's size: it fills the height the launcher really granted, between a
  * floor and a ceiling (committente, 3 set — "as big as the Samsung one"). A fixed
- * number could only ever be right on one cell size, and the Meteocons art draws
- * inside about half its box (the crescent of `mcf_clear_night` is 33 units of 64),
- * so the box has to be generous before the glyph reads at arm's length. The floor
+ * number could only ever be right on one cell size, and a drawing fills from half to
+ * four fifths of its box (the sun and the crescent of the clear sky are 31 and 35 units of
+ * 64), so the box has to be generous before the glyph reads at arm's length. The floor
  * keeps a squeezed widget legible; the ceiling stops a tall grant from turning the
  * icon into a poster.
  *
@@ -1241,10 +1242,10 @@ fun staleText(context: Context, lastSync: Instant, now: Instant): String {
  * Context rather than a composition local for the same reason [isNight] is: a widget
  * is recomposed by the Application on every configuration change, and there is no
  * `LocalConfiguration` on the launcher's side of the fence. What it does
- * not chase is the drawing: measured over the icon family, most Meteocons sit dead
- * centre in their box, a cloudy night sits 4% high and a thunderstorm 10% low — the
- * bolt hangs down on purpose. That is the illustrator's composition, not a defect,
- * and a per-icon table to "fix" it would be the app arguing with its own artwork.
+ * not chase is the drawing: measured over the 28 conditions, their ink sits within 2% of
+ * the centre of its box at the median, and the fog 6% low, its bars hanging under the sun
+ * on purpose. That is the drawing's composition, not a defect, and a per-icon table to
+ * "fix" it would be the app arguing with its own artwork.
  */
 fun textInkBalance(context: Context, fontSizeSp: Float): Dp =
     textInkBalance(fontSizeSp, context.resources.configuration.fontScale)

@@ -209,7 +209,7 @@ private fun DaysRow(
                 Image(
                     provider = ImageProvider(
                         ChiaroIcons.conditionRes(
-                            forecast.condition.wmoCode, false, model.iconStyle, palette.darkGround
+                            forecast.condition.wmoCode, false, palette.darkGround
                         )
                     ),
                     contentDescription = null,
@@ -260,9 +260,7 @@ private fun HoursRow(
                     provider = ImageProvider(
                         ChiaroIcons.conditionRes(
                             strip.hour.condition.wmoCode,
-                            strip.night,
-                            model.iconStyle,
-                            palette.darkGround
+                            strip.night, palette.darkGround
                         )
                     ),
                     contentDescription = null,

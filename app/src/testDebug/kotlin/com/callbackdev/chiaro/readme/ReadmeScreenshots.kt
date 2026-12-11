@@ -60,8 +60,6 @@ import com.callbackdev.chiaro.ui.alerts.AlertsScreen
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.format.LocalClock
 import com.callbackdev.chiaro.ui.guide.GuideRoute
-import com.callbackdev.chiaro.ui.icons.LocalAnimatedIcons
-import com.callbackdev.chiaro.ui.icons.LocalWeatherIcons
 import com.callbackdev.chiaro.ui.settings.SettingsActions
 import com.callbackdev.chiaro.ui.settings.SettingsScreen
 import com.callbackdev.chiaro.ui.shell.BottomBarHeight
@@ -358,7 +356,7 @@ class ReadmeScreenshots {
         show {
             SettingsScreen(
                 settings = settings,
-                actions = SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
+                actions = SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
                 onBack = {},
                 onOpenGuide = {}
             )
@@ -608,8 +606,6 @@ class ReadmeScreenshots {
                 font = settings.font
             ) {
                 CompositionLocalProvider(
-                    LocalWeatherIcons provides settings.weatherIcons,
-                    LocalAnimatedIcons provides false,
                     LocalClock provides clock(at)
                 ) {
                     Surface(modifier = Modifier.fillMaxSize()) { content() }

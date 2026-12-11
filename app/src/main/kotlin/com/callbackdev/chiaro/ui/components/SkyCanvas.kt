@@ -37,11 +37,9 @@ const val SkyCanvasTopScrimEnd = 0.25f
 /**
  * Whether the drawn sky may move (DESIGN §3.5, §7.1): the reader's «Animated sky», provided
  * by `MainActivity` from the settings. A switch of its own since 10 nov 2026 (committente);
- * until then the sky moved under the icons' switch, whose label said nothing of it, and the
- * two do not cost alike: the icons are a dozen vector loops, the sky is a shader over the
- * whole canvas fifteen or thirty times a second, the one moving thing on the screen an older
- * phone may not afford. Half the answer, as for the icons: the system's «remove animations»,
- * battery saver and a page that is moving all stop it too. Default false, so a composable
+ * the sky is a shader over the whole canvas fifteen or thirty times a second, the one
+ * moving thing on the screen, and one an older phone may not afford. Half the answer: the
+ * system's «remove animations», battery saver and a page that is moving all stop it too. Default false, so a composable
  * outside the app's theme (a preview, a test) draws one still frame.
  */
 val LocalAnimatedSky = staticCompositionLocalOf { false }

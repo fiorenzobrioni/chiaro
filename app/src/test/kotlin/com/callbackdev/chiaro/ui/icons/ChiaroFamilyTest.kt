@@ -4,8 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color as AndroidColor
 import androidx.compose.ui.graphics.Color
-import com.callbackdev.chiaro.R
-import com.callbackdev.chiaro.data.WeatherIcons
 import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.model.MoonPhase
 import com.callbackdev.chiaro.domain.sky.SkyJobCatalog
@@ -13,10 +11,10 @@ import com.callbackdev.chiaro.ui.theme.ChiaroDarkScheme
 import com.callbackdev.chiaro.ui.theme.ChiaroLightScheme
 import com.callbackdev.chiaro.ui.theme.VividDarkScheme
 import com.callbackdev.chiaro.ui.theme.VividLightScheme
+import com.callbackdev.chiaro.widget.SkyInkContrast
 import java.io.File
 import kotlin.math.pow
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,12 +24,12 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Chiaro's own weather icons (committente, 11 Dec 2026, `tools/draw_icons.py`): that every
- * drawing a screen can ask for is one of the family's, on every road and with none left to the
- * family it replaced; that what ships holds the contrast the tool measured; and that the
- * platform draws them as the board does.
+ * drawing a screen can ask for is one of the family's, on every road, and that the family
+ * that was here before is gone; that what ships holds the contrast the tool measured; and
+ * that the platform draws them as the board does.
  *
- * It reads the emitted files and not the tool's table, for the reason `IconContrastTest`
- * gives: what ships is the file.
+ * It reads the emitted files and not the tool's table: what ships is the file, and a hand
+ * edit to a drawable would slip past a table nobody re-runs.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -42,25 +40,15 @@ class ChiaroFamilyTest {
     private fun files(prefix: String) =
         drawables.listFiles { f -> f.extension == "xml" && f.name.startsWith(prefix) }.orEmpty().toList()
 
-    private fun own(lineRes: Int, dark: Boolean): Int? =
-        (if (dark) ChiaroFamily.darkOf else ChiaroFamily.lightOf)[lineRes]
-
-    /** One of the family's on both grounds, whatever the style, and still. */
-    private fun assertOwn(what: String, lineRes: Int) {
-        listOf(false, true).forEach { dark ->
-            val drawing = own(lineRes, dark)
-            assertTrue("$what has no drawing of the family (dark=$dark)", drawing != null)
-            WeatherIcons.entries.forEach { style ->
-                assertEquals(
-                    "$what ($style, dark=$dark) is not the family's drawing",
-                    drawing,
-                    ChiaroIcons.styledRes(lineRes, style, dark)
-                )
-                // Still for now: the twin of the drawing it replaced would be another
-                // drawing moving in its place.
-                assertNull("$what ($style, dark=$dark) moves", ChiaroIcons.movingRes(lineRes, style, dark))
-            }
-        }
+    /** One of the family's, with its twin for a dark ground. */
+    private fun assertOwn(what: String, drawing: Int) {
+        assertTrue("$what is not a drawing of the family", drawing in ChiaroFamily.byName.values)
+        assertEquals("$what on a light ground", drawing, ChiaroIcons.onGround(drawing, darkGround = false))
+        assertEquals(
+            "$what on a dark ground",
+            ChiaroFamily.darkOf.getValue(drawing),
+            ChiaroIcons.onGround(drawing, darkGround = true)
+        )
     }
 
     @Test
@@ -69,58 +57,57 @@ class ChiaroFamilyTest {
         val codes = WmoCode.entries.map { it.code } + listOf(-1, 4, 999)
         codes.forEach { code ->
             listOf(false, true).forEach { night ->
-                val line = ChiaroIcons.conditionLineRes(code, night)
-                assertOwn("code $code (night=$night)", line)
-                assertTrue(
-                    "code $code (night=$night) takes a drawing that is not a condition",
-                    ChiaroFamily.lightOf.getValue(line) in conditions
-                )
-            }
-        }
-    }
-
-    @Test
-    fun `every moment of the sky and every phase of the moon takes one of the family's`() {
-        SkyJobCatalog.all.forEach { job -> assertOwn("the sky's ${job.id}", ChiaroIcons.skyJobLineRes(job.id)) }
-        MoonPhase.entries.forEach { phase ->
-            listOf(false, true).forEach { dark ->
-                WeatherIcons.entries.forEach { style ->
-                    val drawing = ChiaroIcons.moonPhaseRes(phase, style, dark)
-                    assertTrue(
-                        "$phase ($style, dark=$dark) is not the family's",
-                        drawing in (if (dark) ChiaroFamily.darkOf else ChiaroFamily.lightOf).values
+                val drawing = ChiaroIcons.conditionDrawing(code, night)
+                assertOwn("code $code (night=$night)", drawing)
+                assertTrue("code $code (night=$night) takes a drawing that is not a condition", drawing in conditions)
+                listOf(false, true).forEach { dark ->
+                    assertEquals(
+                        ChiaroIcons.onGround(drawing, dark),
+                        ChiaroIcons.conditionRes(code, night, dark)
                     )
                 }
             }
         }
     }
 
+    @Test
+    fun `every moment of the sky and every phase of the moon takes one of the family's`() {
+        SkyJobCatalog.all.forEach { job ->
+            val drawing = ChiaroIcons.skyJobDrawing(job.id)
+            assertOwn("the sky's ${job.id}", drawing)
+            assertEquals(ChiaroFamily.darkOf.getValue(drawing), ChiaroIcons.skyJobRes(job.id, darkGround = true))
+        }
+        MoonPhase.entries.forEach { phase ->
+            val light = ChiaroIcons.moonPhaseRes(phase)
+            assertOwn("the moon's $phase", light)
+            assertEquals(ChiaroFamily.darkOf.getValue(light), ChiaroIcons.moonPhaseRes(phase, darkGround = true))
+        }
+    }
+
     /**
-     * **None is left out.** The policies name a drawing by the line id of the family this one
-     * replaced, so a drawing left to that family is an id named in the sources and missing
-     * from [ChiaroFamily]: this reads every source and layout of the app and fails over one.
-     * The four tables of the old family are not sources of the app's choices: they list what
-     * was imported.
+     * **None is left out, and none is left over.** Every drawing the app's sources name is
+     * one of the family's, so [ChiaroIcons.onGround] finds its twin; every drawing of the
+     * family is named by the sources, so the APK carries none that no code asks for; and
+     * nothing in the sources or the resources names a drawing of the family that was here
+     * until 11 Dec 2026, whose files are gone.
      */
     @Test
-    fun `no drawing the app names is left to the family this one replaced`() {
-        val tables = setOf("MeteoconsSets.kt", "ComposedIcons.kt", "ComposedFalls.kt", "SkyMarks.kt", "ChiaroFamily.kt")
-        val named = Regex("""R\.drawable\.(mc3[a-z]*_[a-z0-9_]+)""")
-        val left = mutableListOf<String>()
-        File("src/main/kotlin").walkTopDown()
-            .filter { it.extension == "kt" && it.name !in tables }
-            .forEach { file ->
-                named.findAll(file.readText()).forEach { match ->
-                    val name = match.groupValues[1]
-                    val id = R.drawable::class.java.getField(name).getInt(null)
-                    if (id !in ChiaroFamily.lightOf || id !in ChiaroFamily.darkOf) left += "${file.name}: $name"
-                }
-            }
-        val inXml = Regex("""@drawable/(mc3[a-z]*_[a-z0-9_]+)""")
-        File("src/main").walkTopDown()
-            .filter { it.extension == "xml" }
-            .forEach { file -> inXml.findAll(file.readText()).forEach { left += "${file.name}: ${it.groupValues[1]}" } }
-        assertTrue("still drawn by the old family:\n" + left.distinct().joinToString("\n"), left.isEmpty())
+    fun `the app names every drawing of the family and no other weather drawing`() {
+        val sources = File("src/main/kotlin").walkTopDown()
+            .filter { it.extension == "kt" && it.name != "ChiaroFamily.kt" }.toList()
+        val named = Regex("""R\.drawable\.(ch_[a-z0-9_]+)""")
+        val names = sources.flatMap { file -> named.findAll(file.readText()).map { it.groupValues[1] } }.toSet()
+        val family = ChiaroFamily.byName.keys.map { "ch_" + it.replace("-", "_") }.toSet()
+        assertEquals("named by the app and not in the family", emptySet<String>(), names - family)
+        assertEquals("in the family and named by nothing", emptySet<String>(), family - names)
+
+        val old = Regex("""\bmc3[a-z]*_[a-z0-9_]+|\bmc_ease_[a-z0-9_]+""")
+        val left = File("src/main").walkTopDown()
+            .filter { it.extension == "kt" || it.extension == "xml" }
+            .flatMap { file -> old.findAll(file.readText()).map { "${file.name}: ${it.value}" } }
+            .toList()
+        assertTrue("still named from the old family:\n" + left.distinct().joinToString("\n"), left.isEmpty())
+        assertTrue("files of the old family are still here", files("mc3").isEmpty())
     }
 
     @Test
@@ -128,8 +115,7 @@ class ChiaroFamilyTest {
         assertEquals(89, ChiaroFamily.byName.size)
         assertEquals(28, ChiaroFamily.conditions.size)
         assertTrue(ChiaroFamily.byName.keys.containsAll(ChiaroFamily.conditions))
-        assertEquals(ChiaroFamily.lightOf.keys, ChiaroFamily.darkOf.keys)
-        assertEquals(ChiaroFamily.byName.values.toSet(), ChiaroFamily.lightOf.values.toSet())
+        assertEquals(ChiaroFamily.byName.values.toSet(), ChiaroFamily.darkOf.keys)
         assertEquals(ChiaroFamily.byName.size, ChiaroFamily.darkOf.values.toSet().size)
         val names = ChiaroFamily.byName.keys.map { it.replace("-", "_") }.toSet()
         assertEquals("light files", names, files("ch_").map { it.nameWithoutExtension.removePrefix("ch_") }.toSet())
@@ -202,6 +188,24 @@ class ChiaroFamilyTest {
         assertTrue("a contour under 3:1 (tools/draw_icons.py):\n" + offenders.joinToString("\n"), offenders.isEmpty())
     }
 
+    /**
+     * **A declared shortfall, held where it is.** A widget's sky card at its brightest (the
+     * luminance white keeps [SkyInkContrast] on, DESIGN §2.5) is a mid-tone ground where the
+     * sun of this family is under 3:1: its contour 2.62:1, its fill from 2.78:1 to 4.12:1.
+     * The family before this one kept 3:1 there with a darker gold. It is an open point for a
+     * phone at noon (`PLANNING.md`, «Le icone di Chiaro»), so this does not assert the floor:
+     * it asserts that the sun does not get lighter than what was declared.
+     */
+    @Test
+    fun `the sun on the brightest sky card is no lighter than declared`() {
+        val brightest = 1.05 / SkyInkContrast - 0.05
+        val inks = inkAttr.findAll(File(drawables, "chn_clear_day.xml").readText())
+            .map { Color(0xFF000000 or it.groupValues[1].toLong(16)) }.toList()
+        assertTrue("no sun colours found", inks.isNotEmpty())
+        val ratios = inks.map { (luminance(it) + 0.05) / (brightest + 0.05) }
+        assertTrue("the sun on the brightest sky card: $ratios", ratios.min() >= 2.6)
+    }
+
     private fun drawn(res: Int, side: Int = Side): Bitmap {
         val drawable = checkNotNull(RuntimeEnvironment.getApplication().getDrawable(res))
         drawable.setBounds(0, 0, side, side)
@@ -210,9 +214,7 @@ class ChiaroFamilyTest {
 
     private fun named(name: String, dark: Boolean = false): Bitmap {
         val light = ChiaroFamily.byName.getValue(name)
-        if (!dark) return drawn(light)
-        val line = ChiaroFamily.lightOf.entries.first { it.value == light }.key
-        return drawn(ChiaroFamily.darkOf.getValue(line))
+        return drawn(if (dark) ChiaroFamily.darkOf.getValue(light) else light)
     }
 
     /** A point of the 64-unit box, in the bitmap's pixels. */
@@ -230,7 +232,7 @@ class ChiaroFamilyTest {
      */
     @Test
     fun `the platform draws them as the board does`() {
-        (ChiaroFamily.lightOf.values + ChiaroFamily.darkOf.values).forEach { res ->
+        (ChiaroFamily.darkOf.keys + ChiaroFamily.darkOf.values).forEach { res ->
             val ink = drawn(res).ink()
             assertTrue("drawing $res is almost empty: $ink pixels", ink > Side * Side / 50)
         }
@@ -283,7 +285,7 @@ class ChiaroFamilyTest {
                     canvas.drawColor(ground)
                     canvas.restore()
                     val light = ChiaroFamily.byName.getValue(name)
-                    val res = if (dark) ChiaroFamily.darkOf.getValue(ChiaroFamily.lightOf.entries.first { it.value == light }.key) else light
+                    val res = if (dark) ChiaroFamily.darkOf.getValue(light) else light
                     canvas.drawBitmap(drawn(res, side), i * side.toFloat(), 0f, null)
                 }
                 File(dir, "chiaro-one.png").outputStream().use { page.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -376,7 +378,7 @@ class ChiaroFamilyTest {
             stripCanvas.restore()
             names.forEachIndexed { index, name ->
                 val light = ChiaroFamily.byName.getValue(name)
-                val res = if (dark) ChiaroFamily.darkOf.getValue(ChiaroFamily.lightOf.entries.first { it.value == light }.key) else light
+                val res = if (dark) ChiaroFamily.darkOf.getValue(light) else light
                 stripCanvas.drawBitmap(
                     drawn(res, small),
                     (index % perRow) * (small + 8) + 4f,

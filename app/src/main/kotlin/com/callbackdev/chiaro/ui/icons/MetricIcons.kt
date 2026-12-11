@@ -8,9 +8,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
  * The details grid's eyebrows (DESIGN §8.6, second review of Today, 15 ott 2026): one glyph per
  * quantity, from one monochrome family, tinted with the label beside them.
  *
- * Not Meteocons. The weather's own drawings keep their colours everywhere a state is drawn
- * (the hours, the week, the agenda) and they were never meant to be tinted: a flat tint
- * collapses a Meteocon into its silhouette (device, 4 set 2026, «due sembrano uguali»). But in
+ * Not the weather's family. Its drawings keep their colours everywhere a state is drawn
+ * (the hours, the week, the agenda) and they are not meant to be tinted: a flat tint
+ * collapses a coloured drawing into its silhouette (device, 4 set 2026, «due sembrano uguali»). But in
  * the grid, ten coloured drawings of ten styles beside one another — a blue drop, a gauge with
  * a red needle, a green plant with a badge — were the loudest and least consistent thing on
  * the page, louder than the values they introduce. Material Symbols are drawn to be read as

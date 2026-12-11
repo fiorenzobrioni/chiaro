@@ -3,12 +3,10 @@ package com.callbackdev.chiaro.ui.icons
 import androidx.annotation.DrawableRes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import com.callbackdev.chiaro.R
-import com.callbackdev.chiaro.data.WeatherIcons
 import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.model.MoonPhase
 import com.callbackdev.chiaro.domain.model.PollenLevel
@@ -18,191 +16,60 @@ import com.callbackdev.chiaro.ui.components.VerdictKind
 import com.callbackdev.chiaro.ui.today.WeatherText
 
 /**
- * The reader's icon style, provided by `MainActivity` from the settings alongside the
- * theme. FILL is the default a fresh install sees (15 ott 2026; LINE from 6 set); the accessors below read
- * this so every screen switches together, with no screen ever asked to care.
- *
- * `WeatherIcons.FILL` means Meteocons' **`flat`** since Fase 13, and the enum kept its
- * name on purpose: `flat` is what this app already shipped as its filled set — the v2
- * `fill` with every gradient flattened to its face color by the importer. Renaming the
- * constant would migrate a stored preference and rewrite a settings string, both to
- * describe the same drawing.
- */
-val LocalWeatherIcons = staticCompositionLocalOf { WeatherIcons.FILL }
-
-/**
  * The weather icon set, behind one lookup (DESIGN.md §4.5, §13.1).
  *
- * **Since 11 Dec 2026 every drawing a screen shows is Chiaro's own** ([ChiaroFamily], drawn by
- * `tools/draw_icons.py`): the conditions, the marks of the metrics, the Sky's events and the
- * moon's phases, one variant, for a light and for a dark ground. What follows is the family
- * they replaced, whose line ids are still the keys the policies below turn on: **Meteocons v3**
- * (github.com/basmilius/meteocons, MIT), imported as vector drawables by
- * `tools/import_meteocons_v3.py` from the `line` and `flat` styles and re-anchored by
- * `tools/reanchor.py` for the ground each set is picked for. The tables are generated
- * into [MeteoconsSets] from `tools/shipped_icons.py`; the policy — which weather code
- * gets which drawing, which metric gets which mark — is here, by hand, because it is
- * the part a person has to argue about.
+ * **Every drawing is Chiaro's own** (11 Dec 2026): the conditions, the marks of the metrics,
+ * the Sky's events and the moon's phases, drawn by `tools/draw_icons.py` in one variant, still,
+ * once for a light ground (`ch_*`) and once for a dark one (`chn_*`). The files and
+ * [ChiaroFamily] are the tool's; the policy is here, by hand, because it is the part a person
+ * has to argue about: which weather code gets which drawing, which metric gets which mark.
  *
- * **Four sets, chosen by style and ground, and the dress no longer comes into it.**
- * Until Fase 13 the line set owed BOTH surfaces at once, which pinned every color into
- * Y ∈ [0.120, 0.283] and is why its sun was a bronze; the vivid palette got a second
- * line set to escape that ceiling on dark grounds. v3 ships a set per ground, so each
- * one only ever meets the surface it was measured against, the ceiling is gone on dark
- * (the sun is a real gold there), and `AppPalette` has nothing left to decide about an
- * icon. That is why these functions no longer take one.
+ * **A drawing is named by its light-ground file**, and [onGround] gives the one for the ground
+ * it will sit on. The colours of each are measured against that ground alone, so the dress of
+ * the app does not come into it.
  *
  * The `*Res` functions stay plain functions on purpose: they are unit-testable without
- * Compose, and the Glance widgets need resource ids, not ImageVectors — which is also
- * why they take the style as a parameter, while the `@Composable` accessors read
- * [LocalWeatherIcons].
+ * Compose, and the Glance widgets need resource ids, not ImageVectors.
  */
 object ChiaroIcons {
 
     /**
-     * The face of a drawing in one of the four sets: the composed drawings first, the
-     * imported family after.
+     * A drawing for the ground it will sit on: itself on a light one, its twin on a dark one.
+     * [darkGround] is the applied theme in the app and the card's own ground in a widget
+     * (WidgetPalette).
      *
-     * Four tables and not one because only one of them is rewritten by
-     * `tools/import_meteocons_v3.py` on every run; [ComposedIcons] is written by
-     * `tools/compose_sun_cloud.py`, [ComposedFalls] by `tools/compose_falls.py` (Fase 14.13)
-     * and [SkyMarks] by `tools/compose_sky_marks.py`, and they have to survive that. The
-     * order matters in one direction only — no name is in two tables — so a composed
-     * drawing is found first and an imported one falls through.
-     *
-     * `getValue` on the family and not `get`: a drawing that reached a screen without
-     * being in the shipping list is a loud failure in a test, never a silent blank.
+     * `getValue` and not `get`: a drawing that reached a screen without being in the family
+     * is a loud failure in a test, never a silent blank.
      */
     @DrawableRes
-    private fun faceOf(
-        @DrawableRes lineRes: Int,
-        composed: Map<Int, Int>,
-        falls: Map<Int, Int>,
-        marks: Map<Int, Int>,
-        family: Map<Int, Int>
-    ): Int = composed[lineRes] ?: falls[lineRes] ?: marks[lineRes] ?: family.getValue(lineRes)
+    fun onGround(@DrawableRes drawing: Int, darkGround: Boolean = false): Int =
+        if (darkGround) ChiaroFamily.darkOf.getValue(drawing) else drawing
 
     /**
-     * The style applied to a line resource id: the sibling for the style the reader
-     * chose and the ground the icon will sit on. [darkGround] is the applied theme in
-     * the app and the card's own ground in a widget (WidgetPalette).
+     * The drawing for a WMO code, as drawn for a light ground: what [onGround] is asked with.
      *
-     * **Chiaro's own drawings come first, and for them the style chooses nothing**
-     * (committente, 11 Dec 2026: the conditions as a trial, then the whole set the same day):
-     * the drawings of `tools/draw_icons.py` are one variant, drawn for a light and for a dark
-     * ground, and [ChiaroFamily] is keyed on the same line id as the four tables. Every id
-     * this file names is in it (`ChiaroFamilyTest` reads the sources and fails over one that
-     * is not), so what follows the `?:` is reached by no screen: it stays for the ids of the
-     * family this one replaced, until that family leaves the repo.
-     */
-    @DrawableRes
-    fun styledRes(
-        @DrawableRes lineRes: Int,
-        style: WeatherIcons,
-        darkGround: Boolean = false
-    ): Int = (if (darkGround) ChiaroFamily.darkOf else ChiaroFamily.lightOf)[lineRes] ?: when {
-        style == WeatherIcons.FILL && darkGround ->
-            faceOf(lineRes, ComposedIcons.flatDarkOf, ComposedFalls.flatDarkOf, SkyMarks.flatDarkOf, MeteoconsSets.flatDarkOf)
-        style == WeatherIcons.FILL ->
-            faceOf(lineRes, ComposedIcons.flatOf, ComposedFalls.flatOf, SkyMarks.flatOf, MeteoconsSets.flatOf)
-        darkGround ->
-            faceOf(lineRes, ComposedIcons.lineDarkOf, ComposedFalls.lineDarkOf, SkyMarks.lineDarkOf, MeteoconsSets.lineDarkOf)
-        else -> lineRes
-    }
-
-    /**
-     * The moving sibling of a static drawing, or **null** when this family has none —
-     * which is the honest answer for the metric marks and for "not available", and the
-     * signal the caller needs to fall back to the still one rather than to invent
-     * motion. It is the answer for all of Chiaro's own drawings (11 Dec 2026): they are
-     * still for now, and the twin of the Meteocons drawing each one replaced would be
-     * another drawing starting to move in its place.
-     */
-    @DrawableRes
-    fun movingRes(
-        @DrawableRes lineRes: Int,
-        style: WeatherIcons,
-        darkGround: Boolean = false
-    ): Int? = if (lineRes in ChiaroFamily.lightOf) {
-        null
-    } else (ComposedIcons.movingOf[lineRes] ?: ComposedFalls.movingOf[lineRes]
-        ?: MeteoconsSets.movingOf[lineRes])?.let {
-        when {
-            style == WeatherIcons.FILL && darkGround -> it.flatDark
-            style == WeatherIcons.FILL -> it.flat
-            darkGround -> it.lineDark
-            else -> it.line
-        }
-    }
-
-    /**
-     * The line drawing for a WMO code, before any style or ground is applied: the seam
-     * [movingRes] and [styledRes] are both keyed on.
+     * **Codes 0, 1, 2 and 3 are four drawings that climb in steps.** Measured on 1 680 hours,
+     * code 1 carries a median 25% of cloud against code 2's 64%, two buckets that do not
+     * overlap between their tenth and ninetieth percentiles: drawn as one, one hour in six
+     * was half again cloudier than forecast under a word that said otherwise, and drawn as
+     * the plain sun, 0 and 1 were the same sky for 17,2% of hours. So the cloud grows 0, 52%,
+     * 82% and 100% of itself, the sun stays whole and in its place until the cloud covers it,
+     * and between two neighbours exactly one thing changes: the thing that changes in the sky.
      *
-     * **Codes 0, 1 and 2 are three different drawings** (12 set 2026), and it took three
-     * goes. They shared one until Fase 13, which was the defect that opened the phase:
-     * measured on 1 680 hours, code 1 carries a median 25% of cloud against code 2's 64%,
-     * two buckets that do not overlap between their tenth and ninetieth percentiles. One
-     * hour in six was drawn half again cloudier than forecast, under a word
-     * (`cond_mostly_clear`) that said otherwise.
+     * **Showers are code 2 with what falls**: the same sun and cloud with the drops or the
+     * flakes under it, because a shower is the sky that lets the sun back between two of
+     * them. The possible shower (1080) is the same sky with one drop fewer and the two left
+     * lighter: from 80 to 1080 one thing changes, how sure the drops are.
      *
-     * Fase 13 gave code 1 Meteocons' own `mostly-clear`, and that was wrong the other way
-     * round: measured in the source its cloud is **56 units of 128 against
-     * partly-cloudy's 80** — 70% of the cloud for a sky that carries 39% of the cover —
-     * and its sun shrinks from a 36-unit disc to 23, while at a quarter of cover the sun
-     * is fully out. So on 11 set 2026 code 1 was given the plain sun instead: honest in
-     * the words, mute in the hour strip and the week row, where there are none. That cost
-     * was written down rather than waved past — 0 and 1 drew the same sky for 17,2% of
-     * hours — and it is the reason this came back.
+     * **The veiled sky is the sun or the moon crossed by two strokes** (17 nov 2026): a
+     * covered sky that keeps its sun. No cloud is drawn, since what covers it is a sheet, and
+     * it is the only sky drawn with strokes, so in the hour strip it is told from the one
+     * cloud and from the larger one by its shape.
      *
-     * **Code 1 now takes `sun-one-cloud`, which this repo composes rather than imports**
-     * (committente, 12 set 2026; the recipe and its measurements are in the head of
-     * `tools/compose_sun_cloud.py`). It is `clear-day` untouched — the same paths, the
-     * same 0,92 scale, the same place — plus `cloudy`'s silhouette at 48,88% in the
-     * bottom-right corner, cut out of the sun by the very mask `partly-cloudy` already
-     * uses. Measured: the cloud is **43,1 units against partly-cloudy's 99,2** (43%,
-     * where the shelved `mostly-clear` sits at 72%), the air between cloud and rays is
-     * 1,80 to 2,45 against Meteocons' own 2,48, and the sun keeps seven rays of eight —
-     * the south-east one stands behind the cloud. Between 0 and 1 exactly one thing
-     * changes, and it is the thing that changes in the sky.
-     *
-     * **Code 2 takes `sun-half-cloud`, composed the same way** (committente, 13 ott 2026,
-     * after the widget review): the same untouched sun, in the same place, with
-     * `cloudy`'s silhouette at 78% over a third of its disc and its south and south-east
-     * rays. It replaced Meteocons' `partly-cloudy`, a full cloud with a sliver of sun in
-     * the corner, because the four skies did not climb in steps: from 1 to 2 the sun went
-     * from whole to a sliver and moved corner, the cloud from small to full, and at the
-     * hour strip's 32 dp the sliver was a few pixels, so 2 read as 3. Now the cloud grows
-     * 0 → 49% → 78% → 100% and the sun goes whole → whole → a third hidden → gone. At
-     * night the cloud sits higher and further right (the recipe's own centre), where the
-     * crescent's lower horn goes under it instead of poking out beside it.
-     *
-     * **Showers are code 2 with what falls** (same day): `sun-half-cloud-rain` and
-     * `-snow`, the same sun and cloud with the drops or flakes of Meteocons'
-     * `partly-cloudy-*-rain/-snow` hung from the cloud's floor. They used to take those
-     * drawings whole, which carry the sliver of sun behind a full cloud that code 2 had
-     * just left: beside the new ladder a shower read as another sky, not as the same sky
-     * raining. Now 2 → 80 changes one thing, the drops. The possible shower (1080, 6 dic
-     * 2026) is the same sky with one drop fewer and the two left lighter: 80 → 1080 changes
-     * one thing again, how sure the drops are.
-     *
-     * **The veiled sky takes `sun-veiled`** (committente, 17 nov 2026, chosen on a board
-     * of candidates): `clear-day` or `clear-night` untouched, crossed by two strokes of
-     * `haze` — its grey, its line, its round cap — over the top of the disc, at 47 and 58 of
-     * 128, staggered. A covered sky that keeps its sun: no cloud is drawn, since what covers
-     * it is a sheet, and the sun is whole below the veil. On the ladder it sits between the
-     * one cloud and the larger one, and it is the only sky drawn with strokes, so at 32 dp it
-     * is told from both by its shape. Its strokes drift as `fog-day`'s lines do.
-     *
-     * The imported `mostly-clear` stays in the repo, unused, for the day the choice is
-     * revisited again. Most apps collapse 0 and 1 for a poorer reason, having no such
-     * drawing at all: Home Assistant's Open-Meteo integration maps both to `sunny`.
-     *
-     * Rain, drizzle and snow take their cloud with them (one cloud, the overcast sky's) rather than
-     * falling out of nothing: from the same hours, when it rains the sky IS closed —
-     * code 51 never below 88% of cover, code 61 never below 87%. Showers keep the
-     * partly-cloudy sky, because a shower is the sky that lets the sun back between two
-     * of them.
+     * Rain, drizzle and snow take their cloud with them, one cloud, the overcast sky's,
+     * rather than falling out of nothing: from the same hours, when it rains the sky IS
+     * closed (code 51 never below 88% of cover, code 61 never below 87%). A rainy hour after
+     * a grey one changes one thing.
      *
      * An unrecognised code draws **`not-available`**, not a cloud. The word beside it
      * already says "unknown conditions", and a cloud there would be the screen
@@ -215,68 +82,50 @@ object ChiaroIcons {
      * cannot fall through to a drawing by accident.
      */
     @DrawableRes
-    fun conditionLineRes(wmoCode: Int, night: Boolean = false): Int = when (WmoCode.of(wmoCode)) {
-        WmoCode.CLEAR -> if (night) R.drawable.mc3_clear_night else R.drawable.mc3_clear_day
-        WmoCode.MAINLY_CLEAR -> if (night) ComposedIcons.mostlyClearNight else ComposedIcons.mostlyClearDay
-        WmoCode.PARTLY_CLOUDY -> if (night) ComposedIcons.partlyCloudyNight else ComposedIcons.partlyCloudyDay
-        // The veil (17 nov 2026): the same untouched sun or moon, crossed over the top of its
-        // disc by two strokes of `haze`. No cloud, because the cover is a sheet and the sun is
-        // there; set where it does not read as a sunset nor cut the level rays.
-        WmoCode.VEILED -> if (night) ComposedIcons.veiledNight else ComposedIcons.veiledDay
-        // `cloudy`, one cloud, since the review of 12 ott 2026: `overcast` draws a second,
-        // darker cloud peeking over the first, and at the strip's and the week's sizes
-        // that back cloud read as a crescent — «partly cloudy at night» at 13:00, beside
-        // the real night glyph at 04:00. One cloud says overcast and nothing else. Since
-        // the icon review of 13 ott 2026 everything that falls from a closed sky falls
-        // from that same one cloud (`drizzle`, `rain`, `sleet`, `snow`, the storms): the
-        // `overcast-*` drawings carried the back cloud too, the same crescent beside the
-        // drops, and a rainy hour after a grey one changed two things where one changed.
-        WmoCode.OVERCAST -> R.drawable.mc3_cloudy
-        WmoCode.FOG, WmoCode.RIME_FOG -> if (night) R.drawable.mc3_fog_night else R.drawable.mc3_fog_day
-        WmoCode.DRIZZLE_LIGHT, WmoCode.DRIZZLE_MODERATE, WmoCode.DRIZZLE_DENSE -> R.drawable.mc3_drizzle
-        // Likely rain is a possibility, never drawn as a downpour. Until Fase 14.13 it took
-        // the drizzle, the lightest rain there is (25 set 2026), and in the hour strip, where
-        // there are no words, a 60% chance and a drizzle that falls were one drawing. Now it
-        // is the drizzle's cloud with one drop fewer and the two left lighter
-        // (`tools/compose_falls.py`): the possibility drawn as such.
-        WmoCode.RAIN_LIKELY -> ComposedFalls.rainPossible
-        // Freezing rain is rain: what falls is liquid, and it freezes on the ground. The
-        // family has no drawing of that, so until Fase 14.13 it drew plain rain and drizzle,
-        // the one danger of the table without a glyph of its own (`overcast-sleet` — drops AND
-        // flakes — went to rain and snow together, which is exactly what it draws, 25 set
-        // 2026). Now it is that same rain or drizzle with the crystal of `snowflake` under the
-        // cloud, bottom right, where the ice forms: on the ground. The word and the
-        // «Maltempo» banner, which fires for ice at any chance, say the rest.
-        WmoCode.FREEZING_DRIZZLE_LIGHT, WmoCode.FREEZING_DRIZZLE_DENSE -> ComposedFalls.freezingDrizzle
-        WmoCode.FREEZING_RAIN_LIGHT, WmoCode.FREEZING_RAIN_HEAVY -> ComposedFalls.freezingRain
-        WmoCode.RAIN_AND_SNOW_LIGHT, WmoCode.RAIN_AND_SNOW -> R.drawable.mc3_sleet
-        WmoCode.RAIN_SLIGHT, WmoCode.RAIN_MODERATE, WmoCode.RAIN_HEAVY -> R.drawable.mc3_rain
+    fun conditionDrawing(wmoCode: Int, night: Boolean = false): Int = when (WmoCode.of(wmoCode)) {
+        WmoCode.CLEAR -> if (night) R.drawable.ch_clear_night else R.drawable.ch_clear_day
+        WmoCode.MAINLY_CLEAR -> if (night) R.drawable.ch_mostly_clear_night else R.drawable.ch_mostly_clear_day
+        WmoCode.PARTLY_CLOUDY -> if (night) R.drawable.ch_partly_cloudy_night else R.drawable.ch_partly_cloudy_day
+        WmoCode.VEILED -> if (night) R.drawable.ch_veiled_night else R.drawable.ch_veiled_day
+        // One cloud says overcast and nothing else, and everything that falls from a closed
+        // sky falls from that same one cloud (the icon review of 13 ott 2026).
+        WmoCode.OVERCAST -> R.drawable.ch_overcast
+        WmoCode.FOG, WmoCode.RIME_FOG -> if (night) R.drawable.ch_fog_night else R.drawable.ch_fog_day
+        WmoCode.DRIZZLE_LIGHT, WmoCode.DRIZZLE_MODERATE, WmoCode.DRIZZLE_DENSE -> R.drawable.ch_drizzle
+        // Likely rain is a possibility, never drawn as a downpour, and not as a drizzle that
+        // falls either: in the hour strip, where there are no words, a 60% chance and a rain
+        // were one drawing (Fase 14.13). One drop fewer, and the two left lighter.
+        WmoCode.RAIN_LIKELY -> R.drawable.ch_rain_possible
+        // Freezing rain is rain: what falls is liquid, and it freezes on the ground. So it is
+        // that same rain or drizzle with the crystal under the cloud, bottom right, where the
+        // ice forms. The word and the «Maltempo» banner, which fires for ice at any chance,
+        // say the rest.
+        WmoCode.FREEZING_DRIZZLE_LIGHT, WmoCode.FREEZING_DRIZZLE_DENSE -> R.drawable.ch_freezing_drizzle
+        WmoCode.FREEZING_RAIN_LIGHT, WmoCode.FREEZING_RAIN_HEAVY -> R.drawable.ch_freezing_rain
+        WmoCode.RAIN_AND_SNOW_LIGHT, WmoCode.RAIN_AND_SNOW -> R.drawable.ch_sleet
+        WmoCode.RAIN_SLIGHT, WmoCode.RAIN_MODERATE, WmoCode.RAIN_HEAVY -> R.drawable.ch_rain
         WmoCode.SNOW_SLIGHT, WmoCode.SNOW_MODERATE, WmoCode.SNOW_HEAVY, WmoCode.SNOW_GRAINS ->
-            R.drawable.mc3_snow
-        // Likely snow shared the one snow under a cloud until Fase 14.13, its word saying
-        // «probabile» and its drawing not; now the same cloud with one flake fewer, lighter.
-        WmoCode.SNOW_LIKELY -> ComposedFalls.snowPossible
+            R.drawable.ch_snow
+        // Likely snow: its word says «probabile», and so does its drawing (Fase 14.13).
+        WmoCode.SNOW_LIKELY -> R.drawable.ch_snow_possible
         WmoCode.SHOWERS_SLIGHT, WmoCode.SHOWERS_MODERATE ->
-            if (night) ComposedIcons.showersNight else ComposedIcons.showersDay
+            if (night) R.drawable.ch_showers_night else R.drawable.ch_showers_day
         // A possible shower (6 dic 2026) is a shower of its day and a possibility of its hour,
-        // and is drawn as both: the showers' sky, where the sun comes back between two cells,
-        // with one drop fewer and the two left lighter, the rule likely rain is drawn by. With
-        // likely rain's closed cloud it changed sky beside a real shower instead of rain.
+        // and is drawn as both: the showers' sky with the possible rain's drops. With likely
+        // rain's closed cloud it changed sky beside a real shower instead of rain.
         WmoCode.SHOWERS_POSSIBLE ->
-            if (night) ComposedIcons.showersPossibleNight else ComposedIcons.showersPossibleDay
-        // A violent shower closes the sky: the rain's drawing, its one cloud (13 ott 2026;
-        // `extreme-rain` was the darker double cloud, the back one a crescent again). The
-        // word says how hard, as it does for heavy rain.
-        WmoCode.SHOWERS_HEAVY -> R.drawable.mc3_rain
+            if (night) R.drawable.ch_showers_possible_night else R.drawable.ch_showers_possible_day
+        // A violent shower closes the sky: the rain's drawing, its one cloud (13 ott 2026).
+        // The word says how hard, as it does for heavy rain.
+        WmoCode.SHOWERS_HEAVY -> R.drawable.ch_rain
         WmoCode.SNOW_SHOWERS_SLIGHT, WmoCode.SNOW_SHOWERS_HEAVY ->
-            if (night) ComposedIcons.snowShowersNight else ComposedIcons.snowShowersDay
+            if (night) R.drawable.ch_snow_showers_night else R.drawable.ch_snow_showers_day
         // A storm with its rain, and a storm over a dry hour without (25 set 2026). One cloud
-        // and no sun since 13 ott 2026: `thunderstorms-day-*` was the sliver of sun behind a
-        // full cloud that code 2 and the showers left that day, and a storm is a closed sky.
+        // and no sun: a storm is a closed sky.
         WmoCode.THUNDERSTORM, WmoCode.THUNDERSTORM_STRONG, WmoCode.THUNDERSTORM_SEVERE ->
-            R.drawable.mc3_thunderstorms_rain
-        WmoCode.THUNDERSTORM_POSSIBLE -> R.drawable.mc3_thunderstorms
-        null -> R.drawable.mc3_not_available
+            R.drawable.ch_thunderstorm
+        WmoCode.THUNDERSTORM_POSSIBLE -> R.drawable.ch_thunderstorm_dry
+        null -> R.drawable.ch_not_available
     }
 
     /**
@@ -285,46 +134,33 @@ object ChiaroIcons {
      * the distinction changes anything.
      */
     @DrawableRes
-    fun conditionRes(
-        wmoCode: Int,
-        night: Boolean = false,
-        style: WeatherIcons = WeatherIcons.LINE,
-        darkGround: Boolean = false
-    ): Int = styledRes(conditionLineRes(wmoCode, night), style, darkGround)
+    fun conditionRes(wmoCode: Int, night: Boolean = false, darkGround: Boolean = false): Int =
+        onGround(conditionDrawing(wmoCode, night), darkGround)
 
     @Composable
-    fun condition(wmoCode: Int, night: Boolean = false): ImageVector =
-        ImageVector.vectorResource(
-            conditionRes(wmoCode, night, LocalWeatherIcons.current, darkGround())
-        )
+    fun condition(wmoCode: Int, night: Boolean = false): ImageVector = drawn(conditionDrawing(wmoCode, night))
 
-    /** One drawing per [MoonPhase] name — the same classifier the report carries. */
+    /** One drawing per [MoonPhase] name, the same classifier the report carries. */
     @DrawableRes
-    fun moonPhaseRes(
-        phase: MoonPhase,
-        style: WeatherIcons = WeatherIcons.LINE,
-        darkGround: Boolean = false
-    ): Int = styledRes(moonPhaseLineRes(phase), style, darkGround)
+    fun moonPhaseRes(phase: MoonPhase, darkGround: Boolean = false): Int =
+        onGround(moonPhaseDrawing(phase), darkGround)
 
-    /** The undressed drawing for a phase, so [skyJobLineRes] can name a moon by its
-     * phase without going through a ground it has not been told about yet. */
+    /** The drawing for a phase before its ground, so [skyJobDrawing] can name a moon by its
+     * phase. */
     @DrawableRes
-    private fun moonPhaseLineRes(phase: MoonPhase): Int = when (phase) {
-        MoonPhase.NEW_MOON -> R.drawable.mc3_moon_new
-        MoonPhase.WAXING_CRESCENT -> R.drawable.mc3_moon_waxing_crescent
-        MoonPhase.FIRST_QUARTER -> R.drawable.mc3_moon_first_quarter
-        MoonPhase.WAXING_GIBBOUS -> R.drawable.mc3_moon_waxing_gibbous
-        MoonPhase.FULL_MOON -> R.drawable.mc3_moon_full
-        MoonPhase.WANING_GIBBOUS -> R.drawable.mc3_moon_waning_gibbous
-        MoonPhase.LAST_QUARTER -> R.drawable.mc3_moon_last_quarter
-        MoonPhase.WANING_CRESCENT -> R.drawable.mc3_moon_waning_crescent
+    private fun moonPhaseDrawing(phase: MoonPhase): Int = when (phase) {
+        MoonPhase.NEW_MOON -> R.drawable.ch_moon_new
+        MoonPhase.WAXING_CRESCENT -> R.drawable.ch_moon_waxing_crescent
+        MoonPhase.FIRST_QUARTER -> R.drawable.ch_moon_first_quarter
+        MoonPhase.WAXING_GIBBOUS -> R.drawable.ch_moon_waxing_gibbous
+        MoonPhase.FULL_MOON -> R.drawable.ch_moon_full
+        MoonPhase.WANING_GIBBOUS -> R.drawable.ch_moon_waning_gibbous
+        MoonPhase.LAST_QUARTER -> R.drawable.ch_moon_last_quarter
+        MoonPhase.WANING_CRESCENT -> R.drawable.ch_moon_waning_crescent
     }
 
     @Composable
-    fun moonPhase(phase: MoonPhase): ImageVector =
-        ImageVector.vectorResource(
-            moonPhaseRes(phase, LocalWeatherIcons.current, darkGround())
-        )
+    fun moonPhase(phase: MoonPhase): ImageVector = drawn(moonPhaseDrawing(phase))
 
     /**
      * **The drawing for a sky moment, by its job id — and there is one table, not two**
@@ -351,79 +187,71 @@ object ChiaroIcons {
      * catalog's thirteen `meteor.*.peak` jobs are the arm that has no other name.
      */
     @DrawableRes
-    fun skyJobLineRes(jobId: String): Int = when (jobId) {
-        "sun.rise", "twilight.civil.am", "sun.latest_rise" -> R.drawable.mc3_sunrise
-        "sun.set", "twilight.civil.pm", "sun.earliest_set" -> R.drawable.mc3_sunset
+    fun skyJobDrawing(jobId: String): Int = when (jobId) {
+        "sun.rise", "twilight.civil.am", "sun.latest_rise" -> R.drawable.ch_sunrise
+        "sun.set", "twilight.civil.pm", "sun.earliest_set" -> R.drawable.ch_sunset
         // The plain sun: the star itself, where the moment is about where it stands
         // rather than about a horizon it is crossing.
-        "solar.noon", "earth.perihelion", "earth.aphelion" -> conditionLineRes(0)
-        // The golden hour keeps the sun and loses the horizon line — see [goldenHour]
-        // for the 6 units in a 128 box that made three moments one picture.
-        "golden_hour.am", "golden_hour.pm" -> R.drawable.mc3_clear_day
-        // The blue hour (committente, 25 ott 2026; redrawn 9 nov 2026): the sun just under
-        // the horizon, dashed as the new moon is, with the first stars over it, composed by
-        // tools/compose_sky_marks.py. It was the star, the nautical twilight's and Venus's,
-        // which said nothing of what defines it: the sun from -4° to -6° under the line.
-        // The white nights take it too (9 nov 2026): nights that never get dark, the sun
-        // just under the horizon all night, where the starry night with its moon said the
-        // opposite. The nautical twilight keeps the star, the sky of the first stars.
+        "solar.noon", "earth.perihelion", "earth.aphelion" -> conditionDrawing(0)
+        // The golden hour keeps the sun and loses the horizon line: see [goldenHour].
+        "golden_hour.am", "golden_hour.pm" -> R.drawable.ch_clear_day
+        // The blue hour (committente, 25 ott 2026): the sun just under the horizon, dashed as
+        // the new moon is, with the first stars over it, which is what defines it: the sun
+        // from -4° to -6° under the line. The white nights take it too (9 nov 2026): nights
+        // that never get dark, the sun just under the horizon all night, where the starry
+        // night with its moon said the opposite. The nautical twilight keeps the star, the
+        // sky of the first stars.
         "blue_hour.am", "blue_hour.pm",
-        "night.white.start", "night.white.end" -> R.drawable.mc3_horizon_star
-        "twilight.nautical.am", "twilight.nautical.pm" -> R.drawable.mc3_star
-        "twilight.astronomical.am", "twilight.astronomical.pm" -> R.drawable.mc3_starry_night
+        "night.white.start", "night.white.end" -> R.drawable.ch_blue_hour
+        "twilight.nautical.am", "twilight.nautical.pm" -> R.drawable.ch_star
+        "twilight.astronomical.am", "twilight.astronomical.pm" -> R.drawable.ch_starry_night
         // Full darkness is the astronomical night with the moon under the horizon, and the
         // moon is what the Milky Way's core cannot stand: three stars and no moon (9 nov
         // 2026), where the starry night's crescent said the opposite.
-        "darkness.window", "milky_way.core" -> R.drawable.mc3_three_stars
+        "darkness.window", "milky_way.core" -> R.drawable.ch_three_stars
         // The zodiacal light is a faint cone of light standing out of the horizon in full
-        // darkness (9 nov 2026): it was `horizon`, a sun with its rays and the equinoxes'
-        // drawing, a daytime picture of a thing seen only at night.
-        "zodiacal.am", "zodiacal.pm" -> R.drawable.mc3_zodiacal_light
-        "moon.rise" -> R.drawable.mc3_moonrise
-        "moon.set" -> R.drawable.mc3_moonset
-        "moon.new" -> moonPhaseLineRes(MoonPhase.NEW_MOON)
-        "moon.first_quarter" -> moonPhaseLineRes(MoonPhase.FIRST_QUARTER)
-        "moon.last_quarter" -> moonPhaseLineRes(MoonPhase.LAST_QUARTER)
+        // darkness (9 nov 2026): a glow, where the equinoxes' sun on the horizon was a
+        // daytime picture of a thing seen only at night.
+        "zodiacal.am", "zodiacal.pm" -> R.drawable.ch_zodiacal_light
+        "moon.rise" -> R.drawable.ch_moonrise
+        "moon.set" -> R.drawable.ch_moonset
+        "moon.new" -> moonPhaseDrawing(MoonPhase.NEW_MOON)
+        "moon.first_quarter" -> moonPhaseDrawing(MoonPhase.FIRST_QUARTER)
+        "moon.last_quarter" -> moonPhaseDrawing(MoonPhase.LAST_QUARTER)
         "moon.today", "moon.phase", "moon.full",
-        "moon.closest_full" -> moonPhaseLineRes(MoonPhase.FULL_MOON)
-        // The full moon with the Earth's shadow in red (9 nov 2026): it was the full moon
-        // itself, so the list showed «Luna piena» and «Eclissi di Luna» as one picture.
-        "eclipse.lunar" -> R.drawable.mc3_lunar_eclipse
-        "eclipse.solar" -> R.drawable.mc3_solar_eclipse
-        // A moonrise is what the full moon at dusk IS: the moonrise with the full disc in
-        // the crescent's place (9 nov 2026), where the crescent drew a full moon as a sickle.
-        "moon.full_at_dusk" -> R.drawable.mc3_full_moonrise
-        "earthshine.pm" -> moonPhaseLineRes(MoonPhase.WAXING_CRESCENT)
-        "earthshine.am" -> moonPhaseLineRes(MoonPhase.WANING_CRESCENT)
-        // A planet to the naked eye IS a bright point of light, so the family's own star
-        // is the honest drawing for it — Meteocons has no planets and inventing one would
-        // be a disk nobody sees («the evening star» is what people call Venus).
-        "venus.evening", "venus.morning", "jupiter.night", "mars.night", "saturn.night" -> R.drawable.mc3_star
-        // The pairs are two things in one place, and since 14 ott 2026 their drawing says
-        // so (review point 7, tools/compose_sky_marks.py): the moon beside a star, or two
-        // stars. They were the star alone, the fifth thing it meant.
-        "conjunction.moon_venus", "conjunction.moon_jupiter" -> R.drawable.mc3_moon_star
-        "conjunction.venus_jupiter" -> R.drawable.mc3_two_stars
+        "moon.closest_full" -> moonPhaseDrawing(MoonPhase.FULL_MOON)
+        // The full moon with the Earth's shadow in red (9 nov 2026): as the full moon itself
+        // the list showed «Luna piena» and «Eclissi di Luna» as one picture.
+        "eclipse.lunar" -> R.drawable.ch_lunar_eclipse
+        "eclipse.solar" -> R.drawable.ch_solar_eclipse
+        // A moonrise is what the full moon at dusk IS: the moonrise with the full disc
+        // (9 nov 2026), where a crescent drew a full moon as a sickle.
+        "moon.full_at_dusk" -> R.drawable.ch_full_moonrise
+        "earthshine.pm" -> moonPhaseDrawing(MoonPhase.WAXING_CRESCENT)
+        "earthshine.am" -> moonPhaseDrawing(MoonPhase.WANING_CRESCENT)
+        // A planet to the naked eye IS a bright point of light, so the star is the honest
+        // drawing for it: a planet's own would be a disk nobody sees («the evening star» is
+        // what people call Venus).
+        "venus.evening", "venus.morning", "jupiter.night", "mars.night", "saturn.night" -> R.drawable.ch_star
+        // The pairs are two things in one place, and their drawing says so (14 ott 2026): the
+        // moon beside a star, or two stars.
+        "conjunction.moon_venus", "conjunction.moon_jupiter" -> R.drawable.ch_moon_star
+        "conjunction.venus_jupiter" -> R.drawable.ch_two_stars
         "equinox.spring", "solstice.summer",
-        "equinox.autumn", "solstice.winter" -> R.drawable.mc3_horizon
-        // The meteor showers: a star falling with three trails behind it (9 nov 2026,
-        // tools/compose_sky_marks.py). It was the falling stars without the moon Meteocons
-        // draws them across (14 ott 2026), whose stars stood halfway along one streak across
-        // the box: in a row it read as a strike-through, at 20 px as a dash.
-        else -> R.drawable.mc3_meteor
+        "equinox.autumn", "solstice.winter" -> R.drawable.ch_horizon
+        // The meteor showers: a star falling with three trails behind it (9 nov 2026). One
+        // streak across the box read as a strike-through in a row, and at 20 px as a dash.
+        else -> R.drawable.ch_meteor
     }
 
-    /** [skyJobLineRes] dressed for a ground: what the Glance widgets ask for. */
+    /** [skyJobDrawing] for a ground: what the Glance widgets ask for. */
     @DrawableRes
-    fun skyJobRes(
-        jobId: String,
-        style: WeatherIcons = WeatherIcons.LINE,
-        darkGround: Boolean = false
-    ): Int = styledRes(skyJobLineRes(jobId), style, darkGround)
+    fun skyJobRes(jobId: String, darkGround: Boolean = false): Int =
+        onGround(skyJobDrawing(jobId), darkGround)
 
     /** The same, for the app's own screens. */
     @Composable
-    fun skyJob(jobId: String): ImageVector = styled(skyJobLineRes(jobId))
+    fun skyJob(jobId: String): ImageVector = drawn(skyJobDrawing(jobId))
 
     /**
      * The verdict's mark as a drawing (9 set 2026): the series' `✓ ~ ✗ ?`, one path each,
@@ -460,10 +288,8 @@ object ChiaroIcons {
      * level's ink and never recoloured, and it is a drawing for the reason the verdict
      * marks are: ⚠ is not in the app's face.
      *
-     * Meteocons v3 HAS `code-yellow`/`code-orange`/`code-red`, and they are deliberately
-     * not used here: they are full-colour illustrations, and this slot wants a mark at
-     * the verdict weight that takes the level's ink. The family's `*-alert` drawings are
-     * imported for the **kind** of hazard instead, which is a different question.
+     * A full-colour illustration is deliberately not used here: this slot wants a mark at
+     * the verdict weight that takes the level's ink.
      */
     @DrawableRes
     fun warningMarkRes(): Int = R.drawable.ic_warning
@@ -482,13 +308,14 @@ object ChiaroIcons {
     val warning: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.ic_warning)
 
-    /** The styled vector for a line id: the one seam every accessor below shares. */
+    /** The vector of a drawing on the applied theme's ground: the one seam every accessor
+     * below shares. */
     @Composable
-    private fun styled(@DrawableRes lineRes: Int): ImageVector =
-        ImageVector.vectorResource(styledRes(lineRes, LocalWeatherIcons.current, darkGround()))
+    private fun drawn(@DrawableRes drawing: Int): ImageVector =
+        ImageVector.vectorResource(onGround(drawing, darkGround()))
 
     /** The ground the icon is about to sit on: the APPLIED theme's surface, read off
-     * the scheme itself — a reader can force the theme against the system, and the
+     * the scheme itself. A reader can force the theme against the system, and the
      * icon must follow the choice the way the status bar does. */
     @Composable
     private fun darkGround(): Boolean =
@@ -496,26 +323,22 @@ object ChiaroIcons {
 
     // The details grid. Each accessor names the METRIC, not the drawing, so a better
     // drawing later is a one-line change here and nothing else.
-    val wind: ImageVector @Composable get() = styled(R.drawable.mc3_wind)
-    val humidity: ImageVector @Composable get() = styled(R.drawable.mc3_humidity)
-    val visibility: ImageVector @Composable get() = styled(R.drawable.mc3_mist)
-    val uv: ImageVector @Composable get() = styled(R.drawable.mc3_uv_index)
+    val wind: ImageVector @Composable get() = drawn(R.drawable.ch_wind)
+    val humidity: ImageVector @Composable get() = drawn(R.drawable.ch_humidity)
+    val visibility: ImageVector @Composable get() = drawn(R.drawable.ch_visibility)
+    val uv: ImageVector @Composable get() = drawn(R.drawable.ch_uv)
 
     /**
-     * The graded marks (Fase 13). Meteocons v3 draws these metrics at their own levels,
-     * and the rule for using one is the same rule a second verdict has to pass
+     * The graded marks. The rule for one is the same rule a second verdict has to pass
      * (DESIGN §1.2): **a glyph may only say a level the tile already computes and says in
-     * words.** Where the family's grades and the app's bands do not line up, the generic
-     * mark stays — that is why the wind tile below is not graded, and why the barometer's
-     * `very-high` and `extreme` are imported but not shipped: `pressureMeaning` has three
-     * bands, not five. The pollen's `very-high` ships since 24 set 2026, when the levels
-     * became MeteoSwiss' per-species classes and gained the fourth above nothing.
+     * words, and that a reader can actually see.** The UV and the pollens pass it; the wind
+     * and the pressure do not, and keep one mark each.
      */
     @Composable
-    fun uv(index: Int): ImageVector = styled(
+    fun uv(index: Int): ImageVector = drawn(
         when {
-            index <= 0 -> R.drawable.mc3_uv_index
-            index >= 12 -> R.drawable.mc3_uv_index_11_plus
+            index <= 0 -> R.drawable.ch_uv
+            index >= 12 -> R.drawable.ch_uv_11_plus
             else -> UV_GRADES[index - 1]
         }
     )
@@ -527,84 +350,64 @@ object ChiaroIcons {
      * forecast is.
      */
     private val UV_GRADES = intArrayOf(
-        R.drawable.mc3_uv_index_1, R.drawable.mc3_uv_index_2, R.drawable.mc3_uv_index_3,
-        R.drawable.mc3_uv_index_4, R.drawable.mc3_uv_index_5, R.drawable.mc3_uv_index_6,
-        R.drawable.mc3_uv_index_7, R.drawable.mc3_uv_index_8, R.drawable.mc3_uv_index_9,
-        R.drawable.mc3_uv_index_10, R.drawable.mc3_uv_index_11
+        R.drawable.ch_uv_1, R.drawable.ch_uv_2, R.drawable.ch_uv_3,
+        R.drawable.ch_uv_4, R.drawable.ch_uv_5, R.drawable.ch_uv_6,
+        R.drawable.ch_uv_7, R.drawable.ch_uv_8, R.drawable.ch_uv_9,
+        R.drawable.ch_uv_10, R.drawable.ch_uv_11
     )
 
     /**
-     * The pressure mark is **not** graded, and the reason is the rule's missing half
-     * (11 set 2026, from a device report: «non ha indicazione»).
-     *
-     * Meteocons draws five barometers and the app has three bands, so the arithmetic
-     * lined up — but the thing that grades them is a needle **2 units wide in a 128-unit
-     * box**, which at the tile's 34dp is half a device-independent pixel. The grade was
-     * arithmetically right and optically absent: a dial that looks like it should be
-     * pointing at something and is not. §1.2's rule needed the other half, now written
-     * down: a glyph may only say a level the tile already says in words **and that a
-     * reader can actually see**. The band is in «Nella norma», where it reads.
+     * The pressure mark is **not** graded, and the reason is the rule's second half
+     * (11 set 2026, from a device report: «non ha indicazione»). A dial is graded by where
+     * its needle points, and at the tile's 34dp a needle's angle is not a thing a reader
+     * tells from another: the grade was arithmetically right and optically absent. The band
+     * is in «Nella norma», where it reads.
      */
-    val pressure: ImageVector @Composable get() = styled(R.drawable.mc3_barometer)
+    val pressure: ImageVector @Composable get() = drawn(R.drawable.ch_pressure)
 
-    /** The thermometer, not the raindrop (4 set 2026). Meteocons draws `humidity` as
-     * `raindrop` with a % laid over it, so the two tiles that sit one under the other
-     * in the details grid were the same drawing twice — told apart only by a white
-     * glyph the reader has to look for, and not at all once anything tints them flat.
-     * A dew point is a temperature, so it gets the instrument that reads one; the
-     * drop stays the humidity mark alone. This is what §13.1's «the accessor names
-     * the metric, not the drawing» is for. */
-    val dewPoint: ImageVector @Composable get() = styled(R.drawable.mc3_thermometer)
+    /** The thermometer, not the drop (4 set 2026): the dew point and the humidity sit one
+     * under the other in the details grid, and as two drops they were one drawing twice.
+     * A dew point is a temperature, so it gets the instrument that reads one; the drop stays
+     * the humidity mark alone. This is what §13.1's «the accessor names the metric, not the
+     * drawing» is for. */
+    val dewPoint: ImageVector @Composable get() = drawn(R.drawable.ch_thermometer)
 
-    val precipitation: ImageVector @Composable get() = styled(R.drawable.mc3_raindrops)
+    val precipitation: ImageVector @Composable get() = drawn(R.drawable.ch_precipitation)
 
     /** The day's snow (24 set 2026). The same drawing as [frost], named for the other
      * question: how much falls, not whether it freezes (§13.1). */
-    val snow: ImageVector @Composable get() = styled(R.drawable.mc3_snowflake)
+    val snow: ImageVector @Composable get() = drawn(R.drawable.ch_frost)
 
     /** The snow line (14.8): the snowing cloud, so the line and the day's centimetres,
      * which stand one over the other in the open day, do not share a glyph. */
-    val snowLine: ImageVector @Composable get() = styled(R.drawable.mc3_snow)
+    val snowLine: ImageVector @Composable get() = drawn(R.drawable.ch_snow)
 
     /** The day's possible storm (Fase 17.5): the storm cloud without its rain, the drawing of
      * an hour the provider calls a possible storm (1095). Such an hour is never on a day that
      * carries this fact (the code speaks there, and the fact is not drawn), so the open day
      * never shows the one glyph for two things; and the rain, if any, is the rain line's. */
-    val possibleStorm: ImageVector @Composable get() = styled(R.drawable.mc3_thunderstorms)
+    val possibleStorm: ImageVector @Composable get() = drawn(R.drawable.ch_thunderstorm_dry)
 
     /** Snow to come (15.9, 29 Oct 2026): the «Neve domani» idea and any rule on snow. The
      * snowing cloud, not [frost]'s snowflake, because the two ideas stand side by side in the
      * sheet and ask two questions — whether it freezes, how much falls. */
-    val snowfall: ImageVector @Composable get() = styled(R.drawable.mc3_snow)
+    val snowfall: ImageVector @Composable get() = drawn(R.drawable.ch_snow)
 
     /** Freezing, not snow: the ice alerts ask whether the minimum reaches zero, and the
      * question there is ice, not precipitation. The accessor names the metric (§13.1),
      * which is why it is not called `snowflake`. */
-    val frost: ImageVector @Composable get() = styled(R.drawable.mc3_snowflake)
+    val frost: ImageVector @Composable get() = drawn(R.drawable.ch_frost)
 
     /** Cold that is not yet ice (26 set 2026): the «Corsa al freddo» idea, between 0 and
      * 5°. The snowflake is [frost]'s, and this band is exactly the one above it. */
-    val colder: ImageVector @Composable get() = styled(R.drawable.mc3_thermometer_colder)
-    /**
-     * `smoke`, not `smoke-particles` (11 set 2026, committente). Meteocons draws the
-     * particles alone as three specks that fill a third of their box — the smallest mark
-     * in the grid, and mute beside the sun and the grass. `smoke` is the same particles
-     * with the air they hang in, twice the ink, and it is what an air-quality reading is
-     * about. The one cost is declared: when visibility drops into its hazy band the tile
-     * beside this one draws a cloud with lines while this one draws a cloud with dots,
-     * and at 34dp those are close. Below 10km, and the words differ.
-     */
-    val airQuality: ImageVector @Composable get() = styled(R.drawable.mc3_smoke)
+    val colder: ImageVector @Composable get() = drawn(R.drawable.ch_colder)
+    /** The air with what hangs in it: three puffs rising, the largest mark that says it.
+     * Three specks alone were the smallest mark in the grid, and mute beside the sun and the
+     * grass (11 set 2026, committente). */
+    val airQuality: ImageVector @Composable get() = drawn(R.drawable.ch_air)
 
-    /**
-     * A real pollen drawing at last (Fase 13). It was `dust` from Fase 2 to here, with
-     * a note saying so: Meteocons v2 had no pollen icon and airborne grains are the
-     * dust icon's literal subject, which made it an honest stand-in rather than a lie.
-     * v3 has the family, in three plants and four levels, and `WeatherText.pollenWorst`
-     * already computes exactly that — so the tile can name the plant instead of the
-     * dust in the air.
-     */
-    val pollen: ImageVector @Composable get() = styled(R.drawable.mc3_pollen)
+    /** The flower: the pollens before a plant is named, and with no pollen at all. */
+    val pollen: ImageVector @Composable get() = drawn(R.drawable.ch_pollen)
 
     /**
      * The plant, at its level. The tile already computes both — `pollenWorst` for the
@@ -625,9 +428,9 @@ object ChiaroIcons {
             report.tree -> Plant.TREE
             else -> Plant.WEED
         }
-        return styled(
+        return drawn(
             when {
-                family == null -> R.drawable.mc3_pollen
+                family == null -> R.drawable.ch_pollen
                 worst == PollenLevel.LOW -> family.low
                 worst == PollenLevel.MODERATE -> family.moderate
                 worst == PollenLevel.HIGH -> family.high
@@ -643,51 +446,45 @@ object ChiaroIcons {
         @DrawableRes val veryHigh: Int
     ) {
         GRASS(
-            R.drawable.mc3_pollen_grass_low, R.drawable.mc3_pollen_grass_moderate,
-            R.drawable.mc3_pollen_grass_high, R.drawable.mc3_pollen_grass_very_high
+            R.drawable.ch_pollen_grass_low, R.drawable.ch_pollen_grass_moderate,
+            R.drawable.ch_pollen_grass_high, R.drawable.ch_pollen_grass_very_high
         ),
         TREE(
-            R.drawable.mc3_pollen_tree_low, R.drawable.mc3_pollen_tree_moderate,
-            R.drawable.mc3_pollen_tree_high, R.drawable.mc3_pollen_tree_very_high
+            R.drawable.ch_pollen_tree_low, R.drawable.ch_pollen_tree_moderate,
+            R.drawable.ch_pollen_tree_high, R.drawable.ch_pollen_tree_very_high
         ),
         WEED(
-            R.drawable.mc3_pollen_weed_low, R.drawable.mc3_pollen_weed_moderate,
-            R.drawable.mc3_pollen_weed_high, R.drawable.mc3_pollen_weed_very_high
+            R.drawable.ch_pollen_weed_low, R.drawable.ch_pollen_weed_moderate,
+            R.drawable.ch_pollen_weed_high, R.drawable.ch_pollen_weed_very_high
         )
     }
 
     // The day's timeline and the Sky screen.
     /** The rain-over glyph: a cloud with nothing falling out of it. */
-    val cloud: ImageVector @Composable get() = styled(R.drawable.mc3_cloudy)
-    val sunrise: ImageVector @Composable get() = styled(R.drawable.mc3_sunrise)
-    val sunset: ImageVector @Composable get() = styled(R.drawable.mc3_sunset)
-    val moonrise: ImageVector @Composable get() = styled(R.drawable.mc3_moonrise)
-    val moonset: ImageVector @Composable get() = styled(R.drawable.mc3_moonset)
-    val horizon: ImageVector @Composable get() = styled(R.drawable.mc3_horizon)
+    val cloud: ImageVector @Composable get() = drawn(R.drawable.ch_overcast)
+    val sunrise: ImageVector @Composable get() = drawn(R.drawable.ch_sunrise)
+    val sunset: ImageVector @Composable get() = drawn(R.drawable.ch_sunset)
+    val moonrise: ImageVector @Composable get() = drawn(R.drawable.ch_moonrise)
+    val moonset: ImageVector @Composable get() = drawn(R.drawable.ch_moonset)
+    val horizon: ImageVector @Composable get() = drawn(R.drawable.ch_horizon)
 
     /**
-     * The golden hour, and it is **not** the horizon glyph any more (11 set 2026, from a
-     * screenshot): `sunrise`, `horizon` and `sunset` are the same drawing apart from a
-     * bump in the middle of the line, **6 units in a 128 box** — 1.6dp at the agenda's
-     * 34dp — so «Ora d'oro» at 19:02 and «Tramonto» at 19:41 were two rows carrying one
-     * picture. Meteocons has no golden-hour drawing, but the plain sun says the thing
-     * that actually separates them: in the golden hour the sun is still **above** the
-     * horizon, at sunrise and sunset it is crossing it. Whoever crosses keeps the line.
+     * The golden hour is **not** a horizon glyph (11 set 2026, from a screenshot): a sun on
+     * the line beside the sunset's made «Ora d'oro» at 19:02 and «Tramonto» at 19:41 two rows
+     * carrying one picture. The plain sun says the thing that actually separates them: in
+     * the golden hour the sun is still **above** the horizon, at sunrise and sunset it is
+     * crossing it. Whoever crosses keeps the line.
      */
-    val goldenHour: ImageVector @Composable get() = styled(R.drawable.mc3_clear_day)
-    val star: ImageVector @Composable get() = styled(R.drawable.mc3_star)
-    val starryNight: ImageVector @Composable get() = styled(R.drawable.mc3_starry_night)
-    val fallingStars: ImageVector @Composable get() = styled(R.drawable.mc3_falling_stars)
+    val goldenHour: ImageVector @Composable get() = drawn(R.drawable.ch_clear_day)
+    val star: ImageVector @Composable get() = drawn(R.drawable.ch_star)
+    val starryNight: ImageVector @Composable get() = drawn(R.drawable.ch_starry_night)
+    val fallingStars: ImageVector @Composable get() = drawn(R.drawable.ch_falling_stars)
 
-    /** The moon over the sun: the one eclipse drawing the family has (Fase 19). */
-    val solarEclipse: ImageVector @Composable get() = styled(R.drawable.mc3_solar_eclipse)
+    /** The moon over the sun (Fase 19). */
+    val solarEclipse: ImageVector @Composable get() = drawn(R.drawable.ch_solar_eclipse)
 
-    /**
-     * An actual rainbow (Fase 13). Until v3 this was `partly-cloudy-day-rain` under a
-     * note admitting it was not a substitute — it is literally the weather a rainbow is
-     * made of, which is what the row it marks says, but it is not the thing.
-     */
-    val rainbow: ImageVector @Composable get() = styled(R.drawable.mc3_rainbow)
+    /** The rainbow itself, not the weather it is made of (Fase 13). */
+    val rainbow: ImageVector @Composable get() = drawn(R.drawable.ch_rainbow)
 
     // The navigation bar. Silhouettes the bar tints to one color, at the weight of the
     // Material bell beside them, and since 11 Dec 2026 drawn by `tools/draw_icons.py` in the

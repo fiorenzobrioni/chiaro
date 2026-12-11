@@ -321,7 +321,7 @@ private fun HourListRow(
         Image(
             provider = ImageProvider(
                 ChiaroIcons.conditionRes(
-                    strip.hour.condition.wmoCode, strip.night, model.iconStyle, palette.darkGround
+                    strip.hour.condition.wmoCode, strip.night, palette.darkGround
                 )
             ),
             contentDescription = null,
@@ -352,8 +352,7 @@ private fun HeroIcon(
     Image(
         provider = ImageProvider(
             ChiaroIcons.conditionRes(
-                current.condition.wmoCode, content.night,
-                model.iconStyle, palette.darkGround
+                current.condition.wmoCode, content.night, palette.darkGround
             )
         ),
         contentDescription = null, // the temperature and the sentence say it in words

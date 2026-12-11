@@ -540,11 +540,6 @@
     <string name="settings_palette_paper">Paper</string>
     <string name="settings_palette_vivid">Vivid</string>
     <string name="settings_palette_note">Paper is warm white and amber. Vivid is cool white and azure.</string>
-    <!-- Appended to the note above, because the palette only reaches the icons in one of
-         the two icon sets (DESIGN.md §13.1) and a reader on the other one was being
-         promised a change that never came. -->
-    <string name="settings_palette_note_icons_line">With outlined icons, Vivid brightens them on the dark theme too.</string>
-    <string name="settings_palette_note_icons_fill">Filled icons keep their own colors, so the palette leaves them alone.</string>
     <!-- The typeface (20 set 2026). Inter is the default because the whole type scale is
          measured against it and it looks the same on every phone; the system font is what
          the home-screen widgets are always drawn in, so it is the only way to make the app
@@ -554,12 +549,6 @@
     <string name="settings_font_google_sans">Google Sans</string>
     <string name="settings_font_system">System</string>
     <string name="settings_font_note">Google Sans and Inter come with the app, so they look the same on every phone. System takes the font your phone is set in: closest to the home-screen widgets, though not always identical, because a widget is drawn by the launcher and not by the app.</string>
-    <string name="settings_weather_icons">Weather icons</string>
-    <string name="settings_icons_fill">Filled</string>
-    <string name="settings_icons_line">Outlined</string>
-    <string name="settings_weather_icons_note">Two drawings of the same icons: solid shapes, or thin outlines.</string>
-    <string name="settings_animated_icons">Animated icons</string>
-    <string name="settings_animated_icons_note">The weather icons move: the sun turns, the rain falls, the lightning flashes.</string>
     <string name="settings_animated_sky">Animated sky</string>
     <string name="settings_animated_sky_note">The sky on Today and on tonight\'s card moves: the clouds drift, the rain falls, the stars twinkle. Held still, it asks less of an older phone.</string>
     <string name="settings_dynamic_color">Wallpaper colors</string>
@@ -591,8 +580,6 @@
     <string name="settings_license_note">GPL-3.0: free to use, study, change and share, with no warranty</string>
     <string name="settings_data_source">Weather data</string>
     <string name="settings_data_source_note">Forecasts, air quality and place search by Open-Meteo, CC BY 4.0</string>
-    <string name="settings_credit_icons">Weather icon set</string>
-    <string name="settings_credit_icons_note">Meteocons by Bas Milius, MIT, adapted for Chiaro</string>
     <string name="settings_credit_font">Typefaces</string>
     <string name="settings_credit_font_note">Inter by Rasmus Andersson and Google Sans by Google, both SIL Open Font License 1.1</string>
     <string name="settings_credit_font_inuse">in use: %1$s</string>
@@ -723,12 +710,12 @@
     <string name="guide_widgets_all_title">Three of them</string>
     <string name="guide_widgets_all_body">At a glance: icon, temperature, place and the day\'s sentence, or the sky\'s state when there is nothing to warn about. Make it taller and wider, from three cells by two, and it adds the next hours, and on three rows the next days; resize it and it shows what fits, and its settings can lay the one-row card the other way round. In words: the same facts with nothing drawn on the card at all (no glyph, no pin, no mark), where the temperature is the drawing and the place is printed whole however long its name. The window: the sky of this hour over your place as the Today screen draws it, the moon as it looks and the stars that are there with the names of the brightest, where the window looks and the hour its sky is drawn for (the card repaints on the hour, and the sky moves on in between), and under it tonight\'s verdict or the next moment of light; taller, the moments you follow with their verdicts. Its settings can add the hour\'s temperature and word at the top left, with the next hours under the picture on the tall card, and can draw the sky behind the clouds, the stars and the moon where they stand whatever the weather: then the picture says “Behind the clouds”, and the words keep the forecast.</string>
     <string name="guide_widgets_config_title">Setting one up</string>
-    <string name="guide_widgets_config_body">Press and hold a widget to open its own settings: which place it watches (the active one, or a fixed place of its own), its background — including the same computed sky the app draws — how solid that background is, and which weather icons it draws with.</string>
+    <string name="guide_widgets_config_body">Press and hold a widget to open its own settings: which place it watches (the active one, or a fixed place of its own), its background — including the same computed sky the app draws — and how solid that background is.</string>
     <string name="guide_widgets_honest_title">They never invent</string>
     <string name="guide_widgets_honest_body">Old data says how old it is, a widget with no place says so, and none of them shows a number it does not have. They repaint when an update lands, so they cost no battery of their own.</string>
 
     <string name="guide_settings_title">Settings</string>
-    <string name="guide_settings_body">Units for temperature, wind and pressure. How often to look for a new forecast. Sky reminders: how early they ring when a moment has no lead of its own, and whether they ring even when the clouds will hide what they announce. Widgets: how to add one, and that each one keeps its own settings. Appearance, where the theme, the palette, the typeface, the two drawings of the weather icons, whether they move, whether the sky moves, and the wallpaper colors live. The app language, on Android\'s own picker. Restoring the defaults puts everything back as at first launch, the alerts\' switches included: those you had turned off come back on. Your places, the alerts you wrote and your history stay exactly where they are.</string>
+    <string name="guide_settings_body">Units for temperature, wind and pressure. How often to look for a new forecast. Sky reminders: how early they ring when a moment has no lead of its own, and whether they ring even when the clouds will hide what they announce. Widgets: how to add one, and that each one keeps its own settings. Appearance, where the theme, the palette, the typeface, whether the sky moves, and the wallpaper colors live. The app language, on Android\'s own picker. Restoring the defaults puts everything back as at first launch, the alerts\' switches included: those you had turned off come back on. Your places, the alerts you wrote and your history stay exactly where they are.</string>
 
     <string name="guide_data_title">Where the numbers come from</string>
     <string name="guide_data_p1">Forecasts, air quality and place search come from Open-Meteo, an open weather service: free, no account, no API key. The weather request is the only thing Chiaro sends anywhere. The numbers are those of the model Open-Meteo picks for your place, except the clouds: they are the average of three models, that one, the European centre\'s and the British Met Office\'s, because measured against satellites the average is closer to the sky you see than any one of them.</string>
@@ -1935,8 +1922,6 @@
     <string name="today_form_tall">From three rows: now, the next hours and, under them, the next days. At four rows, twice the hours.</string>
     <string name="widget_config_show_days">The next days</string>
     <string name="widget_config_show_days_note">Under the hours: the day, the sky, the high and the low. Only where the card is at least three rows tall.</string>
-    <string name="widget_config_icons">Weather icons</string>
-    <string name="widget_icons_app">Follow the app</string>
 
     <!-- The picker preview (Fase 8c): sample values for a card the launcher draws
          without ever running the widget. -->

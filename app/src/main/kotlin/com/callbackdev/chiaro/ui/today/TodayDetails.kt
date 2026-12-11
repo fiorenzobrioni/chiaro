@@ -431,7 +431,7 @@ internal const val DetailsMaxPerRow = 4
  * says for a rainbow — because a general audience reads "from the north-east" and decodes
  * "NNE"; the 16-point label the model carries stays in the data.
  *
- * There was an arrow beside it, hand-drawn and then Meteocons' needle. It turned by the
+ * There was an arrow beside it, hand-drawn and then a compass needle. It turned by the
  * true degrees, so it said the direction more precisely than the words; it went because at
  * 16 to 18dp it was not good to look at, and in a tile where everything else is a line of
  * text it was the one thing noticed for the wrong reason. The direction was already

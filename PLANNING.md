@@ -753,14 +753,24 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   che è un bagliore senza contorno; **(3)** i tre disegni delle piante dei pollini e l'UV col
   numero, che la tavola non aveva; **(4)** la barra in basso con la luna della famiglia;
   **(5)** i segni possibili al 60% e il sole sulla scheda dei widget a mezzogiorno, rimasti
-  dalla prova.
-- [ ] **La famiglia di prima esce dal repo, e le due impostazioni con lei** (qui sotto, «Le
-  icone di Chiaro: tutta la famiglia», «Cosa resta»). Da decidere col committente prima del
-  merge: via i disegni di Meteocons, i loro strumenti, tabelle e test, e le chiavi di
-  `ChiaroIcons` sui disegni propri; via «Icone meteo» e «Icone animate» dalle impostazioni e lo
-  stile delle icone dalle impostazioni dei widget, che oggi non cambiano più niente; il credito
-  «Set di icone meteo» nelle impostazioni e nel README, che nomina una famiglia che nessuno
-  schermo mostra.
+  dalla prova. Dal passo che ha tolto la famiglia di prima (qui sotto, «Le icone di Chiaro: la
+  famiglia di prima esce dal repo»): **(6)** sulla card Cielo a mezzogiorno il sole misura
+  2,62:1 dove quello di prima teneva 3:1, e i toni pieni di goccia, fulmine e nuvola del
+  temporale sono sotto: se si legge; **(7)** «A colpo d'occhio» di una riga, le cui misure
+  erano tarate sui margini dei disegni di prima: le gocce sotto il piede delle cifre, il sole
+  di un rovescio sopra la testa, la nuvola rispetto al bordo delle parole; **(8)** le
+  impostazioni senza «Icone meteo» e «Icone animate», e quelle di un widget senza lo stile
+  delle icone.
+- [x] **La famiglia di prima esce dal repo, e le due impostazioni con lei** (qui sotto, «Le
+  icone di Chiaro: tutta la famiglia», «Cosa resta»). Deciso dal committente l'11 dic 2026,
+  «Sì, togli tutto», e fatto lo stesso giorno nella stessa PR (qui sotto, «Le icone di Chiaro:
+  la famiglia di prima esce dal repo»).
+- [ ] **Il cielo fermo mentre la pagina scorre: tenerlo o toglierlo** (qui sotto, «Le icone di
+  Chiaro: la famiglia di prima esce dal repo», «Il fermo durante lo scorrimento», 11 dic 2026).
+  Il fermo delle icone è uscito con le icone animate; lo stesso segnale ferma ancora il cielo
+  disegnato mentre la lista, il pager o una striscia delle ore scorrono (DESIGN §3.5). Da
+  decidere col committente se il cielo continua a muoversi durante lo scorrimento: si prova
+  solo su un telefono, con una pioggia o un cielo di nuvole nell'hero.
 
 ### Da decidere: se e quando
 
@@ -1520,3 +1530,146 @@ delle icone nelle impostazioni dei widget, non cambiano più niente**, e il cred
 famiglia che nessuno schermo mostra: è un interruttore che non fa quel che dice, e va tolto
 prima del merge. Non è in questo passo perché toglie tre impostazioni, ed è una decisione del
 committente.
+
+## Le icone di Chiaro: la famiglia di prima esce dal repo (committente, 11 dic 2026)
+
+«Sì, togli tutto», alla domanda se togliere in questa stessa PR le due impostazioni delle icone
+e Meteocons dal repo. Stesso ramo e stessa PR (#225, in bozza). Cambia «Cosa resta» della
+sezione qui sopra, «Le icone di Chiaro: tutta la famiglia»: quel che lì restava nel repo è
+uscito, e la casella che lo teneva aperto è chiusa.
+
+### Cosa è uscito
+
+- **I disegni**: i 4 164 `mc3*.xml` e i due interpolatori `mc_ease_*`. `res/drawable` passa da
+  4 362 file a 198: gli 89 della famiglia sui due fondi, 16 `ic_*`, le 4 anteprime dei widget.
+- **Le quattro tabelle** (`MeteoconsSets`, `ComposedIcons`, `ComposedFalls`, `SkyMarks`) e **i
+  dodici strumenti**: i due importatori, i tre compositori, `reanchor.py`, `shipped_icons.py`,
+  `svg_paths.py`, `icon_ink.py`, `icon_filmstrip.py`, `diff_against_source.py`,
+  `spike_mask_clip.py`. Nessuno strumento rimasto li importava.
+- **Otto test**, che tenevano la famiglia di prima: `MeteoconsSetsTest`, `MeteoconScaleTest`,
+  `ComposedIconsTest`, `ComposedFallsTest`, `SkyMarksTest`, `AnimatedIconTest`,
+  `IconContrastTest`, `WidgetIconsTest`.
+- **Le tre scelte**: «Icone meteo» (piene o al tratto) e «Icone animate» nelle impostazioni, lo
+  stile delle icone nelle impostazioni di un widget; con loro `WeatherIcons`, `WidgetIcons`,
+  dodici stringhe per lingua, e la frase della guida che le nominava. I valori salvati:
+  `SettingsStore` li lascia nel file, come fa per le altre chiavi ritirate; `WidgetLookStore`
+  toglie la chiave di una card la prima volta che la salva, la dimentica o la rimappa. Nessuna
+  migrazione: l'app è in beta, e una chiave che nessuno legge non cambia niente.
+- **La macchina delle icone che si muovono**: `MovingIcon`, `MovingIconView`,
+  `LocalAnimatedIcons`, e in `TodayHero` il fermo durante il trascinamento del nastro, che
+  serviva solo alle icone. **Restano** `LocalMotionPaused`, `PageScrolls` e `ReportScrolling`:
+  li legge il cielo disegnato, che continua a fermarsi mentre la pagina scorre.
+- **Il credito**: la riga «Set di icone meteo» nelle impostazioni, la frase del README, la riga
+  e il file in `licenses/`.
+
+### Le chiavi di `ChiaroIcons`
+
+Un disegno si nomina con il suo id sul fondo chiaro (`R.drawable.ch_*`), e
+`ChiaroIcons.onGround` dà quello del fondo su cui sta. `ChiaroFamily`, che lo strumento scrive,
+tiene tre cose: `darkOf`, `byName`, `conditions`. I nomi che dicevano «line» sono cambiati:
+`conditionDrawing`, `skyJobDrawing`, `moonPhaseDrawing`. `ChiaroFamilyTest` ha una prova in
+più: **l'app nomina ogni disegno della famiglia e nessun altro disegno del meteo**, nei due
+versi, e nessun file sotto `src/main` porta più un nome della famiglia di prima.
+
+### Quel che il passo ha trovato, e non ha cambiato
+
+**Il sole sulla card Cielo dei widget è sotto 3:1, ed è la cosa più pesante che resta.**
+`IconContrastTest` asseriva che il sole tenesse 3:1 sul fondo più chiaro di quella card
+(Y 0,169), ed è per quel sole che `SkyInkContrast` vale 4,8 e non 4,6. Il sole della famiglia
+nuova lì misura **2,62:1 il contorno e da 4,12 a 2,78 il riempimento**. Il test è uscito con la
+famiglia che misurava; al suo posto `ChiaroFamilyTest` fissa lo scarto dichiarato a 2,6, così
+non può schiarire senza che un test lo dica. Misurati lo stesso giorno gli altri mattoni su
+quel fondo: i toni chiari di tutte le sfumature tengono il pavimento (da 3,66 a 4,68:1), dei
+toni pieni solo quello della nuvola (3,05; la goccia 1,78), e 9 contorni su 11 sono sotto. La
+tabella è in DESIGN §13.1, con le tre vie d'uscita misurate a settembre e scartate allora. Se
+2,6 basta a mezzogiorno lo dice il telefono: è nella casella della prova.
+
+**Tre misure dei widget erano tarate sui disegni di prima**, e i disegni nuovi hanno altri
+margini. Non le ho cambiate: sono quelle che il committente ha visto con la prova, e ha detto
+che vanno benissimo. I commenti ora portano i numeri della famiglia nuova, misurati sui file
+dello strumento:
+
+| | tarata su | la famiglia nuova |
+|---|---|---|
+| `NowGlyphInk`, la quota di riquadro che l'inchiostro occupa in altezza | 0,69 per ogni disegno | da 0,47 (la luna velata) a 0,88; 0,74–0,78 con la nuvola e quel che cade |
+| `NowGlyphShift`, 6 dp, perché l'inchiostro stia sul bordo delle parole | margine a sinistra 9,2% la nuvola, 15,5% il sole | 12,3% la nuvola, 25,6% il disco del sole (13,3% l'alone) |
+| `WidgetCardPaddingLeading`, 4 dp | 6,5–9 unità su 64 di margine | 7,1–7,9; la falce della notte serena 29% contro 22,5% |
+
+In pratica, su «A colpo d'occhio» di una riga (glifo di 42 dp): le gocce di una pioggia
+finiscono 2–3 dp sotto il piede che la quota calcola, il sole di un rovescio comincia 2–4 dp
+sopra la testa, e l'inchiostro di una nuvola sta poco più di un dp dentro il bordo delle
+parole (15,2 dp contro i 14 del luogo). È nella casella della prova.
+
+### I documenti
+
+DESIGN §13.1 passa da 633 righe a 129: la famiglia, e in fondo quel che la famiglia
+di prima ha insegnato e vale ancora (le ragioni della tabella, la scala delle misure, la regola
+dei segni graduati, il fondo che la famiglia non supera). Il racconto di Meteocons, lungo, sta
+nella storia del file. §7.1 dice che il cielo si muove e le icone no; §12 nomina
+`ChiaroFamilyTest` al posto di `AnimatedIconTest`. STATES §8 descrive i disegni di oggi; VISION
+§4.5 registra che l'opzione scelta è la terza; CLAUDE.md ha una regola sola al posto di quella
+dei quattro strumenti. Gli archivi di `docs/planning/` e `docs/CHANGELOG-1.0.0.md` restano
+com'erano: sono storia.
+
+### Il fermo durante lo scorrimento (committente, lo stesso giorno)
+
+«Verifica nel codice anche i punti dove c'è un controllo che in caso di icone animate attive
+bloccava l'animazione durante gli scrolling per evitare lag. Questa cosa non serve più.
+Controlla nel codice se c'è ancora e se va rimossa. Dovrebbero essere in più punti.»
+
+**Per le icone non c'è più**, in nessuno dei cinque punti dov'era, tolti in questo passo:
+
+1. `MovingIcon`, che nascondeva il gemello animato mentre la pagina si muoveva;
+2. `HourStrip`, che fermava le icone delle sue celle mentre la striscia scorreva;
+3. `CompactNow` in `PlaceHeader`, che teneva sempre ferma l'icona della barra;
+4. `TodayScreen`, col fermo durante il trascinamento del nastro (`ribbonHeld`) e il fornitore
+   attorno all'hero che ne teneva fuori il cielo;
+5. `TodayHero`, che avvisava la pagina del dito sul nastro (`onRibbonHeld`).
+
+**Resta lo stesso segnale, e oggi lo legge solo il cielo disegnato.** Due lettori, il canvas di
+Oggi (`TodayHero`) e il palco del Cielo (`TonightSky`); quattro punti che lo danno: la lista di
+Oggi e il pager tra i luoghi (`TodayScreen`), la lista del Cielo (`SkyScreen`), e ogni
+striscia delle ore trascinata di lato (`HourStrip`, con `ReportScrolling` e `PageScrolls`).
+**Non l'ho tolto**: non è più la regola delle icone ma quella del cielo (DESIGN §3.5, 15 ott
+2026, quando il cielo è diventato uno shader su tutta la tela: «fermo, un solo fotogramma»
+mentre la pagina o una sua striscia scorre). Il costo di quello shader su un telefono non è mai
+stato letto, e il committente l'ha trovato fluido a occhio il 16 nov 2026 con il fermo in
+funzione. Toglierlo cambia il cielo: le nuvole e la pioggia continuerebbero a muoversi mentre
+si scorre, e se lo scorrimento ne risente si vede solo su un telefono. È una decisione sua, in
+«Aperto».
+
+Quel che è cambiato: il segnale stava in `ui/icons/ConditionIcon.kt`, il file delle icone, ed
+è per questo che sembrava loro. Ora sta in `ui/components/SkyPause.kt`, accanto al cielo, e il
+commento dice chi lo legge; `PageScrollsTest` lo segue. Nessun comportamento cambia.
+
+### Le immagini del README
+
+Rigenerate tutte e sedici: **cambia solo `settings.png`**, che mostrava «Weather icons» e
+«Animated icons»; guardata, le due righe non ci sono più. Le altre quindici escono identiche
+byte per byte, ed è la prova che il passo non ha cambiato quel che uno schermo mostra.
+
+`todayFoldable` è caduto due volte con «Compose did not get idle in 60 seconds», nella run
+intera e da solo. Non l'ho chiamato lentezza senza la controprova: sul commit di prima, in una
+copia a parte, lo stesso test con `todayNow` davanti passa in 49,9 s; su questo albero, nello
+stesso ordine, in 50,3 s, e l'immagine è la stessa byte per byte. È un test al limite dei 60 s
+su questa macchina, e lo era già.
+
+### Come è stato verificato
+
+- `python tools/draw_icons.py --check`: i 181 file sono quelli che lo strumento disegna.
+- In locale, verdi: i test di `ui.icons` (con la prova nuova sui nomi), `PageScrollsTest`,
+  `SettingsScreenTest`, i test dei widget, delle notifiche e della guida, `NoRawColorTest`,
+  `PaletteDocTest`, `StringsParityTest`, `SettingsStoreTest`, i test di disegno delle
+  notifiche; l'APK di debug, che passa da 75 a 69 MB.
+- **Il lint passa da 3 696 avvisi a 72**, zero errori: gli altri erano dei disegni usciti.
+- La suite intera dell'app in locale non è arrivata in fondo (fermata dopo un quarto d'ora,
+  la macchina è lenta): come per i passi prima, la dice la run della PR.
+- Non provato: l'APK di release minificato, e niente su un telefono.
+
+### Cosa resta
+
+La prova sul telefono, in «Aperto», con tre punti in più, e una decisione: se il cielo resta
+fermo mentre la pagina scorre. **Le animazioni**: il committente le
+ha escluse «per ora»; se tornano, tornano sui disegni nuovi, e la macchina di prima (il gemello
+fermo sotto ogni icona, il nascondersi mentre la pagina scorre) è nel repo fino al commit
+`41bd52b1`.

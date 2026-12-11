@@ -89,7 +89,6 @@ import com.callbackdev.chiaro.data.AppPalette
 import com.callbackdev.chiaro.data.AppSettings
 import com.callbackdev.chiaro.data.ThemeMode
 import com.callbackdev.chiaro.data.UpdateFrequencies
-import com.callbackdev.chiaro.data.WeatherIcons
 import com.callbackdev.chiaro.domain.settings.PressureUnit
 import com.callbackdev.chiaro.domain.settings.TemperatureUnit
 import com.callbackdev.chiaro.domain.settings.WindSpeedUnit
@@ -119,9 +118,7 @@ fun SettingsRoute(
             setDynamicColor = { viewModel.setDynamicColor(it) },
             setPalette = { viewModel.setPalette(it) },
             setFont = { viewModel.setFont(it) },
-            setAnimatedIcons = { viewModel.setAnimatedIcons(it) },
             setAnimatedSky = { viewModel.setAnimatedSky(it) },
-            setWeatherIcons = { viewModel.setWeatherIcons(it) },
             setUpdateFrequency = { viewModel.setUpdateFrequency(it) },
             setSkyDefaultLead = { viewModel.setSkyDefaultLead(it) },
             setSkyNotifyOnFail = { viewModel.setSkyNotifyOnFail(it) },
@@ -189,9 +186,7 @@ internal class SettingsActions(
     val setDynamicColor: (Boolean) -> Unit,
     val setPalette: (AppPalette) -> Unit,
     val setFont: (AppFont) -> Unit,
-    val setAnimatedIcons: (Boolean) -> Unit,
     val setAnimatedSky: (Boolean) -> Unit,
-    val setWeatherIcons: (WeatherIcons) -> Unit,
     val setUpdateFrequency: (Int) -> Unit,
     val setSkyDefaultLead: (Int?) -> Unit,
     val setSkyNotifyOnFail: (Boolean) -> Unit,
@@ -321,8 +316,8 @@ private fun SettingsList(
         }
 
         item { GroupHeader(stringResource(R.string.settings_group_appearance)) }
-        // What the five choices below look like together, drawn with them: the sky of
-        // the reader's palette, their typeface, their icon set, a verdict in their colours.
+        // What the choices below look like together, drawn with them: the sky of
+        // the reader's palette, their typeface, a weather icon, a verdict in their colours.
         // A palette called «Carta» or «Brillante» is a word until it is seen.
         item { AppearancePreview(settings) }
         item {
@@ -349,24 +344,8 @@ private fun SettingsList(
                     )
                 },
                 {
-                    ValueRow(
-                        label = stringResource(R.string.settings_weather_icons),
-                        value = iconStyleLabel(settings.weatherIcons),
-                        onClick = { dialog = SettingsDialog.ICONS }
-                    )
-                },
-                {
-                    SwitchRow(
-                        label = stringResource(R.string.settings_animated_icons),
-                        note = stringResource(R.string.settings_animated_icons_note),
-                        checked = settings.animatedIcons,
-                        onChange = actions.setAnimatedIcons
-                    )
-                },
-                {
-                    // The sky's own switch (10 nov 2026), under the icons': the two move by
-                    // different means and at different costs, and the note says which is
-                    // the one to turn off on a phone that struggles.
+                    // The sky's own switch (10 nov 2026): the note says it is the one to
+                    // turn off on a phone that struggles.
                     SwitchRow(
                         label = stringResource(R.string.settings_animated_sky),
                         note = stringResource(R.string.settings_animated_sky_note),
@@ -421,9 +400,9 @@ private fun SettingsList(
         // The About block completed against tweather's own (committente, 8 set): who
         // wrote it, what it is licensed as, and what it is built out of. The series
         // ships the same facts on both apps, and the credits are exactly what
-        // `licenses/README.md` says travels inside the APK — a bundled font and a
-        // bundled icon family are somebody's work, and a screen that names the weather
-        // provider and stops there is only two thirds honest.
+        // `licenses/README.md` says travels inside the APK — a bundled font is
+        // somebody's work, and a screen that names the weather provider and stops there
+        // is only half honest.
         item { GroupHeader(stringResource(R.string.settings_group_about)) }
         item {
             SettingsGroup(
@@ -503,14 +482,6 @@ private fun SettingsList(
                 },
                 {
                     ValueRow(
-                        label = stringResource(R.string.settings_credit_icons),
-                        value = stringResource(R.string.settings_credit_icons_note),
-                        onClick = { openUrl(context, "https://github.com/basmilius/meteocons") },
-                        external = true
-                    )
-                },
-                {
-                    ValueRow(
                         label = stringResource(R.string.settings_credit_font),
                         value = fontCreditNote(settings.font),
                         onClick = { openUrl(context, fontCreditUrl(settings.font)) },
@@ -576,7 +547,7 @@ private fun SettingsList(
         )
         SettingsDialog.PALETTE -> RadioDialog(
             title = stringResource(R.string.settings_palette),
-            explanation = paletteNote(settings.weatherIcons),
+            explanation = stringResource(R.string.settings_palette_note),
             options = AppPalette.entries.map { it to paletteLabel(it) },
             selected = settings.palette,
             onSelect = { actions.setPalette(it); dialog = null },
@@ -588,14 +559,6 @@ private fun SettingsList(
             options = AppFont.entries.map { it to fontLabel(it) },
             selected = settings.font,
             onSelect = { actions.setFont(it); dialog = null },
-            onDismiss = { dialog = null }
-        )
-        SettingsDialog.ICONS -> RadioDialog(
-            title = stringResource(R.string.settings_weather_icons),
-            explanation = stringResource(R.string.settings_weather_icons_note),
-            options = WeatherIcons.entries.map { it to iconStyleLabel(it) },
-            selected = settings.weatherIcons,
-            onSelect = { actions.setWeatherIcons(it); dialog = null },
             onDismiss = { dialog = null }
         )
         SettingsDialog.FREQUENCY -> RadioDialog(
@@ -831,7 +794,7 @@ private fun PrivacyCard() {
 }
 
 private enum class SettingsDialog {
-    TEMPERATURE, WIND, PRESSURE, THEME, PALETTE, FONT, ICONS, FREQUENCY, SKY_LEAD, RESET
+    TEMPERATURE, WIND, PRESSURE, THEME, PALETTE, FONT, FREQUENCY, SKY_LEAD, RESET
 }
 
 @Composable
@@ -1046,30 +1009,6 @@ private fun fontCreditUrl(font: AppFont): String = when (font) {
     AppFont.GOOGLE_SANS -> "https://fonts.google.com/specimen/Google+Sans"
     AppFont.SYSTEM -> "https://openfontlicense.org"
 }
-
-@Composable
-private fun iconStyleLabel(style: WeatherIcons): String = when (style) {
-    WeatherIcons.FILL -> stringResource(R.string.settings_icons_fill)
-    WeatherIcons.LINE -> stringResource(R.string.settings_icons_line)
-}
-
-/**
- * What the palette actually does, told to the reader in front of it.
- *
- * The dress reaches the weather icons only through the LINE set's dark-ground sibling
- * (`mcn_*`, DESIGN.md §13.1); the fill set is Meteocons' own palette and the same files
- * under both dresses. The note used to promise "brighter weather icons" to everybody,
- * which is a screen telling a reader on the fill set something that will not happen
- * when they tap — so it now says which of the two they are in.
- */
-@Composable
-private fun paletteNote(icons: WeatherIcons): String = stringResource(R.string.settings_palette_note) +
-    " " + stringResource(
-        when (icons) {
-            WeatherIcons.LINE -> R.string.settings_palette_note_icons_line
-            WeatherIcons.FILL -> R.string.settings_palette_note_icons_fill
-        }
-    )
 
 @Composable
 private fun paletteLabel(palette: AppPalette): String = when (palette) {

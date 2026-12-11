@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.ui.components.FittingText
 import com.callbackdev.chiaro.ui.icons.ConditionGlyph
-import com.callbackdev.chiaro.ui.icons.LocalMotionPaused
 import com.callbackdev.chiaro.ui.theme.ChiaroMotion
 import com.callbackdev.chiaro.ui.theme.reducedMotion
 import com.callbackdev.chiaro.ui.theme.tabular
@@ -274,9 +273,7 @@ internal fun CompactNow(temperature: String, glyph: ConditionGlyph, color: Color
             .padding(start = 8.dp)
             .clearAndSetSemantics { contentDescription = temperature }
     ) {
-        CompositionLocalProvider(LocalMotionPaused provides true) {
-            com.callbackdev.chiaro.ui.icons.ConditionIcon(glyph = glyph, modifier = Modifier.size(32.dp))
-        }
+        com.callbackdev.chiaro.ui.icons.ConditionIcon(glyph = glyph, modifier = Modifier.size(32.dp))
         Text(
             text = temperature,
             style = MaterialTheme.typography.titleLarge.tabular(),

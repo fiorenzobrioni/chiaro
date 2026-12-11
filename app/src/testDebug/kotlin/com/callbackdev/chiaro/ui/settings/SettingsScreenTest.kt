@@ -52,9 +52,7 @@ class SettingsScreenTest {
                         setDynamicColor = {},
                         setPalette = { palette = it },
                         setFont = {},
-                        setAnimatedIcons = {},
                         setAnimatedSky = { sky = it },
-                        setWeatherIcons = {},
                         setUpdateFrequency = {},
                         setSkyDefaultLead = {},
                         setSkyNotifyOnFail = {},
@@ -87,10 +85,9 @@ class SettingsScreenTest {
         assertEquals(AppPalette.PAPER, palette)
     }
 
-    /** The sky has a switch of its own, under the icons' (10 nov 2026): on as shipped, and a
-     * tap turns it off without touching the icons. */
+    /** The sky has a switch of its own (10 nov 2026): on as shipped, and a tap turns it off. */
     @Test
-    fun `the sky has its own switch, apart from the icons'`() {
+    fun `the sky has its own switch`() {
         show()
         scrollTo(string(R.string.settings_animated_sky))
         compose.onNodeWithText(string(R.string.settings_animated_sky_note)).assertExists()
@@ -143,10 +140,8 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `the credits say the icons are adapted, and the language row leaves the app`() {
+    fun `the credits name what ships, and the language row leaves the app`() {
         show()
-        scrollTo(string(R.string.settings_credit_icons_note))
-        compose.onNodeWithText(string(R.string.settings_credit_icons_note)).assertExists()
         // The lines of the constellations ship in the APK from step 16.5: so does their credit.
         scrollTo(string(R.string.settings_credit_constellations_note))
         compose.onNodeWithText(string(R.string.settings_credit_constellations_note)).assertExists()
