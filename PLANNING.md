@@ -692,12 +692,21 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   telefono, dalla casella chiusa qui sopra: la card più grande che si ridisegna (il limite di
   memoria dei widget di Android 17).
 
-- [ ] **I test sull'immagine di Android 17, da decidere** (qui sotto, «Dopo l'ambiente nuovo»,
+- [x] **I test sull'immagine di Android 17, da decidere** (qui sotto, «Dopo l'ambiente nuovo»,
   10 dic 2026): oggi girano su quella di Android 16 (`sdk=36`), le notifiche su tutte e due. Per
   spostarli: la soglia di `TonightStageTest` (il palco al 59,9% della tela dove il test chiede
   più del 60) e le schermate del README ridisegnate, 14 su 16 diverse di qualche pixel nel
   testo. Prima, se si può, uno sguardo a un telefono con Android 17: il verdetto di stanotte è
   più alto di 4 dp come sull'immagine, o no.
+  Deciso dal committente l'11 dic 2026: i test passano all'immagine di Android 17 (qui sotto,
+  «I test sull'immagine di Android 17»).
+
+- [ ] **La notifica del README sul modello di Android 17** (qui sotto, «I test sull'immagine di
+  Android 17», 11 dic 2026): `notification-summary.png` resta disegnata sull'immagine di Android
+  16, perché un test applica il modello di Android 17 senza la tendina che lo colora e la
+  linguetta per aprire la notifica esce con la freccia del suo stesso colore. Da ridisegnare
+  quando l'immagine la disegna come un telefono, o da lasciare: lo dice uno sguardo alla
+  tendina di un Pixel con Android 17.
 
 - [ ] **Le deprecazioni di Material 3 1.5 che cambiano qualcosa, da proporre con le immagini** (qui
   sotto, «WorkManager 2.12 e la pulizia», 10 dic 2026): `ListItem` in 12 punti (Avvisi, Luoghi,
@@ -1147,3 +1156,54 @@ un telefono con Android 17 o un Pixel, che non è tra le prove fatte: la notific
 grandi sul modello ridisegnato, e la card più grande col limite di memoria dei widget. Restano
 da decidere i test sull'immagine di Android 17 e le deprecazioni di Material 3 che cambiano
 qualcosa.
+
+## I test sull'immagine di Android 17 (committente, 11 dic 2026)
+
+«Io direi per l'1 di mettere le immagini di Android 17 (sul mio 24 Ultra di test ho Android 17)».
+Ramo `claude/tests-on-android-17`, da `main` dopo la PR #222. **Cambia la decisione del 10 dic**
+(qui sopra, «Dopo l'ambiente nuovo», punto 3: i test restavano su `sdk=36`): l'immagine dei test
+è quella del livello a cui l'app punta.
+
+### Cosa è cambiato
+
+- **`robolectric.properties`** di `:app` e di `:core:data` (che `:core:sync` legge): `sdk=37`.
+  `NotificationFitRenderTest` resta sulle due immagini: sono due modelli di notifica.
+- **`TonightStageTest`, la riga del palco.** Chiedeva più dei sei decimi della tela (364,8 dp su
+  608): un numero del test, scritto al 16.1 quando la misura dava 368 dp, che DESIGN non ha.
+  DESIGN §8.8b dice che sul telefono di riferimento l'immagine prende **da 360 a 410 dp** secondo
+  le righe che la notte ha, e il test ora chiede quello. Con il testo di Android 17 il verdetto è
+  più alto di 4 dp e la notte della registrazione ha 364 dp: dentro la misura di DESIGN, sotto la
+  riga di prima per meno di un dp. **Nessun cambio nell'app**: il palco è quel che le parole
+  lasciano, mai meno di `StageMin`, come prima. DESIGN §8.8b dice ora con quale testo è stata
+  presa la misura.
+- **Le schermate del README**: tredici ridisegnate sull'immagine di Android 17, guardate una per
+  una. Le due delle card sono uguali pixel per pixel e non cambiano. Dove c'è testo cambia di
+  qualche pixel; l'hero di Oggi di sera è più alto di 4 dp (`today-night.png`, tagliata sopra il
+  primo elemento della carta, passa da 924 a 932 px).
+- **La notifica del README resta sull'immagine di Android 16** (`@Config(sdk = [36])` sul suo
+  test). Applicato da un test, senza la tendina che lo colora, il modello di Android 17 disegna
+  la linguetta che apre la notifica con la freccia del colore della linguetta, di giorno e di
+  notte, e il titolo senza il suo peso: un'immagine di qualcosa che nessun telefono mostra.
+  Quella di Android 16 è uguale pixel per pixel a quella in archivio. In «Aperto».
+- **Il giorno della settimana si apre con la sua azione, non con un tocco** (`todayWeek`). Sull'
+  immagine di Android 17 il tocco lasciava sulla riga l'onda della piattaforma a metà del suo
+  svanire, su un orologio che il test non tiene: la riga usciva più scura, e non uguale da una
+  run all'altra (211 e 212 su 255 nello stesso punto, in due run). Non è il fuoco: una prova a
+  parte dà la finestra in modalità tocco e nessun fuoco dopo il tocco, sulle due immagini. È
+  dell'ambiente di test, non dell'app.
+
+### Come è stato verificato
+
+Su un runner, niente compilato qui. Tutta la suite di `:app` (debug e il test delle notifiche),
+di `:core:data` e di `:core:sync` sull'immagine nuova: **1 912 test, nessuno fallito**. Le
+schermate disegnate tre volte: le quindici che non hanno un tocco sono uguali da una run
+all'altra, quella della settimana lo è da quando si apre con l'azione.
+
+### Cosa resta
+
+- Sul telefono con Android 17 del committente (One UI): la card più grande che si ridisegna, e
+  la notifica coi caratteri grandi, che lì è il modello del costruttore. Le due caselle sono in
+  «Aperto» da ieri.
+- L'onda che resta a metà è un fatto dell'immagine: un test che confronta i pixel dopo un tocco
+  ne risente. Oggi nessuno lo fa (la suite è passata tre volte); chi ne scrive uno apre con
+  l'azione, come qui.

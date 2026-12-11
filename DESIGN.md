@@ -3021,7 +3021,10 @@ day it shows the night that is coming, at the night's middle, and says which hou
   title and the top of the first moment show under the sky and say that the page goes on;
   never less than Today's own canvas (§8.1), never more than **640dp**, past which a tall
   tablet would open on a sky and nothing else. On the reference phone (384 × 832dp, 752 over
-  the bar) that is 608dp, of which the picture takes 360 to 410.
+  the bar) that is 608dp, of which the picture takes 360 to 410 (`TonightStageTest` holds it
+  there since 11 dic 2026). The range was measured with Android 16's type; Android 17's sets
+  the verdict's line 4dp taller, and the recording's night has 364dp of picture where it had
+  368.
 - **The stage**, from the top edge down to the words: the sky of the night's instant through
   the window's rules (§3.9, `WindowScene.frame`, unchanged by this step: the stars that are
   there, the moon where the stars' camera puts it, the planets, the Milky Way, the hour's
