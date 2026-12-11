@@ -1986,6 +1986,17 @@ document would be the design system arguing with Material over something no read
 see. What the document asks for is one header cost everywhere, which is what the three
 constants give.
 
+The same holds for what Material 3 1.5 changed in the item (11 dic 2026, when the app left
+the overload that 1.5 deprecates): 12dp and not 16 between the drawing in front and the text
+and before what stands at the end, 10dp and not 12 over and under a row of three lines, and a
+button at the end laid out at its own 40dp, whose touch is still 48dp wide
+(`RecentSearchRowTest`). They are the platform's and they stay. **One thing is ours: the
+corners are square** (`rowShapes()`). The item now rounds its container by the theme's
+extra-small corner, 4dp; this app's rows are bands as wide as what holds them, one against
+the next, and rounded they showed the ground behind in a notch at each end of every seam,
+and under a saved place the red that waits behind a swipe at the row's four corners (drawn
+before and after that day).
+
 **Density**: on a 6.1" phone at default font size, the canvas, the headline sentence and
 the first hours of the strip are above the fold. That is the layout's acceptance test.
 

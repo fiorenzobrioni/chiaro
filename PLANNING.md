@@ -708,13 +708,25 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   quando l'immagine la disegna come un telefono, o da lasciare: lo dice uno sguardo alla
   tendina di un Pixel con Android 17.
 
-- [ ] **Le deprecazioni di Material 3 1.5 che cambiano qualcosa, da proporre con le immagini** (qui
+- [x] **Le deprecazioni di Material 3 1.5 che cambiano qualcosa, da proporre con le immagini** (qui
   sotto, «WorkManager 2.12 e la pulizia», 10 dic 2026): `ListItem` in 12 punti (Avvisi, Luoghi,
   Cielo, la guida), la cui forma nuova è il disegno di Material 3 Expressive e non la riga di
   oggi; i tre fogli che si aprono a metà (`ChiaroSheet`, l'evento del cielo, l'arcobaleno), dove
   lo stato nuovo tiene sempre la sosta a metà; lo scorrimento che toglie un luogo, che col
   nuovo `onDismiss` toglie la riga dopo l'animazione e non prima. Ognuna con le immagini prima
   e dopo da un runner; il committente decide.
+  Deciso dal committente l'11 dic 2026: si fanno, con le immagini (qui sotto, «Material 3 1.5:
+  le righe, i fogli a metà, lo scorrimento»). Due cose scritte qui erano imprecise e sono
+  corrette là: la riga nuova non è un altro disegno, e la sosta a metà non cambia quel che si
+  vede.
+
+- [ ] **Le righe e lo scorrimento dopo Material 3 1.5, sul telefono** (qui sotto, «Material 3
+  1.5: le righe, i fogli a metà, lo scorrimento», 11 dic 2026). Nei luoghi: scorrere via un
+  luogo salvato (la riga esce tutta, poi sparisce), «Annulla» (torna al suo posto, ferma), e di
+  nuovo via; la croce di una ricerca recente toccata sul bordo; la riga premuta e scorsa a
+  metà, che non mostra angoli. I tre fogli che si aprono a metà (un evento del cielo dal
+  catalogo, l'arcobaleno, «Cosa guardare» di un avviso): si aprono dove si aprivano e
+  salgono interi col dito.
 
 - [x] **Il campo del messaggio di un avviso, sul telefono, prima del merge** (qui sotto, «Il campo
   dei segnaposto sul campo con lo stato», 10 dic 2026; la PR è una bozza per questo). Con la
@@ -1207,3 +1219,67 @@ all'altra, quella della settimana lo è da quando si apre con l'azione.
 - L'onda che resta a metà è un fatto dell'immagine: un test che confronta i pixel dopo un tocco
   ne risente. Oggi nessuno lo fa (la suite è passata tre volte); chi ne scrive uno apre con
   l'azione, come qui.
+
+## Material 3 1.5: le righe, i fogli a metà, lo scorrimento (committente, 11 dic 2026)
+
+«Per il 2 di implementare (così siamo aggiornati) e fammi vedere le immagini prima e dopo». Ramo
+`claude/material3-current-api`, sopra `claude/tests-on-android-17` (PR #223), base `main`. Chiude
+la casella aperta il 10 dic («WorkManager 2.12 e la pulizia»), e **ne corregge due frasi**, lette
+quel giorno dalle firme e oggi dai sorgenti della 1.5.0:
+
+- la riga nuova **non è un altro disegno**. È la stessa riga con tre misure cambiate e gli
+  angoli arrotondati di 4 dp; il disegno «Expressive» (la forma che cambia sotto il dito, i
+  segmenti) è delle varianti con `onClick` e di `SegmentedListItem`, che qui non si usano;
+- lo stato nuovo dei fogli **non cambia quel che si vede**. La sosta a metà c'è sempre, ma per
+  un foglio più basso di mezzo schermo coincide con il foglio aperto, dove prima non c'era:
+  il foglio sta nello stesso punto.
+
+### Cosa è cambiato
+
+- **Le dodici righe** (`ListItem` in Avvisi, Luoghi, Cielo, la guida del cielo) sulla variante
+  che la 1.5 non depreca: il titolo è il contenuto in coda. Il tocco resta il `clickable` di
+  chi chiama, sullo stesso nodo: niente cambia per TalkBack e per i test. Quel che la libreria
+  cambia e che resta suo (DESIGN §6, «A list built out of `ListItem` looks right because it
+  follows the platform»):
+  - 12 dp e non 16 tra il disegno davanti e il testo, e prima di quel che sta in coda;
+  - 10 dp e non 12 sopra e sotto una riga di tre righe di testo (4 dp più bassa);
+  - un bottone in coda disposto ai suoi 40 dp e non tenuto a 48: la riga di una ricerca recente
+    è alta 60 dp e non 64, la croce sta 4 dp più verso il bordo. **Il tocco resta largo 48 dp**
+    (`RecentSearchRowTest`: un dito 3 dp fuori dal disegno toglie la ricerca e non la apre).
+- **Gli angoli restano quadrati**, ed è l'unica cosa nostra (`rowShapes()`, in
+  `ui/components`). Con gli angoli di 4 dp della libreria, disegnato prima di decidere: tra due
+  righe sul fondo di un foglio il fondo si vedeva in una tacca a ogni capo, e sotto un luogo
+  salvato si vedeva agli angoli il rosso che aspetta dietro lo scorrimento.
+- **I tre fogli che si aprono a metà** (`ChiaroSheet`, l'evento del cielo, l'arcobaleno) chiedono
+  lo stato con `rememberBottomSheetState(initialValue = SheetValue.Hidden)`.
+- **Lo scorrimento che toglie un luogo** usa `onDismiss` di `SwipeToDismissBox`: il luogo è
+  tolto quando la riga è uscita dallo schermo, non quando il dito la lascia. Lo stato della riga
+  è **ricordato e non salvato**: salvato, terrebbe «scorsa via», e il luogo che «Annulla»
+  rimette tornerebbe fuori dallo schermo e sarebbe tolto un'altra volta. `SavedPlacesSwipeTest`
+  lo tiene: tolto una volta, rimesso al suo posto fermo, e uno scorrimento lasciato presto non
+  toglie niente. Per il test `SavedAndRecents` è `internal`.
+
+### Le immagini, prima e dopo
+
+Da un runner, sull'immagine di Android 17: le stesse composizioni dell'app disegnate sul ramo
+prima del cambio e dopo, i fogli compresi (la finestra del foglio si disegna come quella della
+pagina: è l'ultima di `WindowInspector.getGlobalWindowViews()`). Dieci immagini:
+
+- **uguali pixel per pixel**: «Cosa guardare», «Aggiungi un valore», il luogo di un avviso, i
+  risultati di una ricerca (righe di una o due righe senza disegni né bottoni);
+- **diverse per le misure dette sopra**: le idee di un avviso, il catalogo del cielo (chiaro e
+  scuro), la guida del cielo, i luoghi (chiaro e scuro);
+- **i fogli a metà si aprono alla stessa altezza** prima e dopo (le idee, il catalogo).
+
+Le sedici schermate del README non cambiano: nessuna mostra una di queste righe.
+
+### Come è stato verificato
+
+Su un runner: i due test nuovi e le immagini. Il resto della suite gira con la PR. Sul telefono
+resta quel che un runner non dice, in «Aperto»: il gesto vero dello scorrimento con «Annulla», e
+i fogli sotto il dito.
+
+### Gli avvisi del compilatore
+
+Erano 56 dopo la #222. Escono con questo passo le dodici righe, i tre fogli e lo scorrimento;
+il numero nuovo si legge dalla run di questa PR, non si calcola.
