@@ -774,12 +774,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   icone di Chiaro: tutta la famiglia», «Cosa resta»). Deciso dal committente l'11 dic 2026,
   «Sì, togli tutto», e fatto lo stesso giorno nella stessa PR (qui sotto, «Le icone di Chiaro:
   la famiglia di prima esce dal repo»).
-- [ ] **Il cielo fermo mentre la pagina scorre: tenerlo o toglierlo** (qui sotto, «Le icone di
+- [x] **Il cielo fermo mentre la pagina scorre: tenerlo o toglierlo** (qui sotto, «Le icone di
   Chiaro: la famiglia di prima esce dal repo», «Il fermo durante lo scorrimento», 11 dic 2026).
   Il fermo delle icone è uscito con le icone animate; lo stesso segnale ferma ancora il cielo
-  disegnato mentre la lista, il pager o una striscia delle ore scorrono (DESIGN §3.5). Da
-  decidere col committente se il cielo continua a muoversi durante lo scorrimento: si prova
-  solo su un telefono, con una pioggia o un cielo di nuvole nell'hero.
+  disegnato mentre la lista, il pager o una striscia delle ore scorrono (DESIGN §3.5).
+  **Resta**: deciso dal committente l'11 dic 2026 (qui sotto, «Il cielo resta fermo mentre la
+  pagina scorre»).
 
 ### Da decidere: se e quando
 
@@ -1847,3 +1847,19 @@ La prova sul telefono, in «Aperto», coi punti nuovi di questo passo.
 rimandano a queste sezioni «qui sotto», e archiviarle prima che la prova sia fatta le
 sposterebbe sotto i piedi di chi le sta leggendo. Si archivia come passo suo, dopo la prova e
 il merge della PR.
+
+## Il cielo resta fermo mentre la pagina scorre (committente, 11 dic 2026)
+
+Il committente, sulla domanda lasciata aperta dal passo che ha tolto la famiglia di prima («Il
+fermo durante lo scorrimento»): «direi di lasciare il fermo del cielo mentre la pagina scorre.
+Forse evitiamo effetto a scatti indesiderato.» **Il fermo resta com'è**, e nessun codice
+cambia: `ui/components/SkyPause.kt`, i due lettori (`TodayHero`, `TonightSky`) e i quattro
+punti che danno il segnale.
+
+Le ragioni, che sono anche le mie: il cielo è uno shader su tutta la tela e il suo costo su un
+telefono non è mai stato letto; lo scorrimento è stato trovato fluido il 16 nov 2026 col fermo
+in funzione, cioè la sola configurazione provata è questa; e quel che il fermo toglie è poco,
+perché le nuvole si muovono piano e mentre si scorre l'occhio segue la pagina, non il cielo.
+Toglierlo sarebbe stato scambiare una cosa certa con una da misurare, per un guadagno che
+nessuno ha chiesto. Si riapre solo con una misura dei fotogrammi su un telefono, se un giorno
+qualcuno vede il cielo fermarsi e gli dà fastidio.
