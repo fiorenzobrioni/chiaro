@@ -50,8 +50,9 @@ Stack: Kotlin 2.4 (compiled by AGP 9's built-in Kotlin: no kotlin-android plugin
 (Material 3), Gradle 9.8 / AGP 9.5, version catalog in `gradle/libs.versions.toml`.
 Package/applicationId: `com.callbackdev.chiaro`. minSdk 33 (system per-app language picker,
 one runtime path for POST_NOTIFICATIONS, themed icons, full java.time), compileSdk 37.2,
-targetSdk 37. Robolectric's tests run on the Android 16 image (`robolectric.properties`,
-`sdk=36`), whatever the target.
+targetSdk 37. Robolectric's tests run on the Android 17 image (`robolectric.properties`,
+`sdk=37`, since 11 Dec 2026); the notifications' fit is drawn on Android 16's as well
+(`NotificationFitRenderTest`: the two have two templates).
 
 - Build debug APK: `./gradlew :app:assembleDebug` (output: `app/build/outputs/apk/debug/app-debug.apk`)
 - All unit tests: `./gradlew test :app:testDebugUnitTest`
@@ -211,7 +212,8 @@ ordinary run rewrites an image. Standing rules (committente, 25 set 2026):
 - So is the morning summary (`notification-summary.png`): the alert the engine finds in the
   recording, posted by `AlertNotifier`, decorated by the platform's own template on a day
   and a night shade of stock Android. A change to the notifications' text or pictures
-  regenerates it.
+  regenerates it. It is the one picture drawn on Android 16's image (`@Config(sdk = [36])`,
+  11 Dec 2026): applied by a test, Android 17's template draws its expander wrong.
 - **No invented data.** Every picture comes from the recording or from what a reader makes
   with the app's own words (the alerts are created from its ideas).
 
