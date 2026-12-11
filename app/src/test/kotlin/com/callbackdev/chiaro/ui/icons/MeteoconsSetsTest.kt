@@ -81,7 +81,10 @@ class MeteoconsSetsTest {
         assertTrue("un gemello animato senza il suo disegno fermo",
             MeteoconsSets.movingOf.keys.all { it in shipped })
         assertTrue("nessun disegno si muove", MeteoconsSets.movingOf.isNotEmpty())
-        MeteoconsSets.movingOf.keys.forEach { line ->
+        // I disegni che le condizioni di Chiaro hanno sostituito (prova dell'11 dic 2026,
+        // `ChiaroConditions`) non si muovono: il loro gemello resta nella tabella, ma
+        // `movingRes` non lo da', perche' sarebbe un altro disegno che parte al posto suo.
+        MeteoconsSets.movingOf.keys.filter { it !in ChiaroConditions.lightOf }.forEach { line ->
             WeatherIcons.entries.forEach { style ->
                 listOf(false, true).forEach { dark ->
                     assertTrue(

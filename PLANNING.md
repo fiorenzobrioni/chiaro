@@ -740,6 +740,15 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   Fatto dal committente l'11 dic 2026 con l'APK di debug della run della PR, che da quel giorno
   non è più una bozza (qui sotto, «Le prove sul telefono dopo il controllo»). Della lettura con
   TalkBack non ha detto: è della casella «Le prove con TalkBack, sul telefono».
+- [ ] **Le icone di Chiaro sul telefono: la prova** (qui sotto, «Le icone di Chiaro, la prova: le
+  28 condizioni», 11 dic 2026). Con l'APK di debug della run della PR, nei due temi: le ore e la
+  settimana di Oggi, i widget, gli avvisi. Da guardare e decidere: **(1)** se la famiglia si
+  adotta, e allora seguono i segni delle misure e del Cielo, le immagini del README, DESIGN
+  §13.1 e che fine fanno lo stile delle icone e «icone animate» nelle impostazioni; **(2)** le
+  due famiglie insieme sulla stessa pagina, che è lo stato della prova e non un arrivo;
+  **(3)** i segni di uno stato possibile al 60%, sotto il 3:1 sulla carta; **(4)** il sole sulla
+  scheda dei widget col cielo di mezzogiorno; **(5)** i disegni a 24 dp nella riga dell'ora,
+  dove il contorno è poco più di un pixel.
 
 ### Da decidere: se e quando
 
@@ -1293,3 +1302,114 @@ i fogli sotto il dito.
 
 Erano 56 dopo la #222. Escono con questo passo le dodici righe, i tre fogli e lo scorrimento;
 il numero nuovo si legge dalla run di questa PR, non si calcola.
+
+## Le icone di Chiaro, la prova: le 28 condizioni (committente, 11 dic 2026)
+
+«Mi piacerebbe inserire un nuovo set di icone che diano un'identità di Chiaro […] uno stile
+semplice e con colori pastello con sfumature». Su una tavola dell'intero set (il linguaggio, le
+28 condizioni, 37 segni di misure e cielo, su carta e su tema scuro) il committente ha approvato
+il disegno lo stesso giorno: «Deve essere rifatto fedelmente nell'app […] Animazioni per ora non
+le facciamo. Solo una variante, niente varianti piene o al tratto. Porta le condizioni nell'app
+su un branch di prova». Ramo `claude/weather-icons-redesign-53a683`, base `main`, PR in bozza:
+**è una prova da giudicare sul telefono, non un passo da unire.**
+
+### La famiglia
+
+- **Tre ore, una luce.** I tre colori sorgente dell'app (DESIGN §2.2) la dipingono: l'ora dorata
+  è il sole e il fulmine, il cielo di giorno è l'acqua che cade, l'ora blu è la luna e le stelle;
+  le nuvole sono la carta in ombra. Ogni forma chiusa ha una sola sfumatura, dal chiaro in alto
+  a sinistra al pieno in basso a destra, la luce dell'icona dell'app.
+- **Forma piena, contorno tono su tono.** Un riempimento pastello non tiene il 3:1 sulla carta
+  (la nuvola sta sotto 2:1): il contorno, dello stesso colore e più scuro, regge il contrasto, e
+  il riempimento porta il colore. Sul fondo scuro il riempimento basta e il contorno si
+  schiarisce.
+- **Sette mattoni**: sole, luna, nuvola, goccia, fiocco, fulmine e velo. Ogni stato è una loro
+  composizione, quindi nessuno resta senza disegno e nessuno si compone da un'altra famiglia.
+- **Il cielo sale a gradini**, come saliva: la nuvola è 0, 52%, 82% e 100% di sé dal sereno al
+  coperto; quel che cade da un cielo chiuso cade da una nuvola sola; i rovesci tengono il sole
+  o la luna dietro una nuvola più piccola.
+- **Possibile è un segno in meno, e più chiaro**: due gocce o due fiocchi al 60%.
+
+### Cosa è cambiato
+
+- **`tools/draw_conditions.py`**, nuovo, disegna le 28 condizioni per un fondo chiaro e uno
+  scuro: `res/drawable/ch_*.xml`, `chn_*.xml` (56 file) e `ui/icons/ChiaroConditions.kt`. La
+  geometria è quella della tavola, unità per unità, in una scatola di 64. I vettoriali di
+  Android non hanno le sfumature sulla scatola della forma, né i tratteggi, né i rimandi: lo
+  strumento scrive ogni tracciato in unità assolute, dà a ogni sfumatura i due punti che la
+  rifanno uguale, e disegna la nuvola punteggiata di «non disponibile» punto per punto.
+  `--check` dice se i file sono quelli che disegna.
+- **`ChiaroIcons.styledRes` guarda prima in `ChiaroConditions`**, con la stessa chiave delle
+  quattro tabelle (l'id al tratto su fondo chiaro). La regola che dà a un codice il suo disegno
+  (`conditionLineRes`) non si è mossa. Quindi il disegno nuovo arriva ovunque quell'id è chiesto:
+  le condizioni nell'app e nei widget, e i segni che ne prendono in prestito una (la copertura,
+  la neve, il temporale possibile, l'ora dorata).
+- **Lo stile delle icone non sceglie più fra le condizioni**, che sono una variante sola, e
+  **`movingRes` per loro risponde che non si muovono**: il gemello del disegno di Meteocons che
+  hanno sostituito sarebbe un altro disegno che parte al posto loro. Le due impostazioni restano
+  dove sono, e valgono ancora per i segni di Meteocons.
+- **I disegni di Meteocons restano nel repo e nelle loro tabelle**, e i segni delle misure e
+  del Cielo sono ancora i loro: per la durata della prova le due famiglie stanno insieme sulla
+  stessa pagina.
+
+### Le misure
+
+Calcolate dallo strumento a ogni lancio (sotto 3:1 non scrive) e rimisurate sui file da
+`ChiaroConditionsTest`, contro le superfici delle due vesti:
+
+| | sulla carta | sul fondo scuro |
+|---|---|---|
+| sole e fulmine | `#C27A00` 3,29:1 | `#F2B544` 10,12:1 |
+| nuvola, nebbia | `#7C8BB8` 3,20:1 | `#93A1CC` 7,24:1 |
+| nuvola del temporale | `#63729C` 4,52:1 | `#7B89B5` 5,37:1 |
+| luna | `#7A5FB0` 4,88:1 | `#A792DD` 6,88:1 |
+| pioggia | `#2A86C0` 3,79:1 | `#7CC4EE` 9,69:1 |
+| neve | `#5F7FD0` 3,68:1 | `#C3D0F7` 12,07:1 |
+| stella | `#8A6FC2` 3,89:1 | `#D6C8F5` 11,86:1 |
+
+**Una deviazione dichiarata.** I segni di uno stato possibile, al 60% come approvati, sulla
+carta sono a 2,13:1 (pioggia) e 2,06:1 (neve), sotto il pavimento. La regola dei disegni
+composti era «il 60%, o quanto il 3:1 permette» (archivio 08, «14.13»): qui tenere il 3:1
+vorrebbe l'87% circa, cioè quasi nessuna differenza dal segno sicuro. Resta al 60% perché è il
+disegno approvato e perché la possibilità la dice anche la forma, un segno in meno; è una
+casella aperta, da guardare sul telefono.
+
+### Cosa non è stato fatto, e perché
+
+- **Le immagini del README non sono rigenerate**: ogni schermata ne cambierebbe, con le due
+  famiglie insieme, per un ramo che è una prova. Si rigenerano con il passo che adotta la
+  famiglia.
+- **DESIGN §13.1 e il `CHANGELOG` non sono toccati**, per la stessa ragione: descrivono quel che
+  si spedisce.
+- **Il sole sulla scheda dei widget, quando il suo cielo è al più chiaro, sta sotto il 3:1.**
+  Quel fondo arriva a Y 0,169 (`SkyInkContrast`, 4,8:1 per il bianco) e vuole un inchiostro a
+  Y ≥ 0,61: il sole nuovo ha il contorno a 0,52 (2,6:1) e il riempimento da 0,56 a 0,85 (da
+  2,8:1 a 4,1:1). È un conto a mano, non un test, e i colori restano quelli approvati: sulla
+  scheda del mattino della registrazione si legge bene, a mezzogiorno d'estate va guardato sul
+  telefono. È nelle caselle.
+
+### Il contorno, un tracciato a parte
+
+Il primo foglio disegnato dal renderer della piattaforma (quello dei widget e delle notifiche)
+non aveva contorni. La piattaforma dipinge il riempimento e il tratto di un tracciato con un
+solo pennello, e la sfumatura del riempimento resta sul pennello: un tratto a tinta unita esce
+nella sfumatura del riempimento, e il contorno sparisce. Il renderer di Compose non lo fa,
+quindi nell'app si sarebbe visto giusto e nei widget no. Lo strumento scrive il contorno di una
+forma sfumata come **secondo tracciato**, senza riempimento: due tracciati non hanno un pennello
+da condividere. `ChiaroConditionsTest` guarda il pixel del bordo del sole e della nuvola, che
+è quello che lo dice.
+
+### Come è stato verificato
+
+- `ChiaroConditionsTest`, nuovo: ogni codice, di giorno e di notte, nei due stili e sui due
+  fondi, arriva a un disegno della famiglia e non si muove; le due tabelle e i 56 file
+  coincidono; ogni contorno tiene il 3:1 sulle superfici delle due vesti, con la sola eccezione
+  dichiarata dei segni possibili; e la piattaforma li disegna come la tavola (inchiostro in ogni
+  disegno, la sfumatura dall'alto a sinistra, l'alone che sfuma, il contorno nel suo inchiostro,
+  la goccia possibile più chiara di quella sicura).
+- Tre test delle tabelle di Meteocons (`MeteoconsSetsTest`, `ComposedIconsTest`,
+  `ComposedFallsTest`) chiedevano a `movingRes` il gemello animato dei disegni sostituiti: ora
+  lo chiedono alla tabella, dove resta.
+- In locale: i test di `ui.icons` verdi, il foglio dei 56 disegni guardato contro la tavola, e
+  tre schermate del README disegnate e guardate (Oggi, la settimana, i widget) senza
+  registrarle. Il resto della suite e il lint girano con la PR.

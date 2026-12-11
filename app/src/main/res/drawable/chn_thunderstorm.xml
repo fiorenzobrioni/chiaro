@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_conditions.py: Chiaro's own "thunderstorm", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M18,40 A9,9,0,0,1,18,22 A12,12,0,0,1,41.9,20.5 A10,10,0,1,1,45,40 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="9" android:startY="10.045" android:endX="36.39" android:endY="52.127" android:startColor="#FFE2E6F3" android:endColor="#FF9FACD2"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M18,40 A9,9,0,0,1,18,22 A12,12,0,0,1,41.9,20.5 A10,10,0,1,1,45,40 Z"
+        android:strokeColor="#7B89B5"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M20,46 L16.4,55 M48,46 L44.4,55"
+        android:strokeColor="#7CC4EE"
+        android:strokeWidth="3.2"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M35,36 L27,47 L32.2,47 L29.2,57 L40.7,43 L35,43 L38.5,36 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="27" android:startY="36" android:endX="46.22" android:endY="48.539" android:startColor="#FFFFE795" android:endColor="#FFFFA41C"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M35,36 L27,47 L32.2,47 L29.2,57 L40.7,43 L35,43 L38.5,36 Z"
+        android:strokeColor="#F2B544"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"/>
+</vector>

@@ -305,9 +305,12 @@ class ComposedIconsTest {
                             "nessuna faccia ferma per il codice $code ($style, scuro=$dark)",
                             ChiaroIcons.styledRes(line, style, dark) != 0
                         )
+                        // Il gemello sta nella tabella; `movingRes` non lo da' piu' dall'11 dic
+                        // 2026, da quando il disegno fermo e' quello di Chiaro
+                        // (`ChiaroConditionsTest`).
                         assertNotNull(
                             "il codice $code non ha il gemello animato ($style, scuro=$dark)",
-                            ChiaroIcons.movingRes(line, style, dark)
+                            ComposedIcons.movingOf[line]
                         )
                     }
                 }

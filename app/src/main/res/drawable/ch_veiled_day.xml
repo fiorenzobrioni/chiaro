@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_conditions.py: Chiaro's own "veiled-day", for a light ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M8.5,32 A23.5,23.5,0,1,1,55.5,32 A23.5,23.5,0,1,1,8.5,32 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="32" android:centerY="32" android:gradientRadius="23.5">
+                <item android:offset="0" android:color="#80FFC95A"/>
+                <item android:offset="0.55" android:color="#80FFC95A"/>
+                <item android:offset="1" android:color="#00FFC95A"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M17.5,32 A14.5,14.5,0,1,1,46.5,32 A14.5,14.5,0,1,1,17.5,32 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="17.5" android:startY="17.5" android:endX="46.5" android:endY="46.5" android:startColor="#FFFFEDB5" android:endColor="#FFFFB83A"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M17.5,32 A14.5,14.5,0,1,1,46.5,32 A14.5,14.5,0,1,1,17.5,32 Z"
+        android:strokeColor="#C27A00"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M10,33 L44,33 M22,41 L56,41"
+        android:strokeColor="#7C8BB8"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+</vector>

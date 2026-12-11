@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_conditions.py: Chiaro's own "clear-night", for a light ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M32.69,16.82 A15.4,15.4,0,1,0,49.74,36.62 A13.2,13.2,0,0,1,32.69,16.82 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="19.637" android:startY="16.82" android:endX="50.25" android:endY="46.919" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M32.69,16.82 A15.4,15.4,0,1,0,49.74,36.62 A13.2,13.2,0,0,1,32.69,16.82 Z"
+        android:strokeColor="#7A5FB0"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M48,17.6 Q48.72,22.28,53.4,23 Q48.72,23.72,48,28.4 Q47.28,23.72,42.6,23 Q47.28,22.28,48,17.6 Z"
+        android:fillColor="#8A6FC2"/>
+</vector>

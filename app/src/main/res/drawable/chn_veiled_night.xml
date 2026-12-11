@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_conditions.py: Chiaro's own "veiled-night", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M32.9,18.2 A14,14,0,1,0,48.4,36.2 A12,12,0,0,1,32.9,18.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="21.033" android:startY="18.2" android:endX="48.864" android:endY="45.563" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M32.9,18.2 A14,14,0,1,0,48.4,36.2 A12,12,0,0,1,32.9,18.2 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M10,33 L44,33 M22,41 L56,41"
+        android:strokeColor="#AAB6DA"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+</vector>

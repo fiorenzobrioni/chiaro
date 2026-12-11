@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_conditions.py: Chiaro's own "mostly-clear-day", for a light ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M3.5,26 A23.5,23.5,0,1,1,50.5,26 A23.5,23.5,0,1,1,3.5,26 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="27" android:centerY="26" android:gradientRadius="23.5">
+                <item android:offset="0" android:color="#80FFC95A"/>
+                <item android:offset="0.55" android:color="#80FFC95A"/>
+                <item android:offset="1" android:color="#00FFC95A"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M12.5,26 A14.5,14.5,0,1,1,41.5,26 A14.5,14.5,0,1,1,12.5,26 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="12.5" android:startY="11.5" android:endX="41.5" android:endY="40.5" android:startColor="#FFFFEDB5" android:endColor="#FFFFB83A"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M12.5,26 A14.5,14.5,0,1,1,41.5,26 A14.5,14.5,0,1,1,12.5,26 Z"
+        android:strokeColor="#C27A00"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M39.88,53.96 A4.68,4.68,0,0,1,39.88,44.6 A6.24,6.24,0,0,1,52.308,43.82 A5.2,5.2,0,1,1,53.92,53.96 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="35.2" android:startY="38.384" android:endX="49.443" android:endY="60.266" android:startColor="#FFFBFCFF" android:endColor="#FFC3CEEB"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M39.88,53.96 A4.68,4.68,0,0,1,39.88,44.6 A6.24,6.24,0,0,1,52.308,43.82 A5.2,5.2,0,1,1,53.92,53.96 Z"
+        android:strokeColor="#7C8BB8"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+</vector>

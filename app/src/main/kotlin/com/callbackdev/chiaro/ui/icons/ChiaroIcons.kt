@@ -81,13 +81,21 @@ object ChiaroIcons {
      * The style applied to a line resource id: the sibling for the style the reader
      * chose and the ground the icon will sit on. [darkGround] is the applied theme in
      * the app and the card's own ground in a widget (WidgetPalette).
+     *
+     * **Chiaro's own conditions come first, and for them the style chooses nothing**
+     * (the trial of 11 Dec 2026, committente): the 28 drawings of
+     * `tools/draw_conditions.py` are one variant, drawn for a light and for a dark ground,
+     * and [ChiaroConditions] is keyed on the same line id as the four tables. So a drawing
+     * of the weather is the new one wherever it is asked for by that id: a condition, and
+     * the marks that borrow one (the cloud cover, the snowfall, the possible storm, the
+     * golden hour). The other marks are still Meteocons' until the trial is judged.
      */
     @DrawableRes
     fun styledRes(
         @DrawableRes lineRes: Int,
         style: WeatherIcons,
         darkGround: Boolean = false
-    ): Int = when {
+    ): Int = (if (darkGround) ChiaroConditions.darkOf else ChiaroConditions.lightOf)[lineRes] ?: when {
         style == WeatherIcons.FILL && darkGround ->
             faceOf(lineRes, ComposedIcons.flatDarkOf, ComposedFalls.flatDarkOf, SkyMarks.flatDarkOf, MeteoconsSets.flatDarkOf)
         style == WeatherIcons.FILL ->
@@ -101,14 +109,18 @@ object ChiaroIcons {
      * The moving sibling of a static drawing, or **null** when this family has none —
      * which is the honest answer for the metric marks and for "not available", and the
      * signal the caller needs to fall back to the still one rather than to invent
-     * motion.
+     * motion. It is the answer for Chiaro's own conditions too (11 Dec 2026): they are
+     * still for now, and the twin of the Meteocons drawing each one replaced would be
+     * another drawing starting to move in its place.
      */
     @DrawableRes
     fun movingRes(
         @DrawableRes lineRes: Int,
         style: WeatherIcons,
         darkGround: Boolean = false
-    ): Int? = (ComposedIcons.movingOf[lineRes] ?: ComposedFalls.movingOf[lineRes]
+    ): Int? = if (lineRes in ChiaroConditions.lightOf) {
+        null
+    } else (ComposedIcons.movingOf[lineRes] ?: ComposedFalls.movingOf[lineRes]
         ?: MeteoconsSets.movingOf[lineRes])?.let {
         when {
             style == WeatherIcons.FILL && darkGround -> it.flatDark
