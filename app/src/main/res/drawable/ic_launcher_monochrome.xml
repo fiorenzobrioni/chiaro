@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tools/draw_launcher_icon.py: change the script and run it, never this file.
      The themed icon (Android 13+): the system reads only the alpha, so the ground under the
-     horizon becomes a bar inside the keyline, and the rest is the mark's shapes. -->
+     horizon becomes a bar inside the keyline, and the sun keeps its three rays where the
+     coloured mark has a halo: one ink cannot draw a light. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"

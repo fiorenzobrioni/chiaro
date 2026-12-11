@@ -770,6 +770,17 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   delle ore sulla card stretta a 28 dp e le righe del Cielo a 22; **(12)** sulla card di una
   riga, di notte con rovesci, la punta della luna sotto il nome del luogo (2 dp calcolati,
   la regola ne chiede 3), e la nuvola sul bordo delle parole dopo lo scarto da 6 a 5.
+  Provata dal committente l'11 dic 2026 con l'APK della CI, dopo la revisione delle dimensioni:
+  «va bene», e «le guardo ancora nei prossimi giorni così vedo bene tutte le varianti e
+  affiancamenti»: la casella resta aperta finché non lo dice lui. Dal passo dei segni nella
+  griglia e del sole dell'icona (qui sotto, «I segni della famiglia nella griglia dei dettagli»
+  e «Il sole dell'icona dell'app nella luce della famiglia»): **(13)** la griglia dei dettagli
+  di Oggi nei due temi e nei due abiti: i dieci segni a colori accanto alle etichette, se
+  qualcuno grida o sparisce, e sulla tessera in evidenza (azzurra o ambra) la nuvola, la
+  nebbia e il sole, i cui contorni misurano lì 2,6:1; le due tessere della guida; **(14)**
+  l'icona dell'app sul launcher col sole nell'alone, accanto alle altre icone e alle misure
+  piccole (cartella, ricerca, impostazioni), e che l'icona a tema e quella della barra di stato
+  sono rimaste coi raggi.
 - [x] **La famiglia di prima esce dal repo, e le due impostazioni con lei** (qui sotto, «Le
   icone di Chiaro: tutta la famiglia», «Cosa resta»). Deciso dal committente l'11 dic 2026,
   «Sì, togli tutto», e fatto lo stesso giorno nella stessa PR (qui sotto, «Le icone di Chiaro:
@@ -780,6 +791,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   disegnato mentre la lista, il pager o una striscia delle ore scorrono (DESIGN §3.5).
   **Resta**: deciso dal committente l'11 dic 2026 (qui sotto, «Il cielo resta fermo mentre la
   pagina scorre»).
+- [ ] **«A colpo d'occhio» di una riga (4×1), il layout, e la sua anteprima nel selettore**
+  (qui sotto, «I segni della famiglia nella griglia dei dettagli», «Cosa resta», 11 dic 2026).
+  Il committente vuole rivedere il layout del widget, «specialmente in formato 4x1», e ha
+  rimandato a quel momento l'anteprima del selettore del launcher
+  (`layout/widget_now_preview.xml`: un layout fisso col disegno a 52 dp, non la card vera).
+  Non si comincia senza il suo via.
 
 ### Da decidere: se e quando
 
@@ -1863,3 +1880,96 @@ perché le nuvole si muovono piano e mentre si scorre l'occhio segue la pagina, 
 Toglierlo sarebbe stato scambiare una cosa certa con una da misurare, per un guadagno che
 nessuno ha chiesto. Si riapre solo con una misura dei fotogrammi su un telefono, se un giorno
 qualcuno vede il cielo fermarsi e gli dà fastidio.
+
+## I segni della famiglia nella griglia dei dettagli (committente, 11 dic 2026)
+
+Dopo la revisione delle dimensioni il committente ha chiesto un giro di controllo su icone e
+risorse grafiche rimaste indietro. Tre punti trovati, nessuno toccato quel giorno; il giorno
+stesso, provato l'APK della CI («va bene»): «Ora fai i punti 1. e 2. […] Il punto 3. aspettiamo
+perché vorrei rivedere il layout del widget "A colpo d'occhio" specialmente in formato 4x1».
+Questo è il punto 1; il 2 è la sezione qui sotto. Senza compilare in locale, a sua richiesta:
+la CI della PR compila e prova.
+
+**Cosa c'era.** Le dieci tessere dei dettagli di Oggi portavano in testa dieci glifi Material
+al tratto, in un solo inchiostro, a 20 dp (`MetricIcons`; archivio 05, «Oggi: la seconda
+revisione, da app premium», 15 ott 2026). La ragione di allora: dieci disegni colorati di dieci stili, a 34–38 dp, erano
+la cosa più rumorosa della pagina, e tinti in un colore due diventavano uguali. Da allora le
+stesse grandezze avevano due disegni: il glifo grigio nella griglia e il segno della famiglia
+nel giorno aperto e negli avvisi.
+
+**Cosa cambia quella decisione**, e perché: la ragione era i dieci stili e la misura, e non ne
+resta nessuna delle due. La famiglia è una mano sola in tre colori pastello, e in testa a una
+tessera sta piccola. Quindi i dieci glifi escono (`MetricIcons.kt` cancellato, 487 righe) e la
+griglia prende i segni di `ChiaroIcons`, coi loro colori, senza tinta: due gocce per la
+pioggia, il fiocco, il sole con «UV», le tre linee del vento, la nuvola, la goccia
+dell'umidità, il quadrante della pressione, le barre della nebbia per la visibilità, i tre
+sbuffi dell'aria, il fiore dei pollini. L'UV e i pollini **non sono graduati** qui: il numero
+lo dice il valore, e a questa misura una cifra sul sole non si legge. Le due tessere della
+guida seguono.
+
+**La misura, scelta guardando.** Disegnate le dieci tessere a 20, 22 e 24 dp sui loro fondi
+(i due abiti chiari, la carta scura, la tessera in evidenza), con Python ed Edge dai file
+della famiglia, senza compilare. I disegni non riempiono il riquadro (0,60–0,75 del lato
+lungo): a 20 dp sono 12–15 dp e le lettere «UV» una macchia; **a 24 dp sono 14–18 dp** accanto
+a maiuscole di 10, e reggono tutti. L'etichetta tiene la riga: a 360 dp le restano circa 100 dp
+(«Qualità aria» ne vuole 77), 61 accanto alla bussola del vento.
+
+**Cosa costa, misurato.** I contorni della famiglia tengono 3:1 sulle due carte; il fondo di
+una tessera è un passo più in là. Sul `surfaceContainer` chiaro i contorni stanno fra 2,89:1
+(nuvola e nebbia; il sole 2,96) e 4,40; sul `secondaryContainer` chiaro della tessera in
+evidenza fra 2,60 e 3,96, tre inchiostri su sette a 3 o più. Sui fondi scuri 3,48 almeno. Il
+segno lì non è mai l'unico a dire la cosa: accanto c'è l'etichetta, ed è lei che TalkBack
+legge. Lo dichiaro in DESIGN §8.6 e lo metto fra le cose da guardare sul telefono (punto 13
+della casella «Tutta la famiglia sul telefono»).
+
+**File.** `ui/components/MetricTile.kt` (il segno senza tinta, `EyebrowIcon` 24 dp),
+`ui/today/TodayDetails.kt` (i dieci nomi), `ui/guide/GuideScreen.kt`, `MetricIcons.kt` via;
+DESIGN §8.6 e §13.1, `licenses/README.md` (i dieci glifi Material non ci sono più; resta il
+segnaposto dei widget), CHANGELOG. Nessuna stringa cambia, nessun test nominava i glifi.
+
+**Cosa resta.** *(a)* Non compilato né provato in locale: la CI della PR è la prima a
+compilarlo. *(b)* `today-details.png` del README cambia: va ridisegnata su un runner
+(workflow «README screenshots») e guardata; `guide.png` solo se inquadra le due tessere.
+*(c)* Il punto 3 del giro, l'anteprima di «A colpo d'occhio» nel selettore, aspetta la
+revisione del layout 4×1 che il committente vuole fare (casella nuova in «Aperto»).
+
+## Il sole dell'icona dell'app nella luce della famiglia (committente, 11 dic 2026)
+
+Il punto 2 del giro. Il sole dell'ora blu aveva tre raggi (archivio 11, «L'icona nuova: l'ora
+blu», 9 nov 2026); il sole della famiglia non ne ha, ha l'alone. Era l'ultimo sole coi raggi
+dell'app, con la sagoma della scheda «Oggi». Lo avevo segnalato dicendo che non l'avrei toccato
+senza pensarci, perché l'icona segue le regole della serie delle cinque app; il committente ha
+detto di farlo.
+
+**Disegnato prima di scegliere**, alle misure vere (288, 96, 48, 32 px; l'icona a tema; la
+barra di stato a 24 px), con Python ed Edge dallo script dell'icona:
+
+- **A colori** l'alone regge, e dice l'ora blu meglio dei raggi: a quell'ora il sole è sotto
+  l'orizzonte e quel che si vede è un chiarore. Ma **non con l'ambra delle icone**
+  (`#FFC95A` al 50%): sul blu del badge, che è il suo complementare, si mescola in un grigio
+  (`#A0A8A0` sopra il sole). Quattro luci a confronto; scelta un'ambra più chiara e più forte,
+  `#FFE08A` all'80%, che lì resta una luce (`#D9CE9C`).
+- **In un solo inchiostro** (icona a tema di Android 13+, barra di stato) senza raggi il mezzo
+  disco sulla barra dell'orizzonte si legge come una campana da cucina, e l'alone disegnato ad
+  anello come un arcobaleno. **Restano i tre raggi**: un inchiostro non disegna una luce, ed è
+  la regola che la sagoma della scheda «Oggi» segue già (DESIGN §13.1).
+
+**Cosa cambia**: `tools/draw_launcher_icon.py` disegna il sole a colori col raggio 14,5 (era
+12,5) e l'alone di raggio 24, pieno fino a 0,6 e nullo al bordo, tagliato in cima al suolo così
+che la fascia di cielo sotto il sole sia illuminata col resto; proporzione del sole delle icone
+(14,5 su 23,5). L'angolo dell'alone è a 27,6 dal centro, dentro la linea chiave (28), e lì vale
+zero. Solo `ic_launcher_foreground.xml` cambia nel disegno; `ic_launcher_monochrome.xml` e
+`ic_stat_chiaro.xml` cambiano nel commento e basta (verificato sul diff), lo sfondo per niente.
+Riletto il file vero dopo averlo scritto, reso alle stesse misure: è il disegno scelto.
+
+**Cosa cambia della decisione del 9 nov**: l'ora blu resta, coi suoi tre segni e il suolo; il
+sole perde i raggi dove ha i colori. Delle regole della serie resta tutto, con una eccezione
+dichiarata (DESIGN §3.8): l'alone è la sola forma non illuminata dall'alto a sinistra, perché
+è la luce; ed è ancora l'unico accento ambra.
+
+**Cosa resta.** *(a)* Va visto sul telefono, sul launcher vero accanto alle altre icone, e
+alle misure piccole (punto 14 della casella «Tutta la famiglia sul telefono»): un alone
+sfumato a 32 px io l'ho visto solo in un rendering. *(b)* Le altre quattro app della serie
+non hanno una luce nel loro segno: se l'alone qui stona accanto alle sorelle lo dice solo il
+cassetto delle app. Tornare indietro è una riga nello script (`halo()` fuori, i raggi dentro)
+e una sua esecuzione. *(c)* La notifica del README non cambia: l'icona di stato è la stessa.

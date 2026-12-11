@@ -944,11 +944,26 @@ one §3.2 already used for the golden hour — another anchor, not a duller tabl
 
 **The blue hour** (9 Nov 2026, chosen by the committente from three drawn candidates, when the
 family's four marks were redrawn as one series; PLANNING, «L'icona nuova: l'ora blu»). A sky
-on the whole badge, the sun half under the horizon with three rays up, the first star at the
+on the whole badge, the sun half under the horizon in its light, the first star at the
 upper right, and under the horizon the night's dark ground: the day and the night of the
 canvas in one picture, three shapes and a ground. It replaced **the day in a ring** (23 set
 2026), the sweep of the vivid sky around a dial with the sun on its path, when the family left
 the ring with a small emblem for a symbol that fills the badge.
+
+- **The sun's light is the weather icons'** (11 Dec 2026, committente, when the icons became the
+  app's own, §13.1; PLANNING, «Il sole dell'icona dell'app nella luce della famiglia»). Until
+  then the sun had three rays, and it was the last sun with rays in the app beside the Today
+  tab's. Where the mark has its colours (the launcher's badge) the sun now has a **halo** and no
+  rays, as the sun of every drawing: an amber that fades outwards, around a larger disc. Where
+  the mark is **one ink** (the themed icon, the status-bar icon) the sun **keeps its three
+  rays**, because one ink cannot draw a light: the rule the Today tab's silhouette already
+  follows (§13.1). Both were drawn before choosing: in one ink a half disc on a bar without rays
+  reads as a dish under its cover, and a halo drawn as a ring reads as a rainbow. The halo's
+  amber is not the icons' (`#FFC95A` at 0.5): that one is a light on the app's papers, and over
+  the badge's blue, its complement, it mixes to a grey (`#A0A8A0` over the sun); a paler amber,
+  stronger (`#FFE08A` at 0.8), stays a light there (`#D9CE9C` at the same point), chosen from
+  four drawn side by side. It is the one shape of the mark that is not lit from the upper left,
+  being the light, and it is still the one amber accent the series allows.
 
 - **Drawn by a script**: `tools/draw_launcher_icon.py` writes the three layers
   (`ic_launcher_background`, `ic_launcher_foreground`, `ic_launcher_monochrome`) and the
@@ -964,21 +979,27 @@ the ring with a small emblem for a symbol that fills the badge.
   masks more, and none of them reaches it (Android's safe circle is 66 dp). Only the ground
   touches the edge, and it lives in the background layer, so a launcher's parallax moves the
   sun over it and never off it.
-- **Geometry** (108-unit grid): the horizon at 65, the sun's radius 12.5, its rays at −135°,
-  −90° and −45° from 16.6 to 21.4 at a width of 3.6, round ended; the star a four-pointed one
-  of reach 5.6 at (68.5, 36); 2.6 of sky between the sun and the ground.
-- **Themed icon**: a drawable of its own (`ic_launcher_monochrome`), the same shapes in one ink,
-  the ground turned into a bar the width of the keyline, because the system reads only alpha
-  and a ground that runs to the edge would fill the badge.
+- **Geometry** (108-unit grid): the horizon at 65; in colour the sun's radius 14.5 and its
+  halo's 24, the weather icons' proportion (14.5 to 23.5 there), full to 0.6 of the radius and
+  nothing at its edge, cut at the ground's top so the band of sky under the sun is lit with the
+  rest; in one ink the sun's radius 12.5 and its rays at −135°, −90° and −45° from 16.6 to 21.4
+  at a width of 3.6, round ended; the star a four-pointed one of reach 5.6 at (68.5, 36); 2.6
+  of sky between the sun and the ground. The halo's corner is 27.6 from the centre, inside the
+  keyline, and it is nothing there.
+- **Themed icon**: a drawable of its own (`ic_launcher_monochrome`), the mark in one ink with
+  the sun's rays in place of its halo, the ground turned into a bar the width of the keyline,
+  because the system reads only alpha and a ground that runs to the edge would fill the badge.
 - **Status-bar icon** (`ic_stat_chiaro`): the same picture in one ink on the 24-unit grid, the
-  horizon a bar, a little heavier, inside the 2 units of air of Android's system icons. It was the
+  sun with its rays, the horizon a bar, a little heavier, inside the 2 units of air of Android's
+  system icons. It was the
   sun with a cloud in front of it (18 ott 2026), because the sun alone is the system's own
   brightness icon; the horizon and the star keep it apart from that one as the cloud did.
 - **Why not the others**: «day and night» (the sun behind a cloud on a sky running to night,
   with stars) said the weather more, but four shapes were one too many at 32 px; «a clear
   night» (the moon behind a cloud) said only the night. The sun's curve over a horizon, among the
   candidates of 23 set 2026, read as a letter A below 48px: that one was a curve on a line; this
-  one is a filled half-sun on a ground, with rays, and holds at 32 px.
+  one is a filled half-sun on a ground, in its halo (with its rays in one ink), and holds at
+  32 px, drawn at that size in both forms on 11 Dec 2026.
 
 ### 3.9 The scene
 
@@ -2807,19 +2828,39 @@ cloudy» and this tile, a scroll below, «Closed sky, grey light». The tile now
 where the state engine says overcast, on the same number and the same bucket
 (`WeatherText.cloudMeaning`, `NewQuantitiesTextTest`), and that Milan reads «Sun at times».
 
-**The eyebrow is one ink** (same review): the quantity's glyph at the label's own size, 20dp,
-and the label at `labelLarge`, both in `onSurfaceVariant` (§13, the icon family, has the
-exception this makes). The glyphs are ten of the outlined **Material Icons**
-(`MetricIcons`: umbrella for the rain, snowflake, sun for the UV, air for the wind, cloud,
-drop for the humidity, gauge for the pressure, eye for the visibility, particles for the air,
-flower for the pollen), copied with their path data unchanged rather than depended on, since
-the library is thousands of glyphs for ten. Until then the eyebrow was a 34–38dp weather drawing in
-its own colours: ten drawings of ten styles side by side — a blue drop, a gauge with a red
-needle, a green plant with a badge — the loudest and least consistent thing on the page, louder
-than the values they introduced. They could not simply be tinted: a flat tint collapses a
-coloured drawing into its silhouette (device, 4 set 2026, «due sembrano uguali»). The label keeps one
-line by budget, not by truncation: beside a 20dp glyph a tile at 360dp leaves it some 100dp,
-the widest («Qualità aria») wants 77; past that it wraps and keeps its words.
+**The eyebrow is the family's mark and a quiet label** (11 Dec 2026, committente, when the
+weather icons became the app's own, §13.1; PLANNING, «I segni della famiglia nella griglia dei
+dettagli»): the quantity's drawing in its own colours in a 24dp box, untinted, and the label at
+`labelLarge` in `onSurfaceVariant`. The marks are the ones the open day and the alerts already
+draw for the same quantities (`ChiaroIcons`: two drops for the rain, the snowflake, the sun
+with «UV», the wind's three lines, the cloud, the drop for the humidity, the dial for the
+pressure, the fog's bars for the visibility, three puffs for the air, the flower for the
+pollens), so a quantity has one drawing in the app, where from 15 ott to 11 dic 2026 it had
+two. The UV and the pollens are **not graded** here: the number is the value's to say, and at
+this size a numeral on the sun is not a thing a reader sees (§13.1, the rule's second half).
+
+Why colour came back, where the review of 15 ott 2026 took it out: until that day the eyebrow
+was a 34–38dp weather drawing of the family before this one — a blue drop, a gauge with a red
+needle, a green plant with a badge, ten drawings of ten styles side by side, the loudest and
+least consistent thing on the page, louder than the values they introduced — and they could
+not simply be tinted, because a flat tint collapses a coloured drawing into its silhouette
+(device, 4 set 2026, «due sembrano uguali»). So the eyebrow became **one ink**: ten outlined
+Material Icons at the label's size, 20dp, in the label's colour. The reason was the ten styles
+and the size, and neither is left: the family is one hand in three colours, pastel, and at
+24dp its drawings are 14 to 18dp on their longer side beside capitals of 10 (they are 0.60 to
+0.75 of their box; at 20dp they were 12 to 15dp and the UV's letters a blot). Drawn on the
+tiles' grounds before choosing, at 20, 22 and 24dp: the two light dresses and the dark paper.
+**What it costs, measured** on the four schemes: the family's contours are held at 3:1 on the
+papers (§13.1), and a tile's ground is a step from the paper, so on the light
+`surfaceContainer` the ten marks' contours stand between 2.89:1 (the cloud's and the fog's;
+the sun's 2.96) and 4.40, and on the light `secondaryContainer` of the notable tile between
+2.60 and 3.96, three of the seven inks at 3 or over there and the snow's at 2.99; on the dark
+grounds 3.48 at least.
+The mark is never the
+only carrier there: the label beside it says the word, and TalkBack reads the label, not the
+mark. The label keeps one line by budget, not by truncation: beside a 24dp box a tile at 360dp
+leaves it some 100dp, the widest («Qualità aria») wants 77, and 61 beside the wind's dial,
+where «Vento» wants 40; past that it wraps and keeps its words.
 
 **The track: one grey, the quantity's colour only up to the value** (same review). Where the
 metric has a scale the world uses it is drawn as **its own scale**: 6dp tall, at rest **the
@@ -4925,6 +4966,8 @@ only a person can say a cloud looks like a cloud.
    means «the forecast». The Sky's is the family's moon with its four-pointed stars at
    Material's weight (a 2 dp line, 20 dp of drawing); the sun keeps its rays, which the
    family's sun does not have, because one colour cannot draw a halo; the bell is Material's.
+   The app's own mark follows the same rule since 11 Dec 2026 (§3.8): a halo on the launcher's
+   badge, rays on the themed icon and in the status bar.
 
    **The family before this one was Meteocons** (github.com/basmilius/meteocons, MIT): v2 from
    Fase 2, v3 from Fase 13, brought in by an importer, with the drawings it lacked composed
@@ -4995,8 +5038,9 @@ only a person can say a cloud looks like a cloud.
    «none», which the tile does not draw. The wind is not graded: its words have five bands,
    and the Beaufort number is said nowhere on screen. The pressure is not graded either: what
    tells one dial from another is where a needle points, and at a tile's size that is not a
-   thing a reader sees. The details grid's eyebrows are not this family's at all (§8.6): ten
-   Material glyphs in one ink, where the level is the value's and the track's to say.
+   thing a reader sees. The details grid's eyebrows are this family's since 11 Dec 2026
+   (§8.6; until then ten Material glyphs in one ink), and none is graded there: at 24dp the
+   level is the value's and the track's to say.
 
    **The one ground the family does not clear, declared.** The widget's **Cielo** card is the
    sky brought down in its own hues for one white ink (§2.8), and at its brightest that ground

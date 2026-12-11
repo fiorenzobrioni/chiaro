@@ -43,7 +43,7 @@ import com.callbackdev.chiaro.ui.components.pressureTrack
 import com.callbackdev.chiaro.ui.components.rainTrack
 import com.callbackdev.chiaro.ui.components.uvTrack
 import com.callbackdev.chiaro.ui.format.Formats
-import com.callbackdev.chiaro.ui.icons.MetricIcons
+import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import com.callbackdev.chiaro.ui.icons.WeatherIconSize
 import com.callbackdev.chiaro.ui.sky.SkyText
 import com.callbackdev.chiaro.ui.theme.reflowForText
@@ -97,7 +97,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
             add(
                 Tile(
                     kind = DetailKind.RAIN,
-                    icon = { MetricIcons.rain },
+                    icon = { ChiaroIcons.precipitation },
                     label = R.string.metric_rain,
                     value = Formats.millimetres(mm, locale),
                     // The day's reading, as the open day's facts (5 dic 2026, [DayAmounts]).
@@ -123,7 +123,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
             add(
                 Tile(
                     kind = DetailKind.SNOW,
-                    icon = { MetricIcons.snow },
+                    icon = { ChiaroIcons.snow },
                     label = R.string.metric_snow,
                     value = Formats.centimetres(cm, locale),
                     meaning = WeatherText.snowMeaning(cm, DayAmounts.snow(today)),
@@ -156,7 +156,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
             add(
                 Tile(
                     kind = DetailKind.UV,
-                    icon = { MetricIcons.uv },
+                    icon = { ChiaroIcons.uv },
                     label = R.string.metric_uv,
                     value = uvNow.toString(),
                     meaning = WeatherText.uvMeaning(uvNow),
@@ -173,7 +173,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
         add(
             Tile(
                 kind = DetailKind.WIND,
-                icon = { MetricIcons.wind },
+                icon = { ChiaroIcons.wind },
                 label = R.string.metric_wind,
                 // The value is the number alone: in Beaufort «6 Bft», the scale's word
                 // opening the note (14.9), because the value's type has no room for it.
@@ -220,7 +220,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
             add(
                 Tile(
                     kind = DetailKind.CLOUD,
-                    icon = { MetricIcons.cloud },
+                    icon = { ChiaroIcons.cloud },
                     label = R.string.metric_cloud,
                     value = Formats.percent(total, locale),
                     meaning = WeatherText.cloudMeaning(total, current.cloudLayers, content.night),
@@ -232,7 +232,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
         add(
             Tile(
                 kind = DetailKind.HUMIDITY,
-                icon = { MetricIcons.humidity },
+                icon = { ChiaroIcons.humidity },
                 label = R.string.metric_humidity,
                 value = Formats.percent(current.humidityPct, locale),
                 meaning = WeatherText.dewPointMeaning(current.dewPointC),
@@ -250,7 +250,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
         add(
             Tile(
                 kind = DetailKind.PRESSURE,
-                icon = { MetricIcons.pressure },
+                icon = { ChiaroIcons.pressure },
                 label = R.string.metric_pressure,
                 value = Formats.pressure(current.pressureMb, units.pressure, locale),
                 meaning = WeatherText.pressureMeaning(current.pressureMb, trend),
@@ -273,7 +273,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
             add(
                 Tile(
                     kind = DetailKind.VISIBILITY,
-                    icon = { MetricIcons.visibility },
+                    icon = { ChiaroIcons.visibility },
                     label = R.string.metric_visibility,
                     value = fogTileKm(current.visibilityKm)?.let { Formats.kilometers(it, locale) }
                         ?: stringResource(WeatherText.condition(current.condition.wmoCode)),
@@ -288,7 +288,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
             add(
                 Tile(
                     kind = DetailKind.AIR,
-                    icon = { MetricIcons.air },
+                    icon = { ChiaroIcons.airQuality },
                     label = R.string.metric_air,
                     value = air.shownIndex.toString(),
                     meaning = WeatherText.airMeaning(air),
@@ -302,7 +302,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
             add(
                 Tile(
                     kind = DetailKind.POLLEN,
-                    icon = { MetricIcons.pollen },
+                    icon = { ChiaroIcons.pollen },
                     label = R.string.metric_pollen,
                     value = stringResource(WeatherText.pollenLevel(worst)),
                     meaning = WeatherText.pollenMeaning(worst),
@@ -505,7 +505,7 @@ private val WindDial = 40.dp
 internal data class Tile(
     /** Which quantity, for which tile is today's to notice. */
     val kind: DetailKind,
-    /** The eyebrow's glyph ([MetricIcons]). */
+    /** The eyebrow's mark: the family's drawing of the quantity ([ChiaroIcons]). */
     val icon: @Composable () -> androidx.compose.ui.graphics.vector.ImageVector,
     val label: Int,
     val value: String,

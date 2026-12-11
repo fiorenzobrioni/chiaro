@@ -156,7 +156,9 @@ sections are a normal size and live here alone.
   UV mark carries its number and a pollen its plant with its level in four points. They are one
   drawing, and still. The Sky tab of the bar is the same moon and stars, in one colour. On the
   widgets they are larger where the card had the room: the hours and the days of «At a glance»,
-  the list of hours on its narrow card, the rows of the Sky's cards.
+  the list of hours on its narrow card, the rows of the Sky's cards. The tiles of the details
+  on Today carry the same marks in their colours, where they had grey outlines of another hand:
+  rain, snow, UV, wind and the rest have one drawing in the whole app.
 
 - **The morning sentence is about the morning.** Until the warmest hour of the day the sentence
   under the temperature speaks of today; after it, of tonight and tomorrow. At breakfast it no
@@ -329,7 +331,8 @@ sections are a normal size and live here alone.
   reads «Partly cloudy» at the top and «Closed sky» below.
 
 - **A new icon**: the blue hour, the sun on the horizon under the first star, on the sky. The
-  notifications' small icon is the same picture.
+  sun stands in its halo, as in the weather icons. The notifications' small icon is the same
+  picture in one colour, where the sun has three rays.
 - **Clearer sky icons.** The meteor showers are a shooting star; the blue hour and the white
   nights show the sun just under the horizon with the first stars; full darkness and the Milky
   Way are stars without the moon; the full moon at dusk rises as a full moon; a lunar eclipse
