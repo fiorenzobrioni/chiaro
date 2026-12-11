@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "pollen-weed-very-high", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M32,43.2 L32,12"
+        android:strokeColor="#F2B544"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M32,36.8 Q22.4,36.8,19.2,27.2 Q28.8,28,32,36.8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="19.2" android:startY="27.2" android:endX="28.416" android:endY="39.488" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M32,36.8 Q22.4,36.8,19.2,27.2 Q28.8,28,32,36.8 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M32,30.4 Q41.6,30.4,44.8,20.8 Q35.2,21.6,32,30.4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="32" android:startY="20.8" android:endX="41.216" android:endY="33.088" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M32,30.4 Q41.6,30.4,44.8,20.8 Q35.2,21.6,32,30.4 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M32,23.2 Q24.8,23.2,22.4,15.2 Q29.6,16,32,23.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="22.4" android:startY="15.2" android:endX="30.269" android:endY="24.643" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M32,23.2 Q24.8,23.2,22.4,15.2 Q29.6,16,32,23.2 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M28.8,9.6 A3.2,3.2,0,1,1,35.2,9.6 A3.2,3.2,0,1,1,28.8,9.6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="28.8" android:startY="6.4" android:endX="35.2" android:endY="12.8" android:startColor="#FFFFEDB5" android:endColor="#FFFFB83A"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M28.8,9.6 A3.2,3.2,0,1,1,35.2,9.6 A3.2,3.2,0,1,1,28.8,9.6 Z"
+        android:strokeColor="#F2B544"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M17.2,54 A2.8,2.8,0,1,1,22.8,54 A2.8,2.8,0,1,1,17.2,54 Z"
+        android:fillColor="#A792DD"/>
+    <path
+        android:pathData="M25.2,54 A2.8,2.8,0,1,1,30.8,54 A2.8,2.8,0,1,1,25.2,54 Z"
+        android:fillColor="#A792DD"/>
+    <path
+        android:pathData="M33.2,54 A2.8,2.8,0,1,1,38.8,54 A2.8,2.8,0,1,1,33.2,54 Z"
+        android:fillColor="#A792DD"/>
+    <path
+        android:pathData="M41.2,54 A2.8,2.8,0,1,1,46.8,54 A2.8,2.8,0,1,1,41.2,54 Z"
+        android:fillColor="#A792DD"/>
+</vector>

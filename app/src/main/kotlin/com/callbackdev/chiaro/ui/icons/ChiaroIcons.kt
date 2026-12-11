@@ -31,7 +31,12 @@ import com.callbackdev.chiaro.ui.today.WeatherText
 val LocalWeatherIcons = staticCompositionLocalOf { WeatherIcons.FILL }
 
 /**
- * The weather icon set, behind one lookup (DESIGN.md §4.5, §13.1): **Meteocons v3**
+ * The weather icon set, behind one lookup (DESIGN.md §4.5, §13.1).
+ *
+ * **Since 11 Dec 2026 every drawing a screen shows is Chiaro's own** ([ChiaroFamily], drawn by
+ * `tools/draw_icons.py`): the conditions, the marks of the metrics, the Sky's events and the
+ * moon's phases, one variant, for a light and for a dark ground. What follows is the family
+ * they replaced, whose line ids are still the keys the policies below turn on: **Meteocons v3**
  * (github.com/basmilius/meteocons, MIT), imported as vector drawables by
  * `tools/import_meteocons_v3.py` from the `line` and `flat` styles and re-anchored by
  * `tools/reanchor.py` for the ground each set is picked for. The tables are generated
@@ -82,20 +87,20 @@ object ChiaroIcons {
      * chose and the ground the icon will sit on. [darkGround] is the applied theme in
      * the app and the card's own ground in a widget (WidgetPalette).
      *
-     * **Chiaro's own conditions come first, and for them the style chooses nothing**
-     * (the trial of 11 Dec 2026, committente): the 28 drawings of
-     * `tools/draw_conditions.py` are one variant, drawn for a light and for a dark ground,
-     * and [ChiaroConditions] is keyed on the same line id as the four tables. So a drawing
-     * of the weather is the new one wherever it is asked for by that id: a condition, and
-     * the marks that borrow one (the cloud cover, the snowfall, the possible storm, the
-     * golden hour). The other marks are still Meteocons' until the trial is judged.
+     * **Chiaro's own drawings come first, and for them the style chooses nothing**
+     * (committente, 11 Dec 2026: the conditions as a trial, then the whole set the same day):
+     * the drawings of `tools/draw_icons.py` are one variant, drawn for a light and for a dark
+     * ground, and [ChiaroFamily] is keyed on the same line id as the four tables. Every id
+     * this file names is in it (`ChiaroFamilyTest` reads the sources and fails over one that
+     * is not), so what follows the `?:` is reached by no screen: it stays for the ids of the
+     * family this one replaced, until that family leaves the repo.
      */
     @DrawableRes
     fun styledRes(
         @DrawableRes lineRes: Int,
         style: WeatherIcons,
         darkGround: Boolean = false
-    ): Int = (if (darkGround) ChiaroConditions.darkOf else ChiaroConditions.lightOf)[lineRes] ?: when {
+    ): Int = (if (darkGround) ChiaroFamily.darkOf else ChiaroFamily.lightOf)[lineRes] ?: when {
         style == WeatherIcons.FILL && darkGround ->
             faceOf(lineRes, ComposedIcons.flatDarkOf, ComposedFalls.flatDarkOf, SkyMarks.flatDarkOf, MeteoconsSets.flatDarkOf)
         style == WeatherIcons.FILL ->
@@ -109,7 +114,7 @@ object ChiaroIcons {
      * The moving sibling of a static drawing, or **null** when this family has none —
      * which is the honest answer for the metric marks and for "not available", and the
      * signal the caller needs to fall back to the still one rather than to invent
-     * motion. It is the answer for Chiaro's own conditions too (11 Dec 2026): they are
+     * motion. It is the answer for all of Chiaro's own drawings (11 Dec 2026): they are
      * still for now, and the twin of the Meteocons drawing each one replaced would be
      * another drawing starting to move in its place.
      */
@@ -118,7 +123,7 @@ object ChiaroIcons {
         @DrawableRes lineRes: Int,
         style: WeatherIcons,
         darkGround: Boolean = false
-    ): Int? = if (lineRes in ChiaroConditions.lightOf) {
+    ): Int? = if (lineRes in ChiaroFamily.lightOf) {
         null
     } else (ComposedIcons.movingOf[lineRes] ?: ComposedFalls.movingOf[lineRes]
         ?: MeteoconsSets.movingOf[lineRes])?.let {
@@ -684,9 +689,9 @@ object ChiaroIcons {
      */
     val rainbow: ImageVector @Composable get() = styled(R.drawable.mc3_rainbow)
 
-    // The navigation bar. Deliberately NOT styled (decision, 3 set): these are
-    // silhouettes the bar tints to one color, so fill-vs-line would change nothing
-    // visible, and the pair is calibrated to the Material bell beside them.
+    // The navigation bar. Silhouettes the bar tints to one color, at the weight of the
+    // Material bell beside them, and since 11 Dec 2026 drawn by `tools/draw_icons.py` in the
+    // family's shapes: its head says why they are not the family's pastel drawings.
     val tabToday: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.ic_tab_today)
     val tabSky: ImageVector

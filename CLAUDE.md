@@ -177,13 +177,17 @@ The full system is `DESIGN.md`; these are the rules that get broken by accident.
   composed drawings with their sources path by path and fail when they drift. The repo carries all 519 drawings; only what a screen
   names reaches the APK, so adding one to a screen means adding it to `shipped_icons.py`
   and re-running, and `MeteoconsSetsTest` fails the build if you forget.
-  **Since the trial of 11 Dec 2026 the conditions are Chiaro's own** (`PLANNING.md`, «Le icone di
-  Chiaro»): `tools/draw_conditions.py` draws the 28 of them, one variant, for a light and a dark
-  ground, still, and owns `res/drawable/ch_*`, `chn_*` and `ui/icons/ChiaroConditions.kt`. Nothing
-  there is edited by hand either; `python tools/draw_conditions.py --check` says whether the files
-  are what it draws. The Meteocons drawings they replace stay in the repo and in their tables
-  (`ChiaroIcons.styledRes` looks in `ChiaroConditions` first), and the metric marks and the Sky's
-  marks are still Meteocons'.
+  **Since 11 Dec 2026 every weather drawing a screen shows is Chiaro's own** (`PLANNING.md`, «Le
+  icone di Chiaro»; DESIGN §13.1): `tools/draw_icons.py` draws the 89 of them (the 28 conditions,
+  the marks of the metrics with the graded UV and pollens, the Sky's events, the moon's phases),
+  one variant, for a light and a dark ground, still, and owns `res/drawable/ch_*`, `chn_*`,
+  `ui/icons/ChiaroFamily.kt` and the two silhouettes of the navigation bar, `ic_tab_today.xml`
+  and `ic_tab_sky.xml`. Nothing there is edited by hand either; `python tools/draw_icons.py
+  --check` says whether the files are what it draws. A new drawing is a new entry in the tool;
+  `ChiaroFamilyTest` reads the app's sources and fails over a drawing named there that the
+  family does not have. The Meteocons drawings stay in the repo and in their tables for now:
+  no screen shows them, and their line ids are the keys `ChiaroIcons` still turns on
+  (`styledRes` looks in `ChiaroFamily` first).
 - **The app icon is a script's output.** `tools/draw_launcher_icon.py` writes
   `ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml` and
   `ic_stat_chiaro.xml`: change the script and re-run it, never the XML (`DESIGN.md` §3.8). The

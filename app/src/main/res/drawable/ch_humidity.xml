@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "humidity", for a light ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M32,10 C27,18,18,28,18,38 A14,14,0,0,0,46,38 C46,28,37,18,32,10 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="18" android:startY="10" android:endX="56.769" android:endY="35.846" android:startColor="#FFC4E6F8" android:endColor="#FF4BA6DB"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M32,10 C27,18,18,28,18,38 A14,14,0,0,0,46,38 C46,28,37,18,32,10 Z"
+        android:strokeColor="#2A86C0"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+</vector>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "blue-hour", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M8,38 L56,38"
+        android:strokeColor="#AAB6DA"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M17.5,38 L17.508,38.474 L17.531,38.948 L17.57,39.421 L17.624,39.893 L17.694,40.362 L17.779,40.829 L17.811,40.978 M19.252,44.907 L19.443,45.25 L19.687,45.657 L19.944,46.056 L20.214,46.446 L20.496,46.827 L20.791,47.199 L20.944,47.378 M24.083,50.146 L24.343,50.313 L24.75,50.557 L25.165,50.788 L25.587,51.005 L26.016,51.208 L26.451,51.396 L26.747,51.513 M30.826,52.45 L31.052,52.469 L31.526,52.492 L32,52.5 L32.474,52.492 L32.948,52.469 L33.421,52.43 L33.82,52.384 M37.852,51.265 L37.984,51.208 L38.413,51.005 L38.835,50.788 L39.25,50.557 L39.657,50.313 L40.056,50.056 L40.446,49.786 L40.453,49.781 M43.466,46.875 L43.504,46.827 L43.786,46.446 L44.056,46.056 L44.313,45.657 L44.557,45.25 L44.788,44.835 L45.005,44.413 L45.044,44.33 M46.309,40.341 L46.376,39.893 L46.43,39.421 L46.469,38.948 L46.492,38.474 L46.5,38"
+        android:strokeColor="#F2B544"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M22,14 Q22.8,19.2,28,20 Q22.8,20.8,22,26 Q21.2,20.8,16,20 Q21.2,19.2,22,14 Z"
+        android:fillColor="#D6C8F5"/>
+    <path
+        android:pathData="M42,9.5 Q42.6,13.4,46.5,14 Q42.6,14.6,42,18.5 Q41.4,14.6,37.5,14 Q41.4,13.4,42,9.5 Z"
+        android:fillColor="#D6C8F5"/>
+    <path
+        android:pathData="M47,25 Q47.4,27.6,50,28 Q47.4,28.4,47,31 Q46.6,28.4,44,28 Q46.6,27.6,47,25 Z"
+        android:fillColor="#D6C8F5"/>
+</vector>

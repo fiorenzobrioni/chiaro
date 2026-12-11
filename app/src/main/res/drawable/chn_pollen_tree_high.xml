@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "pollen-tree-high", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M32,28.8 L32,43.2 M32,36.8 L37.6,31.2"
+        android:strokeColor="#F2B544"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M20.8,18.4 A11.2,11.2,0,1,1,43.2,18.4 A11.2,11.2,0,1,1,20.8,18.4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="20.8" android:startY="7.2" android:endX="43.2" android:endY="29.6" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M20.8,18.4 A11.2,11.2,0,1,1,43.2,18.4 A11.2,11.2,0,1,1,20.8,18.4 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M17.2,54 A2.8,2.8,0,1,1,22.8,54 A2.8,2.8,0,1,1,17.2,54 Z"
+        android:fillColor="#A792DD"/>
+    <path
+        android:pathData="M25.2,54 A2.8,2.8,0,1,1,30.8,54 A2.8,2.8,0,1,1,25.2,54 Z"
+        android:fillColor="#A792DD"/>
+    <path
+        android:pathData="M33.2,54 A2.8,2.8,0,1,1,38.8,54 A2.8,2.8,0,1,1,33.2,54 Z"
+        android:fillColor="#A792DD"/>
+    <path
+        android:pathData="M41.8,54 A2.2,2.2,0,1,1,46.2,54 A2.2,2.2,0,1,1,41.8,54 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round"/>
+</vector>

@@ -307,7 +307,7 @@ class ComposedIconsTest {
                         )
                         // Il gemello sta nella tabella; `movingRes` non lo da' piu' dall'11 dic
                         // 2026, da quando il disegno fermo e' quello di Chiaro
-                        // (`ChiaroConditionsTest`).
+                        // (`ChiaroFamilyTest`).
                         assertNotNull(
                             "il codice $code non ha il gemello animato ($style, scuro=$dark)",
                             ComposedIcons.movingOf[line]

@@ -148,6 +148,15 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **The weather icons are Chiaro's own.** Every drawing of the weather is new: the sky of an
+  hour and of a day, the marks of wind, humidity, pressure, UV and pollens, the moments of the
+  Sky page and the phases of the moon, on the screens, the widgets and the notifications. Full
+  pastel shapes lit from the upper left, in the app's three colours: amber for the sun, blue for
+  what falls, violet for the night. A possible rain or snow is one sign fewer, and lighter. The
+  UV mark carries its number and a pollen its plant with its level in four points. They are one
+  drawing, still: «Weather icons» and «Animated icons» in the settings no longer change them.
+  The Sky tab of the bar is the same moon and stars, in one colour.
+
 - **The morning sentence is about the morning.** Until the warmest hour of the day the sentence
   under the temperature speaks of today; after it, of tonight and tomorrow. At breakfast it no
   longer announces a frost 21 hours away («Frost around 05:00, low 0°»): the night's frost comes

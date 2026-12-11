@@ -65,7 +65,7 @@
                 android:layout_height="52dp"
                 android:layout_marginStart="5dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/mc3n_sun_half_cloud_day" />
+                android:src="@drawable/chn_partly_cloudy_day" />
 
             <TextView
                 android:layout_width="wrap_content"

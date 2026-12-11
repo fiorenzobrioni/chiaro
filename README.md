@@ -189,7 +189,7 @@ README screenshots:
   **Glance** (the widgets)
 - **Coroutines** and **Flow**, a hand-rolled `ServiceLocator` instead of a DI framework,
   **Navigation 3**, and charts drawn on a Compose canvas rather than by a charting library
-- **Meteocons** v3 as vector drawables, imported by a script, never drawn by hand
+- Weather icons of its own as vector drawables, drawn by a script, never by hand
 - Unit tests on the JVM for every engine (alerts, rules, astronomy, weather states), with
   Robolectric where Android is unavoidable; the design rules (no raw colours, measured
   contrast) are tests too

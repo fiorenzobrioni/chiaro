@@ -740,15 +740,27 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   Fatto dal committente l'11 dic 2026 con l'APK di debug della run della PR, che da quel giorno
   non è più una bozza (qui sotto, «Le prove sul telefono dopo il controllo»). Della lettura con
   TalkBack non ha detto: è della casella «Le prove con TalkBack, sul telefono».
-- [ ] **Le icone di Chiaro sul telefono: la prova** (qui sotto, «Le icone di Chiaro, la prova: le
-  28 condizioni», 11 dic 2026). Con l'APK di debug della run della PR, nei due temi: le ore e la
-  settimana di Oggi, i widget, gli avvisi. Da guardare e decidere: **(1)** se la famiglia si
-  adotta, e allora seguono i segni delle misure e del Cielo, le immagini del README, DESIGN
-  §13.1 e che fine fanno lo stile delle icone e «icone animate» nelle impostazioni; **(2)** le
-  due famiglie insieme sulla stessa pagina, che è lo stato della prova e non un arrivo;
-  **(3)** i segni di uno stato possibile al 60%, sotto il 3:1 sulla carta; **(4)** il sole sulla
-  scheda dei widget col cielo di mezzogiorno; **(5)** i disegni a 24 dp nella riga dell'ora,
-  dove il contorno è poco più di un pixel.
+- [x] **Le icone di Chiaro sul telefono: la prova** (qui sotto, «Le icone di Chiaro, la prova: le
+  28 condizioni», 11 dic 2026). Fatto dal committente l'11 dic 2026 con l'APK di debug della
+  run della PR: «le icone vanno benissimo», e la famiglia si adotta tutta (qui sotto, «Le icone
+  di Chiaro: tutta la famiglia»). I punti (3), (4) e (5) di allora passano alla casella che
+  segue.
+- [ ] **Tutta la famiglia sul telefono** (qui sotto, «Le icone di Chiaro: tutta la famiglia»,
+  11 dic 2026). Con l'APK di debug della run della PR, nei due temi: **(1)** le misure negli
+  avvisi e nel giorno aperto (vento, neve, gelo, freddo, temporale possibile); **(2)** la
+  pagina Cielo, le righe e la guida degli eventi: le fasi della luna (il disco è piccolo quanto
+  il sole, 26 unità su 64), la meteora, l'ora blu col suo arco tratteggiato, la luce zodiacale
+  che è un bagliore senza contorno; **(3)** i tre disegni delle piante dei pollini e l'UV col
+  numero, che la tavola non aveva; **(4)** la barra in basso con la luna della famiglia;
+  **(5)** i segni possibili al 60% e il sole sulla scheda dei widget a mezzogiorno, rimasti
+  dalla prova.
+- [ ] **La famiglia di prima esce dal repo, e le due impostazioni con lei** (qui sotto, «Le
+  icone di Chiaro: tutta la famiglia», «Cosa resta»). Da decidere col committente prima del
+  merge: via i disegni di Meteocons, i loro strumenti, tabelle e test, e le chiavi di
+  `ChiaroIcons` sui disegni propri; via «Icone meteo» e «Icone animate» dalle impostazioni e lo
+  stile delle icone dalle impostazioni dei widget, che oggi non cambiano più niente; il credito
+  «Set di icone meteo» nelle impostazioni e nel README, che nomina una famiglia che nessuno
+  schermo mostra.
 
 ### Da decidere: se e quando
 
@@ -1413,3 +1425,98 @@ da condividere. `ChiaroConditionsTest` guarda il pixel del bordo del sole e dell
 - In locale: i test di `ui.icons` verdi, il foglio dei 56 disegni guardato contro la tavola, e
   tre schermate del README disegnate e guardate (Oggi, la settimana, i widget) senza
   registrarle. Il resto della suite e il lint girano con la PR.
+
+## Le icone di Chiaro: tutta la famiglia (committente, 11 dic 2026)
+
+«Ho provato l'apk generato dalla CI e le icone vanno benissimo. Puoi procedere con
+l'aggiornamento di tutte le icone meteo. Verifica di non tralasciarne nessuna, anche per gli
+eventi del cielo. Prova a vedere se è il caso di aggiornare anche le icone usate in basso per le
+schede Oggi, Cielo e Avvisi.» Stesso ramo e stessa PR della prova (#225, ancora in bozza), che
+da prova diventa il passo che adotta la famiglia. La run della prova è uscita verde: il rosso
+visto in locale in `TonightStageTest` era la lentezza della macchina, come supposto.
+
+### L'inventario
+
+Oltre alle 28 condizioni, `ChiaroIcons` chiede altri **61 disegni**, e nessun altro file ne
+nomina uno fuori da lì (cercato in tutti i sorgenti e i layout):
+
+- **le misure, 11**: vento, umidità, precipitazioni, UV, pressione, il termometro del punto di
+  rugiada, il freddo, la visibilità, la qualità dell'aria, i pollini, il fiocco del gelo;
+- **l'UV graduato, 12**: da 1 a 11 e 11+;
+- **i pollini per pianta e livello, 12**: graminacee, alberi, erbe, su quattro livelli;
+- **il cielo, 18**: alba, tramonto, orizzonte, ora blu, il sorgere e il tramonto della luna, la
+  luna piena che sorge, la stella, le due stelle, la luna con la stella, le tre stelle, la
+  notte stellata, la meteora, le stelle cadenti, le due eclissi, l'arcobaleno, la luce zodiacale;
+- **le fasi della luna, 8**.
+
+Fuori dal percorso comune ce n'era una: l'anteprima del widget nel selettore
+(`widget_now_preview.xml`) nominava il disegno di Meteocons per nome, e ora nomina il suo.
+
+### Cosa è cambiato
+
+- **Lo strumento è uno e cambia nome**: `tools/draw_icons.py` (era `draw_conditions.py`)
+  disegna gli 89, e la tabella è `ChiaroFamily` (era `ChiaroConditions`). La tavola ne aveva
+  37 dei 61; gli altri sono disegnati sulle sue regole:
+  - **l'UV col numero**: un vettoriale non ha testo, quindi le cifre e «UV» sono tratti, come
+    i segni piccoli della famiglia, in un inchiostro bruno che sta sul disco e non sul fondo;
+  - **le tre piante dei pollini**: la spiga per le graminacee, l'albero, il rametto per le
+    erbe, nel viola del fiore approvato con l'ambra di stelo e spiga (la famiglia non ha un
+    verde, e non ne prende uno), sopra quattro punti, tanti pieni quanto il livello;
+  - **la luce zodiacale**: due forme col contorno sembravano una pinna e una lapide; è una
+    luce e non un corpo, quindi sfuma dall'orizzonte in su senza contorno, come l'alone del
+    sole, e l'orizzonte e le stelle tengono il contrasto;
+  - **le stelle cadenti**: due stelle con una scia ciascuna, dove la meteora è una stella con
+    tre. Nessuna schermata le chiede oggi, ma `ChiaroIcons` le nomina.
+- **Tratteggi e cubiche**: l'arco tratteggiato dell'ora blu è scritto trattino per trattino
+  (un vettoriale non li ha), e la goccia porta le sue curve.
+- **Niente lasciato fuori, per costruzione**: `ChiaroFamilyTest` legge i sorgenti e i layout
+  dell'app e fallisce su un disegno di Meteocons nominato lì che la famiglia non ha; e cammina
+  il catalogo del cielo, le fasi della luna e i codici del tempo.
+
+### La barra in basso
+
+**Non i disegni pastello.** La barra dice qual è la scheda aperta con una tinta sola: un
+disegno coi suoi colori non cambierebbe con lei, perderebbe il sole sulla pillola ambra della
+scheda aperta, e direbbe «c'è il sole» dove la barra vuol dire «le previsioni». Restano sagome
+a una tinta, ma **nelle forme della famiglia**, disegnate dallo strumento:
+
+- **Cielo**: la luna della famiglia con le sue stelle a quattro punte, al peso di Material
+  (linea di 2 dp, 20 dp di disegno). Era la falce di Meteocons con tre stelle a cinque punte:
+  la sola delle tre in cui la differenza si vede;
+- **Oggi**: il sole coi raggi resta. Il sole della famiglia non li ha, ha un alone, e una
+  tinta sola non disegna un alone: senza raggi sarebbe un cerchio. Ora lo disegna lo
+  strumento, con le stesse misure, e non deriva più da un disegno di Meteocons;
+- **Avvisi**: la campanella di Material resta. Non è meteo, ed è la stessa dei promemoria in
+  tutta l'app.
+
+### Le misure
+
+Due inchiostri nuovi sul fondo: il vento `#54889D` 3,71:1 sulla carta e `#A9D3E2` 11,56:1 sul
+fondo scuro, la luna eclissata `#B5584A` 4,48:1 e `#E9A196` 8,82:1. Il numero dell'UV sta sul
+disco: `#7A4A00`, 4,34:1 sul tono pieno. **Le eccezioni dichiarate crescono di due**, entrambe
+segni secondi accanto a uno che tiene il pavimento: l'eco sotto l'orizzonte (1,90:1) e le due
+scie esterne della meteora (1,97:1), come sulla tavola. La tabella intera è in DESIGN §13.1.
+
+### Le immagini del README
+
+Rigenerate tutte e sedici: tredici cambiano e sono state guardate una per una; «Esplora»,
+l'hero di notte e la notifica, che non mostrano icone meteo, escono identiche byte per byte.
+Nessuna nuova: non c'è una schermata nuova.
+
+### Come è stato verificato
+
+- I test di `ui.icons` verdi in locale, con il foglio degli 89 disegni sui due fondi disegnato
+  dal renderer della piattaforma e guardato a 96 px e a 32 px, la misura della riga delle ore.
+- `ChiaroFamilyTest` in più: i punti dei pollini contati sui pixel, le fasi della luna
+  illuminate dal lato giusto, dodici numeri dell'UV che sono dodici disegni.
+- Il resto della suite, il lint e l'APK: con la run della PR.
+
+### Cosa resta
+
+In «Aperto», due caselle. La prova sul telefono, e **la famiglia di prima**: i suoi 4 164
+file, i suoi strumenti e i suoi test restano nel repo, e le chiavi di `ChiaroIcons` sono
+ancora i suoi id. Soprattutto **«Icone meteo» e «Icone animate» nelle impostazioni, e lo stile
+delle icone nelle impostazioni dei widget, non cambiano più niente**, e il credito nomina una
+famiglia che nessuno schermo mostra: è un interruttore che non fa quel che dice, e va tolto
+prima del merge. Non è in questo passo perché toglie tre impostazioni, ed è una decisione del
+committente.

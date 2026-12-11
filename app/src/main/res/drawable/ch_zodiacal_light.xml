@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "zodiacal-light", for a light ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M21,46 Q30,27,42,9 Q44,29,47,46 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="34" android:startY="46" android:endX="42" android:endY="9" android:startColor="#D97A5FB0" android:endColor="#007A5FB0"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M8,46 L56,46"
+        android:strokeColor="#7C8BB8"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M53,17.1 Q53.52,20.48,56.9,21 Q53.52,21.52,53,24.9 Q52.48,21.52,49.1,21 Q52.48,20.48,53,17.1 Z"
+        android:fillColor="#8A6FC2"/>
+    <path
+        android:pathData="M14,19.5 Q14.6,23.4,18.5,24 Q14.6,24.6,14,28.5 Q13.4,24.6,9.5,24 Q13.4,23.4,14,19.5 Z"
+        android:fillColor="#8A6FC2"/>
+    <path
+        android:pathData="M22,8.3 Q22.36,10.64,24.7,11 Q22.36,11.36,22,13.7 Q21.64,11.36,19.3,11 Q21.64,10.64,22,8.3 Z"
+        android:fillColor="#8A6FC2"/>
+</vector>

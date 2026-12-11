@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "two-stars", for a light ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M24,24.4 Q25.68,35.32,36.6,37 Q25.68,38.68,24,49.6 Q22.32,38.68,11.4,37 Q22.32,35.32,24,24.4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="11.4" android:startY="24.4" android:endX="36.6" android:endY="49.6" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M24,24.4 Q25.68,35.32,36.6,37 Q25.68,38.68,24,49.6 Q22.32,38.68,11.4,37 Q22.32,35.32,24,24.4 Z"
+        android:strokeColor="#7A5FB0"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M45,12.6 Q46.12,19.88,53.4,21 Q46.12,22.12,45,29.4 Q43.88,22.12,36.6,21 Q43.88,19.88,45,12.6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="36.6" android:startY="12.6" android:endX="53.4" android:endY="29.4" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M45,12.6 Q46.12,19.88,53.4,21 Q46.12,22.12,45,29.4 Q43.88,22.12,36.6,21 Q43.88,19.88,45,12.6 Z"
+        android:strokeColor="#7A5FB0"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+</vector>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "colder", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M20,15 A5,5,0,0,1,30,15 L30,38.5 A9,9,0,1,1,20,38.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="16.003" android:startY="10" android:endX="47.027" android:endY="22.411" android:startColor="#FFFBFCFF" android:endColor="#FFC3CEEB"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M20,15 A5,5,0,0,1,30,15 L30,38.5 A9,9,0,1,1,20,38.5 Z"
+        android:strokeColor="#93A1CC"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M25,37 L25,46"
+        android:strokeColor="#7CC4EE"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M20,46 A5,5,0,1,1,30,46 A5,5,0,1,1,20,46 Z"
+        android:fillColor="#7CC4EE"/>
+    <path
+        android:pathData="M47,22 L47,38 M42,33 L47,38 L52,33"
+        android:strokeColor="#7CC4EE"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+</vector>

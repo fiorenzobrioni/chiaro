@@ -4958,7 +4958,73 @@ a valid animator and only a person can say the rain falls downward.
 
 ## 13. Open items
 
-1. ~~The icon family~~ — **shipped in Fase 2, rebuilt on Meteocons v3 in Fase 13**
+1. ~~The icon family~~ — **Chiaro's own since 11 Dec 2026**, drawn by `tools/draw_icons.py`
+   (the committente, on a board of the whole set: the 28 conditions tried on a phone that day,
+   then the rest). 89 drawings: the conditions, the marks of the metrics with the graded UV
+   and pollens, the Sky's events, the moon's phases. Each is drawn twice, for a light ground
+   (`ch_*`) and a dark one (`chn_*`), in **one variant** (no line and filled styles) and
+   **still**.
+
+   **Three hours, one light.** The app's three source colours paint it (§2.2): the golden hour
+   is the sun and the lightning, the daylight sky is what falls as water, the blue hour is the
+   moon and the stars; the clouds are the paper in shade. Every closed shape carries one linear
+   ramp, from its light tone at the upper left of its box to its full tone at the lower right,
+   the light of the app's icon (§3.8). The ramps are the same on both grounds: sun
+   `#FFEDB5→#FFB83A`, cloud `#FBFCFF→#C3CEEB`, storm cloud `#E2E6F3→#9FACD2`, moon
+   `#F4EEFC→#B6A0E6`, lightning `#FFE795→#FFA41C`, drop `#C4E6F8→#4BA6DB`, the eclipsed moon
+   `#FBDDD3→#E9A093`; the sun's halo is `#FFC95A` at 50% from 55% of its radius out to nothing.
+
+   **A full shape with a contour of its own hue.** A pastel fill does not hold 3:1 on the paper
+   (the cloud's is under 2:1), so the contour, 2.25 units of a 64 box with round joins, carries
+   the contrast and the fill carries the colour; on a dark ground the fill is enough and the
+   contour softens the edge. The tool measures every contour on the surfaces of both dresses at
+   each run and does not write under 3:1; `ChiaroFamilyTest` measures the files again.
+
+   | | on the paper | on the dark ground |
+   |---|---|---|
+   | sun, lightning | `#C27A00` 3.29:1 | `#F2B544` 10.12:1 |
+   | cloud, fog, horizon | `#7C8BB8` 3.20:1 | `#93A1CC` 7.24:1 (fog `#AAB6DA` 9.19:1) |
+   | storm cloud | `#63729C` 4.52:1 | `#7B89B5` 5.37:1 |
+   | moon | `#7A5FB0` 4.88:1 | `#A792DD` 6.88:1 |
+   | rain | `#2A86C0` 3.79:1 | `#7CC4EE` 9.69:1 |
+   | snow | `#5F7FD0` 3.68:1 | `#C3D0F7` 12.07:1 |
+   | star | `#8A6FC2` 3.89:1 | `#D6C8F5` 11.86:1 |
+   | wind | `#54889D` 3.71:1 | `#A9D3E2` 11.56:1 |
+   | eclipsed moon | `#B5584A` 4.48:1 | `#E9A196` 8.82:1 |
+
+   **The exceptions to the floor are declared**, and the test holds each to the drawings it is
+   for. A second sign beside a first that holds the floor is lighter: the two drops or flakes
+   of a possible state at 60% (2.13:1 and 2.06:1 on the paper; the shape says it too, one sign
+   fewer), the echo under the horizon (1.90:1), the two outer trails of a meteor (1.97:1). The
+   zodiacal light is a light and not a body: it has no contour and fades from the horizon up,
+   as the halo fades outwards, and the horizon and the stars hold the floor. The number of the
+   UV stands on the sun's disc, the same on both grounds, and is measured against the disc:
+   `#7A4A00`, 4.34:1 on its full tone. On a widget's sky card at its brightest (Y 0.169, §2.5)
+   the sun is under the 3:1 the family it replaced kept there: contour 2.6:1, fill 2.8:1 to
+   4.1:1, by hand and not by a test, an open point for a phone at noon.
+
+   **Few bricks.** Sun, moon, cloud, drop, flake, bolt, veil and star: a state or a mark is a
+   composition of them and of plain strokes, so nothing lacks a drawing. The sky climbs in
+   steps as it did, the cloud at 0, 52%, 82% and 100% of itself from clear to overcast. **A
+   graded mark says its level with what the tile already says** (§1.2): the UV is the sun with
+   its number, drawn in strokes because a vector has no text; a pollen is its plant (the ear of
+   grass, the tree, the sprig) over four points, as many full as its level.
+
+   **A contour over a ramp is a path of its own.** The platform's renderer, which is the
+   widgets' and the notifications', paints a path's fill and stroke with one paint and leaves
+   the fill's shader on it: a solid stroke came out in the fill's ramp and the contour was
+   gone, where Compose's renderer drew it. Two paths have no paint to share.
+
+   **The navigation bar keeps silhouettes** (`ic_tab_today`, `ic_tab_sky`, the tool's too): the
+   bar says which tab is open with one tint, and a pastel drawing would not change with it,
+   would lose its sun on the open tab's amber pill, and would say «it is sunny» where the bar
+   means «the forecast». The Sky's is the family's moon with its four-pointed stars at
+   Material's weight (a 2 dp line, 20 dp of drawing); the sun keeps its rays, which the
+   family's sun does not have, because one colour cannot draw a halo; the bell is Material's.
+
+   **What follows is the family this one replaced.** No screen shows a drawing of it any more;
+   its files and tables stay in the repo, and its line ids are the keys `ChiaroIcons` still
+   turns on, until it leaves. It was **shipped in Fase 2, rebuilt on Meteocons v3 in Fase 13**
    (github.com/basmilius/meteocons, MIT). Fase 2 imported **v2.0.0**, 122 drawings in
    two styles; v3 is a different family — **519 drawings in four styles**, published as
    an npm package and a versioned CDN instead of a repository to clone, drawn in a
