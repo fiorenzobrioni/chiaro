@@ -176,7 +176,7 @@ private fun SkyGuideIndex(onOpen: (String) -> Unit, modifier: Modifier = Modifie
                             modifier = Modifier.size(WeatherIconSize.Sky)
                         )
                     },
-                    headlineContent = { Text(name) },
+                    content = { Text(name) },
                     supportingContent = {
                         Text(stringResource(SkyText.explanationRes(job.id)))
                     },

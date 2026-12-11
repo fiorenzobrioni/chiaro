@@ -94,8 +94,9 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -593,7 +594,7 @@ private fun SkyContent(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
-            headlineContent = { Text(stringResource(R.string.sky_guide_entry_title)) },
+            content = { Text(stringResource(R.string.sky_guide_entry_title)) },
             supportingContent = {
                 Text(stringResource(R.string.sky_guide_entry_subtitle))
             },
@@ -1375,7 +1376,7 @@ private fun CatalogSheet(
                         // for an event worth going out for, and a mark that only appears
                         // once the line is already subscribed is a mark that arrives after
                         // the decision it was meant to help with (committente, Fase 28b).
-                        headlineContent = { SkyHeadline(name, job.photographic) },
+                        content = { SkyHeadline(name, job.photographic) },
                         supportingContent = { Text(stringResource(SkyText.explanationRes(job.id))) },
                         trailingContent = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1410,7 +1411,7 @@ private fun CatalogSheet(
             if (query.isBlank() && (previous != null || differsFromDefaults(subscriptions))) {
                 item {
                     ListItem(
-                        headlineContent = {
+                        content = {
                             Text(stringResource(if (previous != null) R.string.sky_catalog_reset_done else R.string.sky_catalog_reset))
                         },
                         supportingContent = if (previous == null) {
@@ -1605,7 +1606,7 @@ internal fun AgendaPageSheet(
         LaunchedEffect(jobId) { onDismiss() }
         return
     }
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     var compassOpen by rememberSaveable(jobId) { mutableStateOf(false) }
     ChiaroSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         val direction = look?.let { stringResource(SkyText.bearingRes(it.bearingDeg)) }

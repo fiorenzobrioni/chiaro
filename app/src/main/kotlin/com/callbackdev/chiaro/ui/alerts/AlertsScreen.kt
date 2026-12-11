@@ -868,7 +868,7 @@ private fun IdeaRow(
         leadingContent = {
             Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(RowIcon))
         },
-        headlineContent = { Text(title) },
+        content = { Text(title) },
         supportingContent = { Text(description) },
         trailingContent = {
             Icon(
@@ -2622,7 +2622,7 @@ private fun RulePlaceSheet(
 @Composable
 private fun PlaceChoice(headline: String, supporting: String?, chosen: Boolean, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(headline) },
+        content = { Text(headline) },
         supportingContent = supporting?.let { { Text(it) } },
         trailingContent = if (chosen) {
             {
@@ -2875,7 +2875,7 @@ private fun PlaceholderPickerSheet(
 @Composable
 private fun PlaceholderRow(name: String, onPick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(name) },
+        content = { Text(name) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(role = Role.Button, onClick = onPick)
     )
@@ -2906,7 +2906,7 @@ private fun VariablePickerSheet(
                     val id = group.ids[index]
                     val chosen = id == selected
                     ListItem(
-                        headlineContent = { Text(stringResource(RuleText.nameRes(id))) },
+                        content = { Text(stringResource(RuleText.nameRes(id))) },
                         trailingContent = if (chosen) {
                             {
                                 Icon(
