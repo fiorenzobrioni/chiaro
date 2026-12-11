@@ -221,25 +221,27 @@ sections are a normal size and live here alone.
 - **The place on the widgets in full white, and lower on a single row.** Every widget now writes
   the place in the strong colour of the words beside it, full white on a colour, where it was a
   lighter shade, in the regular weight, a step quieter than the day's sentence beside it. On
-  «At a glance» and «In words» one row high, and at the top of «At a glance» with the hours, the
-  place now stands at the top margin other widgets keep, so the labels along a home screen read as
-  one line.
-- **A single-row widget has the same margin at the bottom as at the top.** On «At a glance» and
-  «In words» one row high, the temperature now stands as far above the card's bottom edge as the
-  place's capitals stand below its top, measured in your phone's own font, so the card reads
-  balanced beside other widgets. The temperature is a little smaller to make room (29 sp on a
-  four-by-one, from 39), and so is the weather icon in front of it; «At a glance» with the hours
-  keeps its size. «In words» three cells wide now has room for the weather icon, when it is on.
+  «In words» one row high the place now stands at the top margin other widgets keep, so the
+  labels along a home screen read as one line.
+- **A single-row widget has the same margin at the bottom as at the top.** On «In words» one row
+  high, the temperature now stands as far above the card's bottom edge as the place's capitals
+  stand below its top, measured in your phone's own font, so the card reads balanced beside other
+  widgets. The temperature is a little smaller to make room (29 sp on a four-by-one, from 39).
+  «In words» three cells wide now has room for the weather icon, when it is on. «At a glance» one
+  row high keeps the same two margins around its temperature and its place.
 - **A long place name stays whole on a wide four-by-one.** A card wider than the usual four cells
   gives the place a little more room before the sentence takes the rest, so «Cavenago di Brianza»
   with the position mark no longer loses its last letters in a wider system font.
-- **A bigger weather icon on a single-row «At a glance».** The temperature now stops at the size
-  of the big numbers on the cards around it (34 sp), and the icon in front of it is sized on the
-  height from under the place to the number's baseline: on a tall four-by-one its drawing is now
-  more than one and a half times as tall as the figures, where it was barely taller. It stands
-  centred on the figures, so a cloud no longer floats above a number that looks dropped; the
-  temperature keeps its place, on the same line as the day's high and low. «At a glance» with the
-  hours grows its icon too.
+- **«At a glance» one row high: the weather icon as tall as the card, the temperature over the
+  place.** The icon stands at the left, as tall as the card less its top and bottom margins
+  (57 dp on a usual four-by-one, 68 on a taller one), and beside it the temperature with the
+  place under it, a step smaller. The temperature stops at the size of the big numbers on the
+  cards around it (34 sp). The sentence, the warning and the day's high and low keep their side
+  of the card and the width they had; a very long place name takes some of it rather than being
+  cut, so «Cavenago di Brianza» with the position mark stays whole on a four-by-one. On two
+  cells the place has the room beside the icon, less than it had, and with old data the card
+  says the age in its short form («8 h ago») where the whole line would be cut. «At a glance»
+  with the hours opens with the same row. A screen reader says the temperature, then the place.
 - **A lighter degree sign on the widgets.** The degree after the big temperature is now a small
   ring at the top of the figures, a third of their height, instead of your phone's own «°», which
   stood almost half their height and as heavy as a figure. A screen reader still says «6°».
@@ -546,9 +548,9 @@ sections are a normal size and live here alone.
 - **Picking an hour on a phone held sideways.** The clock for an alert's hours did not fit a
   low window and was cut. It now comes with a button to type the hour instead, and a window
   too low for the clock shows the two fields alone.
-- **The icon of «At a glance» stands clear of the card's edge.** The drawing and the
-  temperature beside it sit five dp further in, so a cloud starts where the place's name over
-  it does; it stood closer to the edge than anything else on the card.
+- **The icon of «At a glance» stands clear of the card's edge.** On one row a cloud now
+  starts on the margin the words keep on the other cards; it stood closer to the edge than
+  anything else on the card.
 - **Today's high and low on the one-row «At a glance».** With the switch on, a card four
   cells wide now prints them at the far edge under the sentence; until now only the card
   three cells by two did, and the switch looked broken on the other.

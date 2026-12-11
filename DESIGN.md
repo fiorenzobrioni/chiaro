@@ -1747,7 +1747,9 @@ wider than measured ellipsises exactly as it did before.
 
 **The Now card's one-row forms are the text card's, with the glyph in front of the number**
 (15 nov 2026, committente: «lo vorrei proprio uguale nel layout, compreso la parte
-tipografia»). The measuring above no longer runs on the Now card and the Today card's hero:
+tipografia»; **until 11 dic 2026**, when the drawing became the row's height and the place went
+under the number: «The one-row Now card», below. This paragraph and the three after it are the
+text card's still, and the Now card's history). The measuring above no longer runs on the Now card and the Today card's hero:
 both lay their row out with the text card's numbers (`textLeadingColumn`, the number sized
 to the height by `textRowHeroSp`'s budget, the far edge filled by `textRowPlan`), the place
 on top at 16sp, under it the glyph and the Bold number on one line, the day's high and low
@@ -1854,6 +1856,69 @@ down, the sun's rays end 4.2dp under the baseline and 15.2 over the card's edge,
 under the place's line (it was 3); on his row 6.4dp down. Where the column's foot stops it (the
 hours' card, whose column ends at the number's descent; a one-row card from about 100dp up) the
 box sits on that foot, its middle a little over the figures'.
+
+**The one-row Now card is the drawing the row's height, with the number over the place beside
+it** (`nowRowGlyphBox`, `nowRowBlock`, `nowRowLeading`, 11 dic 2026, committente, on his
+four-by-one: «mettere l'icona a sinistra a tutta grandezza senza la scritta della località
+sopra… a destra dell'icona in basso la località… sopra la località allineato a sinistra… la
+temperatura corrente nella dimensione come è ora… i testi a destra del widget li lascerei così
+come sono»). It changes his decisions of 15 nov and of 8 dic 2026 above for the Now card's
+one-row forms and the hours' card's hero; the text card keeps every rule above. A place over
+the row kept the drawing to what was left under it, the smallest sky on a home screen whose
+other cards draw theirs the height of the card. Four sketches on his 398 × 96dp card, his own
+request among them; he chose the fourth. Measured:
+
+- **The drawing** is a box the row's height less the card's 14dp above and below, centred on the
+  row: 57dp on the reference 85dp row (42.0 until then), 68 on his 96 (57.9), 54 on a launcher's
+  82, 73 on the other launcher's 101. The box and not the ink, which ends at a different height
+  on every drawing. **Its box stands 6dp from the card's edge** (`NowGlyphShift`, two after the
+  4dp inset): he asked for the side margin to be the one above and below, and read on the box
+  that puts a cloud's ink 21 to 22.4dp from the edge and takes 8dp from the words for a margin
+  nobody sees; with the box at 6 the ink stands on the words' 14 (a cloud's at 13.0dp on the
+  reference row and 14.4 on his, the sun's at 17.5 and 19.7). Never wider than leaves the
+  widest number its line: on two cells of a row taller than 89dp it is 59.6dp beside 34sp.
+- **The number and the place** stand beside it, left aligned, between the row's two margins
+  (`rowMargin`, 19.4dp): the number's capitals as far under the card's top as the place's
+  baseline over its bottom, so the card's ink is still centred as on 8 dic. The number takes
+  what the height leaves once the place's line and 4dp of air are paid (`NowRowLineAir`), up to
+  the family's 34sp: 29.07sp on the reference row and 26.02 on the 82dp one, where the place
+  over the row left 29.05 and 26.19, and 34 on his. **The place is 13sp**
+  (`NowRowPlaceSp`, the scale's Label), Regular in the strong ink: beside the drawing the words
+  have 302dp on his card and 255 on the reference one, and «Cavenago di Brianza» with its pin
+  is 165dp at 16sp and 135 at 13, so at 16 the sentence was left 125dp on his card and 78 on
+  the reference one, under its narrowest column; at 13 it has 151 and 104.
+- **The far edge keeps the width it had** wherever the place leaves it: the column of the
+  number and the place is as wide as the place's line, measured in the phone's face with its
+  pin and the family's 4dp of slack (`placeLineWidth`), never under the widest number and never
+  under what leaves the sentence the text card's measure (132dp on the reference card, 174 on
+  his). A name and its pin up to 107dp change nothing on the far edge; a longer one takes from
+  the sentence down to its 104dp minimum and is cut after that. His own leaves the sentence
+  151dp on his card and stands whole, to the dp, on the reference one. The row measures again,
+  as it did until 15 nov (the first paragraph of this group); the form and the plan of the far
+  edge's lines stay the grant's.
+- **The form**: a row has a far edge where the words beside the drawing hold the sentence's
+  104dp and still leave the number and a name 96 (`nowRowIsWide`): 297dp on the reference row,
+  so four cells on every grid measured (320dp on a 101dp row with 7 to spare) and never three.
+- **Old data's marker stands under the place** and the number pays for it, down to its 21sp
+  floor: on the reference row the three lines are 3.1dp taller than the card between its
+  margins, which give half each (17.8dp); on his row the number is 24.9sp between whole
+  margins. Beside the drawing two cells leave the marker 74dp, so it says what fits
+  (`markerTextFitting`): the whole line, or the age alone in its short form («8 h fa»), never
+  a line cut on its number. The drawing does not change with the age of the data.
+- **A screen reader hears the number, then the place**, then the far edge: the card is read
+  as it is written, the order the two-row Now card has always had. It changes the review of
+  7 dic 2026 for this card (the place first), which holds on the text card
+  (`WidgetReadingOrderTest`).
+- **The hours' card's hero is the same row** between its snug insets: at the band's 73dp
+  ceiling the drawing is 57dp and the number 29.1sp, where it kept 33.2 beside 48.4dp. Its
+  budget is not touched (`todayHeroTextHeight`, 68.7dp): the new row at the number's floor asks
+  for 66.0, so every card that drew its rain row or its days still does.
+- **Drawn and measured** (`WidgetRowMarginsTest`): the box between the insets and 6dp in, the
+  number after the 8dp gap, the two margins within a dp of each other and of `rowMargin`. A dp
+  where the text card holds half: at the tests' density a pixel is half a dp, and a line box
+  ends a whole pixel under its baseline (8px at the place's 26, where the face says 7.05).
+
+The picker's preview (`widget_now_preview.xml`) is redrawn in this form.
 
 **The place is the card's label** (7 dic 2026, committente, the same day: «scrivere in bianco
 pieno il nome della località»). Every card of the family writes a label at its top in the strong

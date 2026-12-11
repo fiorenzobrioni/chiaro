@@ -883,6 +883,16 @@ fun PlaceLine(
 }
 
 /**
+ * The width [PlaceLine] takes for [name] at [sizeSp]: the name in the phone's own face
+ * ([measureWidgetText]), the position pin and its gap when the place is the reader's
+ * position, and the family's slack. What the one-row «At a glance» sizes its words' column
+ * on ([nowRowLeading]).
+ */
+internal fun placeLineWidth(context: Context, name: String, fromGps: Boolean, sizeSp: Float): Dp =
+    measureWidgetText(context, name, sizeSp, medium = false) +
+        (if (fromGps) placePinSize(context, sizeSp) + PlacePinGap else 0.dp) + RowFitSlack
+
+/**
  * **The place is Regular, in the strong ink** (committente, 8 dic 2026, on the four-by-one on
  * his phone: «valuta anche tu se forse è meglio tornare ad uno stile di testo un po' meno
  * "vistoso" per la località»). It was Medium for a day (7 dic 2026, «metti in Medium anche il
@@ -909,8 +919,9 @@ internal val PlaceWeight = FontWeight.Normal
  * [top] is that inset from the top of this column: the whole of it on a card with no top padding
  * of its own, less the card's own where it has some (the hours' card). [modifier] gives the
  * column its width and, on a one-row card, the row's height. The hours' card's hero wraps its
- * content instead ([NowHeroRow]'s `cardHigh`), with no air: there the column is its content's
- * height, and the row centres it.
+ * content instead, with no air: there the column is its content's height, and the row centres
+ * it. The text card's alone since 11 dic 2026, when the one-row «At a glance» put its place
+ * under its number ([NowHeroRow]).
  *
  * **The place is in the column's flow, not drawn over the block** (review, 7 dic 2026). Drawn
  * over it, as it was for the morning of that day, it was the last child of its box, and Android
@@ -1175,6 +1186,21 @@ fun markerText(context: Context, content: TodayUiState.Content, now: Instant): S
         context.getString(R.string.widget_elsewhere_short),
         shortAge(context, content.lastSync, now)
     )
+}
+
+/**
+ * The marker in the longest form a column of [width] holds (11 dic 2026, when the one-row
+ * «At a glance» put it under the place, beside the drawing: 74 dp on two cells). The whole
+ * of it where it fits, measured in the phone's face with the family's slack; else the move's
+ * short word when the move is all it says, and otherwise **the age alone**, in its short
+ * form: a line cut on its number has dropped what it is there for, and stale data states
+ * its age before anything else it could say.
+ */
+fun markerTextFitting(context: Context, content: TodayUiState.Content, now: Instant, width: Dp): String {
+    val whole = markerText(context, content, now)
+    if (measureWidgetText(context, whole, StaleSp, medium = false) + RowFitSlack <= width) return whole
+    if (content.elsewhereKm != null && !content.isStale) return context.getString(R.string.widget_elsewhere_short)
+    return shortAge(context, content.lastSync, now)
 }
 
 /** «8 h fa» without the «Aggiornato», for the line that has to hold the move too. */

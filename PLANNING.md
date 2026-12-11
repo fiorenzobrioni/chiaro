@@ -791,12 +791,26 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   disegnato mentre la lista, il pager o una striscia delle ore scorrono (DESIGN §3.5).
   **Resta**: deciso dal committente l'11 dic 2026 (qui sotto, «Il cielo resta fermo mentre la
   pagina scorre»).
-- [ ] **«A colpo d'occhio» di una riga (4×1), il layout, e la sua anteprima nel selettore**
+- [x] **«A colpo d'occhio» di una riga (4×1), il layout, e la sua anteprima nel selettore**
   (qui sotto, «I segni della famiglia nella griglia dei dettagli», «Cosa resta», 11 dic 2026).
-  Il committente vuole rivedere il layout del widget, «specialmente in formato 4x1», e ha
-  rimandato a quel momento l'anteprima del selettore del launcher
-  (`layout/widget_now_preview.xml`: un layout fisso col disegno a 52 dp, non la card vera).
-  Non si comincia senza il suo via.
+  Chiesto dal committente lo stesso giorno, scelto su quattro bozzetti («Variante 4») e fatto
+  nella stessa PR, anteprima compresa (qui sotto, «"A colpo d'occhio" di una riga: il disegno
+  alto quanto la riga»).
+- [ ] **«A colpo d'occhio» di una riga col disegno alto quanto la riga, sul telefono** (qui
+  sotto, «"A colpo d'occhio" di una riga: il disegno alto quanto la riga», 11 dic 2026). Il
+  layout è stato scelto su un bozzetto e misurato dai test su un'immagine, mai visto su un
+  launcher. Da guardare: **(1)** il suo 4×1 (398 × 96 dp): il disegno da 68 dp tra i due
+  margini, l'inchiostro della nuvola sul margine delle parole, il 34 sp sopra «Cavenago di
+  Brianza» col segno della posizione **intero** a 13 sp, e la frase a destra su due righe con
+  la minima e la massima; **(2)** i due margini: la testa delle cifre e il piede del nome alla
+  stessa distanza dai bordi (19,4 dp calcolati), col suo carattere di sistema; **(3)** se il
+  nome a 13 sp sotto un numero a 34 si legge o è piccolo; **(4)** il 2×1: accanto al disegno
+  il nome ha 74 dp e «Cavenago di Brianza» è tagliato, più di prima; **(5)** il 3×1, che non
+  ha la frase come prima; **(6)** «A colpo d'occhio» con le ore (4×2): la stessa riga in
+  cima, il numero a 29 sp dove era 33; **(7)** di notte con rovesci o neve, il disegno più
+  alto (dal 7% al 95% del riquadro) tra i due margini; **(8)** coi dati vecchi, «Aggiornato…»
+  sotto il nome e il numero più piccolo; sul 2×1 l'età in forma breve; **(9)** TalkBack: dice
+  la temperatura e poi il luogo; **(10)** l'anteprima nel selettore dei widget del launcher.
 
 ### Da decidere: se e quando
 
@@ -1979,3 +1993,107 @@ sfumato a 32 px io l'ho visto solo in un rendering. *(b)* Le altre quattro app d
 non hanno una luce nel loro segno: se l'alone qui stona accanto alle sorelle lo dice solo il
 cassetto delle app. Tornare indietro è una riga nello script (`halo()` fuori, i raggi dentro)
 e una sua esecuzione. *(c)* La notifica del README non cambia: l'icona di stato è la stessa.
+
+## «A colpo d'occhio» di una riga: il disegno alto quanto la riga, il numero sopra il luogo (committente, 11 dic 2026)
+
+Il committente, col suo 4×1 davanti: «mettere l'icona a sinistra a tutta grandezza senza la
+scritta della località sopra. Deve essere grande fino a lasciare liberi i margini superiore e
+inferiore predefiniti e anche a sinistra un margine uguale […]; a destra dell'icona in basso la
+località (deve starci come nome massimo "Cavenago di Brianza" più il simbolo del GPS); a destra
+sopra la località allineato a sinistra con la località metti la temperatura corrente nella
+dimensione come è ora; i testi a destra del widget li lascerei così come sono. […] Dimmi anche
+la tua opinione e se non sei d'accordo su qualcosa dimmelo prima di procedere».
+
+### Cosa ho trovato, e dove non ero d'accordo
+
+La direzione sì: è la forma che la card aveva fino al 15 nov 2026, e il luogo sopra la riga
+teneva il disegno a quel che restava sotto (42 dp sulla riga di riferimento da 85, 58 sulla sua
+da 96), il cielo più piccolo di una schermata dove le altre card disegnano il loro alto quanto
+la card. Due cose no, misurate sulle larghezze vere:
+
+- **La frase non resta com'è col luogo a 16 sp accanto al disegno.** «Cavenago di Brianza» col
+  segno della posizione è 165 dp a 16 sp. Alla lettera (riquadro da 68 dp a 14 dal bordo) alla
+  frase restavano 117 dp sulla sua card da 398, cioè tre righe e niente minima e massima, e
+  70 su un 4×1 da 340, sotto il minimo di 104.
+- **Il margine uguale va misurato sull'inchiostro, non sul riquadro.** I disegni tengono vuoto
+  il 12,3% del riquadro a lato (la nuvola; 20,1% il sole da solo): col riquadro a 14 dp
+  l'inchiostro di una nuvola sta a 21–22 dp dal bordo, e 8 dp di parole vanno a un margine che
+  non si vede.
+
+Quattro bozzetti sulla sua card (Python ed Edge, coi disegni veri): 1 oggi; 2 la richiesta alla
+lettera; 3 il riquadro 8 dp più a sinistra, luogo a 16 sp (frase su 125 dp); 4 come il 3 col
+luogo a 13 sp. **Ha scelto la 4.**
+
+### Cosa cambia, e di quali sue decisioni
+
+Cambia, per «A colpo d'occhio» di una riga e per la riga in cima alla card delle ore: «"A colpo
+d'occhio" con il layout di "In parole"» (archivio 14, 15 nov 2026), «l'icona cinque dp più
+dentro» (archivio 15, 16 nov), e dell'archivio 21 «Il nome della località all'altezza delle
+etichette della famiglia» e «La review del giorno: il nome letto per primo» (7 dic), «Il numero
+al tetto della famiglia, l'icona più grande» e «L'icona centrata sulle cifre, il numero fermo»
+(8 dic). «In parole» non cambia in niente. Di quei giorni restano tre cose: il numero si ferma
+ai 34 sp della famiglia, l'inchiostro della card sta tra due margini uguali, e il bordo destro
+si riempie nell'ordine di «In parole».
+
+- **Il disegno** è un riquadro alto la riga meno i 14 dp sopra e sotto, centrato: 57 dp sulla
+  riga da 85 (erano 42,0), 68 sulla sua (57,9), 54 su 82, 73 su 101. A 6 dp dal bordo
+  (`NowGlyphShift` da 5 a 2): l'inchiostro di una nuvola a 13,0 dp sulla riga di riferimento e
+  a 14,4 sulla sua. Su due celle di una riga più alta di 89 dp cede larghezza al numero più
+  largo (59,6 dp accanto a 34 sp): a 73 avrebbe lasciato il numero a 27,6 sp.
+- **Il numero sopra il luogo**, allineati a sinistra, tra i due margini che la riga aveva
+  (`rowMargin`, 19,4 dp): la testa delle cifre sotto il bordo alto quanto il piede del nome
+  sopra quello basso. Il numero prende l'altezza che resta pagati la riga del nome e 4 dp
+  d'aria (`NowRowLineAir`), fino a 34 sp: 29,07 sulla riga da 85 e 26,02 su quella da 82, dove
+  erano 29,05 e 26,19, e 34 sulla sua: «nella dimensione come è ora» al decimo. **Il luogo a
+  13 sp** (`NowRowPlaceSp`), Regular e in bianco pieno come prima.
+- **I testi a destra tengono la larghezza che avevano finché il nome lo consente.** La colonna
+  del numero e del luogo è larga quanto la riga del nome, misurata nel carattere del telefono
+  col segno e 4 dp di scarto, mai meno del numero più largo e mai meno di quel che lascia alla
+  frase la misura di «In parole» (132 dp sul 4×1 da 340, 174 sul suo). Un nome col segno fino
+  a 107 dp non sposta niente a destra; uno più lungo prende dalla frase fino al suo minimo di
+  104 dp, e oltre viene tagliato. Il suo lascia alla frase **151 dp** sulla sua card (avevo
+  detto 155: sono i 4 dp di scarto che ogni misura della famiglia tiene) e sta intero, al dp,
+  sul 4×1 da 340 con la frase a 104.
+- **La forma**: la riga ha il bordo destro dove le parole accanto al disegno tengono i 104 dp
+  della frase e ne lasciano 96 al numero e al nome: da 297 dp sulla riga di riferimento, quindi
+  quattro celle su ogni griglia misurata (320 dp su una riga da 101, con 7 di scarto) e mai tre.
+
+### Quel che ho deciso io dentro la variante, da dire
+
+- **`placeLineWidth` torna** (tolta il 7 dic 2026, archivio 21, perché la colonna era diventata
+  una larghezza fissa): la riga misura di nuovo, come fino al 15 nov. Una colonna fissa per il
+  nome più lungo avrebbe tolto 28 dp alla frase anche a «Milano».
+- **Coi dati vecchi** «Aggiornato…» sta sotto il nome ed è l'ultima riga; lo paga il numero,
+  fino al suo minimo di 21 sp (sulla riga da 85 le tre righe sono 3,1 dp più alte della card
+  tra i margini, che ne cedono metà ciascuno: 17,8 dp; sulla sua il numero è 24,9 sp coi
+  margini interi). Sul 2×1 accanto al disegno ha 74 dp e la riga intera verrebbe tagliata
+  sulle ore: lì dice l'età da sola, in forma breve («8 h fa», `markerTextFitting`).
+- **TalkBack legge la temperatura e poi il luogo**, come sulla card a due righe: la card si
+  legge come è scritta. Cambia per questa card la regola del 7 dic (il luogo per primo), che
+  resta su «In parole».
+- **La riga in cima alla card delle ore** è la stessa: il disegno da 57 dp e il numero a
+  29,1 sp, dove teneva 33,2 accanto a 48,4 dp. Il suo conto non cambia (`todayHeroTextHeight`,
+  68,7 dp: la riga nuova col numero al minimo ne chiede 66,0), quindi ogni card che disegnava
+  la riga della pioggia o i giorni li disegna ancora.
+- **L'anteprima del selettore** (`widget_now_preview.xml`) è ridisegnata in questa forma: era
+  il punto 3 del giro delle icone, rimandato a questo layout.
+
+### Come è stato verificato
+
+**Niente compilato qui**, per sua indicazione («è molto lento… pusha tutto sulla PR e fai
+partire la CI»). I numeri dei test vengono da una copia in Python dei conti, sulle dieci card
+di una riga della tabella, a tre misure di carattere, coi dati freschi e vecchi: i due margini
+uguali, le righe che riempiono la card al dp, il numero più largo dentro le parole. La CI
+compila e prova. `NowWidgetLayoutTest` è riscritto per la riga (il riquadro, lo scarto, il
+numero, i margini, la colonna, la forma), `WidgetRowMarginsTest` la disegna e la misura dove
+stanno le viste (il riquadro tra i margini e a 6 dp, il numero dopo gli 8 dp, il segno del
+luogo sotto la prima cifra, i due margini entro un dp: a quella densità un pixel è mezzo dp,
+e tre arrotondamenti stanno tra il conto e le viste), `WidgetReadingOrderTest` tiene l'ordine
+di lettura nuovo. DESIGN ha la regola dopo quelle del 7 e dell'8 dic, che restano di «In
+parole»; il CHANGELOG dice la forma finale e non i passi.
+
+### Cosa resta
+
+Il telefono, tutto: la casella «"A colpo d'occhio" di una riga col disegno alto quanto la riga,
+sul telefono», dieci punti. I due che non so: se il nome a 13 sp sotto un numero a 34 si legge
+bene, e il 2×1, dove il nome ha meno posto di prima.

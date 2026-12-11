@@ -95,20 +95,34 @@ class TodayWidgetLayoutTest {
         assertEquals(73f, todayHeroBand(DpSize(340.dp, 397.dp), fontScale = 1f, rain = true).value, 0.05f)
         // A squeezed grant gives the hero less, and the hero yields: 175 − 20 − 84.84 − 8.
         assertEquals(62.16f, todayHeroBand(DpSize(340.dp, 175.dp), fontScale = 1f, rain = true).value, 0.05f)
-        // The hero row at the band is the reference one-row card's budget, number and glyph,
-        // before its bottom margin came to mirror its top one (8 dic 2026): this row has the
-        // hours under it, not the card's edge, so it keeps the number it had. Its glyph takes
-        // the band under the place down to the baseline, as the four-by-one's does since the
-        // same day: (34.87 + 1.5 − 3) / 0.69 = 48.36 dp, the number's line (43.88) until then.
+        // The hero row at the band is the reference one-row card's, number and glyph
+        // (11 dic 2026): the glyph the band less its insets, the number over the place beside
+        // it. Until then this row kept the 33.2 sp the four-by-one had before its bottom
+        // margin came to mirror its top one, beside a 48.4 dp glyph.
         val hero = todayHeroSize(fourByTwo, 1f, rain = true)
         assertEquals(85f, hero.height.value, 0.05f)
-        assertEquals(33.24f, nowRowHeroSp(hero, 1f, stale = false, cardBottom = false), 0.01f)
-        assertEquals(48.36f, nowRowGlyphSize(hero, 1f, stale = false, cardBottom = false).value, 0.05f)
-        // Its box ends on the column's foot, the number's line's, so the row stays its height.
-        assertEquals(0f, nowRowGlyphBottom(hero, 1f, stale = false, cardBottom = false).value, 0.05f)
-        assertTrue(nowRowHeroSp(hero, 1f, stale = false) < nowRowHeroSp(hero, 1f, stale = false, cardBottom = false))
-        // And the number the card keeps is one it can draw.
-        assertTrue(TodayHeroKeepSp <= nowRowHeroSp(hero, 1f, stale = false, cardBottom = false))
+        assertEquals(29.07f, nowRowHeroSp(hero, 1f, stale = false), 0.02f)
+        assertEquals(57f, nowRowGlyphBox(hero).value, 0.05f)
+        // The words' column, laid with fixed airs between the snug insets, is as tall as the
+        // glyph's box and its own: the band, so the row stays its height.
+        val block = nowRowBlock(hero, 1f, stale = false, cardBottom = false)
+        val column = block.top - WidgetCardPaddingSnug + RobotoRowFace.line(block.heroSp, 1f) + block.air +
+            RobotoRowFace.line(NowRowPlaceSp, 1f) + block.bottom - WidgetCardPaddingSnug
+        assertEquals(73f, column.value, 0.05f)
+        assertEquals(73f, (nowRowGlyphBox(hero) + (WidgetCardPadding - WidgetCardPaddingSnug) * 2).value, 0.05f)
+        // And the height the card keeps for the row holds it whole, the number at its floor.
+        val keep = todayHeroTextHeight(1f, stale = false, sentence = false, range = false)
+        assertEquals(68.72f, keep.value, 0.01f)
+        val kept = nowRowBlock(DpSize(340.dp, keep + WidgetCardPaddingSnug * 2), 1f, stale = false, cardBottom = false)
+        assertEquals(TextHeroFloor, kept.heroSp, 0.01f)
+        assertTrue(kept.air > 0.dp)
+        // With old data too: the row asks 76.1 dp where 83.2 are kept.
+        val staleKeep = todayHeroTextHeight(1f, stale = true, sentence = false, range = false)
+        val staleRow = nowRowBlock(hero, 1f, stale = true, cardBottom = false)
+        val staleColumn = staleRow.top - WidgetCardPaddingSnug + RobotoRowFace.line(staleRow.heroSp, 1f) + staleRow.air +
+            RobotoRowFace.line(NowRowPlaceSp, 1f) + RobotoRowFace.line(StaleSp, 1f) + staleRow.bottom - WidgetCardPaddingSnug
+        assertEquals(76.14f, staleColumn.value, 0.05f)
+        assertTrue(staleColumn <= staleKeep)
     }
 
     /** The days' row (23 set 2026): absent on the reference two-row cards whatever they

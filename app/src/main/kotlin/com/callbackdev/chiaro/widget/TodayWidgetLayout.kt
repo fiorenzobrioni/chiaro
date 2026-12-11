@@ -9,7 +9,8 @@ import androidx.compose.ui.unit.dp
  * sul widget Oggi»). The card is the Now widget's one-row form with the next hours under
  * it — «Today: now plus the next hours strip» is VISION §5.9's own definition, and the
  * two cards say it with one grammar: since 15 nov 2026 literally one composition
- * ([NowHeroRow]), the place over the glyph and the number, the day's sentence against the
+ * ([NowHeroRow]; since 11 dic 2026 the glyph the row's height and the number over the place
+ * beside it), the day's sentence against the
  * far edge where the card is wide, and the day's high and low under the sentence with
  * their marks when the reader asked for them (committente: «portiamo lo stesso layout
  * anche lì», the hours' card being the four-by-one grown a row).
@@ -39,11 +40,18 @@ internal fun todayStripHeight(fontScale: Float, rain: Boolean): Dp =
 
 /**
  * What the hero row must keep, the taller of its two columns: on the leading side the
- * place's room ([rowPlaceRoom]: its line, down at the family's inset since 7 dic 2026), the
- * number's line at [TodayHeroKeepSp] and the stale marker's when there is one; on the
- * trailing side the sentence's two lines, the chip and the range's one, each when shown. The
- * glyph stands over the number's line, its ink from that line's top to the baseline
- * ([nowRowGlyphSize], 8 dic 2026), and costs the row no height of its own.
+ * number and the place, and the stale marker's line when there is one; on the trailing side
+ * the sentence's two lines, the chip and the range's one, each when shown.
+ *
+ * The leading side's figure is the one the row was budgeted on with the place over the
+ * number (7 dic 2026): the 8 dp down to the family's inset, the place's line at 16 sp and
+ * the number's at [TodayHeroKeepSp], 68.7 dp at the default font size. **Kept as it is on
+ * 11 dic 2026**, when the row became the glyph with the number over the place beside it
+ * ([nowRowBlock]): that block at the number's floor asks for 66.0 dp of band (76.1 with the
+ * marker, against the 83.2 kept here), less than this at every font size from 0.75, so every
+ * card that drew its rain row or its days still does, and a band this tall holds the row
+ * whole: at 68.7 dp the number is 26 sp with 2.7 dp of air over the place. The glyph is the
+ * band less its insets ([nowRowGlyphBox]) and costs the row no height of its own.
  */
 internal fun todayHeroTextHeight(
     fontScale: Float,
@@ -69,7 +77,11 @@ internal fun todayHeroTextHeight(
  * **30 sp since 7 dic 2026**, the family's step under the hero ([WidgetType.Display]): it was
  * the 34 this card always printed until the place went down to the family's inset that day
  * and the four-by-one's number, the most this row draws, became 33.2. A keep larger than
- * anything the row can draw is not a keep; 30 is the step that fits under it.
+ * anything the row can draw is not a keep; 30 is the step that fit under it.
+ *
+ * Since 11 dic 2026 it is a figure of the budget and no longer a size the row prints: the
+ * row's number is the four-by-one's, 29.1 sp at the band's ceiling, and what this keeps is
+ * the height ([todayHeroTextHeight]).
  */
 internal const val TodayHeroKeepSp = WidgetType.Display
 
