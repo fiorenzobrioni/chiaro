@@ -422,8 +422,14 @@ class ReadmeScreenshots {
      * then decorated by the platform's own template, as the system decorates a custom
      * body. The shade itself is not the app's: the cards stand on stock Android's own
      * notification ground, not on any maker's.
+     *
+     * On Android 16's image, where the other pictures are on Android 17's (11 dic 2026). A
+     * test applies the template without the shade that colours it, and Android 17's came out
+     * with its expander as a pill whose arrow has the pill's own colour, on the day shade and
+     * on the night one: a picture of something no phone shows.
      */
     @Test
+    @Config(sdk = [36])
     fun notificationSummary() {
         val report = MilanRecording.report
         val zone = placeZone(report, MilanRecording.city)
