@@ -134,8 +134,14 @@ class TonightStageTest {
         assertEquals(0f, stage.top, 0f)
         assertTrue("the verdict (${verdict.top}) under the stage (${stage.bottom})", verdict.top >= stage.bottom)
         assertTrue(ribbon.top >= verdict.bottom)
-        val canvas = with(compose.density) { skyHeroHeight(752.dp, 0.dp).toPx() }
-        assertTrue("the stage is ${stage.height} of $canvas", stage.height > canvas * 0.6f)
+        // DESIGN §8.8b: on the reference phone the canvas is 608dp and the picture takes 360 to
+        // 410 of it, by how many lines the night has. Until 11 dic 2026 the line here was six
+        // tenths of the canvas, 364.8dp, which this night passed by 3dp with Android 16's type
+        // and misses by 1 with Android 17's, whose verdict stands 4dp taller.
+        val canvas = skyHeroHeight(752.dp, 0.dp)
+        val picture = with(compose.density) { stage.height.toDp() }
+        assertEquals(608.dp, canvas)
+        assertTrue("the picture is $picture of $canvas", picture >= 360.dp && picture <= 410.dp)
     }
 
     @Test
