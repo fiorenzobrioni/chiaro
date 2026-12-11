@@ -1930,6 +1930,12 @@ segnaposto dei widget), CHANGELOG. Nessuna stringa cambia, nessun test nominava 
 **Cosa resta.** *(a)* Non compilato né provato in locale: la CI della PR è la prima a
 compilarlo. *(b)* `today-details.png` del README cambia: va ridisegnata su un runner
 (workflow «README screenshots») e guardata; `guide.png` solo se inquadra le due tessere.
+**Fatto lo stesso giorno**: la run del workflow sul commit del passo ha compilato e disegnato
+le sedici immagini; quindici sono uguali byte per byte a quelle nel repo (anche `guide.png`,
+che non inquadra le tessere, e le due dei widget), `today-details.png` è la sola diversa ed è
+entrata nel repo dopo averla guardata accanto a quella di prima: i segni a colori si leggono
+tutti, più leggeri dei glifi al tratto che sostituiscono (la nuvola, il quadrante e gli
+sbuffi sono i più chiari, come dice la misura), e le tessere sono 4 dp più alte in testa.
 *(c)* Il punto 3 del giro, l'anteprima di «A colpo d'occhio» nel selettore, aspetta la
 revisione del layout 4×1 che il committente vuole fare (casella nuova in «Aperto»).
 
