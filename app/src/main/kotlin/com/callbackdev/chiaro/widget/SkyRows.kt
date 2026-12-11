@@ -161,7 +161,9 @@ internal val SkyMarkGlyph = 12.dp
  * alignment (device finding, 4 set). */
 internal const val SkyCompactSp = WidgetType.Label
 
-internal val SkyRowGlyph = 20.dp
+/** A moment's drawing: the row's own 22 dp since 11 Dec 2026 (20 until then), a dp of air
+ * either side. */
+internal val SkyRowGlyph = 22.dp
 
 /** A row is its 22 dp mark and a dp of air either side; the 13 sp texts are shorter. */
 internal val SkyRowHeight = 24.dp
@@ -170,6 +172,6 @@ internal val SkyRowGap = 6.dp
 /**
  * The rows' small glyphs start this far in from where a hero's does, so their ink lines
  * up under its ink rather than under its box: a 60 dp drawing keeps ~8 dp of its box
- * empty on the leading side, a 20 dp one ~3, and 6 is the difference.
+ * empty on the leading side, a 22 dp one ~3, and 6 is the difference.
  */
 internal val SkyRowIndent = 6.dp

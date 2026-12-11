@@ -7,10 +7,10 @@
     android:viewportWidth="64"
     android:viewportHeight="64">
     <path
-        android:pathData="M19,32 A13,13,0,1,1,45,32 A13,13,0,1,1,19,32 Z"
+        android:pathData="M14,32 A18,18,0,1,1,50,32 A18,18,0,1,1,14,32 Z"
         android:fillColor="#3B3452"/>
     <path
-        android:pathData="M19,32 A13,13,0,1,1,45,32 A13,13,0,1,1,19,32 Z"
+        android:pathData="M14,32 A18,18,0,1,1,50,32 A18,18,0,1,1,14,32 Z"
         android:strokeColor="#A792DD"
         android:strokeWidth="2.25"
         android:strokeLineJoin="round"/>

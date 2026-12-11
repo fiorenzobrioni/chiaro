@@ -1746,7 +1746,9 @@ inks its box to the edge at 14. With five, a cloud's ink was at 13.8dp, the snow
 and the sun's at 17; on the 44dp glyph of 7 dic 2026 five left the cloud's at 13, and six put it
 at 14.0, the snow's at 13.6 and the sun's at 16.8. One number for every drawing, so the temperature does not step
 sideways when the weather changes; it comes out of the number's line, which has it to spare
-on every one-row card of a launcher's 82dp row. The one difference from the text card is the warning, a coloured chip here as on every
+on every one-row card of a launcher's 82dp row. **Five since 11 Dec 2026**, the same rule on
+the app's own drawings, whose margins are wider (12.3% for the cloud, 20.1% for the sun alone,
+§13.1): the cloud's ink at 14.2dp on the 42dp glyph, where six left it at 15.2. The one difference from the text card is the warning, a coloured chip here as on every
 card with a drawing, budgeted at its own box. The second arrangement (glyph at the far edge)
 went the same day.
 
@@ -4944,11 +4946,47 @@ only a person can say a cloud looks like a cloud.
    38, the agenda's and the Sky's rows 34, a page's one glyph 42, the events guide's index 51,
    each with its measurement in that file. The order is the reading order: the strip is
    scanned sideways, the week is read down, a line of prose leads with the smallest glyph. The
-   rungs were set on the family before, and this one fills its box alike: the ink of the 28
-   conditions is 48 units of 64 wide at the median, and the plain cloud is 32 tall where the
-   old one was 30 (measured 11 Dec 2026 on the files the tool writes). The widgets are not on
-   the ladder: a card sizes its glyph against the cell, on a leading margin of 7 to 8 units
-   of 64 for everything with a cloud and 16 for the sun's disc (its halo comes to 8.5).
+   rungs were set on the family before, and they are kept: this one fills its box alike, the
+   ink of the 28 conditions 48 units of 64 wide at the median, the plain cloud 32 tall where
+   the old one was 30 (measured 11 Dec 2026 on the files the tool writes).
+
+   **A body keeps its size from one drawing to the next, and a body alone takes more of its
+   box** (the review of the sizes, the committente, 11 Dec 2026). The family before was brought
+   to one size by its importer, every drawing to a geometric mean of 0.69 of its box, whatever
+   it showed: that is the «zoom» those drawings had, and it left with them. This family is not
+   normalised, on purpose: the cloud of the overcast sky is the cloud the rain falls from, so
+   a row of hours does not jump when it starts to rain. What that left was the bodies alone:
+   the board draws one sun, 14.5 units of radius, alone and beside a cloud, and alone it took
+   0.49 of its box among clouds 0.75 wide and showers 0.82 tall; a phase of the moon took
+   0.44, a dot at a row's 20dp. So `alone()` in the tool draws them larger about their middle:
+
+   | | was | is |
+   |---|---|---|
+   | the sun alone (clear, veiled, the UV's, the golden hour) | r 14.5, 0.49 of the box | r 18, 0.60 |
+   | the moon's eight phases, the eclipsed moon | r 13 and 14.5, 0.44 and 0.49 | r 18, 0.60 |
+   | the clear night, the veiled night's moon, the eclipsed sun, the pollen's flower | 0.50 to 0.55 | a fifth more, 0.60 to 0.65 |
+
+   The contour keeps its 2.25 units, one line weight in the family, and the UV's number grows
+   with its disc, strokes included. Nothing with a cloud moved. The geometric mean of a
+   drawing's ink now runs from 0.60 to 0.81 for the conditions (0.49 to 0.81 before), and
+   `ChiaroFamilyTest` holds the floor, the 0.60 of the lone bodies, and the air the widgets
+   count on: a condition's ink inside 0.06 to 0.95 of its box in height, 0.10 to 0.95 across.
+
+   **The widgets are not on the ladder, and their drawings grew where the card had the room**
+   (the same review: «più grandi, senza sacrificare il resto del layout»). The hours' strip
+   draws 36dp where it drew 32 and the days' row 32 where it drew 28, each into the 2dp of
+   air it had over and under it, so the rows are as tall as they were: the card's rows are
+   budgeted on those heights to the dp, and 2dp more on each take the days off a three-row
+   card three cells wide when it carries a warning, the range and the rain. The air between a drawing and its
+   two lines of text is the drawing's own (2.4dp at the least, 5 for a rain). The list of
+   hours on the narrow tall card draws 28dp in its 30dp row (24 before), the Sky's rows 22 in
+   their 24 (20 before). **The one-row card's glyph did not grow, because it has no room to**:
+   its box is centred on the figures, and what a larger one meets first is the place's line,
+   2.0dp over a night's showers on the reference row's 42dp glyph, 3.4 over a day's, 5.0 over
+   a rain's cloud, where the rule asks for 3. Its drawings are larger all the same where they
+   were small: the sun there is the sun alone. A card still places its glyph on the leading
+   margin of its drawings, 7 to 8 units of 64 for everything with a cloud and 13 for the
+   sun's disc (its halo comes to 3).
 
    **The graded marks, the rule in two halves** (Fase 13, and a device report of 11 set 2026):
    a glyph may only say a level the tile already computes and already says in words (§1.2),

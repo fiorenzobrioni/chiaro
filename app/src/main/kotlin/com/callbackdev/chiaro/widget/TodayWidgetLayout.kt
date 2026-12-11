@@ -30,9 +30,10 @@ internal fun todayStripCells(width: Dp, cellMin: Dp = StripCellMin): Int =
         .coerceIn(StripCellsFloor, StripCellsCeiling)
 
 /** The strip's height: the hour line, the glyph, the temperature line, and the rain
- * line when the row is drawn, with the 2 dp between glyph and each text. */
+ * line when the row is drawn. The glyph's box stands against the two lines, and the air
+ * between them is the drawing's own ([StripIconSize]). */
 internal fun todayStripHeight(fontScale: Float, rain: Boolean): Dp =
-    textLineHeight(StripHourSp, fontScale) + StripInnerGap + StripIconSize + StripInnerGap +
+    textLineHeight(StripHourSp, fontScale) + StripIconSize +
         textLineHeight(StripTempSp, fontScale) +
         (if (rain) textLineHeight(StripRainSp, fontScale) else 0.dp)
 
@@ -204,12 +205,13 @@ internal val MoreHoursGap = 8.dp
 
 /** The days' row: the day's name, the glyph, the high and the low, stacked like an hour. */
 internal fun todayDaysHeight(fontScale: Float): Dp =
-    textLineHeight(StripHourSp, fontScale) + StripInnerGap + DaysIconSize + StripInnerGap +
+    textLineHeight(StripHourSp, fontScale) + DaysIconSize +
         textLineHeight(StripTempSp, fontScale) + textLineHeight(StripRainSp, fontScale)
 
 /** A day's drawing: a step under the hour's, because a day is a summary and the hours
- * above it are the card's subject. */
-internal val DaysIconSize = 28.dp
+ * above it are the card's subject. 32 dp since 11 Dec 2026, grown into its two gaps as the
+ * hour's was ([StripIconSize]): the row is as tall as it was. */
+internal val DaysIconSize = 32.dp
 
 /** The air between the hours and the days: a little more than between the hero and the
  * hours, so the two rows read as two things. */
@@ -241,8 +243,22 @@ internal val StripCellSpacing = 6.dp
 internal const val StripCellsFloor = 4
 internal const val StripCellsCeiling = 7
 
-internal val StripIconSize = 32.dp
-internal val StripInnerGap = 2.dp
+/**
+ * An hour's drawing. **36 dp since 11 Dec 2026** (the review of the sizes, the committente:
+ * «più grandi, senza sacrificare il resto del layout»; it was 32 with 2 dp of air over and
+ * under it). The strip's height is what every row of the card is budgeted on, to the dp:
+ * tried on `TodayWidgetLayoutTest`, 2 dp more on the hours and on the days take the days off
+ * a three-row card three cells wide (250 × 293) when it carries a warning, the day's range
+ * and the rain, and 4 take the warning off the reference four-by-two. So the drawing grew
+ * into its two gaps and the strip is as tall as it was.
+ *
+ * The air is the drawing's own: the family's ink starts no higher than 0.066 of its box and
+ * ends no lower than 0.947 (a night's snow showers; `ChiaroFamilyTest` holds both), 2.4 dp
+ * and 1.9 at this size, and a rain's cloud starts 5.0 dp in and its drops end 4.3 from the
+ * foot. In the narrowest cell ([StripCellMin]) the widest ink, 0.81 of the box, is 29 dp of
+ * the 38.
+ */
+internal val StripIconSize = 36.dp
 internal const val StripHourSp = WidgetType.Label
 internal const val StripTempSp = WidgetType.Label
 internal const val StripRainSp = WidgetType.Caption

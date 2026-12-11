@@ -760,7 +760,16 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   erano tarate sui margini dei disegni di prima: le gocce sotto il piede delle cifre, il sole
   di un rovescio sopra la testa, la nuvola rispetto al bordo delle parole; **(8)** le
   impostazioni senza «Icone meteo» e «Icone animate», e quelle di un widget senza lo stile
-  delle icone.
+  delle icone. Dalla revisione delle dimensioni (qui sotto, «Le icone di Chiaro: la revisione
+  delle dimensioni»), che cambia il punto (2), dove il disco della luna e il sole da soli sono
+  ora di 36 unità su 64, e il (7), le cui misure sono state riviste: **(9)** il sole e la luna
+  da soli, più grandi di come li ha approvati sulla tavola: nella striscia delle ore accanto
+  al sole con la nuvola, nelle righe del Cielo, nell'UV; **(10)** «A colpo d'occhio» con le
+  ore e coi giorni: i disegni a 36 e 32 dp stanno contro le loro due righe di testo senza
+  aria in mezzo, e si guarda se un disegno alto (rovesci, neve) le tocca; **(11)** la lista
+  delle ore sulla card stretta a 28 dp e le righe del Cielo a 22; **(12)** sulla card di una
+  riga, di notte con rovesci, la punta della luna sotto il nome del luogo (2 dp calcolati,
+  la regola ne chiede 3), e la nuvola sul bordo delle parole dopo lo scarto da 6 a 5.
 - [x] **La famiglia di prima esce dal repo, e le due impostazioni con lei** (qui sotto, «Le
   icone di Chiaro: tutta la famiglia», «Cosa resta»). Deciso dal committente l'11 dic 2026,
   «Sì, togli tutto», e fatto lo stesso giorno nella stessa PR (qui sotto, «Le icone di Chiaro:
@@ -1673,3 +1682,168 @@ fermo mentre la pagina scorre. **Le animazioni**: il committente le
 ha escluse «per ora»; se tornano, tornano sui disegni nuovi, e la macchina di prima (il gemello
 fermo sotto ogni icona, il nascondersi mentre la pagina scorre) è nel repo fino al commit
 `41bd52b1`.
+
+## Le icone di Chiaro: la revisione delle dimensioni (committente, 11 dic 2026)
+
+Chiesta dal committente dopo la risposta sulle due cose trovate e non cambiate: «Riguardo le
+misure sono d'accordo con te e vanno riviste perché erano tarate per le vecchie icone. Ti ho
+detto che andavano bene ma non relativamente alla dimensione. [...] per tarare le altre alcune
+icone mi ricordo avevano zoom differenti (non so se poi è rimasto così). Fai un controllo
+sulle dimensioni. Sui widget se si possono mettere più grandi senza sacrificare il resto del
+layout meglio. Verifica anche nell'app.» Nella stessa PR della famiglia.
+
+### Lo «zoom» di prima, e cosa ne è rimasto
+
+**Non è rimasto niente, ed era nei disegni, non nel codice.** L'importatore della famiglia di
+prima portava ogni disegno a una media geometrica di 0,69 del suo riquadro, qualunque cosa
+mostrasse (11 set 2026): quello era lo zoom diverso per ogni icona. È uscito con i disegni.
+Nel codice dell'app non c'è nessuna scala per singola icona, cercata in `ui/icons`, nelle righe
+e nei widget: ogni schermo dà al disegno un riquadro e basta.
+
+La famiglia nuova **non è normalizzata, e non deve esserlo**: la nuvola del cielo coperto è la
+stessa da cui cade la pioggia, così una fila di ore non salta quando comincia a piovere.
+Portare ogni disegno a una misura sola avrebbe ingrandito la nuvola sola e rimpicciolito
+quella con le gocce.
+
+### Cosa misuravano i disegni
+
+L'inchiostro di ognuno degli 89, letto sui file che lo strumento scrive (larghezza, altezza e
+media geometrica, in quote del riquadro; l'alone del sole è una luce e non conta):
+
+| | larghezza × altezza | media |
+|---|---|---|
+| le otto fasi della luna | 0,44 × 0,44 | 0,44 |
+| il sole da solo (sereno, l'UV e i suoi numeri, l'ora dorata) | 0,49 × 0,49 | 0,49 |
+| il fiore dei pollini | 0,51 × 0,50 | 0,50 |
+| la notte serena | 0,55 × 0,51 | 0,53 |
+| il cielo coperto (la nuvola) | 0,75 × 0,50 | 0,62 |
+| pioggia, neve, temporale | 0,75 × 0,74–0,78 | 0,75–0,77 |
+| poco nuvoloso di giorno | 0,81 × 0,77 | 0,79 |
+| rovesci di neve di notte | 0,75 × 0,88 | 0,81 |
+
+Tutto quel che ha una nuvola riempie il riquadro come la famiglia di prima o di più. **Restava
+piccolo solo un corpo da solo**: la tavola disegna un sole, 14,5 unità di raggio, uguale da
+solo e accanto a una nuvola, e da solo lasciava vuoti tre quarti del riquadro. Sul confronto
+delle immagini del README prima e dopo la famiglia nuova si vede: il sole dell'ora dorata nella
+pagina Cielo, quello del «velato» nella barra di Oggi e nel widget di una riga. Una fase della
+luna, nel riquadro da 20 dp di una riga dei widget, era un punto di 8,8 dp.
+
+### Cosa è cambiato nei disegni
+
+`alone()` in `tools/draw_icons.py` disegna più grande, attorno al suo centro, un corpo che sta
+da solo. Il contorno resta di 2,25 unità: uno spessore solo in tutta la famiglia.
+
+| | era | è |
+|---|---|---|
+| il sole da solo: sereno, velato, l'UV coi numeri, l'ora dorata | raggio 14,5, 0,49 del riquadro | raggio 18, 0,60 |
+| le otto fasi della luna, la luna eclissata | raggio 13 e 14,5 | raggio 18, 0,60 |
+| la notte serena, la luna del velato di notte, il sole eclissato, il fiore dei pollini | 0,50–0,55 | un quinto in più, 0,60–0,65 |
+
+56 file su 181. Niente di ciò che ha una nuvola si è mosso, e il sole accanto a una nuvola
+resta di 14,5: da solo ha tutto il riquadro, in compagnia lo divide. La media geometrica delle
+28 condizioni va ora da 0,60 a 0,81 (era da 0,49). **È un distacco dalla tavola approvata**,
+l'unico, e lo dico: la tavola mostrava i disegni uno per uno, non in fila alla misura di uno
+schermo. Se sul telefono il sole da solo pare troppo, è un numero nello strumento
+(`ALONE_DISC`).
+
+### Nell'app: i gradini restano
+
+`WeatherIconSize` (la striscia 32, le righe 34, la settimana 38, una pagina 42, l'indice della
+guida 51) era tarata su disegni a 0,69; i nuovi con una nuvola stanno tra 0,62 e 0,81, quindi
+allo stesso riquadro hanno lo stesso inchiostro o più. Mancava solo il corpo da solo, e si
+aggiusta nel disegno, non nel gradino: un gradino alzato per il sole avrebbe alzato con lui
+ogni nuvola. Dopo il cambio, nella striscia delle ore il sole sereno passa da 15,7 a 19,2 dp
+di disco, nelle righe del Cielo e degli avvisi da 16,6 a 20,4, e una fase della luna da 15 a
+20,4.
+
+### Nei widget: più grandi dove la card aveva il posto
+
+| | era | è | da dove viene il posto |
+|---|---|---|---|
+| la striscia delle ore | 32 dp | **36** | i 2 dp d'aria che aveva sopra e sotto |
+| la riga dei giorni | 28 | **32** | gli stessi 2 dp |
+| la lista delle ore sulla card stretta e alta | 24 | **28** | la riga è di 30 |
+| le righe del Cielo | 20 | **22** | la riga è di 24 |
+| il disegno accanto al numero, card di una riga | 42 (riga di riferimento) | 42 | non ce n'è |
+
+**La striscia.** La sua altezza è quella su cui ogni riga della card è contata al dp. Provato
+con i test del layout: 4 dp in più sulle ore tolgono il chip dell'allerta alla card di
+riferimento quattro per due quando ha anche le massime; **2 dp in più sulle ore e 2 sui giorni
+tolgono la riga dei giorni** alla card di tre righe larga tre celle (250 × 293) con allerta,
+massime e pioggia. Quindi il disegno è cresciuto
+dentro i suoi due vuoti: la striscia è alta quanto prima, e nessuna card perde o guadagna una
+riga. L'aria tra il disegno e le sue due righe di testo ora è quella del disegno stesso:
+l'inchiostro della famiglia non comincia mai sopra 0,066 del riquadro e non finisce mai sotto
+0,947 (i rovesci di neve di notte), cioè 2,4 e 1,9 dp a 36; per una pioggia 5,0 e 4,3.
+`ChiaroFamilyTest` tiene quei due limiti, così un disegno nuovo non può toccare il testo senza
+che un test lo dica.
+
+**La card di una riga non cresce, perché non ha dove.** Il riquadro è centrato sulle cifre
+(committente, 8 dic 2026), e la prima cosa che un disegno più grande incontra è la riga del
+luogo sopra. Sul disegno da 42 dp della riga di riferimento, sotto la riga del luogo restano
+5,0 dp alla nuvola di una pioggia, 3,4 ai rovesci di giorno e **2,0 ai rovesci di notte**,
+dove la regola ne chiede 3 (`NowGlyphPlaceAir`: «un dp letto come toccare»). Sulla riga da
+96 dp del suo telefono, disegno da 57,9: 4,2 al minimo, e i rovesci di neve di notte finiscono
+a 5,6 dp dal bordo della card. `NowGlyphInk` resta 0,69: alzarlo rimpicciolirebbe ogni cielo
+per la punta della luna di un disegno, abbassarlo metterebbe quella luna nella riga del luogo.
+I suoi disegni sono più grandi lo stesso dove erano piccoli: lì il sole è il sole da solo.
+
+**Lo scarto dal bordo** (`NowGlyphShift`) passa da 6 a 5 dp, con la sua stessa regola: i
+disegni più larghi stanno sul bordo delle parole, a 14 dp. I margini dei disegni nuovi sono
+più larghi di quelli su cui il 6 era misurato (12,3% la nuvola, era 9,2%): con 6 l'inchiostro
+della nuvola stava a 15,2 dp, con 5 sta a 14,2, i rovesci a 13,7, il sole a 17,4. Il dp torna
+alla riga del numero.
+
+`WidgetCardPaddingLeading` (4 dp) resta: è il rientro della card, e lo scarto qui sopra è
+quello che lo corregge per i disegni.
+
+### Quel che ho guardato e lasciato
+
+- **Il sole accanto a una nuvola** resta di 14,5 unità: nella striscia delle ore il sole
+  sereno o velato (18) è ora più grande di quello del «poco nuvoloso» accanto. È la regola
+  detta sopra (da solo ha tutto il riquadro), e nelle immagini si legge come un cielo che si
+  copre; lo scrivo perché è la prima cosa che l'occhio può notare.
+- **La nuvola da sola** (coperto, 0,62) è il disegno più quieto della famiglia. Ingrandirla la
+  farebbe saltare rispetto a quella della pioggia nella cella accanto: lasciata.
+- **I 2,0 dp dei rovesci di notte** sotto la riga del luogo, sulla riga di riferimento: uno in
+  meno della regola. Per rimetterlo servirebbe un disegno da 40 dp per tutti i cieli; non
+  l'ho fatto, e va guardato sul telefono (in «Aperto»).
+
+### Le immagini del README
+
+Rigenerate tutte e sedici; **ne cambiano nove**, tutte guardate: `widgets.png` (la striscia a
+36 dp, le righe di testo alla stessa altezza di prima al pixel, il sole velato più grande
+accanto al numero), `widget-window.png` (le righe del Cielo a 22), `today-now.png`,
+`today-foldable.png`, `today-week.png`, `today-day.png`, `today-details.png` (il sole velato
+nella barra e nella striscia, quello dell'ora dorata nelle righe), `sky-tonight.png` e
+`sky-ahead.png` (il sole dell'ora dorata, la luna piena del calendario). Le altre sette escono
+identiche. `todayFoldable`, che il passo prima aveva trovato al limite dei 60 s, questa volta
+è passato nella run intera.
+
+### Come è stato verificato
+
+- `python tools/draw_icons.py --check`: i 181 file sono quelli che lo strumento disegna.
+- Una prova nuova in `ChiaroFamilyTest`, «the drawings fill their box, and keep the air the
+  widgets count on», sul disegno fatto dalla piattaforma: i corpi da soli a 0,60, nessun
+  disegno piccolo nel suo riquadro, l'inchiostro delle condizioni dentro 0,06–0,95 in altezza
+  e 0,10–0,95 in larghezza. Tre punti di prova di quel file spostati sul disco da 18.
+- `NowWidgetLayoutTest` con i numeri nuovi dello scarto (5 dp; 14,2 la nuvola, 17,4 il sole;
+  il disegno della card di due celle su riga alta da 55,6 a 56,6 dp, perché lì è la larghezza
+  a deciderlo). `TodayWidgetLayoutTest` **non è cambiato di una riga**: le altezze sono le
+  stesse, ed è la prova che nessuna card perde o guadagna una sezione.
+- In locale, verdi: i test dei widget e di `ui.icons`, `NoRawColorTest`, `PaletteDocTest`,
+  `StringsParityTest`, i test delle notifiche e quelli di disegno delle notifiche, il lint
+  (0 errori), l'APK di debug.
+- Non provato: la suite intera dell'app in locale (la dice la run della PR), l'APK di release
+  minificato, e niente su un telefono. **Le misure dei widget sono calcolate e disegnate da
+  Robolectric, non viste su One UI**: la prova è sua.
+
+### Cosa resta
+
+La prova sul telefono, in «Aperto», coi punti nuovi di questo passo.
+
+**L'archivio.** Con questa sezione il registro passa le 1 000 righe (1 030), la soglia di «Come
+è fatto». Non l'ho archiviato in questo passo: le caselle aperte della prova sul telefono
+rimandano a queste sezioni «qui sotto», e archiviarle prima che la prova sia fatta le
+sposterebbe sotto i piedi di chi le sta leggendo. Si archivia come passo suo, dopo la prova e
+il merge della PR.

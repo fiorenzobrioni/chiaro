@@ -205,7 +205,6 @@ private fun DaysRow(
                     style = secondaryStyle(palette, StripHourSp.sp),
                     maxLines = 1
                 )
-                Spacer(modifier = GlanceModifier.height(StripInnerGap))
                 Image(
                     provider = ImageProvider(
                         ChiaroIcons.conditionRes(
@@ -215,7 +214,6 @@ private fun DaysRow(
                     contentDescription = null,
                     modifier = GlanceModifier.size(DaysIconSize)
                 )
-                Spacer(modifier = GlanceModifier.height(StripInnerGap))
                 Text(
                     text = Formats.temperature(forecast.highC, model.settings.units.temperature, locale),
                     style = TextStyle(color = palette.primary, fontSize = StripTempSp.sp, fontWeight = FontWeight.Medium),
@@ -255,7 +253,6 @@ private fun HoursRow(
                     style = secondaryStyle(palette, StripHourSp.sp),
                     maxLines = 1
                 )
-                Spacer(modifier = GlanceModifier.height(StripInnerGap))
                 Image(
                     provider = ImageProvider(
                         ChiaroIcons.conditionRes(
@@ -266,7 +263,6 @@ private fun HoursRow(
                     contentDescription = null,
                     modifier = GlanceModifier.size(StripIconSize)
                 )
-                Spacer(modifier = GlanceModifier.height(StripInnerGap))
                 Text(
                     text = Formats.temperature(
                         strip.hour.tempC, model.settings.units.temperature, locale

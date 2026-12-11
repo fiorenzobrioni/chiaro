@@ -174,9 +174,9 @@ class NowWidgetLayoutTest {
         assertEquals(57.93f, nowRowGlyphSize(committente, 1f, stale = false).value, 0.01f)
         assertEquals(65.18f, nowRowGlyphSize(DpSize(340.dp, 101.dp), 1f, stale = false).value, 0.01f)
         assertEquals(37.64f, nowRowGlyphSize(fourByOne, 1f, stale = false).value, 0.01f)
-        // Two cells on the other launcher's row: the line, not the band, sets it (6 + 55.6 + 8 +
+        // Two cells on the other launcher's row: the line, not the band, sets it (5 + 56.6 + 8 +
         // 34 × 2.1 is the 141 dp the narrow line has).
-        assertEquals(55.6f, nowRowGlyphSize(DpSize(159.dp, 101.dp), 1f, stale = false).value, 0.01f)
+        assertEquals(56.6f, nowRowGlyphSize(DpSize(159.dp, 101.dp), 1f, stale = false).value, 0.01f)
         // The ink stands about 1.65 times the figures' height on the committente's row.
         val ink = nowRowGlyphSize(committente, 1f, stale = false).value * NowGlyphInk
         assertEquals(1.65f, ink / (RobotoRowFace.capEm * NowRowHeroMax), 0.01f)
@@ -291,14 +291,19 @@ class NowWidgetLayoutTest {
      * On the 38.3 dp glyph of the morning of 8 dic 2026, when the bottom margin came to mirror
      * the top one, the cloud's ink stood at 13.5 and the sun's at 15.9; on the band under the
      * place since that evening (42.0 dp) at 13.9 and 16.5.
+     *
+     * Five since 11 Dec 2026, the same rule on the app's own drawings, whose margins are
+     * wider: 12.3% for the cloud, 20.1% for the sun alone (`ChiaroFamilyTest` holds that no
+     * condition's ink starts before 10% of its box). The cloud's ink at 14.2, the sun's at
+     * 17.4; with six they stood at 15.2 and 18.4.
      */
     @Test
     fun `the glyph stands in from the edge, and a cloud's ink meets the words'`() {
-        assertEquals(6f, NowGlyphShift.value, 0.01f)
+        assertEquals(5f, NowGlyphShift.value, 0.01f)
         val glyph = nowRowGlyphSize(reference, 1f, stale = false).value
         val box = WidgetCardPaddingLeading.value + NowGlyphShift.value
-        assertEquals("the cloud's ink", 13.86f, box + 0.092f * glyph, 0.05f)
-        assertEquals("the sun's ink", 16.51f, box + 0.155f * glyph, 0.05f)
+        assertEquals("the cloud's ink", 14.16f, box + 0.123f * glyph, 0.05f)
+        assertEquals("the sun's ink", 17.44f, box + 0.201f * glyph, 0.05f)
         // Four cells, three cells and the taller rows keep the number they had.
         assertEquals(29.05f, nowRowHeroSp(reference, 1f, stale = false), 0.01f)
         assertEquals(textRowHeroSp(fourByOne, 1f, stale = false), nowRowHeroSp(threeByOne, 1f, stale = false), 0.01f)
@@ -308,7 +313,7 @@ class NowWidgetLayoutTest {
         // baseline 19.41 dp over the bottom), under the 37.1 the narrower line allows.
         assertEquals(26.19f, nowRowHeroSp(twoByOne, 1f, stale = false), 0.01f)
         // On a row taller than 93 dp the width allowed 37.1; the family's hero stops it first
-        // since 8 dic 2026, and the glyph takes the width (55.6 dp, 44.9 until then).
+        // since 8 dic 2026, and the glyph takes the width (56.6 dp, 44.9 until then).
         assertEquals(NowRowHeroMax, nowRowHeroSp(DpSize(159.dp, 101.dp), 1f, stale = false), 0.01f)
     }
 

@@ -154,7 +154,9 @@ sections are a normal size and live here alone.
   pastel shapes lit from the upper left, in the app's three colours: amber for the sun, blue for
   what falls, violet for the night. A possible rain or snow is one sign fewer, and lighter. The
   UV mark carries its number and a pollen its plant with its level in four points. They are one
-  drawing, and still. The Sky tab of the bar is the same moon and stars, in one colour.
+  drawing, and still. The Sky tab of the bar is the same moon and stars, in one colour. On the
+  widgets they are larger where the card had the room: the hours and the days of «At a glance»,
+  the list of hours on its narrow card, the rows of the Sky's cards.
 
 - **The morning sentence is about the morning.** Until the warmest hour of the day the sentence
   under the temperature speaks of today; after it, of tonight and tomorrow. At breakfast it no

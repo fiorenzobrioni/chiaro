@@ -272,9 +272,10 @@ val WidgetCardPaddingSnug = 6.dp
  * (11 Dec 2026): 7.1/64 of the box at the tightest (`showers_night`) and 7.9/64 at the
  * median, which is 10 to 11 dp at the ~89 dp box a one-cell grant leaves. 4 dp since 8 set
  * 2026, halved from 8 with the home screen beside a second weather widget for scale: the
- * median is not what a night home screen shows, and `clear_night`, the crescent, keeps 29%
+ * median is not what a night home screen shows, and `clear_night`, the crescent, keeps 24%
  * of its box empty on that side (22.5% in the family before this one, which the 4 dp was
- * chosen on: the crescent stands about 6 dp further in than it did). Since the three-form
+ * chosen on; 29% until the review of the sizes of 11 Dec 2026 drew the lone bodies larger,
+ * `tools/draw_icons.py`, `alone`). Since the three-form
  * layout (8 set, evening) the same 4 dp is also the tall card's trailing inset, because
  * there it is the glyph that meets that edge.
  *

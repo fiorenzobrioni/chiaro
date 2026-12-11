@@ -42,6 +42,10 @@ box (`linear_ramp`), a dashed or dotted line is its dashes or dots, and a number
 (GLYPHS). A contour over a ramp is written as a second path, for the reason given where it is
 written (`vector`).
 
+One departure from the board, the review of the sizes of the same day (`alone`, DESIGN §13.1):
+a body that stands alone in its box, the sun, the moon's disc, the clear night's moon, is drawn
+larger than the board has it, and everything with a cloud is as the board has it.
+
 What the board did not have and is drawn here on its rules: the UV from 1 to 11+, the three
 plants of the pollens (the ear of grass, the tree, the sprig) at four levels, the zodiacal
 light and the falling stars.
@@ -447,6 +451,36 @@ def dots(cmds, every=6.7, first=0.05, r=1.7):
 
 # The placements the board repeats: the cloud that has something falling from it, the smaller
 # one of the showers with its sun or moon behind, and what falls moved under that one.
+#: **A body alone takes more of its box** (the review of the sizes, 11 Dec 2026). The board
+#: draws one sun, 14.5 units of radius, alone and beside a cloud; alone it left three quarters
+#: of its box empty (0.49 of it across, where a cloud is 0.75 wide and a shower 0.82 tall), and
+#: on a row the reader saw a small sun among large clouds. So the sun and the moon's disc alone
+#: are drawn at 18, 0.60 of the box, and the other lone bodies by a fifth more. The contour
+#: keeps its width: one line weight in the whole family.
+ALONE_DISC = 18.0
+ALONE = ALONE_DISC / SUN_DISC
+ALONE_SMALL = 1.2
+
+
+def alone(shapes, s=ALONE, about=None, signs=False):
+    """The shapes drawn larger about a point (their own middle, if none is given): the paths,
+    the halo and, when `signs`, the strokes that are signs; never the contour."""
+    if about is None:
+        x0, y0, x1, y1 = box([c for sh in shapes if sh["halo"] is None for c in sh["cmds"]])
+        about = ((x0 + x1) / 2, (y0 + y1) / 2)
+    tx, ty = about[0] * (1 - s), about[1] * (1 - s)
+    out = []
+    for sh in shapes:
+        new = dict(sh, cmds=place(sh["cmds"], tx, ty, s))
+        if sh["halo"]:
+            cx, cy, r = sh["halo"]
+            new["halo"] = (cx * s + tx, cy * s + ty, r * s)
+        if signs and sh["cap"]:
+            new["width"] = sh["width"] * s
+        out.append(new)
+    return out
+
+
 def cloud_up(storm=False):
     return cloud(-1, -8, storm=storm)
 
@@ -465,11 +499,11 @@ def conditions():
     """Every drawing, by its name: the board's 28, in the board's order."""
     sx, sy = UNDER_SHOWERS
     out = {
-        "clear-day": sun(),
+        "clear-day": alone(sun()),
         "mostly-clear-day": sun(-5, -6) + cloud(30, 29, 0.52),
         "partly-cloudy-day": sun(-9, -10) + cloud(12.3, 15.2, 0.82),
         "overcast": cloud(-1, -1),
-        "veiled-day": sun() + strokes(VEIL),
+        "veiled-day": alone(sun()) + strokes(VEIL),
         "fog-day": sun(9.6, 3, 0.7) + strokes(BARS),
         "drizzle": cloud_up() + rain(DRIZZLE),
         "rain": cloud_up() + rain(RAIN3),
@@ -485,10 +519,10 @@ def conditions():
         "thunderstorm": cloud_up(storm=True) + rain("M20 46l-3.6 9M48 46l-3.6 9") + bolt(),
         "thunderstorm-dry": cloud_up(storm=True) + bolt(),
         "not-available": dots(place(parse(CLOUD), -1, -1)),
-        "clear-night": moon(-0.2, -3.2, 1.1) + star(48, 23, 0.9),
+        "clear-night": alone(moon(-0.2, -3.2, 1.1) + star(48, 23, 0.9), ALONE_SMALL),
         "mostly-clear-night": moon(-2, -5) + cloud(30, 29, 0.52),
         "partly-cloudy-night": moon(-4, -6, 0.9) + cloud(12.3, 15.2, 0.82),
-        "veiled-night": moon(3, 0) + strokes(VEIL),
+        "veiled-night": alone(moon(3, 0), ALONE_SMALL) + strokes(VEIL),
         "fog-night": moon(9, 2, 0.72) + strokes(BARS),
         "showers-night": showers_sky(True) + rain(RAIN3, sx, sy),
         "showers-possible-night": showers_sky(True) + rain(RAIN2, sx, sy, POSSIBLE_ALPHA),
@@ -500,13 +534,16 @@ def conditions():
 # ---------------------------------------------------------------- the marks
 
 def uv(text):
+    """The sun alone with its number on it: both larger ([ALONE]), the number's strokes too."""
     if text == "UV":
-        return sun() + numeral("UV", 0.9, 2.0, 2.2)
-    if len(text) == 1:
-        return sun() + numeral(text, 1.15, 0.0, 2.5)
-    if len(text) == 2:
-        return sun() + numeral(text, 0.95, 2.2, 2.3)
-    return sun() + numeral(text, 0.85, 1.8, 2.1)
+        figures = numeral("UV", 0.9, 2.0, 2.2)
+    elif len(text) == 1:
+        figures = numeral(text, 1.15, 0.0, 2.5)
+    elif len(text) == 2:
+        figures = numeral(text, 0.95, 2.2, 2.3)
+    else:
+        figures = numeral(text, 0.85, 1.8, 2.1)
+    return alone(sun() + figures, about=SUN_CENTRE, signs=True)
 
 
 def thermometer(ink, from_y, tx=0.0):
@@ -593,7 +630,7 @@ def marks():
         "colder": thermometer("rain", 37, tx=-7) + sign("M47 22V38M42 33l5 5l5-5", "rain"),
         "visibility": sign("M12 21H44M20 29.5H52M12 38H48M22 46.5H46"),
         "air": disc(19, 47, 6, "cloud", "cloud") + disc(30, 34, 8.5, "cloud", "cloud") + disc(45, 21, 10.5, "cloud", "cloud"),
-        "pollen": flower(),
+        "pollen": alone(flower(), ALONE_SMALL),
     })
     for plant, draw in (("grass", grass), ("tree", tree), ("weed", sprig)):
         for level, word in enumerate(("low", "moderate", "high", "very-high"), start=1):
@@ -620,8 +657,9 @@ def marks():
         # star with three.
         "falling-stars": (sign("M27 37L41 23", "star") + big_star(19, 45, 1.5)
                           + sign("M46 42L56 32", "star", alpha=TRAIL_ALPHA) + big_star(40, 48, 1.0)),
-        "solar-eclipse": sun() + [shape(circle(38.5, 26.5, 12.5), solid="moon", contour="moon")],
-        "lunar-eclipse": disc(32, 32, 14.5, "rose", "rose") + star(52, 16, 0.6) + star(12, 47, 0.5),
+        "solar-eclipse": alone(sun() + [shape(circle(38.5, 26.5, 12.5), solid="moon", contour="moon")], ALONE_SMALL,
+                               about=SUN_CENTRE),
+        "lunar-eclipse": disc(32, 32, ALONE_DISC, "rose", "rose") + star(53, 13, 0.6) + star(10, 49, 0.5),
         "rainbow": (sign("M9 45a23 23 0 0 1 46 0", "sun", width=4.4) + sign("M15.5 45a16.5 16.5 0 0 1 33 0", "rain", width=4.4)
                     + sign("M22 45a10 10 0 0 1 20 0", "moon", width=4.4)),
         # Not on the board: a cone of faint light standing out of the horizon, leaning as the
@@ -630,14 +668,14 @@ def marks():
         # horizon and the stars are the signs that hold the floor.
         "zodiacal-light": ([shape(parse("M21 46Q30 27 42 9Q44 29 47 46Z"), glow=("moon", 34, 46, 42, 9))] + sign("M8 46H56")
                            + star(53, 21, 0.65) + star(14, 24, 0.75) + star(22, 11, 0.45)),
-        "moon-new": moon_phase(None),
-        "moon-waxing-crescent": moon_phase("M32 19a13 13 0 0 1 0 26a7.5 13 0 0 0 0-26Z"),
-        "moon-first-quarter": moon_phase("M32 19a13 13 0 0 1 0 26Z"),
-        "moon-waxing-gibbous": moon_phase("M32 19a13 13 0 0 1 0 26a7.5 13 0 0 1 0-26Z"),
-        "moon-full": moon_phase("full"),
-        "moon-waning-gibbous": moon_phase("M32 19a13 13 0 0 0 0 26a7.5 13 0 0 0 0-26Z"),
-        "moon-last-quarter": moon_phase("M32 19a13 13 0 0 0 0 26Z"),
-        "moon-waning-crescent": moon_phase("M32 19a13 13 0 0 0 0 26a7.5 13 0 0 1 0-26Z"),
+        "moon-new": alone(moon_phase(None), ALONE_DISC / 13),
+        "moon-waxing-crescent": alone(moon_phase("M32 19a13 13 0 0 1 0 26a7.5 13 0 0 0 0-26Z"), ALONE_DISC / 13),
+        "moon-first-quarter": alone(moon_phase("M32 19a13 13 0 0 1 0 26Z"), ALONE_DISC / 13),
+        "moon-waxing-gibbous": alone(moon_phase("M32 19a13 13 0 0 1 0 26a7.5 13 0 0 1 0-26Z"), ALONE_DISC / 13),
+        "moon-full": alone(moon_phase("full"), ALONE_DISC / 13),
+        "moon-waning-gibbous": alone(moon_phase("M32 19a13 13 0 0 0 0 26a7.5 13 0 0 0 0-26Z"), ALONE_DISC / 13),
+        "moon-last-quarter": alone(moon_phase("M32 19a13 13 0 0 0 0 26Z"), ALONE_DISC / 13),
+        "moon-waning-crescent": alone(moon_phase("M32 19a13 13 0 0 0 0 26a7.5 13 0 0 1 0-26Z"), ALONE_DISC / 13),
     })
     return out
 

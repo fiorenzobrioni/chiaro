@@ -142,15 +142,15 @@ internal val NowGlyphEdgeGive = WidgetCardPadding - WidgetCardPaddingLeading
  * edge. The reference row allows 48.0 sp by width and draws 29.0, two cells on a launcher's
  * 82 dp row allow 37.1 and draw 26.2: only a two-cell card on a row taller than 93 dp pays.
  *
- * **Those shares are the drawings' of that day.** Since 11 Dec 2026 the drawings are the
- * app's own, and their margins are wider: 12.3% for the cloud and for everything that falls
- * from it, 25.6% for the sun's disc with its halo out to 13.3% (measured on the ink the tool
- * draws). With the same six, on the reference row's 42.0 dp glyph the cloud's ink stands at
- * 15.2 dp and the sun's disc at 20.8, its halo at 15.6, against the 14 dp of the place: a dp
- * and a half inside the words' edge where it was on it. Left as it is until a phone says
- * otherwise (`PLANNING.md`, «Le icone di Chiaro»).
+ * **Five since 11 Dec 2026**, the same rule on the app's own drawings (the review of the
+ * sizes). Their margins are wider than the ones those shares were measured on: 11.1% for a
+ * night's showers, 12.3% for the cloud and for everything that falls from it, 20.1% for the
+ * sun alone (measured on the ink `tools/draw_icons.py` draws). With six the cloud's ink
+ * stood at 15.2 dp on the reference row's 42.0 dp glyph, a dp inside the place's 14; with
+ * five the cloud's is at 14.2, the showers' at 13.7 and the sun's at 17.4, and on the
+ * 57.9 dp glyph of a 96 dp row at 16.1, 15.4 and 20.6.
  */
-internal val NowGlyphShift = 6.dp
+internal val NowGlyphShift = 5.dp
 
 /**
  * The height the number may take, the text card's own budget. Where the row's bottom is the
@@ -433,17 +433,20 @@ internal val NowGlyphPlaceAir = 3.dp
 internal val NowGlyphBaselineDrop = 1.5.dp
 
 /**
- * The share of its box a drawing's ink takes, 0.69 from 0.155 to 0.845 of the box: the height
- * every drawing of the family before 11 Dec 2026 was brought to, measured on the sun, the sun
- * with its clouds and the clear night.
+ * The share of its box the band is sized on, 0.69 from 0.155 to 0.845 of the box: the height
+ * every drawing of the family before 11 Dec 2026 was brought to.
  *
- * The app's own drawings are not brought to one height (measured that day on the files
- * `tools/draw_icons.py` writes): everything with the closed cloud over what falls runs from
- * 0.139 to 0.87–0.92, the sun's disc from 0.256 to 0.744 with its halo out to 0.133–0.867,
- * the showers from 0.10 (0.07 at night) to 0.92–0.95. So on the reference row's 42 dp glyph a
- * rain's drops end 2 to 3 dp under the line this share puts the ink's foot on, and a shower's
- * sun starts 2 to 4 dp over its top. Left as it is until a phone says otherwise
- * (`PLANNING.md`, «Le icone di Chiaro»).
+ * The app's own drawings are not brought to one height, and the review of the sizes of that
+ * day kept the share after measuring what it leaves them (on the files `tools/draw_icons.py`
+ * writes): the sun alone runs from 0.20 to 0.80 of its box, the closed cloud with what falls
+ * from it from 0.139 to 0.87–0.92, the showers from 0.10 (0.066 at night) to 0.92–0.95. The
+ * box is centred on the figures ([nowRowGlyphBottom]), so what a larger glyph meets first is
+ * the place's line: on the reference row's 42.0 dp glyph a rain's cloud stands 5.0 dp under
+ * it, a day's showers 3.4 and a night's 2.0, where [NowGlyphPlaceAir] asks for 3; on a 96 dp
+ * row's 57.9 dp glyph 4.2 at the least, and there a night's snow showers end 5.6 dp over the
+ * card's edge. So the glyph is the size the row holds: a larger share would draw every sky
+ * smaller for the tip of one drawing's moon, a smaller one would put that moon in the
+ * place's line.
  */
 internal const val NowGlyphInk = 0.69f
 
@@ -611,7 +614,11 @@ internal val NowTallHeroCard = 189.dp
 
 internal val HourListGap = 8.dp
 internal val HourListRowHeight = 30.dp
-internal val HourListIconSize = 24.dp
+
+/** An hour's drawing on the list: 28 dp of the row's 30 since 11 Dec 2026 (24 until then),
+ * the step the strip's took ([StripIconSize]). The row is as tall as it was; a drawing's
+ * ink is 25 dp at the most, and two rows' never meet. */
+internal val HourListIconSize = 28.dp
 
 /** Wide enough for «-10°», measured at 13 sp Medium with the family's slack. */
 internal val HourListTempWidth = 40.dp

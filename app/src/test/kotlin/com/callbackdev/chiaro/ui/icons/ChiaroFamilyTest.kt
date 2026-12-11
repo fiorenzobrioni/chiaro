@@ -222,6 +222,61 @@ class ChiaroFamilyTest {
 
     private fun light(pixel: Int) = luminance(Color(pixel))
 
+    /** The box of a drawing's ink, in shares of its side: left, top, right, bottom. A sign
+     * drawn lighter, a possible rain or the echo under a horizon (0.6), is ink; the halo is a
+     * light (0.5 at its fullest) and stays under the floor. */
+    private fun Bitmap.inkBox(): List<Float> {
+        var left = width; var top = height; var right = -1; var bottom = -1
+        for (y in 0 until height) for (x in 0 until width) {
+            if (AndroidColor.alpha(getPixel(x, y)) > 140) {
+                if (x < left) left = x
+                if (x > right) right = x
+                if (y < top) top = y
+                if (y > bottom) bottom = y
+            }
+        }
+        return listOf(left / width.toFloat(), top / height.toFloat(), (right + 1) / width.toFloat(), (bottom + 1) / height.toFloat())
+    }
+
+    /**
+     * The review of the sizes (11 Dec 2026). The drawings are not brought to one size, as the
+     * family before was: a body keeps its size from one drawing to the next, so a cloud does
+     * not jump when it starts to rain. What is held instead:
+     *
+     * - **a body alone takes 0.60 of its box**, the sun and the moon's disc at the same 18
+     *   units of radius, where the board's 14.5 left the sun at 0.49 among clouds 0.75 wide;
+     * - **no drawing is small in its box**: the two sides of its ink have a geometric mean of
+     *   0.48 at the least (the thermometer, which is tall and thin), 0.60 for a condition;
+     * - **the air the widgets count on**: a condition's ink stays inside 0.06 to 0.95 of the
+     *   box in height and 0.10 to 0.95 in width. The hours' strip stands its glyph against
+     *   its two lines of text on that (`StripIconSize`), and the row's glyph is shifted in
+     *   from the card's edge by it (`NowGlyphShift`).
+     */
+    @Test
+    fun `the drawings fill their box, and keep the air the widgets count on`() {
+        fun mean(box: List<Float>) = kotlin.math.sqrt((box[2] - box[0]) * (box[3] - box[1]))
+        val phases = ChiaroFamily.byName.keys.filter { it.startsWith("moon-") && it != "moon-star" }
+        assertEquals(MoonPhase.entries.size, phases.size)
+        (listOf("clear-day", "uv", "uv-11-plus") + phases).forEach { name ->
+            val box = named(name).inkBox()
+            assertEquals("$name across", 0.60f, box[2] - box[0], 0.02f)
+            assertEquals("$name in height", 0.60f, box[3] - box[1], 0.02f)
+        }
+        ChiaroFamily.byName.forEach { (name, res) ->
+            val box = drawn(res).inkBox()
+            val floor = if (name in ChiaroFamily.conditions) 0.58f else 0.46f
+            assertTrue("$name is small in its box: ${mean(box)}", mean(box) >= floor)
+        }
+        ChiaroFamily.conditions.forEach { name ->
+            listOf(false, true).forEach { dark ->
+                val box = named(name, dark).inkBox()
+                assertTrue("$name (dark=$dark) starts at ${box[1]} of its box", box[1] >= 0.06f)
+                assertTrue("$name (dark=$dark) ends at ${box[3]} of its box", box[3] <= 0.955f)
+                assertTrue("$name (dark=$dark) is ${box[0]} to ${box[2]} across", box[0] >= 0.10f && box[2] <= 0.95f)
+            }
+        }
+    }
+
     private fun Bitmap.ink(): Int =
         (0 until width * height).count { AndroidColor.alpha(getPixel(it % width, it / width)) > 200 }
 
@@ -243,8 +298,9 @@ class ChiaroFamilyTest {
             "the sun is not lit from the upper left",
             light(sun.at(25f, 25f)) > light(sun.at(39f, 39f)) + 0.05
         )
-        val nearHalo = AndroidColor.alpha(sun.at(32f, 14f))
-        val farHalo = AndroidColor.alpha(sun.at(32f, 10f))
+        // The sun alone: its disc ends at 14 of the box, its halo at 2.8.
+        val nearHalo = AndroidColor.alpha(sun.at(32f, 10f))
+        val farHalo = AndroidColor.alpha(sun.at(32f, 5f))
         assertTrue("the halo does not fade outwards: $nearHalo then $farHalo", nearHalo in (farHalo + 1)..140)
         assertEquals("the corner of the box is not empty", 0, AndroidColor.alpha(sun.at(1f, 1f)))
         // The contour is its own ink. The platform paints a path's fill and stroke with one
@@ -253,7 +309,7 @@ class ChiaroFamilyTest {
         // own, and this is the pixel that says so (the top of the disc's edge).
         assertTrue(
             "the sun's contour is not drawn in its own ink",
-            light(sun.at(32f, 17.5f)) < light(sun.at(32f, 21f)) - 0.2
+            light(sun.at(32f, 14f)) < light(sun.at(32f, 18f)) - 0.2
         )
 
         val cloud = named("overcast")
@@ -331,8 +387,9 @@ class ChiaroFamilyTest {
         )
         phases.forEach { (name, sides) ->
             // Near the two limbs: a waxing moon is lit on the right, in the north.
-            assertEquals("$name, left limb", sides.first, lit(name, 22.5f))
-            assertEquals("$name, right limb", sides.second, lit(name, 41.5f))
+            // The disc alone is 18 units of radius: the limbs are at 14 and at 50.
+            assertEquals("$name, left limb", sides.first, lit(name, 18.5f))
+            assertEquals("$name, right limb", sides.second, lit(name, 45.5f))
         }
         // And the middle of the disc tells a crescent from a gibbous moon.
         assertEquals(false, lit("moon-waxing-crescent", 32f))
