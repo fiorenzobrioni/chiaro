@@ -45,7 +45,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
@@ -184,14 +183,19 @@ class ReadmeScreenshots {
         save("today-day")
     }
 
-    /** The week with tomorrow open: its hours and its facts, one tap on its row. */
+    /**
+     * The week with tomorrow open: its hours and its facts. Opened by the row's own action and
+     * not by a finger (11 dic 2026): a touch leaves the platform's ripple fading on the row,
+     * on a clock the test does not hold, and on Android 17's image the picture caught it half
+     * way, a darker row that was not the same from one run to the next.
+     */
     @Test
     fun todayWeek() {
         showTab(ShellTab.TODAY) { today() }
         scrollUnderHeader(R.string.section_week)
         val tomorrow = MilanRecording.today(app).week[1].forecast.date
         compose.onNode(hasText(Formats.dayLabel(tomorrow, app.resources.configuration.locales[0])))
-            .performClick()
+            .performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
         scrollUnderHeader(R.string.section_week)
         save("today-week")
