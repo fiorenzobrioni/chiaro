@@ -672,7 +672,7 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   di `NotificationFitRenderTest`); guardare anche se il crash è nel task del test di resa o in
   quello degli altri, che è quel che l'averlo messo a parte deve dire.
 
-- [ ] **L'APK di release dopo l'ambiente di compilazione nuovo, sul telefono** (qui sotto,
+- [x] **L'APK di release dopo l'ambiente di compilazione nuovo, sul telefono** (qui sotto,
   «L'ambiente di compilazione al livello del giorno», 10 dic 2026): l'APK di release della run di
   `main`, installato prima di un tag. Le pagine si aprono e scorrono, i widget si ridisegnano, la
   notifica del mattino arriva, niente di quel che era salvato è perso. Quel che si cerca è un
@@ -681,11 +681,16 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   1.5.0): un componente Material che ha cambiato aspetto; le tre fonti che rispondono (previsione,
   bollettino, livelli dell'Aeronautica); la card più grande sul tablet, in verticale e in
   orizzontale, che si ridisegna (il limite di memoria dei widget di Android 17).
+  Fatto dal committente l'11 dic 2026 con l'APK di release di `main` dopo le PR da #218 a #221,
+  OkHttp 5 compreso (qui sotto, «Le prove sul telefono dopo il controllo»). Quel che chiede un
+  telefono con Android 17 passa alla casella qui sotto.
 
 - [ ] **Una notifica coi caratteri grandi, su un telefono con Android 17 o un Pixel** (qui sotto,
   «Dopo l'ambiente nuovo», 10 dic 2026): il riepilogo del mattino espanso coi caratteri a 1,15 e
   a 1,3, nessuna riga che finisce coi puntini. Il modello ridisegnato dà al testo 20 dp in meno;
-  il calcolo è corretto sull'immagine di Android 17, non visto su un telefono.
+  il calcolo è corretto sull'immagine di Android 17, non visto su un telefono. Sullo stesso
+  telefono, dalla casella chiusa qui sopra: la card più grande che si ridisegna (il limite di
+  memoria dei widget di Android 17).
 
 - [ ] **I test sull'immagine di Android 17, da decidere** (qui sotto, «Dopo l'ambiente nuovo»,
   10 dic 2026): oggi girano su quella di Android 16 (`sdk=36`), le notifiche su tutte e due. Per
@@ -701,6 +706,19 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   lo stato nuovo tiene sempre la sosta a metà; lo scorrimento che toglie un luogo, che col
   nuovo `onDismiss` toglie la riga dopo l'animazione e non prima. Ognuna con le immagini prima
   e dopo da un runner; il committente decide.
+
+- [x] **Il campo del messaggio di un avviso, sul telefono, prima del merge** (qui sotto, «Il campo
+  dei segnaposto sul campo con lo stato», 10 dic 2026; la PR è una bozza per questo). Con la
+  tastiera di tutti i giorni, in un avviso con due valori nel messaggio: scrivere prima, dopo e
+  tra due chip, con le parole suggerite e con lo scorrimento sui tasti; cancellare un chip col
+  tasto della tastiera (deve andarsene intero); toccare un chip (il cursore va a un suo bordo);
+  doppio tocco e pressione lunga su un chip e sul testo (la selezione prende il chip intero, il
+  menu Taglia/Copia/Incolla funziona); «Aggiungi un valore» col cursore in mezzo al testo;
+  chiudere e riaprire l'avviso (il messaggio salvato è quello scritto); ruotare il telefono a
+  metà scrittura. Con TalkBack, se c'è tempo: il campo legge le parole e non gli identificativi.
+  Fatto dal committente l'11 dic 2026 con l'APK di debug della run della PR, che da quel giorno
+  non è più una bozza (qui sotto, «Le prove sul telefono dopo il controllo»). Della lettura con
+  TalkBack non ha detto: è della casella «Le prove con TalkBack, sul telefono».
 
 ### Da decidere: se e quando
 
@@ -1062,3 +1080,70 @@ fonti degli avvisi, che controllavano un `null` che non può più arrivare). Tol
 erano già morti, niente cambia in quel che le fonti fanno. Quelli che restano sono le deprecazioni di Material 3 in
 «Aperto», il campo dei segnaposto (il lavoro dopo) e i campi della piattaforma che i test
 leggono apposta.
+
+## Il campo dei segnaposto sul campo con lo stato (committente, 10 dic 2026)
+
+Il quinto lavoro della lista, l'altra metà: l'unica deprecazione che toccava un comportamento
+scritto a mano. Compose 1.13 depreca `VisualTransformation` e con lei la strada su cui stava il
+campo del messaggio di un avviso (archivio 09, «15.8 — Le graffe diventano parole»): una trasformazione che dipingeva
+`{current.temp_c}` come «la temperatura adesso» su un chip, una mappa degli offset fatta a mano
+perché il cursore non entrasse nell'identificativo, e una regola che leggeva la cancellazione
+di una graffa e toglieva il segnaposto intero.
+
+**Prima di scrivere, misurato** (un test usa e getta su un runner, sul campo nuovo di Material
+3 con `TextFieldState` e una `OutputTransformation` che sostituisce il segnaposto con le sue
+parole). Un intervallo che la trasformazione ha sostituito, per il campo è un pezzo solo:
+
+- il backspace dopo un chip e il tasto Canc prima lo tolgono intero, cursore dove cominciava;
+- la strada della tastiera vera (`InputConnection`): alla tastiera arrivano le parole, mai
+  l'identificativo, e il suo `deleteSurroundingText(1, 0)` dopo un chip toglie il segnaposto
+  intero. Era il caso per cui esisteva `wholeDeletion`;
+- le frecce saltano il chip; un tocco dentro il chip lascia il cursore a un suo bordo;
+- **un caso restava aperto**: una selezione chiesta con gli offset del testo salvato (lo fa un
+  servizio di accessibilità) metteva il cursore dentro l'identificativo, e la lettera dopo lo
+  rompeva: «{curZrent.temp_c}» a schermo, proprio quel che il campo non deve mostrare.
+
+**Fatto.** `PlaceholderChips` (la trasformazione d'uscita: le parole al posto del segnaposto,
+poi il fondo del chip) e `PlaceholderCursor` (una trasformazione d'ingresso che chiude il caso
+aperto: un cursore dentro un identificativo va dopo il chip, una selezione che finisce dentro
+lo prende intero). La mappa degli offset e `wholeDeletion` sono tolte: le fa il campo.
+Nell'editor il messaggio è lo stato del campo (`TextFieldState`, salvato come prima per avviso);
+«Aggiungi un valore» scrive dove sta il cursore, come prima. Il campo è un composable suo,
+`RuleMessageField`, perché un test lo possa tenere in mano.
+
+**I test.** `PlaceholderWordsTest` tiene l'aritmetica rimasta (dove stanno i segnaposto, dove va
+un cursore chiesto dentro). `PlaceholderFieldTest`, nuovo, tiene il campo ai comportamenti
+misurati: nove test, tra cui la tastiera per la sua strada e una fila di tocchi lungo la prima
+riga, chip compreso, nessuno dei quali lascia il cursore dentro un identificativo. Verdi su un
+runner prima della PR.
+
+**L'aspetto non cambia**: i due campi, vecchio e nuovo, disegnati uno sopra l'altro con lo stesso
+messaggio su due righe, in chiaro e in scuro a 384 dp: stesse righe, stessi chip, stessa
+etichetta e stesso testo d'aiuto. Nessuna schermata del README mostra l'editor.
+
+**Quel che un runner non dice, e perché la PR è una bozza.** Il doppio tocco e la pressione
+lunga aprono il menu della selezione, che nella sandbox non ha una superficie su cui
+disegnarsi: non provati. Una tastiera vera fa più di cancellare e scrivere (le parole
+suggerite, la composizione, lo scorrimento): la strada è quella provata, i casi no. La prova
+sul telefono è in «Aperto», con l'APK di debug della run di questa PR; la PR resta bozza finché
+non è fatta.
+
+## Le prove sul telefono dopo il controllo (committente, 11 dic 2026)
+
+Il committente ha mergiato le quattro PR pronte, in ordine (#218, #219, #220, #221: `main` a
+`753e6a6e`, la sua run verde), e ha provato sul telefono: «Installato APK e fatto tutte le
+verifiche. Mi sembra ok.» Chiesto quali, per chiudere le caselle giuste:
+
+- **l'APK di release di `main`**: le pagine, i widget, le tre fonti che rispondono. Era il punto
+  che la prova da un runner non poteva dire per OkHttp 5 (una JVM non è Android con R8);
+- **il campo del messaggio di un avviso**, con l'APK di debug della bozza #222: i chip tra cui si
+  scrive, quello che la tastiera cancella intero, la selezione, «Aggiungi un valore». Il doppio
+  tocco e la pressione lunga erano quel che la sandbox non sapeva disegnare;
+- **i due fogli e i due cursori** della #219 (l'editor di un avviso e i luoghi che si aprono
+  interi; la soglia e l'opacità che si fermano sui passi).
+
+Due caselle chiuse in «Aperto», e la #222 non è più una bozza. **Resta aperto** quel che chiede
+un telefono con Android 17 o un Pixel, che non è tra le prove fatte: la notifica coi caratteri
+grandi sul modello ridisegnato, e la card più grande col limite di memoria dei widget. Restano
+da decidere i test sull'immagine di Android 17 e le deprecazioni di Material 3 che cambiano
+qualcosa.

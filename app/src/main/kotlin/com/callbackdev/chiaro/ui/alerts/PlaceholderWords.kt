@@ -1,12 +1,10 @@
 package com.callbackdev.chiaro.ui.alerts
 
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.TextRange
 
 /**
  * The message field's placeholders as words (15.8, 28 Oct 2026; the Alerts review's point 9).
@@ -18,28 +16,49 @@ import androidx.compose.ui.text.withStyle
  * typed: a typo is not hidden, it is the one thing the reader must see.
  *
  * [phrase] answers a placeholder's name with its words, or null for a name it does not know.
- * The field hands the saved text in and gets the painted text and the map between the two
- * back: the cursor lives in the saved text, and the map puts it on the painted one. A cursor
- * inside a placeholder's id stands after its chip, so that a tap on the chip and a backspace
- * after it act on the chip whole ([wholeDeletion]), never on a letter of an id nobody sees.
+ * The field's state holds the saved text and this paints each placeholder it knows; the
+ * field itself keeps the two texts in step. A range the painting replaced has no inside for
+ * the field: the arrows step over it, a tap lands on its nearer edge, and a backspace after
+ * it, from the keys or from the keyboard, takes the placeholder whole.
+ *
+ * Until 10 dic 2026 this was a `VisualTransformation` with a map of offsets made by hand and
+ * a rule that read a one-brace deletion and removed the placeholder instead; Compose 1.13
+ * deprecates that road, and on the field with a state the two came with the painting
+ * (measured that day on a runner, the keyboard's own deletion included: `PlaceholderFieldTest`).
  */
-class PlaceholderTransformation(
+class PlaceholderChips(
     private val phrase: (String) -> String?,
     private val chip: SpanStyle
-) : VisualTransformation {
+) : OutputTransformation {
 
-    override fun filter(text: AnnotatedString): TransformedText {
-        val spans = PlaceholderWords.spans(text.text, phrase)
-        val painted = buildAnnotatedString {
-            var from = 0
-            spans.forEach { span ->
-                append(text.text, from, span.start)
-                withStyle(chip) { append(PlaceholderWords.chipText(span.phrase)) }
-                from = span.end
-            }
-            append(text.text, from, text.text.length)
+    override fun TextFieldBuffer.transformOutput() {
+        val spans = PlaceholderWords.spans(asCharSequence().toString(), phrase)
+        // From the last to the first, so each placeholder is still where the saved text has it
+        // when its words go in.
+        spans.asReversed().forEach { replace(it.start, it.end, PlaceholderWords.chipText(it.phrase)) }
+        // The grounds once the words are all in: each chip stands after what the ones before
+        // it grew.
+        var grown = 0
+        spans.forEach { span ->
+            val start = span.start + grown
+            grown += span.growth
+            addStyle(chip, start, span.end + grown)
         }
-        return TransformedText(painted, PlaceholderWords.mapping(spans))
+    }
+}
+
+/**
+ * The cursor never stands inside an id nobody sees. The field keeps the reader's hands out
+ * of a chip by itself; this is for whoever asks for a selection in the saved text's own
+ * offsets (an accessibility service does), where a letter typed next would land inside the
+ * braces, break the placeholder and put its dotted id on screen ([PlaceholderWords.outside]).
+ */
+class PlaceholderCursor(private val phrase: (String) -> String?) : InputTransformation {
+
+    override fun TextFieldBuffer.transformInput() {
+        val asked = selection
+        val kept = PlaceholderWords.outside(asked, PlaceholderWords.spans(asCharSequence().toString(), phrase))
+        if (kept != asked) selection = kept
     }
 }
 
@@ -49,7 +68,7 @@ class PlaceholderSpan(val start: Int, val end: Int, val phrase: String) {
     val growth: Int get() = PlaceholderWords.chipText(phrase).length - (end - start)
 }
 
-/** The arithmetic of [PlaceholderTransformation], pure, so a test can walk the offsets. */
+/** The arithmetic of the field's placeholders, pure, so a test can walk the offsets. */
 object PlaceholderWords {
 
     /** The same braces `RuleMessages` reads: a name is letters, digits, dots and underscores. */
@@ -67,46 +86,15 @@ object PlaceholderWords {
         }.toList()
 
     /**
-     * Saved offsets to painted ones and back. Before a chip the two texts differ by what the
-     * chips before it grew; a saved offset inside a placeholder (after its `{`, up to its `}`)
-     * is the chip's end, and a painted offset inside a chip is the saved offset after its `}`:
-     * the id has no inside on screen.
+     * [selection], in the saved text, with nothing of it inside a placeholder: a cursor
+     * inside one stands after it, as a chip just picked leaves it, and a selection that
+     * begins or ends inside one takes it whole. Its direction is kept.
      */
-    fun mapping(spans: List<PlaceholderSpan>): OffsetMapping = object : OffsetMapping {
-        override fun originalToTransformed(offset: Int): Int {
-            var delta = 0
-            spans.forEach { span ->
-                if (offset <= span.start) return offset + delta
-                if (offset <= span.end) return span.end + delta + span.growth
-                delta += span.growth
-            }
-            return offset + delta
-        }
-
-        override fun transformedToOriginal(offset: Int): Int {
-            var delta = 0
-            spans.forEach { span ->
-                val chipStart = span.start + delta
-                val chipEnd = span.end + delta + span.growth
-                if (offset <= chipStart) return offset - delta
-                if (offset <= chipEnd) return span.end
-                delta += span.growth
-            }
-            return offset - delta
-        }
-    }
-
-    /**
-     * A backspace on a chip takes the chip whole. The field deletes one saved character, the
-     * `}` the cursor stood after; when that is the whole of the edit — [after] is [before] less
-     * that one brace, the cursor at [cursor] where it was — and the brace closed a placeholder
-     * [phrase] knows, the answer is the text without the placeholder and the cursor where it
-     * began. Null for any other edit, which stands as the field made it.
-     */
-    fun wholeDeletion(before: String, after: String, cursor: Int, phrase: (String) -> String?): Pair<String, Int>? {
-        if (after.length != before.length - 1 || cursor < 0 || cursor >= before.length) return null
-        if (before[cursor] != '}' || before.removeRange(cursor, cursor + 1) != after) return null
-        val span = spans(before, phrase).firstOrNull { it.end == cursor + 1 } ?: return null
-        return before.removeRange(span.start, span.end) to span.start
+    fun outside(selection: TextRange, spans: List<PlaceholderSpan>): TextRange {
+        fun holding(offset: Int) = spans.firstOrNull { offset > it.start && offset < it.end }
+        if (selection.collapsed) return holding(selection.start)?.let { TextRange(it.end) } ?: selection
+        val min = holding(selection.min)?.start ?: selection.min
+        val max = holding(selection.max)?.end ?: selection.max
+        return if (selection.reversed) TextRange(max, min) else TextRange(min, max)
     }
 }
