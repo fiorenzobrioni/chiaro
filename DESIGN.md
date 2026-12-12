@@ -4729,11 +4729,14 @@ notification to remove. What changed is **when** they speak:
   same place and with the same halves: the frost rung falls silent once the hour freezes, and the
   number alone left the coldest mornings the only frosty ones nothing named (right 96–98 times in
   a hundred on the frost archive). Whether it freezes now is the hero's own number, never the
-  row of the hour (same day): the word never contradicts the figure above it. **On a day of one sky the second half is the next rain** when
+  row of the hour (same day): the word never contradicts the figure above it. **An evening that
+  already freezes says «gelo stanotte»** (same day), as the quiet evening's second half in «brina
+  stanotte»'s place, never as a rung: the fog on the way, the wind and tomorrow's umbrella keep
+  the line, and a cold spell does not hear it every evening over them. **On a day of one sky the second half is the next rain** when
   there is one, «Brina stamattina, prossima pioggia domani», and the peak only after it (12 Dec
   2026): the frost takes only what the hero already prints. **On the cards too**
   (10 Dec 2026): after the sky's word for now, «Sereno, brina stanotte», «Sereno, brina stamattina»,
-  «Quasi sereno, gelo stamattina», and alone on the window's line when its weather line says the
+  «Quasi sereno, gelo stamattina», «Sereno, gelo stanotte», and alone on the window's line when its weather line says the
   word. On a card the frost takes the turn's clause until the last frozen hour of the morning, at
   ten at the latest; what falls keeps it. **No hour** (the ground often freezes
   right after sunset, and «dalle 18:00» read oddly) and **never «sui vetri»**: the rule is measured

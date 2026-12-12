@@ -363,6 +363,23 @@ class AlertNotifierTest {
         assertFalse(collapsed(), collapsed().contains("frost"))
     }
 
+    /** An evening that already freezes (committente, 12 dic 2026): the ladder's «Frost tonight, low
+     * of…» is a forecast and falls silent, and the summary says the frost as the quiet sentence
+     * does. Over zero now, the ladder says it, with the low. */
+    @Test
+    fun `the evening summary says the frost when the air already freezes`() {
+        val freezing = report().let { base ->
+            base.copy(
+                current = base.current.copy(tempC = -1.0),
+                hourly = base.hourly.mapIndexed { i, h -> h.copy(tempC = nightAndDay[i] - 5.0, condition = cloudy, precipChancePct = 10) }
+            )
+        }
+        post(evening().copy(lowC = -6.0, precipPct = 10), freezing)
+        assertEquals("Frost tonight.", collapsed())
+        post(evening().copy(lowC = -6.0, precipPct = 10), freezing.copy(current = freezing.current.copy(tempC = 1.0)))
+        assertTrue(collapsed(), collapsed().startsWith("Frost tonight, low of"))
+    }
+
     /** A morning whose hour freezes (committente, 12 dic 2026): the ladder's frost, a forecast,
      * has fallen silent, and the summary opens with the frost, as Oggi's sentence does. */
     @Test
