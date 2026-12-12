@@ -224,8 +224,9 @@ sealed interface Headline {
      * once in two on the Swiss plateau.
      *
      * [airFreezes] (committente, 12 dic 2026) is that morning with the air itself at 0 °C or
-     * less in the hour now is in: «Gelo stamattina» where an air over zero says «Brina
-     * stamattina». Until then such a morning said neither: the ladder's frost is a forecast and
+     * less in an hour left of it: «Gelo stamattina» where an air over zero says «Brina
+     * stamattina». By the time the quiet sentence is asked that hour is the one now is in: a
+     * later one is the ladder's «Gelo, più intenso verso le…», which comes first. Until then such a morning said neither: the ladder's frost is a forecast and
      * falls silent once the hour freezes («the hero's number says it»), and the quiet sentence
      * took the ground frost only under an air over zero. So the coldest mornings, the ones the
      * evening had said «Gelo stanotte» of, were the only frosty ones the page did not name
