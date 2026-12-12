@@ -79,6 +79,8 @@
     <string name="headline_heat_tomorrow">Domani caldo: percepiti %1$s verso le %2$s</string>
     <string name="headline_heat_tomorrow_brief">Domani caldo, %1$s</string>
     <string name="headline_fog">Nebbia verso le %1$s</string>
+    <!-- La nebbia in arrivo a 0 °C o meno, la nebbia gelata del motore degli stati (12 dic 2026): dal quel giorno la nebbia viene prima del gelo della notte nella frase, e quando è gelata il gelo resta detto nelle sue parole. -->
+    <string name="headline_fog_freezing">Nebbia gelata verso le %1$s</string>
     <!-- Il temporale possibile del giorno (Fase 17.5): la forma breve delle card, una parte del giorno o «oggi». Mai «Temporali possibili», che è la parola di un'ora con il codice di temporale (1095). -->
     <string name="headline_storm_brief">Possibile temporale %1$s</string>
     <string name="headline_storm_brief_today">Possibile temporale oggi</string>

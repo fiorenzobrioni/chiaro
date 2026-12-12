@@ -818,6 +818,32 @@ class HeadlineEngineTest {
         assertNull(HeadlineEngine.headline(already, now))
     }
 
+    /**
+     * Fog on the way before the night's frost (12 dic 2026, the review of frost and ground frost):
+     * fog is what tonight's drive meets first, and nothing else on the page says it, where the
+     * frost has the hero's «Stanotte», tomorrow's row and the evening summary. A fog at 0 °C or
+     * under is the freezing fog it is, and keeps the frost said.
+     */
+    @Test
+    fun `fog on the way comes before the night's frost, and a freezing one says so`() {
+        // 14:00 at 3°, fog from 23:00 at 1°, the night down to −2° at 05:00.
+        val foggy = List(20) { i ->
+            when (i) {
+                9, 10 -> Hour(fog, 5, tempC = 1.0)
+                15 -> Hour(clear, 5, tempC = -2.0)
+                else -> Hour(clear, 5, tempC = 3.0)
+            }
+        }
+        val fogFirst = HeadlineEngine.headline(report(foggy), now) as Headline.Fog
+        assertEquals(now.plusHours(9), fogFirst.at)
+        assertFalse(fogFirst.freezing)
+        // Without the fog, the frost as before.
+        assertTrue(HeadlineEngine.headline(report(foggy.map { if (it.condition == fog) it.copy(condition = clear) else it }), now) is Headline.Frost)
+        // The fog at −1°, the engine's freezing fog (48): «Nebbia gelata».
+        val rime = foggy.mapIndexed { i, h -> if (i == 9 || i == 10) Hour(WeatherCondition(48), 5, tempC = -1.0) else h }
+        assertTrue((HeadlineEngine.headline(report(rime), now) as Headline.Fog).freezing)
+    }
+
     @Test
     fun `a strong wind now is the day's fact`() {
         val gusty = report(quiet(), windKph = 25.0, gustKph = 65.0)

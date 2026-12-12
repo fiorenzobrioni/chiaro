@@ -187,7 +187,11 @@ object HeadlineText {
                     else -> context.getString(R.string.headline_frost_tonight, low, t(headline.at))
                 }
             }
-            is Headline.Fog -> context.getString(R.string.headline_fog, t(headline.at))
+            // A fog at 0 °C or under says so (12 dic 2026): it comes before the night's frost now.
+            is Headline.Fog -> context.getString(
+                if (headline.freezing) R.string.headline_fog_freezing else R.string.headline_fog,
+                t(headline.at)
+            )
             is Headline.Wind -> {
                 // The bigger of the two is the number that matters; a gust under the
                 // steady wind is not a gust worth naming.

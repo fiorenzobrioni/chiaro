@@ -64,7 +64,8 @@ sections are a normal size and live here alone.
   silent the moment the air reached zero. The widgets say it as well, after the
   sky's word: «Clear, ground frost tonight», «Clear, ground frost this morning», «Mostly clear,
   frost this morning», «Clear, frost tonight». Fog, wind and rain
-  still come first, and a freezing night still says «Frost tonight, low of −2° around 07:00». Measured
+  still come first, and a freezing night still says «Frost tonight, low of −2° around 07:00», after
+  the fog on the way, which comes first and says «Freezing fog around 23:00» when it freezes. Measured
   against the ground of 27 Swiss stations: at the edge of the Po plain the air at zero caught one
   frozen night in four, this rule two in three; on a morning whose air is already at zero, the
   grass was frozen 96 to 98 times in a hundred.

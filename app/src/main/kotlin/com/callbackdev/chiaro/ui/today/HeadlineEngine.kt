@@ -186,8 +186,13 @@ sealed interface Headline {
     ) : Headline
 
 
-    /** Fog on the way inside twelve hours, while it is not foggy now. */
-    data class Fog(val at: LocalDateTime) : Headline
+    /**
+     * Fog on the way inside twelve hours, while it is not foggy now. [freezing] (12 dic 2026) is
+     * that fog at 0 °C or under, the state engine's freezing fog: «Nebbia gelata verso le 23:00».
+     * Since that day the fog comes before the night's frost on the ladder, and a freezing fog
+     * keeps the frost in the sentence in the words the hour already wears.
+     */
+    data class Fog(val at: LocalDateTime, val freezing: Boolean = false) : Headline
 
     /** The wind is strong enough to be the day's fact: the hero has no wind on it.
      * [at] null is now; otherwise the first hour of today (or of the next six) that
@@ -369,9 +374,13 @@ sealed interface Headline {
  *    storm, in the parts still ahead — after the umbrella, which names the hour rain comes,
  *    and before the heat, which a storm would break;
  * 3b. heat today (14.6, 27 Oct 2026): a feels-like of 32 °C ahead, or under way;
- * 4. frost: the night the reader is in, up to mid-morning, and once the day is behind the night
+ * 4. fog inside twelve hours, «Nebbia gelata» at 0 °C or under; before the frost since 12 dic 2026
+ *    (the review of frost and ground frost): fog is what tonight's drive meets first, and nothing
+ *    else on the page says it, where the frost has the hero's «Stanotte», tomorrow's row and the
+ *    evening summary. Measured: in the Po valley the frost covered fog on the way on one frosty
+ *    evening in five, and the fog was seen two times in three (PLANNING, «La review di gelo e brina»);
+ * 5. frost: the night the reader is in, up to mid-morning, and once the day is behind the night
  *    ahead, up to tomorrow's mid-morning;
- * 5. fog inside twelve hours;
  * 6. a strong wind now, or later today (24 set 2026, when the rows gained the wind);
  * 7. rain **possible** today — at least half, under the umbrella bar;
  * 8. rain likely **tomorrow**, once the day is behind;
@@ -568,7 +577,19 @@ object HeadlineEngine {
         // today; past them, tonight and tomorrow.
         val later = nightAhead(report, now)
 
-        // A night's frost, only as a forecast: if it is freezing now the hero says so, and in the
+        // Fog on the way, only while it is not foggy now: "Fog" is the hero's own word
+        // for the present, and the sentence is for what comes next. Before the night's frost since
+        // 12 dic 2026 (the review of frost and ground frost): fog is what tonight's drive meets
+        // first, and nothing else on the page says it, where the frost has the hero's «Stanotte»,
+        // tomorrow's row and the evening summary. A fog at 0 °C or under says so, «Nebbia gelata».
+        if (!WmoCode.isFog(current.condition.wmoCode)) {
+            val fogEnd = now.plusHours(FOG_LOOKAHEAD_HOURS)
+            ahead.firstOrNull { !it.time.isAfter(fogEnd) && WmoCode.isFog(it.condition.wmoCode) }
+                ?.let { return Headline.Fog(at = it.time, freezing = it.condition.wmoCode == WmoCode.RIME_FOG.code) }
+        }
+
+        // A night's frost, only as a forecast, after the fog on the way (12 dic 2026): if it is
+        // freezing now the hero says so, and in the
         // morning the quiet sentence too, «Gelo stamattina» (12 dic 2026, [calm]). The night the
         // reader is in first, to this morning at ten; the night ahead only once the day is behind
         // ([nightAhead]), and then to tomorrow at ten. «Now» is the hero's own number, the
@@ -593,14 +614,6 @@ object HeadlineEngine {
                     tomorrowMorning = inNight == null && !tonight
                 )
             }
-        }
-
-        // Fog on the way, only while it is not foggy now: "Fog" is the hero's own word
-        // for the present, and the sentence is for what comes next.
-        if (!WmoCode.isFog(current.condition.wmoCode)) {
-            val fogEnd = now.plusHours(FOG_LOOKAHEAD_HOURS)
-            ahead.firstOrNull { !it.time.isAfter(fogEnd) && WmoCode.isFog(it.condition.wmoCode) }
-                ?.let { return Headline.Fog(at = it.time) }
         }
 
         // The hero has no wind on it, and a gale is the day's fact whatever the sky is

@@ -826,10 +826,17 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   stanotte», sulla «Finestra» «Gelo stanotte», nel riassunto della sera «Gelo stanotte.» (o
   «Prossima pioggia …, gelo stanotte.»). Prima, con l'aria sopra zero, «Gelo stanotte, minima …»
   o «Gelo domattina, …» come oggi. Una sera sotto zero con la nebbia in arrivo: la nebbia.
-- [ ] **Da decidere: il gelo della sera sotto la nebbia in arrivo** (qui sotto, «La review di gelo
+- [x] **Da decidere: il gelo della sera sotto la nebbia in arrivo** (qui sotto, «La review di gelo
   e brina: la parola della settimana e quel che il gelo della sera copre», 12 dic 2026). Misurato:
   nella pianura padana il gradino «Gelo stanotte» copre la nebbia in arrivo in una sera di gelo su
   cinque, e la nebbia coperta c'era due volte su tre. Proposta: il gelo dopo la nebbia nella scala.
+  Deciso e fatto lo stesso giorno (qui sotto, «Il gelo dopo la nebbia, e la nebbia gelata»); il gelo
+  resta sopra l'ombrello di domani.
+- [ ] **La nebbia prima del gelo, sul telefono e dal vivo** (qui sotto, «Il gelo dopo la nebbia, e
+  la nebbia gelata», 12 dic 2026): una sera con la nebbia in arrivo e la notte che gela, la frase
+  «Nebbia verso le …» (o «Nebbia gelata verso le …» con l'aria sotto zero) e il gelo su «Stanotte»,
+  sulla riga di domani («gelo al mattino») e nel riassunto della sera; la riga di domani della
+  settimana con «gelo al mattino» dopo una notte di gelo, «brina al mattino» dopo una di brina.
 
 ### Da decidere: se e quando
 
@@ -1008,3 +1015,48 @@ DESIGN §8.1, il CHANGELOG.
 **Come è stato verificato.** `OpenDaySentenceTextTest` («Sereno tutto il giorno, gelo al
 mattino»), `TodayStateBuilderTest` (la notte a +2° è «brina», a −1° «gelo», sulla riga di domani
 sola). La misura si rifà con il comando sopra, in pochi secondi.
+
+## Il gelo dopo la nebbia, e la nebbia gelata (committente, 12 dic 2026)
+
+**La richiesta.** «Sì, metti il gelo della sera dopo la nebbia. Ma prima vorrei rivalutare se
+metterlo anche dopo la pioggia di domani. Il fatto che compare nella notifica della sera e in altri
+punti mi fa pensare che forse è meglio spostarla in basso, solo dove non copre niente di più
+importante e più probabile che si avveri. Cosa ne pensi tu onestamente, in qualità di esperto
+meteo? E per la brina pensi si possa dire la stessa cosa?»
+
+**Il gelo dopo la nebbia, fatto.** Nella scala di `HeadlineEngine.headline` la nebbia in arrivo
+(entro dodici ore, mentre adesso non c'è) viene prima del gelo della notte, nella notte in cui si è
+come in quella che viene. Il perché, dalla misura qui sopra: la nebbia è quel che la guida di
+stasera incontra per prima, e nient'altro sulla pagina la dice (solo l'icona nella striscia delle
+ore), dove il gelo ha «Stanotte −2°» sull'hero, «gelo al mattino» sulla riga di domani e «Gelo:
+ghiaccio sui vetri» nel riassunto della sera. **La nebbia gelata col suo nome**: quando l'ora della
+nebbia è a 0 °C o meno (lo stato del motore, codice 48) la frase dice «Nebbia gelata verso le 23:00»
+(«Freezing fog around 23:00»), così il gelo resta detto nelle parole che l'ora ha già: sulla misura,
+7 delle 18 nebbie coperte alle 20:30 nella pianura padana (`--frost-ladder`, la colonna «nebbia
+coperta: gelata»). Nelle altre 11 la nebbia arriva sopra zero e il gelo dopo: la frase dice la
+nebbia, e il gelo sta nelle altre tre superfici.
+
+**Il gelo sopra l'ombrello di domani, il parere dato al committente.** Non lo sposterei sotto. (1)
+Probabilità: il gelo detto è giusto il 92% delle volte (aria osservata a 0 °C o meno nella notte,
+pianura padana alle 20:30); l'ombrello è un'ora bagnata al 70% o più, e le 10 coperte su 10 della
+misura sono un campione piccolo: non è più probabile del gelo. (2) Il tempo per agire: il gelo si
+affronta stasera (coprire il parabrezza, mettere al riparo le piante, decidere di uscire prima),
+mentre la pioggia di domani la frase la dice comunque domattina, in cima alla scala («Ombrello verso
+le 14:00», il gradino 3), e stasera la dicono già la riga di domani della settimana e la riga
+«domani» del riassunto della sera. (3) Importanza: la pioggia riguarda più persone, il gelo è più
+pericoloso (il ghiaccio in strada) e più urgente la sera. Il criterio «solo dove non copre niente di
+più importante e più probabile» è giusto, e con la nebbia è soddisfatto; con l'ombrello di domani no.
+
+**La brina.** Lo stesso criterio la tiene già dove il committente la vuole: «brina stanotte», «Brina
+stamattina», «Gelo stamattina» e «gelo stanotte» sono la frase tranquilla, sotto ogni gradino, e non
+coprono niente (la nebbia, il vento, la pioggia di oggi e di domani vengono prima). È giusto così,
+anche perché la brina è meno sicura del gelo (giusta due volte su tre la sera, tre su quattro il
+mattino in Insubria). Nessun cambio.
+
+**Dove sta scritto.** `HeadlineEngine` (la scala, `Headline.Fog.freezing`), `HeadlineText`, le
+stringhe IT/EN (`headline_fog_freezing`); `tools/analyze_against_metar.py --frost-ladder` (la
+colonna della nebbia gelata); STATES §7, DESIGN §8.1, il CHANGELOG.
+
+**Come è stato verificato.** `HeadlineEngineTest` (la nebbia alle 23:00 prima del gelo delle 05:00;
+senza nebbia il gelo come prima; la nebbia a −1°, codice 48, gelata), `FrostTextTest` («Nebbia
+gelata verso le 23:00», «Nebbia verso le 23:00»); la suite intera e il lint.

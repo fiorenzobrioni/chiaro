@@ -3196,6 +3196,10 @@ def frost_ladder_report(data):
                 covered = []
                 if not fog(i) and any(fog(k) for k in range(i + 1, i + 13)):
                     covered.append("nebbia in arrivo")
+                    first_fog = next(k for k in range(i + 1, i + 13) if fog(k))
+                    t_fog = best("temperature_2m", first_fog)
+                    # The engine calls fog at 0 °C or under freezing fog (rule 5, code 48).
+                    tb["nebbia coperta: gelata"] += t_fog is not None and t_fog <= 0
                 today_rows = [k for k in range(i, len(times)) if local(k).date() == day]
                 if any((best("wind_speed_10m", k) or 0) >= LADDER_WIND_KPH for k in today_rows):
                     covered.append("vento forte")
@@ -3230,7 +3234,8 @@ def frost_ladder_report(data):
 
     print("## Il gelo della sera e quel che copre (gradino 4 sopra 5–8)\n")
     rows = ["sere", "gelo sotto un gradino più alto", "gelo detto", "copre almeno una",
-            "copre: nebbia in arrivo", "copre: vento forte", "copre: pioggia possibile oggi", "copre: ombrello domani"]
+            "copre: nebbia in arrivo", "nebbia coperta: gelata", "copre: vento forte", "copre: pioggia possibile oggi",
+            "copre: ombrello domani"]
     print("| gruppo | ora | " + " | ".join(rows) + " |")
     print("|---|---|" + "---:|" * len(rows))
     for (group, hour), tb in tables.items():

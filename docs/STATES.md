@@ -532,7 +532,14 @@ How the screens say it is §7's.
   of the days a storm comes), and from the fourth the clause has no when. Over all four parts no
   when either: «tutto il giorno» would read as a storm all day.
 - **The morning's frost is said in the quiet evening's sentence** (Fase 19.3, 1–2 Dec 2026,
-  committente; §6). Where the air itself freezes, Today's sentence keeps its frost rung
+  committente; §6). Where the air itself freezes, Today's sentence keeps its frost rung, **after
+  the fog on the way** since 12 Dec 2026 (committente): fog is what tonight's drive meets first and
+  nothing else on the page says it, where the frost has the hero's «Stanotte», tomorrow's row and
+  the evening summary; in the Po valley the frost covered fog on one frosty evening in five
+  (`tools/analyze_against_metar.py --frost-ladder`, winter 2025-26: 18 of 98 at 20:30, the fog seen
+  12 times), and a fog at 0 °C or under says so, «Nebbia gelata verso le 23:00» (7 of the 18).
+  Tomorrow's umbrella stays under the frost: the evening is when the frost is acted on, and the
+  umbrella is the morning's first rung the next day, besides tomorrow's row and the summary's line
   (since 9 Dec 2026, committente: the night ahead only from the day's peak and midday, «Gelo
   stanotte, minima… verso le…» for a low by the hour after the dawn, the night the hero's «Stanotte»
   counts (10 Dec 2026, `Tonight.inNight`), «Gelo, più intenso verso le…» in the night the
