@@ -296,6 +296,24 @@ sealed interface Headline {
              * the night the rule is measured on.
              */
             data object Frost : Warmth
+
+            /**
+             * Past today's peak, on an evening that already freezes — the hero's own number at
+             * 0 °C or under — and a night whose air freezes too (committente, 12 dic 2026):
+             * «gelo stanotte», in [Frost]'s place and with its rules. The ladder's «Gelo
+             * stanotte» is a forecast and falls silent once the air freezes now («the hero's
+             * number says it»), so the coldest evenings were the only frosty ones the sentence
+             * and the cards did not name (Cavenago, 12 dic 2026: «Gelo domattina, minima −1°
+             * verso le 09:00» until 20:30, then «Prossima pioggia giovedì» and «Sereno» from
+             * 21:30, under air at 0°). A half of the quiet sentence, not a rung: the fog, the
+             * wind and tomorrow's umbrella keep their place, and in a cold spell it never
+             * takes the line from them. No number and no hour: from sunset the hero prints the
+             * night's low already, and what a reader does with it is the same at every hour.
+             * Counted on the frost archive at 20:30 in winter: at most 5% of the evenings in
+             * Insubria, 13% in the valleys, 21% on the Swiss plateau, the night freezing on
+             * 97 to 100 of a hundred of them.
+             */
+            data object Freeze : Warmth
         }
     }
 
@@ -803,7 +821,9 @@ object HeadlineEngine {
         val later = nightAhead(report, now)
         // The ground frost still to say (19.3): of the night the reader is in until its morning
         // ends, of the night ahead after. In the evening a night whose air freezes is the
-        // ladder's «Gelo stanotte», and the quiet sentence leaves it. In the morning the ladder
+        // ladder's «Gelo stanotte», and the quiet sentence leaves it, until the air freezes now:
+        // then the ladder falls silent and the quiet sentence says «gelo stanotte» (12 dic 2026,
+        // [Headline.Calm.Warmth.Freeze]). In the morning the ladder
         // has said «Gelo, più intenso verso le…» while the hour was over zero, and falls silent
         // once it freezes: from then the quiet sentence says it, «Gelo stamattina» (12 dic 2026).
         val frost = MorningFrost.ahead(hours, now)
@@ -835,8 +855,16 @@ object HeadlineEngine {
                 // 9 dic 2026), «brina stanotte» also when it is on the ground already. The frost
                 // of the night the reader is in, after midnight, is the sentence's first half
                 // (below, 10 dic 2026), and a flat morning's warmth is nothing.
-                frost?.takeUnless { it.airFreezes }?.takeIf { later }
-                    ?.let { Headline.Calm.Warmth.Frost }
+                frost?.takeIf { later }
+                    ?.let { night ->
+                        when {
+                            !night.airFreezes -> Headline.Calm.Warmth.Frost
+                            // Freezing now (12 dic 2026): the ladder's frost has fallen silent.
+                            // Over zero now, its «Gelo stanotte» has said the night already.
+                            report.current.tempC <= FROST_C -> Headline.Calm.Warmth.Freeze
+                            else -> null
+                        }
+                    }
                     ?: report.daily.takeIf { later }?.takeUnless { tomorrowShown }
                         ?.firstOrNull { it.date == today.plusDays(1) }
                         ?.let { Headline.Calm.Warmth.Tomorrow(lowC = it.lowC, highC = it.highC) }

@@ -820,6 +820,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   gelato, «Brina stamattina»; dopo l'ultima ora gelata (alle 10:00 al più) la frase di prima. Un
   mattino di brina di un cielo solo con la pioggia nei giorni dopo: «Brina stamattina, prossima
   pioggia …». Il pomeriggio sotto zero resta al numero.
+- [ ] **«Gelo stanotte» della sera che gela già, sul telefono e dal vivo** (qui sotto, «Gelo
+  stanotte: la sera che gela già», 12 dic 2026). Una sera con l'hero a 0° o meno e la notte che
+  gela: sull'hero «…, gelo stanotte» in fondo alla frase tranquilla, sulle card «Sereno, gelo
+  stanotte», sulla «Finestra» «Gelo stanotte», nel riassunto della sera «Gelo stanotte.» (o
+  «Prossima pioggia …, gelo stanotte.»). Prima, con l'aria sopra zero, «Gelo stanotte, minima …»
+  o «Gelo domattina, …» come oggi. Una sera sotto zero con la nebbia in arrivo: la nebbia.
 
 ### Da decidere: se e quando
 
@@ -853,3 +859,63 @@ forma che sta in una riga», «Il widget «Le prossime ore» va via».
 ---
 
 ## Registro dal 12 dic 2026, dopo l'archivio 22
+
+## Gelo stanotte: la sera che gela già (committente, 12 dic 2026)
+
+**La richiesta.** Nella review della PR #226 era emersa una lacuna che c'era già: la sera con
+l'aria già sotto zero il gradino «Gelo stanotte» tace, per la stessa regola che taceva il mattino
+(«se gela adesso lo dice il numero»). Il committente: un esempio reale e un parere onesto, se
+aggiunge valore o se gelo e brina diventano «troppo invadenti»; poi, deciso: «Sì, apri la PR con
+"gelo stanotte" nella frase tranquilla. L'importante è che siano equilibrate le info visualizzate
+e non sbilanciate su alcune condizioni particolari».
+
+**L'esempio reale.** Cavenago, 12 dic 2026, la previsione delle 07:52 passata per il mapper e il
+motore veri: «Gelo domattina, minima −1° verso le 09:00» (card «Gelo domattina, −1°») dalle 16:30
+alle 20:30; alle 21:30, con l'aria a 0,0°, «Prossima pioggia giovedì» e sulle card «Sereno», fino
+a notte. Sull'hero restava «Stanotte −1°»; sulle card niente, che di sera stampano la minima di
+oggi. Nell'archivio della brina (inverno, alle 20:30) la frase taceva così in 24 sere in Insubria
+(contro 47 in cui lo diceva), 72 nelle valli (contro 59), 224 sull'altopiano (contro 235), e la
+notte ha gelato davvero in 24 su 24, 69 su 72, 221 su 224.
+
+**Il parere, che ha cambiato la proposta.** Far parlare il gradino anche quando gela già: no.
+Nella scala il gelo sta sopra la nebbia in arrivo, il vento e l'ombrello di domani, e nelle sere
+già sotto zero li avrebbe tolti (le sere fredde di nebbia gelata in pianura padana sono frequenti;
+quante non si conta, l'archivio non ha né nebbia né pioggia); nei periodi freddi lo avrebbe detto
+ogni sera (Chur, cinque sere di fila fra −5° e −8° già alle 20:30) sotto un hero che stampa
+«Stanotte −8°»; e avrebbe detto l'ora di un minimo che spesso era adesso (Vaduz, Aigle). Al suo
+posto «gelo stanotte» come **seconda metà della frase tranquilla**, nel posto di «brina stanotte»:
+detto solo dove la frase non ha altro da dire, senza numero e senza ora. Il valore è più piccolo di
+«Gelo stamattina», e sta soprattutto sulle card.
+
+**La domanda: gelo e brina sempre in fondo alla frase, senza togliere niente?** La risposta data
+al committente: no, come regola generale. (1) Lo spazio: sulle card c'è posto per la parola del
+cielo e una proposizione, e dal 7 dic 2026 la frase intera vince su massima e minima, che
+uscirebbero; la riga chiusa del riassunto è una riga sola, e una frase di tre proposizioni non ci
+entra, così la forma breve toglierebbe comunque o il gelo o l'altro fatto. (2) La lettura: l'ordine
+della frase è la sua priorità, e un gelo in coda a «Ombrello verso le 15:00, schiarisce dopo le
+18:00» si legge come un'aggiunta e allunga la frase proprio nei giorni con più da dire. (3) Dove
+le due cose insieme contano davvero (la nebbia che gela, la pioggia sul suolo gelato) meritano
+parole loro, non una somma. Si può riguardare dopo le prove sul telefono, se un caso vero manca.
+
+**La decisione.** `Headline.Calm.Warmth.Freeze`, «gelo stanotte» («frost tonight»): dal picco del
+giorno e da mezzogiorno, quando il numero dell'hero è a 0 °C o meno e l'aria della notte gela anche
+nelle ore; sull'hero «Prossima pioggia giovedì, gelo stanotte», sulle card «Sereno, gelo stanotte»,
+sulla «Finestra» «Gelo stanotte», nel riassunto della sera. Con l'aria sopra zero resta il gradino
+(«Gelo stanotte, minima …», «Gelo domattina, …»); con l'hero sotto zero e le ore della notte sopra,
+sotto un cielo sereno e calmo, «brina stanotte». Il pomeriggio sotto zero, prima del picco, resta
+al numero. Cambia, per la sera, la regola «se gela adesso lo dice il numero» (archivio 21, «La
+frase del mattino e il gelo della sera»; archivio 22, «Gelo stamattina: il mattino che gela non
+tace più»), nella forma della frase tranquilla e non della scala.
+
+**Dove sta scritto.** `HeadlineEngine` (`calm`, `Headline.Calm.Warmth.Freeze`), `HeadlineText`
+(`calm`, `frostRes`), le stringhe IT/EN (`headline_calm_freeze_tonight`, la guida «La frase»);
+STATES §7, DESIGN §8.1 (la riga della brina), VISION §3, il CHANGELOG.
+
+**Come è stato verificato.** `HeadlineEngineTest` (la sera sotto zero: il gradino tace e la frase
+tranquilla dice il gelo, anche dal tramonto; sopra zero il gradino come prima; la nebbia in arrivo
+prima; l'hero sotto zero sopra una notte che resta sopra zero, al sereno, «brina stanotte»),
+`CalmTextTest` (IT), `WindowWeatherTest` (EN, card e «Finestra»), `AlertNotifierTest` (il
+riassunto della sera, sotto e sopra zero). La sera di Cavenago ripassata col codice nuovo: «Gelo
+domattina, minima −1° verso le 09:00» fino alle 20:30, «Prossima pioggia giovedì, gelo stanotte» e
+«Sereno, gelo stanotte» dalle 21:30; una sera sotto zero con la nebbia alle 23:00 dice «Nebbia
+verso le 23:00». Le immagini del README non cambiano: la registrazione di Milano è un mattino.

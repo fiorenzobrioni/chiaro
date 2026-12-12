@@ -98,6 +98,18 @@ class CalmTextTest {
         assertEquals("Sereno, qualche goccia in serata", text(wet.sayingNow(WmoCode.CLEAR.code), brief = true))
     }
 
+    /** An evening that already freezes (committente, 12 dic 2026): «gelo stanotte», in the ground
+     * frost's place, on the hero, the cards and the summary. */
+    @Test
+    fun `an evening that already freezes says the frost`() {
+        val rain = Headline.Calm.Dry.Until(sunday, 2, Headline.Falling.RAIN)
+        val evening = Headline.Calm(rain, Headline.Calm.Warmth.Freeze)
+        assertEquals("Prossima pioggia domenica, gelo stanotte", text(evening))
+        assertEquals("Gelo stanotte", text(Headline.Calm(null, Headline.Calm.Warmth.Freeze)))
+        assertEquals("Sereno, gelo stanotte", text(evening.sayingNow(WmoCode.CLEAR.code), brief = true))
+        assertEquals("Gelo stanotte", text(evening, brief = true))
+    }
+
     /** A morning whose air freezes too (committente, 12 dic 2026): «Gelo stamattina», in the
      * ground frost's place and with its halves, on the hero, the cards and the summary. */
     @Test
