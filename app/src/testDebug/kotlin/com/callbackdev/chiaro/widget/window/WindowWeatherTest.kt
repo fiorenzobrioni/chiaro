@@ -162,5 +162,11 @@ class WindowWeatherTest {
         assertEquals("Frost this morning", headline(app, freezing, model.settings.units))
         val weather = model.copy(content = frosty, look = model.look.copy(windowWeather = true))
         assertEquals("Ground frost tonight", WindowText.caption(app, weather, night = true, at = Instant.now()))
+        // An evening that already freezes (12 dic 2026): the frost, in the same places.
+        val evening = frosty.copy(headline = Headline.Calm(Headline.Calm.Dry.Days(7), Headline.Calm.Warmth.Freeze))
+        assertEquals("$word, frost tonight", sentence(app, evening, model.settings.units))
+        assertEquals("Frost tonight", headline(app, evening, model.settings.units))
+        val freezingWindow = model.copy(content = evening, look = model.look.copy(windowWeather = true))
+        assertEquals("Frost tonight", WindowText.caption(app, freezingWindow, night = true, at = Instant.now()))
     }
 }

@@ -250,13 +250,14 @@ object HeadlineText {
         )
     }
 
-    /** The quiet day's ground frost in words: this morning's or tonight's, and this morning's
-     * frost of the air when it freezes too (12 dic 2026), «Gelo stamattina». */
+    /** The quiet day's ground frost in words: this morning's or tonight's, and the frost of the
+     * air when it freezes too (12 dic 2026), «Gelo stamattina», «Gelo stanotte». */
     @StringRes
     private fun frostRes(headline: Headline.Calm): Int? = when {
         headline.morningFrost && headline.airFreezes -> R.string.headline_calm_freeze_morning
         headline.morningFrost -> R.string.headline_calm_frost_morning
         headline.warmth is Headline.Calm.Warmth.Frost -> R.string.headline_calm_frost_tonight
+        headline.warmth is Headline.Calm.Warmth.Freeze -> R.string.headline_calm_freeze_tonight
         else -> null
     }
 
@@ -425,6 +426,8 @@ object HeadlineText {
                 context.getString(R.string.headline_tomorrow_range, deg(w.lowC), deg(w.highC))
             // The ground frost (19.3), in the evening's second half: «brina stanotte».
             is Headline.Calm.Warmth.Frost -> context.getString(R.string.headline_calm_frost_tonight)
+            // An evening that already freezes (12 dic 2026): «gelo stanotte», in the same place.
+            is Headline.Calm.Warmth.Freeze -> context.getString(R.string.headline_calm_freeze_tonight)
         }
         fun pair(first: String?, second: String?): String? = when {
             first != null && second != null -> context.getString(

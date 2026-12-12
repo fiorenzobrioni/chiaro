@@ -1334,3 +1334,69 @@ per nome e leggere dal punto giusto. Il registro del periodo corrente non c'è: 
 - L1070: Il gelo: l'ora dopo l'alba e il picco del giorno intero (committente, 10 dic 2026)
 - L1153: Le parole del gelo, la brina del mattino e la brina sulle card (committente, 10 dic 2026)
 - L1226: Le due scelte lasciate al committente: sempre «brina stanotte», e il cambio dopo la brina (committente, 10 dic 2026)
+
+## [22-dicembre-10-12.md](22-dicembre-10-12.md): PLANNING, archivio 22: 10-12 dicembre 2026: l'ambiente di compilazione al livello del giorno, le icone di Chiaro, «A colpo d'occhio» di una riga, e «Gelo stamattina»
+
+- L19: La CI che cade e passa al rilancio (committente, 10 dic 2026)
+- L87: L'ambiente di compilazione al livello del giorno, passo 1: Gradle, AGP 9, Kotlin (committente, 10 dic 2026)
+- L127: L'ambiente di compilazione al livello del giorno, passo 2: le librerie, Robolectric, targetSdk 37 (committente, 10 dic 2026)
+- L187: Dopo l'ambiente nuovo: il controllo del codice, e i test sull'immagine di Android 17 (committente, 10 dic 2026)
+- L250: WorkManager 2.12 e la pulizia dopo l'ambiente nuovo (committente, 10 dic 2026)
+- L297: OkHttp 5 e Retrofit 3 (committente, 10 dic 2026)
+- L326: I test di Compose sulle regole v2 (committente, 10 dic 2026)
+- L347: Il campo dei segnaposto sul campo con lo stato (committente, 10 dic 2026)
+- L394: Le prove sul telefono dopo il controllo (committente, 11 dic 2026)
+- L414: I test sull'immagine di Android 17 (committente, 11 dic 2026)
+  - L421: Cosa è cambiato
+  - L449: Come è stato verificato
+  - L456: Cosa resta
+- L465: Material 3 1.5: le righe, i fogli a metà, lo scorrimento (committente, 11 dic 2026)
+  - L479: Cosa è cambiato
+  - L513: Le immagini, prima e dopo
+  - L527: Come è stato verificato
+  - L534: Gli avvisi del compilatore
+- L539: Le icone di Chiaro, la prova: le 28 condizioni (committente, 11 dic 2026)
+  - L549: La famiglia
+  - L566: Cosa è cambiato
+  - L588: Le misure
+  - L610: Cosa non è stato fatto, e perché
+  - L624: Il contorno, un tracciato a parte
+  - L635: Come è stato verificato
+- L650: Le icone di Chiaro: tutta la famiglia (committente, 11 dic 2026)
+  - L659: L'inventario
+  - L676: Cosa è cambiato
+  - L697: La barra in basso
+  - L713: Le misure
+  - L721: Le immagini del README
+  - L727: Come è stato verificato
+  - L735: Cosa resta
+- L745: Le icone di Chiaro: la famiglia di prima esce dal repo (committente, 11 dic 2026)
+  - L752: Cosa è uscito
+  - L776: Le chiavi di `ChiaroIcons`
+  - L785: Quel che il passo ha trovato, e non ha cambiato
+  - L814: I documenti
+  - L825: Il fermo durante lo scorrimento (committente, lo stesso giorno)
+  - L856: Le immagini del README
+  - L868: Come è stato verificato
+  - L880: Cosa resta
+- L888: Le icone di Chiaro: la revisione delle dimensioni (committente, 11 dic 2026)
+  - L897: Lo «zoom» di prima, e cosa ne è rimasto
+  - L910: Cosa misuravano i disegni
+  - L933: Cosa è cambiato nei disegni
+  - L951: Nell'app: i gradini restano
+  - L961: Nei widget: più grandi dove la card aveva il posto
+  - L1002: Quel che ho guardato e lasciato
+  - L1014: Le immagini del README
+  - L1025: Come è stato verificato
+  - L1043: Cosa resta
+- L1053: Il cielo resta fermo mentre la pagina scorre (committente, 11 dic 2026)
+- L1069: I segni della famiglia nella griglia dei dettagli (committente, 11 dic 2026)
+- L1127: Il sole dell'icona dell'app nella luce della famiglia (committente, 11 dic 2026)
+- L1168: «A colpo d'occhio» di una riga: il disegno alto quanto la riga, il numero sopra il luogo (committente, 11 dic 2026)
+  - L1178: Cosa ho trovato, e dove non ero d'accordo
+  - L1198: Cosa cambia, e di quali sue decisioni
+  - L1232: Quel che ho deciso io dentro la variante, da dire
+  - L1252: Come è stato verificato
+  - L1266: Cosa resta
+- L1272: Gelo stamattina: il mattino che gela non tace più (committente, 12 dic 2026)
+- L1370: Gelo stamattina: «adesso» è il numero dell'hero (committente, 12 dic 2026)

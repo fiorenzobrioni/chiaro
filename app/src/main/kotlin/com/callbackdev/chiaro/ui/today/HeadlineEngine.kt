@@ -296,6 +296,30 @@ sealed interface Headline {
              * the night the rule is measured on.
              */
             data object Frost : Warmth
+
+            /**
+             * From sunset, on an evening that already freezes — the hero's own number at 0 °C or
+             * under — and a night whose air freezes too (committente, 12 dic 2026):
+             * «gelo stanotte», in [Frost]'s place and with its rules. The ladder's «Gelo
+             * stanotte» is a forecast and falls silent once the air freezes now («the hero's
+             * number says it»), so the coldest evenings were the only frosty ones the sentence
+             * and the cards did not name (Cavenago, 12 dic 2026: «Gelo domattina, minima −1°
+             * verso le 09:00» until 20:30, then «Prossima pioggia giovedì» and «Sereno» from
+             * 21:30, under air at 0°). A half of the quiet sentence, not a rung: the fog, the
+             * wind and tomorrow's umbrella keep their place, and in a cold spell it never
+             * takes the line from them. No number and no hour: from sunset the hero prints the
+             * night's low already, and what a reader does with it is the same at every hour.
+             * Counted on the frost archive at 20:30 in winter: at most 5% of the evenings in
+             * Insubria, 13% in the valleys, 21% on the Swiss plateau, the night's air observed
+             * at 0 °C or under on 96 to 100 of a hundred of them. Said only when an hour of the
+             * night after this one freezes too: an evening at −0.3° that a front takes over
+             * zero is no frosty night. Not before sunset (the review of PR #227): a freezing
+             * afternoon, an ice day in a valley, is the hero's number, and tomorrow's range keeps
+             * the second half, the one line that says how cold the night goes and whether
+             * tomorrow thaws; from sunset the hero prints it. Counted on the archive, such an
+             * afternoon is no day in Insubria and one winter day in twelve in the valleys.
+             */
+            data object Freeze : Warmth
         }
     }
 
@@ -662,6 +686,16 @@ object HeadlineEngine {
         !now.toLocalTime().isBefore(LATER_FROM) && !dayAhead(report, now)
 
     /**
+     * Whether [now] is past today's sunset at the place (12 dic 2026, «gelo stanotte»): the hour the
+     * hero turns to «Stanotte … · domani …». A day with no sunset counts as evening: in the polar
+     * night the sun never rises, and a polar day's freezing evening is no case to plan for.
+     */
+    private fun afterSunset(report: WeatherReport, now: LocalDateTime): Boolean {
+        val sunset = SkyAlmanac.solarDay(now.toLocalDate(), report.zone(), report.location.coordinates).sunset
+        return sunset == null || !now.atZone(report.zone()).toInstant().isBefore(sunset)
+    }
+
+    /**
      * Whether [hour] is still the night's: on the evening of [today], or up to the hour after its
      * own dawn (the place's sunrise; a day with none is all night or all day, and freezes only in
      * the first). The hour after the dawn is the night's since 10 dic 2026 ([Tonight.inNight]): a
@@ -803,11 +837,17 @@ object HeadlineEngine {
         val later = nightAhead(report, now)
         // The ground frost still to say (19.3): of the night the reader is in until its morning
         // ends, of the night ahead after. In the evening a night whose air freezes is the
-        // ladder's «Gelo stanotte», and the quiet sentence leaves it. In the morning the ladder
+        // ladder's «Gelo stanotte», and the quiet sentence leaves it, until the air freezes now:
+        // then the ladder falls silent and the quiet sentence says «gelo stanotte» (12 dic 2026,
+        // [Headline.Calm.Warmth.Freeze]). In the morning the ladder
         // has said «Gelo, più intenso verso le…» while the hour was over zero, and falls silent
         // once it freezes: from then the quiet sentence says it, «Gelo stamattina» (12 dic 2026).
         val frost = MorningFrost.ahead(hours, now)
         val thisMorning = now.toLocalTime().isBefore(MorningFrost.MORNING)
+        // Whether the night ahead's air freezes in an hour after the one now is in (12 dic 2026),
+        // to its morning at ten: «gelo stanotte» is said of the night, not of this hour alone.
+        val nightEnd = MorningFrost.nextMorning(now).atTime(MorningFrost.MORNING)
+        val nightFreezesLater = hours.drop(1).any { it.time.isBefore(nightEnd) && it.tempC <= FROST_C }
         // Whether this morning's air freezes (12 dic 2026): the hero's own number for now, the
         // `current` block, which the ladder's frost reads too, or an hour left of the morning. Not
         // the row of the hour now is in, up to 59 minutes older: around zero the two part, and
@@ -835,8 +875,23 @@ object HeadlineEngine {
                 // 9 dic 2026), «brina stanotte» also when it is on the ground already. The frost
                 // of the night the reader is in, after midnight, is the sentence's first half
                 // (below, 10 dic 2026), and a flat morning's warmth is nothing.
-                frost?.takeUnless { it.airFreezes }?.takeIf { later }
-                    ?.let { Headline.Calm.Warmth.Frost }
+                frost?.takeIf { later }
+                    ?.let { night ->
+                        when {
+                            !night.airFreezes -> Headline.Calm.Warmth.Frost
+                            // Freezing now (12 dic 2026): the ladder's frost has fallen silent.
+                            // Over zero now, its «Gelo stanotte» has said the night already. And
+                            // an hour of the night after this one freezes too: an evening at −0.3°
+                            // under a front that takes the night over zero is no frosty night.
+                            // From sunset only (the review of PR #227): before it a freezing
+                            // afternoon is the hero's number, and tomorrow's range keeps its place,
+                            // the one line that says how cold the night goes and whether tomorrow
+                            // thaws; from sunset the hero prints that range itself ([Tonight]).
+                            report.current.tempC <= FROST_C && nightFreezesLater && afterSunset(report, now) ->
+                                Headline.Calm.Warmth.Freeze
+                            else -> null
+                        }
+                    }
                     ?: report.daily.takeIf { later }?.takeUnless { tomorrowShown }
                         ?.firstOrNull { it.date == today.plusDays(1) }
                         ?.let { Headline.Calm.Warmth.Tomorrow(lowC = it.lowC, highC = it.highC) }

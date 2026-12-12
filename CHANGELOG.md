@@ -58,9 +58,11 @@ sections are a normal size and live here alone.
   «Ground frost this morning, next rain tomorrow», «Ground frost this morning, high of 8° around
   13:00». A morning whose air freezes too opens with «Frost this morning» («Gelo stamattina»)
   in the same way: until now the coldest mornings said nothing, the frost being only the big
-  number. The widgets say it as well, after the
+  number. So does an evening that already freezes, at the end of its quiet sentence: «Next rain
+  Thursday, frost tonight» («Prossima pioggia giovedì, gelo stanotte»), where it used to fall
+  silent the moment the air reached zero. The widgets say it as well, after the
   sky's word: «Clear, ground frost tonight», «Clear, ground frost this morning», «Mostly clear,
-  frost this morning». Fog, wind and rain
+  frost this morning», «Clear, frost tonight». Fog, wind and rain
   still come first, and a freezing night still says «Frost tonight, low of −2° around 07:00». Measured
   against the ground of 27 Swiss stations: at the edge of the Po plain the air at zero caught one
   frozen night in four, this rule two in three; on a morning whose air is already at zero, the

@@ -420,6 +420,47 @@ class HeadlineEngineTest {
     }
 
     /**
+     * An evening that already freezes (committente, 12 dic 2026): the ladder's «Gelo stanotte» is a
+     * forecast and falls silent, and the quiet sentence says «gelo stanotte» in the ground frost's
+     * place. Cavenago on 12 dic 2026: from 21:30, at 0°, «Prossima pioggia giovedì» and «Sereno».
+     */
+    @Test
+    fun `an evening that already freezes says the frost in the quiet sentence`() {
+        val evening = at(9, 21, 30)
+        // From 21:00 at −0.5° and colder through the night: Cavenago's evening of 9 dic 2026, colder.
+        val freezing = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = if (i >= 14) minOf(t - 2.5, -0.5) else t) }
+        val report = cavenago(evening, freezing)
+        assertNull(HeadlineEngine.headline(report, evening))
+        assertEquals(Headline.Calm.Warmth.Freeze, HeadlineEngine.calm(report, evening)?.warmth)
+        // From sunset the hero prints tomorrow's high: the frost stays, which is no number.
+        assertEquals(Headline.Calm.Warmth.Freeze, HeadlineEngine.calm(report, evening, tomorrowShown = true)?.warmth)
+        // Over zero now, the ladder's «Gelo stanotte» says the night, as before.
+        val mild = report.copy(current = report.current.copy(tempC = 0.5))
+        assertTrue(HeadlineEngine.headline(mild, evening) is Headline.Frost)
+        // Fog on the way keeps its place: the frost is the quiet sentence's, never a rung.
+        val foggy = freezing.mapIndexed { i, h -> if (i == 16) Hour(fog, 5, tempC = h.tempC) else h }
+        assertTrue(HeadlineEngine.headline(cavenago(evening, foggy), evening) is Headline.Fog)
+        // A freezing afternoon past its peak is the hero's number until sunset (the review of PR
+        // #227): tomorrow's range keeps its place; from sunset, the frost.
+        val iceDay = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = if (i >= 8) -0.5 - i * 0.1 else t) }
+        val afternoon = at(9, 15, 30)
+        assertNull(HeadlineEngine.headline(cavenago(afternoon, iceDay), afternoon))
+        assertFalse(HeadlineEngine.calm(cavenago(afternoon, iceDay), afternoon)?.warmth is Headline.Calm.Warmth.Freeze)
+        val dusk = at(9, 17, 30)
+        assertEquals(Headline.Calm.Warmth.Freeze, HeadlineEngine.calm(cavenago(dusk, iceDay), dusk)?.warmth)
+        // Freezing now over a night a front takes over zero: no «gelo stanotte» of a night that
+        // thaws. 0.6° after −0.3° keeps the day's peak behind.
+        val front = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = if (i == 14) -0.3 else if (i > 14) 0.6 else t) }
+        assertNull(HeadlineEngine.headline(cavenago(evening, front), evening))
+        assertFalse(HeadlineEngine.calm(cavenago(evening, front), evening)?.warmth is Headline.Calm.Warmth.Freeze)
+        // A hero at −0.3° over a night the rows keep at +0.4° is no frost of the air: under a clear
+        // calm sky the ground's, «brina stanotte».
+        val overZero = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = if (i >= 14) 0.4 else t) }
+        val clearCalm = clearAndCalm(cavenago(evening, overZero))
+        assertEquals(Headline.Calm.Warmth.Frost, HeadlineEngine.calm(clearCalm.copy(current = clearCalm.current.copy(tempC = -0.3)), evening)?.warmth)
+    }
+
+    /**
      * Whether the morning freezes now is the hero's own number, the `current` block, and not the
      * row of the hour (12 dic 2026, the review of PR #226): around zero the two part, and the
      * sentence said «Gelo stamattina» under a hero at 1°.
