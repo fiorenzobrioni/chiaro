@@ -4711,7 +4711,8 @@ notification to remove. What changed is **when** they speak:
   Ministero della Salute's bulletins (three levels, 27 cities) stay out: no open feed per city.
 - **The ground frost is the quiet evening's second half** (Fase 19.3, 1–2 Dec 2026, committente;
   `docs/STATES.md` §6 and §7): where the air itself freezes the Today sentence keeps the frost,
-  after the fog on the way since 12 Dec 2026, «Nebbia gelata verso le 23:00» when that fog freezes
+  and since 12 Dec 2026 says the fog on the way first when it comes before the air starts to freeze
+  («Nebbia gelata verso le 23:00» when that fog freezes, which says the frost too)
   (since 9 Dec 2026 «Gelo stanotte, minima −2° verso le 07:00» from the day's peak; since 10 Dec
   2026 «Gelo, più intenso verso le 07:00» in the night the reader is in, where «Gelo verso le
   07:00» read as the hour it starts, and «Gelo domattina, minima −1° verso le 09:00» for a

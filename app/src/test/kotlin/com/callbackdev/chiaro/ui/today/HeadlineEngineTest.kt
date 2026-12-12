@@ -842,6 +842,36 @@ class HeadlineEngineTest {
         // The fog at −1°, the engine's freezing fog (48): «Nebbia gelata».
         val rime = foggy.mapIndexed { i, h -> if (i == 9 || i == 10) Hour(WeatherCondition(48), 5, tempC = -1.0) else h }
         assertTrue((HeadlineEngine.headline(report(rime), now) as Headline.Fog).freezing)
+        // What comes first first, read at 20:00: a fog at 06:00 after the air starts to freeze at
+        // 04:00 leaves the frost the line; a fog at 03:00, before it, takes it.
+        val evening = now.withHour(20)
+        fun night(fogAt: Int) = List(16) { i ->
+            when (i) {
+                fogAt -> Hour(fog, 5, tempC = 1.0)
+                8 -> Hour(clear, 5, tempC = -0.5)
+                9 -> Hour(clear, 5, tempC = -2.0)
+                else -> Hour(clear, 5, tempC = 3.0)
+            }
+        }
+        assertTrue(HeadlineEngine.headline(report(night(fogAt = 10), start = evening), evening) is Headline.Frost)
+        assertTrue(HeadlineEngine.headline(report(night(fogAt = 7), start = evening), evening) is Headline.Fog)
+    }
+
+    /** The morning the reader is in (12 dic 2026): a frost at eight is met before a fog at six
+     * in the evening, ten hours on, which the twelve hours of the fog's horizon reach. */
+    @Test
+    fun `a morning's frost keeps the line over the evening's fog`() {
+        val morning = at(9, 7, 30)
+        // +0.5° now, −1° at eight, fog from 18:00 on the 9th.
+        val hours = cavenagoTemps.mapIndexed { i, t ->
+            when (i) {
+                0 -> Hour(clear, 5, tempC = 0.5)
+                1 -> Hour(clear, 5, tempC = -1.0)
+                11, 12 -> Hour(fog, 5, tempC = t)
+                else -> Hour(clear, 5, tempC = t)
+            }
+        }
+        assertTrue(HeadlineEngine.headline(cavenago(morning, hours), morning) is Headline.Frost)
     }
 
     @Test

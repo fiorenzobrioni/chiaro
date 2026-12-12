@@ -3107,11 +3107,14 @@ LADDER_WIND_KPH = 39.0
 
 
 def frost_ladder_report(data):
-    """The evening's frost rung against what it covers (12 dic 2026, PLANNING, «Gelo stanotte: la
-    sera che gela già», the review of the frost and ground frost). The ladder says «Gelo stanotte,
-    minima…» (rung 4) when the hour is over zero and the night to ten the next morning freezes;
-    under it, and so unsaid that evening, the fog on the way within twelve hours (5), a strong wind
-    later today (6), rain possible today (7) and tomorrow's umbrella (8). Read at 18:30, 20:30 and
+    """The evening's frost rung against what it covers (12 dic 2026, PLANNING, «La review di gelo e
+    brina», «Il gelo dopo la nebbia»). Until that day the ladder said «Gelo stanotte, minima…»
+    (rung 4) when the hour is over zero and the night to ten the next morning freezes, and under
+    it, unsaid that evening, the fog on the way within twelve hours (5), a strong wind later today
+    (6), rain possible today (7) and tomorrow's umbrella (8). Since then the fog and the frost are
+    said in the order they come: «prima del gelo» counts the covered fogs that come before the air
+    starts to freeze, or freezing ones (which say the frost too) by the night's coldest hour: the
+    ones the sentence now says first («detta prima»). Read at 18:30, 20:30 and
     22:30 local on the day-one forecast, as `HeadlineEngine` reads it: the air of the hour's row,
     the fog of the two models' votes (rule 5, `votes_fog_now`), the umbrella a wet hour at 70% or
     more, rain possible an hour at 50% or more. Evenings whose ladder speaks before the frost (wet
@@ -3200,6 +3203,12 @@ def frost_ladder_report(data):
                     t_fog = best("temperature_2m", first_fog)
                     # The engine calls fog at 0 °C or under freezing fog (rule 5, code 48).
                     tb["nebbia coperta: gelata"] += t_fog is not None and t_fog <= 0
+                    # Since 12 dic 2026 the fog is said first only when it comes before the air
+                    # starts to freeze: what comes first first.
+                    frost_starts = next(k for k in night if best("temperature_2m", k) <= 0)
+                    coldest = min(night, key=lambda k: best("temperature_2m", k))
+                    freezing = t_fog is not None and t_fog <= 0
+                    tb["nebbia coperta: detta prima"] += first_fog <= frost_starts or (freezing and first_fog <= coldest)
                 today_rows = [k for k in range(i, len(times)) if local(k).date() == day]
                 if any((best("wind_speed_10m", k) or 0) >= LADDER_WIND_KPH for k in today_rows):
                     covered.append("vento forte")
@@ -3232,10 +3241,10 @@ def frost_ladder_report(data):
                         tb["ombrello coperto: pioggia vista"] += any(wets)
             day += dt.timedelta(days=1)
 
-    print("## Il gelo della sera e quel che copre (gradino 4 sopra 5–8)\n")
+    print("## Il gelo della sera e quel che copriva (nell'ordine fino al 12 dic 2026, il gelo sopra la nebbia)\n")
     rows = ["sere", "gelo sotto un gradino più alto", "gelo detto", "copre almeno una",
-            "copre: nebbia in arrivo", "nebbia coperta: gelata", "copre: vento forte", "copre: pioggia possibile oggi",
-            "copre: ombrello domani"]
+            "copre: nebbia in arrivo", "nebbia coperta: detta prima", "nebbia coperta: gelata", "copre: vento forte",
+            "copre: pioggia possibile oggi", "copre: ombrello domani"]
     print("| gruppo | ora | " + " | ".join(rows) + " |")
     print("|---|---|" + "---:|" * len(rows))
     for (group, hour), tb in tables.items():

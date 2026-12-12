@@ -532,12 +532,16 @@ How the screens say it is §7's.
   of the days a storm comes), and from the fourth the clause has no when. Over all four parts no
   when either: «tutto il giorno» would read as a storm all day.
 - **The morning's frost is said in the quiet evening's sentence** (Fase 19.3, 1–2 Dec 2026,
-  committente; §6). Where the air itself freezes, Today's sentence keeps its frost rung, **after
-  the fog on the way** since 12 Dec 2026 (committente): fog is what tonight's drive meets first and
-  nothing else on the page says it, where the frost has the hero's «Stanotte», tomorrow's row and
-  the evening summary; in the Po valley the frost covered fog on one frosty evening in five
-  (`tools/analyze_against_metar.py --frost-ladder`, winter 2025-26: 18 of 98 at 20:30, the fog seen
-  12 times), and a fog at 0 °C or under says so, «Nebbia gelata verso le 23:00» (7 of the 18).
+  committente; §6). Where the air itself freezes, Today's sentence keeps its frost rung, **with
+  the fog on the way, what comes first first** since 12 Dec 2026 (committente): a fog that comes by
+  the hour the air starts to freeze is said before the frost, and a freezing fog, which says the
+  frost too («Nebbia gelata verso le 23:00», the engine's code 48), by the night's coldest hour; a
+  fog that comes later, as one at six in the evening over a frost of the morning at eight, leaves
+  the frost the line. Fog is what tonight's drive meets and nothing else on the page says it, where
+  the frost has the hero's «Stanotte», tomorrow's row and the evening summary: in the Po valley the
+  frost covered fog on one frosty evening in five (`tools/analyze_against_metar.py
+  --frost-ladder`, winter 2025-26: 18 of 98 at 20:30, the fog seen 12 times), and 16 of those 18
+  are said first now.
   Tomorrow's umbrella stays under the frost: the evening is when the frost is acted on, and the
   umbrella is the morning's first rung the next day, besides tomorrow's row and the summary's line
   (since 9 Dec 2026, committente: the night ahead only from the day's peak and midday, «Gelo

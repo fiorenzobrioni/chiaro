@@ -1053,9 +1053,23 @@ coprono niente (la nebbia, il vento, la pioggia di oggi e di domani vengono prim
 anche perché la brina è meno sicura del gelo (giusta due volte su tre la sera, tre su quattro il
 mattino in Insubria). Nessun cambio.
 
+**La review della PR #228** (committente, 12 dic 2026, «Fai una review di controllo della PR #228
+prima di mergiare»): un difetto trovato e corretto. La nebbia guarda dodici ore avanti a qualunque
+ora, e messa sempre prima del gelo scavalcava anche il gelo imminente del mattino: alle 07:30, con
+l'aria a +0,5° e −1° alle 08:00, una nebbia alle 18:00 diceva «Nebbia verso le 18:00» al posto di
+«Gelo, più intenso verso le 08:00». **Ora nebbia e gelo sono detti nell'ordine in cui arrivano**,
+la ragione stessa dello spostamento (la nebbia è quel che si incontra prima): la nebbia prima del
+gelo quando arriva entro l'ora in cui l'aria comincia a gelare; la nebbia gelata, che dice anche il
+gelo, entro l'ora più fredda della notte; altrimenti il gelo. Sulla misura (`--frost-ladder`, la
+colonna «nebbia coperta: detta prima»), alle 20:30 nella pianura padana 16 delle 18 nebbie coperte
+sono dette prima; le altre 2 sono nebbie che arrivano con l'aria già sotto zero, e lì resta il gelo.
+I test: la nebbia delle 23:00 prima del gelo che comincia alle 04:00; la nebbia delle 06:00, dopo
+l'inizio del gelo, no; quella delle 03:00 sì; il gelo delle 08:00 del mattino sopra la nebbia delle
+18:00.
+
 **Dove sta scritto.** `HeadlineEngine` (la scala, `Headline.Fog.freezing`), `HeadlineText`, le
 stringhe IT/EN (`headline_fog_freezing`); `tools/analyze_against_metar.py --frost-ladder` (la
-colonna della nebbia gelata); STATES §7, DESIGN §8.1, il CHANGELOG.
+colonna della nebbia gelata e di quella detta prima); STATES §7, DESIGN §8.1, il CHANGELOG.
 
 **Come è stato verificato.** `HeadlineEngineTest` (la nebbia alle 23:00 prima del gelo delle 05:00;
 senza nebbia il gelo come prima; la nebbia a −1°, codice 48, gelata), `FrostTextTest` («Nebbia
