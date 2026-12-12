@@ -4745,7 +4745,9 @@ notification to remove. What changed is **when** they speak:
   ten at the latest; what falls keeps it. **No hour** (the ground often freezes
   right after sunset, and «dalle 18:00» read oddly) and **never «sui vetri»**: the rule is measured
   on the night and on the ground. The evening summary's night line says «Brina: possibile sul
-  vetro dell'auto al mattino» where it said «Notte fredda, cappotto se esci». Never a notification
+  vetro dell'auto al mattino» where it said «Notte fredda, cappotto se esci» (without «al mattino»
+  where the row cannot hold it, so it stacks under the night instead of wrapping inside the
+  phrase, 12 Dec 2026). Never a notification
   of its own: the reader's idea «Ghiaccio domattina» is the bell, and reads the same frost since
   that day. **On the week, tomorrow's row only**: the open day's last clause, «Sereno tutto il
   giorno, brina al mattino», where the rule is measured, «gelo al mattino» when the night's air

@@ -275,6 +275,9 @@
          before anybody is standing in it, so every band is a decision taken tonight. -->
     <string name="night_meaning_freezing">Freezing: ice on the glass by morning</string>
     <string name="night_meaning_frost">Ground frost: possibly on the car by morning</string>
+    <!-- The short forms of the two frost lines (12 Dec 2026), for the evening notification's night row when the long one does not fit one line: the row says the night already, and the ground frost's long one wrapped inside its phrase. -->
+    <string name="night_meaning_freezing_short">Freezing: ice on the glass</string>
+    <string name="night_meaning_frost_short">Ground frost: possibly on the car</string>
     <string name="night_meaning_cold">A cold night, a coat if you go out</string>
     <string name="night_meaning_cool">A cool night, a sweater is enough</string>
     <string name="night_meaning_ajar">A cool night: leave the window ajar, a sweater if you go out</string>

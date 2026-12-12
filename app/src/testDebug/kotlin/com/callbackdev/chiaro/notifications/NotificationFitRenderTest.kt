@@ -127,6 +127,16 @@ class NotificationFitRenderTest {
         )
         fun summary(r: WeatherReport, at: java.time.LocalDateTime, kind: AlertKind) =
             alerts(r, at).first { it.kind == kind }
+        // The night's frost and ground frost (12 dic 2026): the recorded Milan's November evening,
+        // its night from 20:00 to ten the next morning taken under zero, or kept at +1.5° under a
+        // clear sky in a calm, which freezes the ground and not the air.
+        fun night(r: WeatherReport, tempC: Double) = r.copy(hourly = r.hourly.map { h ->
+            if (!h.time.isBefore(evening.location.localTime) && !h.time.isAfter(tomorrow.atTime(10, 0))) {
+                h.copy(tempC = tempC, cloudCoverPct = 0, windKph = 3.0, condition = WeatherCondition(0), precipChancePct = 0)
+            } else h
+        })
+        val frosty = night(evening, -2.0)
+        val groundFrost = night(evening, 1.5)
         return listOf(
             Case("daily") { AlertNotifier.notify(it, summary(report, noon, AlertKind.DAILY_SUMMARY), report, settings.units) },
             Case("daily-wet") { AlertNotifier.notify(it, summary(wet, noon, AlertKind.DAILY_SUMMARY), wet, settings.units) },
@@ -139,6 +149,12 @@ class NotificationFitRenderTest {
             },
             Case("evening-wet") {
                 AlertNotifier.notify(it, summary(wetTomorrow, wetTomorrow.location.localTime, AlertKind.EVENING_SUMMARY), wetTomorrow, settings.units)
+            },
+            Case("evening-frost") {
+                AlertNotifier.notify(it, summary(frosty, frosty.location.localTime, AlertKind.EVENING_SUMMARY), frosty, settings.units)
+            },
+            Case("evening-ground-frost") {
+                AlertNotifier.notify(it, summary(groundFrost, groundFrost.location.localTime, AlertKind.EVENING_SUMMARY), groundFrost, settings.units)
             },
             Case("warning") {
                 OfficialWarningNotifier.notify(it, WarningNotification("fit:warn", warning), MilanRecording.city, today, java.time.ZoneId.of("Europe/Rome"))
@@ -268,6 +284,45 @@ class NotificationFitRenderTest {
                                 NotificationFit.lines(NotificationFit.stacked(row, locale), paint, width) <=
                                 NotificationFit.lines(row, paint, width)
                         }.forEach { (row, taken) -> failures += "$where: «$row» wraps over $taken lines" }
+                    }
+                }
+            }
+        } finally {
+            Locale.setDefault(defaultLocale)
+        }
+        assertEquals(failures.joinToString("\n"), 0, failures.size)
+    }
+
+    /**
+     * The night's frost and ground frost (12 dic 2026): from 384 dp up, at the default font, the
+     * evening's night row never wraps inside its phrases: stacked where they meet, «Stanotte
+     * minima 2° verso le 06:00» over «Brina: possibile sul vetro dell'auto», each a line, or
+     * whole on one line where it fits (a tablet). Until that day the ground
+     * frost's long consequence held no row, and the row wrapped inside it, «· Brina:» over
+     * «possibile sul vetro dell'auto al mattino».
+     */
+    @Test
+    fun `the night's frost row is stacked at its seam, a phrase a line`() {
+        val failures = ArrayList<String>()
+        val defaultLocale = Locale.getDefault()
+        val frostWords = listOf("Gelo:", "Brina:", "Freezing:", "Ground frost:")
+        try {
+            for (locale in listOf(Locale.ITALY, Locale.UK)) {
+                Locale.setDefault(locale)
+                for (widthDp in Heights.keys.filter { it >= 384 }) {
+                    val context = phone(widthDp, 1.0f, locale)
+                    val manager = context.getSystemService(NotificationManager::class.java)
+                    for (case in cases().filter { it.name.startsWith("evening-") && it.name.endsWith("frost") }) {
+                        manager.cancelAll()
+                        assertTrue("${case.name} not posted", case.post(context))
+                        val details = render(context, shadowOf(manager).allNotifications.single(), widthDp)
+                            .first { it.label == "details" }
+                        val where = "${case.name} ${locale.language} ${widthDp}dp"
+                        // The row that says the frost holds one line: stacked under the night where the
+                        // whole does not fit, beside it on a tablet, where it does. Never wrapped inside.
+                        val frostRow = details.rows.firstOrNull { (row, _) -> frostWords.any { it in row } }
+                        if (frostRow == null) failures += "$where: no row says the frost: ${details.rows}"
+                        else if (frostRow.second > 1) failures += "$where: «${frostRow.first}» wraps over ${frostRow.second} lines"
                     }
                 }
             }

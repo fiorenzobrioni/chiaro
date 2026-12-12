@@ -632,7 +632,10 @@ How the screens say it is §7's.
   stanotte» and a summary that said «Gelo: ghiaccio sui vetri».
   The evening summary's night line says «Brina: possibile sul vetro dell'auto al mattino» where it
   said «Notte fredda», whatever the sentence above it (a low under zero keeps «Gelo: ghiaccio sui
-  vetri»). The reader's rules read `next_6h.frost` and `next_12h.frost`, the rule at night and the
+  vetri»); where the row cannot hold it, without «al mattino», stacked under the night («Brina:
+  possibile sul vetro dell'auto», 12 Dec 2026: the long one wrapped inside its phrase at 384 dp).
+  On a narrow line the evening's collapsed sentence keeps «Gelo stanotte» or «Brina stanotte»
+  before the dry spell, as the morning keeps its frost (12 Dec 2026). The reader's rules read `next_6h.frost` and `next_12h.frost`, the rule at night and the
   air alone by day (`MorningFrost.frosty`), and the idea «Ghiaccio domattina» reads
   `next_12h.frost` since that day; the rules already made from it keep the 0 °C they were written
   with. Never: an hour's icon or word, the day's icon, «Maltempo», a drawing (the window widget
