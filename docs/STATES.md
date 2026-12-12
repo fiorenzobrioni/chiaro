@@ -579,7 +579,13 @@ How the screens say it is §7's.
   sentence alike (12 Dec 2026, the review of PR #226), never the row of the hour, up to 59
   minutes older: around zero the two part, and the sentence said «Gelo stamattina» under a hero
   at 1°. A hero at 0° or under before ten is a frosty morning whatever the rows say; the ground's
-  rule still reads the rows, where it is measured. Once the air is over zero again and the ground still freezes, the same morning
+  rule still reads the rows, where it is measured. **It comes before a later fog** (12 Dec 2026,
+  committente): «Gelo stamattina» is the quiet sentence's and no rung, and until that day any fog
+  in the twelve hours the fog rung reads, one at six in the evening, took its line; now, before
+  ten with the hero at 0 °C or under, only a freezing fog of this same morning comes before it
+  («Nebbia gelata verso le 08:00», which says the frost too), what comes first first as between
+  the fog and the night's frost. Rare: in the Po valley at 07:30, 2 of 105 freezing mornings of the
+  winter 2025-26 (`--frost-ladder`, «Il mattino che gela»). Once the air is over zero again and the ground still freezes, the same morning
   says «Brina stamattina». Counted on the frost archive (`tools/measurements/frost-2025-10-01-
   2026-11-30.json.gz`, the day's own forecast, the cover of three models; PLANNING, «Gelo
   stamattina», 12 Dec 2026), at 07:30 in winter: said on 13% of the mornings in Insubria, 19% in

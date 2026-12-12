@@ -857,6 +857,40 @@ class HeadlineEngineTest {
         assertTrue(HeadlineEngine.headline(report(night(fogAt = 7), start = evening), evening) is Headline.Fog)
     }
 
+    /**
+     * A morning that already freezes (12 dic 2026): «Gelo stamattina» is the quiet sentence's, no
+     * rung, and a fog the twelve hours reach at six in the evening came before it. What comes
+     * first first: the fog waits for the frost to end; a freezing fog of this same morning, which
+     * says the frost too, keeps its place.
+     */
+    @Test
+    fun `a morning that already freezes keeps the line over a later fog`() {
+        val morning = at(9, 7, 30)
+        // −1.5° now and at eight, then the Cavenago of 9 dic 2026; fog from 18:00.
+        val hours = cavenagoTemps.mapIndexed { i, t ->
+            when (i) {
+                0, 1 -> Hour(clear, 5, tempC = -1.5)
+                11, 12 -> Hour(fog, 5, tempC = t)
+                else -> Hour(clear, 5, tempC = t)
+            }
+        }
+        val report = cavenago(morning, hours)
+        assertNull(HeadlineEngine.headline(report, morning))
+        val calm = HeadlineEngine.calm(report, morning)!!
+        assertTrue(calm.morningFrost && calm.airFreezes)
+        // Past ten the frost is over, and the fog is said.
+        val late = at(9, 10, 30)
+        assertTrue(HeadlineEngine.headline(cavenago(late, hours), late) is Headline.Fog)
+        // A freezing fog at nine, this same morning: «Nebbia gelata verso le 09:00».
+        val rime = hours.mapIndexed { i, h -> if (i == 2) Hour(WeatherCondition(48), 5, tempC = -1.0) else h }
+        val fog = HeadlineEngine.headline(cavenago(morning, rime), morning) as Headline.Fog
+        assertTrue(fog.freezing)
+        assertEquals(at(9, 9), fog.at)
+        // Over zero now, the morning has no frost of its own to keep: the fog as always.
+        val mild = hours.mapIndexed { i, h -> if (i <= 1) h.copy(tempC = 2.0) else h }
+        assertTrue(HeadlineEngine.headline(cavenago(morning, mild), morning) is Headline.Fog)
+    }
+
     /** The morning the reader is in (12 dic 2026): a frost at eight is met before a fog at six
      * in the evening, ten hours on, which the twelve hours of the fog's horizon reach. */
     @Test

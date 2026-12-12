@@ -3239,16 +3239,52 @@ def frost_ladder_report(data):
                     if wets:
                         tb["ombrello coperto: letto"] += 1
                         tb["ombrello coperto: pioggia vista"] += any(wets)
+            # The morning (12 dic 2026): before ten, the hero at 0 °C or under says «Gelo
+            # stamattina» in the quiet sentence; a fog in twelve hours took its line until then,
+            # and since then only a freezing fog of this same morning does.
+            for hour in (6, 7, 8):
+                at = dt.datetime.combine(day, dt.time(hour), zone).astimezone(dt.timezone.utc)
+                i = index.get(at)
+                if i is None:
+                    continue
+                t_now = best("temperature_2m", i)
+                if t_now is None:
+                    continue
+                mb = table((group, f"mattino {hour:02d}:30"))
+                mb["mattine"] += 1
+                if t_now > 0:
+                    continue
+                mb["gela adesso"] += 1
+                if fog(i):
+                    continue
+                coming = next((k for k in range(i + 1, i + 13) if fog(k)), None)
+                if coming is None:
+                    continue
+                mb["nebbia entro 12 h"] += 1
+                ten = dt.datetime.combine(day, dt.time(10), zone)
+                t_fog = best("temperature_2m", coming)
+                freezing_morning_fog = t_fog is not None and t_fog <= 0 and local(coming) < ten
+                mb["nebbia dopo il gelo, non gelata del mattino"] += not freezing_morning_fog
             day += dt.timedelta(days=1)
 
     print("## Il gelo della sera e quel che copriva (nell'ordine fino al 12 dic 2026, il gelo sopra la nebbia)\n")
+    morning_rows = ["mattine", "gela adesso", "nebbia entro 12 h", "nebbia dopo il gelo, non gelata del mattino"]
     rows = ["sere", "gelo sotto un gradino più alto", "gelo detto", "copre almeno una",
             "copre: nebbia in arrivo", "nebbia coperta: detta prima", "nebbia coperta: gelata", "copre: vento forte",
             "copre: pioggia possibile oggi", "copre: ombrello domani"]
     print("| gruppo | ora | " + " | ".join(rows) + " |")
     print("|---|---|" + "---:|" * len(rows))
     for (group, hour), tb in tables.items():
+        if hour.startswith("mattino"):
+            continue
         print(f"| {group} | {hour} | " + " | ".join(str(tb[r]) for r in rows) + " |")
+    print()
+    print("## Il mattino che gela e la nebbia più tardi (12 dic 2026)\n")
+    print("| gruppo | ora | " + " | ".join(morning_rows) + " |")
+    print("|---|---|" + "---:|" * len(morning_rows))
+    for (group, hour), tb in tables.items():
+        if hour.startswith("mattino"):
+            print(f"| {group} | {hour[8:]} | " + " | ".join(str(tb[r]) for r in morning_rows) + " |")
     print()
     print("## Che cosa ha visto l'aeroporto\n")
     print("| gruppo | ora | gelo detto: aria a 0 o meno vista | nebbia coperta: vista | ombrello coperto: pioggia vista |")
@@ -3257,6 +3293,8 @@ def frost_ladder_report(data):
     def share(tb, a, b):
         return f"{tb[a]}/{tb[b]}" + (f" ({tb[a] / tb[b]:.0%})" if tb[b] else "")
     for (group, hour), tb in tables.items():
+        if hour.startswith("mattino"):
+            continue
         print(f"| {group} | {hour} | {share(tb, 'gelo: aria a 0 o meno vista', 'gelo: aria letta')} | "
               f"{share(tb, 'nebbia coperta: vista', 'nebbia coperta: letta')} | "
               f"{share(tb, 'ombrello coperto: pioggia vista', 'ombrello coperto: letto')} |")

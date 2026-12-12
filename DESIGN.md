@@ -4730,7 +4730,8 @@ notification to remove. What changed is **when** they speak:
   freezes too says «Gelo stamattina»** (12 Dec 2026, committente; «Frost this morning»), in the
   same place and with the same halves: the frost rung falls silent once the hour freezes, and the
   number alone left the coldest mornings the only frosty ones nothing named (right 96–98 times in
-  a hundred on the frost archive). Whether it freezes now is the hero's own number, never the
+  a hundred on the frost archive). A fog later in the day waits for it; a freezing fog of the same
+  morning, which says the frost too, does not. Whether it freezes now is the hero's own number, never the
   row of the hour (same day): the word never contradicts the figure above it. **An evening that
   already freezes says «gelo stanotte»** (same day), from sunset, as the quiet evening's second
   half in «brina stanotte»'s place (before it a freezing afternoon is the hero's number, and

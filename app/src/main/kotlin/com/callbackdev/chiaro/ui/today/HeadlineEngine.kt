@@ -381,7 +381,9 @@ sealed interface Headline {
  *    said before the frost, and a freezing fog, which says the frost too, by the night's coldest
  *    hour (the review of frost and ground frost: in the Po valley the evening's frost covered fog
  *    on one frosty evening in five, seen two times in three; PLANNING, «Il gelo dopo la nebbia»);
- *    a fog that comes later leaves the frost the line;
+ *    a fog that comes later leaves the frost the line. The same for the morning's frost of the
+ *    quiet sentence, «Gelo stamattina», which is no rung: before ten, with the hero at 0 °C or
+ *    under, only a freezing fog of this same morning comes before it (12 dic 2026);
  * 6. a strong wind now, or later today (24 set 2026, when the rows gained the wind);
  * 7. rain **possible** today — at least half, under the umbrella bar;
  * 8. rain likely **tomorrow**, once the day is behind;
@@ -585,6 +587,17 @@ object HeadlineEngine {
             val fogEnd = now.plusHours(FOG_LOOKAHEAD_HOURS)
             ahead.firstOrNull { !it.time.isAfter(fogEnd) && WmoCode.isFog(it.condition.wmoCode) }
                 ?.let { Headline.Fog(at = it.time, freezing = it.condition.wmoCode == WmoCode.RIME_FOG.code) }
+        }?.takeUnless { coming ->
+            // This morning's frost first (12 dic 2026): before ten, with the hero's number already
+            // at 0 °C or under, the quiet sentence says «Gelo stamattina», and a fog that comes
+            // later, one the twelve hours reach at six in the evening, does not take its line:
+            // what comes first first, as between the fog and the night's frost below. A freezing
+            // fog of this same morning says the frost too, «Nebbia gelata verso le 08:00», and
+            // keeps its place. Until that day any fog in twelve hours came before the morning's
+            // frost, which is no rung.
+            val morningEnd = today.atTime(MorningFrost.MORNING)
+            now.isBefore(morningEnd) && report.current.tempC <= FROST_C &&
+                !(coming.freezing && coming.at.isBefore(morningEnd))
         }
 
         // A night's frost, only as a forecast: if it is freezing now the hero says so, and in the

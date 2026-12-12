@@ -837,6 +837,10 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   «Nebbia verso le …» (o «Nebbia gelata verso le …» con l'aria sotto zero) e il gelo su «Stanotte»,
   sulla riga di domani («gelo al mattino») e nel riassunto della sera; la riga di domani della
   settimana con «gelo al mattino» dopo una notte di gelo, «brina al mattino» dopo una di brina.
+- [ ] **«Gelo stamattina» prima della nebbia della sera, sul telefono** (qui sotto, «Gelo
+  stamattina prima della nebbia che viene dopo», 12 dic 2026): un mattino con l'hero sotto zero e
+  la nebbia prevista nel pomeriggio o in serata, «Gelo stamattina, …» fino all'ultima ora gelata e
+  poi «Nebbia verso le …»; una nebbia gelata dello stesso mattino, «Nebbia gelata verso le …».
 
 ### Da decidere: se e quando
 
@@ -1074,3 +1078,32 @@ colonna della nebbia gelata e di quella detta prima); STATES §7, DESIGN §8.1, 
 **Come è stato verificato.** `HeadlineEngineTest` (la nebbia alle 23:00 prima del gelo delle 05:00;
 senza nebbia il gelo come prima; la nebbia a −1°, codice 48, gelata), `FrostTextTest` («Nebbia
 gelata verso le 23:00», «Nebbia verso le 23:00»); la suite intera e il lint.
+
+## Gelo stamattina prima della nebbia che viene dopo (committente, 12 dic 2026)
+
+**La richiesta.** Dalla review della PR #228 («Da sapere, non bloccante»): al mattino, con l'aria già
+sotto zero, una nebbia prevista entro dodici ore passava davanti a «Gelo stamattina» (alle 07:30,
+con −2° e la nebbia alle 18:00, «Nebbia verso le 18:00»). Il committente: «Sì, apri la PR per "Gelo
+stamattina" prima della nebbia. Pensavo fosse una modifica già fatta ad inizio di questa chat ma
+forse mi sbaglio». Non lo era: «Gelo stamattina» è entrato nella frase tranquilla (archivio 22,
+«Gelo stamattina: il mattino che gela non tace più»), sotto ogni gradino, e la nebbia è un gradino.
+
+**La correzione.** Il principio di «Il gelo dopo la nebbia» (qui sopra), quel che arriva prima
+prima, vale anche per il gelo del mattino: prima delle 10:00, con il numero dell'hero a 0 °C o
+meno, la nebbia in arrivo non è detta e la frase tranquilla dice «Gelo stamattina, …»; dopo l'ultima
+ora gelata (alle 10:00 al più) torna «Nebbia verso le …». Una nebbia gelata dello stesso mattino,
+che dice anche il gelo, resta prima: «Nebbia gelata verso le 08:00». La brina del mattino resta dov'è,
+in fondo alla frase tranquilla: è meno sicura del gelo e il committente l'ha voluta lì.
+
+**Quanto spesso.** Raro: `--frost-ladder` ha ora anche il mattino («Il mattino che gela e la nebbia
+più tardi»). Nella pianura padana, inverno 2025-26, alle 07:30 l'aria gelava in 105 mattine su 420,
+la nebbia arrivava entro dodici ore in 3, e in 2 di queste non era gelata del mattino: le due
+mattine che cambiano. Altrove 6 su 315. Spesso al mattino la nebbia c'è già, e il suo gradino tace.
+
+**Dove sta scritto.** `HeadlineEngine.headline` (la nebbia in arrivo, con la condizione del mattino
+che gela); `tools/analyze_against_metar.py --frost-ladder`; STATES §7, DESIGN §8.1, il CHANGELOG.
+
+**Come è stato verificato.** `HeadlineEngineTest`, `a morning that already freezes keeps the line
+over a later fog`: alle 07:30 a −1,5° con la nebbia alle 18:00 la scala tace e la frase tranquilla
+dice il gelo; alle 10:30 la nebbia; una nebbia gelata alle 09:00 «Nebbia gelata verso le 09:00»; con
+l'aria sopra zero la nebbia come sempre.
