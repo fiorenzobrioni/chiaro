@@ -919,3 +919,10 @@ riassunto della sera, sotto e sopra zero). La sera di Cavenago ripassata col cod
 domattina, minima −1° verso le 09:00» fino alle 20:30, «Prossima pioggia giovedì, gelo stanotte» e
 «Sereno, gelo stanotte» dalle 21:30; una sera sotto zero con la nebbia alle 23:00 dice «Nebbia
 verso le 23:00». Le immagini del README non cambiano: la registrazione di Milano è un mattino.
+
+**La review della PR #227** (committente, 12 dic 2026, «Fai una review di controllo della PR #227
+prima di mergiare»): un caso corretto. «gelo stanotte» guardava l'aria della notte compresa l'ora
+in corso: una sera a −0,3° con un fronte che porta la notte sopra zero avrebbe detto «gelo
+stanotte» di una notte che non gela. Ora chiede anche un'ora della notte **dopo** quella in corso a
+0 °C o meno (`nightFreezesLater`, fino alle 10:00 del mattino dopo), con il suo test. E un numero
+nel commento di `Warmth.Freeze`: «dal 96 al 100 su cento», non dal 97.

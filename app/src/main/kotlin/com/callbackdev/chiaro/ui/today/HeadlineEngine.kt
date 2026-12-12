@@ -310,8 +310,10 @@ sealed interface Headline {
              * takes the line from them. No number and no hour: from sunset the hero prints the
              * night's low already, and what a reader does with it is the same at every hour.
              * Counted on the frost archive at 20:30 in winter: at most 5% of the evenings in
-             * Insubria, 13% in the valleys, 21% on the Swiss plateau, the night freezing on
-             * 97 to 100 of a hundred of them.
+             * Insubria, 13% in the valleys, 21% on the Swiss plateau, the night's air observed
+             * at 0 °C or under on 96 to 100 of a hundred of them. Said only when an hour of the
+             * night after this one freezes too: an evening at −0.3° that a front takes over
+             * zero is no frosty night.
              */
             data object Freeze : Warmth
         }
@@ -828,6 +830,10 @@ object HeadlineEngine {
         // once it freezes: from then the quiet sentence says it, «Gelo stamattina» (12 dic 2026).
         val frost = MorningFrost.ahead(hours, now)
         val thisMorning = now.toLocalTime().isBefore(MorningFrost.MORNING)
+        // Whether the night ahead's air freezes in an hour after the one now is in (12 dic 2026),
+        // to its morning at ten: «gelo stanotte» is said of the night, not of this hour alone.
+        val nightEnd = MorningFrost.nextMorning(now).atTime(MorningFrost.MORNING)
+        val nightFreezesLater = hours.drop(1).any { it.time.isBefore(nightEnd) && it.tempC <= FROST_C }
         // Whether this morning's air freezes (12 dic 2026): the hero's own number for now, the
         // `current` block, which the ladder's frost reads too, or an hour left of the morning. Not
         // the row of the hour now is in, up to 59 minutes older: around zero the two part, and
@@ -860,8 +866,10 @@ object HeadlineEngine {
                         when {
                             !night.airFreezes -> Headline.Calm.Warmth.Frost
                             // Freezing now (12 dic 2026): the ladder's frost has fallen silent.
-                            // Over zero now, its «Gelo stanotte» has said the night already.
-                            report.current.tempC <= FROST_C -> Headline.Calm.Warmth.Freeze
+                            // Over zero now, its «Gelo stanotte» has said the night already. And
+                            // an hour of the night after this one freezes too: an evening at −0.3°
+                            // under a front that takes the night over zero is no frosty night.
+                            report.current.tempC <= FROST_C && nightFreezesLater -> Headline.Calm.Warmth.Freeze
                             else -> null
                         }
                     }

@@ -578,7 +578,8 @@ How the screens say it is §7's.
   on the plateau. The afternoon keeps the rule: a freezing afternoon is the hero's number.
   **An evening that already freezes says «gelo stanotte»** (12 Dec 2026, committente; «frost
   tonight»), past the day's peak, as the quiet evening's second half in «brina stanotte»'s place,
-  when the hero's number is at 0 °C or under and the night's air freezes too: the rung's «Gelo
+  when the hero's number is at 0 °C or under and the night's air freezes too, in an hour after the
+  one now is in (an evening at −0.3° that a front takes over zero is no frosty night): the rung's «Gelo
   stanotte, minima…» is a forecast and falls silent once it freezes now, and the coldest evenings
   were the only frosty ones the sentence and the cards did not name (Cavenago, 12 Dec 2026:
   «Gelo domattina, minima −1° verso le 09:00» until 20:30, then «Prossima pioggia giovedì» and
