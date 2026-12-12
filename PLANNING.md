@@ -826,6 +826,10 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   stanotte», sulla «Finestra» «Gelo stanotte», nel riassunto della sera «Gelo stanotte.» (o
   «Prossima pioggia …, gelo stanotte.»). Prima, con l'aria sopra zero, «Gelo stanotte, minima …»
   o «Gelo domattina, …» come oggi. Una sera sotto zero con la nebbia in arrivo: la nebbia.
+- [ ] **Da decidere: il gelo della sera sotto la nebbia in arrivo** (qui sotto, «La review di gelo
+  e brina: la parola della settimana e quel che il gelo della sera copre», 12 dic 2026). Misurato:
+  nella pianura padana il gradino «Gelo stanotte» copre la nebbia in arrivo in una sera di gelo su
+  cinque, e la nebbia coperta c'era due volte su tre. Proposta: il gelo dopo la nebbia nella scala.
 
 ### Da decidere: se e quando
 
@@ -940,3 +944,67 @@ come sera), quando l'hero passa a «Stanotte … · domani …»; prima la forbi
 la parola del cielo come in ogni pomeriggio sotto zero. La brina resta dal picco (2 dic 2026): lì
 l'aria è sopra zero e il numero non la dice. Il test: una giornata di ghiaccio alle 15:30 tiene la
 forbice, alle 17:30 dice il gelo.
+
+## La review di gelo e brina: la parola della settimana e quel che il gelo della sera copre (committente, 12 dic 2026)
+
+**La richiesta.** Dopo la PR #227 il committente ha chiesto una review di come gelo e brina sono
+«vestiti», se sono un valore aggiunto o rumore che ostacola le altre informazioni, da esperto
+meteo e guardando le altre app; poi: «Sì, apri la PR dopo la #227 con le due correzioni», cioè la
+parola della riga di domani e la misura di quel che il gelo della sera copre.
+
+**La review, in breve** (data al committente in chat; qui le conclusioni). Gelo e brina sono un
+valore aggiunto: nessuna delle app grandi ha una parola o uno stato per la brina con l'aria sopra
+zero, che è proprio il caso che il numero nasconde; i servizi ufficiali avvisano del gelo solo
+nella stagione delle colture (il NWS negli Stati Uniti; MeteoSwiss dal 15 marzo al 31 ottobre,
+sotto i 600 m, «perché d'inverno non è insolito»); il bisogno del parabrezza è reale (FrostGuard,
+Frost Watch, My Cozy Plant esistono per quello). Sono vestiti bene: nessuna notifica propria,
+nessun colore, nessuna icona, nessun numero ripetuto, la brina e il gelo del mattino e della sera
+nella frase tranquilla. D'inverno se ne parla spesso (sull'archivio della brina in almeno un momento
+del giorno il 54% dei giorni in Insubria, il 64% nelle valli, fino a 19–22 giorni di fila): possono
+dirlo spesso solo perché lo dicono sottovoce. Le quattro cose trovate: (1) la riga di domani diceva
+«brina» di una notte di gelo, corretta qui sotto; (2) il gelo della sera nella scala sta sopra la
+nebbia in arrivo e l'ombrello di domani, misurato qui sotto; (3) la sera su Oggi il gelo si legge
+tre volte (la frase, «Stanotte −4°», la riga di domani), da guardare sul telefono; (4) la brina
+detta senza riserve fuori dalla pianura (sull'altopiano giusta una volta su due), lasciata com'è.
+
+**1. «Gelo al mattino» sulla riga di domani.** La riga di domani della settimana chiudeva con
+«brina al mattino» anche quando l'aria della notte gela: sotto un hero che diceva «Gelo stanotte,
+minima −4°» e un riassunto che diceva «Gelo: ghiaccio sui vetri». Ora, quando l'aria della notte
+(dalle 18 alle 10) scende a 0 °C o meno, «gelo al mattino» («frost in the morning»): `WeekDay.
+freeze`, `OpenDaySentence.Sentence.freeze`, la stringa `open_day_freeze`. Il resto non cambia: solo
+la riga di domani, solo le notti in cui la regola della brina scatta.
+
+**2. La misura: quel che il gelo della sera copre.** `tools/analyze_against_metar.py
+--frost-ladder` sull'archivio dell'inverno che c'è già (`tools/measurements/metar-2025-12-01-2026-
+01-31.json.gz`, 26 aeroporti, sette nella pianura padana, la previsione del giorno stesso, i
+METAR; zero chiamate). Letto alle 18:30, 20:30 e 22:30 come lo legge `HeadlineEngine`: il gelo
+detto è l'ora sopra zero e la notte fino alle 10 a 0 °C o meno; la nebbia è quella dei due modelli
+(regola 5), l'ombrello un'ora bagnata al 70% o più, la pioggia possibile al 50%. Fuori le sere in
+cui la scala parla prima del gelo. Pianura padana, dicembre–gennaio:
+
+| ora | sere | «Gelo stanotte» detto | copre qualcosa | nebbia in arrivo | ombrello domani | aria a 0 o meno vista | nebbia coperta, vista | pioggia coperta, vista |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 18:30 | 420 | 122 | 26 | 19 | 10 | 94% | 12/19 | 10/10 |
+| 20:30 | 420 | 98 | 24 | 18 | 10 | 92% | 12/18 | 10/10 |
+| 22:30 | 420 | 76 | 18 | 14 | 8 | 89% | 11/14 | 8/8 |
+
+Altrove in Europa lo stesso verso (alle 20:30 80 sere di gelo, 17 con la nebbia coperta, 10 con
+l'ombrello). Il vento forte e la pioggia possibile di oggi non sono quasi mai sotto il gelo.
+**La lettura**: in una sera di gelo su quattro il gradino copre qualcosa; nella pianura padana in
+una su cinque è la nebbia in arrivo, vista davvero due volte su tre, e in una su dieci l'ombrello
+di domani, con la pioggia arrivata tutte le volte. Il gelo coperto avrebbe altre tre superfici
+(«Stanotte −2°» sull'hero dal tramonto, «gelo al mattino» sulla riga di domani, «Gelo: ghiaccio sui
+vetri» nel riassunto della sera); la nebbia in arrivo nessuna (solo l'icona nella striscia delle
+ore); l'ombrello di domani la riga di domani.
+
+**Proposto, non deciso** (la casella in «Aperto»): nella scala il gelo dopo la nebbia in arrivo.
+L'ombrello di domani resta sotto il gelo: tutti e due hanno un'altra superficie, e il gelo viene
+prima nel tempo (la notte, poi il pomeriggio). Da decidere con il committente.
+
+**Dove sta scritto.** `TodayUiState` (`WeekDay.freeze`), `OpenDaySentence`, `OpenDaySentenceText`, le
+stringhe IT/EN (`open_day_freeze`); `tools/analyze_against_metar.py` (`--frost-ladder`); STATES §7,
+DESIGN §8.1, il CHANGELOG.
+
+**Come è stato verificato.** `OpenDaySentenceTextTest` («Sereno tutto il giorno, gelo al
+mattino»), `TodayStateBuilderTest` (la notte a +2° è «brina», a −1° «gelo», sulla riga di domani
+sola). La misura si rifà con il comando sopra, in pochi secondi.

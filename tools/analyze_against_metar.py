@@ -104,6 +104,7 @@ si puo' rifare per gli altri modelli; un aeroporto non e' un centro citta'.
     python tools/analyze_against_metar.py --blend tools/measurements/metar-*.json.gz        # la temperatura della media (18.2)
     python tools/analyze_against_metar.py --sky-blend tools/measurements/metar-*.json.gz    # il cielo della media (18.3)
     python tools/analyze_against_metar.py --sky-ties tools/measurements/metar-*.json.gz     # il pareggio delle parti del giorno
+    python tools/analyze_against_metar.py --frost-ladder tools/measurements/metar-2025-*.json.gz   # il gelo della sera e quel che copre
 """
 
 import bisect
@@ -3095,7 +3096,160 @@ def possible_showers_report(data):
 
 
 # The reports that read one or more files and sum their periods, by the flag that asks for one.
+
+# ----------------------------------------------------- il gelo della sera e quel che copre
+
+LADDER_READS = (18, 20, 22)
+LADDER_UMBRELLA_PCT = 70
+LADDER_MAYBE_PCT = 50
+LADDER_WET_PCT = 20
+LADDER_WIND_KPH = 39.0
+
+
+def frost_ladder_report(data):
+    """The evening's frost rung against what it covers (12 dic 2026, PLANNING, «Gelo stanotte: la
+    sera che gela già», the review of the frost and ground frost). The ladder says «Gelo stanotte,
+    minima…» (rung 4) when the hour is over zero and the night to ten the next morning freezes;
+    under it, and so unsaid that evening, the fog on the way within twelve hours (5), a strong wind
+    later today (6), rain possible today (7) and tomorrow's umbrella (8). Read at 18:30, 20:30 and
+    22:30 local on the day-one forecast, as `HeadlineEngine` reads it: the air of the hour's row,
+    the fog of the two models' votes (rule 5, `votes_fog_now`), the umbrella a wet hour at 70% or
+    more, rain possible an hour at 50% or more. Evenings whose ladder speaks before the frost (wet
+    now, the umbrella of the next six hours) are left out: there the frost is unsaid anyway. Then,
+    for what the frost covered, what the airport saw: fog in the twelve hours, precipitation
+    tomorrow, and the air at zero or under in the night."""
+    tables = collections.OrderedDict()
+
+    def table(key):
+        return tables.setdefault(key, collections.Counter())
+
+    for st in data["stations"]:
+        zone = zone_of(st["icao"])
+        if zone is None:
+            continue
+        h = st["forecast"]["hourly"]
+        times = [dt.datetime.strptime(t, "%Y-%m-%dT%H:%M").replace(tzinfo=dt.timezone.utc) for t in h["time"]]
+        index = {t: k for k, t in enumerate(times)}
+        prob_h = (st.get("probability") or {}).get("hourly") or {}
+        prob_at = {dt.datetime.strptime(t, "%Y-%m-%dT%H:%M").replace(tzinfo=dt.timezone.utc): p
+                   for t, p in zip(prob_h.get("time", []), prob_h.get("precipitation_probability", []))}
+        obs = observations(st["metar"])
+        best = Series(h, "best_match")
+        models = {m: Series(h, m) for m in VOTES_WITNESSES}
+        has = {m for m, s_ in models.items() if s_.has("visibility") or s_.has("relative_humidity_2m")}
+        cache = {}
+
+        def witnesses_at(k):
+            if k not in cache:
+                cache[k] = [models[m] for m in VOTES_WITNESSES if m in has and not same_model(best, models[m], k)]
+            return cache[k]
+
+        fog_cache = {}
+
+        def fog(k):
+            if k not in fog_cache:
+                fog_cache[k] = 0 <= k < len(times) and votes_fog_now(best, witnesses_at, k)
+            return fog_cache[k]
+
+        def chance(k):
+            return prob_at.get(times[k]) if 0 <= k < len(times) else None
+
+        def wet_hour(k):
+            c = chance(k)
+            return wet(best, k) and c is not None and c >= LADDER_WET_PCT
+
+        def umbrella(k):
+            c = chance(k)
+            return wet(best, k) and c is not None and c >= LADDER_UMBRELLA_PCT
+
+        def local(k):
+            return times[k].astimezone(zone)
+
+        group = "pianura padana" if st["icao"] in PO_VALLEY else "altrove"
+        first_day = local(0).date() + dt.timedelta(days=1)
+        last_day = local(len(times) - 1).date() - dt.timedelta(days=2)
+        day = first_day
+        while day <= last_day:
+            for hour in LADDER_READS:
+                at = dt.datetime.combine(day, dt.time(hour), zone).astimezone(dt.timezone.utc)
+                i = index.get(at)
+                if i is None:
+                    continue
+                t_now = best("temperature_2m", i)
+                tomorrow = day + dt.timedelta(days=1)
+                night = [k for k in range(i + 1, len(times)) if local(k) <= dt.datetime.combine(tomorrow, dt.time(10), zone)]
+                rest_tomorrow = [k for k in range(i + 1, len(times)) if local(k).date() == tomorrow]
+                temps = [best("temperature_2m", k) for k in night]
+                if t_now is None or not night or any(x is None for x in temps):
+                    continue
+                key = (group, f"{hour:02d}:30")
+                tb = table(key)
+                tb["sere"] += 1
+                if not (t_now > 0 and min(temps) <= 0):
+                    continue
+                # The rungs before the frost: wet now, the umbrella of today or the next six hours.
+                today_or_six = [k for k in range(i + 1, len(times)) if local(k).date() == day or k <= i + 6]
+                if wet_hour(i) or any(umbrella(k) for k in today_or_six):
+                    tb["gelo sotto un gradino più alto"] += 1
+                    continue
+                tb["gelo detto"] += 1
+                covered = []
+                if not fog(i) and any(fog(k) for k in range(i + 1, i + 13)):
+                    covered.append("nebbia in arrivo")
+                today_rows = [k for k in range(i, len(times)) if local(k).date() == day]
+                if any((best("wind_speed_10m", k) or 0) >= LADDER_WIND_KPH for k in today_rows):
+                    covered.append("vento forte")
+                if any((chance(k) or 0) >= LADDER_MAYBE_PCT for k in today_rows[1:]):
+                    covered.append("pioggia possibile oggi")
+                if any(umbrella(k) for k in rest_tomorrow):
+                    covered.append("ombrello domani")
+                for c in covered:
+                    tb[f"copre: {c}"] += 1
+                if covered:
+                    tb["copre almeno una"] += 1
+                # What the airport saw.
+                night_obs = [o for t, o in obs if times[night[0]].replace(tzinfo=None) <= t <= times[night[-1]].replace(tzinfo=None)]
+                temps_seen = [o["temp_c"] for o in night_obs if o["temp_c"] is not None]
+                if temps_seen:
+                    tb["gelo: aria letta"] += 1
+                    tb["gelo: aria a 0 o meno vista"] += min(temps_seen) <= 0
+                if "nebbia in arrivo" in covered:
+                    seen = [observed_class(o) for t, o in obs
+                            if times[i].replace(tzinfo=None) <= t <= times[min(i + 12, len(times) - 1)].replace(tzinfo=None)]
+                    seen = [x for x in seen if x is not None]
+                    if seen:
+                        tb["nebbia coperta: letta"] += 1
+                        tb["nebbia coperta: vista"] += "fog" in seen
+                if "ombrello domani" in covered:
+                    wets = [wet_seen(obs, times[k].replace(tzinfo=None)) for k in rest_tomorrow]
+                    wets = [x for x in wets if x is not None]
+                    if wets:
+                        tb["ombrello coperto: letto"] += 1
+                        tb["ombrello coperto: pioggia vista"] += any(wets)
+            day += dt.timedelta(days=1)
+
+    print("## Il gelo della sera e quel che copre (gradino 4 sopra 5–8)\n")
+    rows = ["sere", "gelo sotto un gradino più alto", "gelo detto", "copre almeno una",
+            "copre: nebbia in arrivo", "copre: vento forte", "copre: pioggia possibile oggi", "copre: ombrello domani"]
+    print("| gruppo | ora | " + " | ".join(rows) + " |")
+    print("|---|---|" + "---:|" * len(rows))
+    for (group, hour), tb in tables.items():
+        print(f"| {group} | {hour} | " + " | ".join(str(tb[r]) for r in rows) + " |")
+    print()
+    print("## Che cosa ha visto l'aeroporto\n")
+    print("| gruppo | ora | gelo detto: aria a 0 o meno vista | nebbia coperta: vista | ombrello coperto: pioggia vista |")
+    print("|---|---|---:|---:|---:|")
+
+    def share(tb, a, b):
+        return f"{tb[a]}/{tb[b]}" + (f" ({tb[a] / tb[b]:.0%})" if tb[b] else "")
+    for (group, hour), tb in tables.items():
+        print(f"| {group} | {hour} | {share(tb, 'gelo: aria a 0 o meno vista', 'gelo: aria letta')} | "
+              f"{share(tb, 'nebbia coperta: vista', 'nebbia coperta: letta')} | "
+              f"{share(tb, 'ombrello coperto: pioggia vista', 'ombrello coperto: letto')} |")
+    print()
+
 REPORTS = {
+    "--frost-ladder": frost_ladder_report,
     "--blend": blend_report,
     "--sky-blend": sky_blend_report,
     "--sky-ties": sky_ties_report,

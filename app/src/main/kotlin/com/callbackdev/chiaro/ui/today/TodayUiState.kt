@@ -266,7 +266,15 @@ data class WeekDay(
      * Insubria), and from the day after the forecast of cloud and wind it reads is not measured.
      * The open day's sentence says «brina al mattino».
      */
-    val frost: Boolean = false
+    val frost: Boolean = false,
+    /**
+     * Whether that night's air freezes too (committente, 12 dic 2026): the open day's sentence
+     * says «gelo al mattino» where it said «brina al mattino». Until then the row said «brina»
+     * of a night at −4°, under a hero that said «Gelo stanotte, minima −4°» and an evening summary
+     * that said «Gelo: ghiaccio sui vetri»: in the rest of the app «brina» is the ground's frost
+     * under an air over zero, and «gelo» the air's.
+     */
+    val freeze: Boolean = false
 )
 
 /**
@@ -844,6 +852,8 @@ object TodayStateBuilder {
         val hours = report.hourly
             .filter { it.time.toLocalDate() == day.date }
             .map { stripHour(it, zone, coords) }
+        // The night that ends on tomorrow's morning, the only one a row says (19.3).
+        val frostNight = if (day.date == local.toLocalDate().plusDays(1)) MorningFrost.night(report.hourly, day.date) else null
         WeekDay(
             // Today's row is the rest of the day (23 nov 2026, [RestOfDay]): its icon, chance
             // and facts from the hours still ahead, which are the ones its ribbon draws. The
@@ -861,7 +871,8 @@ object TodayStateBuilder {
             sky = DaylightPhases.sky(report.hourly, day.date),
             storm = if (day.date == local.toLocalDate()) PossibleStorm.ahead(day, report.hourly, local)
             else day.possibleStorm.orEmpty(),
-            frost = day.date == local.toLocalDate().plusDays(1) && MorningFrost.night(report.hourly, day.date) != null
+            frost = frostNight != null,
+            freeze = frostNight?.airFreezes == true
         )
     }
 }

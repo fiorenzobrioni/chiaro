@@ -362,6 +362,8 @@
     <string name="storm_possible">possibile qualche temporale</string>
     <!-- La brina del mattino (Fase 19.3): l'ultima parte della frase del giorno aperto, solo per domani, dove la regola è misurata. -->
     <string name="open_day_frost">brina al mattino</string>
+    <!-- La stessa clausola quando l'aria della notte gela anch'essa (12 dic 2026): la parola che l'hero («Gelo stanotte») e il riassunto della sera («Gelo: ghiaccio sui vetri») usano per quella notte. -->
+    <string name="open_day_freeze">gelo al mattino</string>
     <string name="day_fact_rain">%1$s di pioggia</string>
     <string name="day_fact_snow">%1$s di neve</string>
     <string name="day_fact_gust">Raffiche fino a %1$s</string>

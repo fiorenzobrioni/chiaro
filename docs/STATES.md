@@ -609,7 +609,10 @@ How the screens say it is §7's.
   the quiet sentence or its halves.
   **Tomorrow's row** says it too, as the open day's last clause, «brina al mattino», and no other
   row does: the rule is measured on the night ahead and said the day before (Heidke 0.57 in
-  Insubria), and from the day after the cloud and wind it reads are not measured.
+  Insubria), and from the day after the cloud and wind it reads are not measured. **«Gelo al
+  mattino» when the night's air freezes too** (12 Dec 2026, committente; «frost in the
+  morning»): until then the row said «brina» of a night at −4°, under a hero that said «Gelo
+  stanotte» and a summary that said «Gelo: ghiaccio sui vetri».
   The evening summary's night line says «Brina: possibile sul vetro dell'auto al mattino» where it
   said «Notte fredda», whatever the sentence above it (a low under zero keeps «Gelo: ghiaccio sui
   vetri»). The reader's rules read `next_6h.frost` and `next_12h.frost`, the rule at night and the

@@ -374,6 +374,8 @@
     <string name="storm_possible">a chance of thunderstorms</string>
     <!-- The morning's ground frost (Fase 19.3): the open day's last clause, tomorrow only, where the rule is measured. -->
     <string name="open_day_frost">ground frost in the morning</string>
+    <!-- The same clause when the night's air freezes too (12 Dec 2026): the word the hero («Frost tonight») and the evening summary («Freezing: ice on the glass by morning») use for that night. -->
+    <string name="open_day_freeze">frost in the morning</string>
     <string name="day_fact_rain">%1$s of rain</string>
     <string name="day_fact_snow">%1$s of snow</string>
     <string name="day_fact_gust">Gusts up to %1$s</string>

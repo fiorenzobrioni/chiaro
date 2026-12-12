@@ -51,7 +51,8 @@ sections are a normal size and live here alone.
   second half, «Dry for the next 7 days, ground frost tonight» (in Italian «Asciutto per i
   prossimi 7 giorni, brina stanotte»), where it used to repeat tomorrow's range; and the evening
   summary's night line says «Ground frost: possibly on the car by morning», and tomorrow's row on
-  the week ends its sentence with «ground frost in the morning». On the morning itself the
+  the week ends its sentence with «ground frost in the morning», or «frost in the morning» when
+  the air itself freezes, the word the rest of the app uses for that night. On the morning itself the
   sentence opens with it, until the frost is over, and goes on with how the day changes or, when
   it does not, with the next rain, or the high when no rain is coming: «Ground frost this
   morning, mostly clear from the afternoon» («Brina stamattina, quasi sereno dal pomeriggio»),
