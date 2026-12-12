@@ -229,8 +229,9 @@ sealed interface Headline {
      * ladder's «Gelo, più intenso verso le…», which comes first. «Now» is the hero's own
      * number, the `current` block, for the ladder and the sentence alike, never the row of
      * the hour (12 dic 2026, the review of PR #226): the two part around zero, and the
-     * sentence must not say «Gelo» under a hero at 1°. Until then such a morning said neither: the ladder's frost is a forecast and
-     * falls silent once the hour freezes («the hero's number says it»), and the quiet sentence
+     * sentence must not say «Gelo» under a hero at 1°. Until then such a morning said neither:
+     * the ladder's frost is a forecast and falls silent once the hour freezes («the hero's
+     * number says it»), and the quiet sentence
      * took the ground frost only under an air over zero. So the coldest mornings, the ones the
      * evening had said «Gelo stanotte» of, were the only frosty ones the page did not name
      * (Cavenago, 12 dic 2026: −2° and frost on the grass and the cars, «Sereno dal pomeriggio»
