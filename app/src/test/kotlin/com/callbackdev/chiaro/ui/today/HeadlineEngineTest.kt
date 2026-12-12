@@ -62,7 +62,10 @@ class HeadlineEngineTest {
             sample.copy(
                 current = sample.current.copy(
                     condition = currentCondition ?: hours.firstOrNull()?.condition ?: sample.current.condition,
-                    wind = Wind(speedKph = windKph, degree = 310, gustKph = gustKph)
+                    wind = Wind(speedKph = windKph, degree = 310, gustKph = gustKph),
+                    // The hero's number is the first hour's, as the block is at the hour's start:
+                    // whether it freezes now is read on it (12 dic 2026).
+                    tempC = hours.firstOrNull()?.tempC ?: sample.current.tempC
                 ),
                 hourly = hours.mapIndexed { i, hour ->
                     HourlyForecast(
@@ -318,6 +321,8 @@ class HeadlineEngineTest {
     fun `one sentence a night - the air's frost keeps its own`() {
         val hours = List(20) { i -> Hour(clear, 5, tempC = if (i == 15) -1.5 else 3.0) }
         assertTrue(HeadlineEngine.headline(clearAndCalm(report(hours)), now) is Headline.Frost)
+        // The quiet sentence leaves an evening whose air freezes to the ladder's «Gelo stanotte».
+        assertFalse(HeadlineEngine.calm(clearAndCalm(report(hours)), now)?.warmth is Headline.Calm.Warmth.Frost)
     }
 
     /** In the evening a frost already on the ground is tonight's all the same (committente,
@@ -379,6 +384,106 @@ class HeadlineEngineTest {
         val late = at(9, 10, 20)
         val after = HeadlineEngine.calm(clearAndCalm(cavenago(late)), late, todayRow = morningTurn)!!
         assertFalse(after.morningFrost)
+    }
+
+    /**
+     * A morning whose hour freezes (committente, 12 dic 2026): the ladder's frost is a forecast
+     * and has fallen silent, and the quiet sentence says the frost, «Gelo stamattina», in the
+     * ground frost's place and with its halves. Cavenago on 12 dic 2026: −2° at seven, frost on
+     * the grass and the cars, and nothing but «Sereno dal pomeriggio» under the hero.
+     */
+    @Test
+    fun `a morning whose air freezes says the frost in the quiet sentence`() {
+        // −1.5° at seven and eight, then the Cavenago of 9 dic 2026: 2° at nine, 8° at one.
+        val frozen = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = if (i <= 1) -1.5 else t) }
+        val morning = at(9, 7, 54)
+        val report = clearAndCalm(cavenago(morning, frozen))
+        assertNull(HeadlineEngine.headline(report, morning))
+        val calm = HeadlineEngine.calm(report, morning)!!
+        assertTrue(calm.morningFrost)
+        assertTrue(calm.airFreezes)
+        assertEquals(at(9, 13), (calm.warmth as Headline.Calm.Warmth.Peak).at)
+        // A day that changes says the turn after it, as after the ground frost.
+        val sky = HeadlineEngine.calm(report, morning, todayRow = morningTurn)!!
+        assertTrue(sky.airFreezes)
+        assertEquals(morningTurn.sky, sky.turn?.sky)
+        assertNull(sky.warmth)
+        // At nine the air is over zero and the ground still frozen under the clear sky: the
+        // ground frost, the morning's other word.
+        val nine = at(9, 9, 10)
+        val thawing = HeadlineEngine.calm(clearAndCalm(cavenago(nine, frozen)), nine)!!
+        assertTrue(thawing.morningFrost)
+        assertFalse(thawing.airFreezes)
+        // Under cloud the ground does not freeze below its air, and the air alone says it.
+        val grey = HeadlineEngine.calm(clearAndCalm(cavenago(morning, frozen), cloud = 100), morning)!!
+        assertTrue(grey.morningFrost && grey.airFreezes)
+    }
+
+    /**
+     * Whether the morning freezes now is the hero's own number, the `current` block, and not the
+     * row of the hour (12 dic 2026, the review of PR #226): around zero the two part, and the
+     * sentence said «Gelo stamattina» under a hero at 1°.
+     */
+    @Test
+    fun `whether the morning freezes now is the hero's number, not the hour's row`() {
+        val morning = at(9, 7, 54)
+        fun withNow(report: WeatherReport, tempC: Double) = report.copy(current = report.current.copy(tempC = tempC))
+        // The seven o'clock row at −0.3°, the block at 07:54 at +1°, then 2° at eight: the ground
+        // still freezes under the clear sky, the air does not. «Brina stamattina» under «1°».
+        val thawing = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = if (i == 0) -0.3 else t) }
+        val warmer = withNow(clearAndCalm(cavenago(morning, thawing)), 1.0)
+        assertNull(HeadlineEngine.headline(warmer, morning))
+        val brina = HeadlineEngine.calm(warmer, morning)!!
+        assertTrue(brina.morningFrost)
+        assertFalse(brina.airFreezes)
+        // The other side: the row at +0.4°, the block at −0.6° under an overcast sky, where the
+        // rows freeze nothing. The hero prints «−1°»: «Gelo stamattina», where it said nothing.
+        val cooling = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = if (i == 0) 0.4 else t) }
+        val colder = withNow(clearAndCalm(cavenago(morning, cooling), cloud = 100), -0.6)
+        assertNull(HeadlineEngine.headline(colder, morning))
+        val gelo = HeadlineEngine.calm(colder, morning)!!
+        assertTrue(gelo.morningFrost)
+        assertTrue(gelo.airFreezes)
+        // The ladder's frost reads the same number: a block at −0.6° is no forecast to make of an
+        // hour at −1° ahead, which the quiet sentence says.
+        val ahead = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = when (i) { 0 -> 0.4; 1 -> -1.0; else -> t }) }
+        assertFalse(HeadlineEngine.headline(withNow(cavenago(morning, ahead), -0.6), morning) is Headline.Frost)
+        assertTrue(HeadlineEngine.headline(withNow(cavenago(morning, ahead), 0.6), morning) is Headline.Frost)
+    }
+
+    /**
+     * After the frost, the next rain before the peak (committente, 12 dic 2026): on a morning of
+     * one sky the hero prints the high above the sentence, and the rain of tomorrow is said by
+     * nothing else. With a turn the turn keeps its place, as it does on any quiet morning.
+     */
+    @Test
+    fun `a frosty morning of one sky says the next rain after the frost, not the peak`() {
+        val wet = cavenagoTemps.mapIndexed { i, t ->
+            when {
+                i >= 26 -> Hour(rain, 90, tempC = t)
+                i <= 1 -> Hour(clear, 5, tempC = -1.5)
+                else -> Hour(clear, 5, tempC = t)
+            }
+        }
+        val morning = at(9, 7, 54)
+        val report = clearAndCalm(cavenago(morning, wet)).let { r ->
+            r.copy(daily = listOf(9, 10, 11).map { d -> r.daily.first().copy(date = at(d, 0).toLocalDate(), condition = clear) })
+        }
+        assertNull(HeadlineEngine.headline(report, morning))
+        val calm = HeadlineEngine.calm(report, morning)!!
+        assertTrue(calm.morningFrost && calm.airFreezes)
+        assertEquals(1, (calm.dry as Headline.Calm.Dry.Until).daysAhead)
+        assertNull(calm.warmth)
+        val sky = HeadlineEngine.calm(report, morning, todayRow = morningTurn)!!
+        assertNull(sky.dry)
+        assertEquals(morningTurn.sky, sky.turn?.sky)
+        // Seven dry days are no rain to say: the peak after the frost, as before.
+        val dry = clearAndCalm(cavenago(morning, wet.map { it.copy(condition = clear, pct = 5) })).let { r ->
+            r.copy(daily = (9..15).map { d -> r.daily.first().copy(date = at(d, 0).toLocalDate(), condition = clear) })
+        }
+        val spell = HeadlineEngine.calm(dry, morning)!!
+        assertNull(spell.dry)
+        assertTrue(spell.warmth is Headline.Calm.Warmth.Peak)
     }
 
     // ------------------------------------- the day's peak divides the sentence (9 dic 2026)
@@ -452,9 +557,12 @@ class HeadlineEngineTest {
         assertEquals(at(10, 5), frost.at)
         assertFalse(frost.tonight)
         assertFalse(frost.tomorrowMorning)
-        // At five it freezes: the hero's number says it, the sentence does not.
+        // At five it freezes: the ladder's frost, a forecast, falls silent, and the quiet
+        // sentence says it (12 dic 2026), «Gelo stamattina».
         val five = at(10, 5, 10)
         assertFalse(HeadlineEngine.headline(cavenago(five), five) is Headline.Frost)
+        val calm = HeadlineEngine.calm(cavenago(five), five)!!
+        assertTrue(calm.morningFrost && calm.airFreezes)
     }
 
     @Test

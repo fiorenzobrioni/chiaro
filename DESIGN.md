@@ -4724,9 +4724,18 @@ notification to remove. What changed is **when** they speak:
   2026, committente): from midnight to the night's last frosty hour, in the dry spell's place,
   and after it how the day changes, «Brina stamattina, quasi sereno dal pomeriggio», or the peak
   on a day that holds one sky, «Brina stamattina, massima 8° verso le 13:00» (the high is on the
-  hero's line already, the turn nowhere); «stamattina», never «adesso». **On the cards too**
-  (same day): after the sky's word for now, «Sereno, brina stanotte», «Sereno, brina stamattina»,
-  and alone on the window's line when its weather line says the word. **No hour** (the ground often freezes
+  hero's line already, the turn nowhere); «stamattina», never «adesso». **A morning whose air
+  freezes too says «Gelo stamattina»** (12 Dec 2026, committente; «Frost this morning»), in the
+  same place and with the same halves: the frost rung falls silent once the hour freezes, and the
+  number alone left the coldest mornings the only frosty ones nothing named (right 96–98 times in
+  a hundred on the frost archive). Whether it freezes now is the hero's own number, never the
+  row of the hour (same day): the word never contradicts the figure above it. **On a day of one sky the second half is the next rain** when
+  there is one, «Brina stamattina, prossima pioggia domani», and the peak only after it (12 Dec
+  2026): the frost takes only what the hero already prints. **On the cards too**
+  (10 Dec 2026): after the sky's word for now, «Sereno, brina stanotte», «Sereno, brina stamattina»,
+  «Quasi sereno, gelo stamattina», and alone on the window's line when its weather line says the
+  word. On a card the frost takes the turn's clause until the last frozen hour of the morning, at
+  ten at the latest; what falls keeps it. **No hour** (the ground often freezes
   right after sunset, and «dalle 18:00» read oddly) and **never «sui vetri»**: the rule is measured
   on the night and on the ground. The evening summary's night line says «Brina: possibile sul
   vetro dell'auto al mattino» where it said «Notte fredda, cappotto se esci». Never a notification

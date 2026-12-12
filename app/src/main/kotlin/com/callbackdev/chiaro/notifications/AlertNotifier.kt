@@ -235,9 +235,10 @@ object AlertNotifier {
                 ?.sayingNow(read.current.condition.wmoCode) ?: return null
             listOfNotNull(
                 say(calm),
-                // The morning's ground frost alone (10 dic 2026), before the turn or the high
-                // alone: on a narrow line the frost is the half to keep.
-                say(Headline.Calm(null, null, morningFrost = true)).takeIf { calm.morningFrost },
+                // The morning's ground frost alone (10 dic 2026), or its frost when the air
+                // freezes too (12 dic 2026), before the turn, the rain or the high alone: on a
+                // narrow line the frost is the half to keep.
+                say(Headline.Calm(null, null, morningFrost = true, airFreezes = calm.airFreezes)).takeIf { calm.morningFrost },
                 calm.dry?.let { say(Headline.Calm(it, null)) },
                 calm.turn?.let { say(Headline.Calm(null, null, it)) },
                 calm.turn?.let { say(calm, brief = true) },

@@ -53,13 +53,18 @@ sections are a normal size and live here alone.
   summary's night line says «Ground frost: possibly on the car by morning», and tomorrow's row on
   the week ends its sentence with «ground frost in the morning». On the morning itself the
   sentence opens with it, until the frost is over, and goes on with how the day changes or, when
-  it does not, with the high: «Ground frost this morning, mostly clear from the afternoon»
-  («Brina stamattina, quasi sereno dal pomeriggio»), «Ground frost this morning, high of 8° around
-  13:00». The widgets say it as well, after the
-  sky's word: «Clear, ground frost tonight», «Clear, ground frost this morning». Fog, wind and rain
+  it does not, with the next rain, or the high when no rain is coming: «Ground frost this
+  morning, mostly clear from the afternoon» («Brina stamattina, quasi sereno dal pomeriggio»),
+  «Ground frost this morning, next rain tomorrow», «Ground frost this morning, high of 8° around
+  13:00». A morning whose air freezes too opens with «Frost this morning» («Gelo stamattina»)
+  in the same way: until now the coldest mornings said nothing, the frost being only the big
+  number. The widgets say it as well, after the
+  sky's word: «Clear, ground frost tonight», «Clear, ground frost this morning», «Mostly clear,
+  frost this morning». Fog, wind and rain
   still come first, and a freezing night still says «Frost tonight, low of −2° around 07:00». Measured
   against the ground of 27 Swiss stations: at the edge of the Po plain the air at zero caught one
-  frozen night in four, this rule two in three.
+  frozen night in four, this rule two in three; on a morning whose air is already at zero, the
+  grass was frozen 96 to 98 times in a hundred.
 - **A finish for the widgets.** In a widget's settings, under its background, choose how a
   plain card is finished: flat as before, or one of three lights drawn from its own colour.
   *Glow* is a light in the upper-left corner that falls away into a deeper ground; *Glass* takes

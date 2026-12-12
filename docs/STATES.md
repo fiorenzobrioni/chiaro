@@ -420,7 +420,8 @@ evening before to 10:00, **freezes the ground** — the grass, the roofs, the ca
 
 - **A statement about a night, never a state.** No hour's icon or word, not the day's label, not
   a hazard. Its first frosty hour is when the glass whitens; the night's coldest air says whether
-  the air itself freezes, the «Gelo» the app always said. A freezing air is always a frosty night,
+  the air itself freezes, the «Gelo» the app always said (in the morning, «Gelo stamattina» since
+  12 Dec 2026, §7). A freezing air is always a frosty night,
   at any sky and in any wind: the drop only adds nights to it.
 - **Why**: until 19.2 the app's only answer to «will I have to scrape the windscreen?» was the air
   at 0 °C, which a clear, calm night beats by several degrees: the ground radiates its heat to a
@@ -556,7 +557,29 @@ How the screens say it is §7's.
   «adesso»: where it is said at 06:30 the grass freezes in some hour left of the morning on 75%
   of the winter's mornings in Insubria and 59% on the plateau, and hour by hour less. A turn that
   brings something falling is said after the frost like any other («Brina stamattina, coperto dal
-  pomeriggio, qualche goccia in serata»); a card, with room for one clause, keeps what falls. **No hour**: the rule is
+  pomeriggio, qualche goccia in serata»); a card, with room for one clause, keeps what falls.
+  **A morning whose air freezes too says «Gelo stamattina»** (12 Dec 2026, committente; «Frost
+  this morning»), in the same place and with the same halves: the frost rung is a forecast and
+  falls silent once the hour now is in freezes («the hero's number says it»), and until that day
+  the quiet sentence took the morning's frost only under an air over zero, so the coldest
+  mornings, the ones the evening had said «Gelo stanotte» of, were the only frosty ones the page
+  did not name (Cavenago, 12 Dec 2026: −2°, frost on the grass and the cars, «Sereno dal
+  pomeriggio»). **«Now» is the hero's own number**, the `current` block, for the rung and the
+  sentence alike (12 Dec 2026, the review of PR #226), never the row of the hour, up to 59
+  minutes older: around zero the two part, and the sentence said «Gelo stamattina» under a hero
+  at 1°. A hero at 0° or under before ten is a frosty morning whatever the rows say; the ground's
+  rule still reads the rows, where it is measured. Once the air is over zero again and the ground still freezes, the same morning
+  says «Brina stamattina». Counted on the frost archive (`tools/measurements/frost-2025-10-01-
+  2026-11-30.json.gz`, the day's own forecast, the cover of three models; PLANNING, «Gelo
+  stamattina», 12 Dec 2026), at 07:30 in winter: said on 13% of the mornings in Insubria, 19% in
+  the valleys, 35% on the plateau; right, the grass at 0 °C or less in an hour left of the
+  morning, 98%, 98% and 96% of the times (the ground frost 77%, 83%, 53%); with it the frosty
+  mornings the page names go from 40% to 69% in Insubria, 35% to 66% in the valleys, 13% to 82%
+  on the plateau. The afternoon and the evening keep the rule: a freezing afternoon is the
+  hero's number. **On a day of one sky the frost's second half is the next rain** when there is
+  one (12 Dec 2026, committente, changing the choice of 10 Dec 2026), «Brina stamattina,
+  prossima pioggia domani», and the peak only after it: the hero prints the high, and nothing
+  else says tomorrow's rain. **No hour**: the rule is
   measured on the night, and the ground often freezes right after sunset (on four frosty nights in
   ten at 18:00, seen and said alike), an hour that reads oddly and helps nobody. **Never «sui
   vetri»**: the rule is measured on the ground (§10). The widgets say it since 10 Dec 2026, after

@@ -98,6 +98,40 @@ class CalmTextTest {
         assertEquals("Sereno, qualche goccia in serata", text(wet.sayingNow(WmoCode.CLEAR.code), brief = true))
     }
 
+    /** A morning whose air freezes too (committente, 12 dic 2026): «Gelo stamattina», in the
+     * ground frost's place and with its halves, on the hero, the cards and the summary. */
+    @Test
+    fun `a morning whose air freezes says the frost`() {
+        val high = Headline.Calm.Warmth.Peak(LocalDateTime.of(2026, 12, 12, 15, 0), 7.4)
+        val morning = Headline.Calm(null, high, morningFrost = true, airFreezes = true)
+        assertEquals("Gelo stamattina, massima 7° verso le 15:00", text(morning))
+        assertEquals("Gelo stamattina", text(Headline.Calm(null, null, morningFrost = true, airFreezes = true)))
+        assertEquals("Sereno, gelo stamattina", text(morning.sayingNow(WmoCode.CLEAR.code), brief = true))
+        assertEquals("Gelo stamattina", text(morning, brief = true))
+        val sky = listOf(
+            OpenDaySentence.Sky(WmoCode.PARTLY_CLOUDY.code, listOf(DayPart.MORNING)),
+            OpenDaySentence.Sky(WmoCode.CLEAR.code, listOf(DayPart.AFTERNOON, DayPart.EVENING))
+        )
+        val turn = OpenDaySentence.Sentence(sky = sky, falls = emptyList(), skip = 1, nowCode = WmoCode.MAINLY_CLEAR.code)
+        val turning = Headline.Calm(null, null, turn, morningFrost = true, airFreezes = true)
+        assertEquals("Gelo stamattina, sereno dal pomeriggio", text(turning))
+        assertEquals("Quasi sereno, gelo stamattina", text(turning.sayingNow(WmoCode.MAINLY_CLEAR.code), brief = true))
+    }
+
+    /** After a frosty morning's frost, the next rain before the peak (committente, 12 dic 2026):
+     * the hero prints the high, and nothing else says tomorrow's rain. */
+    @Test
+    fun `a frosty morning says the next rain after the frost`() {
+        val rain = Headline.Calm.Dry.Until(sunday, 1, Headline.Falling.RAIN)
+        assertEquals("Brina stamattina, prossima pioggia domani", text(Headline.Calm(rain, null, morningFrost = true)))
+        assertEquals(
+            "Gelo stamattina, prossima neve domenica",
+            text(Headline.Calm(Headline.Calm.Dry.Until(sunday, 3, Headline.Falling.SNOW), null, morningFrost = true, airFreezes = true))
+        )
+        // A card keeps the frost, as it always has: it says no dry spell.
+        assertEquals("Sereno, brina stamattina", text(Headline.Calm(rain, null, morningFrost = true).sayingNow(WmoCode.CLEAR.code), brief = true))
+    }
+
     /** On a card the frost comes after the sky's word for now, as a morning's turn does (10 dic
      * 2026); alone where the card prints that word on a line of its own. */
     @Test
