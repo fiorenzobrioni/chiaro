@@ -2203,3 +2203,37 @@ stimato non scende sotto +3,9°).
 
 **L'ordine delle PR.** Il ramo parte dalla testa della PR #225 (le icone), non ancora unita: da
 unire dopo di lei.
+
+## Gelo stamattina: «adesso» è il numero dell'hero (committente, 12 dic 2026)
+
+**La richiesta.** Nella review della PR #226, due punti lasciati «da sapere, non bloccanti»; il
+committente ha chiesto un parere e poi: «Sì, aggiungi la correzione del punto 2 alla PR #226».
+
+**1. Di notte, con l'aria già sotto zero, si perde l'ora del minimo: lasciato così.** Dalle 00
+alle 06 la frase passa da «Gelo, più intenso verso le 06:00» a «Gelo stamattina» quando l'ora
+gela. Chi legge a quell'ora deve sapere che gela, e l'ora del minimo è nella striscia delle ore;
+tenerla chiederebbe una soglia nuova («più freddo di quanto?») non misurata: un mezzo grado è
+rumore, e alle 07:30 di stamattina avrebbe detto «Gelo, più intenso verso le 08:00» per −1,2°
+contro −1,7°, al posto di «Gelo stamattina, sereno dal pomeriggio». È la scelta già fatta per la
+brina il 10 dic 2026, da mezzanotte.
+
+**2. Il numero dell'hero e la frase leggevano due fonti: corretto.** Il gradino del gelo e la
+frase tranquilla decidevano «gela adesso» sulla riga dell'ora (il valore all'ora intera, fino a
+59 minuti prima), l'hero stampa il blocco `current` (il quarto d'ora). Vicino allo zero le due
+cose si separano, di solito nell'ora del disgelo del mattino, e la frase poteva dire «Gelo
+stamattina» sotto un hero a 1°, o «Brina stamattina» sotto uno a −1°. **Ora «adesso» è il numero
+dell'hero** (`report.current.tempC`), per il gradino e per la frase: «Gelo stamattina» sotto 0° o
+meno, «Brina stamattina» sopra. Un hero a 0° o meno prima delle 10:00 è un mattino di gelo anche
+se le righe non gelano (prima taceva); la regola del suolo resta sulle righe, dove è misurata, e
+non cambia. Quante volte succede non si conta: l'archivio ha solo le ore intere. Sulla
+registrazione di stamattina non cambia niente (alle 07:52 il blocco era a −1,6°). `−0,4°` si
+stampa già «0°» (`Formats.temperature`), e «0°, Gelo stamattina» non stona.
+
+**Dove sta scritto.** `HeadlineEngine` (il cancello del gelo nella scala, `calm`), STATES §7,
+DESIGN §8.1. **Come è stato verificato.** Nei test il report d'esempio teneva l'aria attuale del
+campione, 18,5°: ora segue la prima ora, come il blocco all'inizio dell'ora (`HeadlineEngineTest.
+report`). Un test nuovo, `whether the morning freezes now is the hero's number, not the hour's
+row`: la riga a −0,3° col blocco a +1° è «Brina stamattina»; la riga a +0,4° col blocco a −0,6°
+sotto un cielo coperto è «Gelo stamattina», dove prima non diceva niente; il gradino legge lo
+stesso numero. Il riassunto del mattino (`AlertNotifierTest`) alle 05:00 con il blocco a 0° e a
++0,6°.

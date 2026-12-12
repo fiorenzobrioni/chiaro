@@ -4728,7 +4728,8 @@ notification to remove. What changed is **when** they speak:
   freezes too says «Gelo stamattina»** (12 Dec 2026, committente; «Frost this morning»), in the
   same place and with the same halves: the frost rung falls silent once the hour freezes, and the
   number alone left the coldest mornings the only frosty ones nothing named (right 96–98 times in
-  a hundred on the frost archive). **On a day of one sky the second half is the next rain** when
+  a hundred on the frost archive). Whether it freezes now is the hero's own number, never the
+  row of the hour (same day): the word never contradicts the figure above it. **On a day of one sky the second half is the next rain** when
   there is one, «Brina stamattina, prossima pioggia domani», and the peak only after it (12 Dec
   2026): the frost takes only what the hero already prints. **On the cards too**
   (10 Dec 2026): after the sky's word for now, «Sereno, brina stanotte», «Sereno, brina stamattina»,

@@ -224,9 +224,12 @@ sealed interface Headline {
      * once in two on the Swiss plateau.
      *
      * [airFreezes] (committente, 12 dic 2026) is that morning with the air itself at 0 °C or
-     * less in an hour left of it: «Gelo stamattina» where an air over zero says «Brina
-     * stamattina». By the time the quiet sentence is asked that hour is the one now is in: a
-     * later one is the ladder's «Gelo, più intenso verso le…», which comes first. Until then such a morning said neither: the ladder's frost is a forecast and
+     * less, now or in an hour left of it: «Gelo stamattina» where an air over zero says «Brina
+     * stamattina». By the time the quiet sentence is asked it is now: a later hour is the
+     * ladder's «Gelo, più intenso verso le…», which comes first. «Now» is the hero's own
+     * number, the `current` block, for the ladder and the sentence alike, never the row of
+     * the hour (12 dic 2026, the review of PR #226): the two part around zero, and the
+     * sentence must not say «Gelo» under a hero at 1°. Until then such a morning said neither: the ladder's frost is a forecast and
      * falls silent once the hour freezes («the hero's number says it»), and the quiet sentence
      * took the ground frost only under an air over zero. So the coldest mornings, the ones the
      * evening had said «Gelo stanotte» of, were the only frosty ones the page did not name
@@ -543,8 +546,10 @@ object HeadlineEngine {
         // A night's frost, only as a forecast: if it is freezing now the hero says so, and in the
         // morning the quiet sentence too, «Gelo stamattina» (12 dic 2026, [calm]). The night the
         // reader is in first, to this morning at ten; the night ahead only once the day is behind
-        // ([nightAhead]), and then to tomorrow at ten.
-        if (current.tempC > FROST_C) {
+        // ([nightAhead]), and then to tomorrow at ten. «Now» is the hero's own number, the
+        // `current` block (12 dic 2026), not the row of the hour, up to 59 minutes older: the two
+        // part around zero, and the sentence said «Gelo stamattina» under a hero at 1°.
+        if (report.current.tempC > FROST_C) {
             val thisMorning = today.atTime(FROST_UNTIL)
             val tomorrowMorning = today.plusDays(1).atTime(FROST_UNTIL)
             fun frostOf(night: List<HourlyForecast>) = night.minByOrNull { it.tempC }?.takeIf { it.tempC <= FROST_C }
@@ -802,6 +807,14 @@ object HeadlineEngine {
         // once it freezes: from then the quiet sentence says it, «Gelo stamattina» (12 dic 2026).
         val frost = MorningFrost.ahead(hours, now)
         val thisMorning = now.toLocalTime().isBefore(MorningFrost.MORNING)
+        // Whether this morning's air freezes (12 dic 2026): the hero's own number for now, the
+        // `current` block, which the ladder's frost reads too, or an hour left of the morning. Not
+        // the row of the hour now is in, up to 59 minutes older: around zero the two part, and
+        // «Gelo stamattina» stood under a hero at 1°, «Brina stamattina» under one at −1°.
+        val airFreezes = thisMorning && (
+            report.current.tempC <= FROST_C ||
+                hours.drop(1).any { it.time.isBefore(today.atTime(MorningFrost.MORNING)) && it.tempC <= FROST_C }
+            )
         val warmth: Headline.Calm.Warmth? =
             if (day) {
                 val peak = todaysPeak(report, today)!!
@@ -837,14 +850,16 @@ object HeadlineEngine {
         // freezes too (12 dic 2026). After it the turn, when the day changes; else the next rain
         // (12 dic 2026); the peak only when neither is there: the hero prints the day's high above
         // the sentence, the summaries under it, and nothing else says the turn or the rain.
-        if (thisMorning && frost != null) {
+        // A hero at zero or under is a frosty morning whatever the rows say: the number is what
+        // the reader sees.
+        if (thisMorning && (frost != null || airFreezes)) {
             val rain = (dry as? Headline.Calm.Dry.Until)?.takeIf { turn == null }
             return Headline.Calm(
                 dry = rain,
                 warmth = warmth.takeIf { turn == null && rain == null },
                 turn = turn,
                 morningFrost = true,
-                airFreezes = frost.airFreezes
+                airFreezes = airFreezes
             )
         }
 

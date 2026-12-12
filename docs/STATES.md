@@ -564,7 +564,11 @@ How the screens say it is §7's.
   the quiet sentence took the morning's frost only under an air over zero, so the coldest
   mornings, the ones the evening had said «Gelo stanotte» of, were the only frosty ones the page
   did not name (Cavenago, 12 Dec 2026: −2°, frost on the grass and the cars, «Sereno dal
-  pomeriggio»). Once the air is over zero again and the ground still freezes, the same morning
+  pomeriggio»). **«Now» is the hero's own number**, the `current` block, for the rung and the
+  sentence alike (12 Dec 2026, the review of PR #226), never the row of the hour, up to 59
+  minutes older: around zero the two part, and the sentence said «Gelo stamattina» under a hero
+  at 1°. A hero at 0° or under before ten is a frosty morning whatever the rows say; the ground's
+  rule still reads the rows, where it is measured. Once the air is over zero again and the ground still freezes, the same morning
   says «Brina stamattina». Counted on the frost archive (`tools/measurements/frost-2025-10-01-
   2026-11-30.json.gz`, the day's own forecast, the cover of three models; PLANNING, «Gelo
   stamattina», 12 Dec 2026), at 07:30 in winter: said on 13% of the mornings in Insubria, 19% in

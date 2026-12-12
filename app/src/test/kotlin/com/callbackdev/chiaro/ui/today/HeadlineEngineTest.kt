@@ -62,7 +62,10 @@ class HeadlineEngineTest {
             sample.copy(
                 current = sample.current.copy(
                     condition = currentCondition ?: hours.firstOrNull()?.condition ?: sample.current.condition,
-                    wind = Wind(speedKph = windKph, degree = 310, gustKph = gustKph)
+                    wind = Wind(speedKph = windKph, degree = 310, gustKph = gustKph),
+                    // The hero's number is the first hour's, as the block is at the hour's start:
+                    // whether it freezes now is read on it (12 dic 2026).
+                    tempC = hours.firstOrNull()?.tempC ?: sample.current.tempC
                 ),
                 hourly = hours.mapIndexed { i, hour ->
                     HourlyForecast(
@@ -414,6 +417,38 @@ class HeadlineEngineTest {
         // Under cloud the ground does not freeze below its air, and the air alone says it.
         val grey = HeadlineEngine.calm(clearAndCalm(cavenago(morning, frozen), cloud = 100), morning)!!
         assertTrue(grey.morningFrost && grey.airFreezes)
+    }
+
+    /**
+     * Whether the morning freezes now is the hero's own number, the `current` block, and not the
+     * row of the hour (12 dic 2026, the review of PR #226): around zero the two part, and the
+     * sentence said «Gelo stamattina» under a hero at 1°.
+     */
+    @Test
+    fun `whether the morning freezes now is the hero's number, not the hour's row`() {
+        val morning = at(9, 7, 54)
+        fun withNow(report: WeatherReport, tempC: Double) = report.copy(current = report.current.copy(tempC = tempC))
+        // The seven o'clock row at −0.3°, the block at 07:54 at +1°, then 2° at eight: the ground
+        // still freezes under the clear sky, the air does not. «Brina stamattina» under «1°».
+        val thawing = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = if (i == 0) -0.3 else t) }
+        val warmer = withNow(clearAndCalm(cavenago(morning, thawing)), 1.0)
+        assertNull(HeadlineEngine.headline(warmer, morning))
+        val brina = HeadlineEngine.calm(warmer, morning)!!
+        assertTrue(brina.morningFrost)
+        assertFalse(brina.airFreezes)
+        // The other side: the row at +0.4°, the block at −0.6° under an overcast sky, where the
+        // rows freeze nothing. The hero prints «−1°»: «Gelo stamattina», where it said nothing.
+        val cooling = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = if (i == 0) 0.4 else t) }
+        val colder = withNow(clearAndCalm(cavenago(morning, cooling), cloud = 100), -0.6)
+        assertNull(HeadlineEngine.headline(colder, morning))
+        val gelo = HeadlineEngine.calm(colder, morning)!!
+        assertTrue(gelo.morningFrost)
+        assertTrue(gelo.airFreezes)
+        // The ladder's frost reads the same number: a block at −0.6° is no forecast to make of an
+        // hour at −1° ahead, which the quiet sentence says.
+        val ahead = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = when (i) { 0 -> 0.4; 1 -> -1.0; else -> t }) }
+        assertFalse(HeadlineEngine.headline(withNow(cavenago(morning, ahead), -0.6), morning) is Headline.Frost)
+        assertTrue(HeadlineEngine.headline(withNow(cavenago(morning, ahead), 0.6), morning) is Headline.Frost)
     }
 
     /**
