@@ -4,9 +4,16 @@
     python3 tools/draw_launcher_icon.py
 
 The mark is THE BLUE HOUR (committente, 9 Nov 2026, DESIGN §3.8): a sky on the whole badge, the
-sun half under the horizon with three rays up, the first star at the upper right and, under the
+sun half under the horizon in its light, the first star at the upper right and, under the
 horizon, the night's dark ground. Day and night in one picture, three shapes and a ground: it
 replaced the day in a ring (23 set 2026), when the family's marks were redrawn as one series.
+
+The sun's light is the weather icons' (11 Dec 2026, committente; `tools/draw_icons.py`): where
+the mark has its colours the sun has a HALO, an amber that fades outwards, and no rays, as the
+sun of every drawing in the app; where it is one ink (the themed icon, the status-bar icon) it
+keeps its three RAYS, because one ink cannot draw a light, which is the rule the Today tab's
+silhouette already follows. Drawn both ways before choosing: in one ink a half disc on a bar
+with no rays is a dish cover, and a halo drawn as a ring is a rainbow.
 
 The series' rules, the same in every app of the family:
 - the badge's ground is the app's own colour, from its light tone at the upper left to its deep
@@ -14,14 +21,14 @@ The series' rules, the same in every app of the family:
 - every shape is lit from the upper left: a linear ramp from its light tone at the upper left of
   its box to a darker one at the lower right (the amber to its base, the white to its deep tone,
   which is still nearly white), over the box's larger side; no shadow (the store and the
-  launchers add their own);
+  launchers add their own). The sun's halo is the one shape that is not lit: it is the light;
 - the symbol stays inside the keyline, a circle of KEYLINE around the centre: 56 dp of the 72
   that show, so a round mask leaves 8 dp of air all round and no mask of any launcher reaches
   it. Only the ground touches the edge: here the night under the horizon, which is ground, so it
   lives in the background layer and does not move with the symbol in a launcher's parallax.
 
 The status-bar icon is the same picture in one ink on the 24-unit grid (the system tints it),
-the horizon a bar, inside the 2 units of air Android's system icons keep.
+the sun with its rays, the horizon a bar, inside the 2 units of air Android's system icons keep.
 
 Re-running this script IS the drawing: ic_launcher_background.xml, ic_launcher_foreground.xml,
 ic_launcher_monochrome.xml and ic_stat_chiaro.xml are its output and are not edited by hand.
@@ -43,7 +50,17 @@ SUN = ("FFD36A", "FDB528", "F28C17")
 WHITE = ("FFFFFF", "F4F7FB", "E3EAF4")
 
 HORIZON = 65.0
-SUN_RADIUS = 12.5
+# The sun in its colours: the disc and the halo around it, in the proportion of the weather
+# icons' sun (14.5 to 23.5 there). The halo is one amber, HALO_ALPHA opaque from the disc's
+# middle out to HALO_FROM of its radius and nothing at its edge. It is not the icons' amber
+# (#FFC95A at 0.5): that one is a light on the app's papers, and over this badge's blue, its
+# complement, it mixes to a grey (#A0A8A0 over the sun); a paler amber, stronger, stays a
+# light there (four drawn side by side before choosing).
+SUN_RADIUS = 14.5
+HALO_RADIUS = 24.0
+HALO, HALO_ALPHA, HALO_FROM = "FFE08A", 0.8, 0.6
+# The sun in one ink: smaller, with its three rays.
+INK_SUN_RADIUS = 12.5
 RAY_FROM, RAY_TO, RAY_WIDTH = 16.6, 21.4, 3.6  # each ray a capsule, its ends round
 RAYS = (-135.0, -90.0, -45.0)  # degrees clockwise from three o'clock: up left, up, up right
 STAR = (68.5, 36.0, 5.6)  # middle and reach of a four-pointed star
@@ -136,6 +153,25 @@ def half_sun(r):
     return f"M {f(CENTRE - r)},{f(HORIZON)} A {f(r)},{f(r)} 0 0,1 {f(CENTRE + r)},{f(HORIZON)} Z"
 
 
+def halo():
+    """The sun's light: a radial fade around the sun's middle, cut at the ground's top so the
+    band of sky under the sun is lit with the rest."""
+    r, foot = HALO_RADIUS, HORIZON + GROUND_GAP
+    d = (f"M {f(CENTRE - r)},{f(foot)} L {f(CENTRE - r)},{f(HORIZON)} A {f(r)},{f(r)} 0 0,1 {f(CENTRE + r)},{f(HORIZON)} "
+         f"L {f(CENTRE + r)},{f(foot)} Z")
+    opaque, clear = f"#{round(HALO_ALPHA * 255):02X}{HALO}", f"#00{HALO}"
+    return (
+        f'<path android:pathData="{d}">\n'
+        '    <aapt:attr name="android:fillColor">\n'
+        f'        <gradient android:type="radial" android:centerX="{f(CENTRE)}" android:centerY="{f(HORIZON)}" '
+        f'android:gradientRadius="{f(r)}">\n'
+        f'            <item android:offset="0" android:color="{opaque}"/>\n'
+        f'            <item android:offset="{HALO_FROM:g}" android:color="{opaque}"/>\n'
+        f'            <item android:offset="1" android:color="{clear}"/>\n'
+        "        </gradient>\n    </aapt:attr>\n</path>\n"
+    )
+
+
 def rays(r_from, r_to, width):
     out = []
     for deg in RAYS:
@@ -175,12 +211,12 @@ def background():
 
 def foreground():
     body = (
-        shaded(half_sun(SUN_RADIUS), box_around(CENTRE, HORIZON, SUN_RADIUS), SUN[0], SUN[1])
-        + shaded(rays(RAY_FROM, RAY_TO, RAY_WIDTH), box_around(CENTRE, HORIZON, RAY_TO), SUN[0], SUN[1])
+        halo()
+        + shaded(half_sun(SUN_RADIUS), box_around(CENTRE, HORIZON, SUN_RADIUS), SUN[0], SUN[1])
         + shaded(star(*STAR), box_around(*STAR), WHITE[0], WHITE[2])
     )
     what = (
-        "The mark: the blue hour. The sun half under the horizon, three rays up, the first star\n"
+        "The mark: the blue hour. The sun half under the horizon in its halo, the first star\n"
         f"     at the upper right; every shape inside {KEYLINE:g} units of the centre, the keyline."
     )
     return HEADER.format(what=what) + vector(body)
@@ -189,14 +225,15 @@ def foreground():
 def monochrome():
     x0, x1, thickness = THEMED_BAR
     body = (
-        ink(half_sun(SUN_RADIUS))
+        ink(half_sun(INK_SUN_RADIUS))
         + ink(rays(RAY_FROM, RAY_TO, RAY_WIDTH))
         + ink(rounded_bar(x0, x1, HORIZON + GROUND_GAP, thickness))
         + ink(star(*STAR))
     )
     what = (
         "The themed icon (Android 13+): the system reads only the alpha, so the ground under the\n"
-        "     horizon becomes a bar inside the keyline, and the rest is the mark's shapes."
+        "     horizon becomes a bar inside the keyline, and the sun keeps its three rays where the\n"
+        "     coloured mark has a halo: one ink cannot draw a light."
     )
     return HEADER.format(what=what) + vector(body, aapt=False)
 
@@ -208,7 +245,7 @@ def status_bar():
     body = (
         f'<group android:pivotX="{f(CENTRE)}" android:pivotY="{f(CENTRE)}" android:scaleX="{s:g}" android:scaleY="{s:g}" '
         f'android:translateX="{f(12 - CENTRE)}" android:translateY="{f(12 - CENTRE + STAT_LIFT * s)}">\n'
-        + ink(half_sun(SUN_RADIUS + STAT_SUN_GROW))
+        + ink(half_sun(INK_SUN_RADIUS + STAT_SUN_GROW))
         + ink(rays(*STAT_RAY))
         + ink(rounded_bar(x0, x1, top, thickness))
         + ink(star(sx, sy, sr, sw))
@@ -216,7 +253,7 @@ def status_bar():
     )
     what = (
         "Status-bar icon: the system renders only the alpha channel. The launcher mark in one ink,\n"
-        "     the horizon a bar, inside 2 units of air on the 24-unit grid."
+        "     the sun with its rays, the horizon a bar, inside 2 units of air on the 24-unit grid."
     )
     return HEADER.format(what=what) + vector(body, size=24, aapt=False)
 

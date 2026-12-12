@@ -271,14 +271,14 @@ private fun TimelineRowPreview() {
                 {
                     TimelineRow(
                         time = "17:04",
-                        icon = ImageVector.vectorResource(R.drawable.mc3_rain),
+                        icon = ImageVector.vectorResource(R.drawable.ch_rain),
                         text = "Pioggia probabile (72%)"
                     )
                 },
                 {
                     TimelineRow(
                         time = "19:12",
-                        icon = ImageVector.vectorResource(R.drawable.mc3_clear_day),
+                        icon = ImageVector.vectorResource(R.drawable.ch_clear_day),
                         text = "Ora d'oro, sera",
                         until = "19:41",
                         supporting = "fino al tramonto",

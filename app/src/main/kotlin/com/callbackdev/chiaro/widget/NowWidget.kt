@@ -49,11 +49,12 @@ import java.util.Locale
  * old sense, drawn big enough to be one (device review, 3 set) — and, where the grant
  * has room and the reader has not turned it off, the day's sentence. Three forms, one
  * per kind of grant ([NowLayout]): the launcher's size picks the form, the widget's own
- * settings whether the sentence is there at all. The one-row forms are the text card's
- * with the glyph in front of the number since 15 nov 2026 ([NowHeroRow]); the second
- * arrangement they had, the glyph at the far edge, went the same day (committente:
- * «toglierei l'opzione per l'icona a destra»). Stale data states its age; no place says
- * so; nothing here is ever a guess.
+ * settings whether the sentence is there at all. The one-row forms are the drawing the
+ * row's height with the number over the place beside it since 11 dic 2026 ([NowHeroRow]);
+ * from 15 nov 2026 to that day they were the text card's with the glyph in front of the
+ * number, and the second arrangement they had before, the glyph at the far edge, went on
+ * 15 nov (committente: «toglierei l'opzione per l'icona a destra»). Stale data states its
+ * age; no place says so; nothing here is ever a guess.
  */
 class NowWidget : GlanceAppWidget() {
 
@@ -82,26 +83,30 @@ class NowWidget : GlanceAppWidget() {
 }
 
 /**
- * The one-row card, and the hero row of the hours' card: **the «In words» card's one-row
- * forms with the glyph in front of the number** (committente, 15 nov 2026; the arithmetic
- * and its reasons are [nowRowIsWide]'s). On the leading side the place, under it the glyph
- * and the number on one line, under them the stale marker; on a [wide] row, against the
- * far edge, the sentence, the warning's chip and the day's high and low with their marks.
+ * The one-row card, and the hero row of the hours' card: **the drawing the row's height, and
+ * beside it the number over the place** (committente, 11 dic 2026; the arithmetic and its
+ * reasons are [nowRowIsWide]'s and [nowRowBlock]'s). On a [wide] row, against the far edge,
+ * the sentence, the warning's chip and the day's high and low with their marks, as before.
  *
- * It assumes the card's leading inset is the glyph's ([WidgetCardPaddingLeading]): every
- * line of words pays [NowGlyphEdgeGive] back, so the place stands where the text card's
- * does whether the glyph is drawn or not.
+ * It assumes the card's leading inset is the glyph's ([WidgetCardPaddingLeading]): the
+ * drawing's box stands [NowGlyphShift] in from it, and a row that draws none pays
+ * [NowGlyphEdgeGive] back, so its words stand where every card's do.
  *
  * [wide] and [warning] are the hours' card's to settle when it is the caller — its budget
  * decides them for the whole card, strip included — and the row's own otherwise.
  *
- * The place stands at the family's top inset (7 dic 2026), the number under it with its
- * baseline as far over the card's bottom as the place's capitals under its top (8 dic 2026,
- * [RowLeading]): [placeTop] is that inset less whatever the card already pads above the row.
- * [cardHigh] says whether the row is the card's height (a one-row card) or its content's (the
- * hours' card's hero): only the first may stretch its leading column to the row, because Glance
- * turns a container that wraps its content into one that fills as soon as a child fills, and
- * the hero would take the hours' room.
+ * [size] is the card the row is reckoned on, and [inset] how far the row's box stands in
+ * from it above and below: nothing on a one-row card, whose row is the card; the snug 6 dp on
+ * the hours' card, whose hero is the four-by-one's between those insets ([todayHeroSize]).
+ * [cardHigh] says whether the row is the card's height or its content's (the hours' card's
+ * hero): only the first may stretch its words' column to the row, because Glance turns a
+ * container that wraps its content into one that fills as soon as a child fills, and the hero
+ * would take the hours' room. There the column's airs are all fixed, and on the estimate the
+ * band was measured with it is as tall as the drawing's box and its insets, to the dp.
+ *
+ * **A screen reader hears the number first, then the place** (the number stands over it),
+ * then the far edge: the order the two-row card has always had. With the place over the row
+ * it was the place first (7 dic 2026, `WidgetReadingOrderTest`).
  */
 @Composable
 internal fun NowHeroRow(
@@ -112,108 +117,113 @@ internal fun NowHeroRow(
     modifier: GlanceModifier = GlanceModifier.fillMaxSize(),
     wide: Boolean = nowLayout(size) == NowLayout.WIDE,
     warning: WarningSlot? = null,
-    placeTop: Dp = RowPlaceTop,
+    inset: Dp = 0.dp,
     cardHigh: Boolean = true
 ) {
     val context = LocalContext.current
     val scale = fontScale(context)
-    // On a one-row card the number's baseline mirrors the place's capitals ([rowMargin]), in
-    // the phone's own face; the hours' card's row has the hours under it and no margin to
-    // mirror, and keeps the estimate its band was measured with.
+    // On a one-row card the two margins are reckoned in the phone's own face ([rowMargin]);
+    // the hours' card's row has the hours under it and keeps the estimate its band was
+    // measured with.
     val face = if (cardHigh) widgetRowFace() else RobotoRowFace
-    val heroSp = nowRowHeroSp(size, scale, content.marked, cardBottom = cardHigh, face = face)
-    val glyph = nowRowGlyphSize(size, scale, content.marked, cardBottom = cardHigh, face = face)
-    val glyphBottom = nowRowGlyphBottom(size, scale, content.marked, cardBottom = cardHigh, face = face)
-    val air = if (cardHigh) nowRowAir(size, scale, face) else 0.dp
-    val place: @Composable () -> Unit = {
-        PlaceLine(
-            name = content.city.name,
-            fromGps = model.fromGps,
-            palette = palette,
-            size = TextFactSp.sp,
-            modifier = GlanceModifier.padding(start = NowGlyphEdgeGive)
-        )
-    }
-    // Two children, against Glance's ten. The number keeps the glyph's room in front of it:
-    // the drawing is not in this row but over the column ([leadingWithGlyph]), so the row is
-    // the number's line and the number's baseline stands where the margins put it.
-    val block: @Composable () -> Unit = {
-        Temperature(
-            content, model, palette, heroSp,
-            modifier = GlanceModifier.padding(
-                start = if (glyph > 0.dp) NowGlyphShift + glyph + IconTextGap else NowGlyphEdgeGive
+    val block = nowRowBlock(size, scale, content.marked, cardBottom = cardHigh, face = face)
+    val glyph = if (nowRowShowsIcon(size, scale)) nowRowGlyphBox(size, scale) else 0.dp
+    // What the number and the place have: the whole of the words on a narrow row; on a wide
+    // one the column their own widths ask for, measured, so the far edge keeps the rest.
+    val marker = if (content.marked) markerText(context, content, Instant.now(LocalClock.current)) else null
+    val column = if (wide) {
+        nowRowLeading(
+            size, scale, block.heroSp,
+            words = maxOf(
+                placeLineWidth(context, content.city.name, model.fromGps, NowRowPlaceSp),
+                marker?.let { measureWidgetText(context, it, StaleSp, medium = false) + RowFitSlack } ?: 0.dp
             )
         )
-        if (content.marked) {
-            Box(modifier = GlanceModifier.padding(start = NowGlyphEdgeGive)) {
-                StaleLine(content, palette)
+    } else {
+        nowRowWords(size, scale, glyph = glyph > 0.dp)
+    }
+    val wordsStart = if (glyph > 0.dp) IconTextGap else NowGlyphEdgeGive
+    // Six children at most, against Glance's ten. The air between the two lines is the
+    // column's weight on a one-row card, so a face that boxes taller than the estimate grows
+    // into it and the two margins hold.
+    val words: @Composable (GlanceModifier) -> Unit = { outer ->
+        Column(modifier = outer.padding(start = wordsStart)) {
+            Spacer(modifier = GlanceModifier.height((block.top - inset).coerceAtLeast(0.dp)))
+            Temperature(content, model, palette, block.heroSp)
+            if (cardHigh) {
+                Spacer(modifier = GlanceModifier.defaultWeight())
+            } else {
+                Spacer(modifier = GlanceModifier.height(block.air))
             }
+            PlaceLine(
+                name = content.city.name,
+                fromGps = model.fromGps,
+                palette = palette,
+                size = NowRowPlaceSp.sp
+            )
+            StaleLine(content, palette, width = column)
+            Spacer(modifier = GlanceModifier.height((block.bottom - inset).coerceAtLeast(0.dp)))
         }
     }
-    // The leading column with the glyph laid over it, its box's foot [glyphBottom] over the
-    // column's, so the box's middle is the figures' (8 dic 2026): the drawing's box may reach up
-    // into the place's line, where it has only its own empty margin, which a box in the
-    // column's flow could not do without pushing the number down. Two children, against
-    // Glance's ten.
-    val leadingWithGlyph: @Composable (GlanceModifier, GlanceModifier) -> Unit = { outer, column ->
-        Box(modifier = outer, contentAlignment = Alignment.BottomStart) {
-            RowLeading(modifier = column, top = placeTop, place = place, air = air, block = block)
-            if (glyph > 0.dp) {
-                Box(modifier = GlanceModifier.padding(start = NowGlyphShift, bottom = glyphBottom)) {
-                    HeroIcon(content, model, palette, glyph)
-                }
-            }
-        }
-    }
-    // On the hours' card the column wraps its content, and a child that filled the height
-    // would make every container round it fill: the strip would be pushed off the card.
-    val column = if (cardHigh) GlanceModifier.fillMaxSize() else GlanceModifier.fillMaxWidth()
-    if (!wide) {
-        leadingWithGlyph(modifier, column)
-        return
-    }
-    val sentenceOn = model.look.showSentence
-    // Settled on the card the reader would have WITHOUT the warning, as the text card does:
-    // the layout depends on the budget and the budget on the layout, and one goes first.
-    val slot = warning ?: warningSlot(
-        level = model.warning?.maxLevel,
-        enabled = model.look.showWarning,
-        headlineShown = sentenceOn,
-        sentenceSlot = true,
-        ownRow = nowRowHasWarningRow(size, scale, sentenceOn)
-    )
-    val day = content.week.firstOrNull()?.forecast?.takeIf { model.look.showDayRange }
-    val sentenceText = sentence(context, content, model.settings.units)
-    val plan = nowRowPlan(
-        size, scale, sentenceOn, slot.drawn, range = day != null,
-        // Counted, so a sentence that needs the column is never cut for the range.
-        sentenceNeeds = widgetTextLines(context, sentenceText, SentenceSp, medium = true, textSentenceColumn(size))
-    )
+    // Three children at most, against Glance's ten.
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
-        // A width and not a weight: the text card's column ([textLeadingColumn]), measured
-        // for the longest name, plus the 10 dp the glyph's inset lent it. On a one-row card
-        // the row's height, so the place stands at its inset and the number is centred where
-        // the row centres; on the hours' card its content's, which the row centres.
-        val leading = GlanceModifier.width(nowHeroLine(size, wide = true))
-        leadingWithGlyph(if (cardHigh) leading.fillMaxHeight() else leading, column)
-        // Three children at most, against Glance's ten.
-        Column(
-            horizontalAlignment = Alignment.End,
-            modifier = GlanceModifier.padding(start = SentenceGap).defaultWeight()
-        ) {
-            if (plan.sentenceLines > 0) {
-                Text(
-                    text = sentenceText,
-                    style = sentenceStyle(palette, TextAlign.End),
-                    maxLines = plan.sentenceLines,
-                    modifier = GlanceModifier.fillMaxWidth()
+        if (glyph > 0.dp) {
+            // The box between the card's insets: the row's own height centres it on a one-row
+            // card; on the hours' card the insets are the box's, and give the row its height.
+            // The air is the wrapper's, never the drawing's own (`WidgetGlyphBoxTest`).
+            val edge = if (cardHigh) 0.dp else (WidgetCardPadding - inset).coerceAtLeast(0.dp)
+            Box(modifier = GlanceModifier.padding(start = NowGlyphShift, top = edge, bottom = edge)) {
+                HeroIcon(content, model, palette, glyph)
+            }
+        }
+        if (!wide) {
+            val whole = GlanceModifier.defaultWeight()
+            words(if (cardHigh) whole.fillMaxHeight() else whole)
+        } else {
+            // A width and not a weight: the column is the number's and the place's
+            // ([nowRowLeading]), and the far edge takes what is left.
+            val leading = GlanceModifier.width(column + wordsStart)
+            words(if (cardHigh) leading.fillMaxHeight() else leading)
+            val sentenceOn = model.look.showSentence
+            // Settled on the card the reader would have WITHOUT the warning, as the text card
+            // does: the layout depends on the budget and the budget on the layout, and one
+            // goes first.
+            val slot = warning ?: warningSlot(
+                level = model.warning?.maxLevel,
+                enabled = model.look.showWarning,
+                headlineShown = sentenceOn,
+                sentenceSlot = true,
+                ownRow = nowRowHasWarningRow(size, scale, sentenceOn)
+            )
+            val day = content.week.firstOrNull()?.forecast?.takeIf { model.look.showDayRange }
+            val sentenceText = sentence(context, content, model.settings.units)
+            val plan = nowRowPlan(
+                size, scale, sentenceOn, slot.drawn, range = day != null,
+                // Counted at the width the place leaves, so a sentence that needs the column
+                // is never cut for the range.
+                sentenceNeeds = widgetTextLines(
+                    context, sentenceText, SentenceSp, medium = true, nowRowSentenceColumn(size, column)
                 )
-            }
-            model.warning?.maxLevel?.takeIf { plan.showWarning }?.let { level ->
-                WarningChipRow(level, palette, if (plan.sentenceLines > 0) WarningChipGap else 0.dp)
-            }
-            day?.takeIf { plan.showRange }?.let {
-                DayRange(it.highC, it.lowC, model.settings.units, palette, size = TextFactSp.sp, marks = true)
+            )
+            // Three children at most, against Glance's ten.
+            Column(
+                horizontalAlignment = Alignment.End,
+                modifier = GlanceModifier.padding(start = SentenceGap).defaultWeight()
+            ) {
+                if (plan.sentenceLines > 0) {
+                    Text(
+                        text = sentenceText,
+                        style = sentenceStyle(palette, TextAlign.End),
+                        maxLines = plan.sentenceLines,
+                        modifier = GlanceModifier.fillMaxWidth()
+                    )
+                }
+                model.warning?.maxLevel?.takeIf { plan.showWarning }?.let { level ->
+                    WarningChipRow(level, palette, if (plan.sentenceLines > 0) WarningChipGap else 0.dp)
+                }
+                day?.takeIf { plan.showRange }?.let {
+                    DayRange(it.highC, it.lowC, model.settings.units, palette, size = TextFactSp.sp, marks = true)
+                }
             }
         }
     }
@@ -321,7 +331,7 @@ private fun HourListRow(
         Image(
             provider = ImageProvider(
                 ChiaroIcons.conditionRes(
-                    strip.hour.condition.wmoCode, strip.night, model.iconStyle, palette.darkGround
+                    strip.hour.condition.wmoCode, strip.night, palette.darkGround
                 )
             ),
             contentDescription = null,
@@ -352,8 +362,7 @@ private fun HeroIcon(
     Image(
         provider = ImageProvider(
             ChiaroIcons.conditionRes(
-                current.condition.wmoCode, content.night,
-                model.iconStyle, palette.darkGround
+                current.condition.wmoCode, content.night, palette.darkGround
             )
         ),
         contentDescription = null, // the temperature and the sentence say it in words
@@ -391,13 +400,16 @@ private fun Temperature(
 }
 
 /** The stale marker (VISION §5.9): with old data the widget says how old, under the
- * place, on the tall form; the one-row forms put it beside the number or at the far edge. */
+ * place. In a column of [width], the one-row forms' beside the drawing, it says it in the
+ * longest form the column holds ([markerTextFitting]): two cells leave it 74 dp, where
+ * «Aggiornato 8 ore fa» would be cut on the hours, the one thing the line is there for. */
 @Composable
-private fun StaleLine(content: TodayUiState.Content, palette: WidgetPalette) {
+private fun StaleLine(content: TodayUiState.Content, palette: WidgetPalette, width: Dp? = null) {
     if (!content.marked) return
     val context = LocalContext.current
+    val now = Instant.now(LocalClock.current)
     Text(
-        text = markerText(context, content, Instant.now(LocalClock.current)),
+        text = if (width == null) markerText(context, content, now) else markerTextFitting(context, content, now, width),
         style = TextStyle(color = palette.stale, fontSize = StaleSp.sp),
         maxLines = 1
     )
@@ -473,11 +485,12 @@ internal fun NowWidgetContent(model: WidgetModel, schemes: WidgetSchemes, skyBit
     val layout = if (content == null) null else nowLayout(size)
     // Each edge is inset for what sits against it — a glyph brings a margin of
     // its own, words bring none (the numbers are in [WidgetCardPaddingLeading]).
-    // One-row forms (15 nov 2026): the text card's insets, the leading one lent to
-    // the glyph — 4 dp, with every line of words paying the 10 back
-    // ([NowGlyphEdgeGive]) — and nothing above and below: the budget still spends the
-    // snug 6 at each edge, and the card lends them back as headroom so a font that
-    // boxes taller than the estimate grows into air instead of losing its last line
+    // One-row forms: the text card's insets, the leading one lent to the glyph — 4 dp,
+    // with a row that draws none paying the 10 back ([NowGlyphEdgeGive]) — and nothing
+    // above and below: the row reckons its own margins from the card's edges
+    // ([nowRowBlock]), and the far edge's budget still spends the snug 6 at each edge,
+    // which the card lends back as headroom so a font that boxes taller than the
+    // estimate grows into air instead of losing its last line
     // ([textCardPaddingVertical]'s reason, and its arithmetic). The tall form: the
     // glyph sits in the top trailing corner, so those two edges take the glyph's
     // numbers and the other two the words'. An empty state has no glyph, only words,
@@ -545,7 +558,7 @@ internal fun NowWidgetContent(model: WidgetModel, schemes: WidgetSchemes, skyBit
                 }
             }
             // The narrow form has no far edge, so it has nowhere to put a sentence or a
-            // warning either: two or three cells are the place, the glyph and the number,
+            // warning either: two or three cells are the glyph, the number and the place,
             // and that is the whole card. The row settles both for itself.
             else -> NowHeroRow(content, model, palette, size)
         }

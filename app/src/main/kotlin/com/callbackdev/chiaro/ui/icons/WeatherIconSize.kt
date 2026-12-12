@@ -43,6 +43,13 @@ import androidx.compose.ui.unit.dp
  *
  * The widgets are not on this ladder: a Glance cell sizes its icon against the cell
  * (Fase 8), and the navigation bar's silhouettes are Material's own 24dp.
+ *
+ * **The review of the sizes, 11 Dec 2026** (committente, on the app's own drawings): the rungs
+ * are kept. They were set on drawings brought to 0.69 of their box; the new ones fill it
+ * alike with a cloud in them (0.62 to 0.81) and fell short only where a body stands alone,
+ * the sun at 0.49 and a phase of the moon at 0.44. That was mended in the drawings, which now
+ * give a lone body 0.60 (`tools/draw_icons.py`, `alone`), and not here: a rung raised for the
+ * sun would have raised every cloud with it.
  */
 object WeatherIconSize {
 
@@ -75,7 +82,9 @@ object WeatherIconSize {
      * column — a sunrise over a moon over a meteor shower — so it is the only place a
      * reader compares them at all.
      *
-     * **Read it together with the normalisation of the same day**: every drawing is taken
+     * **Read it together with the normalisation of the same day** (the family before 11 Dec
+     * 2026; the app's own is not normalised, and its ink runs from 0.60 to 0.81 of the box,
+     * DESIGN §13.1): every drawing is taken
      * to a geometric mean of 0.69 of its box, so this rung carries **35.2dp of ink** on a
      * square drawing, against the hour strip's 29dp at its 42dp box. The Sky therefore has
      * the largest drawings in the app, which inverts the reading order the rungs above are

@@ -45,6 +45,5 @@ class WidgetLookDefaultsTest {
         assertTrue("the day's sentence", look.showSentence)
         assertTrue("the official warning", look.showWarning)
         assertFalse("the text card's glyph", look.showIcon)
-        assertEquals(WidgetIcons.APP, look.icons)
     }
 }

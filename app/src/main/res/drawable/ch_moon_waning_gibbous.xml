@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "moon-waning-gibbous", for a light ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M14,32 A18,18,0,1,1,50,32 A18,18,0,1,1,14,32 Z"
+        android:fillColor="#8D7BBE"/>
+    <path
+        android:pathData="M32,14 A18,18,0,0,0,32,50 A10.385,18,0,0,0,32,14 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="14" android:startY="14" android:endX="49.007" android:endY="41.601" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M14,32 A18,18,0,1,1,50,32 A18,18,0,1,1,14,32 Z"
+        android:strokeColor="#7A5FB0"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+</vector>

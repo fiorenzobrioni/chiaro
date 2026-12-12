@@ -1,7 +1,7 @@
 package com.callbackdev.chiaro.ui.components
 
 import androidx.compose.foundation.Canvas
-import com.callbackdev.chiaro.ui.icons.MetricIcons
+import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import com.callbackdev.chiaro.ui.theme.forText
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
@@ -49,7 +49,8 @@ import com.callbackdev.chiaro.ui.theme.LocalChiaroType
  * about 25 minutes" is.
  *
  * Two groups, since the second review of Today (15 ott 2026): at the **top** the eyebrow —
- * the quantity's glyph and its label in one quiet ink ([MetricIcons]) — the value as a
+ * the quantity's mark, the family's drawing in its own colours ([ChiaroIcons], 11 dic 2026),
+ * and its label in the quiet ink — the value as a
  * **reading** (`ChiaroType.readingValue`, 24sp light tabular, the hero's voice at a tile's
  * scale) and its [track], the quantity's own scale anchored to the world; at the **foot** the
  * facts behind the value ([detail], [note]) and the [meaning], the consequence, quiet and
@@ -103,10 +104,11 @@ fun MetricTile(
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.Top) {
             Column(modifier = Modifier.weight(1f)) {
-            // The eyebrow holds one line by construction, never by truncation: the glyph is
-            // the label's own size now (20dp, it was a 38dp drawing), which leaves the label
-            // some 100dp on a 360dp screen where the widest, «Qualità aria», wants 77. A label
-            // that outgrows it (a huge font scale) wraps and keeps its words.
+            // The eyebrow holds one line by construction, never by truncation: the mark is a
+            // 24dp box (it was a 38dp drawing until 15 ott 2026), which leaves the label some
+            // 100dp on a 360dp screen where the widest, «Qualità aria», wants 77, and 61 beside
+            // the wind's dial, where «Vento» wants 40. A label that outgrows it (a huge font
+            // scale) wraps and keeps its words.
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -114,7 +116,9 @@ fun MetricTile(
                 Icon(
                     imageVector = icon,
                     contentDescription = null, // the label right beside it says the word
-                    tint = quiet,
+                    // The family's drawing in its own colours: a tint would collapse it into
+                    // its silhouette, and two of the ten would be one shape.
+                    tint = Color.Unspecified,
                     modifier = Modifier.size(EyebrowIcon.forText())
                 )
                 Text(
@@ -148,8 +152,16 @@ fun MetricTile(
     }
 }
 
-/** The eyebrow's glyph: the label's own size. */
-private val EyebrowIcon = 20.dp
+/**
+ * The eyebrow's mark. The family's drawings do not fill their box (the ten of the grid are
+ * 0.60 to 0.75 of it on their longer side, measured on `tools/draw_icons.py`'s shapes), so a
+ * 24dp box puts 14 to 18dp of drawing beside a label whose capitals are 10dp tall: the mark
+ * reads as the label's own, a step under the value. In the 20dp box the one-ink glyphs had
+ * until 11 dic 2026 the same drawings were 12 to 15dp, and the UV's letters on its sun were
+ * a blot (drawn at both sizes before choosing; `PLANNING.md`, «I segni della famiglia nella
+ * griglia dei dettagli»).
+ */
+private val EyebrowIcon = 24.dp
 
 /**
  * A world scale for [QuantityTrack]: where the value sits on it, the ramp that paints
@@ -374,12 +386,12 @@ private fun MetricTilePreview() {
     com.callbackdev.chiaro.ui.theme.ChiaroTheme(dynamicColor = false) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             MetricTile(
-                icon = MetricIcons.uv,
+                icon = ChiaroIcons.uv,
                 label = "UV", value = "7", meaning = "Scotta in circa 25 minuti",
                 track = uvTrack(7)
             )
             MetricTile(
-                icon = MetricIcons.wind,
+                icon = ChiaroIcons.wind,
                 label = "Vento", value = "12 km/h", meaning = "Tieni il cappello",
                 detail = {
                     Text(text = "da nord-est", style = MaterialTheme.typography.bodyMedium)
@@ -387,13 +399,13 @@ private fun MetricTilePreview() {
                 note = "Raffiche fino a 45 km/h"
             )
             MetricTile(
-                icon = MetricIcons.humidity,
+                icon = ChiaroIcons.humidity,
                 label = "Umidità", value = "44%", meaning = "Gradevole",
                 track = humidityTrack(44),
                 note = "Punto di rugiada 12°"
             )
             MetricTile(
-                icon = MetricIcons.pollen,
+                icon = ChiaroIcons.pollen,
                 label = "Pollini", notable = true, value = "Alti", meaning = "Giornata dura per chi è allergico",
                 note = "Graminacee e alberi"
             )

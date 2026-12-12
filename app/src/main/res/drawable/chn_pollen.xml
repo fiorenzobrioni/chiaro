@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "pollen", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M24.56,20.78 A7.44,7.44,0,1,1,39.44,20.78 A7.44,7.44,0,1,1,24.56,20.78 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="24.56" android:startY="13.34" android:endX="39.44" android:endY="28.22" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M24.56,20.78 A7.44,7.44,0,1,1,39.44,20.78 A7.44,7.44,0,1,1,24.56,20.78 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M35.36,28.7 A7.44,7.44,0,1,1,50.24,28.7 A7.44,7.44,0,1,1,35.36,28.7 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="35.36" android:startY="21.26" android:endX="50.24" android:endY="36.14" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M35.36,28.7 A7.44,7.44,0,1,1,50.24,28.7 A7.44,7.44,0,1,1,35.36,28.7 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M31.28,41.42 A7.44,7.44,0,1,1,46.16,41.42 A7.44,7.44,0,1,1,31.28,41.42 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="31.28" android:startY="33.98" android:endX="46.16" android:endY="48.86" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M31.28,41.42 A7.44,7.44,0,1,1,46.16,41.42 A7.44,7.44,0,1,1,31.28,41.42 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M17.84,41.42 A7.44,7.44,0,1,1,32.72,41.42 A7.44,7.44,0,1,1,17.84,41.42 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="17.84" android:startY="33.98" android:endX="32.72" android:endY="48.86" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M17.84,41.42 A7.44,7.44,0,1,1,32.72,41.42 A7.44,7.44,0,1,1,17.84,41.42 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M13.76,28.7 A7.44,7.44,0,1,1,28.64,28.7 A7.44,7.44,0,1,1,13.76,28.7 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="13.76" android:startY="21.26" android:endX="28.64" android:endY="36.14" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M13.76,28.7 A7.44,7.44,0,1,1,28.64,28.7 A7.44,7.44,0,1,1,13.76,28.7 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M25.52,32.18 A6.48,6.48,0,1,1,38.48,32.18 A6.48,6.48,0,1,1,25.52,32.18 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="25.52" android:startY="25.7" android:endX="38.48" android:endY="38.66" android:startColor="#FFFFEDB5" android:endColor="#FFFFB83A"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M25.52,32.18 A6.48,6.48,0,1,1,38.48,32.18 A6.48,6.48,0,1,1,25.52,32.18 Z"
+        android:strokeColor="#F2B544"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+</vector>

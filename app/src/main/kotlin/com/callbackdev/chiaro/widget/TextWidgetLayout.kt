@@ -757,8 +757,9 @@ internal fun textIconSize(slot: Dp): Dp =
  * (the column fills the row by construction) — so sizing on the fresh number gives a glyph
  * that neither overflows the stale card nor changes size when the data ages.
  *
- * **The number's line box whole, or nothing, since 7 dic 2026**: the Now widget's row rule
- * ([nowRowGlyphSize], [NowGlyphMin]). Until that day it was [TextIconMin] or more, out of a
+ * **The number's line box whole, or nothing, since 7 dic 2026**: the rule the Now widget's
+ * row had until 11 dic 2026, when its drawing became the row's height ([nowRowGlyphBox];
+ * the floor is still [NowGlyphMin]). Until 7 dic it was [TextIconMin] or more, out of a
  * 51.9 dp line; the place went down to the family's inset ([RowPlaceTop]), the number paid
  * 8 dp, and its 43.9 dp line would have dropped the glyph from every one-row card. The glyph
  * is the number's companion at the number's own optical size, so it follows the line.
@@ -994,8 +995,8 @@ internal fun degreeRingGap(em: Dp): Dp = em * DegreeRingGapEm
  * **Fresh data's floor since 7 dic 2026.** The place went down to the family's inset that day
  * ([RowPlaceTop]) and the number paid the 8 dp: fresh data on the reference row reads 33.2 sp,
  * a stale card's 29.4 dp of line are 22.2 sp, under this floor again. A stale card has its own
- * ([TextHeroStaleFloor]); this one stays the fresh card's, and the one the glyph's gate asks
- * ([nowRowShowsIcon]): a line that holds the glyph beside the widest number at 26 sp.
+ * ([TextHeroStaleFloor]); this one stays the fresh card's, and the one the Now widget's row
+ * stops its own number at ([nowRowBlock]).
  */
 internal const val TextHeroFloor = 26f
 

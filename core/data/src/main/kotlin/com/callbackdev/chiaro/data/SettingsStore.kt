@@ -26,10 +26,6 @@ private val Context.settingsDataStore by preferencesDataStore(name = "settings")
  */
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
-/** The two Meteocons drawings of the same glyphs: filled shapes, or line strokes.
- * UI-only for the same reason as [ThemeMode]. */
-enum class WeatherIcons { FILL, LINE }
-
 /**
  * Which of the app's own two dresses it wears when it is not wearing the wallpaper's
  * (DESIGN §2.5): [PAPER], warm and quiet, the identity; [VIVID], cool and saturated,
@@ -125,24 +121,10 @@ data class AppSettings(
      * not by this app.
      */
     val font: AppFont = AppFont.GOOGLE_SANS,
-    /** FILL by default since 15 ott 2026 (committente), LINE before it from 6 set 2026 — the
-     * default moves, the choice stays. Since the second review of Today the icons no longer
-     * stand on the painted sky but on the paper, in the hours, the week and the agenda, where
-     * the solid shapes carry their colours at a glance and the outlines read thin. The line
-     * set stays one Settings tap away. An install that never opened this setting flips on
-     * upgrade: that is what a default is, and moving it for those readers is the point. */
-    val weatherIcons: WeatherIcons = WeatherIcons.FILL,
-    /**
-     * Whether the weather icons move (DESIGN §7.1): Meteocons' own SMIL, carried over as
-     * AnimatedVectorDrawables. On by default — it is the thing the reader is meant to
-     * notice — and it is only half the answer: the system's "remove animations" always
-     * wins, and the drawings that have no motion never invent any.
-     */
-    val animatedIcons: Boolean = true,
     /**
      * Whether the drawn sky moves (DESIGN §3.5): Today's canvas and the Sky's,
-     * one shader. Its own switch since 10 nov 2026 (committente), beside the icons' and apart
-     * from it: the sky is the costly one of the two, and a reader on an older phone can hold
+     * one shader. Its own switch since 10 nov 2026 (committente): the sky is the costly
+     * thing to move, and a reader on an older phone can hold
      * it still and keep the icons. On by default; the system's «remove animations» and
      * battery saver stop it whatever this says.
      */
@@ -197,8 +179,6 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
                 dynamicColor = prefs[DynamicColor] ?: false,
                 palette = enumOrDefault(prefs[Palette], AppPalette.VIVID),
                 font = enumOrDefault(prefs[FontChoice], AppFont.GOOGLE_SANS),
-                weatherIcons = enumOrDefault(prefs[IconStyle], WeatherIcons.FILL),
-                animatedIcons = prefs[AnimatedIcons] ?: true,
                 animatedSky = prefs[AnimatedSky] ?: true,
                 // 0 is how "off" is stored: an Int? preference cannot hold null, and
                 // absent must read the same as explicitly switched off.
@@ -226,8 +206,6 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
     suspend fun setDynamicColor(enabled: Boolean) = set(DynamicColor, enabled)
     suspend fun setPalette(palette: AppPalette) = set(Palette, palette.name)
     suspend fun setFont(font: AppFont) = set(FontChoice, font.name)
-    suspend fun setWeatherIcons(style: WeatherIcons) = set(IconStyle, style.name)
-    suspend fun setAnimatedIcons(enabled: Boolean) = set(AnimatedIcons, enabled)
     suspend fun setAnimatedSky(enabled: Boolean) = set(AnimatedSky, enabled)
 
     /** 0 stands for "off": DataStore has no nullable Int, and absent means default. */
@@ -271,8 +249,9 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         private val DynamicColor = booleanPreferencesKey("appearance_dynamic_color")
         private val Palette = stringPreferencesKey("appearance_palette")
         private val FontChoice = stringPreferencesKey("appearance_font")
-        private val IconStyle = stringPreferencesKey("appearance_weather_icons")
-        private val AnimatedIcons = booleanPreferencesKey("appearance_animated_icons")
+        // `appearance_weather_icons` (filled or outlined) and `appearance_animated_icons` were
+        // written here until 11 Dec 2026, when the icons became one still drawing, and are
+        // read by nothing now: values left in the file.
         private val AnimatedSky = booleanPreferencesKey("appearance_animated_sky")
         // `sky_enabled` (a Sky master switch no screen ever drew) and `widget_bg_opacity_pct`
         // (the opacity before it became per widget, in `WidgetLookStore`) were written here

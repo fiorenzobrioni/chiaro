@@ -79,9 +79,9 @@ import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.components.FittingText
 import com.callbackdev.chiaro.ui.format.currentLocale
 import com.callbackdev.chiaro.ui.icons.ConditionGlyph
-import com.callbackdev.chiaro.ui.icons.LocalMotionPaused
-import com.callbackdev.chiaro.ui.icons.LocalPageScrolls
-import com.callbackdev.chiaro.ui.icons.PageScrolls
+import com.callbackdev.chiaro.ui.components.LocalMotionPaused
+import com.callbackdev.chiaro.ui.components.LocalPageScrolls
+import com.callbackdev.chiaro.ui.components.PageScrolls
 import com.callbackdev.chiaro.ui.places.PlacesSheet
 import com.callbackdev.chiaro.ui.places.PlacesViewModel
 import com.callbackdev.chiaro.ui.sky.AgendaPageSheet
@@ -262,7 +262,7 @@ internal fun PagedToday(
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize()) {
-            // A swipe between places moves whole pages: the weather holds still on both
+            // A swipe between places moves whole pages: the sky holds still on both
             // of them while it does (DESIGN §7.1); each page adds its own list's scroll.
             CompositionLocalProvider(LocalMotionPaused provides pagerState.isScrollInProgress) {
             HorizontalPager(
@@ -575,7 +575,7 @@ internal fun ContentState(
 
     // Which day of the week is open, hoisted out of the week because the week is no
     // longer one composable: each row is its own lazy item (8 set 2026), so the seven
-    // moving icons arrive one row at a time instead of in the frame the section enters.
+    // rows arrive one at a time instead of in the frame the section enters.
     // Reset when the week itself changes, as before.
     var expandedDay by remember(content.week.firstOrNull()?.forecast?.date) {
         mutableStateOf<java.time.LocalDate?>(null)
@@ -662,22 +662,14 @@ internal fun ContentState(
     // Both halves are the reader's own gesture and nothing else (Fase 3b): the pull
     // indicator means "doing what you just asked", so an automatic fetch and an
     // automatic re-fix leave it alone — VISION §5.2, refresh silent.
-    // While the page moves the weather holds still (DESIGN §7.1, 9 set 2026): the
-    // moving icons hide behind their still drawings for as long as the list is in
-    // motion, so the RenderThread spends its frames on the scroll and not on fourteen
-    // vector loops. The pager's swipe says the same thing one level up.
-    // So does any strip on the page that is being dragged sideways: the week's open day, the
-    // next hours (committente, 15 ott 2026). They report through [LocalPageScrolls].
+    // While the page moves the drawn sky holds still (DESIGN §7.1, 9 set 2026), so the frames
+    // go to the scroll. The pager's swipe says the same thing one level up, and so does any
+    // strip on the page that is being dragged sideways: the week's open day, the next hours
+    // (committente, 15 ott 2026). They report through [LocalPageScrolls].
     val scrolls = remember { PageScrolls() }
     val pageMoving = LocalMotionPaused.current || listState.isScrollInProgress || scrolls.any
-    // And so does the ribbon under a finger (committente, 10 nov 2026): while it is dragged
-    // through the hours the sky above is redrawn at every frame of its glide, and the icons
-    // looping under it made the page flicker. They hold still for the drag, as for a scroll;
-    // the sky does not, being the thing the finger moves, so the canvas keeps the page's own
-    // answer ([pageMoving]) and the paper under it gets this one.
-    var ribbonHeld by remember { mutableStateOf(false) }
     CompositionLocalProvider(
-        LocalMotionPaused provides (pageMoving || ribbonHeld),
+        LocalMotionPaused provides pageMoving,
         LocalPageScrolls provides scrolls
     ) {
     PullToRefreshBox(
@@ -766,14 +758,11 @@ internal fun ContentState(
             contentPadding = PaddingValues(bottom = LocalPageFoot.current)
         ) {
             item {
-                CompositionLocalProvider(LocalMotionPaused provides pageMoving) {
-                    CanvasHeader(
-                        content, skyGradient, units, timeFmt, locale, headerHeight, figure,
-                        columns = columns,
-                        railInset = railInset,
-                        onRibbonHeld = { ribbonHeld = it }
-                    )
-                }
+                CanvasHeader(
+                    content, skyGradient, units, timeFmt, locale, headerHeight, figure,
+                    columns = columns,
+                    railInset = railInset
+                )
             }
 
             if (content.error != null) {

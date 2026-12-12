@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.callbackdev.chiaro.data.WeatherIcons
 import com.callbackdev.chiaro.data.moveWidgetKeys
 import com.callbackdev.chiaro.ui.theme.WidgetCardColor
 import com.callbackdev.chiaro.ui.theme.WidgetFinish
@@ -24,31 +23,6 @@ private val Context.widgetLookDataStore by preferencesDataStore(name = "widget_l
  * ever asked it: every `when` over this enum stays four lines long, and `WidgetLook` keeps
  * the answer in [WidgetLook.cardColor]. */
 enum class WidgetBackground { SKY, LIGHT, DARK, SYSTEM, COLOR }
-
-/**
- * Which weather drawings a widget uses (committente, 8 set): the app's own choice, or
- * one of the two Meteocons families named outright.
- *
- * The app has one icon setting and it stays the app's; this is the per-widget override
- * beside the background and the opacity, and for the same reason those are per-widget —
- * a card on a home screen is not the app screen, it sits on a wallpaper the app never
- * sees, at a size the app never draws. The filled family reads at a glance across a
- * room where the line family reads quietly on a page, and a reader may honestly want
- * one in each place.
- *
- * [APP] is the default, so a widget already placed keeps drawing what it drew and every
- * later change to the Settings choice still reaches it.
- */
-enum class WidgetIcons {
-    APP, FILL, LINE;
-
-    /** The family this choice really means, given what the app is set to. */
-    fun resolve(app: WeatherIcons): WeatherIcons = when (this) {
-        APP -> app
-        FILL -> WeatherIcons.FILL
-        LINE -> WeatherIcons.LINE
-    }
-}
 
 /** One widget's look: its background, how solid the card is (0 = see-through), and
  * what it puts on the card. */
@@ -121,12 +95,6 @@ data class WidgetLook(
      * say so; off by default. The sentence, the numbers and the moments keep the weather.
      */
     val windowBareSky: Boolean = false,
-    /**
-     * The icon family this card draws with, or [WidgetIcons.APP] to keep following the
-     * Settings choice — which is the default, and what every widget placed before this
-     * option existed keeps doing.
-     */
-    val icons: WidgetIcons = WidgetIcons.APP,
     /**
      * The weather glyph on the text widget (committente, 20 set 2026). **Off by default**,
      * and that is the card's name keeping its word: «In parole» has to be true the moment it
@@ -216,9 +184,6 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
             showWarning = prefs[warningKey(appWidgetId)] ?: default.showWarning,
             windowWeather = prefs[windowWeatherKey(appWidgetId)] ?: default.windowWeather,
             windowBareSky = prefs[windowBareKey(appWidgetId)] ?: default.windowBareSky,
-            icons = prefs[iconsKey(appWidgetId)]
-                ?.let { name -> WidgetIcons.entries.firstOrNull { it.name == name } }
-                ?: default.icons,
             showIcon = prefs[iconShownKey(appWidgetId)] ?: default.showIcon,
             showLater = prefs[laterKey(appWidgetId)] ?: default.showLater,
             cardColor = prefs[cardColorKey(appWidgetId)]
@@ -242,7 +207,7 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
             // The arrangement's switch is gone (15 nov 2026); a widget placed while it
             // existed drops the key the first time its look is saved.
             prefs.remove(legacyArrangementKey(appWidgetId))
-            prefs[iconsKey(appWidgetId)] = look.icons.name
+            prefs.remove(legacyIconsKey(appWidgetId))
             prefs[iconShownKey(appWidgetId)] = look.showIcon
             prefs[laterKey(appWidgetId)] = look.showLater
             prefs[cardColorKey(appWidgetId)] = look.cardColor.name
@@ -262,7 +227,7 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
                 prefs.remove(windowWeatherKey(it))
                 prefs.remove(windowBareKey(it))
                 prefs.remove(legacyArrangementKey(it))
-                prefs.remove(iconsKey(it))
+                prefs.remove(legacyIconsKey(it))
                 prefs.remove(iconShownKey(it))
                 prefs.remove(laterKey(it))
                 prefs.remove(cardColorKey(it))
@@ -290,7 +255,6 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
                 move(warningKey(old), warningKey(new))
                 move(windowWeatherKey(old), windowWeatherKey(new))
                 move(windowBareKey(old), windowBareKey(new))
-                move(iconsKey(old), iconsKey(new))
                 move(iconShownKey(old), iconShownKey(new))
                 move(laterKey(old), laterKey(new))
                 move(cardColorKey(old), cardColorKey(new))
@@ -300,6 +264,7 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
             oldIds.forEach {
                 prefs.remove(legacyConditionKey(it))
                 prefs.remove(legacyArrangementKey(it))
+                prefs.remove(legacyIconsKey(it))
             }
         }
     }
@@ -320,7 +285,10 @@ class WidgetLookStore(private val dataStore: DataStore<Preferences>) {
      * removal or a restore, never later.
      */
     private fun legacyArrangementKey(id: Int) = stringPreferencesKey("arrangement_$id")
-    private fun iconsKey(id: Int) = stringPreferencesKey("icons_$id")
+
+    /** The card's own icon style, filled or outlined or the app's, retired on 11 Dec 2026 when
+     * the icons became one drawing. Named for the reason [legacyArrangementKey] is. */
+    private fun legacyIconsKey(id: Int) = stringPreferencesKey("icons_$id")
     private fun iconShownKey(id: Int) = booleanPreferencesKey("icon_shown_$id")
     private fun laterKey(id: Int) = booleanPreferencesKey("later_$id")
     private fun cardColorKey(id: Int) = stringPreferencesKey("card_color_$id")

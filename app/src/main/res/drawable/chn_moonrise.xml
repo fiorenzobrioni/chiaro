@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "moonrise", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M24.332,17.376 A9.52,9.52,0,1,0,34.872,29.616 A8.16,8.16,0,0,1,24.332,17.376 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="16.263" android:startY="17.376" android:endX="35.187" android:endY="35.983" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M24.332,17.376 A9.52,9.52,0,1,0,34.872,29.616 A8.16,8.16,0,0,1,24.332,17.376 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M8,44 L56,44"
+        android:strokeColor="#AAB6DA"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M47,36 L47,22 M42,27 L47,22 L52,27"
+        android:strokeColor="#D6C8F5"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+</vector>

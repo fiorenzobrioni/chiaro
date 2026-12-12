@@ -11,7 +11,6 @@ import com.callbackdev.chiaro.data.AppSettings
 import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.data.SettingsStore
 import com.callbackdev.chiaro.data.ThemeMode
-import com.callbackdev.chiaro.data.WeatherIcons
 import com.callbackdev.chiaro.domain.settings.PressureUnit
 import com.callbackdev.chiaro.domain.settings.TemperatureUnit
 import com.callbackdev.chiaro.domain.settings.WindSpeedUnit
@@ -57,14 +56,8 @@ class SettingsViewModel(
 
     fun setFont(font: AppFont) = viewModelScope.launch { store.setFont(font) }
 
-    fun setAnimatedIcons(enabled: Boolean) =
-        viewModelScope.launch { store.setAnimatedIcons(enabled) }
-
     fun setAnimatedSky(enabled: Boolean) =
         viewModelScope.launch { store.setAnimatedSky(enabled) }
-
-    fun setWeatherIcons(style: WeatherIcons) =
-        viewModelScope.launch { store.setWeatherIcons(style) }
 
     fun setUpdateFrequency(minutes: Int) = viewModelScope.launch {
         store.setUpdateFrequency(minutes)

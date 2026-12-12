@@ -181,8 +181,8 @@ their place, and a color scheme that is generated rather than hand-picked.
   for it. One tap brings the wallpaper back.
 - **Two curated palettes, and the reader picks** (7 set 2026): *Paper*, the warm identity, and
   *Vivid*, the same design at the brightest colors a screen holds — cool white, an azure accent,
-  saturated ramps and sky. It is one choice over the scheme, the semantic tokens, the canvas and
-  the icon sets, and it applies even under dynamic color, because none of those ever followed the
+  saturated ramps and sky. It is one choice over the scheme, the semantic tokens and the canvas,
+  and it applies even under dynamic color, because none of those ever followed the
   wallpaper. DESIGN §2.5 carries the rule they were derived by and the measurements.
 - **The theme follows the phone**, and light and dark are complete and equal. Dark was the
   default for a few hours on 7 set 2026 (committente), on the grounds that the hero is a painted
@@ -193,10 +193,10 @@ their place, and a color scheme that is generated rather than hand-picked.
   dark schemes are one tap away, and a phone in dark mode still gets them without asking.
 - **No skeuomorphic weather art.** No 3D glass droplets, no photographic backgrounds. The visual
   interest comes from color, gradient and motion driven by real data.
-- **The weather icons move** (7 set 2026): Meteocons' own animations, carried over as
-  AnimatedVectorDrawables for the condition family and nothing else. On by default, off in one
-  tap, and always off when the phone asks for less motion. DESIGN §7.1 has the rules and the
-  costs.
+- **The sky moves, the weather icons do not** (11 Dec 2026). The icons moved from 7 set 2026,
+  the animations of the family the app had then; the app's own family (§4.5) is still for now,
+  and the drawn sky is what moves: on by default, off in one tap, and always off when the phone
+  asks for less motion. DESIGN §7.1 has the rules and the costs.
 
 ### 4.2 The sky canvas (the signature)
 
@@ -257,6 +257,12 @@ design money. Options, in order of preference: adopt a permissively licensed ope
 similar sets are MIT — the license must be verified file by file before adoption), commission a
 small custom set, or draw a minimal set in-house for v1 and commission later. Recorded here because
 it is the only dependency in this document that code cannot satisfy.
+
+**Decided twice.** The first option was taken in Fase 2: Meteocons (MIT), with the drawings it
+lacked composed from its own. On 11 Dec 2026 the third was (the committente, on a board of the
+whole set): **the family is the app's own**, 89 drawings in its three source colours, one
+variant, still, drawn by a script, and Meteocons left the repo the same day. DESIGN §13.1 has
+the family and its measurements.
 
 ### 4.6 Accessibility
 
@@ -718,8 +724,8 @@ turning the position on does). Asking for the position now is the pull on its pa
 
 ### 5.7 Settings and the guide
 
-Standard M3 preferences, grouped: units, appearance (theme, palette, weather icons, animated
-icons, dynamic color, canvas motion), update
+Standard M3 preferences, grouped: units, appearance (theme, palette, typeface, dynamic color,
+canvas motion), update
 frequency, notifications, widgets, language, about. Reset is a destructive-styled item with a
 confirmation dialog rather than a two-tap `$` command.
 

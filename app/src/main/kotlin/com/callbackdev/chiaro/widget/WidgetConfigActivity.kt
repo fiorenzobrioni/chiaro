@@ -426,28 +426,6 @@ internal fun ConfigContent(
                     }
                 }
             }
-            // Offered on every card that draws weather glyphs, after the content so that
-            // on the text card it lands right under the switch that brings it. The
-            // reason to pick a family here is the card's own — its size, its ground, the
-            // wallpaper behind it (see [WidgetIcons]). On the text widget it appears only once the glyph
-            // has been turned on below: a switch that changes nothing must not be offered,
-            // and until then that card draws none.
-            if (kind != WidgetKind.TEXT || current.showIcon) {
-                ConfigHeader(stringResource(R.string.widget_config_icons))
-                ConfigGroup {
-                    listOf(
-                        WidgetIcons.APP to stringResource(R.string.widget_icons_app),
-                        WidgetIcons.FILL to stringResource(R.string.settings_icons_fill),
-                        WidgetIcons.LINE to stringResource(R.string.settings_icons_line)
-                    ).forEach { (icons, label) ->
-                        ConfigChoiceRow(
-                            label = label,
-                            selected = current.icons == icons,
-                            onPick = { save(current.copy(icons = icons)) }
-                        )
-                    }
-                }
-            }
         }
 
         if (look != null) {

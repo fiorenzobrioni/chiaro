@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "partly-cloudy-night", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M22.91,10.38 A12.6,12.6,0,1,0,36.86,26.58 A10.8,10.8,0,0,1,22.91,10.38 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="12.23" android:startY="10.38" android:endX="37.277" android:endY="35.006" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M22.91,10.38 A12.6,12.6,0,1,0,36.86,26.58 A10.8,10.8,0,0,1,22.91,10.38 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M27.88,54.56 A7.38,7.38,0,0,1,27.88,39.8 A9.84,9.84,0,0,1,47.478,38.57 A8.2,8.2,0,1,1,50.02,54.56 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="20.5" android:startY="29.997" android:endX="42.96" android:endY="64.504" android:startColor="#FFFBFCFF" android:endColor="#FFC3CEEB"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M27.88,54.56 A7.38,7.38,0,0,1,27.88,39.8 A9.84,9.84,0,0,1,47.478,38.57 A8.2,8.2,0,1,1,50.02,54.56 Z"
+        android:strokeColor="#93A1CC"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+</vector>

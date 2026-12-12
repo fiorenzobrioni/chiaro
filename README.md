@@ -90,7 +90,7 @@ and the launcher are not in the pictures. The command that redraws them is in [B
 - 📍 **Places**: saved places side by side, search as you type, optional coarse location.
 - 🏠 **Three widgets**: At a glance (the next hours and days as it grows), In words, and The window (the sky of this hour with the moon and the stars where they stand, and the moments you follow under it), each configured on its own: the sky, a plain card or one of seven colours, flat or with a finish (Glow, Glass, Aurora).
 - 📖 **The guide**: what each screen answers, and what a screen cannot say out loud.
-- 🎨 **Appearance**: two palettes, three typefaces, two icon families, light or dark.
+- 🎨 **Appearance**: two palettes, three typefaces, light or dark, and weather icons drawn for this app.
 - 📴 **Offline, honestly**: the last report is always there, with its real age.
 - 🇮🇹 🇬🇧 **Italian and English**, through the system per-app language picker.
 
@@ -189,7 +189,7 @@ README screenshots:
   **Glance** (the widgets)
 - **Coroutines** and **Flow**, a hand-rolled `ServiceLocator` instead of a DI framework,
   **Navigation 3**, and charts drawn on a Compose canvas rather than by a charting library
-- **Meteocons** v3 as vector drawables, imported by a script, never drawn by hand
+- Weather icons of its own as vector drawables, drawn by a script, never by hand
 - Unit tests on the JVM for every engine (alerts, rules, astronomy, weather states), with
   Robolectric where Android is unavoidable; the design rules (no raw colours, measured
   contrast) are tests too
@@ -212,7 +212,7 @@ chiaro/
 │   ├── domain/             # pure Kotlin: states, alerts, rules, astronomy, the weather model
 │   ├── data/               # Open-Meteo client, mapper, Room, DataStore
 │   └── sync/               # the one periodic job
-├── tools/                  # icon import, palette generators, README data recorder
+├── tools/                  # icon drawing, palette generators, README data recorder
 ├── licenses/               # what ships inside the APK and is not ours
 └── keystore/               # the shared debug key (deliberately committed)
 ```
@@ -250,7 +250,6 @@ dell'Aeronautica Militare, through [MeteoAlarm](https://meteoalarm.org/) (EUMETN
 delays between the app and meteoalarm.org are possible: for the most up to date levels, as the
 national services publish them, see [meteoalarm.org](https://meteoalarm.org/).
 [Google Sans](https://fonts.google.com/specimen/Google+Sans) and
-[Inter](https://github.com/rsms/inter) under the SIL Open Font License 1.1,
-[Meteocons](https://github.com/basmilius/meteocons) under MIT. Constellation lines from
+[Inter](https://github.com/rsms/inter) under the SIL Open Font License 1.1. Constellation lines from
 [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn under BSD 3-Clause. Full
 attributions in [licenses/](./licenses/).

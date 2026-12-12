@@ -34,9 +34,12 @@ import java.time.Clock
 /**
  * A one-row card as a launcher draws it (committente, 8 dic 2026, on his phone): the phone's
  * own name, «Cavenago di Brianza» with the position pin, whole on the four-by-one; and the
- * number's baseline as far over the card's bottom as the place's capitals under its top
- * ([rowMargin]). Composed from the recording into the `RemoteViews` a launcher receives and
- * applied to a view attached to a window, then measured where the views really stand.
+ * card's ink between two equal margins ([rowMargin]): on the card of words the place's
+ * capitals at the top and the number's baseline at the bottom, on «At a glance» since
+ * 11 dic 2026 the number's capitals at the top and the place's baseline at the bottom, beside
+ * a drawing the row's height less its insets. Composed from the recording into the
+ * `RemoteViews` a launcher receives and applied to a view attached to a window, then measured
+ * where the views really stand.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -140,22 +143,43 @@ class WidgetRowMarginsTest {
     @Test
     fun `the number's baseline is as far over the bottom as the place's capitals under the top`() {
         listOf(Committente, Reference, DpSize(340.dp, 82.dp)).forEach { size ->
-            listOf(WidgetKind.NOW, WidgetKind.TEXT).forEach { kind ->
-                val read = lines(size) {
-                    if (kind == WidgetKind.NOW) {
-                        NowWidgetContent(atCavenago(kind), schemes, null)
-                    } else {
-                        TextWidgetContent(atCavenago(kind), schemes, null)
-                    }
-                }
-                val top = read.single { it.text == Cavenago }.capTop
-                val number = read.maxBy { it.sizePx }
-                assertTrue("$kind at $size: the number says «${number.spoken}»", number.spoken.endsWith("°"))
-                val bottom = size.height.value - number.baseline
-                // To the pixel's rounding: the budget is the face's own line box ([RowFace]).
-                assertEquals("$kind at $size: top $top, bottom $bottom", top, bottom, 0.5f)
-                assertEquals("$kind at $size: the top margin", rowMargin(1f, widgetRowFace()).value, top, 0.5f)
-            }
+            val read = lines(size) { TextWidgetContent(atCavenago(WidgetKind.TEXT), schemes, null) }
+            val top = read.single { it.text == Cavenago }.capTop
+            val number = read.maxBy { it.sizePx }
+            assertTrue("words at $size: the number says «${number.spoken}»", number.spoken.endsWith("°"))
+            val bottom = size.height.value - number.baseline
+            // To the pixel's rounding: the budget is the face's own line box ([RowFace]).
+            assertEquals("words at $size: top $top, bottom $bottom", top, bottom, 0.5f)
+            assertEquals("words at $size: the top margin", rowMargin(1f, widgetRowFace()).value, top, 0.5f)
+        }
+    }
+
+    /**
+     * «At a glance» since 11 dic 2026 ([nowRowBlock]): the number over the place, its capitals
+     * as far under the card's top as the place's baseline over its bottom, on the margin the
+     * row had.
+     *
+     * To a dp, where the card of words holds half: three roundings stand between the budget
+     * and the views here instead of two, and at this density a pixel is half a dp. The air
+     * over the number and the air under the place reach the launcher in whole pixels, the
+     * capital's top is a whole pixel, and a line box ends a whole pixel under its baseline,
+     * which at the place's 26 px is 8 where the face says 7.05: the place's baseline stands
+     * half a dp higher than the budget's on every row.
+     */
+    @Test
+    fun `at a glance, the number's capitals are as far under the top as the place's baseline over the bottom`() {
+        listOf(Committente, Reference, DpSize(340.dp, 82.dp)).forEach { size ->
+            val read = lines(size) { NowWidgetContent(atCavenago(WidgetKind.NOW), schemes, null) }
+            val number = read.maxBy { it.sizePx }
+            assertTrue("at $size: the number says «${number.spoken}»", number.spoken.endsWith("°"))
+            val place = read.single { it.text == Cavenago }
+            val top = number.capTop
+            val bottom = size.height.value - place.baseline
+            assertTrue("at $size: the place under the number", place.capTop > number.baseline)
+            assertEquals("at $size: top $top, bottom $bottom", top, bottom, 1f)
+            val margin = rowMargin(1f, widgetRowFace()).value
+            assertEquals("at $size: the top margin", margin, top, 1f)
+            assertEquals("at $size: the bottom margin", margin, bottom, 1f)
         }
     }
 
@@ -194,27 +218,28 @@ class WidgetRowMarginsTest {
     }
 
     /**
-     * The four-by-one's glyph is sized on the band under the place ([nowRowGlyphSize]) and
-     * centred on the figures (8 dic 2026, [nowRowGlyphBottom]): its ink's top at least
-     * [NowGlyphPlaceAir] under the place's line, the box's middle on the middle of the figures'
-     * capitals, in front of the number, read where the views really stand.
+     * The one-row card's drawing (11 dic 2026, [nowRowGlyphBox]): a box the row's height less
+     * the card's 14 dp above and below, 6 dp from the card's edge; the number after it and its
+     * gap, and the place's pin under the number's first figure, read where the views really
+     * stand.
      */
     @Test
-    fun `the glyph is centred on the figures, under the place`() {
+    fun `the drawing stands between the card's insets, the number and the place beside it`() {
         listOf(Committente, Reference, DpSize(340.dp, 82.dp)).forEach { size ->
             val read = card(size) { NowWidgetContent(atCavenago(WidgetKind.NOW), schemes, null) }
             val at = "at $size"
-            val place = read.lines.single { it.text == Cavenago }
             val number = read.lines.maxBy { it.sizePx }
             val glyph = read.drawings.filter { it.right <= number.left + 0.5f }.maxBy { it.height }
-            val inkTop = glyph.top + glyph.height * NowGlyphInkTop
-            assertTrue("$at: the ink at $inkTop, the place's line ends at ${place.bottom}", inkTop >= place.bottom + NowGlyphPlaceAir.value - 0.5f)
-            // To a pixel in each of the two views (xhdpi: half a dp each): a padding reaches the
-            // launcher in whole pixels, and the capitals' top and the baseline are whole pixels.
-            val figures = (number.capTop + number.baseline) / 2
-            assertEquals("$at: the box's middle", figures, (glyph.top + glyph.bottom) / 2, 1f)
-            assertTrue("$at: a glyph of ${glyph.height} dp", glyph.height > number.bottom - number.capTop)
-            assertTrue("$at: the glyph's foot ${glyph.bottom} on the card", glyph.bottom <= size.height.value + 0.5f)
+            // To a pixel on each side (half a dp at this density).
+            assertEquals("$at: the box", size.height.value - WidgetCardPadding.value * 2, glyph.height, 0.5f)
+            assertEquals("$at: its top", WidgetCardPadding.value, glyph.top, 0.75f)
+            assertEquals("$at: its foot", size.height.value - WidgetCardPadding.value, glyph.bottom, 0.75f)
+            assertEquals("$at: its side", (WidgetCardPaddingLeading + NowGlyphShift).value, glyph.left, 0.5f)
+            assertEquals("$at: the number after the gap", glyph.right + IconTextGap.value, number.left, 0.75f)
+            val pin = read.drawings
+                .filter { it.top > number.baseline && it.height < 20f && it.right < size.width.value / 2 }
+                .minBy { it.left }
+            assertEquals("$at: the pin under the number's edge", number.left, pin.left, 0.75f)
         }
     }
 

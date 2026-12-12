@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "drizzle", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M18,40 A9,9,0,0,1,18,22 A12,12,0,0,1,41.9,20.5 A10,10,0,1,1,45,40 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="9" android:startY="10.045" android:endX="36.39" android:endY="52.127" android:startColor="#FFFBFCFF" android:endColor="#FFC3CEEB"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M18,40 A9,9,0,0,1,18,22 A12,12,0,0,1,41.9,20.5 A10,10,0,1,1,45,40 Z"
+        android:strokeColor="#93A1CC"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M23,46 L21.8,49 M33,46 L31.8,49 M43,46 L41.8,49 M28,53 L26.8,56 M38,53 L36.8,56"
+        android:strokeColor="#7CC4EE"
+        android:strokeWidth="3.2"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+</vector>

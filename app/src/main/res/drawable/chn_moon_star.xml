@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "moon-star", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M24.9,21.2 A14,14,0,1,0,40.4,39.2 A12,12,0,0,1,24.9,21.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="13.033" android:startY="21.2" android:endX="40.864" android:endY="48.563" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M24.9,21.2 A14,14,0,1,0,40.4,39.2 A12,12,0,0,1,24.9,21.2 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M48,11.6 Q49.12,18.88,56.4,20 Q49.12,21.12,48,28.4 Q46.88,21.12,39.6,20 Q46.88,18.88,48,11.6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="39.6" android:startY="11.6" android:endX="56.4" android:endY="28.4" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M48,11.6 Q49.12,18.88,56.4,20 Q49.12,21.12,48,28.4 Q46.88,21.12,39.6,20 Q46.88,18.88,48,11.6 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+</vector>

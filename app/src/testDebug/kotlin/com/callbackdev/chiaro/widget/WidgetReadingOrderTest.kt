@@ -30,12 +30,16 @@ import org.robolectric.annotation.GraphicsMode
 import java.time.Clock
 
 /**
- * The order a screen reader reads a card in: the place first, as on every card (review,
- * 7 dic 2026). A place drawn over the number's block was read last, because Android hands a
- * card's views to a screen reader sorted by where they stand and, at a tie, the taller first
- * ([RowLeading]). The cards are composed from the recording into the `RemoteViews` a launcher
- * receives, applied to a view attached to a window as the launcher's is, and read in the order
- * the platform gives an accessibility service.
+ * The order a screen reader reads a card in: the place first on a card that writes it on top
+ * (review, 7 dic 2026). A place drawn over the number's block was read last, because Android
+ * hands a card's views to a screen reader sorted by where they stand and, at a tie, the taller
+ * first ([RowLeading]). The cards are composed from the recording into the `RemoteViews` a
+ * launcher receives, applied to a view attached to a window as the launcher's is, and read in
+ * the order the platform gives an accessibility service.
+ *
+ * «At a glance» writes its place under its number since 11 dic 2026 ([NowHeroRow]), on one
+ * row and over the hours, and is read as it is written: the number, then the place, then the
+ * rest, the order its two-row card has always had.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -91,21 +95,28 @@ class WidgetReadingOrderTest {
     private val words get() = MilanRecording.widget(app, WidgetKind.TEXT)
 
     @Test
-    fun `a one-row card says the place first`() {
+    fun `a one-row card of words says the place first`() {
         val wide = DpSize(340.dp, 82.dp)
         val narrow = DpSize(159.dp, 82.dp)
-        assertEquals(place, readingOrder(wide) { NowWidgetContent(now, schemes, null) }.first().text)
-        assertEquals(place, readingOrder(narrow) { NowWidgetContent(now, schemes, null) }.first().text)
         assertEquals(place, readingOrder(wide) { TextWidgetContent(words, schemes, null) }.first().text)
         assertEquals(place, readingOrder(narrow) { TextWidgetContent(words, schemes, null) }.first().text)
     }
 
     @Test
-    fun `the hours card says the place first, then the number, and keeps its hours`() {
+    fun `a one-row card with its drawing says the number, then the place`() {
+        listOf(DpSize(340.dp, 82.dp), DpSize(159.dp, 82.dp)).forEach { size ->
+            val read = readingOrder(size) { NowWidgetContent(now, schemes, null) }
+            assertTrue("$size: ${read[0].text}", read[0].text.endsWith("°"))
+            assertEquals("$size", place, read[1].text)
+        }
+    }
+
+    @Test
+    fun `the hours card says the number first, then the place, and keeps its hours`() {
         val size = DpSize(340.dp, 189.dp)
         val read = readingOrder(size) { NowWidgetContent(now, schemes, null) }
-        assertEquals(place, read[0].text)
-        assertTrue(read[1].text, read[1].text.endsWith("°"))
+        assertTrue(read[0].text, read[0].text.endsWith("°"))
+        assertEquals(place, read[1].text)
         // The hero wraps its content: a leading column stretched to the row once made the row
         // fill the card, and the strip went out of it with every hour still in the tree.
         val bottom = (size.height.value * app.resources.displayMetrics.density).toInt()

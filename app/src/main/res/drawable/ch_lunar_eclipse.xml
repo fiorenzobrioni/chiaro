@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "lunar-eclipse", for a light ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M14,32 A18,18,0,1,1,50,32 A18,18,0,1,1,14,32 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="14" android:startY="14" android:endX="50" android:endY="50" android:startColor="#FFFBDDD3" android:endColor="#FFE9A093"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M14,32 A18,18,0,1,1,50,32 A18,18,0,1,1,14,32 Z"
+        android:strokeColor="#B5584A"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M53,9.4 Q53.48,12.52,56.6,13 Q53.48,13.48,53,16.6 Q52.52,13.48,49.4,13 Q52.52,12.52,53,9.4 Z"
+        android:fillColor="#8A6FC2"/>
+    <path
+        android:pathData="M10,46 Q10.4,48.6,13,49 Q10.4,49.4,10,52 Q9.6,49.4,7,49 Q9.6,48.6,10,46 Z"
+        android:fillColor="#8A6FC2"/>
+</vector>

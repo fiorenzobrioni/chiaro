@@ -609,35 +609,33 @@ How the screens say it is §7's.
 
 ## 8. The drawings
 
-- **Velato** takes `sun-veiled` (17 Nov 2026, chosen by the committente on a board of
-  candidates; `tools/compose_sun_cloud.py`): `clear-day` or `clear-night` untouched, crossed
-  over the top of the disc by two strokes of `haze`, its grey, its line and its round cap,
-  staggered, at 47 and 58 of 128 (48 and 59 at night). No cloud: what covers the sky is a
-  sheet, and the sun is whole under it. The strokes stay over the level rays, which keep
-  whole; a veil across the middle cut them, one across the lower half read as a sunset. They
-  drift as `fog-day`'s lines do.
-- **Rain and snow** takes `overcast-sleet`, which draws drops and flakes.
-- **Freezing rain** takes the drawing of what falls (drizzle for 56/57, rain for 66/67) **with
-  the crystal of `snowflake` under the cloud, bottom right, where the ice forms** (Fase 14.13,
-  27 Oct 2026; `freezing-drizzle`, `freezing-rain`, composed by `tools/compose_falls.py`):
-  Meteocons has no drawing of rain that freezes, and until then the state drew plain rain, the
-  one danger of the table without a glyph of its own. The danger is still the word's and the
-  «Maltempo» banner's.
-- **A thunderstorm that rains** takes `thunderstorms-*-rain`; «Temporali possibili» keeps the
-  lightning without drops.
-- **Rain possible** takes the drizzle's cloud with one drop fewer and the two left lighter;
-  **snow possible** the snow's cloud with one flake fewer, lighter (`rain-possible`,
-  `snow-possible`, same tool and date): a possibility drawn as such, where until then a 60%
-  chance and a drizzle that falls were one drawing in the hour strip. Lighter is 60% of the
-  ink, or as light as 3:1 on the ground allows (DESIGN §10): the flakes on a light ground go
-  only to 80–85%, and there the count says it more than the colour.
-- **Showers possible** (6 Dec 2026, rule 3) takes `sun-half-cloud-rain-possible` (the committente,
-  the same day; `tools/compose_sun_cloud.py`): the showers' own sky, the sun or the moon with the
-  cloud at 78%, with **one drop fewer and the two left lighter**, by the rule and at the lightness
-  of `rain-possible`. It is a shower of its day and a possibility of its hour, and is drawn as
-  both: beside a real shower it changes one thing, how sure the drops are. For the few hours
-  before it had its drawing it took `rain-possible`, the closed cloud of a likely rain, and
-  beside a shower the hour changed sky, the sun gone, where only the rain's certainty had.
+The drawings are the app's own since 11 Dec 2026 (`tools/draw_icons.py`, DESIGN §13.1): one for
+each state, for a light and for a dark ground, still. What the states that needed a decision
+take:
+
+- **Velato** takes the sun, or the moon at night, whole, crossed by two staggered strokes of
+  veil (17 Nov 2026, chosen by the committente on a board of candidates). No cloud: what
+  covers the sky is a sheet, and the sun is whole under it.
+- **Rain and snow** takes the closed cloud with two drops and a flake between them.
+- **Freezing rain** takes what falls (drizzle for 56/57, rain for 66/67) **with a crystal
+  under the cloud, bottom right, where the ice forms** (Fase 14.13, 27 Oct 2026): until then
+  the state drew plain rain, the one danger of the table without a glyph of its own. The
+  danger is still the word's and the «Maltempo» banner's.
+- **A thunderstorm that rains** takes the storm cloud with the lightning between two drops;
+  «Temporali possibili» keeps the lightning without drops.
+- **Rain possible** takes the rain's cloud with one drop fewer and the two left lighter;
+  **snow possible** the snow's cloud with one flake fewer, lighter (same step and date): a
+  possibility drawn as such, where until then a 60% chance and a drizzle that falls were one
+  drawing in the hour strip. Lighter is 60% of the ink, which on a light ground is under 3:1
+  (2.13:1 the drops, 2.06:1 the flakes): a declared exception (DESIGN §13.1), beside a cloud
+  that holds the floor, and there the count says it before the colour does.
+- **Showers possible** (6 Dec 2026, rule 3; the committente, the same day) takes the showers'
+  own sky, the sun or the moon behind the cloud, with **one drop fewer and the two left
+  lighter**, by the rule and at the lightness of the possible rain. It is a shower of its day
+  and a possibility of its hour, and is drawn as both: beside a real shower it changes one
+  thing, how sure the drops are. For the few hours before it had its drawing it took the
+  possible rain's, the closed cloud of a likely rain, and beside a shower the hour changed
+  sky, the sun gone, where only the rain's certainty had.
 
 ## 9. The measurement (25 Sep 2026)
 

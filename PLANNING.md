@@ -740,6 +740,77 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   Fatto dal committente l'11 dic 2026 con l'APK di debug della run della PR, che da quel giorno
   non è più una bozza (qui sotto, «Le prove sul telefono dopo il controllo»). Della lettura con
   TalkBack non ha detto: è della casella «Le prove con TalkBack, sul telefono».
+- [x] **Le icone di Chiaro sul telefono: la prova** (qui sotto, «Le icone di Chiaro, la prova: le
+  28 condizioni», 11 dic 2026). Fatto dal committente l'11 dic 2026 con l'APK di debug della
+  run della PR: «le icone vanno benissimo», e la famiglia si adotta tutta (qui sotto, «Le icone
+  di Chiaro: tutta la famiglia»). I punti (3), (4) e (5) di allora passano alla casella che
+  segue.
+- [ ] **Tutta la famiglia sul telefono** (qui sotto, «Le icone di Chiaro: tutta la famiglia»,
+  11 dic 2026). Con l'APK di debug della run della PR, nei due temi: **(1)** le misure negli
+  avvisi e nel giorno aperto (vento, neve, gelo, freddo, temporale possibile); **(2)** la
+  pagina Cielo, le righe e la guida degli eventi: le fasi della luna (il disco è piccolo quanto
+  il sole, 26 unità su 64), la meteora, l'ora blu col suo arco tratteggiato, la luce zodiacale
+  che è un bagliore senza contorno; **(3)** i tre disegni delle piante dei pollini e l'UV col
+  numero, che la tavola non aveva; **(4)** la barra in basso con la luna della famiglia;
+  **(5)** i segni possibili al 60% e il sole sulla scheda dei widget a mezzogiorno, rimasti
+  dalla prova. Dal passo che ha tolto la famiglia di prima (qui sotto, «Le icone di Chiaro: la
+  famiglia di prima esce dal repo»): **(6)** sulla card Cielo a mezzogiorno il sole misura
+  2,62:1 dove quello di prima teneva 3:1, e i toni pieni di goccia, fulmine e nuvola del
+  temporale sono sotto: se si legge; **(7)** «A colpo d'occhio» di una riga, le cui misure
+  erano tarate sui margini dei disegni di prima: le gocce sotto il piede delle cifre, il sole
+  di un rovescio sopra la testa, la nuvola rispetto al bordo delle parole; **(8)** le
+  impostazioni senza «Icone meteo» e «Icone animate», e quelle di un widget senza lo stile
+  delle icone. Dalla revisione delle dimensioni (qui sotto, «Le icone di Chiaro: la revisione
+  delle dimensioni»), che cambia il punto (2), dove il disco della luna e il sole da soli sono
+  ora di 36 unità su 64, e il (7), le cui misure sono state riviste: **(9)** il sole e la luna
+  da soli, più grandi di come li ha approvati sulla tavola: nella striscia delle ore accanto
+  al sole con la nuvola, nelle righe del Cielo, nell'UV; **(10)** «A colpo d'occhio» con le
+  ore e coi giorni: i disegni a 36 e 32 dp stanno contro le loro due righe di testo senza
+  aria in mezzo, e si guarda se un disegno alto (rovesci, neve) le tocca; **(11)** la lista
+  delle ore sulla card stretta a 28 dp e le righe del Cielo a 22; **(12)** sulla card di una
+  riga, di notte con rovesci, la punta della luna sotto il nome del luogo (2 dp calcolati,
+  la regola ne chiede 3), e la nuvola sul bordo delle parole dopo lo scarto da 6 a 5.
+  Provata dal committente l'11 dic 2026 con l'APK della CI, dopo la revisione delle dimensioni:
+  «va bene», e «le guardo ancora nei prossimi giorni così vedo bene tutte le varianti e
+  affiancamenti»: la casella resta aperta finché non lo dice lui. Dal passo dei segni nella
+  griglia e del sole dell'icona (qui sotto, «I segni della famiglia nella griglia dei dettagli»
+  e «Il sole dell'icona dell'app nella luce della famiglia»): **(13)** la griglia dei dettagli
+  di Oggi nei due temi e nei due abiti: i dieci segni a colori accanto alle etichette, se
+  qualcuno grida o sparisce, e sulla tessera in evidenza (azzurra o ambra) la nuvola, la
+  nebbia e il sole, i cui contorni misurano lì 2,6:1; le due tessere della guida; **(14)**
+  l'icona dell'app sul launcher col sole nell'alone, accanto alle altre icone e alle misure
+  piccole (cartella, ricerca, impostazioni), e che l'icona a tema e quella della barra di stato
+  sono rimaste coi raggi.
+- [x] **La famiglia di prima esce dal repo, e le due impostazioni con lei** (qui sotto, «Le
+  icone di Chiaro: tutta la famiglia», «Cosa resta»). Deciso dal committente l'11 dic 2026,
+  «Sì, togli tutto», e fatto lo stesso giorno nella stessa PR (qui sotto, «Le icone di Chiaro:
+  la famiglia di prima esce dal repo»).
+- [x] **Il cielo fermo mentre la pagina scorre: tenerlo o toglierlo** (qui sotto, «Le icone di
+  Chiaro: la famiglia di prima esce dal repo», «Il fermo durante lo scorrimento», 11 dic 2026).
+  Il fermo delle icone è uscito con le icone animate; lo stesso segnale ferma ancora il cielo
+  disegnato mentre la lista, il pager o una striscia delle ore scorrono (DESIGN §3.5).
+  **Resta**: deciso dal committente l'11 dic 2026 (qui sotto, «Il cielo resta fermo mentre la
+  pagina scorre»).
+- [x] **«A colpo d'occhio» di una riga (4×1), il layout, e la sua anteprima nel selettore**
+  (qui sotto, «I segni della famiglia nella griglia dei dettagli», «Cosa resta», 11 dic 2026).
+  Chiesto dal committente lo stesso giorno, scelto su quattro bozzetti («Variante 4») e fatto
+  nella stessa PR, anteprima compresa (qui sotto, «"A colpo d'occhio" di una riga: il disegno
+  alto quanto la riga»).
+- [ ] **«A colpo d'occhio» di una riga col disegno alto quanto la riga, sul telefono** (qui
+  sotto, «"A colpo d'occhio" di una riga: il disegno alto quanto la riga», 11 dic 2026). Il
+  layout è stato scelto su un bozzetto e misurato dai test su un'immagine, mai visto su un
+  launcher. Da guardare: **(1)** il suo 4×1 (398 × 96 dp): il disegno da 68 dp tra i due
+  margini, l'inchiostro della nuvola sul margine delle parole, il 34 sp sopra «Cavenago di
+  Brianza» col segno della posizione **intero** a 13 sp, e la frase a destra su due righe con
+  la minima e la massima; **(2)** i due margini: la testa delle cifre e il piede del nome alla
+  stessa distanza dai bordi (19,4 dp calcolati), col suo carattere di sistema; **(3)** se il
+  nome a 13 sp sotto un numero a 34 si legge o è piccolo; **(4)** il 2×1: accanto al disegno
+  il nome ha 74 dp e «Cavenago di Brianza» è tagliato, più di prima; **(5)** il 3×1, che non
+  ha la frase come prima; **(6)** «A colpo d'occhio» con le ore (4×2): la stessa riga in
+  cima, il numero a 29 sp dove era 33; **(7)** di notte con rovesci o neve, il disegno più
+  alto (dal 7% al 95% del riquadro) tra i due margini; **(8)** coi dati vecchi, «Aggiornato…»
+  sotto il nome e il numero più piccolo; sul 2×1 l'età in forma breve; **(9)** TalkBack: dice
+  la temperatura e poi il luogo; **(10)** l'anteprima nel selettore dei widget del launcher.
 
 ### Da decidere: se e quando
 
@@ -1293,3 +1364,736 @@ i fogli sotto il dito.
 
 Erano 56 dopo la #222. Escono con questo passo le dodici righe, i tre fogli e lo scorrimento;
 il numero nuovo si legge dalla run di questa PR, non si calcola.
+
+## Le icone di Chiaro, la prova: le 28 condizioni (committente, 11 dic 2026)
+
+«Mi piacerebbe inserire un nuovo set di icone che diano un'identità di Chiaro […] uno stile
+semplice e con colori pastello con sfumature». Su una tavola dell'intero set (il linguaggio, le
+28 condizioni, 37 segni di misure e cielo, su carta e su tema scuro) il committente ha approvato
+il disegno lo stesso giorno: «Deve essere rifatto fedelmente nell'app […] Animazioni per ora non
+le facciamo. Solo una variante, niente varianti piene o al tratto. Porta le condizioni nell'app
+su un branch di prova». Ramo `claude/weather-icons-redesign-53a683`, base `main`, PR in bozza:
+**è una prova da giudicare sul telefono, non un passo da unire.**
+
+### La famiglia
+
+- **Tre ore, una luce.** I tre colori sorgente dell'app (DESIGN §2.2) la dipingono: l'ora dorata
+  è il sole e il fulmine, il cielo di giorno è l'acqua che cade, l'ora blu è la luna e le stelle;
+  le nuvole sono la carta in ombra. Ogni forma chiusa ha una sola sfumatura, dal chiaro in alto
+  a sinistra al pieno in basso a destra, la luce dell'icona dell'app.
+- **Forma piena, contorno tono su tono.** Un riempimento pastello non tiene il 3:1 sulla carta
+  (la nuvola sta sotto 2:1): il contorno, dello stesso colore e più scuro, regge il contrasto, e
+  il riempimento porta il colore. Sul fondo scuro il riempimento basta e il contorno si
+  schiarisce.
+- **Sette mattoni**: sole, luna, nuvola, goccia, fiocco, fulmine e velo. Ogni stato è una loro
+  composizione, quindi nessuno resta senza disegno e nessuno si compone da un'altra famiglia.
+- **Il cielo sale a gradini**, come saliva: la nuvola è 0, 52%, 82% e 100% di sé dal sereno al
+  coperto; quel che cade da un cielo chiuso cade da una nuvola sola; i rovesci tengono il sole
+  o la luna dietro una nuvola più piccola.
+- **Possibile è un segno in meno, e più chiaro**: due gocce o due fiocchi al 60%.
+
+### Cosa è cambiato
+
+- **`tools/draw_conditions.py`**, nuovo, disegna le 28 condizioni per un fondo chiaro e uno
+  scuro: `res/drawable/ch_*.xml`, `chn_*.xml` (56 file) e `ui/icons/ChiaroConditions.kt`. La
+  geometria è quella della tavola, unità per unità, in una scatola di 64. I vettoriali di
+  Android non hanno le sfumature sulla scatola della forma, né i tratteggi, né i rimandi: lo
+  strumento scrive ogni tracciato in unità assolute, dà a ogni sfumatura i due punti che la
+  rifanno uguale, e disegna la nuvola punteggiata di «non disponibile» punto per punto.
+  `--check` dice se i file sono quelli che disegna.
+- **`ChiaroIcons.styledRes` guarda prima in `ChiaroConditions`**, con la stessa chiave delle
+  quattro tabelle (l'id al tratto su fondo chiaro). La regola che dà a un codice il suo disegno
+  (`conditionLineRes`) non si è mossa. Quindi il disegno nuovo arriva ovunque quell'id è chiesto:
+  le condizioni nell'app e nei widget, e i segni che ne prendono in prestito una (la copertura,
+  la neve, il temporale possibile, l'ora dorata).
+- **Lo stile delle icone non sceglie più fra le condizioni**, che sono una variante sola, e
+  **`movingRes` per loro risponde che non si muovono**: il gemello del disegno di Meteocons che
+  hanno sostituito sarebbe un altro disegno che parte al posto loro. Le due impostazioni restano
+  dove sono, e valgono ancora per i segni di Meteocons.
+- **I disegni di Meteocons restano nel repo e nelle loro tabelle**, e i segni delle misure e
+  del Cielo sono ancora i loro: per la durata della prova le due famiglie stanno insieme sulla
+  stessa pagina.
+
+### Le misure
+
+Calcolate dallo strumento a ogni lancio (sotto 3:1 non scrive) e rimisurate sui file da
+`ChiaroConditionsTest`, contro le superfici delle due vesti:
+
+| | sulla carta | sul fondo scuro |
+|---|---|---|
+| sole e fulmine | `#C27A00` 3,29:1 | `#F2B544` 10,12:1 |
+| nuvola, nebbia | `#7C8BB8` 3,20:1 | `#93A1CC` 7,24:1 |
+| nuvola del temporale | `#63729C` 4,52:1 | `#7B89B5` 5,37:1 |
+| luna | `#7A5FB0` 4,88:1 | `#A792DD` 6,88:1 |
+| pioggia | `#2A86C0` 3,79:1 | `#7CC4EE` 9,69:1 |
+| neve | `#5F7FD0` 3,68:1 | `#C3D0F7` 12,07:1 |
+| stella | `#8A6FC2` 3,89:1 | `#D6C8F5` 11,86:1 |
+
+**Una deviazione dichiarata.** I segni di uno stato possibile, al 60% come approvati, sulla
+carta sono a 2,13:1 (pioggia) e 2,06:1 (neve), sotto il pavimento. La regola dei disegni
+composti era «il 60%, o quanto il 3:1 permette» (archivio 08, «14.13»): qui tenere il 3:1
+vorrebbe l'87% circa, cioè quasi nessuna differenza dal segno sicuro. Resta al 60% perché è il
+disegno approvato e perché la possibilità la dice anche la forma, un segno in meno; è una
+casella aperta, da guardare sul telefono.
+
+### Cosa non è stato fatto, e perché
+
+- **Le immagini del README non sono rigenerate**: ogni schermata ne cambierebbe, con le due
+  famiglie insieme, per un ramo che è una prova. Si rigenerano con il passo che adotta la
+  famiglia.
+- **DESIGN §13.1 e il `CHANGELOG` non sono toccati**, per la stessa ragione: descrivono quel che
+  si spedisce.
+- **Il sole sulla scheda dei widget, quando il suo cielo è al più chiaro, sta sotto il 3:1.**
+  Quel fondo arriva a Y 0,169 (`SkyInkContrast`, 4,8:1 per il bianco) e vuole un inchiostro a
+  Y ≥ 0,61: il sole nuovo ha il contorno a 0,52 (2,6:1) e il riempimento da 0,56 a 0,85 (da
+  2,8:1 a 4,1:1). È un conto a mano, non un test, e i colori restano quelli approvati: sulla
+  scheda del mattino della registrazione si legge bene, a mezzogiorno d'estate va guardato sul
+  telefono. È nelle caselle.
+
+### Il contorno, un tracciato a parte
+
+Il primo foglio disegnato dal renderer della piattaforma (quello dei widget e delle notifiche)
+non aveva contorni. La piattaforma dipinge il riempimento e il tratto di un tracciato con un
+solo pennello, e la sfumatura del riempimento resta sul pennello: un tratto a tinta unita esce
+nella sfumatura del riempimento, e il contorno sparisce. Il renderer di Compose non lo fa,
+quindi nell'app si sarebbe visto giusto e nei widget no. Lo strumento scrive il contorno di una
+forma sfumata come **secondo tracciato**, senza riempimento: due tracciati non hanno un pennello
+da condividere. `ChiaroConditionsTest` guarda il pixel del bordo del sole e della nuvola, che
+è quello che lo dice.
+
+### Come è stato verificato
+
+- `ChiaroConditionsTest`, nuovo: ogni codice, di giorno e di notte, nei due stili e sui due
+  fondi, arriva a un disegno della famiglia e non si muove; le due tabelle e i 56 file
+  coincidono; ogni contorno tiene il 3:1 sulle superfici delle due vesti, con la sola eccezione
+  dichiarata dei segni possibili; e la piattaforma li disegna come la tavola (inchiostro in ogni
+  disegno, la sfumatura dall'alto a sinistra, l'alone che sfuma, il contorno nel suo inchiostro,
+  la goccia possibile più chiara di quella sicura).
+- Tre test delle tabelle di Meteocons (`MeteoconsSetsTest`, `ComposedIconsTest`,
+  `ComposedFallsTest`) chiedevano a `movingRes` il gemello animato dei disegni sostituiti: ora
+  lo chiedono alla tabella, dove resta.
+- In locale: i test di `ui.icons` verdi, il foglio dei 56 disegni guardato contro la tavola, e
+  tre schermate del README disegnate e guardate (Oggi, la settimana, i widget) senza
+  registrarle. Il resto della suite e il lint girano con la PR.
+
+## Le icone di Chiaro: tutta la famiglia (committente, 11 dic 2026)
+
+«Ho provato l'apk generato dalla CI e le icone vanno benissimo. Puoi procedere con
+l'aggiornamento di tutte le icone meteo. Verifica di non tralasciarne nessuna, anche per gli
+eventi del cielo. Prova a vedere se è il caso di aggiornare anche le icone usate in basso per le
+schede Oggi, Cielo e Avvisi.» Stesso ramo e stessa PR della prova (#225, ancora in bozza), che
+da prova diventa il passo che adotta la famiglia. La run della prova è uscita verde: il rosso
+visto in locale in `TonightStageTest` era la lentezza della macchina, come supposto.
+
+### L'inventario
+
+Oltre alle 28 condizioni, `ChiaroIcons` chiede altri **61 disegni**, e nessun altro file ne
+nomina uno fuori da lì (cercato in tutti i sorgenti e i layout):
+
+- **le misure, 11**: vento, umidità, precipitazioni, UV, pressione, il termometro del punto di
+  rugiada, il freddo, la visibilità, la qualità dell'aria, i pollini, il fiocco del gelo;
+- **l'UV graduato, 12**: da 1 a 11 e 11+;
+- **i pollini per pianta e livello, 12**: graminacee, alberi, erbe, su quattro livelli;
+- **il cielo, 18**: alba, tramonto, orizzonte, ora blu, il sorgere e il tramonto della luna, la
+  luna piena che sorge, la stella, le due stelle, la luna con la stella, le tre stelle, la
+  notte stellata, la meteora, le stelle cadenti, le due eclissi, l'arcobaleno, la luce zodiacale;
+- **le fasi della luna, 8**.
+
+Fuori dal percorso comune ce n'era una: l'anteprima del widget nel selettore
+(`widget_now_preview.xml`) nominava il disegno di Meteocons per nome, e ora nomina il suo.
+
+### Cosa è cambiato
+
+- **Lo strumento è uno e cambia nome**: `tools/draw_icons.py` (era `draw_conditions.py`)
+  disegna gli 89, e la tabella è `ChiaroFamily` (era `ChiaroConditions`). La tavola ne aveva
+  37 dei 61; gli altri sono disegnati sulle sue regole:
+  - **l'UV col numero**: un vettoriale non ha testo, quindi le cifre e «UV» sono tratti, come
+    i segni piccoli della famiglia, in un inchiostro bruno che sta sul disco e non sul fondo;
+  - **le tre piante dei pollini**: la spiga per le graminacee, l'albero, il rametto per le
+    erbe, nel viola del fiore approvato con l'ambra di stelo e spiga (la famiglia non ha un
+    verde, e non ne prende uno), sopra quattro punti, tanti pieni quanto il livello;
+  - **la luce zodiacale**: due forme col contorno sembravano una pinna e una lapide; è una
+    luce e non un corpo, quindi sfuma dall'orizzonte in su senza contorno, come l'alone del
+    sole, e l'orizzonte e le stelle tengono il contrasto;
+  - **le stelle cadenti**: due stelle con una scia ciascuna, dove la meteora è una stella con
+    tre. Nessuna schermata le chiede oggi, ma `ChiaroIcons` le nomina.
+- **Tratteggi e cubiche**: l'arco tratteggiato dell'ora blu è scritto trattino per trattino
+  (un vettoriale non li ha), e la goccia porta le sue curve.
+- **Niente lasciato fuori, per costruzione**: `ChiaroFamilyTest` legge i sorgenti e i layout
+  dell'app e fallisce su un disegno di Meteocons nominato lì che la famiglia non ha; e cammina
+  il catalogo del cielo, le fasi della luna e i codici del tempo.
+
+### La barra in basso
+
+**Non i disegni pastello.** La barra dice qual è la scheda aperta con una tinta sola: un
+disegno coi suoi colori non cambierebbe con lei, perderebbe il sole sulla pillola ambra della
+scheda aperta, e direbbe «c'è il sole» dove la barra vuol dire «le previsioni». Restano sagome
+a una tinta, ma **nelle forme della famiglia**, disegnate dallo strumento:
+
+- **Cielo**: la luna della famiglia con le sue stelle a quattro punte, al peso di Material
+  (linea di 2 dp, 20 dp di disegno). Era la falce di Meteocons con tre stelle a cinque punte:
+  la sola delle tre in cui la differenza si vede;
+- **Oggi**: il sole coi raggi resta. Il sole della famiglia non li ha, ha un alone, e una
+  tinta sola non disegna un alone: senza raggi sarebbe un cerchio. Ora lo disegna lo
+  strumento, con le stesse misure, e non deriva più da un disegno di Meteocons;
+- **Avvisi**: la campanella di Material resta. Non è meteo, ed è la stessa dei promemoria in
+  tutta l'app.
+
+### Le misure
+
+Due inchiostri nuovi sul fondo: il vento `#54889D` 3,71:1 sulla carta e `#A9D3E2` 11,56:1 sul
+fondo scuro, la luna eclissata `#B5584A` 4,48:1 e `#E9A196` 8,82:1. Il numero dell'UV sta sul
+disco: `#7A4A00`, 4,34:1 sul tono pieno. **Le eccezioni dichiarate crescono di due**, entrambe
+segni secondi accanto a uno che tiene il pavimento: l'eco sotto l'orizzonte (1,90:1) e le due
+scie esterne della meteora (1,97:1), come sulla tavola. La tabella intera è in DESIGN §13.1.
+
+### Le immagini del README
+
+Rigenerate tutte e sedici: tredici cambiano e sono state guardate una per una; «Esplora»,
+l'hero di notte e la notifica, che non mostrano icone meteo, escono identiche byte per byte.
+Nessuna nuova: non c'è una schermata nuova.
+
+### Come è stato verificato
+
+- I test di `ui.icons` verdi in locale, con il foglio degli 89 disegni sui due fondi disegnato
+  dal renderer della piattaforma e guardato a 96 px e a 32 px, la misura della riga delle ore.
+- `ChiaroFamilyTest` in più: i punti dei pollini contati sui pixel, le fasi della luna
+  illuminate dal lato giusto, dodici numeri dell'UV che sono dodici disegni.
+- Il resto della suite, il lint e l'APK: con la run della PR.
+
+### Cosa resta
+
+In «Aperto», due caselle. La prova sul telefono, e **la famiglia di prima**: i suoi 4 164
+file, i suoi strumenti e i suoi test restano nel repo, e le chiavi di `ChiaroIcons` sono
+ancora i suoi id. Soprattutto **«Icone meteo» e «Icone animate» nelle impostazioni, e lo stile
+delle icone nelle impostazioni dei widget, non cambiano più niente**, e il credito nomina una
+famiglia che nessuno schermo mostra: è un interruttore che non fa quel che dice, e va tolto
+prima del merge. Non è in questo passo perché toglie tre impostazioni, ed è una decisione del
+committente.
+
+## Le icone di Chiaro: la famiglia di prima esce dal repo (committente, 11 dic 2026)
+
+«Sì, togli tutto», alla domanda se togliere in questa stessa PR le due impostazioni delle icone
+e Meteocons dal repo. Stesso ramo e stessa PR (#225, in bozza). Cambia «Cosa resta» della
+sezione qui sopra, «Le icone di Chiaro: tutta la famiglia»: quel che lì restava nel repo è
+uscito, e la casella che lo teneva aperto è chiusa.
+
+### Cosa è uscito
+
+- **I disegni**: i 4 164 `mc3*.xml` e i due interpolatori `mc_ease_*`. `res/drawable` passa da
+  4 362 file a 198: gli 89 della famiglia sui due fondi, 16 `ic_*`, le 4 anteprime dei widget.
+- **Le quattro tabelle** (`MeteoconsSets`, `ComposedIcons`, `ComposedFalls`, `SkyMarks`) e **i
+  dodici strumenti**: i due importatori, i tre compositori, `reanchor.py`, `shipped_icons.py`,
+  `svg_paths.py`, `icon_ink.py`, `icon_filmstrip.py`, `diff_against_source.py`,
+  `spike_mask_clip.py`. Nessuno strumento rimasto li importava.
+- **Otto test**, che tenevano la famiglia di prima: `MeteoconsSetsTest`, `MeteoconScaleTest`,
+  `ComposedIconsTest`, `ComposedFallsTest`, `SkyMarksTest`, `AnimatedIconTest`,
+  `IconContrastTest`, `WidgetIconsTest`.
+- **Le tre scelte**: «Icone meteo» (piene o al tratto) e «Icone animate» nelle impostazioni, lo
+  stile delle icone nelle impostazioni di un widget; con loro `WeatherIcons`, `WidgetIcons`,
+  dodici stringhe per lingua, e la frase della guida che le nominava. I valori salvati:
+  `SettingsStore` li lascia nel file, come fa per le altre chiavi ritirate; `WidgetLookStore`
+  toglie la chiave di una card la prima volta che la salva, la dimentica o la rimappa. Nessuna
+  migrazione: l'app è in beta, e una chiave che nessuno legge non cambia niente.
+- **La macchina delle icone che si muovono**: `MovingIcon`, `MovingIconView`,
+  `LocalAnimatedIcons`, e in `TodayHero` il fermo durante il trascinamento del nastro, che
+  serviva solo alle icone. **Restano** `LocalMotionPaused`, `PageScrolls` e `ReportScrolling`:
+  li legge il cielo disegnato, che continua a fermarsi mentre la pagina scorre.
+- **Il credito**: la riga «Set di icone meteo» nelle impostazioni, la frase del README, la riga
+  e il file in `licenses/`.
+
+### Le chiavi di `ChiaroIcons`
+
+Un disegno si nomina con il suo id sul fondo chiaro (`R.drawable.ch_*`), e
+`ChiaroIcons.onGround` dà quello del fondo su cui sta. `ChiaroFamily`, che lo strumento scrive,
+tiene tre cose: `darkOf`, `byName`, `conditions`. I nomi che dicevano «line» sono cambiati:
+`conditionDrawing`, `skyJobDrawing`, `moonPhaseDrawing`. `ChiaroFamilyTest` ha una prova in
+più: **l'app nomina ogni disegno della famiglia e nessun altro disegno del meteo**, nei due
+versi, e nessun file sotto `src/main` porta più un nome della famiglia di prima.
+
+### Quel che il passo ha trovato, e non ha cambiato
+
+**Il sole sulla card Cielo dei widget è sotto 3:1, ed è la cosa più pesante che resta.**
+`IconContrastTest` asseriva che il sole tenesse 3:1 sul fondo più chiaro di quella card
+(Y 0,169), ed è per quel sole che `SkyInkContrast` vale 4,8 e non 4,6. Il sole della famiglia
+nuova lì misura **2,62:1 il contorno e da 4,12 a 2,78 il riempimento**. Il test è uscito con la
+famiglia che misurava; al suo posto `ChiaroFamilyTest` fissa lo scarto dichiarato a 2,6, così
+non può schiarire senza che un test lo dica. Misurati lo stesso giorno gli altri mattoni su
+quel fondo: i toni chiari di tutte le sfumature tengono il pavimento (da 3,66 a 4,68:1), dei
+toni pieni solo quello della nuvola (3,05; la goccia 1,78), e 9 contorni su 11 sono sotto. La
+tabella è in DESIGN §13.1, con le tre vie d'uscita misurate a settembre e scartate allora. Se
+2,6 basta a mezzogiorno lo dice il telefono: è nella casella della prova.
+
+**Tre misure dei widget erano tarate sui disegni di prima**, e i disegni nuovi hanno altri
+margini. Non le ho cambiate: sono quelle che il committente ha visto con la prova, e ha detto
+che vanno benissimo. I commenti ora portano i numeri della famiglia nuova, misurati sui file
+dello strumento:
+
+| | tarata su | la famiglia nuova |
+|---|---|---|
+| `NowGlyphInk`, la quota di riquadro che l'inchiostro occupa in altezza | 0,69 per ogni disegno | da 0,47 (la luna velata) a 0,88; 0,74–0,78 con la nuvola e quel che cade |
+| `NowGlyphShift`, 6 dp, perché l'inchiostro stia sul bordo delle parole | margine a sinistra 9,2% la nuvola, 15,5% il sole | 12,3% la nuvola, 25,6% il disco del sole (13,3% l'alone) |
+| `WidgetCardPaddingLeading`, 4 dp | 6,5–9 unità su 64 di margine | 7,1–7,9; la falce della notte serena 29% contro 22,5% |
+
+In pratica, su «A colpo d'occhio» di una riga (glifo di 42 dp): le gocce di una pioggia
+finiscono 2–3 dp sotto il piede che la quota calcola, il sole di un rovescio comincia 2–4 dp
+sopra la testa, e l'inchiostro di una nuvola sta poco più di un dp dentro il bordo delle
+parole (15,2 dp contro i 14 del luogo). È nella casella della prova.
+
+### I documenti
+
+DESIGN §13.1 passa da 633 righe a 129: la famiglia, e in fondo quel che la famiglia
+di prima ha insegnato e vale ancora (le ragioni della tabella, la scala delle misure, la regola
+dei segni graduati, il fondo che la famiglia non supera). Il racconto di Meteocons, lungo, sta
+nella storia del file. §7.1 dice che il cielo si muove e le icone no; §12 nomina
+`ChiaroFamilyTest` al posto di `AnimatedIconTest`. STATES §8 descrive i disegni di oggi; VISION
+§4.5 registra che l'opzione scelta è la terza; CLAUDE.md ha una regola sola al posto di quella
+dei quattro strumenti. Gli archivi di `docs/planning/` e `docs/CHANGELOG-1.0.0.md` restano
+com'erano: sono storia.
+
+### Il fermo durante lo scorrimento (committente, lo stesso giorno)
+
+«Verifica nel codice anche i punti dove c'è un controllo che in caso di icone animate attive
+bloccava l'animazione durante gli scrolling per evitare lag. Questa cosa non serve più.
+Controlla nel codice se c'è ancora e se va rimossa. Dovrebbero essere in più punti.»
+
+**Per le icone non c'è più**, in nessuno dei cinque punti dov'era, tolti in questo passo:
+
+1. `MovingIcon`, che nascondeva il gemello animato mentre la pagina si muoveva;
+2. `HourStrip`, che fermava le icone delle sue celle mentre la striscia scorreva;
+3. `CompactNow` in `PlaceHeader`, che teneva sempre ferma l'icona della barra;
+4. `TodayScreen`, col fermo durante il trascinamento del nastro (`ribbonHeld`) e il fornitore
+   attorno all'hero che ne teneva fuori il cielo;
+5. `TodayHero`, che avvisava la pagina del dito sul nastro (`onRibbonHeld`).
+
+**Resta lo stesso segnale, e oggi lo legge solo il cielo disegnato.** Due lettori, il canvas di
+Oggi (`TodayHero`) e il palco del Cielo (`TonightSky`); quattro punti che lo danno: la lista di
+Oggi e il pager tra i luoghi (`TodayScreen`), la lista del Cielo (`SkyScreen`), e ogni
+striscia delle ore trascinata di lato (`HourStrip`, con `ReportScrolling` e `PageScrolls`).
+**Non l'ho tolto**: non è più la regola delle icone ma quella del cielo (DESIGN §3.5, 15 ott
+2026, quando il cielo è diventato uno shader su tutta la tela: «fermo, un solo fotogramma»
+mentre la pagina o una sua striscia scorre). Il costo di quello shader su un telefono non è mai
+stato letto, e il committente l'ha trovato fluido a occhio il 16 nov 2026 con il fermo in
+funzione. Toglierlo cambia il cielo: le nuvole e la pioggia continuerebbero a muoversi mentre
+si scorre, e se lo scorrimento ne risente si vede solo su un telefono. È una decisione sua, in
+«Aperto».
+
+Quel che è cambiato: il segnale stava in `ui/icons/ConditionIcon.kt`, il file delle icone, ed
+è per questo che sembrava loro. Ora sta in `ui/components/SkyPause.kt`, accanto al cielo, e il
+commento dice chi lo legge; `PageScrollsTest` lo segue. Nessun comportamento cambia.
+
+### Le immagini del README
+
+Rigenerate tutte e sedici: **cambia solo `settings.png`**, che mostrava «Weather icons» e
+«Animated icons»; guardata, le due righe non ci sono più. Le altre quindici escono identiche
+byte per byte, ed è la prova che il passo non ha cambiato quel che uno schermo mostra.
+
+`todayFoldable` è caduto due volte con «Compose did not get idle in 60 seconds», nella run
+intera e da solo. Non l'ho chiamato lentezza senza la controprova: sul commit di prima, in una
+copia a parte, lo stesso test con `todayNow` davanti passa in 49,9 s; su questo albero, nello
+stesso ordine, in 50,3 s, e l'immagine è la stessa byte per byte. È un test al limite dei 60 s
+su questa macchina, e lo era già.
+
+### Come è stato verificato
+
+- `python tools/draw_icons.py --check`: i 181 file sono quelli che lo strumento disegna.
+- In locale, verdi: i test di `ui.icons` (con la prova nuova sui nomi), `PageScrollsTest`,
+  `SettingsScreenTest`, i test dei widget, delle notifiche e della guida, `NoRawColorTest`,
+  `PaletteDocTest`, `StringsParityTest`, `SettingsStoreTest`, i test di disegno delle
+  notifiche; l'APK di debug, che passa da 75 a 69 MB.
+- **Il lint passa da 3 696 avvisi a 72**, zero errori: gli altri erano dei disegni usciti.
+- La suite intera dell'app in locale non è arrivata in fondo (fermata dopo un quarto d'ora,
+  la macchina è lenta): come per i passi prima, la dice la run della PR.
+- Non provato: l'APK di release minificato, e niente su un telefono.
+
+### Cosa resta
+
+La prova sul telefono, in «Aperto», con tre punti in più, e una decisione: se il cielo resta
+fermo mentre la pagina scorre. **Le animazioni**: il committente le
+ha escluse «per ora»; se tornano, tornano sui disegni nuovi, e la macchina di prima (il gemello
+fermo sotto ogni icona, il nascondersi mentre la pagina scorre) è nel repo fino al commit
+`41bd52b1`.
+
+## Le icone di Chiaro: la revisione delle dimensioni (committente, 11 dic 2026)
+
+Chiesta dal committente dopo la risposta sulle due cose trovate e non cambiate: «Riguardo le
+misure sono d'accordo con te e vanno riviste perché erano tarate per le vecchie icone. Ti ho
+detto che andavano bene ma non relativamente alla dimensione. [...] per tarare le altre alcune
+icone mi ricordo avevano zoom differenti (non so se poi è rimasto così). Fai un controllo
+sulle dimensioni. Sui widget se si possono mettere più grandi senza sacrificare il resto del
+layout meglio. Verifica anche nell'app.» Nella stessa PR della famiglia.
+
+### Lo «zoom» di prima, e cosa ne è rimasto
+
+**Non è rimasto niente, ed era nei disegni, non nel codice.** L'importatore della famiglia di
+prima portava ogni disegno a una media geometrica di 0,69 del suo riquadro, qualunque cosa
+mostrasse (11 set 2026): quello era lo zoom diverso per ogni icona. È uscito con i disegni.
+Nel codice dell'app non c'è nessuna scala per singola icona, cercata in `ui/icons`, nelle righe
+e nei widget: ogni schermo dà al disegno un riquadro e basta.
+
+La famiglia nuova **non è normalizzata, e non deve esserlo**: la nuvola del cielo coperto è la
+stessa da cui cade la pioggia, così una fila di ore non salta quando comincia a piovere.
+Portare ogni disegno a una misura sola avrebbe ingrandito la nuvola sola e rimpicciolito
+quella con le gocce.
+
+### Cosa misuravano i disegni
+
+L'inchiostro di ognuno degli 89, letto sui file che lo strumento scrive (larghezza, altezza e
+media geometrica, in quote del riquadro; l'alone del sole è una luce e non conta):
+
+| | larghezza × altezza | media |
+|---|---|---|
+| le otto fasi della luna | 0,44 × 0,44 | 0,44 |
+| il sole da solo (sereno, l'UV e i suoi numeri, l'ora dorata) | 0,49 × 0,49 | 0,49 |
+| il fiore dei pollini | 0,51 × 0,50 | 0,50 |
+| la notte serena | 0,55 × 0,51 | 0,53 |
+| il cielo coperto (la nuvola) | 0,75 × 0,50 | 0,62 |
+| pioggia, neve, temporale | 0,75 × 0,74–0,78 | 0,75–0,77 |
+| poco nuvoloso di giorno | 0,81 × 0,77 | 0,79 |
+| rovesci di neve di notte | 0,75 × 0,88 | 0,81 |
+
+Tutto quel che ha una nuvola riempie il riquadro come la famiglia di prima o di più. **Restava
+piccolo solo un corpo da solo**: la tavola disegna un sole, 14,5 unità di raggio, uguale da
+solo e accanto a una nuvola, e da solo lasciava vuoti tre quarti del riquadro. Sul confronto
+delle immagini del README prima e dopo la famiglia nuova si vede: il sole dell'ora dorata nella
+pagina Cielo, quello del «velato» nella barra di Oggi e nel widget di una riga. Una fase della
+luna, nel riquadro da 20 dp di una riga dei widget, era un punto di 8,8 dp.
+
+### Cosa è cambiato nei disegni
+
+`alone()` in `tools/draw_icons.py` disegna più grande, attorno al suo centro, un corpo che sta
+da solo. Il contorno resta di 2,25 unità: uno spessore solo in tutta la famiglia.
+
+| | era | è |
+|---|---|---|
+| il sole da solo: sereno, velato, l'UV coi numeri, l'ora dorata | raggio 14,5, 0,49 del riquadro | raggio 18, 0,60 |
+| le otto fasi della luna, la luna eclissata | raggio 13 e 14,5 | raggio 18, 0,60 |
+| la notte serena, la luna del velato di notte, il sole eclissato, il fiore dei pollini | 0,50–0,55 | un quinto in più, 0,60–0,65 |
+
+56 file su 181. Niente di ciò che ha una nuvola si è mosso, e il sole accanto a una nuvola
+resta di 14,5: da solo ha tutto il riquadro, in compagnia lo divide. La media geometrica delle
+28 condizioni va ora da 0,60 a 0,81 (era da 0,49). **È un distacco dalla tavola approvata**,
+l'unico, e lo dico: la tavola mostrava i disegni uno per uno, non in fila alla misura di uno
+schermo. Se sul telefono il sole da solo pare troppo, è un numero nello strumento
+(`ALONE_DISC`).
+
+### Nell'app: i gradini restano
+
+`WeatherIconSize` (la striscia 32, le righe 34, la settimana 38, una pagina 42, l'indice della
+guida 51) era tarata su disegni a 0,69; i nuovi con una nuvola stanno tra 0,62 e 0,81, quindi
+allo stesso riquadro hanno lo stesso inchiostro o più. Mancava solo il corpo da solo, e si
+aggiusta nel disegno, non nel gradino: un gradino alzato per il sole avrebbe alzato con lui
+ogni nuvola. Dopo il cambio, nella striscia delle ore il sole sereno passa da 15,7 a 19,2 dp
+di disco, nelle righe del Cielo e degli avvisi da 16,6 a 20,4, e una fase della luna da 15 a
+20,4.
+
+### Nei widget: più grandi dove la card aveva il posto
+
+| | era | è | da dove viene il posto |
+|---|---|---|---|
+| la striscia delle ore | 32 dp | **36** | i 2 dp d'aria che aveva sopra e sotto |
+| la riga dei giorni | 28 | **32** | gli stessi 2 dp |
+| la lista delle ore sulla card stretta e alta | 24 | **28** | la riga è di 30 |
+| le righe del Cielo | 20 | **22** | la riga è di 24 |
+| il disegno accanto al numero, card di una riga | 42 (riga di riferimento) | 42 | non ce n'è |
+
+**La striscia.** La sua altezza è quella su cui ogni riga della card è contata al dp. Provato
+con i test del layout: 4 dp in più sulle ore tolgono il chip dell'allerta alla card di
+riferimento quattro per due quando ha anche le massime; **2 dp in più sulle ore e 2 sui giorni
+tolgono la riga dei giorni** alla card di tre righe larga tre celle (250 × 293) con allerta,
+massime e pioggia. Quindi il disegno è cresciuto
+dentro i suoi due vuoti: la striscia è alta quanto prima, e nessuna card perde o guadagna una
+riga. L'aria tra il disegno e le sue due righe di testo ora è quella del disegno stesso:
+l'inchiostro della famiglia non comincia mai sopra 0,066 del riquadro e non finisce mai sotto
+0,947 (i rovesci di neve di notte), cioè 2,4 e 1,9 dp a 36; per una pioggia 5,0 e 4,3.
+`ChiaroFamilyTest` tiene quei due limiti, così un disegno nuovo non può toccare il testo senza
+che un test lo dica.
+
+**La card di una riga non cresce, perché non ha dove.** Il riquadro è centrato sulle cifre
+(committente, 8 dic 2026), e la prima cosa che un disegno più grande incontra è la riga del
+luogo sopra. Sul disegno da 42 dp della riga di riferimento, sotto la riga del luogo restano
+5,0 dp alla nuvola di una pioggia, 3,4 ai rovesci di giorno e **2,0 ai rovesci di notte**,
+dove la regola ne chiede 3 (`NowGlyphPlaceAir`: «un dp letto come toccare»). Sulla riga da
+96 dp del suo telefono, disegno da 57,9: 4,2 al minimo, e i rovesci di neve di notte finiscono
+a 5,6 dp dal bordo della card. `NowGlyphInk` resta 0,69: alzarlo rimpicciolirebbe ogni cielo
+per la punta della luna di un disegno, abbassarlo metterebbe quella luna nella riga del luogo.
+I suoi disegni sono più grandi lo stesso dove erano piccoli: lì il sole è il sole da solo.
+
+**Lo scarto dal bordo** (`NowGlyphShift`) passa da 6 a 5 dp, con la sua stessa regola: i
+disegni più larghi stanno sul bordo delle parole, a 14 dp. I margini dei disegni nuovi sono
+più larghi di quelli su cui il 6 era misurato (12,3% la nuvola, era 9,2%): con 6 l'inchiostro
+della nuvola stava a 15,2 dp, con 5 sta a 14,2, i rovesci a 13,7, il sole a 17,4. Il dp torna
+alla riga del numero.
+
+`WidgetCardPaddingLeading` (4 dp) resta: è il rientro della card, e lo scarto qui sopra è
+quello che lo corregge per i disegni.
+
+### Quel che ho guardato e lasciato
+
+- **Il sole accanto a una nuvola** resta di 14,5 unità: nella striscia delle ore il sole
+  sereno o velato (18) è ora più grande di quello del «poco nuvoloso» accanto. È la regola
+  detta sopra (da solo ha tutto il riquadro), e nelle immagini si legge come un cielo che si
+  copre; lo scrivo perché è la prima cosa che l'occhio può notare.
+- **La nuvola da sola** (coperto, 0,62) è il disegno più quieto della famiglia. Ingrandirla la
+  farebbe saltare rispetto a quella della pioggia nella cella accanto: lasciata.
+- **I 2,0 dp dei rovesci di notte** sotto la riga del luogo, sulla riga di riferimento: uno in
+  meno della regola. Per rimetterlo servirebbe un disegno da 40 dp per tutti i cieli; non
+  l'ho fatto, e va guardato sul telefono (in «Aperto»).
+
+### Le immagini del README
+
+Rigenerate tutte e sedici; **ne cambiano nove**, tutte guardate: `widgets.png` (la striscia a
+36 dp, le righe di testo alla stessa altezza di prima al pixel, il sole velato più grande
+accanto al numero), `widget-window.png` (le righe del Cielo a 22), `today-now.png`,
+`today-foldable.png`, `today-week.png`, `today-day.png`, `today-details.png` (il sole velato
+nella barra e nella striscia, quello dell'ora dorata nelle righe), `sky-tonight.png` e
+`sky-ahead.png` (il sole dell'ora dorata, la luna piena del calendario). Le altre sette escono
+identiche. `todayFoldable`, che il passo prima aveva trovato al limite dei 60 s, questa volta
+è passato nella run intera.
+
+### Come è stato verificato
+
+- `python tools/draw_icons.py --check`: i 181 file sono quelli che lo strumento disegna.
+- Una prova nuova in `ChiaroFamilyTest`, «the drawings fill their box, and keep the air the
+  widgets count on», sul disegno fatto dalla piattaforma: i corpi da soli a 0,60, nessun
+  disegno piccolo nel suo riquadro, l'inchiostro delle condizioni dentro 0,06–0,95 in altezza
+  e 0,10–0,95 in larghezza. Tre punti di prova di quel file spostati sul disco da 18.
+- `NowWidgetLayoutTest` con i numeri nuovi dello scarto (5 dp; 14,2 la nuvola, 17,4 il sole;
+  il disegno della card di due celle su riga alta da 55,6 a 56,6 dp, perché lì è la larghezza
+  a deciderlo). `TodayWidgetLayoutTest` **non è cambiato di una riga**: le altezze sono le
+  stesse, ed è la prova che nessuna card perde o guadagna una sezione.
+- In locale, verdi: i test dei widget e di `ui.icons`, `NoRawColorTest`, `PaletteDocTest`,
+  `StringsParityTest`, i test delle notifiche e quelli di disegno delle notifiche, il lint
+  (0 errori), l'APK di debug.
+- Non provato: la suite intera dell'app in locale (la dice la run della PR), l'APK di release
+  minificato, e niente su un telefono. **Le misure dei widget sono calcolate e disegnate da
+  Robolectric, non viste su One UI**: la prova è sua.
+
+### Cosa resta
+
+La prova sul telefono, in «Aperto», coi punti nuovi di questo passo.
+
+**L'archivio.** Con questa sezione il registro passa le 1 000 righe (1 030), la soglia di «Come
+è fatto». Non l'ho archiviato in questo passo: le caselle aperte della prova sul telefono
+rimandano a queste sezioni «qui sotto», e archiviarle prima che la prova sia fatta le
+sposterebbe sotto i piedi di chi le sta leggendo. Si archivia come passo suo, dopo la prova e
+il merge della PR.
+
+## Il cielo resta fermo mentre la pagina scorre (committente, 11 dic 2026)
+
+Il committente, sulla domanda lasciata aperta dal passo che ha tolto la famiglia di prima («Il
+fermo durante lo scorrimento»): «direi di lasciare il fermo del cielo mentre la pagina scorre.
+Forse evitiamo effetto a scatti indesiderato.» **Il fermo resta com'è**, e nessun codice
+cambia: `ui/components/SkyPause.kt`, i due lettori (`TodayHero`, `TonightSky`) e i quattro
+punti che danno il segnale.
+
+Le ragioni, che sono anche le mie: il cielo è uno shader su tutta la tela e il suo costo su un
+telefono non è mai stato letto; lo scorrimento è stato trovato fluido il 16 nov 2026 col fermo
+in funzione, cioè la sola configurazione provata è questa; e quel che il fermo toglie è poco,
+perché le nuvole si muovono piano e mentre si scorre l'occhio segue la pagina, non il cielo.
+Toglierlo sarebbe stato scambiare una cosa certa con una da misurare, per un guadagno che
+nessuno ha chiesto. Si riapre solo con una misura dei fotogrammi su un telefono, se un giorno
+qualcuno vede il cielo fermarsi e gli dà fastidio.
+
+## I segni della famiglia nella griglia dei dettagli (committente, 11 dic 2026)
+
+Dopo la revisione delle dimensioni il committente ha chiesto un giro di controllo su icone e
+risorse grafiche rimaste indietro. Tre punti trovati, nessuno toccato quel giorno; il giorno
+stesso, provato l'APK della CI («va bene»): «Ora fai i punti 1. e 2. […] Il punto 3. aspettiamo
+perché vorrei rivedere il layout del widget "A colpo d'occhio" specialmente in formato 4x1».
+Questo è il punto 1; il 2 è la sezione qui sotto. Senza compilare in locale, a sua richiesta:
+la CI della PR compila e prova.
+
+**Cosa c'era.** Le dieci tessere dei dettagli di Oggi portavano in testa dieci glifi Material
+al tratto, in un solo inchiostro, a 20 dp (`MetricIcons`; archivio 05, «Oggi: la seconda
+revisione, da app premium», 15 ott 2026). La ragione di allora: dieci disegni colorati di dieci stili, a 34–38 dp, erano
+la cosa più rumorosa della pagina, e tinti in un colore due diventavano uguali. Da allora le
+stesse grandezze avevano due disegni: il glifo grigio nella griglia e il segno della famiglia
+nel giorno aperto e negli avvisi.
+
+**Cosa cambia quella decisione**, e perché: la ragione era i dieci stili e la misura, e non ne
+resta nessuna delle due. La famiglia è una mano sola in tre colori pastello, e in testa a una
+tessera sta piccola. Quindi i dieci glifi escono (`MetricIcons.kt` cancellato, 487 righe) e la
+griglia prende i segni di `ChiaroIcons`, coi loro colori, senza tinta: due gocce per la
+pioggia, il fiocco, il sole con «UV», le tre linee del vento, la nuvola, la goccia
+dell'umidità, il quadrante della pressione, le barre della nebbia per la visibilità, i tre
+sbuffi dell'aria, il fiore dei pollini. L'UV e i pollini **non sono graduati** qui: il numero
+lo dice il valore, e a questa misura una cifra sul sole non si legge. Le due tessere della
+guida seguono.
+
+**La misura, scelta guardando.** Disegnate le dieci tessere a 20, 22 e 24 dp sui loro fondi
+(i due abiti chiari, la carta scura, la tessera in evidenza), con Python ed Edge dai file
+della famiglia, senza compilare. I disegni non riempiono il riquadro (0,60–0,75 del lato
+lungo): a 20 dp sono 12–15 dp e le lettere «UV» una macchia; **a 24 dp sono 14–18 dp** accanto
+a maiuscole di 10, e reggono tutti. L'etichetta tiene la riga: a 360 dp le restano circa 100 dp
+(«Qualità aria» ne vuole 77), 61 accanto alla bussola del vento.
+
+**Cosa costa, misurato.** I contorni della famiglia tengono 3:1 sulle due carte; il fondo di
+una tessera è un passo più in là. Sul `surfaceContainer` chiaro i contorni stanno fra 2,89:1
+(nuvola e nebbia; il sole 2,96) e 4,40; sul `secondaryContainer` chiaro della tessera in
+evidenza fra 2,60 e 3,96, tre inchiostri su sette a 3 o più. Sui fondi scuri 3,48 almeno. Il
+segno lì non è mai l'unico a dire la cosa: accanto c'è l'etichetta, ed è lei che TalkBack
+legge. Lo dichiaro in DESIGN §8.6 e lo metto fra le cose da guardare sul telefono (punto 13
+della casella «Tutta la famiglia sul telefono»).
+
+**File.** `ui/components/MetricTile.kt` (il segno senza tinta, `EyebrowIcon` 24 dp),
+`ui/today/TodayDetails.kt` (i dieci nomi), `ui/guide/GuideScreen.kt`, `MetricIcons.kt` via;
+DESIGN §8.6 e §13.1, `licenses/README.md` (i dieci glifi Material non ci sono più; resta il
+segnaposto dei widget), CHANGELOG. Nessuna stringa cambia, nessun test nominava i glifi.
+
+**Cosa resta.** *(a)* Non compilato né provato in locale: la CI della PR è la prima a
+compilarlo. *(b)* `today-details.png` del README cambia: va ridisegnata su un runner
+(workflow «README screenshots») e guardata; `guide.png` solo se inquadra le due tessere.
+**Fatto lo stesso giorno**: la run del workflow sul commit del passo ha compilato e disegnato
+le sedici immagini; quindici sono uguali byte per byte a quelle nel repo (anche `guide.png`,
+che non inquadra le tessere, e le due dei widget), `today-details.png` è la sola diversa ed è
+entrata nel repo dopo averla guardata accanto a quella di prima: i segni a colori si leggono
+tutti, più leggeri dei glifi al tratto che sostituiscono (la nuvola, il quadrante e gli
+sbuffi sono i più chiari, come dice la misura), e le tessere sono 4 dp più alte in testa.
+*(c)* Il punto 3 del giro, l'anteprima di «A colpo d'occhio» nel selettore, aspetta la
+revisione del layout 4×1 che il committente vuole fare (casella nuova in «Aperto»).
+
+## Il sole dell'icona dell'app nella luce della famiglia (committente, 11 dic 2026)
+
+Il punto 2 del giro. Il sole dell'ora blu aveva tre raggi (archivio 11, «L'icona nuova: l'ora
+blu», 9 nov 2026); il sole della famiglia non ne ha, ha l'alone. Era l'ultimo sole coi raggi
+dell'app, con la sagoma della scheda «Oggi». Lo avevo segnalato dicendo che non l'avrei toccato
+senza pensarci, perché l'icona segue le regole della serie delle cinque app; il committente ha
+detto di farlo.
+
+**Disegnato prima di scegliere**, alle misure vere (288, 96, 48, 32 px; l'icona a tema; la
+barra di stato a 24 px), con Python ed Edge dallo script dell'icona:
+
+- **A colori** l'alone regge, e dice l'ora blu meglio dei raggi: a quell'ora il sole è sotto
+  l'orizzonte e quel che si vede è un chiarore. Ma **non con l'ambra delle icone**
+  (`#FFC95A` al 50%): sul blu del badge, che è il suo complementare, si mescola in un grigio
+  (`#A0A8A0` sopra il sole). Quattro luci a confronto; scelta un'ambra più chiara e più forte,
+  `#FFE08A` all'80%, che lì resta una luce (`#D9CE9C`).
+- **In un solo inchiostro** (icona a tema di Android 13+, barra di stato) senza raggi il mezzo
+  disco sulla barra dell'orizzonte si legge come una campana da cucina, e l'alone disegnato ad
+  anello come un arcobaleno. **Restano i tre raggi**: un inchiostro non disegna una luce, ed è
+  la regola che la sagoma della scheda «Oggi» segue già (DESIGN §13.1).
+
+**Cosa cambia**: `tools/draw_launcher_icon.py` disegna il sole a colori col raggio 14,5 (era
+12,5) e l'alone di raggio 24, pieno fino a 0,6 e nullo al bordo, tagliato in cima al suolo così
+che la fascia di cielo sotto il sole sia illuminata col resto; proporzione del sole delle icone
+(14,5 su 23,5). L'angolo dell'alone è a 27,6 dal centro, dentro la linea chiave (28), e lì vale
+zero. Solo `ic_launcher_foreground.xml` cambia nel disegno; `ic_launcher_monochrome.xml` e
+`ic_stat_chiaro.xml` cambiano nel commento e basta (verificato sul diff), lo sfondo per niente.
+Riletto il file vero dopo averlo scritto, reso alle stesse misure: è il disegno scelto.
+
+**Cosa cambia della decisione del 9 nov**: l'ora blu resta, coi suoi tre segni e il suolo; il
+sole perde i raggi dove ha i colori. Delle regole della serie resta tutto, con una eccezione
+dichiarata (DESIGN §3.8): l'alone è la sola forma non illuminata dall'alto a sinistra, perché
+è la luce; ed è ancora l'unico accento ambra.
+
+**Cosa resta.** *(a)* Va visto sul telefono, sul launcher vero accanto alle altre icone, e
+alle misure piccole (punto 14 della casella «Tutta la famiglia sul telefono»): un alone
+sfumato a 32 px io l'ho visto solo in un rendering. *(b)* Le altre quattro app della serie
+non hanno una luce nel loro segno: se l'alone qui stona accanto alle sorelle lo dice solo il
+cassetto delle app. Tornare indietro è una riga nello script (`halo()` fuori, i raggi dentro)
+e una sua esecuzione. *(c)* La notifica del README non cambia: l'icona di stato è la stessa.
+
+## «A colpo d'occhio» di una riga: il disegno alto quanto la riga, il numero sopra il luogo (committente, 11 dic 2026)
+
+Il committente, col suo 4×1 davanti: «mettere l'icona a sinistra a tutta grandezza senza la
+scritta della località sopra. Deve essere grande fino a lasciare liberi i margini superiore e
+inferiore predefiniti e anche a sinistra un margine uguale […]; a destra dell'icona in basso la
+località (deve starci come nome massimo "Cavenago di Brianza" più il simbolo del GPS); a destra
+sopra la località allineato a sinistra con la località metti la temperatura corrente nella
+dimensione come è ora; i testi a destra del widget li lascerei così come sono. […] Dimmi anche
+la tua opinione e se non sei d'accordo su qualcosa dimmelo prima di procedere».
+
+### Cosa ho trovato, e dove non ero d'accordo
+
+La direzione sì: è la forma che la card aveva fino al 15 nov 2026, e il luogo sopra la riga
+teneva il disegno a quel che restava sotto (42 dp sulla riga di riferimento da 85, 58 sulla sua
+da 96), il cielo più piccolo di una schermata dove le altre card disegnano il loro alto quanto
+la card. Due cose no, misurate sulle larghezze vere:
+
+- **La frase non resta com'è col luogo a 16 sp accanto al disegno.** «Cavenago di Brianza» col
+  segno della posizione è 165 dp a 16 sp. Alla lettera (riquadro da 68 dp a 14 dal bordo) alla
+  frase restavano 117 dp sulla sua card da 398, cioè tre righe e niente minima e massima, e
+  70 su un 4×1 da 340, sotto il minimo di 104.
+- **Il margine uguale va misurato sull'inchiostro, non sul riquadro.** I disegni tengono vuoto
+  il 12,3% del riquadro a lato (la nuvola; 20,1% il sole da solo): col riquadro a 14 dp
+  l'inchiostro di una nuvola sta a 21–22 dp dal bordo, e 8 dp di parole vanno a un margine che
+  non si vede.
+
+Quattro bozzetti sulla sua card (Python ed Edge, coi disegni veri): 1 oggi; 2 la richiesta alla
+lettera; 3 il riquadro 8 dp più a sinistra, luogo a 16 sp (frase su 125 dp); 4 come il 3 col
+luogo a 13 sp. **Ha scelto la 4.**
+
+### Cosa cambia, e di quali sue decisioni
+
+Cambia, per «A colpo d'occhio» di una riga e per la riga in cima alla card delle ore: «"A colpo
+d'occhio" con il layout di "In parole"» (archivio 14, 15 nov 2026), «l'icona cinque dp più
+dentro» (archivio 15, 16 nov), e dell'archivio 21 «Il nome della località all'altezza delle
+etichette della famiglia» e «La review del giorno: il nome letto per primo» (7 dic), «Il numero
+al tetto della famiglia, l'icona più grande» e «L'icona centrata sulle cifre, il numero fermo»
+(8 dic). «In parole» non cambia in niente. Di quei giorni restano tre cose: il numero si ferma
+ai 34 sp della famiglia, l'inchiostro della card sta tra due margini uguali, e il bordo destro
+si riempie nell'ordine di «In parole».
+
+- **Il disegno** è un riquadro alto la riga meno i 14 dp sopra e sotto, centrato: 57 dp sulla
+  riga da 85 (erano 42,0), 68 sulla sua (57,9), 54 su 82, 73 su 101. A 6 dp dal bordo
+  (`NowGlyphShift` da 5 a 2): l'inchiostro di una nuvola a 13,0 dp sulla riga di riferimento e
+  a 14,4 sulla sua. Su due celle di una riga più alta di 89 dp cede larghezza al numero più
+  largo (59,6 dp accanto a 34 sp): a 73 avrebbe lasciato il numero a 27,6 sp.
+- **Il numero sopra il luogo**, allineati a sinistra, tra i due margini che la riga aveva
+  (`rowMargin`, 19,4 dp): la testa delle cifre sotto il bordo alto quanto il piede del nome
+  sopra quello basso. Il numero prende l'altezza che resta pagati la riga del nome e 4 dp
+  d'aria (`NowRowLineAir`), fino a 34 sp: 29,07 sulla riga da 85 e 26,02 su quella da 82, dove
+  erano 29,05 e 26,19, e 34 sulla sua: «nella dimensione come è ora» al decimo. **Il luogo a
+  13 sp** (`NowRowPlaceSp`), Regular e in bianco pieno come prima.
+- **I testi a destra tengono la larghezza che avevano finché il nome lo consente.** La colonna
+  del numero e del luogo è larga quanto la riga del nome, misurata nel carattere del telefono
+  col segno e 4 dp di scarto, mai meno del numero più largo e mai meno di quel che lascia alla
+  frase la misura di «In parole» (132 dp sul 4×1 da 340, 174 sul suo). Un nome col segno fino
+  a 107 dp non sposta niente a destra; uno più lungo prende dalla frase fino al suo minimo di
+  104 dp, e oltre viene tagliato. Il suo lascia alla frase **151 dp** sulla sua card (avevo
+  detto 155: sono i 4 dp di scarto che ogni misura della famiglia tiene) e sta intero, al dp,
+  sul 4×1 da 340 con la frase a 104.
+- **La forma**: la riga ha il bordo destro dove le parole accanto al disegno tengono i 104 dp
+  della frase e ne lasciano 96 al numero e al nome: da 297 dp sulla riga di riferimento, quindi
+  quattro celle su ogni griglia misurata (320 dp su una riga da 101, con 7 di scarto) e mai tre.
+
+### Quel che ho deciso io dentro la variante, da dire
+
+- **`placeLineWidth` torna** (tolta il 7 dic 2026, archivio 21, perché la colonna era diventata
+  una larghezza fissa): la riga misura di nuovo, come fino al 15 nov. Una colonna fissa per il
+  nome più lungo avrebbe tolto 28 dp alla frase anche a «Milano».
+- **Coi dati vecchi** «Aggiornato…» sta sotto il nome ed è l'ultima riga; lo paga il numero,
+  fino al suo minimo di 21 sp (sulla riga da 85 le tre righe sono 3,1 dp più alte della card
+  tra i margini, che ne cedono metà ciascuno: 17,8 dp; sulla sua il numero è 24,9 sp coi
+  margini interi). Sul 2×1 accanto al disegno ha 74 dp e la riga intera verrebbe tagliata
+  sulle ore: lì dice l'età da sola, in forma breve («8 h fa», `markerTextFitting`).
+- **TalkBack legge la temperatura e poi il luogo**, come sulla card a due righe: la card si
+  legge come è scritta. Cambia per questa card la regola del 7 dic (il luogo per primo), che
+  resta su «In parole».
+- **La riga in cima alla card delle ore** è la stessa: il disegno da 57 dp e il numero a
+  29,1 sp, dove teneva 33,2 accanto a 48,4 dp. Il suo conto non cambia (`todayHeroTextHeight`,
+  68,7 dp: la riga nuova col numero al minimo ne chiede 66,0), quindi ogni card che disegnava
+  la riga della pioggia o i giorni li disegna ancora.
+- **L'anteprima del selettore** (`widget_now_preview.xml`) è ridisegnata in questa forma: era
+  il punto 3 del giro delle icone, rimandato a questo layout.
+
+### Come è stato verificato
+
+**Niente compilato qui**, per sua indicazione («è molto lento… pusha tutto sulla PR e fai
+partire la CI»). I numeri dei test vengono da una copia in Python dei conti, sulle dieci card
+di una riga della tabella, a tre misure di carattere, coi dati freschi e vecchi: i due margini
+uguali, le righe che riempiono la card al dp, il numero più largo dentro le parole. La CI
+compila e prova. `NowWidgetLayoutTest` è riscritto per la riga (il riquadro, lo scarto, il
+numero, i margini, la colonna, la forma), `WidgetRowMarginsTest` la disegna e la misura dove
+stanno le viste (il riquadro tra i margini e a 6 dp, il numero dopo gli 8 dp, il segno del
+luogo sotto la prima cifra, i due margini entro un dp: a quella densità un pixel è mezzo dp,
+e tre arrotondamenti stanno tra il conto e le viste), `WidgetReadingOrderTest` tiene l'ordine
+di lettura nuovo. DESIGN ha la regola dopo quelle del 7 e dell'8 dic, che restano di «In
+parole»; il CHANGELOG dice la forma finale e non i passi.
+
+### Cosa resta
+
+Il telefono, tutto: la casella «"A colpo d'occhio" di una riga col disegno alto quanto la riga,
+sul telefono», dieci punti. I due che non so: se il nome a 13 sp sotto un numero a 34 si legge
+bene, e il 2×1, dove il nome ha meno posto di prima.

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "showers-night", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M18.91,5.38 A12.6,12.6,0,1,0,32.86,21.58 A10.8,10.8,0,0,1,18.91,5.38 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="8.23" android:startY="5.38" android:endX="33.277" android:endY="30.006" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M18.91,5.38 A12.6,12.6,0,1,0,32.86,21.58 A10.8,10.8,0,0,1,18.91,5.38 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M24.2,42.4 A7.2,7.2,0,0,1,24.2,28 A9.6,9.6,0,0,1,43.32,26.8 A8,8,0,1,1,45.8,42.4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="17" android:startY="18.436" android:endX="38.912" android:endY="52.101" android:startColor="#FFFBFCFF" android:endColor="#FFC3CEEB"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M24.2,42.4 A7.2,7.2,0,0,1,24.2,28 A9.6,9.6,0,0,1,43.32,26.8 A8,8,0,1,1,45.8,42.4 Z"
+        android:strokeColor="#93A1CC"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M25.5,48 L21.9,57 M35.5,48 L31.9,57 M45.5,48 L41.9,57"
+        android:strokeColor="#7CC4EE"
+        android:strokeWidth="3.2"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+</vector>

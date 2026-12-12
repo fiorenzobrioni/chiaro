@@ -9,7 +9,8 @@ import androidx.compose.ui.unit.dp
  * sul widget Oggi»). The card is the Now widget's one-row form with the next hours under
  * it — «Today: now plus the next hours strip» is VISION §5.9's own definition, and the
  * two cards say it with one grammar: since 15 nov 2026 literally one composition
- * ([NowHeroRow]), the place over the glyph and the number, the day's sentence against the
+ * ([NowHeroRow]; since 11 dic 2026 the glyph the row's height and the number over the place
+ * beside it), the day's sentence against the
  * far edge where the card is wide, and the day's high and low under the sentence with
  * their marks when the reader asked for them (committente: «portiamo lo stesso layout
  * anche lì», the hours' card being the four-by-one grown a row).
@@ -30,19 +31,27 @@ internal fun todayStripCells(width: Dp, cellMin: Dp = StripCellMin): Int =
         .coerceIn(StripCellsFloor, StripCellsCeiling)
 
 /** The strip's height: the hour line, the glyph, the temperature line, and the rain
- * line when the row is drawn, with the 2 dp between glyph and each text. */
+ * line when the row is drawn. The glyph's box stands against the two lines, and the air
+ * between them is the drawing's own ([StripIconSize]). */
 internal fun todayStripHeight(fontScale: Float, rain: Boolean): Dp =
-    textLineHeight(StripHourSp, fontScale) + StripInnerGap + StripIconSize + StripInnerGap +
+    textLineHeight(StripHourSp, fontScale) + StripIconSize +
         textLineHeight(StripTempSp, fontScale) +
         (if (rain) textLineHeight(StripRainSp, fontScale) else 0.dp)
 
 /**
  * What the hero row must keep, the taller of its two columns: on the leading side the
- * place's room ([rowPlaceRoom]: its line, down at the family's inset since 7 dic 2026), the
- * number's line at [TodayHeroKeepSp] and the stale marker's when there is one; on the
- * trailing side the sentence's two lines, the chip and the range's one, each when shown. The
- * glyph stands over the number's line, its ink from that line's top to the baseline
- * ([nowRowGlyphSize], 8 dic 2026), and costs the row no height of its own.
+ * number and the place, and the stale marker's line when there is one; on the trailing side
+ * the sentence's two lines, the chip and the range's one, each when shown.
+ *
+ * The leading side's figure is the one the row was budgeted on with the place over the
+ * number (7 dic 2026): the 8 dp down to the family's inset, the place's line at 16 sp and
+ * the number's at [TodayHeroKeepSp], 68.7 dp at the default font size. **Kept as it is on
+ * 11 dic 2026**, when the row became the glyph with the number over the place beside it
+ * ([nowRowBlock]): that block at the number's floor asks for 66.0 dp of band (76.1 with the
+ * marker, against the 83.2 kept here), less than this at every font size from 0.75, so every
+ * card that drew its rain row or its days still does, and a band this tall holds the row
+ * whole: at 68.7 dp the number is 26 sp with 2.7 dp of air over the place. The glyph is the
+ * band less its insets ([nowRowGlyphBox]) and costs the row no height of its own.
  */
 internal fun todayHeroTextHeight(
     fontScale: Float,
@@ -68,7 +77,11 @@ internal fun todayHeroTextHeight(
  * **30 sp since 7 dic 2026**, the family's step under the hero ([WidgetType.Display]): it was
  * the 34 this card always printed until the place went down to the family's inset that day
  * and the four-by-one's number, the most this row draws, became 33.2. A keep larger than
- * anything the row can draw is not a keep; 30 is the step that fits under it.
+ * anything the row can draw is not a keep; 30 is the step that fit under it.
+ *
+ * Since 11 dic 2026 it is a figure of the budget and no longer a size the row prints: the
+ * row's number is the four-by-one's, 29.1 sp at the band's ceiling, and what this keeps is
+ * the height ([todayHeroTextHeight]).
  */
 internal const val TodayHeroKeepSp = WidgetType.Display
 
@@ -204,12 +217,13 @@ internal val MoreHoursGap = 8.dp
 
 /** The days' row: the day's name, the glyph, the high and the low, stacked like an hour. */
 internal fun todayDaysHeight(fontScale: Float): Dp =
-    textLineHeight(StripHourSp, fontScale) + StripInnerGap + DaysIconSize + StripInnerGap +
+    textLineHeight(StripHourSp, fontScale) + DaysIconSize +
         textLineHeight(StripTempSp, fontScale) + textLineHeight(StripRainSp, fontScale)
 
 /** A day's drawing: a step under the hour's, because a day is a summary and the hours
- * above it are the card's subject. */
-internal val DaysIconSize = 28.dp
+ * above it are the card's subject. 32 dp since 11 Dec 2026, grown into its two gaps as the
+ * hour's was ([StripIconSize]): the row is as tall as it was. */
+internal val DaysIconSize = 32.dp
 
 /** The air between the hours and the days: a little more than between the hero and the
  * hours, so the two rows read as two things. */
@@ -241,8 +255,22 @@ internal val StripCellSpacing = 6.dp
 internal const val StripCellsFloor = 4
 internal const val StripCellsCeiling = 7
 
-internal val StripIconSize = 32.dp
-internal val StripInnerGap = 2.dp
+/**
+ * An hour's drawing. **36 dp since 11 Dec 2026** (the review of the sizes, the committente:
+ * «più grandi, senza sacrificare il resto del layout»; it was 32 with 2 dp of air over and
+ * under it). The strip's height is what every row of the card is budgeted on, to the dp:
+ * tried on `TodayWidgetLayoutTest`, 2 dp more on the hours and on the days take the days off
+ * a three-row card three cells wide (250 × 293) when it carries a warning, the day's range
+ * and the rain, and 4 take the warning off the reference four-by-two. So the drawing grew
+ * into its two gaps and the strip is as tall as it was.
+ *
+ * The air is the drawing's own: the family's ink starts no higher than 0.066 of its box and
+ * ends no lower than 0.947 (a night's snow showers; `ChiaroFamilyTest` holds both), 2.4 dp
+ * and 1.9 at this size, and a rain's cloud starts 5.0 dp in and its drops end 4.3 from the
+ * foot. In the narrowest cell ([StripCellMin]) the widest ink, 0.81 of the box, is 29 dp of
+ * the 38.
+ */
+internal val StripIconSize = 36.dp
 internal const val StripHourSp = WidgetType.Label
 internal const val StripTempSp = WidgetType.Label
 internal const val StripRainSp = WidgetType.Caption

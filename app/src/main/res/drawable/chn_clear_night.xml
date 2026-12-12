@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "clear-night", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M31.924,13.758 A18.48,18.48,0,1,0,52.384,37.518 A15.84,15.84,0,0,1,31.924,13.758 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="16.26" android:startY="13.758" android:endX="52.997" android:endY="49.877" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M31.924,13.758 A18.48,18.48,0,1,0,52.384,37.518 A15.84,15.84,0,0,1,31.924,13.758 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M50.296,14.694 Q51.16,20.31,56.776,21.174 Q51.16,22.038,50.296,27.654 Q49.432,22.038,43.816,21.174 Q49.432,20.31,50.296,14.694 Z"
+        android:fillColor="#D6C8F5"/>
+</vector>

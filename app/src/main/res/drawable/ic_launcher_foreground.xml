@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tools/draw_launcher_icon.py: change the script and run it, never this file.
-     The mark: the blue hour. The sun half under the horizon, three rays up, the first star
+     The mark: the blue hour. The sun half under the horizon in its halo, the first star
      at the upper right; every shape inside 28 units of the centre, the keyline. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
@@ -8,17 +8,18 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-<path android:pathData="M 41.50,65.00 A 12.50,12.50 0 0,1 66.50,65.00 Z">
+<path android:pathData="M 30.00,67.60 L 30.00,65.00 A 24.00,24.00 0 0,1 78.00,65.00 L 78.00,67.60 Z">
     <aapt:attr name="android:fillColor">
-        <gradient android:type="linear" android:startX="41.50" android:startY="52.50" android:endX="66.50" android:endY="77.50">
-            <item android:offset="0" android:color="#FFFFD36A"/>
-            <item android:offset="1" android:color="#FFFDB528"/>
+        <gradient android:type="radial" android:centerX="54.00" android:centerY="65.00" android:gradientRadius="24.00">
+            <item android:offset="0" android:color="#CCFFE08A"/>
+            <item android:offset="0.6" android:color="#CCFFE08A"/>
+            <item android:offset="1" android:color="#00FFE08A"/>
         </gradient>
     </aapt:attr>
 </path>
-<path android:pathData="M 43.53,51.99 L 40.14,48.60 A 1.80,1.80 0 0,0 37.60,51.14 L 40.99,54.53 A 1.80,1.80 0 0,0 43.53,51.99 Z M 55.80,48.40 L 55.80,43.60 A 1.80,1.80 0 0,0 52.20,43.60 L 52.20,48.40 A 1.80,1.80 0 0,0 55.80,48.40 Z M 67.01,54.53 L 70.40,51.14 A 1.80,1.80 0 0,0 67.86,48.60 L 64.47,51.99 A 1.80,1.80 0 0,0 67.01,54.53 Z">
+<path android:pathData="M 39.50,65.00 A 14.50,14.50 0 0,1 68.50,65.00 Z">
     <aapt:attr name="android:fillColor">
-        <gradient android:type="linear" android:startX="32.60" android:startY="43.60" android:endX="75.40" android:endY="86.40">
+        <gradient android:type="linear" android:startX="39.50" android:startY="50.50" android:endX="68.50" android:endY="79.50">
             <item android:offset="0" android:color="#FFFFD36A"/>
             <item android:offset="1" android:color="#FFFDB528"/>
         </gradient>

@@ -305,9 +305,9 @@ private fun RelatedEvents(ids: List<String>, onOpen: (String) -> Unit) {
                 onClick = { onOpen(id) },
                 label = { Text(stringResource(SkyText.nameRes(id))) },
                 leadingIcon = {
-                    // A Meteocon draws inside about three quarters of its box, so at the
-                    // chip's default 18dp it was 13dp of ink; 24 keeps it a chip icon
-                    // and legible, in its own colors like the rest of the family.
+                    // A drawing fills about two thirds of its box, so at the chip's
+                    // default 18dp it is 12dp of ink; 24 keeps it a chip icon and
+                    // legible, in its own colours like the rest of the family.
                     Icon(
                         imageVector = jobIcon(job),
                         contentDescription = null,

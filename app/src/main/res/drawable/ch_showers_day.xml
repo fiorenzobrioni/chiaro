@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "showers-day", for a light ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M0.5,22 A23.5,23.5,0,1,1,47.5,22 A23.5,23.5,0,1,1,0.5,22 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="24" android:centerY="22" android:gradientRadius="23.5">
+                <item android:offset="0" android:color="#80FFC95A"/>
+                <item android:offset="0.55" android:color="#80FFC95A"/>
+                <item android:offset="1" android:color="#00FFC95A"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M9.5,22 A14.5,14.5,0,1,1,38.5,22 A14.5,14.5,0,1,1,9.5,22 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="9.5" android:startY="7.5" android:endX="38.5" android:endY="36.5" android:startColor="#FFFFEDB5" android:endColor="#FFFFB83A"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M9.5,22 A14.5,14.5,0,1,1,38.5,22 A14.5,14.5,0,1,1,9.5,22 Z"
+        android:strokeColor="#C27A00"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M24.2,42.4 A7.2,7.2,0,0,1,24.2,28 A9.6,9.6,0,0,1,43.32,26.8 A8,8,0,1,1,45.8,42.4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="17" android:startY="18.436" android:endX="38.912" android:endY="52.101" android:startColor="#FFFBFCFF" android:endColor="#FFC3CEEB"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M24.2,42.4 A7.2,7.2,0,0,1,24.2,28 A9.6,9.6,0,0,1,43.32,26.8 A8,8,0,1,1,45.8,42.4 Z"
+        android:strokeColor="#7C8BB8"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M25.5,48 L21.9,57 M35.5,48 L31.9,57 M45.5,48 L41.9,57"
+        android:strokeColor="#2A86C0"
+        android:strokeWidth="3.2"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+</vector>

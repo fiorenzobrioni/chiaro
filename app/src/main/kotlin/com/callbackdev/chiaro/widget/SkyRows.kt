@@ -22,7 +22,6 @@ import androidx.glance.layout.width
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.callbackdev.chiaro.R
-import com.callbackdev.chiaro.data.WeatherIcons
 import com.callbackdev.chiaro.domain.sky.SkyVerdict
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.format.LocalClock
@@ -100,7 +99,7 @@ private fun MomentGlyph(
 ) {
     Image(
         provider = ImageProvider(
-            skyJobIconRes(moment, model.iconStyle, palette.darkGround, row = size <= SkyRowGlyph)
+            skyJobIconRes(moment, palette.darkGround)
         ),
         contentDescription = null, // the name says it in words
         modifier = GlanceModifier.size(size)
@@ -145,18 +144,11 @@ private fun timeFormatter(context: Context): DateTimeFormatter = Formats.timeFor
     android.text.format.DateFormat.is24HourFormat(context), Locale.getDefault()
 )
 
-/**
- * The drawing of a moment on a card: the job's own, or the moon's phase for the moon's
- * day-moment. A list row's 20 dp glyph: a phase there takes the filled family (13 ott
- * 2026), because a line-drawn full moon at that size is a bare ring.
- */
-private fun skyJobIconRes(
-    moment: NextMoment,
-    style: WeatherIcons,
-    darkGround: Boolean,
-    row: Boolean = false
-): Int = moment.moonPhase?.let { ChiaroIcons.moonPhaseRes(it, if (row) WeatherIcons.FILL else style, darkGround) }
-    ?: ChiaroIcons.skyJobRes(moment.job.id, style, darkGround)
+/** The drawing of a moment on a card: the job's own, or the moon's phase for the moon's
+ * day-moment. */
+private fun skyJobIconRes(moment: NextMoment, darkGround: Boolean): Int =
+    moment.moonPhase?.let { ChiaroIcons.moonPhaseRes(it, darkGround) }
+        ?: ChiaroIcons.skyJobRes(moment.job.id, darkGround)
 
 /** A row's verdict note sits in a slot this wide on every row of a card that has one,
  * so the clocks stand in a column: the arc's agenda's own 14 dp. */
@@ -169,7 +161,9 @@ internal val SkyMarkGlyph = 12.dp
  * alignment (device finding, 4 set). */
 internal const val SkyCompactSp = WidgetType.Label
 
-internal val SkyRowGlyph = 20.dp
+/** A moment's drawing: the row's own 22 dp since 11 Dec 2026 (20 until then), a dp of air
+ * either side. */
+internal val SkyRowGlyph = 22.dp
 
 /** A row is its 22 dp mark and a dp of air either side; the 13 sp texts are shorter. */
 internal val SkyRowHeight = 24.dp
@@ -177,7 +171,7 @@ internal val SkyRowGap = 6.dp
 
 /**
  * The rows' small glyphs start this far in from where a hero's does, so their ink lines
- * up under its ink rather than under its box: a 60 dp Meteocons box keeps ~8 dp empty
- * on the leading side, a 20 dp one ~3, and 6 is the difference.
+ * up under its ink rather than under its box: a 60 dp drawing keeps ~8 dp of its box
+ * empty on the leading side, a 22 dp one ~3, and 6 is the difference.
  */
 internal val SkyRowIndent = 6.dp

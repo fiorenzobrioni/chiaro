@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "freezing-rain", for a light ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M18,40 A9,9,0,0,1,18,22 A12,12,0,0,1,41.9,20.5 A10,10,0,1,1,45,40 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="9" android:startY="10.045" android:endX="36.39" android:endY="52.127" android:startColor="#FFFBFCFF" android:endColor="#FFC3CEEB"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M18,40 A9,9,0,0,1,18,22 A12,12,0,0,1,41.9,20.5 A10,10,0,1,1,45,40 Z"
+        android:strokeColor="#7C8BB8"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M21,46 L17.4,55 M31,46 L27.4,55"
+        android:strokeColor="#2A86C0"
+        android:strokeWidth="3.2"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M44,46.6 L44,57.4 M39.35,49.3 L48.65,54.7 M39.35,54.7 L48.65,49.3"
+        android:strokeColor="#5F7FD0"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+</vector>

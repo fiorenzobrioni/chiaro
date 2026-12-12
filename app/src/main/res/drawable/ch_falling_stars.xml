@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "falling-stars", for a light ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M27,37 L41,23"
+        android:strokeColor="#8A6FC2"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M19,36 Q20.2,43.8,28,45 Q20.2,46.2,19,54 Q17.8,46.2,10,45 Q17.8,43.8,19,36 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="10" android:startY="36" android:endX="28" android:endY="54" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M19,36 Q20.2,43.8,28,45 Q20.2,46.2,19,54 Q17.8,46.2,10,45 Q17.8,43.8,19,36 Z"
+        android:strokeColor="#7A5FB0"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M46,42 L56,32"
+        android:strokeColor="#8A6FC2"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.55"/>
+    <path
+        android:pathData="M40,42 Q40.8,47.2,46,48 Q40.8,48.8,40,54 Q39.2,48.8,34,48 Q39.2,47.2,40,42 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="34" android:startY="42" android:endX="46" android:endY="54" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M40,42 Q40.8,47.2,46,48 Q40.8,48.8,40,54 Q39.2,48.8,34,48 Q39.2,47.2,40,42 Z"
+        android:strokeColor="#7A5FB0"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+</vector>

@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -37,8 +36,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.callbackdev.chiaro.ui.icons.ConditionGlyph
 import com.callbackdev.chiaro.ui.icons.ConditionIcon
-import com.callbackdev.chiaro.ui.icons.LocalMotionPaused
-import com.callbackdev.chiaro.ui.icons.ReportScrolling
 import com.callbackdev.chiaro.ui.icons.WeatherIconSize
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.theme.forText
@@ -51,7 +48,7 @@ import com.callbackdev.chiaro.ui.theme.tabular
  *
  * [key] is the hour's identity for the `LazyRow` (8 set 2026): without one the cells
  * were keyed by position, so at the top of every hour, when the first hour drops off,
- * all the visible cells changed content at once and each re-inflated its moving icon in
+ * all the visible cells changed content at once and each drew its icon again in
  * the same frame. With the hour as the key only the first cell leaves. A `String`,
  * because lazy keys are saved in a Bundle.
  */
@@ -104,65 +101,60 @@ fun HourStrip(
     /** What the strip stands on: the curve's dots are cut from it (a card, a segment). */
     ground: Color = MaterialTheme.colorScheme.surface
 ) {
-    // The strip's own scroll holds the weather still while it runs (DESIGN §7.1, 9 set
-    // 2026), on top of whatever the page around it is already saying.
-    val paused = LocalMotionPaused.current || rowState.isScrollInProgress
-    // And the page around it, whose other icons would otherwise keep moving while this strip
-    // is dragged (committente, 15 ott 2026).
+    // The strip's own scroll tells the page around it, whose sky holds still while this strip
+    // is dragged (DESIGN §7.1; committente, 15 ott 2026).
     ReportScrolling(rowState.isScrollInProgress)
     val lane = hours.any { it.rainLabel != null }
     val curve = remember(hours) {
         StripCurve.of(hours.map { it.tempC }, CurveTravel.value, CurveDpPerDegree)
     }
-    CompositionLocalProvider(LocalMotionPaused provides paused) {
-        LazyRow(
-            state = rowState,
-            modifier = modifier.fillMaxWidth(),
-            contentPadding = contentPadding
-        ) {
-            itemsIndexed(hours, key = { _, cell -> cell.key }) { index, cell ->
-                Column(
-                    modifier = Modifier
-                        // §10: a cell measured in dp holding text measured in sp came apart at
-                        // 200% — «11 PM» and «-10°» outgrow it — and the strip scrolls sideways
-                        // anyway, so the cell is as wide as the reader's type needs.
-                        .width(CellWidth.forText())
-                        .semantics { contentDescription = cell.description },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = cell.hourLabel,
-                        style = when {
-                            cell.now || cell.dayStart ->
-                                MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold)
-                            else -> MaterialTheme.typography.labelSmall.tabular()
-                        },
-                        color = when {
-                            cell.now -> MaterialTheme.colorScheme.onSurface
-                            cell.dayStart -> MaterialTheme.colorScheme.primary
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    )
-                    ConditionIcon(
-                        glyph = cell.condition,
-                        modifier = Modifier.size(WeatherIconSize.Strip)
-                    )
-                    if (curve != null && cell.tempC != null) {
-                        CurveCell(
-                            curve = curve,
-                            index = index,
-                            temperature = cell.temperature,
-                            ground = ground
-                        )
-                    } else {
-                        Text(
-                            text = cell.temperature,
-                            style = MaterialTheme.typography.labelLarge.tabular()
-                        )
+    LazyRow(
+        state = rowState,
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = contentPadding
+    ) {
+        itemsIndexed(hours, key = { _, cell -> cell.key }) { index, cell ->
+            Column(
+                modifier = Modifier
+                    // §10: a cell measured in dp holding text measured in sp came apart at
+                    // 200% — «11 PM» and «-10°» outgrow it — and the strip scrolls sideways
+                    // anyway, so the cell is as wide as the reader's type needs.
+                    .width(CellWidth.forText())
+                    .semantics { contentDescription = cell.description },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = cell.hourLabel,
+                    style = when {
+                        cell.now || cell.dayStart ->
+                            MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold)
+                        else -> MaterialTheme.typography.labelSmall.tabular()
+                    },
+                    color = when {
+                        cell.now -> MaterialTheme.colorScheme.onSurface
+                        cell.dayStart -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
-                    if (lane) RainLaneCell(pct = cell.rainPct, label = cell.rainLabel)
+                )
+                ConditionIcon(
+                    glyph = cell.condition,
+                    modifier = Modifier.size(WeatherIconSize.Strip)
+                )
+                if (curve != null && cell.tempC != null) {
+                    CurveCell(
+                        curve = curve,
+                        index = index,
+                        temperature = cell.temperature,
+                        ground = ground
+                    )
+                } else {
+                    Text(
+                        text = cell.temperature,
+                        style = MaterialTheme.typography.labelLarge.tabular()
+                    )
                 }
+                if (lane) RainLaneCell(pct = cell.rainPct, label = cell.rainLabel)
             }
         }
     }

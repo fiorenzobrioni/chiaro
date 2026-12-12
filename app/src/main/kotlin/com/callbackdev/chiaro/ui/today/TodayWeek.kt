@@ -51,7 +51,7 @@ import java.util.Locale
 
 /**
  * The week, one lazy item per day (8 set 2026). It was one item holding a column of
- * seven rows, which composed seven moving icons in the frame the section scrolled into
+ * seven rows, all composed in the frame the section scrolled into
  * view; as seven items the list's prefetcher takes them one row ahead of the scroll. The
  * rhythm is unchanged: the column spaced its rows by 12dp and the list spaces its items
  * by the same 12dp.
@@ -166,7 +166,7 @@ private fun WeekRow(
  * week the one section of the page with two grammars in it, and the page the one tab whose
  * lists did not look like the Sky's. Now the seven days are the Sky's segments, 2dp apart,
  * the group's outer corners round and the inner ones tight; one lazy item each still, so
- * the seven moving icons arrive a row at a time. **Open, the day grows inside its own
+ * the seven rows arrive one at a time. **Open, the day grows inside its own
  * segment** and its ground goes one step up (`surfaceContainerHigh`), so which day the facts
  * and the hours belong to is the segment they stand in.
  *

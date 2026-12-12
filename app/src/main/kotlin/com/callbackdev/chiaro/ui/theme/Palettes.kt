@@ -52,8 +52,7 @@ val ChiaroPalettes: Map<AppPalette, ChiaroPalette> = mapOf(
 fun paletteFor(choice: AppPalette): ChiaroPalette = ChiaroPalettes.getValue(choice)
 
 /**
- * The dress itself, not its colors: the one thing that cannot be read off
- * `colorScheme` or [LocalChiaroColors], because it decides which *assets* the app
- * reaches for — the icon sets of §13.1, which are files rather than values.
+ * The dress itself, not its colors: what [paletteFor] turns into the tokens a composable
+ * reads, and the one thing that cannot be read off `colorScheme`.
  */
 val LocalAppPalette = staticCompositionLocalOf { AppPalette.PAPER }

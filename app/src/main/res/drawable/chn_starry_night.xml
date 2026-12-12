@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "starry-night", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M26.9,21.2 A14,14,0,1,0,42.4,39.2 A12,12,0,0,1,26.9,21.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="15.033" android:startY="21.2" android:endX="42.864" android:endY="48.563" android:startColor="#FFF4EEFC" android:endColor="#FFB6A0E6"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M26.9,21.2 A14,14,0,1,0,42.4,39.2 A12,12,0,0,1,26.9,21.2 Z"
+        android:strokeColor="#A792DD"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M46,12.6 Q46.72,17.28,51.4,18 Q46.72,18.72,46,23.4 Q45.28,18.72,40.6,18 Q45.28,17.28,46,12.6 Z"
+        android:fillColor="#D6C8F5"/>
+    <path
+        android:pathData="M52,30.4 Q52.48,33.52,55.6,34 Q52.48,34.48,52,37.6 Q51.52,34.48,48.4,34 Q51.52,33.52,52,30.4 Z"
+        android:fillColor="#D6C8F5"/>
+    <path
+        android:pathData="M12,9.7 Q12.44,12.56,15.3,13 Q12.44,13.44,12,16.3 Q11.56,13.44,8.7,13 Q11.56,12.56,12,9.7 Z"
+        android:fillColor="#D6C8F5"/>
+</vector>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "thermometer", for a light ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M27,15 A5,5,0,0,1,37,15 L37,38.5 A9,9,0,1,1,27,38.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="23.003" android:startY="10" android:endX="54.027" android:endY="22.411" android:startColor="#FFFBFCFF" android:endColor="#FFC3CEEB"/>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M27,15 A5,5,0,0,1,37,15 L37,38.5 A9,9,0,1,1,27,38.5 Z"
+        android:strokeColor="#7C8BB8"
+        android:strokeWidth="2.25"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M32,25 L32,46"
+        android:strokeColor="#C27A00"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M27,46 A5,5,0,1,1,37,46 A5,5,0,1,1,27,46 Z"
+        android:fillColor="#C27A00"/>
+</vector>

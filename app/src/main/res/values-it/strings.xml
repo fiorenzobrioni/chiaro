@@ -522,19 +522,11 @@
     <string name="settings_palette_paper">Carta</string>
     <string name="settings_palette_vivid">Brillante</string>
     <string name="settings_palette_note">Carta è bianco caldo e ambra. Brillante è bianco freddo e azzurro.</string>
-    <string name="settings_palette_note_icons_line">Con le icone a tratto, Brillante le schiarisce anche sul tema scuro.</string>
-    <string name="settings_palette_note_icons_fill">Le icone piene tengono i colori loro, quindi la palette non le tocca.</string>
     <string name="settings_font">Carattere</string>
     <string name="settings_font_inter">Inter</string>
     <string name="settings_font_google_sans">Google Sans</string>
     <string name="settings_font_system">Di sistema</string>
     <string name="settings_font_note">Google Sans e Inter vengono con l\'app, quindi si vedono uguali su ogni telefono. Di sistema prende il carattere impostato sul telefono: è quello che più si avvicina ai widget, ma non sempre coincide, perché i widget li disegna la schermata principale e non l\'app.</string>
-    <string name="settings_weather_icons">Icone del meteo</string>
-    <string name="settings_icons_fill">Piene</string>
-    <string name="settings_icons_line">A tratto</string>
-    <string name="settings_weather_icons_note">Due disegni delle stesse icone: forme piene, o contorni sottili.</string>
-    <string name="settings_animated_icons">Icone animate</string>
-    <string name="settings_animated_icons_note">Le icone del meteo si muovono: il sole gira, la pioggia scende, il fulmine lampeggia.</string>
     <string name="settings_animated_sky">Cielo animato</string>
     <string name="settings_animated_sky_note">Il cielo di Oggi e della card Stanotte si muove: le nuvole scorrono, la pioggia scende, le stelle tremolano. Fermo, chiede meno a un telefono non recente.</string>
     <string name="settings_dynamic_color">Colori dallo sfondo</string>
@@ -564,8 +556,6 @@
     <string name="settings_license_note">GPL-3.0: libera di usare, studiare, modificare e condividere, senza garanzia</string>
     <string name="settings_data_source">I dati del meteo</string>
     <string name="settings_data_source_note">Previsioni, qualità dell\'aria e ricerca dei luoghi di Open-Meteo, CC BY 4.0</string>
-    <string name="settings_credit_icons">Set di icone del meteo</string>
-    <string name="settings_credit_icons_note">Meteocons di Bas Milius, MIT, adattate per Chiaro</string>
     <string name="settings_credit_font">Caratteri</string>
     <string name="settings_credit_font_note">Inter di Rasmus Andersson e Google Sans di Google, entrambi SIL Open Font License 1.1</string>
     <string name="settings_credit_font_inuse">in uso: %1$s</string>
@@ -696,12 +686,12 @@
     <string name="guide_widgets_all_title">Sono tre</string>
     <string name="guide_widgets_all_body">A colpo d\'occhio: icona, temperatura, luogo e la frase della giornata, o lo stato del cielo quando non c\'è niente da segnalare. Allargala e alzala, da tre celle per due, e aggiunge le prossime ore, e su tre righe i prossimi giorni; ridimensionala e mostra quello che ci sta, e dalle sue impostazioni la card a una riga si può girare al contrario. In parole: gli stessi fatti senza niente di disegnato sulla card (nessuna icona, nessun segnaposto, nessun marchio), dove il disegno è la temperatura e il nome del luogo è stampato per intero per quanto sia lungo. La finestra: il cielo di quest\'ora sul tuo luogo come lo disegna la schermata Oggi, la luna com\'è e le stelle che ci sono con i nomi delle più luminose, la direzione in cui guarda e l\'ora per cui il cielo è disegnato (la card si ridipinge allo scoccare dell\'ora, e nel frattempo il cielo va avanti), e sotto il verdetto di stanotte o il prossimo momento di luce; più alta, i momenti che segui con i loro verdetti. Dalle sue impostazioni può aggiungere la temperatura e lo stato dell\'ora in alto a sinistra, con le prossime ore sotto l\'immagine sulla card alta, e può disegnare il cielo dietro le nuvole, le stelle e la luna dove stanno qualunque tempo faccia: allora l\'immagine scrive «Dietro le nuvole», e le parole restano quelle della previsione.</string>
     <string name="guide_widgets_config_title">Come si imposta</string>
-    <string name="guide_widgets_config_body">Tieni premuto un widget per aprire le sue impostazioni: quale luogo guarda (quello attivo, o un luogo fisso suo), lo sfondo — compreso lo stesso cielo calcolato che disegna l\'app — quanto quello sfondo è coprente, e con quali icone del meteo disegna.</string>
+    <string name="guide_widgets_config_body">Tieni premuto un widget per aprire le sue impostazioni: quale luogo guarda (quello attivo, o un luogo fisso suo), lo sfondo — compreso lo stesso cielo calcolato che disegna l\'app — e quanto quello sfondo è coprente.</string>
     <string name="guide_widgets_honest_title">Non inventano</string>
     <string name="guide_widgets_honest_body">Un dato vecchio dice quanto è vecchio, un widget senza luogo lo dice, e nessuno mostra un numero che non ha. Si ridisegnano quando arriva un aggiornamento, quindi non costano batteria per conto loro.</string>
 
     <string name="guide_settings_title">Impostazioni</string>
-    <string name="guide_settings_body">Le unità di temperatura, vento e pressione. Ogni quanto cercare una previsione nuova. I promemoria del cielo: con quanto anticipo suonano quando un momento non ne ha uno suo, e se suonano anche quando le nuvole nasconderanno quello che annunciano. I widget: come se ne aggiunge uno, e che ognuno tiene le sue impostazioni. L\'aspetto, dove vivono il tema, la palette, il carattere, i due disegni delle icone del meteo, se si muovono, se si muove il cielo, e i colori presi dallo sfondo. La lingua dell\'app, sul selettore di Android. Ripristinare le impostazioni predefinite rimette tutto come al primo avvio, compresi gli interruttori degli avvisi: quelli che avevi spento si riaccendono. I tuoi luoghi, gli avvisi che hai scritto e il tuo storico restano esattamente dove sono.</string>
+    <string name="guide_settings_body">Le unità di temperatura, vento e pressione. Ogni quanto cercare una previsione nuova. I promemoria del cielo: con quanto anticipo suonano quando un momento non ne ha uno suo, e se suonano anche quando le nuvole nasconderanno quello che annunciano. I widget: come se ne aggiunge uno, e che ognuno tiene le sue impostazioni. L\'aspetto, dove vivono il tema, la palette, il carattere, se si muove il cielo, e i colori presi dallo sfondo. La lingua dell\'app, sul selettore di Android. Ripristinare le impostazioni predefinite rimette tutto come al primo avvio, compresi gli interruttori degli avvisi: quelli che avevi spento si riaccendono. I tuoi luoghi, gli avvisi che hai scritto e il tuo storico restano esattamente dove sono.</string>
 
     <string name="guide_data_title">Da dove arrivano i numeri</string>
     <string name="guide_data_p1">Previsioni, qualità dell\'aria e ricerca dei luoghi arrivano da Open-Meteo, un servizio meteo aperto: gratuito, senza account e senza chiave API. La richiesta del meteo è l\'unica cosa che Chiaro manda da qualche parte. I numeri sono quelli del modello che Open-Meteo sceglie per il luogo, tranne le nuvole: sono la media di tre modelli, quello, il modello del centro europeo e quello del servizio meteo britannico, perché misurata contro i satelliti la media è più vicina al cielo che vedi di ciascuno di loro.</string>
@@ -1863,15 +1853,13 @@
     <string name="widget_config_show_later_note">Le prossime ore in parole, ogni tre ore: l\'ora, la temperatura, il cielo e la pioggia quando è probabile. Solo dove la card è alta abbastanza.</string>
     <string name="widget_config_show_range_note_text">Con le due frecce, sotto la frase del giorno.</string>
     <string name="widget_config_show_warning_note_text">Il livello della Protezione Civile per questo luogo, scritto in parole. Arancione e rosso li dice già la frase del giorno.</string>
-    <string name="now_form_narrow">Una riga stretta: il luogo, e sotto l\'icona e la temperatura.</string>
+    <string name="now_form_narrow">Una riga stretta: l\'icona, e accanto la temperatura sopra il luogo.</string>
     <string name="now_form_wide">Una riga larga: anche la frase del giorno e la giornata, al bordo opposto.</string>
     <string name="now_form_tall">Due celle di larghezza, due righe e più: l\'icona in alto, sotto la temperatura, la frase e il luogo. Da tre righe, sotto, le prossime ore, una per riga.</string>
     <string name="today_form_two">Due righe: l\'adesso in alto, sotto le prossime ore con la pioggia.</string>
     <string name="today_form_tall">Da tre righe: l\'adesso, le prossime ore e, sotto, i prossimi giorni. A quattro righe, il doppio delle ore.</string>
     <string name="widget_config_show_days">I prossimi giorni</string>
     <string name="widget_config_show_days_note">Sotto le ore, il giorno, il cielo, la massima e la minima. Solo dove la card è alta almeno tre righe.</string>
-    <string name="widget_config_icons">Icone del meteo</string>
-    <string name="widget_icons_app">Segui l\'app</string>
 
     <!-- L\'anteprima del selettore (Fase 8c): valori d\'esempio per una scheda che il
          launcher disegna senza mai eseguire il widget. -->

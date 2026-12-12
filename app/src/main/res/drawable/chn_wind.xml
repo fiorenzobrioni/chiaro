@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by tools/draw_icons.py: Chiaro's own "wind", for a dark ground.
+     Do not edit by hand: change the script and run it again. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:pathData="M10,25 L35,25 A5.5,5.5,0,1,0,29.5,19.5 M10,35 L47,35 A5.5,5.5,0,1,1,41.5,40.5 M10,45 L27,45 A5,5,0,1,1,22,50"
+        android:strokeColor="#A9D3E2"
+        android:strokeWidth="3.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"/>
+</vector>

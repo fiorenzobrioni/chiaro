@@ -1,6 +1,5 @@
 package com.callbackdev.chiaro.widget
 
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
@@ -47,7 +46,7 @@ class NowWidgetLayoutTest {
     fun `one row at two or three cells is the narrow form`() {
         assertEquals(NowLayout.NARROW, nowLayout(twoByOne))
         assertEquals(NowLayout.NARROW, nowLayout(threeByOne))
-        // A taller row grows the number, and its glyph with it; still narrow.
+        // A taller row grows the glyph, and the number up to the family's hero; still narrow.
         assertEquals(NowLayout.NARROW, nowLayout(DpSize(250.dp, 101.dp)))
     }
 
@@ -64,7 +63,10 @@ class NowWidgetLayoutTest {
         assertEquals(NowLayout.TALL, nowLayout(twoByTwo))
         assertEquals(NowLayout.TALL, nowLayout(DpSize(340.dp, 189.dp)))
         assertEquals(NowLayout.TALL, nowLayout(DpSize(159.dp, 150.dp)))
-        assertEquals(NowLayout.WIDE, nowLayout(DpSize(340.dp, 149.dp)))
+        // A dp under it the card is one row still: wide where the drawing, at its ceiling
+        // there, leaves the sentence its column (11 dic 2026), and narrow where it does not.
+        assertEquals(NowLayout.WIDE, nowLayout(DpSize(398.dp, 149.dp)))
+        assertEquals(NowLayout.NARROW, nowLayout(DpSize(340.dp, 149.dp)))
     }
 
     @Test
@@ -109,247 +111,213 @@ class NowWidgetLayoutTest {
         )
     }
 
-    // ------------------------------------- the one-row card (15 nov 2026): the text card's
+    // ------------------- the one-row card (11 dic 2026): the drawing the row's height
 
     private val reference = DpSize(340.dp, 85.dp)
 
     /** The committente's four-by-one, measured on his phone's screenshot (8 dic 2026). */
     private val committente = DpSize(398.dp, 96.dp)
 
-    /** How far over a one-row card's bottom the middle of the number's figures stands, reckoned
-     * from the column and not from the glyph: the baseline over the air, the marker's line and
-     * the number's descent, or right under the place where the column is fuller than the card;
-     * and half a capital over it. */
-    private fun figuresMiddle(size: DpSize, scale: Float, stale: Boolean): Dp {
-        val sp = nowRowHeroSp(size, scale, stale)
-        val face = RobotoRowFace
-        val planned = (face.bottomEm * sp * scale).dp + (if (stale) face.line(StaleSp, scale) else 0.dp) +
-            nowRowAir(size, scale)
-        val squeezed = size.height - RowPlaceTop - face.line(TextFactSp, scale) - (face.topEm * sp * scale).dp
-        return minOf(planned, squeezed) + (face.capEm * sp * scale / 2).dp
+    private val oneRow = listOf(
+        twoByOne, threeByOne, fourByOne, reference, committente, DpSize(340.dp, 101.dp),
+        DpSize(320.dp, 101.dp), DpSize(159.dp, 101.dp), DpSize(140.dp, 82.dp), DpSize(110.dp, 82.dp)
+    )
+
+    /** The drawing's box is the row's height less the card's 14 dp above and below
+     * (committente, 11 dic 2026: «a tutta grandezza… fino a lasciare liberi i margini superiore
+     * e inferiore predefiniti»): 57 dp on the reference row where the band under the place
+     * left 42.0, 68 on his where it left 57.9. */
+    @Test
+    fun `the drawing is the row's height less the card's insets`() {
+        assertEquals(57f, nowRowGlyphBox(reference).value, 0.01f)
+        assertEquals(68f, nowRowGlyphBox(committente).value, 0.01f)
+        assertEquals(54f, nowRowGlyphBox(fourByOne).value, 0.01f)
+        assertEquals(73f, nowRowGlyphBox(DpSize(340.dp, 101.dp)).value, 0.01f)
+        // Two and three cells draw the box four cells draw on the same row.
+        assertEquals(54f, nowRowGlyphBox(twoByOne).value, 0.01f)
+        assertEquals(54f, nowRowGlyphBox(threeByOne).value, 0.01f)
+        // Two cells on the other launcher's row: the widest 34 sp number keeps its line
+        // (71.4 dp), and the box is what is left of 159 − 14 − 4 − 2 − 8.
+        assertEquals(59.6f, nowRowGlyphBox(DpSize(159.dp, 101.dp)).value, 0.01f)
+        // Never past the family's ceiling.
+        assertEquals(HeroIconMax.value, nowRowGlyphBox(DpSize(398.dp, 149.dp)).value, 0.01f)
     }
 
-    /** «Proprio uguale nel layout»: the place's column is the text card's to the dp, so a
-     * name it prints whole this card prints whole. */
+    /**
+     * The box stands 6 dp from the card's edge (the 4 dp inset and [NowGlyphShift]), so the
+     * ink stands on the words' 14: a cloud keeps 12.3% of its box empty at the side, the sun
+     * alone 20.1% (`ChiaroFamilyTest` holds that no condition's ink starts before 10% of its
+     * box). The shift was five on the 42 dp glyph the row drew until 11 dic 2026.
+     */
     @Test
-    fun `the wide row's leading column is the text card's, glyph inset lent back`() {
-        assertEquals(textLeadingColumn(fourByOne), nowHeroLine(fourByOne, wide = true) - NowGlyphEdgeGive)
-        assertEquals(168f, textLeadingColumn(reference).value, 0.01f)
-        assertEquals(10f, NowGlyphEdgeGive.value, 0.01f)
+    fun `the drawing's box stands six dp in, and a cloud's ink on the words' margin`() {
+        assertEquals(2f, NowGlyphShift.value, 0.01f)
+        val box = WidgetCardPaddingLeading.value + NowGlyphShift.value
+        assertEquals(6f, box, 0.01f)
+        assertEquals("the cloud's ink", 13.01f, box + 0.123f * nowRowGlyphBox(reference).value, 0.05f)
+        assertEquals("the cloud's ink on his row", 14.36f, box + 0.123f * nowRowGlyphBox(committente).value, 0.05f)
+        assertEquals("the sun's ink", 17.46f, box + 0.201f * nowRowGlyphBox(reference).value, 0.05f)
+        // The words start after the box and its gap, and end at the card's trailing inset.
+        assertEquals(255f, nowRowWords(reference).value, 0.01f)
+        assertEquals(302f, nowRowWords(committente).value, 0.01f)
+        assertEquals(77f, nowRowWords(twoByOne).value, 0.01f)
     }
 
-    /** The number is the text card's own on the same row up to the family's hero, 34 sp
-     * (8 dic 2026, [NowRowHeroMax]): 29.0 sp on the reference 85 dp as before (39.3 until the
-     * place went down to the family's inset, 33.2 until the bottom margin came to mirror the
-     * top one), 34 on the committente's 96 dp row and the other launcher's 101, where the text
-     * card prints 39.5 and 44. */
+    /** «Nella dimensione come è ora»: where the height sets the number it is the size it had
+     * with the place over the row, to a fifth of a point (29.05 sp on the reference row, 26.19
+     * on a launcher's 82 dp), and on the committente's 96 dp row and the other launcher's 101
+     * the family's hero, 34 sp, as since 8 dic 2026. */
     @Test
-    fun `the number is the text card's up to the family's hero`() {
-        listOf(reference, fourByOne).forEach { size ->
-            assertEquals(
-                "$size",
-                textRowHeroSp(size, 1f, stale = false),
-                nowRowHeroSp(size, 1f, stale = false),
-                0.01f
-            )
-        }
-        assertEquals(29.05f, nowRowHeroSp(reference, 1f, stale = false), 0.01f)
-        listOf(committente, DpSize(340.dp, 101.dp), DpSize(320.dp, 101.dp), DpSize(159.dp, 101.dp)).forEach { size ->
+    fun `the number is the size it was, up to the family's hero`() {
+        assertEquals(29.07f, nowRowHeroSp(reference, 1f, stale = false), 0.02f)
+        assertEquals(26.02f, nowRowHeroSp(fourByOne, 1f, stale = false), 0.02f)
+        // The same at two, three and four cells of one row: the height sets it.
+        assertEquals(nowRowHeroSp(fourByOne, 1f, stale = false), nowRowHeroSp(twoByOne, 1f, stale = false), 0.01f)
+        assertEquals(nowRowHeroSp(fourByOne, 1f, stale = false), nowRowHeroSp(threeByOne, 1f, stale = false), 0.01f)
+        listOf(
+            committente, DpSize(340.dp, 101.dp), DpSize(320.dp, 101.dp), DpSize(250.dp, 101.dp), DpSize(159.dp, 101.dp)
+        ).forEach { size ->
             assertEquals("$size", NowRowHeroMax, nowRowHeroSp(size, 1f, stale = false), 0.01f)
-            assertTrue("$size", textRowHeroSp(size, 1f, stale = false) > NowRowHeroMax)
         }
         assertEquals(WidgetType.Hero, NowRowHeroMax, 0f)
+        assertEquals(WidgetType.Label, NowRowPlaceSp, 0f)
     }
 
     /**
-     * The glyph is the band under the place down to the number's baseline (8 dic 2026): its
-     * ink from [NowGlyphPlaceAir] under the place's line to [NowGlyphBaselineDrop] under the
-     * baseline, over [NowGlyphInk]. On the reference row (30.47 dp from the place's line to the
-     * baseline) (30.47 + 1.5 − 3) / 0.69 = 41.99 dp, where the number's line box was 38.34; on
-     * the committente's row, the number at 34 sp, (41.47 − 1.5) / 0.69 = 57.93 against 52.1.
+     * The number's capitals stand as far under the card's top as the last line's baseline over
+     * its bottom, and on a row that holds its lines that is the margin the row had with the
+     * place on top ([rowMargin], 8 dic 2026): 19.41 dp at the default font size. Where the
+     * lines are taller than the card the two margins give the same, down to nothing.
      */
     @Test
-    fun `the glyph takes the band under the place`() {
-        assertEquals(41.99f, nowRowGlyphSize(reference, 1f, stale = false).value, 0.01f)
-        assertEquals(57.93f, nowRowGlyphSize(committente, 1f, stale = false).value, 0.01f)
-        assertEquals(65.18f, nowRowGlyphSize(DpSize(340.dp, 101.dp), 1f, stale = false).value, 0.01f)
-        assertEquals(37.64f, nowRowGlyphSize(fourByOne, 1f, stale = false).value, 0.01f)
-        // Two cells on the other launcher's row: the line, not the band, sets it (6 + 55.6 + 8 +
-        // 34 × 2.1 is the 141 dp the narrow line has).
-        assertEquals(55.6f, nowRowGlyphSize(DpSize(159.dp, 101.dp), 1f, stale = false).value, 0.01f)
-        // The ink stands about 1.65 times the figures' height on the committente's row.
-        val ink = nowRowGlyphSize(committente, 1f, stale = false).value * NowGlyphInk
-        assertEquals(1.65f, ink / (RobotoRowFace.capEm * NowRowHeroMax), 0.01f)
-    }
-
-    /** Where the drawing really stands, read back from the box and its foot: its ink's top
-     * [NowGlyphPlaceAir] under the place's line or lower, the box centred on the figures
-     * (8 dic 2026, [nowRowGlyphBottom]) unless the column's foot stops it, and then on that foot
-     * and over the figures' middle, never under it; the box inside the column; and never a box
-     * smaller than the number's line, the glyph the row drew until 8 dic 2026 (a large font on
-     * the shortest rows keeps that one). */
-    @Test
-    fun `the glyph is centred on the figures, under the place`() {
-        val sizes = listOf(twoByOne, threeByOne, fourByOne, reference, committente, DpSize(340.dp, 101.dp), DpSize(159.dp, 101.dp))
-        sizes.forEach { size ->
+    fun `the number's capitals and the last line's baseline stand on one margin`() {
+        val face = RobotoRowFace
+        oneRow.forEach { size ->
             listOf(1f, 1.15f, 1.3f).forEach { scale ->
                 listOf(false, true).forEach { stale ->
-                    if (!nowRowShowsIcon(size, scale)) return@forEach
                     val at = "$size @$scale stale=$stale"
-                    val glyph = nowRowGlyphSize(size, scale, stale)
-                    val foot = nowRowGlyphBottom(size, scale, stale)
-                    val sp = nowRowHeroSp(size, scale, stale)
-                    val line = RobotoRowFace.line(sp, scale)
-                    assertTrue("$at: $glyph under the line $line", glyph >= line - 0.01.dp)
-                    assertTrue("$at: the foot $foot", foot >= 0.dp)
-                    val top = size.height - foot - glyph
-                    assertTrue("$at: the box's top $top", top >= 0.dp)
-                    if (glyph > line + 0.01.dp) {
-                        val placeLine = RowPlaceTop + RobotoRowFace.line(TextFactSp, scale)
-                        val inkTop = top + glyph * NowGlyphInkTop
-                        assertTrue("$at: ink at $inkTop, the place's line at $placeLine", inkTop >= placeLine + NowGlyphPlaceAir - 0.01.dp)
-                        // The figures' middle and the box's, over the card's bottom.
-                        val figures = figuresMiddle(size, scale, stale)
-                        val middle = foot + glyph / 2
-                        if (foot > 0.01.dp) {
-                            assertEquals("$at: the box's middle", figures.value, middle.value, 0.01f)
-                        } else {
-                            assertTrue("$at: stopped at the foot, $middle under $figures", middle >= figures - 0.01.dp)
-                        }
+                    val block = nowRowBlock(size, scale, stale)
+                    val capitals = block.top + ((face.topEm - face.capEm) * block.heroSp * scale).dp
+                    val baseline = block.bottom + (face.bottomEm * (if (stale) StaleSp else NowRowPlaceSp) * scale).dp
+                    assertTrue("$at: the capitals at $capitals", capitals <= rowMargin(scale) + 0.01.dp)
+                    if (block.top > 0.dp && block.bottom > 0.dp) {
+                        assertEquals("$at: the two margins", capitals.value, baseline.value, 0.01f)
+                        val lines = block.top + face.line(block.heroSp, scale) + block.air +
+                            face.line(NowRowPlaceSp, scale) + (if (stale) face.line(StaleSp, scale) else 0.dp) +
+                            block.bottom
+                        assertEquals("$at: the lines and their airs are the row", size.height.value, lines.value, 0.01f)
                     }
+                    if (block.air > 0.dp) assertEquals("$at: the margin whole", rowMargin(scale).value, capitals.value, 0.01f)
                 }
             }
         }
-        // On the reference row the figures' middle stands 29.73 dp over the card's bottom: the
-        // baseline at rowMargin (19.41), half of a 29.05 sp capital (10.33) over it; the box
-        // goes 2.66 dp down from where the baseline's drop put it, and the sun's ink (from
-        // 15.5% to 84.5% of the box) ends 4.16 dp under the baseline and 15.25 over the edge,
-        // its top 5.66 dp under the place's line, where it was 3.
-        val glyph = nowRowGlyphSize(reference, 1f, stale = false)
-        val foot = nowRowGlyphBottom(reference, 1f, stale = false)
-        assertEquals(29.73f, figuresMiddle(reference, 1f, stale = false).value, 0.01f)
-        assertEquals(29.73f, (foot + glyph / 2).value, 0.01f)
-        val wasFoot = rowMargin(1f) - NowGlyphBaselineDrop - glyph * NowGlyphInkTop
-        assertEquals(2.66f, (wasFoot - foot).value, 0.01f)
-        val inkFoot = foot + glyph * NowGlyphInkTop
-        assertEquals(15.25f, inkFoot.value, 0.01f)
-        assertEquals(4.16f, (rowMargin(1f) - inkFoot).value, 0.01f)
-        val placeLine = RowPlaceTop + RobotoRowFace.line(TextFactSp, 1f)
-        assertEquals(5.66f, (reference.height - foot - glyph + glyph * NowGlyphInkTop - placeLine).value, 0.01f)
-        // On the committente's 96 dp row, 6.40 dp down, the sun's foot 7.90 under the baseline.
-        val big = nowRowGlyphSize(committente, 1f, stale = false)
-        val bigFoot = nowRowGlyphBottom(committente, 1f, stale = false)
-        assertEquals(6.40f, (rowMargin(1f) - NowGlyphBaselineDrop - big * NowGlyphInkTop - bigFoot).value, 0.01f)
-        assertEquals(7.90f, (rowMargin(1f) - bigFoot - big * NowGlyphInkTop).value, 0.01f)
-        // From about 100 dp up the column's foot stops it: on 340 × 101 the box sits on the
-        // card's bottom, its middle 1.10 dp over the figures'.
-        val tall = DpSize(340.dp, 101.dp)
-        assertEquals(0f, nowRowGlyphBottom(tall, 1f, stale = false).value, 0.01f)
-        assertEquals(1.10f, (nowRowGlyphSize(tall, 1f, stale = false) / 2 - figuresMiddle(tall, 1f, stale = false)).value, 0.01f)
-        assertTrue(nowRowGlyphBottom(DpSize(340.dp, 99.dp), 1f, stale = false) > 0.dp)
-        // A large font on the launcher's 82 dp row: the column is fuller than the card, and the
-        // glyph is the number's line, as it was.
-        assertEquals(
-            RobotoRowFace.line(nowRowHeroSp(fourByOne, 1.3f, stale = false), 1.3f).value,
-            nowRowGlyphSize(fourByOne, 1.3f, stale = false).value,
-            0.01f
-        )
+        // The reference row: the number's line 9.58 dp under the top, its capitals at 19.41;
+        // four dp of air over the place's line; the place's baseline 19.41 over the bottom.
+        val row = nowRowBlock(reference, 1f, stale = false)
+        assertEquals(19.41f, rowMargin(1f).value, 0.01f)
+        assertEquals(9.58f, row.top.value, 0.02f)
+        assertEquals(NowRowLineAir.value, row.air.value, 0.01f)
+        assertEquals(15.89f, row.bottom.value, 0.02f)
+        // On the committente's row the family's hero stops the number, and the air is 10.16.
+        assertEquals(10.16f, nowRowBlock(committente, 1f, stale = false).air.value, 0.02f)
     }
 
-    /** The glyph and the widest number always fit the line together: 6 + 42.0 + 8 + 61.0 on
-     * the reference, against the 178 the column and the lent inset give; 6 + 55.6 + 8 + 71.4
-     * on two cells of a 101 dp row, where the width caps the glyph (8 dic 2026). Old data's
-     * card too, whose glyph is the band its marker leaves. */
+    /** Old data's marker stands under the place and is the last line; the number pays for it,
+     * down to old data's floor. On the reference row that floor's line, the place's and the
+     * marker's are 3.1 dp taller than the card between its margins, and the margins give half
+     * each (17.84 dp); on the committente's 96 dp row the number is 24.9 sp between margins
+     * that are whole. The drawing is the size it was: a glyph does not change with the age of
+     * the data. */
     @Test
-    fun `the glyph, the gap and the widest number fit the line`() {
-        listOf(
-            twoByOne, threeByOne, fourByOne, reference, committente, DpSize(320.dp, 101.dp),
-            DpSize(159.dp, 101.dp), DpSize(140.dp, 82.dp)
-        ).forEach { size ->
+    fun `a stale card's number pays for the marker, and the drawing does not change`() {
+        assertEquals(TextHeroStaleFloor, nowRowHeroSp(reference, 1f, stale = true), 0.01f)
+        val row = nowRowBlock(reference, 1f, stale = true)
+        assertEquals(0f, row.air.value, 0.01f)
+        val capitals = row.top + ((RobotoRowFace.topEm - RobotoRowFace.capEm) * TextHeroStaleFloor).dp
+        assertEquals(17.84f, capitals.value, 0.02f)
+        assertEquals(24.93f, nowRowHeroSp(committente, 1f, stale = true), 0.02f)
+        assertEquals(NowRowLineAir.value, nowRowBlock(committente, 1f, stale = true).air.value, 0.01f)
+        assertTrue(nowRowShowsIcon(reference, 1f))
+        assertEquals(57f, nowRowGlyphBox(reference).value, 0.01f)
+    }
+
+    /** The row's words always hold the widest number the row prints: beside the drawing, or
+     * across the card where the row draws none. */
+    @Test
+    fun `the widest number fits the words beside the drawing`() {
+        oneRow.forEach { size ->
             listOf(1f, 1.15f, 1.3f).forEach { scale ->
-                if (!nowRowShowsIcon(size, scale)) return@forEach
                 listOf(false, true).forEach { stale ->
-                    val sp = nowRowHeroSp(size, scale, stale)
-                    val line = NowGlyphShift + nowRowGlyphSize(size, scale, stale) + IconTextGap +
-                        (sp * TempEmWidth * scale).dp
-                    val wide = nowLayout(size) == NowLayout.WIDE
-                    assertTrue("$size @$scale stale=$stale: $line", line <= nowHeroLine(size, wide) + 0.01.dp)
+                    val words = nowRowWords(size, scale, glyph = nowRowShowsIcon(size, scale))
+                    val number = (nowRowHeroSp(size, scale, stale) * TempEmWidth * scale).dp
+                    assertTrue("$size @$scale stale=$stale: $number in $words", number <= words + 0.01.dp)
                 }
             }
         }
+    }
+
+    /** A wide row is one whose words, beside the drawing, hold the sentence's narrowest column
+     * and still leave the number and a name worth reading theirs: 297 dp on the reference row,
+     * so four cells on every grid measured and never three. */
+    @Test
+    fun `four cells have a far edge beside the drawing, three do not`() {
+        listOf(reference, committente, fourByOne, DpSize(320.dp, 85.dp), DpSize(320.dp, 101.dp)).forEach {
+            assertEquals("$it", NowLayout.WIDE, nowLayout(it))
+        }
+        listOf(twoByOne, threeByOne, DpSize(250.dp, 101.dp), DpSize(270.dp, 85.dp)).forEach {
+            assertEquals("$it", NowLayout.NARROW, nowLayout(it))
+        }
+        assertTrue(nowRowIsWide(DpSize(297.dp, 85.dp)))
+        assertFalse(nowRowIsWide(DpSize(296.dp, 85.dp)))
     }
 
     /**
-     * The glyph stands in from the card's inset (16 nov 2026): a cloud keeps 9.2% of its box
-     * empty at the start (measured on the shipped drawing), so on the reference row its ink
-     * stood 8.8 dp from the card's edge, under a place that starts at 14. With the shift it
-     * stands on the words' edge to a quarter of a dp, and the sun's, which keeps 15.5%, three
-     * dp inside it. Six dp since 7 dic 2026, when the glyph went from 51.9 dp to 43.9 with the
-     * number's line: five would have left the cloud's ink at 13. Where the height sets the
-     * number nothing else moves, and on a launcher's 82 dp row that is every card from two
-     * cells up; a two-cell card on a row taller than 93 dp is the only one whose number pays.
-     * On the 38.3 dp glyph of the morning of 8 dic 2026, when the bottom margin came to mirror
-     * the top one, the cloud's ink stood at 13.5 and the sun's at 15.9; on the band under the
-     * place since that evening (42.0 dp) at 13.9 and 16.5.
+     * «I testi a destra li lascerei così come sono»: the far edge keeps the width it had with
+     * the place on top ([textSentenceColumn]) until the place asks for more, gives it down to
+     * the sentence's narrowest column, and no further. «Cavenago di Brianza» with its pin and
+     * the slack is 139.1 dp at 13 sp in Roboto.
      */
     @Test
-    fun `the glyph stands in from the edge, and a cloud's ink meets the words'`() {
-        assertEquals(6f, NowGlyphShift.value, 0.01f)
-        val glyph = nowRowGlyphSize(reference, 1f, stale = false).value
-        val box = WidgetCardPaddingLeading.value + NowGlyphShift.value
-        assertEquals("the cloud's ink", 13.86f, box + 0.092f * glyph, 0.05f)
-        assertEquals("the sun's ink", 16.51f, box + 0.155f * glyph, 0.05f)
-        // Four cells, three cells and the taller rows keep the number they had.
-        assertEquals(29.05f, nowRowHeroSp(reference, 1f, stale = false), 0.01f)
-        assertEquals(textRowHeroSp(fourByOne, 1f, stale = false), nowRowHeroSp(threeByOne, 1f, stale = false), 0.01f)
-        assertEquals(NowLayout.WIDE, nowLayout(fourByOne))
-        assertEquals(NowLayout.NARROW, nowLayout(threeByOne))
-        // Two cells on the launcher's row: the height still sets the number (26.19 sp, its
-        // baseline 19.41 dp over the bottom), under the 37.1 the narrower line allows.
-        assertEquals(26.19f, nowRowHeroSp(twoByOne, 1f, stale = false), 0.01f)
-        // On a row taller than 93 dp the width allowed 37.1; the family's hero stops it first
-        // since 8 dic 2026, and the glyph takes the width (55.6 dp, 44.9 until then).
-        assertEquals(NowRowHeroMax, nowRowHeroSp(DpSize(159.dp, 101.dp), 1f, stale = false), 0.01f)
+    fun `the far edge keeps the width it had until the place needs it`() {
+        val cavenago = 139.1.dp
+        val sp = nowRowHeroSp(reference, 1f, stale = false)
+        val short = nowRowLeading(reference, 1f, sp, words = 60.dp)
+        assertEquals(111f, short.value, 0.01f)
+        assertEquals(132f, nowRowSentenceColumn(reference, short).value, 0.01f)
+        assertEquals(textSentenceColumn(reference).value, nowRowSentenceColumn(reference, short).value, 0.01f)
+        // The long name whole on the reference card, to the dp, and the sentence at its minimum.
+        val long = nowRowLeading(reference, 1f, sp, words = cavenago)
+        assertEquals(139f, long.value, 0.01f)
+        assertEquals(TextSentenceColumnMin.value, nowRowSentenceColumn(reference, long).value, 0.01f)
+        // On the committente's card: 174 dp for the sentence with a short name, 150.9 with his.
+        val his = nowRowLeading(committente, 1f, NowRowHeroMax, words = cavenago)
+        assertEquals(139.1f, his.value, 0.01f)
+        assertEquals(150.9f, nowRowSentenceColumn(committente, his).value, 0.01f)
+        val hisShort = nowRowLeading(committente, 1f, NowRowHeroMax, words = 60.dp)
+        assertEquals(174f, nowRowSentenceColumn(committente, hisShort).value, 0.01f)
+        // Never narrower than the widest number, never past what the sentence must keep.
+        listOf(reference, committente, fourByOne, DpSize(320.dp, 85.dp), DpSize(320.dp, 101.dp)).forEach { size ->
+            listOf(0.dp, 60.dp, cavenago, 400.dp).forEach { words ->
+                val number = nowRowHeroSp(size, 1f, stale = false)
+                val column = nowRowLeading(size, 1f, number, words)
+                assertTrue("$size $words: $column", column >= (number * TempEmWidth).dp - 0.01.dp)
+                assertTrue("$size $words", nowRowSentenceColumn(size, column) >= TextSentenceColumnMin - 0.01.dp)
+            }
+        }
     }
 
-    /** Old data pays for its marker out of the number, as on the text card, and the glyph
-     * follows the number's baseline up: on the reference row the number at old data's own
-     * floor, 21 sp, and the glyph 29.75 dp (the number's line, 27.7, until 8 dic 2026). Under
-     * [NowGlyphMin], which gates the fresh card only: the glyph does not come and go with the
-     * age of the data. On the committente's 96 dp row the marker is paid above the floor, out
-     * of the 34 sp the fresh card prints there (the text card pays it out of its 39.5). */
+    /** The provider's 110 dp minimum cannot hold the drawing beside the widest number, and the
+     * drawing goes; two cells and up keep it. */
     @Test
-    fun `a stale card's number pays for the marker and the glyph shrinks with it`() {
-        assertEquals(textRowHeroSp(reference, 1f, stale = true), nowRowHeroSp(reference, 1f, stale = true), 0.01f)
-        assertEquals(TextHeroStaleFloor, nowRowHeroSp(reference, 1f, stale = true), 0.01f)
-        assertEquals(29.75f, nowRowGlyphSize(reference, 1f, stale = true).value, 0.01f)
-        assertTrue(nowRowShowsIcon(reference, 1f))
-        assertEquals(27.4f, nowRowHeroSp(committente, 1f, stale = true), 0.01f)
-        assertEquals(39.48f, nowRowGlyphSize(committente, 1f, stale = true).value, 0.01f)
-    }
-
-    /** At three cells the glyph's line would take the number under the size the height
-     * gives it, so the row is the narrow form: the place over the glyph and the number,
-     * across the whole card, the number at its full size. */
-    @Test
-    fun `three cells are the narrow form with the full number`() {
-        assertEquals(TextForm.ROW, textForm(threeByOne))
-        assertEquals(NowLayout.NARROW, nowLayout(threeByOne))
-        assertEquals(textRowHeroSp(fourByOne, 1f, stale = false), nowRowHeroSp(threeByOne, 1f, stale = false), 0.01f)
-        assertEquals(232f, nowHeroLine(threeByOne, wide = false).value, 0.01f)
-    }
-
-    /** The provider's 110 dp minimum cannot hold the glyph beside the widest number, and the
-     * glyph goes; two cells and up keep it. */
-    @Test
-    fun `a row too narrow for the glyph beside the number drops the glyph`() {
+    fun `a row too narrow for the drawing beside the number drops the drawing`() {
         assertFalse(nowRowShowsIcon(DpSize(110.dp, 82.dp), 1f))
-        assertEquals(0f, nowRowGlyphSize(DpSize(110.dp, 82.dp), 1f, stale = false).value, 0.01f)
         assertTrue(nowRowShowsIcon(DpSize(140.dp, 82.dp), 1f))
         assertTrue(nowRowShowsIcon(twoByOne, 1f))
+        assertTrue(nowRowShowsIcon(twoByOne, 1.3f))
         assertTrue(nowRowShowsIcon(threeByOne, 1.3f))
         assertTrue(nowRowShowsIcon(fourByOne, 1.3f))
-        // With no glyph the number is sized to the words' column alone.
+        // With no drawing the words start at their own inset and have the card's width.
+        assertEquals(82f, nowRowWords(DpSize(110.dp, 82.dp), 1f, glyph = false).value, 0.01f)
         assertTrue(nowRowHeroSp(DpSize(110.dp, 82.dp), 1f, stale = false) * TempEmWidth <= 82f + 0.01f)
     }
 
@@ -374,8 +342,8 @@ class NowWidgetLayoutTest {
         assertTrue(chipBlock > textLineHeight(TextFactSp, 1f))
     }
 
-    /** The sentence's own lines before the range, as on the text card (7 dic 2026), in the
-     * same width: the glyph's inset and what the column gives back are the words' 14. */
+    /** The sentence's own lines before the range, as on the text card (7 dic 2026), and in
+     * that card's width wherever the place leaves it ([nowRowLeading]). */
     @Test
     fun `the far edge never cuts the sentence for the range`() {
         assertEquals(TextRowPlan(2, false, true), nowRowPlan(fourByOne, 1f, true, warning = false, range = true, sentenceNeeds = 2))

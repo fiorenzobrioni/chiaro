@@ -102,20 +102,22 @@ private fun TodayContent(
 
     Column(modifier = GlanceModifier.fillMaxSize()) {
         // The four-by-one's own row (15 nov 2026), laid out for the band the strip leaves:
-        // the place over the glyph and the number, the sentence, the chip and the day's
-        // range against the far edge. Its height is its content's, never a fixed box, so a
-        // font that boxes a little taller than the estimate pushes into the air above the
-        // strip rather than losing a line.
+        // the glyph the band's height less its insets, the number over the place beside it
+        // (11 dic 2026), the sentence, the chip and the day's range against the far edge.
+        // Its height is its content's, never a fixed box, so a font that boxes a little
+        // taller than the estimate pushes into the air above the strip rather than losing
+        // a line.
         NowHeroRow(
             content, model, palette,
             size = todayHeroSize(size, fontScale, showRain),
             modifier = GlanceModifier.fillMaxWidth(),
             wide = wide,
             warning = warning,
-            // The card pads the snug 6 above the row; the place's line goes the rest of the
-            // way to the family's inset, as on the four-by-one ([RowLeading]).
-            placeTop = RowPlaceTop - WidgetCardPaddingSnug,
-            // Its height is its content's: a leading column stretched to the row would make
+            // The card pads the snug 6 above the row, and the band ends the same 6 over the
+            // foot of the four-by-one it is reckoned on ([todayHeroSize]): the row's airs go
+            // the rest of the way to that card's margins.
+            inset = WidgetCardPaddingSnug,
+            // Its height is its content's: a words' column stretched to the row would make
             // the row fill the card, and the strip would be pushed out of it.
             cardHigh = false
         )
@@ -205,17 +207,15 @@ private fun DaysRow(
                     style = secondaryStyle(palette, StripHourSp.sp),
                     maxLines = 1
                 )
-                Spacer(modifier = GlanceModifier.height(StripInnerGap))
                 Image(
                     provider = ImageProvider(
                         ChiaroIcons.conditionRes(
-                            forecast.condition.wmoCode, false, model.iconStyle, palette.darkGround
+                            forecast.condition.wmoCode, false, palette.darkGround
                         )
                     ),
                     contentDescription = null,
                     modifier = GlanceModifier.size(DaysIconSize)
                 )
-                Spacer(modifier = GlanceModifier.height(StripInnerGap))
                 Text(
                     text = Formats.temperature(forecast.highC, model.settings.units.temperature, locale),
                     style = TextStyle(color = palette.primary, fontSize = StripTempSp.sp, fontWeight = FontWeight.Medium),
@@ -255,20 +255,16 @@ private fun HoursRow(
                     style = secondaryStyle(palette, StripHourSp.sp),
                     maxLines = 1
                 )
-                Spacer(modifier = GlanceModifier.height(StripInnerGap))
                 Image(
                     provider = ImageProvider(
                         ChiaroIcons.conditionRes(
                             strip.hour.condition.wmoCode,
-                            strip.night,
-                            model.iconStyle,
-                            palette.darkGround
+                            strip.night, palette.darkGround
                         )
                     ),
                     contentDescription = null,
                     modifier = GlanceModifier.size(StripIconSize)
                 )
-                Spacer(modifier = GlanceModifier.height(StripInnerGap))
                 Text(
                     text = Formats.temperature(
                         strip.hour.tempC, model.settings.units.temperature, locale
