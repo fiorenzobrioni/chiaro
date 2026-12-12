@@ -4730,8 +4730,9 @@ notification to remove. What changed is **when** they speak:
   number alone left the coldest mornings the only frosty ones nothing named (right 96–98 times in
   a hundred on the frost archive). Whether it freezes now is the hero's own number, never the
   row of the hour (same day): the word never contradicts the figure above it. **An evening that
-  already freezes says «gelo stanotte»** (same day), as the quiet evening's second half in «brina
-  stanotte»'s place, never as a rung: the fog on the way, the wind and tomorrow's umbrella keep
+  already freezes says «gelo stanotte»** (same day), from sunset, as the quiet evening's second
+  half in «brina stanotte»'s place (before it a freezing afternoon is the hero's number, and
+  tomorrow's range keeps its place), never as a rung: the fog on the way, the wind and tomorrow's umbrella keep
   the line, and a cold spell does not hear it every evening over them. **On a day of one sky the second half is the next rain** when
   there is one, «Brina stamattina, prossima pioggia domani», and the peak only after it (12 Dec
   2026): the frost takes only what the hero already prints. **On the cards too**

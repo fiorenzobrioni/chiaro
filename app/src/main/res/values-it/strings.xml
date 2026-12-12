@@ -100,7 +100,7 @@
     <string name="headline_calm_frost_morning">Brina stamattina</string>
     <!-- Il gelo del mattino in cui si è (12 dic 2026): la brina con l'aria anch'essa a 0 °C o meno nell'ora in corso. Stesso posto e stesse regole di «Brina stamattina»; fino a quel giorno un mattino così non diceva niente, perché «Gelo» è una previsione e tace quando l'ora gela già. Giusta 96–98 volte su cento sull'archivio della brina (l'erba gelata nelle ore che restano del mattino). -->
     <string name="headline_calm_freeze_morning">Gelo stamattina</string>
-    <!-- Il gelo della sera che gela già (12 dic 2026): la seconda metà della frase tranquilla, al posto di «brina stanotte», quando l'aria di adesso (il numero dell'hero) è a 0 °C o meno e la notte gela anche nella previsione. «Gelo stanotte, minima…» del gradino è una previsione e tace quando gela già. Niente numero e niente ora: la minima della notte la stampa l'hero dal tramonto. -->
+    <!-- Il gelo della sera che gela già (12 dic 2026): dal tramonto, la seconda metà della frase tranquilla, al posto di «brina stanotte», quando l'aria di adesso (il numero dell'hero) è a 0 °C o meno e la notte gela anche nella previsione. «Gelo stanotte, minima…» del gradino è una previsione e tace quando gela già. Niente numero e niente ora: la minima della notte la stampa l'hero dal tramonto. -->
     <string name="headline_calm_freeze_tonight">Gelo stanotte</string>
     <string name="headline_calm_pair">%1$s, %2$s</string>
     <plurals name="headline_dry_days">

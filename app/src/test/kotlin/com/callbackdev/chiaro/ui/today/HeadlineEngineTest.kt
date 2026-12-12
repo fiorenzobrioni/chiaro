@@ -440,6 +440,14 @@ class HeadlineEngineTest {
         // Fog on the way keeps its place: the frost is the quiet sentence's, never a rung.
         val foggy = freezing.mapIndexed { i, h -> if (i == 16) Hour(fog, 5, tempC = h.tempC) else h }
         assertTrue(HeadlineEngine.headline(cavenago(evening, foggy), evening) is Headline.Fog)
+        // A freezing afternoon past its peak is the hero's number until sunset (the review of PR
+        // #227): tomorrow's range keeps its place; from sunset, the frost.
+        val iceDay = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = if (i >= 8) -0.5 - i * 0.1 else t) }
+        val afternoon = at(9, 15, 30)
+        assertNull(HeadlineEngine.headline(cavenago(afternoon, iceDay), afternoon))
+        assertFalse(HeadlineEngine.calm(cavenago(afternoon, iceDay), afternoon)?.warmth is Headline.Calm.Warmth.Freeze)
+        val dusk = at(9, 17, 30)
+        assertEquals(Headline.Calm.Warmth.Freeze, HeadlineEngine.calm(cavenago(dusk, iceDay), dusk)?.warmth)
         // Freezing now over a night a front takes over zero: no «gelo stanotte» of a night that
         // thaws. 0.6° after −0.3° keeps the day's peak behind.
         val front = cavenagoTemps.mapIndexed { i, t -> Hour(clear, 5, tempC = if (i == 14) -0.3 else if (i > 14) 0.6 else t) }

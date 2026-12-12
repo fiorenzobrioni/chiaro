@@ -926,3 +926,17 @@ in corso: una sera a −0,3° con un fronte che porta la notte sopra zero avrebb
 stanotte» di una notte che non gela. Ora chiede anche un'ora della notte **dopo** quella in corso a
 0 °C o meno (`nightFreezesLater`, fino alle 10:00 del mattino dopo), con il suo test. E un numero
 nel commento di `Warmth.Freeze`: «dal 96 al 100 su cento», non dal 97.
+
+**La forbice di domani prima del tramonto** (committente, 12 dic 2026, «Questa forbice la consideri
+giusta?», poi «Sì, aggiungi la correzione alla PR #227»). Dal picco del giorno al tramonto «gelo
+stanotte» prendeva il posto di «domani tra −6° e 0°». In quelle ore, con l'hero già sotto zero, il
+gelo lo dice il numero, e la forbice è l'unica cosa nella frase che dice quanto scende la notte e se
+domani disgela (prima del tramonto l'hero stampa massima e minima di oggi); contraddiceva anche la
+regola scritta qui sopra, «il pomeriggio sotto zero resta al numero». Contato sull'archivio della
+brina: pomeriggi d'inverno già sotto zero fra il picco e il tramonto, con la notte che gela, 0 su
+450 in Insubria, 41 su 540 nelle valli, 104 su 1 080 sull'altopiano. **Ora «gelo stanotte» parte
+dal tramonto** (`HeadlineEngine.afterSunset`, il tramonto del luogo; un giorno senza tramonto conta
+come sera), quando l'hero passa a «Stanotte … · domani …»; prima la forbice resta, e le card dicono
+la parola del cielo come in ogni pomeriggio sotto zero. La brina resta dal picco (2 dic 2026): lì
+l'aria è sopra zero e il numero non la dice. Il test: una giornata di ghiaccio alle 15:30 tiene la
+forbice, alle 17:30 dice il gelo.

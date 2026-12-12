@@ -577,7 +577,7 @@ How the screens say it is §7's.
   mornings the page names go from 40% to 69% in Insubria, 35% to 66% in the valleys, 13% to 82%
   on the plateau. The afternoon keeps the rule: a freezing afternoon is the hero's number.
   **An evening that already freezes says «gelo stanotte»** (12 Dec 2026, committente; «frost
-  tonight»), past the day's peak, as the quiet evening's second half in «brina stanotte»'s place,
+  tonight»), from sunset, as the quiet evening's second half in «brina stanotte»'s place,
   when the hero's number is at 0 °C or under and the night's air freezes too, in an hour after the
   one now is in (an evening at −0.3° that a front takes over zero is no frosty night): the rung's «Gelo
   stanotte, minima…» is a forecast and falls silent once it freezes now, and the coldest evenings
@@ -590,7 +590,13 @@ How the screens say it is §7's.
   nothing else to say, with no number and no hour (the hero prints the night's low from sunset).
   Counted on the frost archive at 20:30 in winter: at most 5% of the evenings in Insubria, 13% in
   the valleys, 21% on the plateau, the night's air observed at 0 °C or under on 24 of 24, 69 of
-  72 and 221 of 224 of them. **On a day of one sky the frost's second half is the next rain** when there is
+  72 and 221 of 224 of them. **Not before sunset** (the review of PR #227): a freezing afternoon
+  past its peak, an ice day, is the hero's number, and tomorrow's range keeps the second half,
+  the one line then that says how cold the night goes and whether tomorrow thaws; from sunset the
+  hero prints it («Stanotte … · domani …»). Counted on the archive: no such afternoon in
+  Insubria, 41 of 540 winter days in the valleys, 104 of 1 080 on the plateau. The ground frost
+  keeps its place from the peak: there the air is over zero and the number does not say it.
+  **On a day of one sky the frost's second half is the next rain** when there is
   one (12 Dec 2026, committente, changing the choice of 10 Dec 2026), «Brina stamattina,
   prossima pioggia domani», and the peak only after it: the hero prints the high, and nothing
   else says tomorrow's rain. **No hour**: the rule is

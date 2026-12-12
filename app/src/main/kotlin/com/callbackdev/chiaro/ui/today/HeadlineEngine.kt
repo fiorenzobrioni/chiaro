@@ -298,8 +298,8 @@ sealed interface Headline {
             data object Frost : Warmth
 
             /**
-             * Past today's peak, on an evening that already freezes — the hero's own number at
-             * 0 °C or under — and a night whose air freezes too (committente, 12 dic 2026):
+             * From sunset, on an evening that already freezes — the hero's own number at 0 °C or
+             * under — and a night whose air freezes too (committente, 12 dic 2026):
              * «gelo stanotte», in [Frost]'s place and with its rules. The ladder's «Gelo
              * stanotte» is a forecast and falls silent once the air freezes now («the hero's
              * number says it»), so the coldest evenings were the only frosty ones the sentence
@@ -313,7 +313,11 @@ sealed interface Headline {
              * Insubria, 13% in the valleys, 21% on the Swiss plateau, the night's air observed
              * at 0 °C or under on 96 to 100 of a hundred of them. Said only when an hour of the
              * night after this one freezes too: an evening at −0.3° that a front takes over
-             * zero is no frosty night.
+             * zero is no frosty night. Not before sunset (the review of PR #227): a freezing
+             * afternoon, an ice day in a valley, is the hero's number, and tomorrow's range keeps
+             * the second half, the one line that says how cold the night goes and whether
+             * tomorrow thaws; from sunset the hero prints it. Counted on the archive, such an
+             * afternoon is no day in Insubria and one winter day in twelve in the valleys.
              */
             data object Freeze : Warmth
         }
@@ -682,6 +686,16 @@ object HeadlineEngine {
         !now.toLocalTime().isBefore(LATER_FROM) && !dayAhead(report, now)
 
     /**
+     * Whether [now] is past today's sunset at the place (12 dic 2026, «gelo stanotte»): the hour the
+     * hero turns to «Stanotte … · domani …». A day with no sunset counts as evening: in the polar
+     * night the sun never rises, and a polar day's freezing evening is no case to plan for.
+     */
+    private fun afterSunset(report: WeatherReport, now: LocalDateTime): Boolean {
+        val sunset = SkyAlmanac.solarDay(now.toLocalDate(), report.zone(), report.location.coordinates).sunset
+        return sunset == null || !now.atZone(report.zone()).toInstant().isBefore(sunset)
+    }
+
+    /**
      * Whether [hour] is still the night's: on the evening of [today], or up to the hour after its
      * own dawn (the place's sunrise; a day with none is all night or all day, and freezes only in
      * the first). The hour after the dawn is the night's since 10 dic 2026 ([Tonight.inNight]): a
@@ -869,7 +883,12 @@ object HeadlineEngine {
                             // Over zero now, its «Gelo stanotte» has said the night already. And
                             // an hour of the night after this one freezes too: an evening at −0.3°
                             // under a front that takes the night over zero is no frosty night.
-                            report.current.tempC <= FROST_C && nightFreezesLater -> Headline.Calm.Warmth.Freeze
+                            // From sunset only (the review of PR #227): before it a freezing
+                            // afternoon is the hero's number, and tomorrow's range keeps its place,
+                            // the one line that says how cold the night goes and whether tomorrow
+                            // thaws; from sunset the hero prints that range itself ([Tonight]).
+                            report.current.tempC <= FROST_C && nightFreezesLater && afterSunset(report, now) ->
+                                Headline.Calm.Warmth.Freeze
                             else -> null
                         }
                     }

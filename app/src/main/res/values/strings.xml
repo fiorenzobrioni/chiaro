@@ -107,7 +107,7 @@
     <string name="headline_calm_frost_morning">Ground frost this morning</string>
     <!-- The frost of the morning the reader is in (12 Dec 2026): the ground frost with the air itself at 0 °C or less in the hour now is in. The same place and rules as «Ground frost this morning»; until that day such a morning said nothing, because «Frost» is a forecast and falls silent once the hour freezes. Right 96 to 98 times in a hundred on the frost archive (the grass frozen in an hour left of the morning). «Frost» alone is the air's, as in «Frost tonight». -->
     <string name="headline_calm_freeze_morning">Frost this morning</string>
-    <!-- The frost of an evening that already freezes (12 Dec 2026): the quiet sentence's second half, in «ground frost tonight»'s place, when the air now (the hero's number) is at 0 °C or less and the night freezes in the forecast too. The rung's «Frost tonight, low of…» is a forecast and falls silent once it freezes. No number and no hour: from sunset the hero prints the night's low. -->
+    <!-- The frost of an evening that already freezes (12 Dec 2026): from sunset, the quiet sentence's second half, in «ground frost tonight»'s place, when the air now (the hero's number) is at 0 °C or less and the night freezes in the forecast too. The rung's «Frost tonight, low of…» is a forecast and falls silent once it freezes. No number and no hour: from sunset the hero prints the night's low. -->
     <string name="headline_calm_freeze_tonight">Frost tonight</string>
     <string name="headline_calm_pair">%1$s, %2$s</string>
     <plurals name="headline_dry_days">
