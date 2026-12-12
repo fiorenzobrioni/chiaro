@@ -220,7 +220,8 @@ object HeadlineText {
             // brief register keeps its own fallback, the sky right now, which is what a
             // card with three short lines is for. A day that still changes (9 dic 2026) gives
             // the cards its first change, which the sky's word under an icon of it cannot say,
-            // and a night or a morning of ground frost gives them the frost (10 dic 2026).
+            // and a night or a morning of ground frost gives them the frost (10 dic 2026), a
+            // morning whose air freezes «gelo stamattina» (12 dic 2026).
             // A card has room for one clause after the word: the morning's frost, unless the
             // day's turn brings something falling, which keeps the card as it does on the ladder.
             is Headline.Calm -> when {
@@ -249,9 +250,11 @@ object HeadlineText {
         )
     }
 
-    /** The quiet day's ground frost in words: this morning's or tonight's. */
+    /** The quiet day's ground frost in words: this morning's or tonight's, and this morning's
+     * frost of the air when it freezes too (12 dic 2026), «Gelo stamattina». */
     @StringRes
     private fun frostRes(headline: Headline.Calm): Int? = when {
+        headline.morningFrost && headline.airFreezes -> R.string.headline_calm_freeze_morning
         headline.morningFrost -> R.string.headline_calm_frost_morning
         headline.warmth is Headline.Calm.Warmth.Frost -> R.string.headline_calm_frost_tonight
         else -> null
@@ -383,7 +386,9 @@ object HeadlineText {
     /** «Prossima pioggia domenica, massima 23° verso le 16:00»: the dry spell, then the
      * warmth, either alone when the other is missing. On a morning that still changes the
      * turn in the spell's place (9 dic 2026): «Quasi sereno dal pomeriggio, massima 8° verso
-     * le 13:00», in today's row's own words. */
+     * le 13:00», in today's row's own words. On a frosty morning the frost first (10 and 12 dic
+     * 2026), then the one half the engine kept: «Gelo stamattina, quasi sereno dal pomeriggio»,
+     * «Brina stamattina, prossima pioggia domani», «Brina stamattina, massima 8° verso le 13:00». */
     private fun calm(
         context: Context,
         headline: Headline.Calm,
@@ -392,10 +397,8 @@ object HeadlineText {
         locale: Locale
     ): String? {
         val dry = when (val d = headline.dry) {
-            // The morning's ground frost first (10 dic 2026): «Brina stamattina, massima 8° verso
-            // le 13:00», or with the day's turn after it, below. Else the turn.
-            null -> if (headline.morningFrost) context.getString(R.string.headline_calm_frost_morning)
-            else headline.turn?.let { OpenDaySentenceText.of(context, it, rest = true) }
+            // Else the turn, in the spell's place (9 dic 2026).
+            null -> headline.turn?.takeUnless { headline.morningFrost }?.let { OpenDaySentenceText.of(context, it, rest = true) }
             is Headline.Calm.Dry.Until -> context.getString(
                 d.falling.pick(R.string.headline_next_rain, R.string.headline_next_snow, R.string.headline_next_mixed),
                 if (d.daysAhead == 1) {
@@ -423,19 +426,22 @@ object HeadlineText {
             // The ground frost (19.3), in the evening's second half: «brina stanotte».
             is Headline.Calm.Warmth.Frost -> context.getString(R.string.headline_calm_frost_tonight)
         }
-            // After the morning's frost, the day's turn: «Brina stamattina, quasi sereno dal
-            // pomeriggio». Without the sky's word for now, on every surface: the frost has said
-            // the morning.
-            ?: headline.turn?.takeIf { headline.morningFrost }
-                ?.let { OpenDaySentenceText.of(context, it.copy(sayNow = false), rest = true) }
-        return when {
-            dry != null && warmth != null -> context.getString(
+        fun pair(first: String?, second: String?): String? = when {
+            first != null && second != null -> context.getString(
                 R.string.headline_calm_pair,
-                dry,
-                warmth.replaceFirstChar { it.lowercase(locale) }
+                first,
+                second.replaceFirstChar { it.lowercase(locale) }
             )
-            else -> dry ?: warmth
+            else -> first ?: second
         }
+        // The morning's frost first, «Brina stamattina» or «Gelo stamattina» (10 and 12 dic 2026),
+        // then the day's turn, the next rain or the peak, whichever the engine kept. The turn
+        // without the sky's word for now, on every surface: the frost has said the morning.
+        if (headline.morningFrost) {
+            val turn = headline.turn?.let { OpenDaySentenceText.of(context, it.copy(sayNow = false), rest = true) }
+            return pair(frostRes(headline)?.let(context::getString), turn ?: dry ?: warmth)
+        }
+        return pair(dry, warmth)
     }
 
     /** The sentence for what falls: rain, snow, or both (25 set 2026). */

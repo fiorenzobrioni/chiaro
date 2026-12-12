@@ -811,6 +811,14 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   alto (dal 7% al 95% del riquadro) tra i due margini; **(8)** coi dati vecchi, «Aggiornato…»
   sotto il nome e il numero più piccolo; sul 2×1 l'età in forma breve; **(9)** TalkBack: dice
   la temperatura e poi il luogo; **(10)** l'anteprima nel selettore dei widget del launcher.
+- [ ] **«Gelo stamattina», sul telefono e dal vivo** (qui sotto, «Gelo stamattina: il mattino che
+  gela non tace più», 12 dic 2026). Un mattino con l'aria sotto zero nell'ora in corso: sull'hero
+  «Gelo stamattina, …» con il cambio del cielo, o la prossima pioggia, o la massima; sulle card
+  «Quasi sereno, gelo stamattina»; sulla «Finestra» con il meteo dell'ora «Gelo stamattina»; il
+  riassunto del mattino che apre con il gelo. Quando l'aria torna sopra zero col suolo ancora
+  gelato, «Brina stamattina»; dopo l'ultima ora gelata (alle 10:00 al più) la frase di prima. Un
+  mattino di brina di un cielo solo con la pioggia nei giorni dopo: «Brina stamattina, prossima
+  pioggia …». Il pomeriggio sotto zero resta al numero.
 
 ### Da decidere: se e quando
 
@@ -2097,3 +2105,101 @@ parole»; il CHANGELOG dice la forma finale e non i passi.
 Il telefono, tutto: la casella «"A colpo d'occhio" di una riga col disegno alto quanto la riga,
 sul telefono», dieci punti. I due che non so: se il nome a 13 sp sotto un numero a 34 si legge
 bene, e il 2×1, dove il nome ha meno posto di prima.
+
+## Gelo stamattina: il mattino che gela non tace più (committente, 12 dic 2026)
+
+**Il caso.** Cavenago di Brianza e Ornago, 12 dic 2026: gelo su prati e vetri delle auto dalle
+06:30. La sera prima l'app diceva «Gelo stanotte…»; al mattino l'hero diceva «Sereno dal
+pomeriggio, massima 7° verso le 15:00» e i widget «Quasi sereno, sereno dal pomeriggio», senza una
+parola sul gelo. Verificato lo stesso giorno sulla risposta di Open-Meteo per Cavenago, registrata
+alle 07:52 con le variabili dell'app e passata per il mapper e il motore veri (un test temporaneo,
+non nel repository): aria fra −0,3° e −1,7° da mezzanotte alle 10:00, vento 2–8 km/h, suolo
+stimato dalla regola fra −3° e −8°; a Linate nebbia gelata da −0 a −1°, a Orio cielo sereno e
+−1/0° all'alba. La regola della brina scattava in ogni ora; la frase taceva per due porte, tutte e
+due decise: il gradino del gelo è una previsione e tace quando l'ora gela già («lo dice il numero
+dell'hero», il test `freezing now is the hero's number` e, dal 9 dic 2026, «05:10 niente, gela già»,
+archivio 21, «La frase del mattino e il gelo della sera»), e la frase tranquilla prendeva la brina
+del mattino solo con l'aria sopra zero (`takeUnless { airFreezes }`, archivio 21, «Le parole del
+gelo, la brina del mattino e la brina sulle card»). Così i mattini più freddi erano gli unici di
+gelo che la pagina non nominava, e uno più mite avrebbe detto «Brina stamattina».
+
+**La domanda e il principio.** Il committente aveva in mente che la PR #212 lo facesse già: no,
+diceva il contrario (sopra). Poi: i pro e i contro di «Gelo stamattina» contro il numero solo, una
+scelta che dia valore aggiunto, nessuna informazione importante del mattino tolta per far posto a
+gelo o brina, e il principio che la frase dice quello che viene dopo, con un'eccezione accettata
+per brina e gelo, utili da sapere prima di uscire di casa.
+
+**Il conteggio** (zero chiamate): sull'archivio della brina (`tools/measurements/frost-2025-10-01-
+2026-11-30.json.gz`, la previsione del giorno stesso, la copertura media dei tre modelli), le regole
+di oggi e quella proposta rifatte in Python, ora per ora, lette alle 06:30, 07:30, 08:30 e 09:30;
+l'erba a 5 cm come verità a terra, nelle ore che restano del mattino. Lo script è di lavoro e non
+sta nel repository: ritrova esattamente i numeri della brina del 10 dic 2026 (alle 06:30, inverno,
+Insubria, 104 mattine su 450, giuste 78), che sono il suo controllo. Inverno (dicembre–febbraio),
+alle 07:30:
+
+| | Insubria | valli | altopiano |
+|---|---:|---:|---:|
+| «Brina stamattina», già oggi | 101/450 (22%) | 129/540 (24%) | 95/1080 (9%) |
+| «Gelo stamattina», in più | 59/450 (13%) | 103/540 (19%) | 379/1080 (35%) |
+| gelo o brina detti, in tutto (col gradino «Gelo, più intenso…») | 36% | 45% | 47% |
+| «Gelo stamattina» giusto: l'erba a 0 °C o meno dopo | 58/59 (98%) | 101/103 (98%) | 363/379 (96%) |
+| … e l'aria osservata a 0 °C o meno dopo | 95% | 92% | 92% |
+| «Brina stamattina» giusta, per confronto | 77% | 83% | 53% |
+| mattine con l'erba gelata che la frase nomina: prima → dopo | 40% → 69% | 35% → 66% | 13% → 82% |
+| mattine di gelo con un cambio del cielo (che le card cedono) | 25/59 (42%) | 44/103 (43%) | 181/379 (48%) |
+
+Le altre ore nello stesso verso (alle 06:30 in Insubria 12%, giusto 52 su 52; alle 09:30 9%).
+D'autunno (ottobre–novembre) il gelo del mattino è raro, dal 2 al 6% delle mattine, giusto dal 93
+al 100% delle volte. **I limiti**: stazioni svizzere (la Brianza non c'è: Insubria e valli le più
+vicine); l'archivio non ha le precipitazioni, quindi le frequenze sono un tetto (in una mattina di
+pioggia o neve la frase dice prima quella) e quante volte la brina o il gelo tolgono la prossima
+pioggia non è contato; il cambio del cielo è ricostruito dalla sola copertura, senza velato né
+nebbia.
+
+**La decisione** (proposta e accettata: «Ok, implementa la tua proposta»):
+1. **«Gelo stamattina»** («Frost this morning») quando nel mattino in corso l'aria dell'ora è a 0
+   °C o meno: lo stesso posto e le stesse regole di «Brina stamattina» (`Headline.Calm.morningFrost`,
+   con `airFreezes`), da mezzanotte all'ultima ora gelata della notte, alle 10:00 al più; sull'hero,
+   sulle card («Quasi sereno, gelo stamattina»), sulla «Finestra» con il meteo dell'ora e nel
+   riassunto del mattino. È una frase tranquilla: la pioggia, la nebbia in arrivo, il vento e la
+   pioggia possibile vengono prima. Quando l'aria torna sopra zero col suolo ancora gelato lo
+   stesso mattino dice «Brina stamattina». Il pomeriggio e la sera restano al numero e al
+   gradino («Gelo stanotte»): un pomeriggio a −1° è il numero dell'hero.
+2. **La seconda metà, dopo il gelo o la brina**: il cambio del cielo se c'è; altrimenti la
+   prossima pioggia (o neve) se c'è, «Brina stamattina, prossima pioggia domani»; la massima con
+   la sua ora solo se non c'è nessuna delle due. L'hero stampa la massima sopra la frase: è la
+   metà che il gelo può prendere senza che la pagina perda un fatto, e la pioggia di domani non
+   la dice nessun altro. Cambia la scelta del 10 dic 2026 (archivio 21, «Le due scelte lasciate al
+   committente», punto 2) nel solo caso di un giorno di un cielo, che diceva la massima e taceva la
+   pioggia. «Asciutto per i prossimi 7 giorni» non prende il posto della massima.
+3. **Le card**: una proposizione dopo la parola del cielo, come per la brina dal 10 dic 2026; il
+   gelo prende il posto del cambio del cielo fino all'ultima ora gelata, poi il cambio torna;
+   quello che cade resta sempre lui. È la sola vera perdita, contata sopra (dal 42 al 48% delle
+   mattine di gelo, il 5–6% delle mattine d'inverno in Insubria e nelle valli), accettata perché alle
+   sette il ghiaccio è quello su cui si agisce.
+
+**Cambiano**, dette: la regola «se gela adesso lo dice il numero» per il mattino (9 dic 2026 e
+prima: resta per il gradino, che tace, e per il pomeriggio); la frase tranquilla che prendeva la
+brina del mattino solo con l'aria sopra zero (10 dic 2026); la seconda metà del mattino di brina di
+un cielo solo (10 dic 2026). Non cambiano: la soglia fra gelo e brina, il 6 e il vento della
+regola, la sera, le parole della notte.
+
+**Dove sta scritto.** `HeadlineEngine` (`calm`, `Headline.Calm.airFreezes`), `HeadlineText`
+(`calm`, `frostRes`), `AlertNotifier.daySentence`, le stringhe IT/EN
+(`headline_calm_freeze_morning`, la guida «La frase»); STATES §6 e §7, DESIGN §8.1 (la riga della
+brina), VISION §3, il CHANGELOG.
+
+**Come è stato verificato.** I test del motore (`HeadlineEngineTest`: il mattino che gela con la
+massima, col cambio, che passa alla brina alle nove, sotto le nubi; la prossima pioggia dopo il
+gelo, il cambio prima di lei, la massima con sette giorni asciutti; alle 05:10 il gradino tace e la
+frase dice il gelo; la sera che gela resta al gradino), delle parole (`CalmTextTest`, IT), delle
+card e della «Finestra» (`WindowWeatherTest`, EN), del riassunto del mattino (`AlertNotifierTest`);
+verdi. La registrazione di Cavenago delle 07:52 di stamattina, ripassata col codice nuovo: hero
+«Gelo stamattina, sereno dal pomeriggio» alle 07:55, 08:30 e 09:30, card «Quasi sereno, gelo
+stamattina» (alle 09:30 «Nuvoloso, …»), «Finestra» «Gelo stamattina»; alle 10:30 «Prossima pioggia
+giovedì, massima 7° verso le 15:00». Le immagini del README non cambiano: nella registrazione di
+Milano (23 nov 2026, 09:30) nessuna ora del mattino gela, né all'aria né al suolo (il suolo
+stimato non scende sotto +3,9°).
+
+**L'ordine delle PR.** Il ramo parte dalla testa della PR #225 (le icone), non ancora unita: da
+unire dopo di lei.

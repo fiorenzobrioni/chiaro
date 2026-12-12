@@ -149,8 +149,12 @@ accounts and tracking, that works offline with the last data it managed to fetch
    shows: "Mostly clear from the afternoon, high of 8° around 13:00"; a widget, which prints no
    word for the sky, says it first: "Cloudy, mostly clear from the afternoon". A morning whose
    ground is frozen under an air above zero opens with that (10 Dec 2026): "Ground frost this
-   morning, mostly clear from the afternoon", with the high in the turn's place on a day that
-   holds one sky, and on a widget "Clear, ground frost this morning".
+   morning, mostly clear from the afternoon", and a morning whose air freezes too with "Frost this
+   morning" (12 Dec 2026): until then the coldest mornings were the only frosty ones the line did
+   not name, the frost being the hero's number. On a day that holds one sky the next rain follows
+   the frost ("Ground frost this morning, next rain tomorrow"), the high only when there is none;
+   on a widget "Clear, ground frost this morning". The one thing of now the line says: it is what
+   somebody needs to know before leaving the house.
 3. **Every number says what to do with it.** UV 7 is not a number, it is "burns in about 25 minutes,
    wear something". AQI 112 is "fine for a walk, not for a run". This is the mainstream inversion of
    the series' evidence rule: tweather ships the arithmetic with the verdict, Chiaro ships the
