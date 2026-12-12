@@ -380,6 +380,31 @@ class AlertNotifierTest {
         assertTrue(collapsed(), collapsed().startsWith("Frost tonight, low of"))
     }
 
+    /** On a narrow phone at a large font the collapsed line takes a shorter form (12 dic 2026):
+     * the evening's frost, the thing to act on tonight, before the dry spell, as the morning's
+     * frost is kept before its second half. Until then «Next rain Monday.» was kept. */
+    @Test
+    @Config(qualifiers = "it-sw360dp-w360dp-h780dp-xhdpi", fontScale = 1.3f)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `on a narrow line the evening keeps its frost, not the dry spell`() {
+        val freezing = report().let { base ->
+            base.copy(
+                current = base.current.copy(tempC = -1.0),
+                hourly = base.hourly.mapIndexed { i, h -> h.copy(tempC = nightAndDay[i] - 5.0, condition = cloudy, precipChancePct = 10) },
+                // Rain the day after tomorrow: the quiet sentence's first half, «Next rain …».
+                daily = base.daily + DailyForecast(tomorrow.plusDays(1), 8.0, 2.0, WeatherCondition(63), 80, 1)
+            )
+        }
+        post(evening().copy(lowC = -6.0, precipPct = 10), freezing)
+        assertEquals("Gelo stanotte.", collapsed())
+        // The case is the one that tells the two orders apart: the whole sentence does not fit
+        // one line here, the dry spell alone does.
+        fun lines(text: String) = NotificationFit.lines(text, NotificationFit.paint(context), NotificationFit.textWidthPx(context))
+        val spell = "Prossima pioggia " + tomorrow.plusDays(1).dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ITALIAN)
+        assertTrue(lines("$spell, gelo stanotte.") > 1)
+        assertEquals(1, lines("$spell."))
+    }
+
     /** A morning whose hour freezes (committente, 12 dic 2026): the ladder's frost, a forecast,
      * has fallen silent, and the summary opens with the frost, as Oggi's sentence does. */
     @Test

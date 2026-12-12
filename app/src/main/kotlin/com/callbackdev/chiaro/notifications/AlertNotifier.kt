@@ -239,6 +239,11 @@ object AlertNotifier {
                 // freezes too (12 dic 2026), before the turn, the rain or the high alone: on a
                 // narrow line the frost is the half to keep.
                 say(Headline.Calm(null, null, morningFrost = true, airFreezes = calm.airFreezes)).takeIf { calm.morningFrost },
+                // The evening's too (12 dic 2026), «Gelo stanotte.», «Brina stanotte.», before the
+                // dry spell alone: on a narrow phone «Prossima pioggia giovedì.» was kept and the
+                // night's frost, the thing to act on tonight, left out.
+                calm.warmth?.takeIf { it is Headline.Calm.Warmth.Frost || it is Headline.Calm.Warmth.Freeze }
+                    ?.let { say(Headline.Calm(null, it)) },
                 calm.dry?.let { say(Headline.Calm(it, null)) },
                 calm.turn?.let { say(Headline.Calm(null, null, it)) },
                 calm.turn?.let { say(calm, brief = true) },
@@ -883,13 +888,18 @@ object AlertNotifier {
             // where its air freezes (the review of 2 dic 2026): a low under zero after sunrise is
             // the sentence's «Gelo», and the line, whose low ends at sunrise, must not say «Brina».
             val frost = MorningFrost.night(report.hourly, tomorrow, from = now)?.takeUnless { it.airFreezes } != null
+            fun nightLine(meaning: Int) = context.getString(
+                R.string.notif_detail_night,
+                Formats.temperature(night.lowC, units.temperature, locale),
+                night.lowAt.format(clock),
+                context.getString(meaning)
+            )
+            // The frost's and the ground frost's shorter form (12 dic 2026), for a row that cannot
+            // hold the long one: stacked at the seam, a phrase a row, instead of wrapping inside
+            // «Brina: possibile sul vetro dell'auto al mattino».
             line(
-                context.getString(
-                    R.string.notif_detail_night,
-                    Formats.temperature(night.lowC, units.temperature, locale),
-                    night.lowAt.format(clock),
-                    context.getString(WeatherText.nightMeaning(night.lowC, frost))
-                )
+                nightLine(WeatherText.nightMeaning(night.lowC, frost)),
+                *listOfNotNull(WeatherText.nightMeaningShort(night.lowC, frost)?.let(::nightLine)).toTypedArray()
             )
             // Only once the night has stopped promising a dry one: under half, the
             // number would be a line that says "probably not", which is not news.

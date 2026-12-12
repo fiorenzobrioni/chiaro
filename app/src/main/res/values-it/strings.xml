@@ -264,6 +264,9 @@
          prima che qualcuno ci stia dentro, quindi ogni fascia è una decisione di stasera. -->
     <string name="night_meaning_freezing">Gelo: ghiaccio sui vetri al mattino</string>
     <string name="night_meaning_frost">Brina: possibile sul vetro dell\'auto al mattino</string>
+    <!-- Le forme corte delle due righe del gelo (12 dic 2026), per la riga della notte nella notifica della sera quando quella lunga non sta in una riga: la riga dice già la notte, «Stanotte minima 1° verso le 06:00», e la lunga della brina andava a capo a metà frase. -->
+    <string name="night_meaning_freezing_short">Gelo: ghiaccio sui vetri</string>
+    <string name="night_meaning_frost_short">Brina: possibile sul vetro dell\'auto</string>
     <string name="night_meaning_cold">Notte fredda, cappotto se esci</string>
     <string name="night_meaning_cool">Notte fresca, basta una felpa</string>
     <string name="night_meaning_ajar">Notte fresca: finestra socchiusa, felpa se esci</string>

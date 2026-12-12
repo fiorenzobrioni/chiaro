@@ -189,6 +189,20 @@ object WeatherText {
     }
 
     /**
+     * [nightMeaning]'s band, or null where it has no shorter form: the frost's and the ground
+     * frost's without «al mattino» (12 dic 2026), for a notification's row that cannot hold the
+     * long one. The night line already says the night («Stanotte minima 1° verso le 06:00»), and
+     * stacked under it «Brina: possibile sul vetro dell'auto» holds one row where the long form,
+     * at 384 dp, wrapped inside its phrase, «· Brina:» over «possibile sul vetro…».
+     */
+    @StringRes
+    fun nightMeaningShort(lowC: Double, frost: Boolean = false): Int? = when {
+        lowC <= 0 -> R.string.night_meaning_freezing_short
+        frost -> R.string.night_meaning_frost_short
+        else -> null
+    }
+
+    /**
      * What a feels-like asks of the reader (14.6, 27 Oct 2026), for the heat alert and the
      * summaries' heat lines: DWD's two levels of heat warning, a perceived 32 °C («starke
      * Wärmebelastung») and 38 («extreme»), as the two decisions a hot day comes down to —

@@ -837,6 +837,10 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   «Nebbia verso le …» (o «Nebbia gelata verso le …» con l'aria sotto zero) e il gelo su «Stanotte»,
   sulla riga di domani («gelo al mattino») e nel riassunto della sera; la riga di domani della
   settimana con «gelo al mattino» dopo una notte di gelo, «brina al mattino» dopo una di brina.
+- [ ] **«Gelo stamattina» prima della nebbia della sera, sul telefono** (qui sotto, «Gelo
+  stamattina prima della nebbia che viene dopo», 12 dic 2026): un mattino con l'hero sotto zero e
+  la nebbia prevista nel pomeriggio o in serata, «Gelo stamattina, …» fino all'ultima ora gelata e
+  poi «Nebbia verso le …»; una nebbia gelata dello stesso mattino, «Nebbia gelata verso le …».
 
 ### Da decidere: se e quando
 
@@ -1074,3 +1078,76 @@ colonna della nebbia gelata e di quella detta prima); STATES §7, DESIGN §8.1, 
 **Come è stato verificato.** `HeadlineEngineTest` (la nebbia alle 23:00 prima del gelo delle 05:00;
 senza nebbia il gelo come prima; la nebbia a −1°, codice 48, gelata), `FrostTextTest` («Nebbia
 gelata verso le 23:00», «Nebbia verso le 23:00»); la suite intera e il lint.
+
+## Gelo stamattina prima della nebbia che viene dopo (committente, 12 dic 2026)
+
+**La richiesta.** Dalla review della PR #228 («Da sapere, non bloccante»): al mattino, con l'aria già
+sotto zero, una nebbia prevista entro dodici ore passava davanti a «Gelo stamattina» (alle 07:30,
+con −2° e la nebbia alle 18:00, «Nebbia verso le 18:00»). Il committente: «Sì, apri la PR per "Gelo
+stamattina" prima della nebbia. Pensavo fosse una modifica già fatta ad inizio di questa chat ma
+forse mi sbaglio». Non lo era: «Gelo stamattina» è entrato nella frase tranquilla (archivio 22,
+«Gelo stamattina: il mattino che gela non tace più»), sotto ogni gradino, e la nebbia è un gradino.
+
+**La correzione.** Il principio di «Il gelo dopo la nebbia» (qui sopra), quel che arriva prima
+prima, vale anche per il gelo del mattino: prima delle 10:00, con il numero dell'hero a 0 °C o
+meno, la nebbia in arrivo non è detta e la frase tranquilla dice «Gelo stamattina, …»; dopo l'ultima
+ora gelata (alle 10:00 al più) torna «Nebbia verso le …». Una nebbia gelata dello stesso mattino,
+che dice anche il gelo, resta prima: «Nebbia gelata verso le 08:00». La brina del mattino resta dov'è,
+in fondo alla frase tranquilla: è meno sicura del gelo e il committente l'ha voluta lì.
+
+**Quanto spesso.** Raro: `--frost-ladder` ha ora anche il mattino («Il mattino che gela e la nebbia
+più tardi»). Nella pianura padana, inverno 2025-26, alle 07:30 l'aria gelava in 105 mattine su 420,
+la nebbia arrivava entro dodici ore in 3, e in 2 di queste non era gelata del mattino: le due
+mattine che cambiano. Altrove 6 su 315. Spesso al mattino la nebbia c'è già, e il suo gradino tace.
+
+**Dove sta scritto.** `HeadlineEngine.headline` (la nebbia in arrivo, con la condizione del mattino
+che gela); `tools/analyze_against_metar.py --frost-ladder`; STATES §7, DESIGN §8.1, il CHANGELOG.
+
+**Come è stato verificato.** `HeadlineEngineTest`, `a morning that already freezes keeps the line
+over a later fog`: alle 07:30 a −1,5° con la nebbia alle 18:00 la scala tace e la frase tranquilla
+dice il gelo; alle 10:30 la nebbia; una nebbia gelata alle 09:00 «Nebbia gelata verso le 09:00»; con
+l'aria sopra zero la nebbia come sempre.
+
+## Gelo e brina nelle notifiche: gli a capo e la riga stretta (committente, 12 dic 2026)
+
+**La richiesta.** «Verifica che le frasi brina e gelo vengano messe nei testi delle notifiche con gli
+a capo corretti come avviene per le altre informazioni nelle notifiche».
+
+**Come è stato verificato.** Le notifiche disegnate davvero: il riassunto del mattino e quello della
+sera, posti da `AlertNotifier` e decorati dal modello di Android 16 come li mostra la tendina, su
+sette casi dalla registrazione di Cavenago del 12 dic 2026 (il mattino che gela, quello di brina, il
+gelo con la prossima pioggia, la sera reale con «gelo stanotte», la sera sopra zero con «Gelo
+stanotte, minima…», la sera di brina, la nebbia gelata), a 384 dp con i caratteri normali e a 360 dp
+al 130%. Una sonda di lavoro, non nel repository.
+
+**Due difetti, corretti.**
+1. **La riga della notte della brina andava a capo dentro la frase.** A 384 dp, caratteri normali:
+   «Stanotte minima 1° verso le 06:00 · Brina:» sopra «possibile sul vetro dell'auto al mattino»,
+   dove quella del gelo si impila dove le frasi si incontrano («Stanotte minima -1° verso le 22:00»
+   sopra «Gelo: ghiaccio sui vetri al mattino»). La conseguenza della brina non sta in una riga, e
+   una riga che non si impila senza costare righe resta all'a capo della vista (`NotificationFit`,
+   6 dic 2026). Ora la riga ha una forma corta (`WeatherText.nightMeaningShort`, le stringhe
+   `night_meaning_frost_short` e `night_meaning_freezing_short`): «Brina: possibile sul vetro
+   dell'auto», «Gelo: ghiaccio sui vetri», senza «al mattino», che la riga dice già con la notte;
+   impilata sta in due righe intere. La lunga resta dove ci sta (un tablet) e nel testo lungo.
+2. **Sulla riga stretta la sera lasciava il gelo.** A 360 dp al 130% la riga chiusa della sera
+   teneva «Prossima pioggia giovedì.» e perdeva «gelo stanotte» e «brina stanotte», mentre il mattino
+   tiene «Gelo stamattina.» (10 dic 2026). Ora la sera fa lo stesso: dopo la frase intera, il gelo o
+   la brina della notte soli, poi il periodo asciutto. Il gelo è la cosa da fare stasera; la pioggia
+   dei giorni dopo la dicono la riga di domani e la riga «Domani …» del riassunto.
+
+**Quel che resta com'è.** A 360 dp al 130% vanno a capo tutte le righe lunghe, anche «Domani alba
+07:54, tramonto 16:38»: è il limite generale di una riga che non sta in nessuna forma, non del gelo.
+Nel riassunto della sera la riga chiusa e la riga della notte ripetono la minima del gelo («Gelo
+stanotte, minima -4° verso le 06:00» e «Stanotte minima -4° verso le 06:00 · Gelo: …»): il limite
+accettato il 9 dic 2026, la riga chiusa deve reggersi da sola.
+
+**Dove sta scritto.** `AlertNotifier` (la riga della notte, le forme della frase), `WeatherText.
+nightMeaningShort`, le stringhe IT/EN; STATES §7, DESIGN §8.1.
+
+**I test.** `NotificationFitRenderTest` ha due casi nuovi, la sera di gelo e quella di brina, che
+passano per tutti i suoi controlli (nessun puntino di sospensione a ogni larghezza e carattere, un a
+capo mai sul punto) e per uno nuovo: dai 384 dp la riga che dice il gelo o la brina non va mai a
+capo dentro la frase; senza la forma corta fallisce sulla brina, in italiano e in inglese.
+`AlertNotifierTest`, `on a narrow line the evening keeps its frost, not the dry spell` (360 dp al
+130%, grafica nativa, in italiano): «Gelo stanotte.»; senza la correzione «Prossima pioggia sabato.».

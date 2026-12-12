@@ -58,8 +58,8 @@ sections are a normal size and live here alone.
   morning, mostly clear from the afternoon» («Brina stamattina, quasi sereno dal pomeriggio»),
   «Ground frost this morning, next rain tomorrow», «Ground frost this morning, high of 8° around
   13:00». A morning whose air freezes too opens with «Frost this morning» («Gelo stamattina»)
-  in the same way: until now the coldest mornings said nothing, the frost being only the big
-  number. So does an evening that already freezes, at the end of its quiet sentence: «Next rain
+  in the same way, also when fog is due later in the day: until now the coldest mornings said
+  nothing, the frost being only the big number. So does an evening that already freezes, at the end of its quiet sentence: «Next rain
   Thursday, frost tonight» («Prossima pioggia giovedì, gelo stanotte»), where it used to fall
   silent the moment the air reached zero. The widgets say it as well, after the
   sky's word: «Clear, ground frost tonight», «Clear, ground frost this morning», «Mostly clear,
