@@ -30,8 +30,12 @@ object OpenDaySentenceText {
         val clauses = listOfNotNull(nowToSay(context, sentence)) + skyToSay(context, sentence, rest) +
             sentence.falls.map { fall(context, it) } +
             listOfNotNull(sentence.storm?.let { storm(context, it.parts, it.timed) }) +
-            // The morning's ground frost (19.3), the very last clause: «brina al mattino».
-            listOfNotNull(context.getString(R.string.open_day_frost).takeIf { sentence.frost })
+            // The morning's ground frost (19.3), the very last clause: «brina al mattino», and
+            // «gelo al mattino» when the night's air freezes too (12 dic 2026).
+            listOfNotNull(
+                context.getString(if (sentence.freeze) R.string.open_day_freeze else R.string.open_day_frost)
+                    .takeIf { sentence.frost }
+            )
         if (clauses.isEmpty()) return null
         return clauses.mapIndexed { i, clause ->
             if (i == 0) clause.replaceFirstChar { it.titlecase(locale) } else clause

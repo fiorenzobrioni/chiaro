@@ -68,6 +68,11 @@ class OpenDaySentenceTextTest {
             text(Sentence(listOf(Sky(WmoCode.CLEAR.code, allDay)), emptyList(), frost = true))
         )
         assertEquals("Coperto, pioggia nel pomeriggio, brina al mattino", text(Sentence(overcast, listOf(rain(DayPart.AFTERNOON)), frost = true)))
+        // The night's air freezes too (12 dic 2026): the word the hero and the summary use.
+        assertEquals(
+            "Sereno tutto il giorno, gelo al mattino",
+            text(Sentence(listOf(Sky(WmoCode.CLEAR.code, allDay)), emptyList(), frost = true, freeze = true))
+        )
     }
 
     @Test

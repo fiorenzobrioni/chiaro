@@ -26,6 +26,14 @@ class FrostTextTest {
     private fun text(frost: Headline.Frost, brief: Boolean = false) =
         HeadlineText.of(context, frost, timeFmt, UnitSettings(), brief = brief)
 
+    /** A fog at 0 °C or under, before the night's frost since 12 dic 2026, says what it is. */
+    @Test
+    fun `a freezing fog on the way says so`() {
+        val at = LocalDateTime.of(2026, 12, 12, 23, 0)
+        assertEquals("Nebbia gelata verso le 23:00", HeadlineText.of(context, Headline.Fog(at, freezing = true), timeFmt, UnitSettings()))
+        assertEquals("Nebbia verso le 23:00", HeadlineText.of(context, Headline.Fog(at), timeFmt, UnitSettings()))
+    }
+
     @Test
     fun `the night ahead is tonight's`() {
         val tonight = Headline.Frost(five, -0.4, tonight = true)

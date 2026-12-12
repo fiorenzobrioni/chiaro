@@ -532,7 +532,18 @@ How the screens say it is §7's.
   of the days a storm comes), and from the fourth the clause has no when. Over all four parts no
   when either: «tutto il giorno» would read as a storm all day.
 - **The morning's frost is said in the quiet evening's sentence** (Fase 19.3, 1–2 Dec 2026,
-  committente; §6). Where the air itself freezes, Today's sentence keeps its frost rung
+  committente; §6). Where the air itself freezes, Today's sentence keeps its frost rung, **with
+  the fog on the way, what comes first first** since 12 Dec 2026 (committente): a fog that comes by
+  the hour the air starts to freeze is said before the frost, and a freezing fog, which says the
+  frost too («Nebbia gelata verso le 23:00», the engine's code 48), by the night's coldest hour; a
+  fog that comes later, as one at six in the evening over a frost of the morning at eight, leaves
+  the frost the line. Fog is what tonight's drive meets and nothing else on the page says it, where
+  the frost has the hero's «Stanotte», tomorrow's row and the evening summary: in the Po valley the
+  frost covered fog on one frosty evening in five (`tools/analyze_against_metar.py
+  --frost-ladder`, winter 2025-26: 18 of 98 at 20:30, the fog seen 12 times), and 16 of those 18
+  are said first now.
+  Tomorrow's umbrella stays under the frost: the evening is when the frost is acted on, and the
+  umbrella is the morning's first rung the next day, besides tomorrow's row and the summary's line
   (since 9 Dec 2026, committente: the night ahead only from the day's peak and midday, «Gelo
   stanotte, minima… verso le…» for a low by the hour after the dawn, the night the hero's «Stanotte»
   counts (10 Dec 2026, `Tonight.inNight`), «Gelo, più intenso verso le…» in the night the
@@ -609,7 +620,10 @@ How the screens say it is §7's.
   the quiet sentence or its halves.
   **Tomorrow's row** says it too, as the open day's last clause, «brina al mattino», and no other
   row does: the rule is measured on the night ahead and said the day before (Heidke 0.57 in
-  Insubria), and from the day after the cloud and wind it reads are not measured.
+  Insubria), and from the day after the cloud and wind it reads are not measured. **«Gelo al
+  mattino» when the night's air freezes too** (12 Dec 2026, committente; «frost in the
+  morning»): until then the row said «brina» of a night at −4°, under a hero that said «Gelo
+  stanotte» and a summary that said «Gelo: ghiaccio sui vetri».
   The evening summary's night line says «Brina: possibile sul vetro dell'auto al mattino» where it
   said «Notte fredda», whatever the sentence above it (a low under zero keeps «Gelo: ghiaccio sui
   vetri»). The reader's rules read `next_6h.frost` and `next_12h.frost`, the rule at night and the

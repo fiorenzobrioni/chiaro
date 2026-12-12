@@ -86,6 +86,8 @@
     <string name="headline_heat_tomorrow">Heat tomorrow: feels like %1$s around %2$s</string>
     <string name="headline_heat_tomorrow_brief">Heat tomorrow, %1$s</string>
     <string name="headline_fog">Fog around %1$s</string>
+    <!-- Fog on the way at 0 °C or under, the state engine's freezing fog (12 Dec 2026): since that day fog comes before the night's frost in the sentence, and a freezing one keeps the frost said in its own words. -->
+    <string name="headline_fog_freezing">Freezing fog around %1$s</string>
     <!-- The day's possible storm (Fase 17.5): the cards' brief form, one part of the day or «today». Never «Thunderstorms possible», which is the word of a storm-coded hour (1095). «Storms» and not «thunderstorms», as the full clause has it, because this form exists to fit one line: «Chance of thunderstorms in the afternoon.» is 264 dp at 14 sp, over the 247 dp a 360 dp phone's notification gives a line; «Chance of storms…» is 216, the Italian 223 (20 nov 2026). -->
     <string name="headline_storm_brief">Chance of storms %1$s</string>
     <string name="headline_storm_brief_today">Chance of storms today</string>
@@ -374,6 +376,8 @@
     <string name="storm_possible">a chance of thunderstorms</string>
     <!-- The morning's ground frost (Fase 19.3): the open day's last clause, tomorrow only, where the rule is measured. -->
     <string name="open_day_frost">ground frost in the morning</string>
+    <!-- The same clause when the night's air freezes too (12 Dec 2026): the word the hero («Frost tonight») and the evening summary («Freezing: ice on the glass by morning») use for that night. -->
+    <string name="open_day_freeze">frost in the morning</string>
     <string name="day_fact_rain">%1$s of rain</string>
     <string name="day_fact_snow">%1$s of snow</string>
     <string name="day_fact_gust">Gusts up to %1$s</string>

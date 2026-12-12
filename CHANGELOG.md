@@ -51,7 +51,8 @@ sections are a normal size and live here alone.
   second half, «Dry for the next 7 days, ground frost tonight» (in Italian «Asciutto per i
   prossimi 7 giorni, brina stanotte»), where it used to repeat tomorrow's range; and the evening
   summary's night line says «Ground frost: possibly on the car by morning», and tomorrow's row on
-  the week ends its sentence with «ground frost in the morning». On the morning itself the
+  the week ends its sentence with «ground frost in the morning», or «frost in the morning» when
+  the air itself freezes, the word the rest of the app uses for that night. On the morning itself the
   sentence opens with it, until the frost is over, and goes on with how the day changes or, when
   it does not, with the next rain, or the high when no rain is coming: «Ground frost this
   morning, mostly clear from the afternoon» («Brina stamattina, quasi sereno dal pomeriggio»),
@@ -63,7 +64,8 @@ sections are a normal size and live here alone.
   silent the moment the air reached zero. The widgets say it as well, after the
   sky's word: «Clear, ground frost tonight», «Clear, ground frost this morning», «Mostly clear,
   frost this morning», «Clear, frost tonight». Fog, wind and rain
-  still come first, and a freezing night still says «Frost tonight, low of −2° around 07:00». Measured
+  still come first, and a freezing night still says «Frost tonight, low of −2° around 07:00», unless
+  fog comes before the frost: then the fog, «Freezing fog around 23:00» when it freezes. Measured
   against the ground of 27 Swiss stations: at the edge of the Po plain the air at zero caught one
   frozen night in four, this rule two in three; on a morning whose air is already at zero, the
   grass was frozen 96 to 98 times in a hundred.

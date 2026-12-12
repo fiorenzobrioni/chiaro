@@ -35,7 +35,8 @@ import com.callbackdev.chiaro.domain.model.HourlyForecast
  *   of such a day is a storm, or the code would have spoken and the field would be empty.
  * - **The morning's ground frost is its very last clause** (Fase 19.3, committente, 2 dic 2026):
  *   «brina al mattino», on tomorrow's row only, where the rule is measured
- *   ([WeekDay.frost]).
+ *   ([WeekDay.frost]); «gelo al mattino» when the night's air freezes too (12 dic 2026,
+ *   [WeekDay.freeze]), the word the hero and the evening summary use for that night.
  * - **Not a closed row**: the caller's to keep (TodayWeek). **Today's row says it too** since
  *   7 dic 2026 (committente; PLANNING, «La frase sulla riga di oggi e la riga della sera
  *   dell'hero»), changing rule 4 of 31 ott 2026: on the hours still ahead and the rest of the
@@ -122,12 +123,14 @@ object OpenDaySentence {
         val frost: Boolean = false,
         val skip: Int = 0,
         val nowCode: Int? = null,
-        val sayNow: Boolean = false
+        val sayNow: Boolean = false,
+        /** The night's air freezes too (12 dic 2026): «gelo al mattino» for [frost]'s «brina». */
+        val freeze: Boolean = false
     )
 
     /** The sentence of a row of the week, as its open segment prints it. */
     fun of(row: WeekDay, timed: Boolean): Sentence? =
-        of(row.forecast.condition.wmoCode, row.hours, timed, row.storm, row.frost)
+        of(row.forecast.condition.wmoCode, row.hours, timed, row.storm, row.frost, row.freeze)
 
     /**
      * The rest of today as the hero says it on a quiet morning (committente, 9 dic 2026;
@@ -172,7 +175,8 @@ object OpenDaySentence {
         day: List<StripHour>,
         timed: Boolean = true,
         storm: List<DayPart> = emptyList(),
-        frost: Boolean = false
+        frost: Boolean = false,
+        freeze: Boolean = false
     ): Sentence? {
         if (day.isEmpty()) return null
         val hours = day.map { it.hour }
@@ -191,7 +195,7 @@ object OpenDaySentence {
         val sky = if (falls.any { it.register == Register.FULL && it.allDay }) emptyList() else sky(dayCode, day)
         val possibleStorm = storm.takeIf { it.isNotEmpty() }?.let { Storm(it, timed) }
         if (sky.isEmpty() && falls.isEmpty() && possibleStorm == null && !frost) return null
-        return Sentence(sky, falls, possibleStorm, frost)
+        return Sentence(sky, falls, possibleStorm, frost, freeze = frost && freeze)
     }
 
     /** How many runs of consecutive hours [wet] makes, by the instant as the ribbon's marks

@@ -4710,7 +4710,9 @@ notification to remove. What changed is **when** they speak:
   and the UV. The two summaries carry the same line when their sentence does not say it. The
   Ministero della Salute's bulletins (three levels, 27 cities) stay out: no open feed per city.
 - **The ground frost is the quiet evening's second half** (Fase 19.3, 1–2 Dec 2026, committente;
-  `docs/STATES.md` §6 and §7): where the air itself freezes the Today sentence keeps the frost
+  `docs/STATES.md` §6 and §7): where the air itself freezes the Today sentence keeps the frost,
+  and since 12 Dec 2026 says the fog on the way first when it comes before the air starts to freeze
+  («Nebbia gelata verso le 23:00» when that fog freezes, which says the frost too)
   (since 9 Dec 2026 «Gelo stanotte, minima −2° verso le 07:00» from the day's peak; since 10 Dec
   2026 «Gelo, più intenso verso le 07:00» in the night the reader is in, where «Gelo verso le
   07:00» read as the hour it starts, and «Gelo domattina, minima −1° verso le 09:00» for a
@@ -4745,7 +4747,8 @@ notification to remove. What changed is **when** they speak:
   vetro dell'auto al mattino» where it said «Notte fredda, cappotto se esci». Never a notification
   of its own: the reader's idea «Ghiaccio domattina» is the bell, and reads the same frost since
   that day. **On the week, tomorrow's row only**: the open day's last clause, «Sereno tutto il
-  giorno, brina al mattino», where the rule is measured; no other row says it. **Never a drawing**: the window widget's glass turned white on those nights for a day
+  giorno, brina al mattino», where the rule is measured, «gelo al mattino» when the night's air
+  freezes too (12 Dec 2026: the word the hero and the summary use); no other row says it. **Never a drawing**: the window widget's glass turned white on those nights for a day
   (19.4), and stopped (committente, 2 Dec 2026): the sentence says it, and the drawing cost more
   code and more of the sky than it told.
 - **A storm possible on the day is a sentence, not a notification** (Fase 17.5, 19 nov 2026,

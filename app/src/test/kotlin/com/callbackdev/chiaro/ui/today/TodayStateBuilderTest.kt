@@ -15,6 +15,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -120,6 +121,16 @@ class TodayStateBuilderTest {
         val content = TodayStateBuilder.build(milan, cold, now, 60, false, null) as TodayUiState.Content
         val frosty = content.week.filter { it.frost }.map { it.forecast.date }
         assertEquals(listOf(date.plusDays(1)), frosty)
+        // A ground frost under an air at +2°: «brina», not the air's frost.
+        assertFalse(content.week.any { it.freeze })
+        // The same night with its air at −1° (12 dic 2026): «gelo al mattino» on that row only.
+        val colder = cold.copy(hourly = cold.hourly.map { it.copy(tempC = -1.0) })
+        val freezing = TodayStateBuilder.build(milan, colder, now, 60, false, null) as TodayUiState.Content
+        assertEquals(listOf(date.plusDays(1)), freezing.week.filter { it.freeze }.map { it.forecast.date })
+        assertEquals(
+            listOf(date.plusDays(1)),
+            freezing.week.filter { it.frost && it.freeze }.map { it.forecast.date }
+        )
     }
 
     @Test

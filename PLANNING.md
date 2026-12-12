@@ -826,6 +826,17 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   stanotte», sulla «Finestra» «Gelo stanotte», nel riassunto della sera «Gelo stanotte.» (o
   «Prossima pioggia …, gelo stanotte.»). Prima, con l'aria sopra zero, «Gelo stanotte, minima …»
   o «Gelo domattina, …» come oggi. Una sera sotto zero con la nebbia in arrivo: la nebbia.
+- [x] **Da decidere: il gelo della sera sotto la nebbia in arrivo** (qui sotto, «La review di gelo
+  e brina: la parola della settimana e quel che il gelo della sera copre», 12 dic 2026). Misurato:
+  nella pianura padana il gradino «Gelo stanotte» copre la nebbia in arrivo in una sera di gelo su
+  cinque, e la nebbia coperta c'era due volte su tre. Proposta: il gelo dopo la nebbia nella scala.
+  Deciso e fatto lo stesso giorno (qui sotto, «Il gelo dopo la nebbia, e la nebbia gelata»); il gelo
+  resta sopra l'ombrello di domani.
+- [ ] **La nebbia prima del gelo, sul telefono e dal vivo** (qui sotto, «Il gelo dopo la nebbia, e
+  la nebbia gelata», 12 dic 2026): una sera con la nebbia in arrivo e la notte che gela, la frase
+  «Nebbia verso le …» (o «Nebbia gelata verso le …» con l'aria sotto zero) e il gelo su «Stanotte»,
+  sulla riga di domani («gelo al mattino») e nel riassunto della sera; la riga di domani della
+  settimana con «gelo al mattino» dopo una notte di gelo, «brina al mattino» dopo una di brina.
 
 ### Da decidere: se e quando
 
@@ -940,3 +951,126 @@ come sera), quando l'hero passa a «Stanotte … · domani …»; prima la forbi
 la parola del cielo come in ogni pomeriggio sotto zero. La brina resta dal picco (2 dic 2026): lì
 l'aria è sopra zero e il numero non la dice. Il test: una giornata di ghiaccio alle 15:30 tiene la
 forbice, alle 17:30 dice il gelo.
+
+## La review di gelo e brina: la parola della settimana e quel che il gelo della sera copre (committente, 12 dic 2026)
+
+**La richiesta.** Dopo la PR #227 il committente ha chiesto una review di come gelo e brina sono
+«vestiti», se sono un valore aggiunto o rumore che ostacola le altre informazioni, da esperto
+meteo e guardando le altre app; poi: «Sì, apri la PR dopo la #227 con le due correzioni», cioè la
+parola della riga di domani e la misura di quel che il gelo della sera copre.
+
+**La review, in breve** (data al committente in chat; qui le conclusioni). Gelo e brina sono un
+valore aggiunto: nessuna delle app grandi ha una parola o uno stato per la brina con l'aria sopra
+zero, che è proprio il caso che il numero nasconde; i servizi ufficiali avvisano del gelo solo
+nella stagione delle colture (il NWS negli Stati Uniti; MeteoSwiss dal 15 marzo al 31 ottobre,
+sotto i 600 m, «perché d'inverno non è insolito»); il bisogno del parabrezza è reale (FrostGuard,
+Frost Watch, My Cozy Plant esistono per quello). Sono vestiti bene: nessuna notifica propria,
+nessun colore, nessuna icona, nessun numero ripetuto, la brina e il gelo del mattino e della sera
+nella frase tranquilla. D'inverno se ne parla spesso (sull'archivio della brina in almeno un momento
+del giorno il 54% dei giorni in Insubria, il 64% nelle valli, fino a 19–22 giorni di fila): possono
+dirlo spesso solo perché lo dicono sottovoce. Le quattro cose trovate: (1) la riga di domani diceva
+«brina» di una notte di gelo, corretta qui sotto; (2) il gelo della sera nella scala sta sopra la
+nebbia in arrivo e l'ombrello di domani, misurato qui sotto; (3) la sera su Oggi il gelo si legge
+tre volte (la frase, «Stanotte −4°», la riga di domani), da guardare sul telefono; (4) la brina
+detta senza riserve fuori dalla pianura (sull'altopiano giusta una volta su due), lasciata com'è.
+
+**1. «Gelo al mattino» sulla riga di domani.** La riga di domani della settimana chiudeva con
+«brina al mattino» anche quando l'aria della notte gela: sotto un hero che diceva «Gelo stanotte,
+minima −4°» e un riassunto che diceva «Gelo: ghiaccio sui vetri». Ora, quando l'aria della notte
+(dalle 18 alle 10) scende a 0 °C o meno, «gelo al mattino» («frost in the morning»): `WeekDay.
+freeze`, `OpenDaySentence.Sentence.freeze`, la stringa `open_day_freeze`. Il resto non cambia: solo
+la riga di domani, solo le notti in cui la regola della brina scatta.
+
+**2. La misura: quel che il gelo della sera copre.** `tools/analyze_against_metar.py
+--frost-ladder` sull'archivio dell'inverno che c'è già (`tools/measurements/metar-2025-12-01-2026-
+01-31.json.gz`, 26 aeroporti, sette nella pianura padana, la previsione del giorno stesso, i
+METAR; zero chiamate). Letto alle 18:30, 20:30 e 22:30 come lo legge `HeadlineEngine`: il gelo
+detto è l'ora sopra zero e la notte fino alle 10 a 0 °C o meno; la nebbia è quella dei due modelli
+(regola 5), l'ombrello un'ora bagnata al 70% o più, la pioggia possibile al 50%. Fuori le sere in
+cui la scala parla prima del gelo. Pianura padana, dicembre–gennaio:
+
+| ora | sere | «Gelo stanotte» detto | copre qualcosa | nebbia in arrivo | ombrello domani | aria a 0 o meno vista | nebbia coperta, vista | pioggia coperta, vista |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 18:30 | 420 | 122 | 26 | 19 | 10 | 94% | 12/19 | 10/10 |
+| 20:30 | 420 | 98 | 24 | 18 | 10 | 92% | 12/18 | 10/10 |
+| 22:30 | 420 | 76 | 18 | 14 | 8 | 89% | 11/14 | 8/8 |
+
+Altrove in Europa lo stesso verso (alle 20:30 80 sere di gelo, 17 con la nebbia coperta, 10 con
+l'ombrello). Il vento forte e la pioggia possibile di oggi non sono quasi mai sotto il gelo.
+**La lettura**: in una sera di gelo su quattro il gradino copre qualcosa; nella pianura padana in
+una su cinque è la nebbia in arrivo, vista davvero due volte su tre, e in una su dieci l'ombrello
+di domani, con la pioggia arrivata tutte le volte. Il gelo coperto avrebbe altre tre superfici
+(«Stanotte −2°» sull'hero dal tramonto, «gelo al mattino» sulla riga di domani, «Gelo: ghiaccio sui
+vetri» nel riassunto della sera); la nebbia in arrivo nessuna (solo l'icona nella striscia delle
+ore); l'ombrello di domani la riga di domani.
+
+**Proposto, non deciso** (la casella in «Aperto»): nella scala il gelo dopo la nebbia in arrivo.
+L'ombrello di domani resta sotto il gelo: tutti e due hanno un'altra superficie, e il gelo viene
+prima nel tempo (la notte, poi il pomeriggio). Da decidere con il committente.
+
+**Dove sta scritto.** `TodayUiState` (`WeekDay.freeze`), `OpenDaySentence`, `OpenDaySentenceText`, le
+stringhe IT/EN (`open_day_freeze`); `tools/analyze_against_metar.py` (`--frost-ladder`); STATES §7,
+DESIGN §8.1, il CHANGELOG.
+
+**Come è stato verificato.** `OpenDaySentenceTextTest` («Sereno tutto il giorno, gelo al
+mattino»), `TodayStateBuilderTest` (la notte a +2° è «brina», a −1° «gelo», sulla riga di domani
+sola). La misura si rifà con il comando sopra, in pochi secondi.
+
+## Il gelo dopo la nebbia, e la nebbia gelata (committente, 12 dic 2026)
+
+**La richiesta.** «Sì, metti il gelo della sera dopo la nebbia. Ma prima vorrei rivalutare se
+metterlo anche dopo la pioggia di domani. Il fatto che compare nella notifica della sera e in altri
+punti mi fa pensare che forse è meglio spostarla in basso, solo dove non copre niente di più
+importante e più probabile che si avveri. Cosa ne pensi tu onestamente, in qualità di esperto
+meteo? E per la brina pensi si possa dire la stessa cosa?»
+
+**Il gelo dopo la nebbia, fatto.** Nella scala di `HeadlineEngine.headline` la nebbia in arrivo
+(entro dodici ore, mentre adesso non c'è) viene prima del gelo della notte, nella notte in cui si è
+come in quella che viene. Il perché, dalla misura qui sopra: la nebbia è quel che la guida di
+stasera incontra per prima, e nient'altro sulla pagina la dice (solo l'icona nella striscia delle
+ore), dove il gelo ha «Stanotte −2°» sull'hero, «gelo al mattino» sulla riga di domani e «Gelo:
+ghiaccio sui vetri» nel riassunto della sera. **La nebbia gelata col suo nome**: quando l'ora della
+nebbia è a 0 °C o meno (lo stato del motore, codice 48) la frase dice «Nebbia gelata verso le 23:00»
+(«Freezing fog around 23:00»), così il gelo resta detto nelle parole che l'ora ha già: sulla misura,
+7 delle 18 nebbie coperte alle 20:30 nella pianura padana (`--frost-ladder`, la colonna «nebbia
+coperta: gelata»). Nelle altre 11 la nebbia arriva sopra zero e il gelo dopo: la frase dice la
+nebbia, e il gelo sta nelle altre tre superfici.
+
+**Il gelo sopra l'ombrello di domani, il parere dato al committente.** Non lo sposterei sotto. (1)
+Probabilità: il gelo detto è giusto il 92% delle volte (aria osservata a 0 °C o meno nella notte,
+pianura padana alle 20:30); l'ombrello è un'ora bagnata al 70% o più, e le 10 coperte su 10 della
+misura sono un campione piccolo: non è più probabile del gelo. (2) Il tempo per agire: il gelo si
+affronta stasera (coprire il parabrezza, mettere al riparo le piante, decidere di uscire prima),
+mentre la pioggia di domani la frase la dice comunque domattina, in cima alla scala («Ombrello verso
+le 14:00», il gradino 3), e stasera la dicono già la riga di domani della settimana e la riga
+«domani» del riassunto della sera. (3) Importanza: la pioggia riguarda più persone, il gelo è più
+pericoloso (il ghiaccio in strada) e più urgente la sera. Il criterio «solo dove non copre niente di
+più importante e più probabile» è giusto, e con la nebbia è soddisfatto; con l'ombrello di domani no.
+
+**La brina.** Lo stesso criterio la tiene già dove il committente la vuole: «brina stanotte», «Brina
+stamattina», «Gelo stamattina» e «gelo stanotte» sono la frase tranquilla, sotto ogni gradino, e non
+coprono niente (la nebbia, il vento, la pioggia di oggi e di domani vengono prima). È giusto così,
+anche perché la brina è meno sicura del gelo (giusta due volte su tre la sera, tre su quattro il
+mattino in Insubria). Nessun cambio.
+
+**La review della PR #228** (committente, 12 dic 2026, «Fai una review di controllo della PR #228
+prima di mergiare»): un difetto trovato e corretto. La nebbia guarda dodici ore avanti a qualunque
+ora, e messa sempre prima del gelo scavalcava anche il gelo imminente del mattino: alle 07:30, con
+l'aria a +0,5° e −1° alle 08:00, una nebbia alle 18:00 diceva «Nebbia verso le 18:00» al posto di
+«Gelo, più intenso verso le 08:00». **Ora nebbia e gelo sono detti nell'ordine in cui arrivano**,
+la ragione stessa dello spostamento (la nebbia è quel che si incontra prima): la nebbia prima del
+gelo quando arriva entro l'ora in cui l'aria comincia a gelare; la nebbia gelata, che dice anche il
+gelo, entro l'ora più fredda della notte; altrimenti il gelo. Sulla misura (`--frost-ladder`, la
+colonna «nebbia coperta: detta prima»), alle 20:30 nella pianura padana 16 delle 18 nebbie coperte
+sono dette prima; le altre 2 sono nebbie che arrivano con l'aria già sotto zero, e lì resta il gelo.
+I test: la nebbia delle 23:00 prima del gelo che comincia alle 04:00; la nebbia delle 06:00, dopo
+l'inizio del gelo, no; quella delle 03:00 sì; il gelo delle 08:00 del mattino sopra la nebbia delle
+18:00.
+
+**Dove sta scritto.** `HeadlineEngine` (la scala, `Headline.Fog.freezing`), `HeadlineText`, le
+stringhe IT/EN (`headline_fog_freezing`); `tools/analyze_against_metar.py --frost-ladder` (la
+colonna della nebbia gelata e di quella detta prima); STATES §7, DESIGN §8.1, il CHANGELOG.
+
+**Come è stato verificato.** `HeadlineEngineTest` (la nebbia alle 23:00 prima del gelo delle 05:00;
+senza nebbia il gelo come prima; la nebbia a −1°, codice 48, gelata), `FrostTextTest` («Nebbia
+gelata verso le 23:00», «Nebbia verso le 23:00»); la suite intera e il lint.

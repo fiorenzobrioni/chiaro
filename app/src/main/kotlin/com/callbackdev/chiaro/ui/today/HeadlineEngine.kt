@@ -186,8 +186,13 @@ sealed interface Headline {
     ) : Headline
 
 
-    /** Fog on the way inside twelve hours, while it is not foggy now. */
-    data class Fog(val at: LocalDateTime) : Headline
+    /**
+     * Fog on the way inside twelve hours, while it is not foggy now. [freezing] (12 dic 2026) is
+     * that fog at 0 °C or under, the state engine's freezing fog: «Nebbia gelata verso le 23:00».
+     * Since that day a fog that comes before the air starts to freeze is said before the night's
+     * frost, and a freezing fog keeps the frost in the sentence in the words the hour wears.
+     */
+    data class Fog(val at: LocalDateTime, val freezing: Boolean = false) : Headline
 
     /** The wind is strong enough to be the day's fact: the hero has no wind on it.
      * [at] null is now; otherwise the first hour of today (or of the next six) that
@@ -371,7 +376,12 @@ sealed interface Headline {
  * 3b. heat today (14.6, 27 Oct 2026): a feels-like of 32 °C ahead, or under way;
  * 4. frost: the night the reader is in, up to mid-morning, and once the day is behind the night
  *    ahead, up to tomorrow's mid-morning;
- * 5. fog inside twelve hours;
+ * 5. fog inside twelve hours, «Nebbia gelata» at 0 °C or under. Since 12 dic 2026 the two are
+ *    one rung, what comes first first: a fog that comes by the hour the air starts to freeze is
+ *    said before the frost, and a freezing fog, which says the frost too, by the night's coldest
+ *    hour (the review of frost and ground frost: in the Po valley the evening's frost covered fog
+ *    on one frosty evening in five, seen two times in three; PLANNING, «Il gelo dopo la nebbia»);
+ *    a fog that comes later leaves the frost the line;
  * 6. a strong wind now, or later today (24 set 2026, when the rows gained the wind);
  * 7. rain **possible** today — at least half, under the umbrella bar;
  * 8. rain likely **tomorrow**, once the day is behind;
@@ -568,23 +578,36 @@ object HeadlineEngine {
         // today; past them, tonight and tomorrow.
         val later = nightAhead(report, now)
 
+        // Fog on the way, only while it is not foggy now: "Fog" is the hero's own word
+        // for the present, and the sentence is for what comes next. A fog at 0 °C or under says
+        // so, «Nebbia gelata» (12 dic 2026).
+        val fog = if (WmoCode.isFog(current.condition.wmoCode)) null else {
+            val fogEnd = now.plusHours(FOG_LOOKAHEAD_HOURS)
+            ahead.firstOrNull { !it.time.isAfter(fogEnd) && WmoCode.isFog(it.condition.wmoCode) }
+                ?.let { Headline.Fog(at = it.time, freezing = it.condition.wmoCode == WmoCode.RIME_FOG.code) }
+        }
+
         // A night's frost, only as a forecast: if it is freezing now the hero says so, and in the
         // morning the quiet sentence too, «Gelo stamattina» (12 dic 2026, [calm]). The night the
         // reader is in first, to this morning at ten; the night ahead only once the day is behind
         // ([nightAhead]), and then to tomorrow at ten. «Now» is the hero's own number, the
         // `current` block (12 dic 2026), not the row of the hour, up to 59 minutes older: the two
         // part around zero, and the sentence said «Gelo stamattina» under a hero at 1°.
+        var frost: Headline.Frost? = null
+        var frostStarts: LocalDateTime? = null
         if (report.current.tempC > FROST_C) {
             val thisMorning = today.atTime(FROST_UNTIL)
             val tomorrowMorning = today.plusDays(1).atTime(FROST_UNTIL)
+            val inNightRows = ahead.filter { !it.time.isAfter(thisMorning) }
+            val nextNightRows = if (!later) emptyList() else ahead.filter { it.time.isAfter(thisMorning) && !it.time.isAfter(tomorrowMorning) }
             fun frostOf(night: List<HourlyForecast>) = night.minByOrNull { it.tempC }?.takeIf { it.tempC <= FROST_C }
-            val inNight = frostOf(ahead.filter { !it.time.isAfter(thisMorning) })
-            val nextNight = if (!later) null else frostOf(ahead.filter { it.time.isAfter(thisMorning) && !it.time.isAfter(tomorrowMorning) })
+            val inNight = frostOf(inNightRows)
+            val nextNight = frostOf(nextNightRows)
             (inNight ?: nextNight)?.let { coldest ->
                 // «Stanotte» for an hour of the night, the one after the dawn included: a low
                 // the morning brings later (a front at nine) is tomorrow morning's.
                 val tonight = inNight == null && inTheNight(report, coldest, today)
-                return Headline.Frost(
+                frost = Headline.Frost(
                     at = coldest.time,
                     minC = coldest.tempC,
                     tonight = tonight,
@@ -592,15 +615,29 @@ object HeadlineEngine {
                     lowShown = tonightLowC == coldest.tempC,
                     tomorrowMorning = inNight == null && !tonight
                 )
+                frostStarts = (if (inNight != null) inNightRows else nextNightRows).first { it.tempC <= FROST_C }.time
             }
         }
 
-        // Fog on the way, only while it is not foggy now: "Fog" is the hero's own word
-        // for the present, and the sentence is for what comes next.
-        if (!WmoCode.isFog(current.condition.wmoCode)) {
-            val fogEnd = now.plusHours(FOG_LOOKAHEAD_HOURS)
-            ahead.firstOrNull { !it.time.isAfter(fogEnd) && WmoCode.isFog(it.condition.wmoCode) }
-                ?.let { return Headline.Fog(at = it.time) }
+        // The fog and the frost, what comes first first (12 dic 2026, the review of frost and ground
+        // frost; until then the frost always came first). In the Po valley the evening's frost
+        // covered fog on the way on one frosty evening in five, and the fog was seen two times in
+        // three (PLANNING, «Il gelo dopo la nebbia»): fog is what tonight's drive meets, and nothing
+        // else on the page says it, where the frost has the hero's «Stanotte», tomorrow's row and
+        // the evening summary. A freezing fog says the frost too, «Nebbia gelata», and is said
+        // first when it comes by the night's coldest hour. A plain fog that comes once the air
+        // already freezes is not met first, nor a fog at six in the evening over a frost of the
+        // morning the reader is in at eight: the frost keeps the line.
+        val fogAhead = fog
+        val frostAhead = frost
+        when {
+            fogAhead != null && frostAhead != null -> {
+                val fogFirst = !fogAhead.at.isAfter(frostStarts!!) ||
+                    (fogAhead.freezing && !fogAhead.at.isAfter(frostAhead.at))
+                return if (fogFirst) fogAhead else frostAhead
+            }
+            fogAhead != null -> return fogAhead
+            frostAhead != null -> return frostAhead
         }
 
         // The hero has no wind on it, and a gale is the day's fact whatever the sky is

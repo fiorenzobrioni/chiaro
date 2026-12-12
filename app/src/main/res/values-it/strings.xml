@@ -79,6 +79,8 @@
     <string name="headline_heat_tomorrow">Domani caldo: percepiti %1$s verso le %2$s</string>
     <string name="headline_heat_tomorrow_brief">Domani caldo, %1$s</string>
     <string name="headline_fog">Nebbia verso le %1$s</string>
+    <!-- La nebbia in arrivo a 0 °C o meno, la nebbia gelata del motore degli stati (12 dic 2026): dal quel giorno la nebbia viene prima del gelo della notte nella frase, e quando è gelata il gelo resta detto nelle sue parole. -->
+    <string name="headline_fog_freezing">Nebbia gelata verso le %1$s</string>
     <!-- Il temporale possibile del giorno (Fase 17.5): la forma breve delle card, una parte del giorno o «oggi». Mai «Temporali possibili», che è la parola di un'ora con il codice di temporale (1095). -->
     <string name="headline_storm_brief">Possibile temporale %1$s</string>
     <string name="headline_storm_brief_today">Possibile temporale oggi</string>
@@ -362,6 +364,8 @@
     <string name="storm_possible">possibile qualche temporale</string>
     <!-- La brina del mattino (Fase 19.3): l'ultima parte della frase del giorno aperto, solo per domani, dove la regola è misurata. -->
     <string name="open_day_frost">brina al mattino</string>
+    <!-- La stessa clausola quando l'aria della notte gela anch'essa (12 dic 2026): la parola che l'hero («Gelo stanotte») e il riassunto della sera («Gelo: ghiaccio sui vetri») usano per quella notte. -->
+    <string name="open_day_freeze">gelo al mattino</string>
     <string name="day_fact_rain">%1$s di pioggia</string>
     <string name="day_fact_snow">%1$s di neve</string>
     <string name="day_fact_gust">Raffiche fino a %1$s</string>
