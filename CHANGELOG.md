@@ -157,6 +157,11 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **Frost without the hour of the low.** «Frost tonight, low of −2°», «Frost tomorrow morning, low
+  of −1°», «Frost this morning», and in the evening summary «Tonight a low of −4° · Freezing: ice on
+  the glass»: the hour a night is coldest is too uncertain to name, and the sentences no longer say
+  «around 06:00».
+
 - **Fog on the way is said by the part of the day.** «Fog this evening», «Fog tonight», «Freezing
   fog tomorrow morning»: the hour a fog sets in is too uncertain to name, and the sentence no
   longer says «Fog around 23:00».

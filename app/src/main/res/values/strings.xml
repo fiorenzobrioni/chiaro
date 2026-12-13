@@ -102,17 +102,17 @@
          the change: the more dangerous half of the afternoon. -->
     <string name="headline_soon_storm">%1$s, a chance of thunderstorms</string>
     <string name="headline_soon_storm_brief">%1$s, chance of storms</string>
-    <!-- The frost (9 Dec 2026): until the day's peak the night the reader is in, with no word
-         for its night; past the peak the night ahead, «tonight», with its low and the low's
-         hour, or the hour alone from sunset, when the hero prints the low already. The hour is
-         the low's, never the one the frost starts at, and since 10 Dec 2026 the words say so
-         in every form: «Frost around 06:00» read as a start. A front's low past the hour after
-         the dawn is tomorrow morning's, always with its number. -->
-    <string name="headline_frost">Frost, hardest around %1$s</string>
-    <string name="headline_frost_morning">Frost tomorrow morning, low of %1$s around %2$s</string>
+    <!-- The frost (9 Dec 2026): until the day's peak the night the reader is in, «this morning»;
+         past the peak the night ahead, «tonight», with its low, or without it from sunset, when the
+         hero prints the low already. A front's low past the hour after the dawn is tomorrow
+         morning's, always with its number. Without the low's hour since 13 Dec 2026 (the
+         committente): measured, a day ahead it is right within an hour 26% of the time in the Po
+         valley. -->
+    <string name="headline_frost">Frost this morning</string>
+    <string name="headline_frost_morning">Frost tomorrow morning, low of %1$s</string>
     <string name="headline_frost_morning_brief">Frost tomorrow morning, %1$s</string>
-    <string name="headline_frost_tonight">Frost tonight, low of %1$s around %2$s</string>
-    <string name="headline_frost_tonight_hardest">Frost tonight, hardest around %1$s</string>
+    <string name="headline_frost_tonight">Frost tonight, low of %1$s</string>
+    <string name="headline_frost_tonight_hardest">Frost tonight</string>
     <string name="headline_frost_tonight_brief">Frost tonight, %1$s</string>
     <!-- The heat (14.6, 27 Oct 2026): ahead of it, the day's peak feels-like and its hour; in
          it, when it lets up, with the peak while it is still to come; tomorrow's as the last
@@ -1865,7 +1865,7 @@
     <string name="notif_detail_daylight_less_short">%1$d min less light</string>
     <!-- The evening summary\'s own lines: the night between here and tomorrow, then the
          parts of tomorrow worth acting on tonight. -->
-    <string name="notif_detail_night">Tonight a low of %1$s around %2$s · %3$s</string>
+    <string name="notif_detail_night">Tonight a low of %1$s · %2$s</string>
     <string name="notif_detail_night_rain">Rain overnight up to %1$d%%, worst around %2$s</string>
     <string name="notif_detail_tomorrow_rain">Tomorrow rain from %1$s to %2$s, up to %3$d%%</string>
     <string name="notif_detail_tomorrow_rain_from">Tomorrow rain from %1$s on, up to %2$d%%</string>

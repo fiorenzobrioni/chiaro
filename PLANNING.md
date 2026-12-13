@@ -852,12 +852,16 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **Il piano dei punti rimasti della review della frase** (qui sotto, stessa sezione, «Il piano
   dei punti rimasti», quattordici passi). Il 13 dic 2026 fatti o chiusi con la loro misura i passi 1,
   2, 3 per domani, 5, 6, 7, 8, 9, 10, 11, 12b e 13 (qui sotto, «Il piano della review della frase: i
-  passi senza misure nuove» e «… le misure»). Il passo 3 è chiuso lo stesso giorno sui dati del repo (la nebbia per parte del
-  giorno, fatto; l'ora della minima del gelo, proposto senza l'ora). Restano: il 4 (il quarto d'ora al
-  minuto) e il 5 nel nord dell'Europa d'inverno, pronti sul runner (qui sotto, «… la sessione sul
-  runner»: Actions → Measure against METAR, con «sentence_plan», circa 860 chiamate); il 14 (il chip
-  dell'allerta di domani) in una sessione con le immagini dei widget; il 12a («gelo» o «gelata») e
-  l'ora della minima del gelo, scelte del committente.
+  passi senza misure nuove» e «… le misure»); il passo 3 lo stesso giorno sui dati del repo (la
+  nebbia per parte del giorno; il gelo senza l'ora della minima, «Il gelo senza l'ora della minima»).
+  Restano: il 4 (il quarto d'ora al minuto) e il 5 nel nord dell'Europa d'inverno, pronti sul runner
+  («… la sessione sul runner»: Actions → Measure against METAR, con «sentence_plan», circa 860
+  chiamate); il 14 (il chip dell'allerta di domani) in una sessione con le immagini dei widget; il 12a
+  («gelo» o «gelata»), una scelta del committente.
+- [ ] **Il gelo senza l'ora, sul telefono** (qui sotto, «Il gelo senza l'ora della minima», 13 dic
+  2026): una sera di gelo, «Gelo stanotte, minima …» dal picco e «Gelo stanotte» dal tramonto; dopo
+  mezzanotte con l'aria sopra zero «Gelo stamattina»; il riassunto della sera con «Stanotte minima … ·
+  Gelo: …» in una riga o impilata dove le frasi si incontrano; la nebbia in arrivo per parte del giorno.
 
 ### Da decidere: se e quando
 
@@ -1717,3 +1721,39 @@ L'analisi del quarto d'ora provata qui su quarti finti, fatti dall'orario con un
 la tabella e la decisione); quella dei testimoni stampa che manca la loro pioggia finché il runner non
 la porta. Il workflow letto come YAML. `FrostTextTest` (la nebbia per parte del giorno: in serata,
 stanotte, domattina, in mattinata, e sulle card); la suite e il lint prima del commit.
+
+## Il gelo senza l'ora della minima (committente, 13 dic 2026)
+
+**La richiesta.** Sulla proposta della sezione qui sopra («… la sessione sul runner», «Due misure fatte
+qui invece»): «Confermo la tua proposta per il gelo, fallo.» Cambia le forme del 10 dic 2026 (archivio
+21, «La frase del mattino e il gelo della sera», e il registro di quei giorni: «più intenso verso le…»,
+«minima… verso le…»), tenendone la ragione: l'ora detta era quella della minima, mai l'inizio; ora non
+si dice più nessuna delle due.
+
+**La misura** (`analyze_against_metar.py --sentence-plan`, parte 7): le notti d'inverno e d'ottobre con
+la minima prevista a 0 °C o meno, un giorno prima; l'ora della minima giusta entro un'ora il 26% delle
+volte in pianura padana, il 30% in tutto; all'ora detta l'aeroporto era entro 1 °C dalla sua minima il
+50% in pianura padana, il 64% in tutto. Un'ora che regge una volta su due non si dice.
+
+**Fatto.**
+
+- **La frase**: «Gelo stanotte, minima −2°» (dal picco del giorno), «Gelo stanotte» quando l'hero stampa
+  già la minima (dal tramonto), «Gelo domattina, minima −1°» (la minima di un fronte dopo l'alba), e
+  nella notte in cui si è, dopo mezzanotte, **«Gelo stamattina»**: le stesse parole della frase
+  tranquilla quando l'aria gela già. **Una deviazione dalla proposta**: lì era «Gelo fino al mattino»;
+  ma in quel caso adesso non gela ancora (l'aria è sopra zero e gela più avanti nel mattino), e
+  «fino al mattino» direbbe un gelo in corso. Sulle card le forme brevi non cambiano («Gelo stanotte,
+  −2°», «Gelo domattina, −1°»: non avevano l'ora).
+- **La riga della notte del riassunto della sera**: «Stanotte minima −4° · Gelo: ghiaccio sui vetri»,
+  senza «verso le 06:00», in ogni notte: l'ora della minima di una notte qualunque non è più sicura di
+  quella di una notte di gelo. La riga è più corta, e sta in una riga più spesso.
+- `Headline.Frost.at` resta, per l'ordine fra la nebbia e il gelo nella scala.
+
+**Dove sta scritto.** `HeadlineText` (il gelo), `HeadlineEngine` (il commento di `Headline.Frost`),
+`AlertNotifier` (la riga della notte); le stringhe IT/EN (`headline_frost*`, `notif_detail_night`);
+STATES §7, DESIGN §8.1, VISION §3, il CHANGELOG.
+
+**Come è stato verificato.** `FrostTextTest` (le forme in italiano e in inglese, con e senza la minima
+dell'hero, sulle card), `AlertNotifierTest` (il riassunto del mattino che apre col gelo: «Frost this
+morning.» anche quando è il gradino; la sera senza l'ora), la suite intera con `NotificationFitRenderTest`
+(le righe della notte che si impilano dove le frasi si incontrano), il lint.

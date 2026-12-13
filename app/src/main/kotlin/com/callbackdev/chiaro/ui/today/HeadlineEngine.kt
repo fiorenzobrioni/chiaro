@@ -211,19 +211,20 @@ sealed interface Headline {
      * tomorrow at ten, and at 07:54 in Cavenago the sentence said «Gelo verso le 05:00» of the
      * next night, 21 hours away, over the morning's own news and with no word for its day.
      *
-     * [at] is the coldest hour, and is said as the low's hour, never as the frost's start: in
-     * every form the words say so (10 dic 2026, «più intenso verso le…», «minima… verso le…»).
-     * Until then the night the reader is in said «Gelo verso le 06:00», the shape of «Nebbia
-     * verso le…», whose hour is a start: it read as one, and the air was under zero two hours or
-     * more before the hour said on 45% of the times it was said in an Insubrian winter.
-     * [lowShown] is the hero printing that low already, from sunset («Stanotte −2°», [Tonight]):
-     * the sentence then says only when the frost is hardest.
+     * [at] is the coldest hour, for the ladder's order with the fog; **the sentence no longer
+     * says it** (13 dic 2026, the committente): a day ahead, the hour of a frosty night's low is
+     * right within one 26% of the time in the Po valley, 30% in all, and at the hour said the
+     * airport was within 1 °C of its low 50% of the time there (`analyze_against_metar.py
+     * --sentence-plan`, part 7). From 10 dic 2026 it was said as the low's hour, «più intenso
+     * verso le…», «minima… verso le…», where «Gelo verso le 06:00» had read as a start. Now:
+     * «Gelo stanotte, minima −2°», «Gelo domattina, minima −1°», and in the night the reader is
+     * in «Gelo stamattina». [lowShown] is the hero printing that low already, from sunset
+     * («Stanotte −2°», [Tonight]): the sentence then says «Gelo stanotte» alone.
      *
      * [tomorrowMorning] is the night ahead's low past the hour after its dawn, a front's (10 dic
-     * 2026): «Gelo domattina, minima −1° verso le 09:00». It is not the night's, so not
-     * «stanotte», and the hour alone, said at two in the afternoon, named no day; its low is
+     * 2026): «Gelo domattina, minima −1°». It is not the night's, so not «stanotte»; its low is
      * never the hero's «Stanotte», which stops before it, so it is always said. Neither flag is
-     * the night the reader is in: «Gelo, più intenso verso le 06:00».
+     * the night the reader is in: «Gelo stamattina».
      */
     data class Frost(
         val at: LocalDateTime,

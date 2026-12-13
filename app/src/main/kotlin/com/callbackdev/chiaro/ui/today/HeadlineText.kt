@@ -165,25 +165,24 @@ object HeadlineText {
                 Formats.temperature(headline.peakC, units.temperature, locale),
                 t(headline.peakAt)
             )
-            // The frost (9 dic 2026): the night ahead says its night and its low, the low's hour
-            // with it; from sunset the hero prints that low, and the sentence says only when the
-            // frost is hardest. The night the reader is in, after midnight, needs no word for its
-            // night, and its low is the day's on the hero's line: «Gelo, più intenso verso le
-            // 06:00» (10 dic 2026; «Gelo verso le 06:00» read as the hour it starts). A front's
-            // low past the night is tomorrow morning's, always with its number. The cards keep
-            // the night and the number, which the reader dresses and scrapes the car by.
+            // The frost (9 dic 2026): the night ahead says its night and its low; from sunset the hero
+            // prints that low, and the sentence says the night alone. The night the reader is in,
+            // after midnight, is «Gelo stamattina», its low the day's on the hero's line. A front's low
+            // past the night is tomorrow morning's, always with its number. The cards keep the night
+            // and the number, which the reader dresses and scrapes the car by. No hour since 13 dic
+            // 2026 (the committente): the hour of a frosty night's low is right within one 26% of the
+            // time a day ahead in the Po valley (`analyze_against_metar.py --sentence-plan`, part 7).
             is Headline.Frost -> {
                 val low = Formats.temperature(headline.minC, units.temperature, locale)
                 when {
                     headline.tomorrowMorning && brief -> context.getString(R.string.headline_frost_morning_brief, low)
-                    headline.tomorrowMorning -> context.getString(R.string.headline_frost_morning, low, t(headline.at))
-                    !headline.tonight -> context.getString(R.string.headline_frost, t(headline.at))
+                    headline.tomorrowMorning -> context.getString(R.string.headline_frost_morning, low)
+                    !headline.tonight -> context.getString(R.string.headline_frost)
                     brief -> context.getString(R.string.headline_frost_tonight_brief, low)
-                    headline.lowShown -> context.getString(R.string.headline_frost_tonight_hardest, t(headline.at))
-                    else -> context.getString(R.string.headline_frost_tonight, low, t(headline.at))
+                    headline.lowShown -> context.getString(R.string.headline_frost_tonight_hardest)
+                    else -> context.getString(R.string.headline_frost_tonight, low)
                 }
             }
-            // A fog at 0 °C or under says so (12 dic 2026): it comes before the night's frost now.
             // By the part of the day since 13 dic 2026, never the hour: measured, the hour of a fog's
             // onset is right within one 38% of the time in the Po valley.
             is Headline.Fog -> context.getString(

@@ -318,7 +318,9 @@ class AlertNotifierTest {
     fun `the collapsed line is the day's sentence, and the numbers follow it`() {
         post(evening())
         val text = collapsed()
-        assertTrue(text, text.startsWith("Frost tonight, low of -1° around "))
+        assertTrue(text, text.startsWith("Frost tonight, low of -1°"))
+        // No hour of the low since 13 dic 2026.
+        assertTrue(text, " around " !in text)
         assertFalse(text, text.contains("Overcast"))
         val lines = expanded().lines()
         assertEquals(text, lines[0])
@@ -420,9 +422,10 @@ class AlertNotifierTest {
         )
         post(morning, atFive)
         assertTrue(collapsed(), collapsed().startsWith("Frost this morning"))
-        // At +0.6° the same hour is no frost of now: the hour at 0° is a forecast, the ladder's.
+        // At +0.6° the same hour is no frost of now: the hour at 0° is a forecast, the ladder's,
+        // said with no hour since 13 dic 2026 and no second half.
         post(morning, atFive.copy(current = atFive.current.copy(tempC = 0.6)))
-        assertTrue(collapsed(), collapsed().startsWith("Frost, hardest around"))
+        assertEquals("Frost this morning.", collapsed())
     }
 
     /** With no sentence to say (a day the ladder and the quiet day's own sentence have

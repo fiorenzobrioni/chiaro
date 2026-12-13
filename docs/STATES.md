@@ -549,7 +549,13 @@ How the screens say it is §7's.
   counts (10 Dec 2026, `Tonight.inNight`), «Gelo, più intenso verso le…» in the night the
   reader is in, and «Gelo domattina, minima… verso le…» for a front's low later in the morning
   (10 Dec 2026: the hour is the low's, and every form now says so, where «Gelo verso le…» read
-  as the hour the frost starts); `HeadlineEngine`). The day's peak is the first
+  as the hour the frost starts); `HeadlineEngine`). **Since 13 Dec 2026 no form says the low's
+  hour** (the committente, on `analyze_against_metar.py --sentence-plan`, part 7: a day ahead the
+  hour of a frosty night's low is right within one 26% of the time in the Po valley, and the
+  airport is within 1 °C of its low at the hour said 50% of the time there): «Gelo stanotte,
+  minima −2°», «Gelo stanotte» once the hero prints the low, «Gelo domattina, minima −1°», and in
+  the night the reader is in «Gelo stamattina»; the evening summary's night line says «Stanotte
+  minima −4° · Gelo: …». The day's peak is the first
   hour left that prints the whole day's high, the hours gone included (10 Dec 2026): an evening
   hour warmer than now does not put the day ahead again. Where the air does not freeze and the ground does, the frost is no rung of
   the ladder: it is **the second half of the quiet day's sentence, past the day's peak**, in
@@ -715,8 +721,8 @@ How the screens say it is §7's.
     of a fog said within twelve hours is right within an hour 38% of the time in the Po valley
     when it comes, the part 65%, and 56% of the fogs said there do not come in fourteen hours. The
     hour of a frosty night's low is right within an hour 26% of the time a day ahead in the Po
-    valley (the airport within 1 °C of its low at the hour said 50%); the sentence still says it,
-    and the change is proposed (`PLANNING.md`, «… la sessione sul runner»).
+    valley (the airport within 1 °C of its low at the hour said 50%): since the same day, the
+    committente's, no frost sentence and no night line says it (above, «The morning's frost»).
   - **Measured and left as they are** (same command): the umbrella on a three-hour window (two wet
     hours at 50% scores 0.33 against the hour at 70%'s 0.37), the hour a fog lifts (right within an
     hour 52% of the time in the Po valley, so no «Nebbia fino alle…»), the ladder by distance (18

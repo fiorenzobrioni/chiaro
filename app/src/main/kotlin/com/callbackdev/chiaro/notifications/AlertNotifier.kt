@@ -891,10 +891,11 @@ object AlertNotifier {
             // where its air freezes (the review of 2 dic 2026): a low under zero after sunrise is
             // the sentence's «Gelo», and the line, whose low ends at sunrise, must not say «Brina».
             val frost = MorningFrost.night(report.hourly, tomorrow, from = now)?.takeUnless { it.airFreezes } != null
+            // The low without its hour since 13 dic 2026 (the committente): the hour of a night's low
+            // is right within one about a time in three (`analyze_against_metar.py --sentence-plan`).
             fun nightLine(meaning: Int) = context.getString(
                 R.string.notif_detail_night,
                 Formats.temperature(night.lowC, units.temperature, locale),
-                night.lowAt.format(clock),
                 context.getString(meaning)
             )
             // The frost's and the ground frost's shorter form (12 dic 2026), for a row that cannot

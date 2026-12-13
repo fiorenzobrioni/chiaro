@@ -4721,7 +4721,10 @@ notification to remove. What changed is **when** they speak:
   (since 9 Dec 2026 «Gelo stanotte, minima −2° verso le 07:00» from the day's peak; since 10 Dec
   2026 «Gelo, più intenso verso le 07:00» in the night the reader is in, where «Gelo verso le
   07:00» read as the hour it starts, and «Gelo domattina, minima −1° verso le 09:00» for a
-  front's low past the night); where it stays over zero and a clear, calm night freezes the ground, the
+  front's low past the night; since 13 Dec 2026, the committente, without the low's hour, which
+  is right within one 26% of the time a day ahead in the Po valley: «Gelo stanotte, minima −2°»,
+  «Gelo stamattina», «Gelo domattina, minima −1°», and the night line «Stanotte minima −1° ·
+  Gelo: …»); where it stays over zero and a clear, calm night freezes the ground, the
   quiet day's sentence, past the day's peak, says «Asciutto per i prossimi 7 giorni, brina
   stanotte» («Dry for the next 7 days, ground frost tonight») where it said «domani tra 0° e 8°»,
   the week's first row again, and «brina stanotte» also once it is on the ground (until 10 Dec

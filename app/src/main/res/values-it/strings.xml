@@ -96,17 +96,16 @@
          e del cambio: è la metà più pericolosa del pomeriggio. -->
     <string name="headline_soon_storm">%1$s, possibile qualche temporale</string>
     <string name="headline_soon_storm_brief">%1$s, possibile temporale</string>
-    <!-- Il gelo (9 dic 2026): fino al picco del giorno la notte in cui si è, senza parola per la
-         notte; dopo il picco la notte che viene, «stanotte», con la minima e la sua ora, o solo
-         l'ora dal tramonto, quando la minima la scrive già l'hero. L'ora è quella della minima,
-         mai quella in cui comincia a gelare, e dal 10 dic 2026 le parole lo dicono in ogni forma:
-         «Gelo verso le 06:00» si leggeva come un inizio. La minima di un fronte oltre l'ora dopo
-         l'alba è di domattina, sempre con il suo numero. -->
-    <string name="headline_frost">Gelo, più intenso verso le %1$s</string>
-    <string name="headline_frost_morning">Gelo domattina, minima %1$s verso le %2$s</string>
+    <!-- Il gelo (9 dic 2026): fino al picco del giorno la notte in cui si è, «stamattina»; dopo il
+         picco la notte che viene, «stanotte», con la minima, o senza dal tramonto, quando la minima
+         la scrive già l'hero. La minima di un fronte oltre l'ora dopo l'alba è di domattina, sempre
+         con il suo numero. Senza l'ora della minima dal 13 dic 2026 (il committente): misurata, un
+         giorno prima è giusta entro un'ora il 26% delle volte in pianura padana. -->
+    <string name="headline_frost">Gelo stamattina</string>
+    <string name="headline_frost_morning">Gelo domattina, minima %1$s</string>
     <string name="headline_frost_morning_brief">Gelo domattina, %1$s</string>
-    <string name="headline_frost_tonight">Gelo stanotte, minima %1$s verso le %2$s</string>
-    <string name="headline_frost_tonight_hardest">Gelo stanotte, più intenso verso le %1$s</string>
+    <string name="headline_frost_tonight">Gelo stanotte, minima %1$s</string>
+    <string name="headline_frost_tonight_hardest">Gelo stanotte</string>
     <string name="headline_frost_tonight_brief">Gelo stanotte, %1$s</string>
     <!-- Il caldo (14.6, 27 ott 2026): prima, il picco percepito del giorno e la sua ora; dentro,
          fino a quando, con il picco finché deve ancora venire; domani come ultimo gradino. -->
@@ -317,7 +316,7 @@
          prima che qualcuno ci stia dentro, quindi ogni fascia è una decisione di stasera. -->
     <string name="night_meaning_freezing">Gelo: ghiaccio sui vetri al mattino</string>
     <string name="night_meaning_frost">Brina: possibile sul vetro dell\'auto al mattino</string>
-    <!-- Le forme corte delle due righe del gelo (12 dic 2026), per la riga della notte nella notifica della sera quando quella lunga non sta in una riga: la riga dice già la notte, «Stanotte minima 1° verso le 06:00», e la lunga della brina andava a capo a metà frase. -->
+    <!-- Le forme corte delle due righe del gelo (12 dic 2026), per la riga della notte nella notifica della sera quando quella lunga non sta in una riga: la riga dice già la notte, «Stanotte minima 1°», e la lunga della brina andava a capo a metà frase. -->
     <string name="night_meaning_freezing_short">Gelo: ghiaccio sui vetri</string>
     <string name="night_meaning_frost_short">Brina: possibile sul vetro dell\'auto</string>
     <string name="night_meaning_cold">Notte fredda, cappotto se esci</string>
@@ -1805,7 +1804,7 @@
     <string name="notif_detail_daylight_less_short">%1$d min di luce in meno</string>
     <!-- Le righe del riepilogo della sera: la notte che separa da domani, e le parti di
          domani su cui si può già fare qualcosa stasera. -->
-    <string name="notif_detail_night">Stanotte minima %1$s verso le %2$s · %3$s</string>
+    <string name="notif_detail_night">Stanotte minima %1$s · %2$s</string>
     <string name="notif_detail_night_rain">Pioggia stanotte fino a %1$d%%, il peggio verso le %2$s</string>
     <string name="notif_detail_tomorrow_rain">Domani pioggia dalle %1$s alle %2$s, fino a %3$d%%</string>
     <string name="notif_detail_tomorrow_rain_from">Domani pioggia dalle %1$s in poi, fino a %2$d%%</string>

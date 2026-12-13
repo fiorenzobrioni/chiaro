@@ -44,26 +44,28 @@ class FrostTextTest {
     @Test
     fun `the night ahead is tonight's`() {
         val tonight = Headline.Frost(five, -0.4, tonight = true)
-        assertEquals("Gelo stanotte, minima 0° verso le 05:00", text(tonight))
+        assertEquals("Gelo stanotte, minima 0°", text(tonight))
         assertEquals("Gelo stanotte, 0°", text(tonight, brief = true))
     }
 
-    /** From sunset the hero prints «Stanotte 0°»: the sentence says when, not the number again. */
+    /** From sunset the hero prints «Stanotte 0°»: the sentence says the night, not the number again,
+     * and since 13 dic 2026 no hour of the low either. */
     @Test
     fun `a low the hero prints is not said twice`() {
         val shown = Headline.Frost(five, -0.4, tonight = true, lowShown = true)
-        assertEquals("Gelo stanotte, più intenso verso le 05:00", text(shown))
+        assertEquals("Gelo stanotte", text(shown))
         // A card has no hero's night: its brief keeps the number.
         assertEquals("Gelo stanotte, 0°", text(shown, brief = true))
     }
 
-    /** The hour is the low's, and the words say so (10 dic 2026): «Gelo verso le 05:00» read as
-     * the hour the frost starts, as «Nebbia verso le…» is. */
+    /** The night the reader is in, after midnight: «Gelo stamattina» (13 dic 2026). Until then
+     * «Gelo, più intenso verso le 05:00», and the hour of a frosty night's low is right within one
+     * 26% of the time a day ahead in the Po valley. */
     @Test
-    fun `the night the reader is in says when the frost is hardest`() {
+    fun `the night the reader is in is this morning's frost, with no hour`() {
         val now = Headline.Frost(five, -0.4)
-        assertEquals("Gelo, più intenso verso le 05:00", text(now))
-        assertEquals("Gelo, più intenso verso le 05:00", text(now, brief = true))
+        assertEquals("Gelo stamattina", text(now))
+        assertEquals("Gelo stamattina", text(now, brief = true))
     }
 
     /** A front's low past the night (10 dic 2026): tomorrow morning's, and always with its
@@ -71,18 +73,18 @@ class FrostTextTest {
     @Test
     fun `a low past the night is tomorrow morning's`() {
         val nine = Headline.Frost(five.withHour(9), -1.2, tomorrowMorning = true, lowShown = true)
-        assertEquals("Gelo domattina, minima -1° verso le 09:00", text(nine))
+        assertEquals("Gelo domattina, minima -1°", text(nine))
         assertEquals("Gelo domattina, -1°", text(nine, brief = true))
     }
 
     @Test
     @Config(qualifiers = "en")
     fun `in English`() {
-        assertEquals("Frost tonight, low of -2° around 05:00", text(Headline.Frost(five, -2.0, tonight = true)))
-        assertEquals("Frost tonight, hardest around 05:00", text(Headline.Frost(five, -2.0, tonight = true, lowShown = true)))
+        assertEquals("Frost tonight, low of -2°", text(Headline.Frost(five, -2.0, tonight = true)))
+        assertEquals("Frost tonight", text(Headline.Frost(five, -2.0, tonight = true, lowShown = true)))
         assertEquals("Frost tonight, -2°", text(Headline.Frost(five, -2.0, tonight = true), brief = true))
-        assertEquals("Frost, hardest around 05:00", text(Headline.Frost(five, -2.0)))
-        assertEquals("Frost tomorrow morning, low of -2° around 05:00", text(Headline.Frost(five, -2.0, tomorrowMorning = true)))
+        assertEquals("Frost this morning", text(Headline.Frost(five, -2.0)))
+        assertEquals("Frost tomorrow morning, low of -2°", text(Headline.Frost(five, -2.0, tomorrowMorning = true)))
         assertEquals("Frost tomorrow morning, -2°", text(Headline.Frost(five, -2.0, tomorrowMorning = true), brief = true))
     }
 }

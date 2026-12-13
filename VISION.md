@@ -143,8 +143,9 @@ accounts and tracking, that works offline with the last data it managed to fetch
    has yesterday — never a filler. **The day's peak divides it** (committente, 9 Dec 2026): until
    the warmest hour, and never before midday, the line is about today, past both about tonight
    and tomorrow. A frost of the
-   night ahead is said from the peak on, with its night ("Frost tonight, low of 0° around
-   05:00"), never at breakfast 21 hours early; tomorrow's umbrella and heat wait for the peak as
+   night ahead is said from the peak on, with its night ("Frost tonight, low of 0°"; since 13 Dec
+   2026 without the low's hour, which a day ahead is right within one hour a time in four in the
+   Po valley), never at breakfast 21 hours early; tomorrow's umbrella and heat wait for the peak as
    well. A quiet morning whose sky still turns says how, without the stretch the hero already
    shows: "Mostly clear from the afternoon, high of 8° around 13:00"; a widget, which prints no
    word for the sky, says it first: "Cloudy, mostly clear from the afternoon". A morning whose
