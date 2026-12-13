@@ -77,7 +77,10 @@ class HeadlineEngineTest {
                         tempC = hour.tempC,
                         condition = hour.condition,
                         precipChancePct = hour.pct,
-                        cloudCoverPct = 50
+                        cloudCoverPct = 50,
+                        // An amount where something falls, none under a sky (13 dic 2026: the dry
+                        // spell reads the amounts).
+                        precipMm = if (WmoCode.isPrecipitation(hour.condition.wmoCode)) 1.0 else 0.0
                     )
                 }
             )
@@ -1327,6 +1330,16 @@ class HeadlineEngineTest {
         // A yellow for fog is no word on the rain.
         val regionFog = region(regional(WarningLevel.YELLOW, AwarenessHazard.FOG))
         assertEquals(Headline.Calm.Dry.Days(7), HeadlineEngine.calm(week, now, awareness = regionFog)!!.dry)
+    }
+
+    /** 13 dic 2026, measured: the spell is said only when no hour has a measurable amount, at
+     * any chance; a trace at 10% is a drop. */
+    @Test
+    fun `a measurable amount at a low chance is no dry spell`() {
+        val trace = calmReport(warmingDay, clear, clear, clear, clear, clear, clear, clear).let { r ->
+            r.copy(hourly = r.hourly.mapIndexed { i, h -> if (i == 6) h.copy(precipMm = 0.2) else h })
+        }
+        assertNull(HeadlineEngine.calm(trace, now)?.dry)
     }
 
     @Test

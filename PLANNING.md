@@ -850,9 +850,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   domani («Allerta arancione domani · temporali» sulle card); una card che cambia frase fra due sync
   senza aprire l'app (l'allarme del ridisegno), e quel che costa in batteria in una giornata.
 - [ ] **Il piano dei punti rimasti della review della frase** (qui sotto, stessa sezione, «Il piano
-  dei punti rimasti», quattordici passi): da fare uno alla volta, le misure prima di ogni regola
-  nuova; quelli che cambiano una parola di più superfici o una soglia misurata li decide il
-  committente sui numeri.
+  dei punti rimasti», quattordici passi). Il 13 dic 2026 fatti o chiusi con la loro misura i passi 1,
+  2, 3 per domani, 5, 6, 7, 8, 9, 10, 11, 12b e 13 (qui sotto, «Il piano della review della frase: i
+  passi senza misure nuove» e «… le misure»). Restano, con il loro perché: il passo 3 per la nebbia
+  a dodici ore e il minimo di un fronte, il 4 (il quarto d'ora al minuto) e il 5 nel nord dell'Europa
+  d'inverno, tutti e tre sul runner; il 14 (il chip dell'allerta di domani) in una sessione con le
+  immagini dei widget; il 12a («gelo» o «gelata»), una scelta del committente.
 
 ### Da decidere: se e quando
 
@@ -1494,3 +1497,119 @@ Protezione Civile e della regione, e quello per nebbia che non conta; un'ora bag
 un'etichetta di cielo che non è la prossima pioggia; e i casi di prima con l'etichetta di pioggia che
 il mapper scrive sul 10), `WetTextTest`, `SevereTextTest`, `AlertNotifierTest`; la suite intera e il
 lint prima del commit.
+
+## Il piano della review della frase: le misure (committente, 13 dic 2026)
+
+**La richiesta** è quella della sezione qui sopra. Cinque passi del piano affermavano qualcosa di
+nuovo sul tempo e chiedevano una misura: fatte qui, sugli archivi METAR che ci sono (dicembre–gennaio
+2025-26, l'estate 2026, 26 set–25 ott 2026; 26 aeroporti, sette in pianura padana), zero chiamate:
+`python tools/analyze_against_metar.py --sentence-plan tools/measurements/metar-*.json.gz`, venticinque
+secondi. **Il limite, detto**: la previsione è il giorno 1 dell'archivio (le prime ore di ogni corsa,
+cucite insieme), più precisa di quella che la frase legge a dodici ore; le corse dei giorni 1–6 hanno
+la pioggia ma non la probabilità né la visibilità dei testimoni. Le misure confrontano regole fra
+loro, sullo stesso dato.
+
+### 1. L'ombrello sulla finestra (passo 6): la regola resta
+
+Una lettura ogni tre ore, asciutta adesso; l'ombrello detto se la regola trova le sue ore nelle sei
+dopo, visto se l'aeroporto vede cadere qualcosa in quelle ore.
+
+| Tutti gli aeroporti | dette | POD | FAR | Heidke |
+|---|---:|---:|---:|---:|
+| **Oggi: un'ora bagnata al 70%** | 1 130 | 0,26 | 0,10 | **0,37** |
+| Un'ora bagnata al 60% | 1 353 | 0,30 | 0,14 | 0,40 |
+| Due ore bagnate al 50% su tre | 1 008 | 0,23 | 0,10 | 0,33 |
+| Due ore bagnate al 40% su tre | 1 129 | 0,25 | 0,12 | 0,36 |
+| Oggi, o due al 50% su tre | 1 250 | 0,28 | 0,12 | 0,39 |
+
+**La lettura.** La finestra non fa meglio dell'ora: da sola fa peggio in ogni fetta, aggiunta alla
+regola di oggi guadagna 0,02 con due punti di falsi allarmi in più. Abbassare l'ora al 60% guadagna
+0,03 e nel resto d'Italia porta i falsi allarmi dal 13% al 22%; la soglia è anche quella della
+notifica «Pioggia in arrivo». La review (punto 11) aveva torto sul rimedio: la regola resta com'è.
+
+### 2. La nebbia che si alza (passo 9): nessun gradino nuovo
+
+Le mattine (06–09) con la nebbia prevista adesso (regola 5) e vista dall'aeroporto: l'ora in cui la
+previsione smette di dirla, contro quella in cui l'aeroporto smette di vederla, entro dodici ore.
+
+| | nebbia prevista | vista adesso | coppie | l'ora esatta | entro 1 h | entro 2 h | la parte giusta |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Pianura padana | 293 | 100 | 99 | 15% | 52% | 74% | 63% |
+| Resto d'Europa | 353 | 162 | 153 | 36% | 67% | 79% | 76% |
+| Tutti | 672 | 265 | 255 | 28% | 61% | 77% | 71% |
+
+**La lettura.** L'ora entro un'ora è giusta una volta su due in pianura padana, sotto i due terzi
+della frase del giorno aperto: «Nebbia fino alle 11:00» direbbe più di quel che la previsione sa. La
+parte del giorno (71%, 63% in pianura) la dice già la frase del mattino quando il giorno cambia
+(«Quasi sereno dal pomeriggio»). Nessun gradino. Visto per strada: la nebbia prevista adesso al
+mattino è vista dall'aeroporto il 39% delle volte (34% in pianura padana); è lo stato della regola 5,
+fuori da questa frase.
+
+### 3. Il periodo asciutto (passo 5): il criterio stretto
+
+Un giorno senza un'ora da 0,1 mm, per anticipo (0 l'archivio, 1–6 le corse precedenti), quante volte
+era asciutto: pianura padana 93% al giorno 0, 85% al giorno 6; resto d'Italia 93% e 87%; resto
+d'Europa 81% e 67%. «Asciutto per N giorni», detto in un giorno con ogni giorno al suo anticipo:
+
+| | 3 giorni | 5 giorni | 7 giorni |
+|---|---:|---:|---:|
+| Pianura padana | 85% | 81% | 77% |
+| Resto d'Italia | 88% | 86% | 82% |
+| Resto d'Europa | 69% | 58% | 60% |
+| Resto d'Europa, inverno | 49% | 31% | 27% |
+| Tutti | 80% | 74% | 73% |
+
+E al giorno 0, dove l'archivio ha la probabilità: il giorno stretto (nessuna ora da 0,1 mm) è
+asciutto l'88% delle volte, quello del motore (nessuna ora da 0,1 mm al 20%) l'82%; d'inverno 82% e
+73%.
+
+**La decisione.** Il periodo asciutto si dice solo se **nessuna ora ha una quantità misurabile, a
+qualunque probabilità**: il criterio misurato, più stretto di quello di prima (le ore bagnate del
+motore), che lo diceva su un giorno su nove in più e sbagliava di più. In Italia la frase sui sette
+giorni tiene (77–82%). **Il limite, detto**: nel nord dell'Europa d'inverno il secco previsto non
+regge nemmeno a tre giorni, e la pioggia e il codice non bastano a separarlo; con la probabilità
+dell'insieme ai giorni lontani si potrebbe, e gli archivi non l'hanno (resta nel piano, sul runner).
+
+### 4. La scala e la distanza (passo 1): raro, nessun cambio
+
+Su 17 098 mattine (06–09), 1 246 avevano l'ombrello di oggi a sei ore o più; in **18** arrivava prima,
+entro tre ore, la nebbia (9, vista 8 volte), il vento medio da 39 km/h (8; l'archivio non ha le
+raffiche) o il gelo (1). Nessuna in pianura padana. La review (punto 1) dava il caso per strutturale:
+è raro, e una regola per diciotto mattine in sei mesi su ventisei aeroporti è più rumore che valore.
+
+### 5. La pioggia su suolo gelato (passo 2): rara, e il pericolo vero ha già il suo nome
+
+Ore del mattino (04–10) di pioggia (bagnata al 20%, non neve) con l'aria a +2 °C o meno dopo dodici
+ore con un'ora d'aria a 0 °C o meno, d'inverno e d'ottobre: **69** in tutto, 2 in pianura padana. Il
+gelicidio vero (FZRA, FZDZ nel METAR) 7 volte, e le stesse 7 il codice del provider lo prevedeva: è
+il «Maltempo» del gelicidio (regola 2), che la frase dice già. La pioggia con l'aria a 0 °C o meno 9.
+Una proposizione propria non entra; la seconda proposizione della scala (passo 2) resta senza un
+caso che la chieda.
+
+### Che cosa resta del piano, e dove
+
+- **Passo 3, l'ora della nebbia a dodici ore e il minimo di un fronte domattina**: chiedono la
+  previsione a 6–12 ore con la visibilità dei testimoni, che gli archivi non hanno. Sul runner, con
+  le corse precedenti dei testimoni e il peso scritto prima.
+- **Passo 4, il quarto d'ora al minuto**: chiede il quarto d'ora passato della previsione
+  (`minutely_15` dall'archivio di Open-Meteo, se lo serve) e i METAR semiorari: sul runner.
+- **Passo 5, il nord dell'Europa d'inverno**: la probabilità ai giorni lontani (l'API Ensemble o le
+  corse singole), sul runner.
+- **Passo 14, il chip dell'allerta di domani sulle card**: da disegnare sulle card con le immagini
+  dei widget del README, dove il chip ha una larghezza che oggi non si misura; una sessione sua.
+- **Passo 12a, «gelo» o «gelata»**: una scelta del committente; la sezione qui sopra dice perché non
+  lo cambierei.
+- Chiusi qui: i passi 1, 2, 6, 9 (misurati, nessun cambio), 3 per domani, 5, 7, 8, 10, 11, 12b, 13.
+
+### Dove sta scritto
+
+`tools/analyze_against_metar.py` (`--sentence-plan`, `PlanStation`); `HeadlineEngine.calm` (il
+criterio stretto del periodo asciutto); STATES §7; il CHANGELOG. Le immagini del README: la notte
+dice «Umbrella tomorrow in the evening» (passo 3, nella sezione qui sopra), rigenerata e guardata; il
+README dice «Umbrella around 17:00, until about 19:00» dove diceva «clearing after 19:00».
+
+### Come è stato verificato
+
+`HeadlineEngineTest` (una quantità misurabile a una probabilità bassa non è un periodo asciutto; le
+ore di prova hanno ora la loro quantità, un millimetro dove cade qualcosa e zero sotto un cielo); la
+suite intera e il lint; la misura si rifà col comando sopra.

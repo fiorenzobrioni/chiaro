@@ -704,8 +704,18 @@ How the screens say it is §7's.
   - **The wind's number is the run's strongest**, and a wind whose steady speed stays under 39 km/h
     is said by its gusts, «Raffiche fino a 66 km/h».
   - **The next rain is the next day whose label is rain**, the icon of its row; a spell of dry days
-    only when no hour of them has a drop; and neither under an authority's yellow for today's rain
-    (the Protezione Civile's at any hazard, the region's for rain, thunderstorms or floods).
+    only when no hour of it has a measurable amount at any chance; and neither under an authority's
+    yellow for today's rain (the Protezione Civile's at any hazard, the region's for rain,
+    thunderstorms or floods). The spell is measured (`analyze_against_metar.py --sentence-plan`,
+    zero calls): seven days said dry were all dry 77% of the time in the Po valley, 82% in the rest
+    of Italy, 60% in the rest of Europe and 27% in its winter, the known limit; a day said dry this
+    way was dry 88% of the time, 82% with the engine's 20% floor.
+  - **Measured and left as they are** (same command): the umbrella on a three-hour window (two wet
+    hours at 50% scores 0.33 against the hour at 70%'s 0.37), the hour a fog lifts (right within an
+    hour 52% of the time in the Po valley, so no «Nebbia fino alle…»), the ladder by distance (18
+    mornings of 17 098 have a nearer fog, wind or frost under a far umbrella), rain on frozen ground
+    (69 morning hours in a winter and an October, the freezing rain among them already the provider's
+    code, rule 2).
 - **The reader's rules sum the amounts on the same split** (15.10, 29 Oct 2026): the rows carry
   each hour's total and snowfall (interval values, from the slot after the row, as the
   probability), and «the millimetres of rain in the next 6 hours» is the sum of total −

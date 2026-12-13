@@ -1088,13 +1088,18 @@ object HeadlineEngine {
         } else {
             // The next rain is the next day whose label says something falls (13 dic 2026), the
             // icon its row wears: one hour of 0.1 mm at 20% said «Prossima pioggia domani» over a
-            // row whose icon is a sky and whose sentence says «qualche goccia». A spell of days is
-            // said only when no hour of them has a drop, so «asciutto» never stands over a row
-            // that says «qualche goccia» either: with drops and no rain, the spell is unsaid.
+            // row whose icon is a sky and whose sentence says «qualche goccia».
             val laterDays = report.daily.filter { it.date.isAfter(today) }
             val wetDay = laterDays.firstOrNull { WmoCode.isPrecipitation(it.condition.wmoCode) }
             val days = report.daily.count { !it.date.isBefore(today) }
-            val noDrop = hours.none { it.time.toLocalDate().isAfter(today) && it.isWet } &&
+            // A spell of days only when no hour of it has a measurable amount, at any chance (13 dic
+            // 2026, measured: `analyze_against_metar.py --sentence-plan`, «il periodo asciutto»). So
+            // «asciutto» never stands over a row that says «qualche goccia», and the claim is the one
+            // measured: seven days said dry were all dry 77% of the times in the Po valley, 82% in
+            // the rest of Italy, 60% in the rest of Europe (27% in its winter, the known limit);
+            // a day said dry was dry 88% of the times this way, 82% with the engine's 20% floor. An
+            // hour with no amount is not a dry one.
+            val noDrop = hours.all { hour -> hour.precipMm?.let { it < WeatherStateEngine.MEASURABLE_MM - 1e-9 } ?: false } &&
                 laterDays.none { WmoCode.of(it.condition.wmoCode)?.hazard != null }
             when {
                 wetDay != null -> Headline.Calm.Dry.Until(

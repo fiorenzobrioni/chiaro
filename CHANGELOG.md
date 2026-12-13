@@ -166,7 +166,8 @@ sections are a normal size and live here alone.
   «Gusts up to 66 km/h», and the number is the strongest of the windy hours, not the first.
 - **«Next rain» is the next rainy day of the week.** It is the first day whose icon is rain; a day
   with only a few drops no longer counts, and «Dry for the next 7 days» is said only when no hour has
-  a drop and no yellow warning for today's rain or storms is out. A «rain possible» hour below
+  a measurable amount, at any chance, and no yellow warning for today's rain or storms is out: said
+  that way, seven dry days were all dry four times in five in Italy. A «rain possible» hour below
   freezing says «snow possible».
 
 - **The day's sentence says what is under way, and when it ends.** A thunderstorm already on the
