@@ -193,7 +193,8 @@ internal fun NowHeroRow(
                 enabled = model.look.showWarning,
                 headlineShown = sentenceOn,
                 sentenceSlot = true,
-                ownRow = nowRowHasWarningRow(size, scale, sentenceOn)
+                ownRow = nowRowHasWarningRow(size, scale, sentenceOn),
+                headlineIsWarning = content.headline is Headline.Official
             )
             val day = content.week.firstOrNull()?.forecast?.takeIf { model.look.showDayRange }
             val sentenceText = sentence(context, content, model.settings.units)
@@ -538,7 +539,8 @@ internal fun NowWidgetContent(model: WidgetModel, schemes: WidgetSchemes, skyBit
                             enabled = model.look.showWarning,
                             headlineShown = sentenceOn,
                             sentenceSlot = true,
-                            ownRow = nowTallHasWarningRow(hero, scale, stale, sentenceOn)
+                            ownRow = nowTallHasWarningRow(hero, scale, stale, sentenceOn),
+                            headlineIsWarning = content.headline is Headline.Official
                         )
                     )
                 }

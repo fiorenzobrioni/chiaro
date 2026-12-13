@@ -30,6 +30,21 @@
     <string name="headline_severe_snow">Heavy snow around %1$s</string>
     <string name="headline_severe_wind">Gusts up to %1$s around %2$s</string>
     <string name="headline_severe_wind_bare">Strong gusts around %1$s</string>
+    <!-- A storm hour with no measurable rain (1095, 13 Dec 2026): the hour's own word, as its icon
+         and the notification say it, never «Thunderstorm», which is a certainty. -->
+    <string name="headline_severe_thunder_possible">Thunderstorms possible around %1$s</string>
+    <!-- The hazard already under way, the one the hero shows (13 Dec 2026): when it ends, not when
+         it arrives. The hazard's name, then the end («until about …») or, when the twelve-hour
+         window does not see one, where the window ends («until at least …»). -->
+    <string name="headline_severe_now_thunder">Thunderstorm</string>
+    <string name="headline_severe_now_thunder_possible">Thunderstorms possible</string>
+    <string name="headline_severe_now_ice">Freezing rain</string>
+    <string name="headline_severe_now_rain">Heavy rain</string>
+    <string name="headline_severe_now_snow">Heavy snow</string>
+    <string name="headline_severe_until">%1$s until about %2$s</string>
+    <string name="headline_severe_until_at_least">%1$s until at least %2$s</string>
+    <string name="headline_severe_wind_until">Gusts up to %1$s, easing around %2$s</string>
+    <string name="headline_severe_wind_until_at_least">Gusts up to %1$s, still at %2$s</string>
     <string name="headline_wet_soon">Umbrella around %1$s</string>
     <string name="headline_wet_soon_clearing">Umbrella around %1$s, clearing after %2$s</string>
     <string name="headline_snow_soon">Snow around %1$s</string>
@@ -45,6 +60,21 @@
     <!-- Already brief in English; Italian shortens «della giornata» to «del giorno». -->
     <string name="headline_wet_now_brief">Rain for the rest of the day</string>
     <string name="headline_snow_now_brief">Snow for the rest of the day</string>
+    <!-- The rest of the day only when the window reaches midnight (13 Dec 2026); a window that ends
+         tomorrow with the rain still falling says where it ends. -->
+    <string name="headline_wet_now_at_least">Rain until at least %1$s</string>
+    <string name="headline_snow_now_at_least">Snow until at least %1$s</string>
+    <string name="headline_mixed_now_at_least">Rain and snow until at least %1$s</string>
+    <!-- What falls changes before it stops (13 Dec 2026): the rain that turns to snow. The name of
+         what comes, then the hour; under the hero, which says what falls now. -->
+    <string name="headline_falling_rain">Rain</string>
+    <string name="headline_falling_snow">Snow</string>
+    <string name="headline_falling_mixed">Rain and snow</string>
+    <string name="headline_now_turns">%1$s from %2$s</string>
+    <string name="headline_now_turns_stopping">%1$s from %2$s, until about %3$s</string>
+    <string name="headline_now_turns_at_least">%1$s from %2$s, until at least %3$s</string>
+    <string name="headline_soon_turns">%1$s, then %2$s from %3$s</string>
+    <string name="headline_soon_turns_brief">%1$s, then %2$s</string>
     <!-- The sentence looks ahead (9 set 2026): rain possible today, rain likely tomorrow,
          frost tonight, fog on the way, a strong wind now. Tomorrow from the day's peak
          (9 Dec 2026). -->
@@ -1571,6 +1601,9 @@
     <string name="headline_warning_today">%1$s for %2$s, today</string>
     <string name="headline_warning_tomorrow">%1$s for %2$s, tomorrow</string>
     <string name="headline_warning_brief">%1$s · %2$s</string>
+    <!-- Tomorrow's warning on the cards (13 Dec 2026): «tomorrow» after the level, because on a
+         sunny day the card that said «Orange warning · thunderstorms» read as today's. -->
+    <string name="headline_warning_brief_tomorrow">%1$s tomorrow · %2$s</string>
     <string name="warning_clause_first">%1$s for %2$s</string>
     <string name="warning_clause_more">%1$s for %2$s</string>
     <string name="warning_clause_join">", "</string>
@@ -1681,6 +1714,8 @@
     <string name="headline_awareness_today">%1$s: %2$s for %3$s, today</string>
     <string name="headline_awareness_tomorrow">%1$s: %2$s for %3$s, tomorrow</string>
     <string name="headline_awareness_brief">%2$s for %3$s · %1$s</string>
+    <!-- Tomorrow's level on the cards (13 Dec 2026), as the warning's: «tomorrow» after the level. -->
+    <string name="headline_awareness_brief_tomorrow">%2$s tomorrow for %3$s · %1$s</string>
     <string name="notif_channel_awareness_high">Aeronautica Militare: orange and red</string>
     <string name="notif_channel_awareness_yellow">Aeronautica Militare: yellow</string>
     <string name="notif_awareness_collapsed">%1$s, %2$s · Aeronautica Militare</string>

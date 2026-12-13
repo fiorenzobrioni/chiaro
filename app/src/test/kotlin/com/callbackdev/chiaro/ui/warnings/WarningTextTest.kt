@@ -209,10 +209,12 @@ class WarningTextTest {
     }
 
     /** The brief register is the widgets' three lines of fourteen characters: same
-     * level, same hazard, no day (the card has no room and the app screen has it). */
+     * level, same hazard, no «oggi» (the card has no room and the app screen has it). Tomorrow
+     * keeps its day since 13 dic 2026: on a sunny day the card read as today's. */
     @Test
-    fun `the brief register keeps the level and drops the day`() {
+    fun `the brief register keeps the level, drops today and keeps tomorrow`() {
         assertEquals("Allerta arancione · temporali", headline(brief = true, today = true))
+        assertEquals("Allerta arancione domani · temporali", headline(brief = true, today = false))
     }
 
     @Test

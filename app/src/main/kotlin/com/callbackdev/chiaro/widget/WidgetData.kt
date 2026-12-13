@@ -18,6 +18,7 @@ import com.callbackdev.chiaro.domain.sky.SkyJobCatalog
 import com.callbackdev.chiaro.domain.sky.SkyOccurrence
 import com.callbackdev.chiaro.domain.sky.SkyVerdict
 import com.callbackdev.chiaro.domain.sky.SkyVerdictEngine
+import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
 import com.callbackdev.chiaro.ui.sky.SkyStateBuilder
 import com.callbackdev.chiaro.ui.sky.SkyUpcoming
@@ -146,10 +147,7 @@ object WidgetData {
         // sentence: no chip of its own (the committente, 4 dic 2026), because a chip on a
         // card is the place's alert, and a yellow, which is never in the sentence, is never
         // on a card. Read from the store, never fails the card.
-        val awareness = runCatching {
-            val reader = ServiceLocator.awarenessReader(context)
-            reader.state(reader.regionOf(city), reader.feed.first(), now)
-        }.getOrNull()
+        val awareness = awarenessAt(context, city)
         // A card on the position that stays on the place it has weather for while the
         // reader is elsewhere says so on its marker line (20 ott 2026), as the page does.
         // The position is the card's place whether it follows the app there or is pinned to
@@ -160,13 +158,7 @@ object WidgetData {
                 ?.let { reached -> GpsArrival.distanceKm(city, reached) }
         }
         val content = report?.let {
-            (TodayStateBuilder.build(
-                city, it, now, settings.updateFrequencyMin,
-                userRefreshing = false, error = null, warnings = warning,
-                // No quarter-hour sentence on a card that is repainted once a sync.
-                readQuarters = false,
-                awareness = awareness
-            ) as? TodayUiState.Content)?.copy(elsewhereKm = elsewhereKm)
+            contentAt(city, it, now, settings, warning, awareness?.invoke(now))?.copy(elsewhereKm = elsewhereKm)
         }
         return WidgetModel(
             settings = settings,
@@ -213,6 +205,94 @@ object WidgetData {
         is ActiveSource.Gps -> source.lastFix
         ActiveSource.None, null -> null
     }
+
+    /**
+     * The region's level ([load] says why a card reads it), read from the store once and judged
+     * at the instant asked (13 dic 2026: the cards' sentence is read at later instants too,
+     * [sentenceChange]); never fails the card.
+     */
+    private suspend fun awarenessAt(context: Context, city: City): ((Instant) -> PlaceAwareness?)? =
+        runCatching {
+            val reader = ServiceLocator.awarenessReader(context)
+            val region = reader.regionOf(city)
+            val feed = reader.feed.first()
+            return@runCatching { at: Instant -> runCatching { reader.state(region, feed, at) }.getOrNull() }
+        }.getOrNull()
+
+    /** The card's content at [now] over the cached [report]: [TodayStateBuilder]'s own answer. */
+    private fun contentAt(
+        city: City,
+        report: WeatherReport,
+        now: Instant,
+        settings: AppSettings,
+        warning: PlaceWarnings?,
+        awareness: PlaceAwareness?
+    ): TodayUiState.Content? =
+        TodayStateBuilder.build(
+            city, report, now, settings.updateFrequencyMin,
+            userRefreshing = false, error = null, warnings = warning,
+            // No quarter-hour sentence on a card that is repainted once a sync.
+            readQuarters = false,
+            awareness = awareness
+        ) as? TodayUiState.Content
+
+    /**
+     * When the sentence [appWidgetId] prints changes next on the report it already has, inside
+     * [SentenceHorizon] from [now]; null when it does not (13 dic 2026, the review of the day's
+     * sentence). A card is repainted when a sync lands, an hour apart by default and two at the
+     * most, and in between its sentence stood still while the clock moved: «Pioggia fino alle
+     * 15:00 circa» at half past four, «Ombrello verso le 14:00» in the rain, «Possibile temporale
+     * nel pomeriggio» at seven. The cards' sentence and their weather line are read at the
+     * quarters ahead as they would be drawn then — the same report, the hours gone trimmed, the
+     * forecast for now in a block grown old — and the first quarter that reads otherwise is
+     * narrowed to its minute. Nothing is fetched: what the card will say then is what the cache
+     * already says.
+     */
+    suspend fun sentenceChange(context: Context, appWidgetId: Int, now: Instant): Instant? {
+        val settings = ServiceLocator.settingsStore(context).settings.first()
+        val pinned = pinnedCity(context, appWidgetId)
+        val city = pinned ?: activeCity(activeSource(context)) ?: return null
+        val report = ServiceLocator.weatherRepository(context).cachedReport(city) ?: return null
+        val warning = runCatching { ServiceLocator.warningReader(context).graded(city) }.getOrNull()
+        val awareness = awarenessAt(context, city)
+        val units = settings.units
+        fun said(at: Instant): Pair<String?, String?>? =
+            contentAt(city, report, at, settings, warning, awareness?.invoke(at))
+                ?.let { sentence(context, it, units) to headline(context, it, units) }
+        return firstChange(now, SentenceHorizon, SentenceStep, ::said)
+    }
+
+    /**
+     * The first instant after [now], to the minute, at which [said] reads otherwise than at
+     * [now]: stepped by [step] up to [horizon], then narrowed by halves inside the step that
+     * changed. Null when nothing changes inside the horizon. Pure, for the test.
+     */
+    internal fun <T> firstChange(now: Instant, horizon: Duration, step: Duration, said: (Instant) -> T): Instant? {
+        val first = said(now)
+        var before = now
+        var at = now.plus(step)
+        val end = now.plus(horizon)
+        while (!at.isAfter(end)) {
+            if (said(at) != first) {
+                var low = before
+                var high = at
+                while (Duration.between(low, high) > Duration.ofMinutes(1)) {
+                    val middle = low.plus(Duration.between(low, high).dividedBy(2))
+                    if (said(middle) != first) high = middle else low = middle
+                }
+                return high
+            }
+            before = at
+            at = at.plus(step)
+        }
+        return null
+    }
+
+    /** How far ahead the cards' sentence is read: past it a sync has landed, at two hours. */
+    internal val SentenceHorizon: Duration = Duration.ofHours(3)
+
+    /** The quarters the cards' sentence is read at before it is narrowed to the minute. */
+    internal val SentenceStep: Duration = Duration.ofMinutes(15)
 
     /**
      * The subscribed moments in front of the reader, judged — [SkyUpcoming]'s own

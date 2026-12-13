@@ -237,6 +237,8 @@ class AwarenessTextTest {
         // The brief one, for the cards (20.4), drops the day and puts the region last, so a
         // card too narrow for it cuts the region and keeps what the level is for.
         assertEquals("Livello arancione per vento · Lombardia", headline(ORANGE, today = true, brief = true))
+        // Tomorrow keeps its day on the cards (13 dic 2026), as the alert's does.
+        assertEquals("Livello arancione domani per vento · Lombardia", headline(ORANGE, today = false, brief = true))
     }
 
     @Test

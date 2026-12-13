@@ -157,6 +157,26 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **The day's sentence says what is under way, and when it ends.** A thunderstorm already on the
+  hero no longer reads as one arriving at the next hour: «Thunderstorm until about 16:00», and
+  likewise heavy rain, heavy snow, freezing rain and a gale («Gusts up to 92 km/h, easing around
+  18:00»). A storm hour with no rain is said as the strip and the notification say it,
+  «Thunderstorms possible around 15:00», never as a certain storm. «Rain for the rest of the day»
+  only when the rain lasts to midnight; an afternoon rain that outlasts the twelve hours ahead says
+  «Rain until at least 02:00», and a rain at night that stops at four in the afternoon says so.
+- **Rain that turns to snow is said.** When what falls changes before it stops, the sentence says
+  the change and its hour: «Snow from 17:00, until about 22:00» under a hero that says «Rain»,
+  «Umbrella around 14:00, then snow from 18:00», and the other way round. Until now it said «Rain
+  should stop around 22:00» over five hours of snow.
+- **Tomorrow's warning waits for today's storm, and says «tomorrow» on the widgets.** An orange or
+  red warning for tomorrow no longer takes the sentence from a thunderstorm forecast for this
+  afternoon, nor from the region's level for today; on the widgets it reads «Orange warning
+  tomorrow · thunderstorms» instead of a line that looked like today's, and when the sentence says
+  today's storm the warning's chip keeps a line of its own where the card has one.
+- **The widgets keep their sentence true between two updates.** A card used to keep «Rain until
+  about 15:00» until the next sync, up to two hours later. It now repaints from the data it already
+  has when its sentence would change: no download, and an alarm that never wakes the phone.
+
 - **The weather icons are Chiaro's own.** Every drawing of the weather is new: the sky of an
   hour and of a day, the marks of wind, humidity, pressure, UV and pollens, the moments of the
   Sky page and the phases of the moon, on the screens, the widgets and the notifications. Full

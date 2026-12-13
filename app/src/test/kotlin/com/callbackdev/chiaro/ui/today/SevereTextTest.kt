@@ -61,4 +61,37 @@ class SevereTextTest {
             text(Headline.Severe(AlertEngine.SevereBucket.THUNDER, midnight))
         )
     }
+
+    /** 13 dic 2026: a storm hour with no rain in the word its icon and the notification use. */
+    @Test
+    fun `a storm hour with no rain is said as possible`() {
+        val possible = Headline.Severe(AlertEngine.SevereBucket.THUNDER, midnight, possible = true)
+        assertEquals("Temporali possibili verso le 00:00", text(possible))
+        assertEquals("Temporali possibili verso le 00:00", text(possible, brief = true))
+    }
+
+    /** 13 dic 2026: a hazard under way says when it ends, in both registers. */
+    @Test
+    fun `a hazard under way says when it ends, or where the window does`() {
+        val storm = Headline.Severe(AlertEngine.SevereBucket.THUNDER, midnight, ongoing = true)
+        assertEquals("Temporale fino alle 00:00 circa", text(storm))
+        assertEquals("Temporale fino alle 00:00 circa", text(storm, brief = true))
+        assertEquals("Temporale almeno fino alle 00:00", text(storm.copy(lasting = true)))
+        assertEquals("Temporali possibili fino alle 00:00 circa", text(storm.copy(possible = true)))
+        assertEquals(
+            "Pioggia forte fino alle 00:00 circa",
+            text(Headline.Severe(AlertEngine.SevereBucket.RAIN, midnight, ongoing = true))
+        )
+        assertEquals(
+            "Neve fitta almeno fino alle 00:00",
+            text(Headline.Severe(AlertEngine.SevereBucket.SNOW, midnight, ongoing = true, lasting = true))
+        )
+        assertEquals(
+            "Pioggia gelata fino alle 00:00 circa",
+            text(Headline.Severe(AlertEngine.SevereBucket.ICE, midnight, ongoing = true))
+        )
+        val gale = Headline.Severe(AlertEngine.SevereBucket.WIND, midnight, gustKph = 92.0, ongoing = true)
+        assertEquals("Raffiche fino a 92 km/h, in calo verso le 00:00", text(gale))
+        assertEquals("Raffiche fino a 92 km/h, ancora alle 00:00", text(gale.copy(lasting = true)))
+    }
 }

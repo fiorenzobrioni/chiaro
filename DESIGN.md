@@ -4140,6 +4140,10 @@ all five cards). The day's sentence in its brief register IS the orange and the 
 («Allerta arancione · temporali»), so where that sentence is on the card there is no chip;
 where it is not — the reader turned it off, or the arc's hero is showing the next light
 moment instead — the chip takes the sentence's place and the card grows by nothing.
+Since 13 dic 2026 **tomorrow's** orange or red comes after today's severe hour and the region's
+level of today, and keeps its day on the card («Allerta arancione domani · temporali»): a card
+whose sentence says «Temporale verso le 16:00» is not saying the warning, and the chip takes a
+line of its own where the form has one, never the storm's place (`headlineIsWarning`).
 **Yellow is never in the sentence** and needs a line of its own, so it appears only where
 the form has one to spare: the Now widget wide and tall, the Today widget's hero row under
 the sentence, the window's picture (its top-left corner, over the sky). Never on a form with one line — the Now widget's
@@ -4345,7 +4349,8 @@ says "Nessun fenomeno intenso segnalato per la regione." in place of the list.
   per vento, oggi"). The preposition is avoided on purpose: "in Lombardia" is "nel Lazio" and
   "nelle Marche".
 - **On the widgets** (20.4, 4 dic 2026, the committente): the same step, in the brief register,
-  which drops the day and puts the region **last**: "Livello arancione per temporali e vento ·
+  which drops «oggi» (tomorrow keeps its day since 13 dic 2026, "Livello arancione domani per
+  vento · Lombardia") and puts the region **last**: "Livello arancione per temporali e vento ·
   Emilia-Romagna", the alert's own shape ("Allerta arancione · temporali") with "Livello" where
   the alert says "Allerta". Drawn on the reference cards with the region first, the four-by-one
   "In parole" gave the region its first line and cut the second on "per t…": whose level, and

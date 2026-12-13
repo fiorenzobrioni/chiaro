@@ -36,6 +36,7 @@ import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.format.LocalClock
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
+import com.callbackdev.chiaro.ui.today.Headline
 import com.callbackdev.chiaro.ui.today.StripHour
 import com.callbackdev.chiaro.ui.today.TodayUiState
 import com.callbackdev.chiaro.ui.today.WeatherText
@@ -246,7 +247,8 @@ private fun RowContent(
         enabled = model.look.showWarning,
         headlineShown = sentenceOn,
         sentenceSlot = true,
-        ownRow = textRowHasFactLine(size, scale, sentenceOn)
+        ownRow = textRowHasFactLine(size, scale, sentenceOn),
+        headlineIsWarning = content.headline is Headline.Official
     )
     val sentenceText = sentence(context, content, model.settings.units)
     val plan = textRowPlan(
@@ -365,7 +367,8 @@ private fun StackContent(
         enabled = model.look.showWarning,
         headlineShown = sentenceOn,
         sentenceSlot = true,
-        ownRow = textStackHasFactLine(size, scale, content.marked, sentenceOn)
+        ownRow = textStackHasFactLine(size, scale, content.marked, sentenceOn),
+        headlineIsWarning = content.headline is Headline.Official
     )
     val later = laterHours(content.strip, content.now)
     val plan = textStackPlan(
@@ -466,7 +469,8 @@ private fun PanelContent(
         enabled = model.look.showWarning,
         headlineShown = sentenceOn,
         sentenceSlot = true,
-        ownRow = textPanelHasFactLine(size, scale, sentenceOn)
+        ownRow = textPanelHasFactLine(size, scale, sentenceOn),
+        headlineIsWarning = content.headline is Headline.Official
     )
     val later = laterHours(content.strip, content.now)
     val sentenceText = sentence(context, content, model.settings.units)

@@ -38,9 +38,18 @@ leggono la regola dell'app, la variante che chiede il suolo gelato in quelle ste
 tre ore prima dell'alba), e tre forme piu' rigide (k = 5, due ore di fila, l'aria vicina alla
 rugiada), anche sulle sole notti in cui la previsione tiene l'aria sopra zero: quelle della brina.
 
+**La brina e l'umidita'** (`--brina`, 13 dic 2026, PLANNING «La frase del giorno dopo la review»):
+la parola «brina» promette ghiaccio posato, e il ghiaccio si posa solo se il suolo scende sotto il
+punto di brina dell'aria. Sulle notti della brina (l'aria prevista sopra zero tutta la notte) si
+legge la regola dell'app contro la stessa regola con la condizione di deposito nella stessa ora:
+il suolo stimato (`t2 - 6 * sereno * calmo`) non piu' di `d` gradi sopra il punto di brina della
+rugiada prevista (Magnus, sull'acqua e sul ghiaccio), con `d` da 0 a 6. I bersagli: A, e B con la
+tolleranza di 0 e di 1 °C (B0, B1), che e' il bersaglio giusto per la parola.
+
     python tools/analyze_frost.py
     python tools/analyze_frost.py tools/measurements/frost-2025-10-01-2026-11-30.json.gz
     python tools/analyze_frost.py --morning
+    python tools/analyze_frost.py --brina
 """
 
 import argparse
@@ -378,6 +387,77 @@ def morning(document):
         print()
 
 
+def frost_point(td):
+    """The frost point (°C) of air whose dew point over water is [td]: Magnus's vapour pressure
+    over water (WMO, 6.112 hPa, 17.62, 243.12) solved over ice (22.46, 272.62)."""
+    e = 6.112 * math.exp(17.62 * td / (243.12 + td))
+    x = math.log(e / 6.112)
+    return 272.62 * x / (22.46 - x)
+
+
+def deposition(gap=None):
+    """The app's rule (k = 6, calm at 12 km/h) with, when [gap] is given, the ground estimate no
+    more than [gap] degrees over the frost point of the forecast dew point in the same hour."""
+    def rule(fc, hours):
+        t2, cc, wind, td = fc["t2"], fc["cc"], fc["wind"], fc["td"]
+        if sum(t2[i] is not None for i in hours) < COVERAGE * len(hours):
+            return None
+        for i in hours:
+            if t2[i] is None:
+                continue
+            calm = wind[i] is not None and wind[i] <= 12
+            clear = 0.0 if cc[i] is None else 1 - cc[i] / 100
+            ground = t2[i] - (6 * clear if calm else 0)
+            if ground > 0:
+                continue
+            # A missing dew point is no dry air: the hour keeps the app's rule.
+            if gap is not None and t2[i] > 0 and td[i] is not None and ground > frost_point(td[i]) + gap:
+                continue
+            return True
+        return False
+    return rule
+
+
+def brina(document):
+    """The app's rule against the same with the deposition test, on the brina's nights (`--brina`)."""
+    rules = [("regola dell'app", deposition())] + [(f"suolo <= brina + {d}", deposition(d)) for d in range(0, 7)]
+    print("## La brina e l'umidita': solo le notti della brina (l'aria prevista sopra zero)\n")
+    print("| fetta | periodo | anticipo | regola | bersaglio | notti | viste | dette | colpite | "
+          "POD | FAR | CSI | HSS | bias |")
+    print("|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for name, parts in SLICES:
+        for p, period_name in enumerate(PERIOD_NAMES):
+            for lead in ("day0", "day1"):
+                for label, rule in rules:
+                    tables = {"A": Table(), "B0": Table(), "B1": Table()}
+                    for station in document["stations"]:
+                        if station["slice"] not in parts:
+                            continue
+                        period = station["periods"][p]
+                        fc = period.get(lead) or {}
+                        if not fc.get("t2") or not fc.get("td"):
+                            continue
+                        obs = period["obs"]
+                        for _, hours in nights(period):
+                            if any(fc["t2"][i] is not None and fc["t2"][i] <= 0 for i in hours):
+                                continue
+                            if not covered(obs["t5_min"], hours) or not covered(obs["td"], hours):
+                                continue
+                            said = rule(fc, hours)
+                            if said is None:
+                                continue
+                            t5, td = obs["t5_min"], obs["td"]
+                            frozen = [i for i in hours if t5[i] is not None and t5[i] <= 0]
+                            tables["A"].add(said, bool(frozen))
+                            for key, tolerance in (("B0", 0.0), ("B1", 1.0)):
+                                tables[key].add(said, any(td[i] is not None and td[i] - t5[i] >= -tolerance
+                                                          for i in frozen))
+                    day_name = "giorno 1" if lead == "day0" else "un giorno prima"
+                    for target in ("B1", "B0", "A"):
+                        print(row(f"{name} | {period_name} | {day_name} | {label} | {target}", tables[target]))
+    print()
+
+
 def has_forecasts(document):
     return any(period.get("day0") for station in document["stations"]
                for period in station["periods"])
@@ -393,6 +473,9 @@ def main():
     parser.add_argument("--morning", action="store_true",
                         help="la regola contro la brina del mattino, la variante dell'alba e le "
                              "forme piu' rigide (9 dic 2026)")
+    parser.add_argument("--brina", action="store_true",
+                        help="la regola contro il suolo gelato e saturo, con e senza la condizione "
+                             "di deposito sul punto di brina previsto (13 dic 2026)")
     parser.add_argument("--rule", help="la regola da leggere al posto della scelta della "
                                        "griglia: k,vento (es. 5,12; vento 'any' per nessuna soglia)")
     args = parser.parse_args()
@@ -409,6 +492,9 @@ def main():
 
     if args.morning:
         morning(document)
+        return
+    if args.brina:
+        brina(document)
         return
     base_rates(document)
     if not has_forecasts(document):

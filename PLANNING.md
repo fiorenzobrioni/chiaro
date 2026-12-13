@@ -841,6 +841,18 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   stamattina prima della nebbia che viene dopo», 12 dic 2026): un mattino con l'hero sotto zero e
   la nebbia prevista nel pomeriggio o in serata, «Gelo stamattina, …» fino all'ultima ora gelata e
   poi «Nebbia verso le …»; una nebbia gelata dello stesso mattino, «Nebbia gelata verso le …».
+- [ ] **La frase dopo la review, sul telefono e dal vivo** (qui sotto, «La frase del giorno dopo la
+  review: sei correzioni, la brina misurata, il piano del resto», 13 dic 2026). Un temporale in corso
+  («Temporale fino alle … circa») e uno senza pioggia («Temporali possibili verso le …»); una pioggia
+  del pomeriggio che va oltre la mezzanotte («Pioggia almeno fino alle …»); una pioggia che diventa
+  neve, sull'hero e sulle card; un giorno con l'allerta arancione di domani e un temporale oggi (la
+  frase dice il temporale, il chip l'allerta dove la card ha una riga), e uno di sole con l'allerta di
+  domani («Allerta arancione domani · temporali» sulle card); una card che cambia frase fra due sync
+  senza aprire l'app (l'allarme del ridisegno), e quel che costa in batteria in una giornata.
+- [ ] **Il piano dei punti rimasti della review della frase** (qui sotto, stessa sezione, «Il piano
+  dei punti rimasti», quattordici passi): da fare uno alla volta, le misure prima di ogni regola
+  nuova; quelli che cambiano una parola di più superfici o una soglia misurata li decide il
+  committente sui numeri.
 
 ### Da decidere: se e quando
 
@@ -1151,3 +1163,248 @@ capo mai sul punto) e per uno nuovo: dai 384 dp la riga che dice il gelo o la br
 capo dentro la frase; senza la forma corta fallisce sulla brina, in italiano e in inglese.
 `AlertNotifierTest`, `on a narrow line the evening keeps its frost, not the dry spell` (360 dp al
 130%, grafica nativa, in italiano): «Gelo stanotte.»; senza la correzione «Prossima pioggia sabato.».
+
+## La frase del giorno dopo la review: sei correzioni, la brina misurata, il piano del resto (committente, 13 dic 2026)
+
+**La richiesta.** «Fai una review delle logiche di creazione della frase del giorno nell'hero e dei
+widget. Ragiona come esperto meteo e con l'obiettivo di presentare i dati all'utente in modo
+coerente con la situazione attuale e futura. […] se vedi regole che ritieni sbagliate dimmelo.»
+Sulla review, data in chat in diciannove punti: «Ok, parti con 2, 3, 4, 5, 7 e 18. Vorrei però
+sistemarli tutti e cambiare le regole dove serve. Per i rimanenti prepara un piano dettagliato e li
+sistemiamo successivamente. Nel punto 17 dici che la brina viene da una regola che non considera
+l'umidità: correggi la regola per renderla più corretta. Anche altre regole che hai visto che non
+sono corrette sistemale, per dare valore aggiunto all'app.» Le regole sbagliate che restano sono
+nel piano qui sotto, ciascuna con la sua proposta: quelle che cambiano una regola misurata o una
+parola di più superfici chiedono una misura o una scelta del committente prima di entrare.
+
+**La review, in breve** (le conclusioni; i punti col numero della chat). L'impianto regge: un
+motore senza lingua, la frase vuota come risposta, le soglie misurate, l'adesso dell'hero. Tre
+difetti di fondo: la scala non guarda quanto è lontano un evento (1); la frase dice ore precise
+dove l'app stessa ha misurato che l'ora non regge (8, 9, 10); alcune situazioni in corso o che
+cambiano erano dette male (2, 3, 4, 5, 6). Sulle card la frase restava ferma fino al sync dopo
+(18) e l'allerta di domani perdeva «domani» (7).
+
+### Fatto
+
+1. **Il temporale senza pioggia si dice possibile** (punto 2). Un'ora col codice di temporale e
+   senza pioggia misurabile è lo stato 1095, «Temporali possibili» sull'icona e nella notifica; il
+   gradino del maltempo diceva «Temporale verso le 15:00», una certezza. Ora «Temporali possibili
+   verso le 15:00» («Thunderstorms possible around 15:00»), la parola dell'ora, come la notifica
+   (`Headline.Severe.possible`).
+2. **Il maltempo in corso dice quando finisce** (punto 3). Il gradino leggeva le ore dopo quella
+   in corso, e un temporale che c'era già si annunciava all'ora dopo: «Temporale verso le 15:00»
+   mentre tuonava. Ora, quando l'adesso dell'hero (lo stato del blocco `current` con la sua
+   probabilità, o la sua raffica alla soglia del luogo) è già quel pericolo, la frase dice la
+   prima ora che non lo è: «Temporale fino alle 16:00 circa», «Pioggia forte fino alle…», «Neve
+   fitta…», «Pioggia gelata…», «Raffiche fino a 92 km/h, in calo verso le 18:00»; senza fine nelle
+   dodici ore, dove finisce la finestra: «Temporale almeno fino alle 02:00», «Raffiche fino a
+   92 km/h, ancora alle 02:00». Una forma sola per la pagina e per le card
+   (`Headline.Severe.ongoing`, `lasting`).
+3. **«Per il resto della giornata» solo quando è vero** (punto 4). Voleva dire «nessuna fine nelle
+   dodici ore»: alle 03:00 lo diceva di una pioggia che smetteva alle 16:00. Ora la fine si cerca
+   fino a mezzanotte, o dodici ore se è più lontano; la frase dice il resto della giornata solo di
+   una finestra che arriva a mezzanotte con la pioggia ancora in corso (prima di mezzogiorno), e
+   altrimenti dove finisce: «Pioggia almeno fino alle 02:00» (`Headline.WetNow.atLeastUntil`).
+4. **La pioggia che diventa neve** (punto 5). La fine della pioggia era la prima ora senza niente
+   che cade, e la neve è qualcosa: con pioggia adesso, neve dalle 17 e asciutto alle 22, la frase
+   diceva «La pioggia dovrebbe smettere verso le 22:00». Ora quel che cade si legge su tutto
+   l'episodio, e il cambio si dice dall'ora in cui tiene (due ore bagnate di fila dell'altra
+   fase, o l'ultima dell'episodio; l'ora di pioggia mista fra pioggia e neve è del cambio, e la
+   neve si dice da quando tiene; un'ora di neve fra due di pioggia non è un cambio): «Neve dalle
+   17:00, fino alle 22:00 circa» sotto l'hero che dice «Pioggia»; sulle card «Neve dalle 17:00».
+   L'ombrello lo dice al posto della schiarita: «Ombrello verso le 14:00, poi neve dalle 18:00»,
+   sulle card «Ombrello verso le 14:00, poi neve». Anche al contrario, la neve che diventa pioggia.
+   Nella pianura padana d'inverno è spesso la notizia del giorno (`turnsTo`, `turnsAt`).
+5. **L'allerta di domani dopo il temporale di oggi, e «domani» sulle card** (punto 7). L'allerta
+   arancione o rossa di domani veniva prima di tutto, e in un giorno con un temporale alle 16 la
+   frase parlava di domani. Ora la scala è: l'allerta di oggi; il maltempo del luogo; il livello
+   dell'Aeronautica di oggi; l'allerta di domani; il livello di domani. Cambia l'ordine della Fase
+   11 (archivio 02, «Fase 11 — Allerte ufficiali, primo strato: la Protezione Civile»: l'allerta
+   arancione o rossa prima di tutto) per il solo giorno dopo, e quello del 20.3 (archivio 19, «20.3 —
+   La notifica dei livelli e il gradino nella frase»: il livello dopo l'allerta) per il solo livello
+   di oggi, che ora viene prima dell'allerta di domani.
+   Sulle card la forma breve toglieva il giorno, e in un giorno di sole «Allerta arancione ·
+   temporali» si leggeva come di oggi: ora «Allerta arancione domani · temporali», «Livello
+   arancione domani per vento · Lombardia» («Orange warning tomorrow · thunderstorms»). Il chip
+   dell'allerta sulle card non sparisce più quando la frase dice il temporale di oggi al posto
+   dell'allerta di domani: prende una riga sua dove la forma ce l'ha, mai il posto della frase
+   (`warningSlot`, `headlineIsWarning`).
+6. **Le card ridisegnate quando la frase scade** (punto 18). Le card si ridisegnano al sync, ogni
+   ora di norma e ogni due al più, e in mezzo la frase stava ferma: «Pioggia fino alle 15:00 circa»
+   alle 16:30, «Ombrello verso le 14:00» sotto la pioggia, «Possibile temporale nel pomeriggio»
+   alle 19. Ora, dopo ogni ridisegno, la frase delle card e la riga del meteo della «Finestra» si
+   leggono sulla stessa cache ai quarti d'ora delle tre ore dopo, come sarebbero disegnate allora,
+   e il primo quarto che dice altro si stringe al minuto (`WidgetData.sentenceChange`,
+   `firstChange`); lì si arma **un** allarme, che ridisegna dalla cache (`WidgetSentenceAlarm`,
+   `WidgetSentenceReceiver`). Nessuna richiesta di rete; un allarme `RTC`, che non sveglia il
+   telefono (una schermata spenta non la guarda nessuno, e l'allarme arriva quando torna accesa),
+   inesatto come ogni allarme dell'app, con un codice solo, così il prossimo sostituisce l'ultimo;
+   cancellato quando nessuna card cambierebbe o non ci sono card.
+
+   **Una deviazione che il punto ha portato con sé: il blocco letto in un'ora prima.** Letta in
+   un istante dopo il cambio d'ora, la stessa cache ha il blocco `current` dell'ora prima, finché
+   dopo un'ora non lo sostituisce la previsione per adesso (`CurrentEstimate`). La scala leggeva
+   l'ora in corso come quella del blocco, e il cambio d'ora spostava la frase da solo: «Ombrello
+   verso le 14:00» diventava «verso le 15:00» alle 14:01, la pioggia delle 14 non detta; «Pioggia
+   fino alle 15:00 circa», letta alle 15:00 col blocco delle 14:10, diventava «fino alle 16:00».
+   Ridisegnare allora avrebbe peggiorato la card. Ora, quando il blocco viene da un'ora prima di
+   quella in corso e non è una stima, l'ora in corso resta una previsione come le altre dopo il
+   blocco, e la scala la legge con loro (`HeadlineEngine.afterBlock`). Vale anche per la pagina
+   aperta senza aggiornare (offline, risparmio energetico), con lo stesso motivo.
+
+**Il peso.** Nessuna richiesta nuova e nessuna variabile nuova: le chiamate restano quelle di
+prima (9,1 a scaricamento).
+
+### La brina e l'umidità: misurata, la regola resta (punto 17)
+
+**Il dubbio della review.** La parola «brina» promette ghiaccio posato sul vetro, e il ghiaccio si
+posa solo se il suolo scende sotto il punto di brina dell'aria; la regola (`MorningFrost`: in
+qualche ora `t − 6 × sereno × calma ≤ 0`) non guarda l'umidità, e con l'aria secca il suolo gela
+senza brinare. La review lo dava per un difetto.
+
+**La misura** (`python tools/analyze_frost.py --brina`, l'archivio della brina che c'è già,
+`tools/measurements/frost-2025-10-01-2026-11-30.json.gz`, zero chiamate). Sulle notti della brina
+(l'aria prevista sopra zero tutta la notte) la regola dell'app contro la stessa regola con la
+condizione di deposito nella stessa ora: il suolo stimato non più di `d` gradi sopra il punto di
+brina della rugiada prevista (Magnus sull'acqua e sul ghiaccio), `d` da 0 a 6. Il bersaglio giusto
+per la parola è B, il suolo gelato con la rugiada osservata non più di 1 °C sotto (e B0, con 0 °C).
+Heidke sul bersaglio B, giorno 1:
+
+| Fetta, periodo | La regola dell'app | Deposito, `d` = 0 | `d` = 2 | `d` = 3 |
+|---|---:|---:|---:|---:|
+| Insubria, inverno | 0,45 | 0,42 | 0,45 | 0,45 |
+| Insubria, autunno | 0,44 | 0,35 | 0,40 | 0,44 |
+| Altopiano, inverno | 0,54 | 0,53 | 0,54 | 0,54 |
+| Valli, inverno | 0,48 | 0,39 | 0,47 | 0,48 |
+| Montagna, inverno | 0,41 (bias 1,15) | 0,42 (0,83) | 0,44 (1,04) | 0,43 (1,09) |
+| Montagna, autunno | 0,60 | 0,53 | 0,58 | 0,60 |
+| Pianura e valli, inverno | 0,50 | 0,47 | 0,50 | 0,51 |
+| Pianura e valli, autunno | 0,51 | 0,48 | 0,50 | 0,51 |
+
+**La lettura.** In pianura e nelle valli il suolo gelato è quasi sempre saturo (sulle notti della
+brina: Insubria 255 su 288, altopiano 647 su 662, valli 478 su 494), e la rugiada prevista, che ha
+un suo errore, toglie più notti vere che false: con `d` = 0 la regola peggiora ovunque, da `d` = 3
+in su non cambia quasi niente. Solo in montagna d'inverno, dove l'aria è secca (131 su 169), il
+deposito toglie un po' di brina detta in più (bias da 1,15 a 1,04 con `d` = 2), e d'autunno perde.
+Le false brine della pianura (FAR 0,39 in Insubria d'inverno) vengono dalla copertura e dal vento
+previsti, non dall'umidità. **La regola resta com'è**: il dubbio era giusto in fisica, e la misura
+dice che dove vivono i lettori di Chiaro non conta. Corregge la review, che lo dava per un difetto.
+
+### Dove sta scritto
+
+`HeadlineEngine` (`severe`, `afterBlock`, `clears`, `turn`, la scala, `Headline.Severe`,
+`Headline.WetNow`, `Headline.WetSoon`), `HeadlineText` (`severeUntil`, `wetNow`, l'ombrello, le
+forme brevi delle allerte), `WidgetWarning` (`headlineIsWarning`) e le quattro card che lo
+chiedono, `WidgetData` (`sentenceChange`, `firstChange`, `contentAt`), `WidgetSentenceAlarm` e il
+suo ricevitore nel manifest, `ChiaroWidgets` (`placedIds`, l'allarme dopo ogni ridisegno); le
+stringhe IT/EN; `tools/analyze_frost.py` (`--brina`); STATES §7 e §11, DESIGN §8.13 e §8.13b, il
+CHANGELOG.
+
+### Come è stato verificato
+
+`HeadlineEngineTest` (il temporale senza pioggia; il temporale in corso, che finisce o va oltre la
+finestra; il temporale possibile in corso e quello vero nella corsa; la burrasca in corso con la
+sua raffica più forte; l'allerta di domani dopo il temporale di oggi e dopo il livello di oggi, e
+quella di oggi ancora prima; la pioggia del pomeriggio oltre la finestra, quella del mattino fino a
+mezzanotte, quella della notte che smette alle 16; la pioggia che diventa neve, il nevischio del
+cambio e l'ora di neve che non lo è; l'ombrello e la neve dopo; il blocco letto in un'ora prima),
+`SevereTextTest`, `WetTextTest` (nuovo), `WarningTextTest`, `AwarenessTextTest`,
+`WidgetWarningTest`, `WidgetSentenceChangeTest` (nuovo, il quarto che cambia stretto al minuto);
+la suite intera e il lint. Le immagini del README non cambiano: il mattino di Milano registrato non
+ha né maltempo, né pioggia in corso, né allerte di domani.
+
+### Il piano dei punti rimasti
+
+Un passo per punto, in ordine di quanto la frase mente oggi; ognuno con la sua misura dove afferma
+qualcosa di nuovo sul tempo, con i dati che ci sono già prima di tutto (CLAUDE.md, «Le misure»).
+
+1. **La scala e la distanza nel tempo** (punto 1). Oggi vince il gradino, non l'ora: alle 07:00
+   «Ombrello verso le 22:00» copre la nebbia delle 09:00 e il vento delle 10:00; il principio
+   «prima quel che viene prima» c'è solo fra nebbia e gelo. **Proposta**: i gradini del giorno
+   (ombrello, temporale possibile, caldo, nebbia, gelo, vento, pioggia possibile) in due pesi, il
+   pericolo (nebbia, gelo, vento forte, temporale possibile) e il disagio (ombrello, caldo,
+   pioggia possibile); a parità di peso vince il più vicino, e un pericolo entro tre ore passa
+   davanti a un disagio oltre le sei. **Misura**: `tools/analyze_against_metar.py`, una modalità
+   nuova sugli archivi METAR che ci sono (inverno, estate, ottobre; zero chiamate): quante volte
+   l'ordine nuovo cambia la frase, e quante volte quel che la frase nuova dice si è visto
+   (nebbia, raffiche, pioggia nelle ore dette). **Decide** il committente sui numeri.
+2. **Una seconda proposizione, e le combinazioni** (punto 15). La frase tranquilla ha già due metà;
+   la scala potrebbe dire il primo gradino e, dopo una virgola, il primo di peso diverso che viene
+   prima: «Nebbia fino alle 10:00, ombrello in serata». E una parola propria per le combinazioni
+   che sono un pericolo solo: il gelo della notte e la pioggia all'alba sopra uno zero vicino
+   («Pioggia su suolo gelato al mattino: strade scivolose»), la nebbia che gela (c'è già).
+   **Misura**: quante mattine la pioggia arriva dopo una notte di aria a 0 °C o meno nell'archivio
+   dell'inverno, e quante con ghiaccio riportato nei METAR (FZRA, FZDZ, o pioggia con l'aria a
+   0 °C o meno). **Decide** il committente la forma e lo spazio sulle card, dove una proposizione
+   sola resta.
+3. **L'ora solo dove regge** (punto 8). Le righe della settimana non dicono l'ora perché è giusta
+   il 65% delle volte già domani; la frase dice «Domani ombrello dalle 15:00», «Gelo domattina,
+   minima −1° verso le 09:00», «Nebbia verso le 23:00» a dodici ore. **Proposta**: l'ora entro un
+   anticipo da misurare (atteso intorno alle sei ore), oltre la parte del giorno: «Domani ombrello
+   nel pomeriggio», «Nebbia in serata», «Gelo domattina, minima −1°». **Misura**: sugli archivi
+   METAR, per anticipo in ore, quante volte l'ora detta è giusta entro un'ora per l'ombrello, la
+   nebbia (il suo inizio) e il minimo del gelo; la soglia è dove si scende sotto i due terzi, come
+   per la frase del giorno aperto. Se gli archivi non hanno abbastanza anticipi (sono la
+   previsione del giorno stesso), le corse precedenti di Open-Meteo con il loro peso scritto prima.
+4. **Il quarto d'ora detto al minuto** (punto 9). «Tra circa 20 minuti», «a momenti» vengono da
+   ICON-D2 a 15 minuti, corse ogni tre ore, non da un radar, e non risultano misurati contro le
+   osservazioni. **Proposta**: finché non lo sono, la mezz'ora («verso le 15:30», «entro mezz'ora»)
+   e mai «a momenti». **Misura**: i METAR semiorari degli aeroporti dentro ICON-D2 (l'inizio della
+   pioggia osservata contro il quarto previsto, scarto in minuti per anticipo); il quarto passato
+   della previsione da chiedere all'archivio storico di Open-Meteo, col peso scritto prima.
+5. **«Prossima pioggia» e «Asciutto per N giorni»** (punto 10). Basta un'ora con 0,1 mm al 20% per
+   dire «Prossima pioggia domani», mentre l'icona di domani vuole 1 mm o tre ore; «Asciutto per i
+   prossimi 7 giorni» afferma il secco al settimo giorno su un modello solo. **Proposta**: la
+   prossima pioggia è il primo giorno la cui etichetta è precipitazione (la stessa dell'icona);
+   il periodo asciutto detto fino al quinto giorno, oltre «asciutto almeno fino a venerdì», o il
+   numero tagliato dove la misura dice che la previsione del secco non regge più. **Misura**: le
+   corse precedenti a 4–7 giorni contro la pioggia osservata dei METAR (peso da scrivere prima).
+6. **L'ombrello sulla finestra, non sull'ora** (punto 11). La probabilità di un'ora non è quella di
+   bagnarsi in un pomeriggio; con i rovesci la probabilità oraria resta al 40–60% e la frase scende
+   a «Possibile pioggia», sotto nebbia, gelo e vento. **Proposta**: l'ombrello anche quando in tre
+   ore ce ne sono due bagnate al 50% o più. **Misura**: sugli archivi METAR, per la regola di oggi
+   e per quella nuova, la pioggia osservata nella finestra (POD, FAR, Heidke), per fetta e per
+   stagione; zero chiamate. **Decide** il committente sui numeri.
+7. **Il temporale possibile accanto all'ombrello** (punto 12). Il rischio dei temporali (fulmini,
+   grandine, raffiche) pesa più della pioggia, e oggi l'ombrello lo copre. **Proposta**: quando
+   l'ora dell'ombrello cade in una parte del giorno col temporale possibile, «Ombrello verso le
+   15:00, possibile qualche temporale». Due fatti già misurati, nessuna misura nuova; sulle card
+   la forma breve dell'ombrello.
+8. **Il giallo che la frase contraddice** (punto 13). Il giallo resta fuori dalla scala, ma con
+   un'allerta gialla per temporali o idrogeologica di oggi, o un livello giallo per pioggia o
+   temporali, la frase tranquilla non dice «Asciutto per i prossimi N giorni» né «Quasi sereno dal
+   pomeriggio» da sola: lascia la metà che contraddice il banner sotto di lei. Nessuna misura.
+9. **La nebbia in corso dice quando si alza** (punto 14). La pioggia in corso e il caldo hanno la
+   loro fine, la nebbia no: un mattino padano di nebbia dice solo, se il giorno cambia, «Quasi
+   sereno dal pomeriggio». **Proposta**: un gradino «Nebbia fino alle 11:00», la prima ora che non
+   è nebbia per lo stato dei due modelli, entro dodici ore; «Nebbia per tutta la giornata» quando
+   non si alza. **Misura**: sugli archivi METAR (la visibilità), quante volte la nebbia si alza
+   entro un'ora da quella detta; zero chiamate.
+10. **«Schiarisce dopo le…»** (punto 6). Il criterio è solo la probabilità sotto il 50%, senza lo
+    stato dell'ora, e la parola promette il cielo, non la fine della pioggia. **Proposta**: il
+    criterio della pioggia in corso (`clears`, niente che cade e sotto il 50%) e «smette verso le
+    18:00» («dry after 18:00»). Nessuna misura: un'incoerenza fra due gradini.
+11. **I minori** (punto 16): (a) il vento «fino a» è la raffica della prima ora sopra la soglia,
+    non la più forte della corsa: la più forte, come il maltempo (`peakGust`); (b) «Possibile
+    pioggia» a −4 °C su un'ora di cielo senza quantità: la fase dalla quota neve dell'ora
+    (`snowfallHeightM` contro la quota del luogo) e, dove manca, dall'aria a 1 °C o meno, da
+    misurare sugli archivi METAR (la neve osservata in quelle ore); (c) «Domani ombrello dalle
+    03:00» detto alle 19: «Stanotte ombrello dalle 03:00»; (d) il caldo: i 32 °C del DWD sono
+    sulla sua temperatura percepita (il modello Klima-Michel), non sull'`apparent_temperature` di
+    Open-Meteo, un indice diverso; la soglia resta, il commento e STATES lo dicono, e se il
+    committente vuole una soglia misurata, sugli archivi d'estate contro un indice ricostruito dai
+    METAR (temperatura, umidità, vento).
+12. **Le parole** (punto 17, il resto). (a) «Gelo» a −0,3 °C è enfatico: in italiano meteo è
+    «gelata», debole fino a −2 °C, moderata fino a −5, forte sotto; tocca la frase, le card, le
+    notifiche e le guide, e lo decide il committente. (b) «Vento forte» da 39 km/h è il «vento
+    fresco» della scala Beaufort (6); il «forte» è il 7, da 50 km/h: o la soglia a 50, o la parola
+    «Vento sostenuto» fra 39 e 49. Lo decide il committente.
+13. **Ieri** (regola vista nella review, non numerata in chat). «Massima 12°, 4° più di ieri»
+    confronta con la massima che la storia ha scritto ieri, cioè la previsione di ieri per ieri, non
+    quel che ieri è stato. **Proposta**: lasciare la regola e chiamarla per quel che è nella guida,
+    oppure leggere le ore di ieri della previsione (`past_days=1`), che costa peso: il committente
+    sceglie, col peso scritto.
+14. **Il chip dell'allerta di domani sulle card** (dal punto 7). Il chip dice «Allerta arancione»
+    senza giorno anche quando l'allerta è di domani. **Proposta**: «Domani» davanti al livello, o il
+    chip col bordo e senza riempimento per il giorno dopo; da provare sulle card, dove il chip ha
+    una misura sua. Nessuna misura meteo.

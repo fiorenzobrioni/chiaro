@@ -666,6 +666,28 @@ How the screens say it is §7's.
   verso le…». The notification says what falls, from the hour's own state: «Neve in arrivo»,
   «Pioggia e neve in arrivo»; until then it said «Ombrello… pioggia 80%» over an hour of
   snow, a quarter of the winter's umbrella hours outside Italy (454 of 1 720).
+- **Today's sentence reads the states of the whole spell, and says the one under way** (13 Dec
+  2026, the committente, after the review of the day's sentence; `HeadlineEngine`, `PLANNING.md`,
+  «La frase del giorno dopo la review»). Four rules, no new threshold:
+  - **1095 in its own word.** A storm hour with no measurable rain is «Maltempo» (rule 1), and the
+    sentence says it as the hour's icon and the notification do: «Temporali possibili verso le
+    15:00», never «Temporale», which is a certainty.
+  - **The hazard under way says when it ends.** When the hero's now (the `current` block's state,
+    with its chance, or its gust at the place's bar) is a severe bucket already, the sentence names
+    the first hour after the one under way that is not that bucket: «Temporale fino alle 16:00
+    circa»; with none inside the twelve hours, where they end: «… almeno fino alle 02:00». Until
+    then the hour under way was skipped and a storm in progress was announced at the next hour.
+  - **What falls is read over the spell.** Wet now, the end is the first hour with nothing falling
+    and a chance under half, looked for to midnight or twelve hours, whichever is further, and «for
+    the rest of the day» is said only of a window that reached midnight; otherwise «until at least»
+    where it ends. A change of phase inside the spell, rain to snow or back, is said from the hour
+    it holds: two wet hours of the other phase in a row, or the spell's last; the mixed hour between
+    the two is the change's own, and one hour of snow between two of rain is none. «Neve dalle
+    17:00, fino alle 22:00 circa», «Ombrello verso le 14:00, poi neve dalle 18:00».
+  - **A block read in an earlier hour leaves the hour under way to the forecast.** A cache between
+    two fetches, a card between two syncs: until `CurrentEstimate` replaces the block (an hour on),
+    the hour under way is read as the hours after the block are, so the hour boundary does not move
+    the sentence by itself.
 - **The reader's rules sum the amounts on the same split** (15.10, 29 Oct 2026): the rows carry
   each hour's total and snowfall (interval values, from the slot after the row, as the
   probability), and «the millimetres of rain in the next 6 hours» is the sum of total −
@@ -1396,6 +1418,20 @@ the autumn.
   better either: k = 5 the same score with fewer alarms and fewer frosts (0.54, FAR 0.26, bias
   0.76), two frosty hours in a row better in the autumn and worse in the winter, the air within
   3 °C of its dew point far worse (0.35). The rule stays as it is.
+- **The deposition** (13 Dec 2026, the review of the day's sentence; `tools/analyze_frost.py
+  --brina`, `PLANNING.md`, «La frase del giorno dopo la review»). «Brina» promises ice laid on the
+  glass, which needs the ground under the air's frost point; the rule reads no humidity. Tried on
+  the nights of «brina» (the forecast air over zero all night): the rule with the ground estimate
+  no more than `d` degrees over the frost point of the forecast dew point (Magnus over water and
+  over ice) in the same hour, `d` from 0 to 6, against target B (and B0, the dew point not under
+  the ground). On the plain and the valleys the frozen ground is nearly always a saturated one
+  (Insubria 255 of 288 brina nights, the plateau 647 of 662, the valleys 478 of 494), and the
+  forecast dew point takes away more true nights than false ones: `d` = 0 is worse everywhere
+  (Insubria's winter 0.45 → 0.42, its autumn 0.44 → 0.35, the valleys 0.48 → 0.39), from `d` = 3
+  nothing moves (the plain and valleys 0.50 → 0.51). Only the mountains' dry winter air gains a
+  little (0.41 → 0.44 at `d` = 2, bias 1.15 → 1.04), and their autumn loses (0.60 → 0.58). The
+  false «brina» of the plain comes from the forecast cover and wind, not from the air's moisture.
+  The rule stays as it is.
 
 ## 12. The witnesses
 

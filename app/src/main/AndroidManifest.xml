@@ -138,6 +138,12 @@
                 android:resource="@xml/widget_window_info" />
         </receiver>
 
+        <!-- The cards repainted from the cache when their sentence stops being true
+             (13 Dec 2026): one inexact, non-waking alarm, armed after every repaint. -->
+        <receiver
+            android:name=".widget.WidgetSentenceReceiver"
+            android:exported="false" />
+
         <!-- The one alarm of the sky reminders (Fase 5), plus the boot re-arm.
              exported=false: BOOT_COMPLETED is a protected broadcast the system is
              exempt from the export check for, and our own alarm intent is explicit,

@@ -27,6 +27,21 @@
     <string name="headline_severe_snow">Neve fitta verso le %1$s</string>
     <string name="headline_severe_wind">Raffiche fino a %1$s verso le %2$s</string>
     <string name="headline_severe_wind_bare">Raffiche forti verso le %1$s</string>
+    <!-- Un'ora di temporale senza pioggia misurabile (1095, 13 dic 2026): la parola dell'ora,
+         come la dicono la sua icona e la notifica, mai «Temporale», che è una certezza. -->
+    <string name="headline_severe_thunder_possible">Temporali possibili verso le %1$s</string>
+    <!-- Il pericolo già in corso, quello che l'hero mostra (13 dic 2026): quando finisce, non quando
+         arriva. Il nome del pericolo, poi la fine («fino alle … circa») o, se la finestra di dodici
+         ore non la vede, dove finisce la finestra («almeno fino alle …»). -->
+    <string name="headline_severe_now_thunder">Temporale</string>
+    <string name="headline_severe_now_thunder_possible">Temporali possibili</string>
+    <string name="headline_severe_now_ice">Pioggia gelata</string>
+    <string name="headline_severe_now_rain">Pioggia forte</string>
+    <string name="headline_severe_now_snow">Neve fitta</string>
+    <string name="headline_severe_until">%1$s fino alle %2$s circa</string>
+    <string name="headline_severe_until_at_least">%1$s almeno fino alle %2$s</string>
+    <string name="headline_severe_wind_until">Raffiche fino a %1$s, in calo verso le %2$s</string>
+    <string name="headline_severe_wind_until_at_least">Raffiche fino a %1$s, ancora alle %2$s</string>
     <string name="headline_wet_soon">Ombrello verso le %1$s</string>
     <string name="headline_wet_soon_clearing">Ombrello verso le %1$s, schiarisce dopo le %2$s</string>
     <string name="headline_snow_soon">Neve verso le %1$s</string>
@@ -39,6 +54,21 @@
     <string name="headline_snow_now_stopping_brief">Neve fino alle %1$s circa</string>
     <string name="headline_wet_now_brief">Pioggia per il resto del giorno</string>
     <string name="headline_snow_now_brief">Neve per il resto del giorno</string>
+    <!-- Il resto della giornata solo quando la finestra arriva a mezzanotte (13 dic 2026); una
+         finestra che finisce domani con la pioggia ancora in corso dice dove finisce. -->
+    <string name="headline_wet_now_at_least">Pioggia almeno fino alle %1$s</string>
+    <string name="headline_snow_now_at_least">Neve almeno fino alle %1$s</string>
+    <string name="headline_mixed_now_at_least">Pioggia e neve almeno fino alle %1$s</string>
+    <!-- Quel che cade cambia prima di smettere (13 dic 2026): la pioggia che diventa neve. Il nome
+         di quel che viene, poi l'ora; sotto l'hero, che dice quel che cade adesso. -->
+    <string name="headline_falling_rain">Pioggia</string>
+    <string name="headline_falling_snow">Neve</string>
+    <string name="headline_falling_mixed">Pioggia e neve</string>
+    <string name="headline_now_turns">%1$s dalle %2$s</string>
+    <string name="headline_now_turns_stopping">%1$s dalle %2$s, fino alle %3$s circa</string>
+    <string name="headline_now_turns_at_least">%1$s dalle %2$s, almeno fino alle %3$s</string>
+    <string name="headline_soon_turns">%1$s, poi %2$s dalle %3$s</string>
+    <string name="headline_soon_turns_brief">%1$s, poi %2$s</string>
     <!-- La frase anticipa (9 set 2026): pioggia possibile oggi, pioggia probabile domani,
          gelo stanotte, nebbia in arrivo, vento forte adesso. Domani dal picco del giorno
          (9 dic 2026). -->
@@ -1527,6 +1557,9 @@
     <string name="headline_warning_today">%1$s per %2$s, oggi</string>
     <string name="headline_warning_tomorrow">%1$s per %2$s, domani</string>
     <string name="headline_warning_brief">%1$s · %2$s</string>
+    <!-- L'allerta di domani sulle card (13 dic 2026): «domani» dopo il livello, perché in un giorno di
+         sole la card che diceva «Allerta arancione · temporali» si leggeva come di oggi. -->
+    <string name="headline_warning_brief_tomorrow">%1$s domani · %2$s</string>
     <string name="warning_clause_first">%1$s per %2$s</string>
     <string name="warning_clause_more">%1$s per %2$s</string>
     <string name="warning_clause_join">", "</string>
@@ -1636,6 +1669,8 @@
     <string name="headline_awareness_today">%1$s: %2$s per %3$s, oggi</string>
     <string name="headline_awareness_tomorrow">%1$s: %2$s per %3$s, domani</string>
     <string name="headline_awareness_brief">%2$s per %3$s · %1$s</string>
+    <!-- Il livello di domani sulle card (13 dic 2026), come l'allerta: «domani» dopo il livello. -->
+    <string name="headline_awareness_brief_tomorrow">%2$s domani per %3$s · %1$s</string>
     <string name="notif_channel_awareness_high">Aeronautica Militare: arancione e rosso</string>
     <string name="notif_channel_awareness_yellow">Aeronautica Militare: giallo</string>
     <string name="notif_awareness_collapsed">%1$s, %2$s · Aeronautica Militare</string>

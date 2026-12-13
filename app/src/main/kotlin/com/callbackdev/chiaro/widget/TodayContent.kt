@@ -32,6 +32,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
+import com.callbackdev.chiaro.ui.today.Headline
 import com.callbackdev.chiaro.ui.today.TodayUiState
 
 /**
@@ -70,7 +71,8 @@ private fun TodayContent(
         headlineShown = sentenceOn && wide,
         sentenceSlot = wide,
         ownRow = wide &&
-            todayHasWarningRow(size, fontScale, content.marked, sentenceOn, range != null)
+            todayHasWarningRow(size, fontScale, content.marked, sentenceOn, range != null),
+        headlineIsWarning = content.headline is Headline.Official
     )
     // The rain row appears when any visible hour has something to report — then EVERY
     // cell prints its figure, because a 0% next to an 80% is information (the app

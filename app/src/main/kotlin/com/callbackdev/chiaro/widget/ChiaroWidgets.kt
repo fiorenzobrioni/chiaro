@@ -73,6 +73,12 @@ object ChiaroWidgets {
             else -> null
         }
 
+    /** Every card placed, of every kind: the system's answer, as [updateAll] asks it. */
+    fun placedIds(context: Context): List<Int> {
+        val manager = AppWidgetManager.getInstance(context)
+        return household.flatMap { (receiver, _) -> manager.getAppWidgetIds(ComponentName(context, receiver)).toList() }
+    }
+
     suspend fun updateAll(context: Context) {
         WidgetRefresh.invalidate()
         val appWidgetManager = AppWidgetManager.getInstance(context)
@@ -85,6 +91,8 @@ object ChiaroWidgets {
                     }
                 }
         }
+        // The next time a card's sentence stops being true on this same cache (13 dic 2026).
+        runCatching { WidgetSentenceAlarm.arm(context) }
     }
 
     /** One instance, freshly loaded — the reconfigure flow's "apply now". */

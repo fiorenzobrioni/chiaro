@@ -44,13 +44,18 @@ object HeadlineText {
         return when (headline) {
             null -> null
             // Step zero (Fase 11): an authority's orange or red, in the same shape in
-            // both registers — the brief one drops the day, which the widget's own row
+            // both registers — the brief one drops «oggi», which the widget's own row
             // does not have room for, and keeps the level and what it is for.
             is Headline.Official -> {
                 val phrase = context.getString(WarningText.phraseRes(headline.level))
                 val hazards = WarningText.hazards(context, headline.hazards)
+                // Tomorrow's keeps its day on the cards too (13 dic 2026): on a sunny day «Allerta
+                // arancione · temporali» read as today's.
                 if (brief) {
-                    context.getString(R.string.headline_warning_brief, phrase, hazards)
+                    context.getString(
+                        if (headline.today) R.string.headline_warning_brief else R.string.headline_warning_brief_tomorrow,
+                        phrase, hazards
+                    )
                 } else {
                     context.getString(
                         if (headline.today) R.string.headline_warning_today
@@ -64,7 +69,8 @@ object HeadlineText {
             // level is the region's and every other sentence here is the place's. Never the
             // alert's phrase.
             //
-            // The brief one (20.4, 4 dic 2026) drops the day, as the alert's does, and puts the
+            // The brief one (20.4, 4 dic 2026) drops «oggi», as the alert's does (tomorrow keeps its
+            // day since 13 dic 2026, «Livello arancione domani per vento · Lombardia»), and puts the
             // region LAST: «Livello arancione per temporali e vento · Emilia-Romagna», the
             // alert's own shape («Allerta arancione · temporali») with «Livello» where the
             // alert says «Allerta». Drawn on the cards, the region first took the whole first
@@ -75,7 +81,12 @@ object HeadlineText {
                 val phrase = AwarenessText.phrase(context, headline.level)
                 val hazards = AwarenessText.hazards(context, headline.hazards)
                 if (brief) {
-                    context.getString(R.string.headline_awareness_brief, headline.region, phrase, hazards)
+                    context.getString(
+                        if (headline.today) R.string.headline_awareness_brief else R.string.headline_awareness_brief_tomorrow,
+                        headline.region,
+                        phrase,
+                        hazards
+                    )
                 } else {
                     context.getString(
                         if (headline.today) R.string.headline_awareness_today
@@ -86,8 +97,13 @@ object HeadlineText {
                     )
                 }
             }
-            is Headline.Severe -> when (headline.bucket) {
-                AlertEngine.SevereBucket.THUNDER -> context.getString(R.string.headline_severe_thunder, t(headline.at))
+            // Under way (13 dic 2026): when it ends, in both registers.
+            is Headline.Severe -> if (headline.ongoing) severeUntil(context, headline, ::t, units, locale) else when (headline.bucket) {
+                // A storm hour with no rain (1095, 13 dic 2026) in the hour's own word.
+                AlertEngine.SevereBucket.THUNDER -> context.getString(
+                    if (headline.possible) R.string.headline_severe_thunder_possible else R.string.headline_severe_thunder,
+                    t(headline.at)
+                )
                 AlertEngine.SevereBucket.ICE -> context.getString(R.string.headline_severe_ice, t(headline.at))
                 AlertEngine.SevereBucket.RAIN -> context.getString(R.string.headline_severe_rain, t(headline.at))
                 AlertEngine.SevereBucket.SNOW -> context.getString(R.string.headline_severe_snow, t(headline.at))
@@ -104,44 +120,24 @@ object HeadlineText {
             // asks for it — the widgets pass no reading — because a card that one day does
             // must not get a second wording of the same fact.
             is Headline.NextRain -> nextRain(context, headline, ::t)
-            is Headline.WetNow -> {
-                val falling = headline.falling
-                val stopsAt = headline.stopsAt
-                if (stopsAt != null) {
-                    context.getString(
-                        if (brief) {
-                            falling.pick(
-                                R.string.headline_wet_now_stopping_brief,
-                                R.string.headline_snow_now_stopping_brief,
-                                R.string.headline_mixed_now_stopping_brief
-                            )
-                        } else {
-                            falling.pick(
-                                R.string.headline_wet_now_stopping,
-                                R.string.headline_snow_now_stopping,
-                                R.string.headline_mixed_now_stopping
-                            )
-                        },
-                        t(stopsAt)
-                    )
-                } else {
-                    context.getString(
-                        if (brief) {
-                            falling.pick(
-                                R.string.headline_wet_now_brief,
-                                R.string.headline_snow_now_brief,
-                                R.string.headline_mixed_now_brief
-                            )
-                        } else {
-                            falling.pick(R.string.headline_wet_now, R.string.headline_snow_now, R.string.headline_mixed_now)
-                        }
-                    )
-                }
-            }
+            is Headline.WetNow -> wetNow(context, headline, ::t, brief, locale)
             is Headline.WetSoon -> {
                 val clearsAt = headline.clearsAt?.takeUnless { brief }
-                if (clearsAt != null) {
-                    context.getString(
+                val start = context.getString(
+                    headline.falling.pick(R.string.headline_wet_soon, R.string.headline_snow_soon, R.string.headline_mixed_soon),
+                    t(headline.at)
+                )
+                val turnsTo = headline.turnsTo
+                val turnsAt = headline.turnsAt
+                when {
+                    // What falls changes inside the spell (13 dic 2026): said in the clearing's place;
+                    // the cards keep the change and leave its hour to the page.
+                    turnsTo != null && turnsAt != null -> {
+                        val noun = context.getString(turnsTo.noun()).replaceFirstChar { it.lowercase(locale) }
+                        if (brief) context.getString(R.string.headline_soon_turns_brief, start, noun)
+                        else context.getString(R.string.headline_soon_turns, start, noun, t(turnsAt))
+                    }
+                    clearsAt != null -> context.getString(
                         headline.falling.pick(
                             R.string.headline_wet_soon_clearing,
                             R.string.headline_snow_soon_clearing,
@@ -149,13 +145,7 @@ object HeadlineText {
                         ),
                         t(headline.at), t(clearsAt)
                     )
-                } else {
-                    context.getString(
-                        headline.falling.pick(
-                            R.string.headline_wet_soon, R.string.headline_snow_soon, R.string.headline_mixed_soon
-                        ),
-                        t(headline.at)
-                    )
+                    else -> start
                 }
             }
             // The day's possible storm (17.5): the open day's own words, so the hero, the week
@@ -235,6 +225,114 @@ object HeadlineText {
             }
         }
     }
+
+    /**
+     * A hazard under way (13 dic 2026): when it ends, «Temporale fino alle 16:00 circa», or where the
+     * window that does not see the end stops, «Temporale almeno fino alle 02:00»; the gale with its
+     * strongest gust, «Raffiche fino a 90 km/h, in calo verso le 18:00». One form for the page and
+     * the cards: it is as short as the arrival's.
+     */
+    private fun severeUntil(
+        context: Context,
+        headline: Headline.Severe,
+        t: (LocalDateTime) -> String,
+        units: UnitSettings,
+        locale: Locale
+    ): String {
+        if (headline.bucket == AlertEngine.SevereBucket.WIND) {
+            val gust = headline.gustKph?.let { Formats.wind(it, units.windSpeed, locale) }
+                ?: return context.getString(R.string.headline_severe_wind_bare, t(headline.at))
+            return context.getString(
+                if (headline.lasting) R.string.headline_severe_wind_until_at_least else R.string.headline_severe_wind_until,
+                gust, t(headline.at)
+            )
+        }
+        val what = context.getString(
+            when (headline.bucket) {
+                AlertEngine.SevereBucket.THUNDER ->
+                    if (headline.possible) R.string.headline_severe_now_thunder_possible else R.string.headline_severe_now_thunder
+                AlertEngine.SevereBucket.ICE -> R.string.headline_severe_now_ice
+                AlertEngine.SevereBucket.RAIN -> R.string.headline_severe_now_rain
+                else -> R.string.headline_severe_now_snow
+            }
+        )
+        return context.getString(
+            if (headline.lasting) R.string.headline_severe_until_at_least else R.string.headline_severe_until,
+            what, t(headline.at)
+        )
+    }
+
+    /**
+     * Wet now: when it stops, «La pioggia dovrebbe smettere verso le 18:00» (on the cards «Pioggia
+     * fino alle 18:00 circa»); the rest of the day only of a window that reached midnight; where
+     * the window ends when it did not, «Pioggia almeno fino alle 02:00» (13 dic 2026). When what
+     * falls changes first, the change and then the end, «Neve dalle 17:00, fino alle 22:00 circa»,
+     * under the hero's word for what falls now (13 dic 2026); the cards the change alone.
+     */
+    private fun wetNow(
+        context: Context,
+        headline: Headline.WetNow,
+        t: (LocalDateTime) -> String,
+        brief: Boolean,
+        locale: Locale
+    ): String {
+        val falling = headline.falling
+        val stopsAt = headline.stopsAt
+        val atLeast = headline.atLeastUntil
+        val turnsTo = headline.turnsTo
+        val turnsAt = headline.turnsAt
+        if (turnsTo != null && turnsAt != null) {
+            val noun = context.getString(turnsTo.noun())
+            return when {
+                brief -> context.getString(R.string.headline_now_turns, noun, t(turnsAt))
+                stopsAt != null -> context.getString(R.string.headline_now_turns_stopping, noun, t(turnsAt), t(stopsAt))
+                atLeast != null -> context.getString(R.string.headline_now_turns_at_least, noun, t(turnsAt), t(atLeast))
+                else -> context.getString(R.string.headline_now_turns, noun, t(turnsAt))
+            }
+        }
+        return when {
+            stopsAt != null -> context.getString(
+                if (brief) {
+                    falling.pick(
+                        R.string.headline_wet_now_stopping_brief,
+                        R.string.headline_snow_now_stopping_brief,
+                        R.string.headline_mixed_now_stopping_brief
+                    )
+                } else {
+                    falling.pick(
+                        R.string.headline_wet_now_stopping,
+                        R.string.headline_snow_now_stopping,
+                        R.string.headline_mixed_now_stopping
+                    )
+                },
+                t(stopsAt)
+            )
+            atLeast != null -> context.getString(
+                falling.pick(
+                    R.string.headline_wet_now_at_least,
+                    R.string.headline_snow_now_at_least,
+                    R.string.headline_mixed_now_at_least
+                ),
+                t(atLeast)
+            )
+            else -> context.getString(
+                if (brief) {
+                    falling.pick(
+                        R.string.headline_wet_now_brief,
+                        R.string.headline_snow_now_brief,
+                        R.string.headline_mixed_now_brief
+                    )
+                } else {
+                    falling.pick(R.string.headline_wet_now, R.string.headline_snow_now, R.string.headline_mixed_now)
+                }
+            )
+        }
+    }
+
+    /** What falls, as the name the sentence starts with (13 dic 2026). */
+    @StringRes
+    private fun Headline.Falling.noun(): Int =
+        pick(R.string.headline_falling_rain, R.string.headline_falling_snow, R.string.headline_falling_mixed)
 
     /**
      * The ground frost on a card (committente, 10 dic 2026): «Sereno, brina stanotte», the sky's
