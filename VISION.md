@@ -375,8 +375,9 @@ computes the quarter of an hour (northern Italy to Florence and Ancona, Switzerl
 Germany, Slovenia, Czechia, the United States) and only when something falls in them: a bar a
 quarter on a fixed scale whose only axis is the words light, moderate and heavy, a caption that
 says from when to when and the heaviest moment, and a page with every quarter and where the
-forecast comes from. The headline sentence says it in minutes there («Pioggia debole tra circa 20
-minuti, per circa 30 minuti»), taking the place of the hourly «wet now» and umbrella rungs, never
+forecast comes from. The headline sentence says it there to the hour («Pioggia debole entro
+un'ora», «La pioggia potrebbe smettere entro un'ora»; in minutes until 13 Dec 2026, when the minutes
+were measured and did not hold), taking the place of the hourly «wet now» and umbrella rungs, never
 of a warning or a severe hour. Quarters and hours are the same model, so the two cannot disagree;
 where the 15-minute series is the hourly one split in four, the section is not drawn (DESIGN §8.3c,
 `PLANNING.md`, «La pioggia nelle prossime due ore»).

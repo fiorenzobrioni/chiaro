@@ -332,11 +332,19 @@ on the provider's code, as the app did before the engine:
   shower read from the model's `showers` for want of CAPE in that file, saw rain at the Po
   valley's airports about one time in five; the file was not kept). **Whether it is falling now is the hero's** (17 Nov 2026): the current block
   is the quarter just ended, the section starts with the one under way, and when they disagree
-  the hero decides. A wet hero over dry quarters is rain about to stop («La pioggia smette a
-  momenti», since 17 Oct 2026); a dry hero over a wet quarter is rain about to start («Pioggia
-  debole a momenti, per circa 30 minuti», «dalle 12:30 alle 13:00»), never rain that is
-  already falling and stops: at Cavenago di Brianza at 12:32 the page said «Coperto» over «La
-  pioggia smette tra circa 30 minuti».
+  the hero decides. A wet hero over dry quarters is rain about to stop («La pioggia potrebbe
+  smettere entro un'ora»; «… smette a momenti» from 17 Oct to 13 Dec 2026); a dry hero over a
+  wet quarter is rain about to start («Pioggia debole entro un'ora», «dalle 12:30 alle 13:00»),
+  never rain that is already falling and stops: at Cavenago di Brianza at 12:32 the page said
+  «Coperto» over «La pioggia smette tra circa 30 minuti». **The sentence says the quarters to the
+  hour** (13 Dec 2026): on the archive's quarters at 13 airports inside ICON-D2's grid, three
+  seasons, read every half hour seven minutes into a quarter, the first wet quarter said against
+  the reports' onset was right within 15 minutes 46% of the time, within 30 58%, within 60 72%
+  (2 559 starts; the Po valley 31–50% within 15); an end within 60 minutes 64% (2 125), and one
+  time in four the rain was still falling three hours on. A start under an hour away is «entro
+  un'ora» (66–68%), one further the clock's hour nearest its quarter (68%), a stop «potrebbe
+  smettere» by the same hours, and no length in minutes is said
+  (`tools/analyze_against_metar.py --nowcast-timing`).
 
 ## 6. The day
 

@@ -10,10 +10,10 @@ import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.warnings.AwarenessText
 import com.callbackdev.chiaro.ui.warnings.WarningText
-import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
@@ -396,22 +396,24 @@ object HeadlineText {
     private val OpenDaySentence.Sentence.dry: Boolean get() = falls.isEmpty() && storm == null
 
     /**
-     * «Pioggia debole tra circa 20 minuti, per circa 45 minuti»; «La pioggia smette tra circa
-     * 25 minuti, poi riprende verso le 15:30»; «Pioggia moderata almeno fino alle 16:07».
+     * «Pioggia debole entro un'ora»; «Pioggia debole entro un'ora, almeno fino alle 16:00»; «Neve moderata verso le 16:00»;
+     * «La pioggia potrebbe smettere entro un'ora, poi riprendere»; «Pioggia moderata almeno fino
+     * alle 16:00».
      *
-     * A time under an hour away is said in minutes, rounded to five and hedged («circa»): the
-     * quarter is the model's resolution and the page is rebuilt every minute, so the count is
-     * right when it is read; under ten minutes it is «a momenti», because «in about 5 minutes»
-     * claims more than a quarter-hour forecast knows. An hour or more away it is the clock
-     * time, like every other sentence on the page.
+     * Said to the hour, never to the minute (13 dic 2026, PLANNING, «Il piano della review della
+     * frase: la chiusura»): measured on the archive's quarters against the airports' reports, the
+     * first wet quarter is right within fifteen minutes 46% of the time and within thirty 58%,
+     * under the two in three a time in minutes or half hours would need; within an hour 72%. So a
+     * start under an hour away is «entro un'ora» (66–68% within the hour from now), one further
+     * away the clock's hour nearest its quarter («verso le 16:00», 68% within an hour), and the
+     * spell's length in minutes is not said. An end is weaker still (within an hour 64%; a
+     * quarter of the times the rain was still falling three hours on), so a stop is a
+     * possibility, «potrebbe smettere», by the same hour, and the return after it has no time.
      */
     internal fun nextRain(context: Context, headline: Headline.NextRain, t: (LocalDateTime) -> String): String {
-        val res = context.resources
-        fun whenOf(minutes: Long?, at: LocalDateTime): String = when {
-            minutes == null || minutes >= SAY_THE_HOUR_FROM_MIN -> context.getString(R.string.nowcast_when_at, t(at))
-            minutes < IMMINENT_UNDER_MIN -> context.getString(R.string.nowcast_when_now)
-            else -> roundedMinutes(minutes).let { res.getQuantityString(R.plurals.nowcast_when_minutes, it, it) }
-        }
+        fun whenOf(minutes: Long?, at: LocalDateTime): String =
+            if (minutes != null && minutes < SAY_THE_HOUR_FROM_MIN) context.getString(R.string.nowcast_when_within_hour)
+            else context.getString(R.string.nowcast_when_at, t(nearestHour(at)))
         val change = headline.change
         val then = headline.then
         if (!headline.wetNow && change != null) {
@@ -420,16 +422,13 @@ object HeadlineText {
                 context.getString(nounRes(headline.falling, headline.intensity)),
                 whenOf(headline.changeInMinutes, change)
             )
-            val tail = when {
-                then == null -> context.getString(R.string.nowcast_tail_at_least, t(headline.until))
-                (headline.thenInMinutes ?: Long.MAX_VALUE) < SAY_THE_HOUR_FROM_MIN -> {
-                    // From one quarter's edge to another: a multiple of fifteen, said as it is.
-                    val lasts = Duration.between(change, then).toMinutes().toInt()
-                    res.getQuantityString(R.plurals.nowcast_tail_for, lasts, lasts)
-                }
-                else -> context.getString(R.string.nowcast_tail_until, t(then))
-            }
-            return context.getString(R.string.nowcast_pair, head, tail)
+            // Past the window it holds «at least» to its end, the safe side of a measured end
+            // (rain outlasts the quarters more often than it stops early); a spell that ends
+            // inside it says no length, and a start said by the clock is already within an hour
+            // of the window's end.
+            val near = (headline.changeInMinutes ?: Long.MAX_VALUE) < SAY_THE_HOUR_FROM_MIN
+            if (then != null || !near) return head
+            return context.getString(R.string.nowcast_pair, head, context.getString(R.string.nowcast_tail_at_least, t(headline.until)))
         }
         if (change == null) {
             return context.getString(
@@ -443,21 +442,15 @@ object HeadlineText {
             whenOf(headline.changeInMinutes, change)
         )
         if (then == null) return stops
-        return context.getString(
-            R.string.nowcast_pair,
-            stops,
-            context.getString(R.string.nowcast_resumes, whenOf(headline.thenInMinutes, then))
-        )
+        return context.getString(R.string.nowcast_pair, stops, context.getString(R.string.nowcast_resumes))
     }
 
-    /** Under this many minutes, a turn is «any minute now». */
-    internal const val IMMINENT_UNDER_MIN = 10L
-
-    /** From this many minutes away, a turn is said by the clock. */
+    /** From this many minutes away, a turn is said by the clock's hour; nearer, «within the hour». */
     internal const val SAY_THE_HOUR_FROM_MIN = 60L
 
-    /** Minutes said to the nearest five, the way a person estimates them. */
-    internal fun roundedMinutes(minutes: Long): Int = (((minutes + 2) / 5) * 5).toInt().coerceAtLeast(IMMINENT_UNDER_MIN.toInt())
+    /** The clock's hour nearest a quarter: 15:15 is 15:00, 15:30 and 15:45 are 16:00. */
+    internal fun nearestHour(at: LocalDateTime): LocalDateTime =
+        at.plusMinutes(30).truncatedTo(ChronoUnit.HOURS)
 
     @StringRes
     internal fun nounRes(falling: Headline.Falling, intensity: NowcastEngine.Intensity): Int {

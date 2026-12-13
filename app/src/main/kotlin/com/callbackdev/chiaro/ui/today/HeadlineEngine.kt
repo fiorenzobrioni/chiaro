@@ -112,7 +112,8 @@ sealed interface Headline {
      * [change] is when it starts (dry now) or stops (wet now), null when it does not stop
      * inside the window; [then] is the turn after it — the stop after a start, the return
      * after a stop — when the window has one. The minutes are counted from the reading's
-     * own now, so «in about 20 minutes» is right at the minute the page is built for.
+     * own now; the words say them to the hour, never to the minute («entro un'ora», «verso le
+     * 16:00»: measured, `HeadlineText.nextRain`).
      */
     data class NextRain(
         val falling: Falling,
@@ -575,7 +576,7 @@ object HeadlineEngine {
         warnings: PlaceWarnings? = null,
         /**
          * Today's reading of the quarters ([nextRain]), or null — the widgets pass none: a
-         * card repainted once an hour cannot say «in about 20 minutes».
+         * card repainted once an hour cannot say «entro un'ora».
          */
         nextRain: Headline.NextRain? = null,
         /**

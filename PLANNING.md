@@ -849,15 +849,17 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   frase dice il temporale, il chip l'allerta dove la card ha una riga), e uno di sole con l'allerta di
   domani («Allerta arancione domani · temporali» sulle card); una card che cambia frase fra due sync
   senza aprire l'app (l'allarme del ridisegno), e quel che costa in batteria in una giornata.
-- [ ] **Il piano dei punti rimasti della review della frase** (qui sotto, stessa sezione, «Il piano
-  dei punti rimasti», quattordici passi). Il 13 dic 2026 fatti o chiusi con la loro misura i passi 1,
-  2, 3 per domani, 5, 6, 7, 8, 9, 10, 11, 12b e 13 (qui sotto, «Il piano della review della frase: i
-  passi senza misure nuove» e «… le misure»); il passo 3 lo stesso giorno sui dati del repo (la
-  nebbia per parte del giorno; il gelo senza l'ora della minima, «Il gelo senza l'ora della minima»).
-  Restano: il 4 (il quarto d'ora al minuto) e il 5 nel nord dell'Europa d'inverno, pronti sul runner
-  («… la sessione sul runner»: Actions → Measure against METAR, con «sentence_plan», circa 860
-  chiamate); il 14 (il chip dell'allerta di domani) in una sessione con le immagini dei widget; il 12a
-  («gelo» o «gelata»), una scelta del committente.
+- [x] **Il piano dei punti rimasti della review della frase** (qui sotto, stessa sezione, «Il piano
+  dei punti rimasti», quattordici passi). Chiuso il 13 dic 2026: tutti fatti o chiusi con la loro
+  misura (qui sotto, «Il piano della review della frase: la chiusura»). Il 4 detto all'ora, il 5 non
+  adottato, il 12a resta «gelo», il 14 il chip «Arancione domani».
+- [ ] **La pioggia delle prossime due ore all'ora, e il chip di domani, sul telefono** (qui sotto, «Il
+  piano della review della frase: la chiusura», 13 dic 2026). Dove ci sono i quarti, un pomeriggio
+  asciutto con la pioggia in arrivo: «Pioggia debole entro un'ora» e, più lontana, «… verso le 16:00»
+  all'ora tonda; sotto la pioggia, «La pioggia potrebbe smettere entro un'ora», con «poi riprendere»
+  se la scheda mostra una pausa; la nota della scheda («anche di un'ora»). Sulle card, un giorno con
+  l'allerta solo di domani: «Arancione domani» col segno, e sul 4×1 largo senza il segno se la riga
+  è stretta; TalkBack legge «Allerta arancione domani».
 - [ ] **Il gelo senza l'ora, sul telefono** (qui sotto, «Il gelo senza l'ora della minima», 13 dic
   2026): una sera di gelo, «Gelo stanotte, minima …» dal picco e «Gelo stanotte» dal tramonto; dopo
   mezzanotte con l'aria sopra zero «Gelo stamattina»; il riassunto della sera con «Stanotte minima … ·
@@ -1760,3 +1762,132 @@ STATES §7, DESIGN §8.1, VISION §3, il CHANGELOG.
 dell'hero, sulle card), `AlertNotifierTest` (il riassunto del mattino che apre col gelo: «Frost this
 morning.» anche quando è il gradino; la sera senza l'ora), la suite intera con `NotificationFitRenderTest`
 (le righe della notte che si impilano dove le frasi si incontrano), il lint.
+
+## Il piano della review della frase: la chiusura (committente, 13 dic 2026)
+
+**La richiesta.** «Lancia tu la misura su GitHub Actions. Concludi i punti aperti. Poi crea la PR
+così parte la CI che crea l'APK che installo per provare.»
+
+### Il passo 14, il chip dell'allerta di domani sulle card: fatto
+
+Il chip diceva «Allerta arancione» anche quando il livello più alto era solo di domani, e in un giorno
+di sole si leggeva come di oggi. **Disegnato sulle card di riferimento** (un test di lavoro sulle
+immagini dei widget del README, non nel repository, in italiano): «Allerta arancione domani» era
+tagliata su ogni card tranne la «Finestra» («Allerta arancion…» sul 2×2, sul 4×1 largo, su «A colpo
+d'occhio»; «Allerta arancione do…» su «In parole»). **Fatto**: il chip dice «Arancione domani»
+(«Orange tomorrow»; «Rossa domani», «Gialla domani»), lungo quanto la forma di oggi, accanto al segno
+che dice «allerta»; TalkBack sente «Allerta arancione domani». Sul bordo lontano di una riga larga (il
+4×1, la riga di «A colpo d'occhio»), dove la colonna misura ~133 dp e «Arancione domani» col segno 134,
+il segno si fa da parte e restano le parole: il livello e il suo giorno sono quel che il chip dice. La
+parola di «In parole», che non ha chip, dice lo stesso. Quale giorno è l'allerta lo dice
+`WidgetData.warningTomorrow`, come il gradino zero della frase: il livello più alto in nessun giorno
+che non sia domani, sul calendario del luogo. `WidgetWarningTomorrowTest`; il lint ha preso un
+`LocalDate.ofInstant` (API 34, l'app parte da 33), corretto.
+
+### Il passo 12a, «gelo» o «gelata»: chiuso, resta «gelo»
+
+Chiuso con la raccomandazione data il 13 dic 2026 («Il piano della review della frase: i passi senza
+misure nuove», «Non fatto, e perché»): «gelo» è la parola scelta dal committente fra il 9 e il 12 dic
+2026 su tutte le superfici, ed è italiano corrente anche nei bollettini («gelo notturno»); dal giorno
+stesso le frasi non dicono più l'ora della minima, che era la parte che diceva più del vero.
+
+### La misura sul runner: due corse
+
+Lanciata da qui il 13 dic 2026 (Actions → Measure against METAR, «sentence_plan»). **La prima corsa**
+(run 49158256436) andava lenta, fra handshake SSL scaduti e attese: fermata dopo un'ora, aveva già
+scaricato **tutti i quarti d'ora** dei tre archivi (13 aeroporti ciascuno, 39 aeroporti-periodo,
+quarti calcolati: poche ore tagliate in quattro, che l'analisi salta) e la pioggia dei testimoni
+**dell'inverno e dell'estate per intero** e di sei aeroporti d'ottobre; il bot l'ha committata
+(`d88002d`). **La seconda** (run 49164962577), per completare ottobre (`--add-witness-wet-runs`
+salta quel che c'è), era lenta allo stesso modo: fermata dopo cinquanta minuti con 20 aeroporti
+d'ottobre su 26 (`6fcac75`); i sei che mancano (Fiumicino, Monaco, Keflavík, Svalbard, Bari,
+Catania) li prende una corsa futura con la stessa casella, se serve. Le decisioni qui sotto sono
+lette sui dati della prima; la fetta che decide il passo 5 (il nord dell'Europa d'inverno) era già
+intera, e ottobre non la tocca.
+
+### Il passo 4, il quarto d'ora al minuto: fatto, all'ora
+
+`analyze_against_metar.py --nowcast-timing`, esteso oggi con le forme che dicono meno e con la fine.
+Una lettura ogni mezz'ora, sette minuti dentro un quarto; il primo quarto bagnato detto (la soglia
+dell'app: 0,1 mm/h e il 20% dell'ora) contro l'inizio visto fra l'ultimo METAR o SPECI asciutto e il
+primo bagnato; giusto entro una tolleranza se il quarto detto cade in quell'intervallo allargato.
+2 559 inizi detti:
+
+| anticipo | dette | niente in 3 h | entro 15 min | entro 30 | entro 60 | «entro un'ora» da ora | l'ora tonda ±60 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| sotto i 10 min («a momenti») | 471 | 22% | 59% | 59% | 68% | 68% | 69% |
+| 10–30 min | 307 | 21% | 57% | 66% | 73% | 66% | 75% |
+| 30–60 min | 699 | 20% | 46% | 64% | 74% | 66% | 73% |
+| 1–2 h | 1 082 | 20% | 38% | 53% | 72% | 50% | 68% |
+
+La pianura padana sta sotto: entro 15 minuti 31–50%, entro un'ora 57–67%. **La fine** (piove adesso,
+detto il primo quarto asciutto; 2 125): entro 15 minuti 37%, entro 30 48%, entro 60 64%; una volta su
+quattro pioveva ancora tre ore dopo.
+
+**Decisione, con la regola scritta prima della misura** («… la sessione sul runner»: i minuti dove il
+quarto è giusto entro un quarto d'ora due volte su tre, la mezz'ora dove lo è entro trenta minuti,
+l'ora altrimenti): **l'ora**, a ogni anticipo. **Fatto**, in `HeadlineText.nextRain`:
+
+- un inizio a meno di un'ora: «Pioggia debole entro un'ora» («Light rain within the hour»), il 66–68%;
+  «a momenti» e «tra circa 20 minuti» non ci sono più;
+- un inizio a un'ora o più: l'ora del quadrante più vicina al suo quarto, «Pioggia debole verso le
+  16:00» (`nearestHour`: 15:15 è le 15:00, 15:30 le 16:00), il 68%;
+- la durata in minuti («per circa 30 minuti») e la fine dopo un inizio («fino alle 15:30 circa») non
+  si dicono: la fine è più debole dell'inizio. Resta «almeno fino alle 16:00» quando la pioggia va
+  oltre la finestra e l'inizio è entro un'ora: il lato sicuro, perché la pioggia dura più dei quarti
+  più spesso di quanto smetta prima;
+- piove adesso: la fine è una possibilità, «La pioggia potrebbe smettere entro un'ora», «… verso le
+  16:00» (il 53–59% entro un'ora da adesso, il 62–68% l'ora tonda), e il ritorno dopo non ha ora:
+  «…, poi riprendere»;
+- la nota della scheda di ogni quarto e la guida dicevano «possono spostarsi di un quarto d'ora o
+  due»: dicono «anche di un'ora, e a volte non cade niente» (il 20% senza niente in tre ore). La
+  scheda e la sua didascalia restano i quarti del modello: sono i suoi numeri, con quella nota.
+
+**Il limite, detto.** I quarti sono quelli dell'archivio, l'inizio di corse di al più tre ore: il
+telefono legge corse più vecchie, e lì la misura è ottimistica. Una parte del «niente in 3 h» è
+pioggia da 0,1 mm/h che un METAR non riporta: pesa contro tutte le forme allo stesso modo, e
+nessuna è stata scelta per scansarla.
+
+### Il passo 5, il periodo asciutto con l'accordo dei testimoni: chiuso, resta com'è
+
+`--sentence-plan`, parte 3, con la pioggia di IFS e UKMO per giorno di anticipo (58 aeroporti-periodo:
+inverno ed estate interi, sei aeroporti d'ottobre). «Asciutto per i prossimi 7 giorni», detto e vero:
+
+| gruppo | best_match da solo | con l'accordo dei tre modelli |
+|---|---:|---:|
+| resto d'Europa, inverno | 14/51 (27%) | 11/24 (46%) |
+| resto d'Europa, estate | 111/161 (69%) | 56/66 (85%) |
+| pianura padana, tutto | 82/107 (77%) | 41/47 (87%) |
+| resto d'Italia, tutto | 235/287 (82%) | 152/167 (91%) |
+
+A tre giorni il nord d'inverno va dal 49% al 57%. **Decisione, con la regola scritta prima**:
+l'accordo non porta il nord d'inverno sopra i due terzi a nessuna lunghezza, e in Italia dimezza le
+frasi giuste (in pianura padana da 82 a 41) per alzare una precisione già sopra i tre quarti.
+**Non adottato**: il periodo asciutto resta di `best_match` col criterio stretto del 13 dic 2026, e
+la richiesta dei testimoni non aggiunge la pioggia (niente peso nuovo). Il limite resta scritto: nel
+nord dell'Europa d'inverno «Asciutto per i prossimi 7 giorni» è giusto una volta su quattro, spesso
+per la pioggerella sotto lo strato che i modelli non danno a 0,1 mm; una regola per quella fetta è
+un passo a sé, da misurare, se il committente la vuole.
+
+### Il piano è chiuso
+
+I quattordici passi del piano dei punti rimasti della review sono fatti o chiusi con la loro misura:
+1, 2, 3 (la nebbia per parte del giorno, il gelo senza l'ora), 4 (all'ora), 5 (non adottato), 6–11,
+12a («gelo»), 12b, 13, 14 (il chip). Restano le prove sul telefono, nella lista «Aperto».
+
+### Dove sta scritto
+
+`HeadlineText.nextRain` e `nearestHour` (le forme all'ora; via `roundedMinutes` e la soglia di «a
+momenti»), le stringhe IT/EN (`nowcast_when_within_hour`; via `nowcast_when_now`,
+`nowcast_when_minutes`, `nowcast_tail_for`, `nowcast_tail_until`; `nowcast_stops_*` e
+`nowcast_resumes` con «potrebbe» e senza l'ora; la nota della scheda; la guida),
+`tools/analyze_against_metar.py --nowcast-timing` (le forme che dicono meno, la fine); STATES §5,
+DESIGN §8.3c, VISION, il README, il CHANGELOG. Il chip: `WidgetUi.WarningChip`,
+`WidgetData.warningTomorrow`, DESIGN, il CHANGELOG.
+
+### Come è stato verificato
+
+`NextRainTextTest` riscritto sulle forme nuove (entro un'ora, l'ora tonda, la fine possibile, il
+ritorno senza ora, «almeno fino alle» oltre la finestra, l'inglese, `nearestHour`);
+`TodayStateBuilderTest`, `HeadlineEngineTest`; `WidgetWarningTomorrowTest` per il chip; la suite
+intera con `NotificationFitRenderTest` e il lint prima del commit.

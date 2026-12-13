@@ -3783,6 +3783,7 @@ def nowcast_timing_report(data):
     within it of that interval. The minutes said as the app says them are right when the start is
     within 15 minutes two times in three; the half hour within 30; else the hour."""
     tally = collections.defaultdict(collections.Counter)
+    ends = collections.defaultdict(collections.Counter)
     asked = 0
     for st in data["stations"]:
         q = st.get("quarters") or {}
@@ -3838,6 +3839,64 @@ def nowcast_timing_report(data):
                 for tolerance in (15, 30, 60):
                     tau = dt.timedelta(minutes=tolerance)
                     c[f"entro {tolerance} min"] += last_dry - tau <= start <= first + tau
+                # The forms that say less (13 dic 2026, after the table above): «entro mezz'ora»
+                # and «entro un'ora» from now, right when the onset may lie inside them; the
+                # clock's hour nearest the quarter («verso le 15»), within the hour.
+                for span in (30, 60):
+                    c[f"entro {span} min da ora"] += last_dry <= now + dt.timedelta(minutes=span)
+                hour = (start + dt.timedelta(minutes=30)).replace(minute=0)
+                c["l'ora tonda entro 60 min"] += last_dry - dt.timedelta(hours=1) <= hour <= first + dt.timedelta(hours=1)
+            # The end, the same way: wet now (the quarter under way and the last report), said:
+            # the first dry quarter of the next two hours; seen: between the last report with
+            # something falling and the first with nothing.
+    for st in data["stations"]:
+        q = st.get("quarters") or {}
+        if not q.get("time") or not any(v is not None for v in (q.get("precipitation") or [])):
+            continue
+        S = PlanStation(st)
+        g = plan_group(st["icao"])
+        times = [dt.datetime.strptime(t, "%Y-%m-%dT%H:%M") for t in q["time"]]
+        rain = q["precipitation"]
+        hour_index = {t: k for k, t in enumerate(S.times)}
+
+        def wet_q(k):
+            mm = rain[k]
+            if mm is None or mm * 4 < MEASURABLE_MM - 1e-9:
+                return False
+            row = hour_index.get(times[k].replace(minute=0))
+            chance = S.chance(row) if row is not None else None
+            return chance is None or chance >= PROBABLE_PCT
+
+        reports = [(t, o) for t, o in S.obs]
+        for k in range(0, len(times) - 8, 2):
+            now = times[k] + dt.timedelta(minutes=7)
+            if not wet_q(k):
+                continue
+            before = [o for t, o in reports if now - dt.timedelta(minutes=40) <= t <= now]
+            if not before or not before[-1]["precip"]:
+                continue
+            said = next((j for j in range(k + 1, k + 8) if not wet_q(j)), None)
+            if said is None:
+                continue
+            minutes = (times[said] - now).total_seconds() / 60
+            bucket = next(name for a, b, name in PLAN_NOWCAST_LEADS if a <= minutes < b)
+            after = [(t, o) for t, o in reports if now < t <= now + dt.timedelta(hours=3)]
+            first = next((t for t, o in after if not o["precip"]), None)
+            for key in ((g, bucket), ("tutti", bucket), ("tutti", "tutti")):
+                c = ends[key]
+                c["dette"] += 1
+                if first is None:
+                    c["ancora in 3 h"] += 1
+                    continue
+                last_wet = max([now] + [t for t, o in after if t < first and o["precip"]])
+                stop = times[said]
+                for tolerance in (15, 30, 60):
+                    tau = dt.timedelta(minutes=tolerance)
+                    c[f"entro {tolerance} min"] += last_wet - tau <= stop <= first + tau
+                for span in (30, 60):
+                    c[f"entro {span} min da ora"] += last_wet <= now + dt.timedelta(minutes=span)
+                hour = (stop + dt.timedelta(minutes=30)).replace(minute=0)
+                c["l'ora tonda entro 60 min"] += last_wet - dt.timedelta(hours=1) <= hour <= first + dt.timedelta(hours=1)
     if not asked:
         print("IL QUARTO D'ORA: nessun aeroporto ha i quarti d'ora (measure_against_metar.py --add-quarters)\n")
         return
@@ -3857,6 +3916,23 @@ def nowcast_timing_report(data):
         verdict = ("i minuti" if share[15] >= 2 / 3 else "la mezz'ora" if share[30] >= 2 / 3
                    else "l'ora" if share[60] >= 2 / 3 else "niente di piu' preciso della possibilita'")
         print(f"  {name}: {verdict} (15 min {share[15]:.0%}, 30 min {share[30]:.0%}, 60 min {share[60]:.0%})")
+    cols = ("entro 30 min da ora", "entro 60 min da ora", "l'ora tonda entro 60 min")
+    print("\nLe forme che dicono meno, sull'inizio: «entro mezz'ora», «entro un'ora» da adesso (giuste se")
+    print("l'inizio visto può cadere lì dentro), e l'ora del quadrante più vicina al quarto («verso le 15»):\n")
+    print("| gruppo | il quarto detto fra | dette | " + " | ".join(cols) + " |")
+    print("|---|---|---:|" + "---:|" * len(cols))
+    for key in sorted(tally):
+        c = tally[key]
+        print(f"| {key[0]} | {key[1]} | {c['dette']} | " + " | ".join(f"{c[x] / c['dette']:.0%}" for x in cols) + " |")
+    print("\nLa fine, allo stesso modo: piove adesso (il quarto in corso e l'ultimo rapporto), detto il primo")
+    print("quarto asciutto delle prossime due ore, visto fra l'ultimo rapporto bagnato e il primo asciutto:\n")
+    cols = ("entro 15 min", "entro 30 min", "entro 60 min") + cols
+    print("| gruppo | il quarto detto fra | dette | ancora in 3 h | " + " | ".join(cols) + " |")
+    print("|---|---|---:|---:|" + "---:|" * len(cols))
+    for key in sorted(ends):
+        c = ends[key]
+        print(f"| {key[0]} | {key[1]} | {c['dette']} | {c['ancora in 3 h'] / c['dette']:.0%} | "
+              + " | ".join(f"{c[x] / c['dette']:.0%}" for x in cols) + " |")
     print()
 
 

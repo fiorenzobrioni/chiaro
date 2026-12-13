@@ -64,56 +64,63 @@ class NextRainTextTest {
     private fun dry(n: Int) = DoubleArray(n) { 0.0 }
 
     @Test
-    fun `rain on the way, said in minutes, with how long it lasts`() {
-        // Starts 14:30 (23 minutes: «circa 25»), stops 15:00: thirty minutes.
+    fun `rain on the way within the hour is said so, with no minutes and no length`() {
+        // Starts 14:30, 23 minutes from 14:07, stops 15:00. Measured (13 dic 2026): the quarter
+        // is right within fifteen minutes less than one time in two, within the hour two in three.
+        assertEquals("Pioggia debole entro un'ora", say(reading(0.0, 0.0, 0.2, 0.2, *dry(12))))
+        assertEquals("Pioggia moderata entro un'ora", say(reading(0.0, 0.0, 0.8, 0.8, 0.8, 0.8, *dry(10))))
+    }
+
+    @Test
+    fun `a start under ten minutes away is within the hour too`() {
+        // 14:15 is eight minutes from 14:07: «a momenti» was right within a quarter 59% of the time.
+        assertEquals("Pioggia forte entro un'ora", say(reading(0.0, 2.5, *dry(14))))
+    }
+
+    @Test
+    fun `a spell that outlasts the window holds at least to its end`() {
         assertEquals(
-            "Pioggia debole tra circa 25 minuti, per circa 30 minuti",
-            say(reading(0.0, 0.0, 0.2, 0.2, *dry(12)))
+            "Pioggia debole entro un'ora, almeno fino alle 16:00",
+            say(reading(0.0, 0.0, 0.2, *DoubleArray(13) { 0.2 }))
         )
     }
 
     @Test
-    fun `an end an hour or more away is said by the clock`() {
+    fun `a start an hour away or more is said by the clock's nearest hour`() {
+        // 15:15, 68 minutes from 14:07: «verso le 15:00», not the quarter's 15:15.
         assertEquals(
-            "Pioggia moderata tra circa 25 minuti, fino alle 15:30 circa",
-            say(reading(0.0, 0.0, 0.8, 0.8, 0.8, 0.8, *dry(10)))
-        )
-    }
-
-    @Test
-    fun `a start under ten minutes away is any minute now`() {
-        // 14:15 is eight minutes from 14:07.
-        assertEquals(
-            "Pioggia forte a momenti, per circa 15 minuti",
-            say(reading(0.0, 2.5, *dry(14)))
-        )
-    }
-
-    @Test
-    fun `a start an hour away or more is said by the clock, and a spell past the window says so`() {
-        assertEquals(
-            "Pioggia debole verso le 15:15, almeno fino alle 16:00",
+            "Pioggia debole verso le 15:00",
             say(reading(0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 0.2, 0.2, *DoubleArray(8) { 0.2 }))
         )
     }
 
     @Test
-    fun `wet now, when it stops, and when it comes back`() {
+    fun `wet now, a stop is a possibility, and the return has no time`() {
         val code = WmoCode.RAIN_SLIGHT.code
         assertEquals(
-            "La pioggia smette tra circa 25 minuti, poi riprende verso le 15:15",
+            "La pioggia potrebbe smettere entro un'ora, poi riprendere",
             say(reading(0.3, 0.3, 0.0, 0.0, 0.0, 0.3, *dry(10), currentCode = code), code)
         )
+        assertEquals(
+            "La pioggia potrebbe smettere verso le 16:00",
+            say(reading(*DoubleArray(6) { 0.3 }, *dry(10), currentCode = code), code)
+        )
+    }
+
+    @Test
+    fun `the nearest hour of a quarter`() {
+        val day = LocalDateTime.of(2026, 10, 17, 15, 0)
+        assertEquals(day, HeadlineText.nearestHour(day))
+        assertEquals(day, HeadlineText.nearestHour(day.plusMinutes(15)))
+        assertEquals(day.plusHours(1), HeadlineText.nearestHour(day.plusMinutes(30)))
+        assertEquals(day.plusHours(1), HeadlineText.nearestHour(day.plusMinutes(45)))
     }
 
     @Test
     fun `under a dry hero the rain in the quarter we are in is starting, not stopping`() {
         // Cavenago di Brianza, 17 Nov 2026, 12:32: «Coperto» above, and below it «La pioggia
         // smette tra circa 30 minuti». The hero says whether it rains now; the quarters, next.
-        assertEquals(
-            "Pioggia debole a momenti, per circa 30 minuti",
-            say(reading(0.3, 0.3, *dry(14)))
-        )
+        assertEquals("Pioggia debole entro un'ora", say(reading(0.3, 0.3, *dry(14))))
     }
 
     @Test
@@ -128,7 +135,7 @@ class NextRainTextTest {
     @Test
     fun `the rain the hero shows over a dry window is about to stop`() {
         val code = WmoCode.RAIN_SLIGHT.code
-        assertEquals("La pioggia smette a momenti", say(reading(*dry(16), currentCode = code), code))
+        assertEquals("La pioggia potrebbe smettere entro un'ora", say(reading(*dry(16), currentCode = code), code))
     }
 
     @Test
@@ -144,7 +151,7 @@ class NextRainTextTest {
             until = LocalDateTime.of(2026, 10, 17, 16, 0)
         )
         assertEquals(
-            "Neve moderata tra circa 25 minuti, almeno fino alle 16:00",
+            "Neve moderata entro un'ora, almeno fino alle 16:00",
             HeadlineText.nextRain(context, headline) { it.format(fmt) }
         )
     }
@@ -157,27 +164,16 @@ class NextRainTextTest {
     @Test
     @Config(qualifiers = "en")
     fun `in English`() {
-        assertEquals(
-            "Light rain in about 25 minutes, for about 30 minutes",
-            say(reading(0.0, 0.0, 0.2, 0.2, *dry(12)))
-        )
+        assertEquals("Light rain within the hour", say(reading(0.0, 0.0, 0.2, 0.2, *dry(12))))
         val code = WmoCode.RAIN_SLIGHT.code
         assertEquals(
-            "The rain stops in about 25 minutes, then starts again around 15:15",
+            "The rain may stop within the hour, then start again",
             say(reading(0.3, 0.3, 0.0, 0.0, 0.0, 0.3, *dry(10), currentCode = code), code)
         )
         assertEquals(
-            "Light rain any minute now, for about 30 minutes",
-            say(reading(0.3, 0.3, *dry(14)))
+            "Light rain around 15:00",
+            say(reading(0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 0.2, 0.2, *DoubleArray(8) { 0.2 }))
         )
-    }
-
-    @Test
-    fun `minutes are said to the nearest five, never under ten`() {
-        assertEquals(10, HeadlineText.roundedMinutes(10))
-        assertEquals(25, HeadlineText.roundedMinutes(23))
-        assertEquals(20, HeadlineText.roundedMinutes(22))
-        assertEquals(55, HeadlineText.roundedMinutes(57))
     }
 
     @Test

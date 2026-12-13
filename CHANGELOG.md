@@ -157,6 +157,13 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **The next two hours are said to the hour, not the minute.** Where the forecast is computed
+  every quarter of an hour, the sentence at the top said «Light rain in about 20 minutes, for
+  about 30 minutes». Checked against what airports reported over three seasons, the quarter it
+  named was right within a quarter of an hour less than one time in two, and within an hour seven
+  in ten. It now says «Light rain within the hour», «Light rain around 16:00», «The rain may stop
+  within the hour»; the card under it still draws every quarter, and its note says a start or an
+  end can move by as much as an hour.
 - **A warning for tomorrow says «tomorrow» on the widgets.** Its chip reads «Orange tomorrow»
   («Arancione domani») instead of a line that looked like today's.
 

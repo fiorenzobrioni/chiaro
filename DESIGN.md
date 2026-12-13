@@ -2601,8 +2601,12 @@ Germany, Slovenia, Czechia, the United States) and only when something falls in 
 window draws nothing (§1.1), and the hours' title then opens the paper as before. The title names
 what falls (rain, snow, or both, by the window's own quarters), with «Ogni 15 minuti» as its hint.
 
-The card is the sentence's arithmetic. The sentence at the top says it in words («Pioggia debole tra
-circa 20 minuti, per circa 30 minuti»); the card draws it and its caption gives the numbers:
+The card is the sentence's arithmetic. The sentence at the top says it in words, to the hour and
+never to the minute («Pioggia debole entro un'ora», «Pioggia debole verso le 16:00», «La pioggia
+potrebbe smettere entro un'ora»: since 13 Dec 2026, measured against the airports' reports, the
+quarter it names is right within an hour seven times in ten and within a quarter of an hour less
+than one in two; `PLANNING.md`, «Il piano della review della frase: la chiusura»); the card draws the
+model's quarters and its caption gives the numbers:
 
 - **A bar a quarter** on a time axis that starts where the reader stands, «Ora» at its left edge,
   the quarter we are in cut at now, and ends on the last whole quarter within two hours. 2dp of
