@@ -157,6 +157,13 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **The widgets' high and low follow the evening, and their numbers say what they are.** From
+  sunset to midnight a widget's ↑ and ↓ are tomorrow's high and tonight's low, as on Today
+  («↓ −1° ↑ 8°»), instead of the high and low of a day already over. The sentence above them no
+  longer repeats that low («Gelo stanotte»), and a number it does say has its name: «Gelo
+  stanotte, minima −1°», «Domani caldo, percepiti 33°». Where a card has no room for both, the
+  number goes and the words stay. The widget setting is now «Massima e minima» («High and low»),
+  and its note says when they are tonight's and tomorrow's.
 - **The next two hours are said to the hour, not the minute.** Where the forecast is computed
   every quarter of an hour, the sentence at the top said «Light rain in about 20 minutes, for
   about 30 minutes». Checked against what airports reported over three seasons, the quarter it

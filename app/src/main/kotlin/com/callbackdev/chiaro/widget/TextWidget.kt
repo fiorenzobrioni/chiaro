@@ -250,14 +250,24 @@ private fun RowContent(
         ownRow = textRowHasFactLine(size, scale, sentenceOn),
         headlineIsWarning = content.headline is Headline.Official
     )
-    val sentenceText = sentence(context, content, model.settings.units)
-    val plan = textRowPlan(
-        size, scale,
-        sentence = sentenceOn,
-        warning = warning.drawn,
-        range = model.look.showDayRange && content.week.firstOrNull() != null,
-        // Counted, so a sentence that needs the column is never cut for the range.
-        sentenceNeeds = widgetTextLines(context, sentenceText, TextSentenceSp, medium = true, textSentenceColumn(size))
+    val pair = cardPair(content)?.takeIf { model.look.showDayRange }
+    // Counted, so a sentence that needs the column is never cut for the range.
+    fun needs(text: String) = widgetTextLines(context, text, TextSentenceSp, medium = true, textSentenceColumn(size))
+    val (sentenceText, plan) = cardSentence(
+        context, content, model.settings.units,
+        nightPairAsked = pair?.evening == true,
+        needs = ::needs,
+        plan = {
+            textRowPlan(
+                size, scale,
+                sentence = sentenceOn,
+                warning = warning.drawn,
+                range = pair != null,
+                sentenceNeeds = needs(it)
+            )
+        },
+        lines = { it.sentenceLines },
+        pairShown = { it.showRange }
     )
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -326,10 +336,10 @@ private fun RowContent(
             model.warning?.maxLevel?.takeIf { plan.showWarning }?.let { level ->
                 WarningWord(level, palette, TextAlign.End, model.warningTomorrow)
             }
-            content.week.firstOrNull()?.forecast?.takeIf { plan.showRange }?.let { day ->
+            pair?.takeIf { plan.showRange }?.let { day ->
                 DayRange(
                     day.highC, day.lowC, model.settings.units, palette,
-                    size = TextFactSp.sp, marks = true
+                    size = TextFactSp.sp, marks = true, evening = day.evening
                 )
             }
         }
@@ -358,7 +368,7 @@ private fun StackContent(
     val context = LocalContext.current
     val scale = fontScale(context)
     val sentenceOn = model.look.showSentence
-    val today = content.week.firstOrNull()?.forecast
+    val today = cardPair(content)
     // Settled without itself, as on the one-row card. A stack is at least 150 dp tall by
     // construction, which always pays for the sentence's two lines, so the switch is the
     // honest answer to `headlineShown` here too.
@@ -407,7 +417,12 @@ private fun StackContent(
         }
         if (plan.sentenceLines > 0) {
             Text(
-                text = sentence(context, content, model.settings.units),
+                text = cardSentence(
+                    context, content, model.settings.units,
+                    pairShowsNight = today?.evening == true && plan.showRange,
+                    sizeSp = TextSentenceSp, width = size.width - WidgetCardPadding * 2,
+                    lines = plan.sentenceLines
+                ),
                 style = textSentenceStyle(palette, TextAlign.Start),
                 maxLines = plan.sentenceLines,
                 // The 10 dp the card's edge gave the glyph, given back: the sentence wraps
@@ -426,7 +441,7 @@ private fun StackContent(
         today?.takeIf { plan.showRange }?.let { day ->
             DayRange(
                 day.highC, day.lowC, model.settings.units, palette,
-                size = TextFactSp.sp, marks = true
+                size = TextFactSp.sp, marks = true, evening = day.evening
             )
         }
         LaterTable(
@@ -463,7 +478,7 @@ private fun PanelContent(
     val context = LocalContext.current
     val scale = fontScale(context)
     val sentenceOn = model.look.showSentence
-    val today = content.week.firstOrNull()?.forecast
+    val today = cardPair(content)
     val warning = warningSlot(
         level = model.warning?.maxLevel,
         enabled = model.look.showWarning,
@@ -473,17 +488,26 @@ private fun PanelContent(
         headlineIsWarning = content.headline is Headline.Official
     )
     val later = laterHours(content.strip, content.now)
-    val sentenceText = sentence(context, content, model.settings.units)
-    val plan = textPanelPlan(
-        size, scale,
-        stale = content.marked,
-        sentence = sentenceOn,
-        warning = warning.drawn,
-        range = model.look.showDayRange && today != null,
-        later = model.look.showLater && later.size >= TextLaterMinRows,
-        sentenceFitsOneLine = measureWidgetText(context, sentenceText, TextSentenceSp, medium = true) +
-            RowFitSlack <= textPanelSentenceColumn(size),
-        descentEm = widgetTextDescentEm()
+    fun fitsOneLine(text: String) =
+        measureWidgetText(context, text, TextSentenceSp, medium = true) + RowFitSlack <= textPanelSentenceColumn(size)
+    val (sentenceText, plan) = cardSentence(
+        context, content, model.settings.units,
+        nightPairAsked = model.look.showDayRange && today?.evening == true,
+        needs = { widgetTextLines(context, it, TextSentenceSp, medium = true, textPanelSentenceColumn(size)) },
+        plan = {
+            textPanelPlan(
+                size, scale,
+                stale = content.marked,
+                sentence = sentenceOn,
+                warning = warning.drawn,
+                range = model.look.showDayRange && today != null,
+                later = model.look.showLater && later.size >= TextLaterMinRows,
+                sentenceFitsOneLine = fitsOneLine(it),
+                descentEm = widgetTextDescentEm()
+            )
+        },
+        lines = { it.sentenceLines },
+        pairShown = { it.showRange }
     )
     val icon = if (model.look.showIcon) textPanelIconSize(size, scale, plan) else 0.dp
     Column(modifier = GlanceModifier.fillMaxSize()) {
@@ -535,7 +559,7 @@ private fun PanelContent(
                     today?.takeIf { plan.showRange }?.let { day ->
                         DayRange(
                             day.highC, day.lowC, model.settings.units, palette,
-                            size = TextFactSp.sp, marks = true
+                            size = TextFactSp.sp, marks = true, evening = day.evening
                         )
                     }
                 }

@@ -30,6 +30,13 @@ import java.util.Locale
  *
  * [units] arrived with the frost and the wind (9 set 2026): a minimum and a gust are
  * numbers with a unit, and the unit is the reader's.
+ *
+ * **A number in the brief register carries its noun** (13 dic 2026, the committente, on his
+ * card: «la temperatura dopo la virgola» was not clear): «Gelo stanotte, minima −1°», «Domani
+ * caldo, percepiti 33°», never «Gelo stanotte, −1°» over a pair of figures that mean something
+ * else. [numbers] false is the same sentence without its number, for a card that prints that
+ * number already or has no room for it with its noun: «Gelo stanotte», «Domani caldo», «Caldo
+ * verso le 15:00». The noun is what goes last.
  */
 object HeadlineText {
 
@@ -38,7 +45,8 @@ object HeadlineText {
         headline: Headline?,
         timeFmt: DateTimeFormatter,
         units: UnitSettings,
-        brief: Boolean = false
+        brief: Boolean = false,
+        numbers: Boolean = true
     ): String? {
         val locale = Locale.getDefault()
         fun t(at: LocalDateTime): String = at.format(timeFmt)
@@ -159,25 +167,32 @@ object HeadlineText {
             is Headline.StormPossible ->
                 if (brief) OpenDaySentenceText.stormBrief(context, headline.parts)
                 else OpenDaySentenceText.stormLine(context, headline.parts)
-            is Headline.Heat -> heat(context, headline, ::t, units, locale, brief)
-            is Headline.HeatTomorrow -> context.getString(
-                if (brief) R.string.headline_heat_tomorrow_brief else R.string.headline_heat_tomorrow,
-                Formats.temperature(headline.peakC, units.temperature, locale),
-                t(headline.peakAt)
-            )
+            is Headline.Heat -> heat(context, headline, ::t, units, locale, brief, numbers)
+            is Headline.HeatTomorrow -> when {
+                brief && !numbers -> context.getString(R.string.headline_heat_tomorrow_bare)
+                else -> context.getString(
+                    if (brief) R.string.headline_heat_tomorrow_brief else R.string.headline_heat_tomorrow,
+                    Formats.temperature(headline.peakC, units.temperature, locale),
+                    t(headline.peakAt)
+                )
+            }
             // The frost (9 dic 2026): the night ahead says its night and its low; from sunset the hero
             // prints that low, and the sentence says the night alone. The night the reader is in,
             // after midnight, is «Gelo stamattina», its low the day's on the hero's line. A front's low
             // past the night is tomorrow morning's, always with its number. The cards keep the night
-            // and the number, which the reader dresses and scrapes the car by. No hour since 13 dic
-            // 2026 (the committente): the hour of a frosty night's low is right within one 26% of the
-            // time a day ahead in the Po valley (`analyze_against_metar.py --sentence-plan`, part 7).
+            // and the number, which the reader dresses and scrapes the car by, with its noun since 13
+            // dic 2026, and without both where the card prints that low or has no room ([numbers]).
+            // No hour since 13 dic 2026 (the committente): the hour of a frosty night's low is right
+            // within one 26% of the time a day ahead in the Po valley (`analyze_against_metar.py
+            // --sentence-plan`, part 7).
             is Headline.Frost -> {
                 val low = Formats.temperature(headline.minC, units.temperature, locale)
                 when {
+                    headline.tomorrowMorning && brief && !numbers -> context.getString(R.string.headline_frost_morning_bare)
                     headline.tomorrowMorning && brief -> context.getString(R.string.headline_frost_morning_brief, low)
                     headline.tomorrowMorning -> context.getString(R.string.headline_frost_morning, low)
                     !headline.tonight -> context.getString(R.string.headline_frost)
+                    brief && !numbers -> context.getString(R.string.headline_frost_tonight_hardest)
                     brief -> context.getString(R.string.headline_frost_tonight_brief, low)
                     headline.lowShown -> context.getString(R.string.headline_frost_tonight_hardest)
                     else -> context.getString(R.string.headline_frost_tonight, low)
@@ -479,7 +494,8 @@ object HeadlineText {
      * «Caldo: percepiti 41° verso le 13:00» ahead of it; in it, «Caldo fino alle 23:00, picco
      * 41° verso le 13:00», or without the peak once it has passed, or «Caldo per il resto
      * della giornata» when no hour of the next day drops under the bar. The brief register
-     * keeps the hour and drops the peak clause, as the umbrella drops its clearing.
+     * keeps the hour and drops the peak clause, as the umbrella drops its clearing; ahead of the
+     * heat it says «percepiti» with its number, or the hour alone without it ([numbers]).
      */
     private fun heat(
         context: Context,
@@ -487,10 +503,12 @@ object HeadlineText {
         t: (LocalDateTime) -> String,
         units: UnitSettings,
         locale: Locale,
-        brief: Boolean
+        brief: Boolean,
+        numbers: Boolean = true
     ): String {
         fun deg(c: Double) = Formats.temperature(c, units.temperature, locale)
         if (!headline.ongoing) {
+            if (brief && !numbers) return context.getString(R.string.headline_heat_bare, t(headline.peakAt!!))
             return context.getString(
                 if (brief) R.string.headline_heat_brief else R.string.headline_heat,
                 deg(headline.peakC!!),

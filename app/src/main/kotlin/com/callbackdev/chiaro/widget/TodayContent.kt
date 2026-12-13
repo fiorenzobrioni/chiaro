@@ -55,8 +55,8 @@ private fun TodayContent(
     val fontScale = fontScale(context)
     val cells = todayStripCells(size.width, stripCellFor(widestStripLabel(context, is24h, locale)))
     val shown = content.strip.take(cells)
-    val today = content.week.firstOrNull()?.forecast
-    val range = today?.takeIf { model.look.showDayRange }
+    // The pair the hero row draws ([cardPair]): the day's, or from sunset tonight's and tomorrow's.
+    val range = cardPair(content)?.takeIf { model.look.showDayRange }
     val sentenceOn = model.look.showSentence
     val anyRain = shown.any { (it.hour.precipChancePct ?: 0) > 0 }
     // The warning's chip (Fase 11) is settled on the card the reader would have WITHOUT

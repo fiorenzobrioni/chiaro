@@ -257,7 +257,8 @@ object WidgetData {
         ) as? TodayUiState.Content
 
     /**
-     * When the sentence [appWidgetId] prints changes next on the report it already has, inside
+     * When the sentence [appWidgetId] prints, or its pair of figures ([cardPair]), changes next on
+     * the report it already has, inside
      * [SentenceHorizon] from [now]; null when it does not (13 dic 2026, the review of the day's
      * sentence). A card is repainted when a sync lands, an hour apart by default and two at the
      * most, and in between its sentence stood still while the clock moved: «Pioggia fino alle
@@ -276,9 +277,11 @@ object WidgetData {
         val warning = runCatching { ServiceLocator.warningReader(context).graded(city) }.getOrNull()
         val awareness = awarenessAt(context, city)
         val units = settings.units
-        fun said(at: Instant): Pair<String?, String?>? =
+        // The pair too (13 dic 2026): at sunset it becomes tonight's low and tomorrow's high, as
+        // the hero's line does, and back to the day's at midnight.
+        fun said(at: Instant): Triple<String?, String?, CardPair?>? =
             contentAt(city, report, at, settings, warning, awareness?.invoke(at))
-                ?.let { sentence(context, it, units) to headline(context, it, units) }
+                ?.let { Triple(sentence(context, it, units), headline(context, it, units), cardPair(it)) }
         return firstChange(now, SentenceHorizon, SentenceStep, ::said)
     }
 

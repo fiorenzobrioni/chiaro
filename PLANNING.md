@@ -860,6 +860,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   se la scheda mostra una pausa; la nota della scheda («anche di un'ora»). Sulle card, un giorno con
   l'allerta solo di domani: «Arancione domani» col segno, e sul 4×1 largo senza il segno se la riga
   è stretta; TalkBack legge «Allerta arancione domani».
+- [ ] **Le card la sera, sul telefono** (qui sotto, «Le card: la coppia della sera e i numeri della
+  frase», 13 dic 2026). Dopo il tramonto, con la coppia accesa: «↓ minima di stanotte ↑ massima di
+  domani» su ogni card, e a mezzanotte di nuovo quelle del giorno, senza aprire l'app; una notte di
+  gelo «Gelo stanotte» senza il numero sopra la coppia, «Gelo stanotte, minima …» dove la coppia è
+  spenta; un giorno di caldo «Domani caldo, percepiti …»; TalkBack sulle due frecce; il nome e la
+  nota «Massima e minima» nelle impostazioni del widget.
 - [ ] **Il gelo senza l'ora, sul telefono** (qui sotto, «Il gelo senza l'ora della minima», 13 dic
   2026): una sera di gelo, «Gelo stanotte, minima …» dal picco e «Gelo stanotte» dal tramonto; dopo
   mezzanotte con l'aria sopra zero «Gelo stamattina»; il riassunto della sera con «Stanotte minima … ·
@@ -1891,3 +1897,65 @@ DESIGN §8.3c, VISION, il README, il CHANGELOG. Il chip: `WidgetUi.WarningChip`,
 ritorno senza ora, «almeno fino alle» oltre la finestra, l'inglese, `nearestHour`);
 `TodayStateBuilderTest`, `HeadlineEngineTest`; `WidgetWarningTomorrowTest` per il chip; la suite
 intera con `NotificationFitRenderTest` e il lint prima del commit.
+
+## Le card: la coppia della sera e i numeri della frase (committente, 13 dic 2026)
+
+**La richiesta.** Sul telefono, alle 23:28 a Cavenago, la card larga diceva «Gelo stanotte, −1°»
+sopra «↑10° ↓−2°», e a Lima «Domani caldo, 33°» sopra «↑28° ↓25°»: «nel widget la frase non mi
+sembra chiara, soprattutto la temperatura dopo la virgola […] mi sembra troppo stringata». Sulla
+proposta fatta in chat: «Sì, implementa le tre modifiche alle card e aggiungile alla PR. Per la
+coppia ↑/↓ valuta se devi modificare anche il nome o la descrizione che viene indicato nelle
+impostazioni del widget.»
+
+**Perché non era chiara.** Il registro breve delle card toglieva al numero il suo nome
+(«minima», «percepiti») e lo metteva sopra due numeri che dicono altro: −1° la minima di stanotte
+accanto a ↓−2°, la minima di una mattina già passata; 33° la temperatura percepita di domani sopra
+↑28°, la massima dell'aria di oggi. L'app no: dal 7 dic 2026 la riga sotto l'hero dice dal tramonto
+«Stanotte −1° · domani 8°», e la frase «Gelo stanotte» senza ripetere il numero. Le card quel
+passaggio della sera non l'avevano.
+
+### Fatto
+
+1. **La coppia della card segue l'hero dal tramonto a mezzanotte** (`WidgetUi.cardPair`, la stessa
+   `Tonight` dell'hero): la minima di stanotte e la massima di domani, **la minima prima** («↓ −1°
+   ↑ 8°», l'ordine dell'hero), TalkBack «La minima di stanotte», «La massima di domani». Di giorno
+   niente cambia. Su tutte le card che la disegnano: «A colpo d'occhio» (la riga, e la riga di
+   «Oggi» che è la stessa), «In parole» nelle sue tre forme. Le parole al posto delle frecce
+   («Stanotte −1° · domani 8°») misurano ~210 dp a 16 sp, la colonna 104–174: restano le frecce.
+   Le card si ridisegnano al tramonto e a mezzanotte con l'allarme che già le ridisegna quando la
+   frase cambia (`WidgetData.sentenceChange` legge anche la coppia).
+2. **La frase non ripete il numero che la coppia stampa**: «Gelo stanotte» sopra «↓ −1° ↑ 8°»,
+   come l'hero sopra la sua riga (`sentence(pairShowsNight)`, sul `lowShown` del motore). Dove la
+   coppia non c'è, o la card non ha la riga per lei, il numero resta nella frase.
+3. **Un numero nella frase delle card ha il suo nome**: «Gelo stanotte, minima −1°», «Gelo
+   domattina, minima −1°», «Domani caldo, percepiti 33°», «Caldo, percepiti 34° verso le 15:00»
+   (EN «low of», «feels like»). **Dove non ci sta, va via il numero e non il nome**
+   (`cardSentence`: le righe che il piano della card dà contro quelle che il testo chiede alla sua
+   misura): «Gelo stanotte», «Gelo domattina», «Domani caldo», «Caldo verso le 15:00»
+   (`HeadlineText.of(numbers = false)`). Il riassunto del mattino e della sera ha la stessa forma
+   senza numero come ultima delle sue forme per la riga stretta.
+
+**Le impostazioni del widget**: il nome diceva «Massima e minima di oggi», che dal tramonto non è
+più vero. Ora «Massima e minima» («High and low»), e la nota di ogni card aggiunge «Di giorno quelle
+di oggi, dal tramonto la minima di stanotte e la massima di domani, come in Oggi».
+
+### Come è stato verificato
+
+**Disegnato sulle card** (un test di lavoro sulle immagini dei widget del README, in italiano, non
+nel repository), su un giorno di dicembre a Milano con il gelo di notte e su uno di caldo: alle
+23:28 il 4×1 di riferimento, quello largo da 380 dp, «In parole» a una riga, il 2×2 delle due card,
+«In parole» 3×2 e la riga di «Oggi» dicono «Gelo stanotte» sopra «↓ -1° ↑ 8°»; il 2×2 di «A colpo
+d'occhio», che non ha la coppia, «Gelo stanotte, minima -1°» su due righe. Alle 14:10 «Gelo
+stanotte, minima -1°» sopra «↑ 10° ↓ -2°». Col caldo «Caldo, percepiti 34° verso le 15:00» su due
+righe nelle card larghe, «Caldo verso le 15:00» sui 2×2, dove la forma col numero ne chiedeva tre.
+`CardPairTest` (la coppia di giorno e di sera, la frase senza il numero che la coppia stampa, il
+numero che va dove non ci sta, il piano senza la riga della coppia, l'inglese), `FrostTextTest` (le
+forme brevi col nome, quelle senza numero, il caldo); la suite intera con `NotificationFitRenderTest`
+e il lint. Le immagini del README rigenerate: nessuna cambia (sono di giorno, senza gelo né caldo).
+
+### Dove sta scritto
+
+`WidgetUi` (`CardPair`, `cardPair`, `DayRange(evening)`), `NowWidget` (`sentence`, i due
+`cardSentence`), `TextWidget`, `TodayContent`, `WidgetData.sentenceChange`, `HeadlineText`
+(`numbers`), `AlertNotifier`; le stringhe IT/EN (`headline_*_brief` col nome, `headline_*_bare`,
+`widget_range_*_tonight/tomorrow`, `widget_config_show_range*`); DESIGN §5, il CHANGELOG.

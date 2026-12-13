@@ -661,7 +661,11 @@ fun DayRange(
     /** The pair's size. The default is the place name's, which is the rank the pair sits
      * at on every card that draws a place beside it. */
     size: TextUnit = DayRangeSp,
-    marks: Boolean = false
+    marks: Boolean = false,
+    /** The evening's pair ([CardPair.evening]): tonight's low and tomorrow's high, the low
+     * first, in the order the hero says them («Stanotte −1° · domani 8°»), and named so to a
+     * screen reader. Only in the marks dress, where the marks say which is which. */
+    evening: Boolean = false
 ) {
     val locale = glanceLocale()
     val context = LocalContext.current
@@ -672,22 +676,23 @@ fun DayRange(
         fontSize = size,
         fontWeight = FontWeight.Medium
     )
+    val high = Formats.temperature(highC, units.temperature, locale)
+    val low = Formats.temperature(lowC, units.temperature, locale)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (marks) RangeMark(high = true, ink = palette.primary, size = size, context = context)
-        Text(
-            text = Formats.temperature(highC, units.temperature, locale),
-            style = strong,
-            maxLines = 1
-        )
         if (marks) {
-            // The air between the two halves is the mark's own leading padding, so the
-            // row stays four children rather than five (Glance drops the eleventh child
-            // of a container without a word, and every widget here counts them).
+            // The air between the two halves is the second mark's own leading padding, so the
+            // row stays four children rather than five (Glance drops the eleventh child of a
+            // container without a word, and every widget here counts them).
+            val lowFirst = evening
+            RangeMark(high = !lowFirst, ink = palette.primary, size = size, context = context, evening = evening)
+            Text(text = if (lowFirst) low else high, style = strong, maxLines = 1)
             RangeMark(
-                high = false, ink = palette.primary, size = size, context = context,
-                leading = RangeMarkGap
+                high = lowFirst, ink = palette.primary, size = size, context = context,
+                leading = RangeMarkGap, evening = evening
             )
+            Text(text = if (lowFirst) high else low, style = strong, maxLines = 1)
         } else {
+            Text(text = high, style = strong, maxLines = 1)
             // Punctuation, not prose: a slash between two temperatures reads the same in
             // every language this app speaks, so it stays in the code.
             Text(
@@ -695,14 +700,25 @@ fun DayRange(
                 style = secondaryStyle(palette, size),
                 maxLines = 1
             )
+            Text(text = low, style = secondaryStyle(palette, size), maxLines = 1)
         }
-        Text(
-            text = Formats.temperature(lowC, units.temperature, locale),
-            style = if (marks) strong else secondaryStyle(palette, size),
-            maxLines = 1
-        )
     }
 }
+
+/**
+ * The pair a card draws beside its sentence (13 dic 2026, the committente: «nel widget la frase
+ * non mi sembra chiara, soprattutto la temperatura dopo la virgola»). By day the day's high and
+ * low; **from sunset to midnight tonight's low and tomorrow's high**, as the hero's line has
+ * said them since 7 dic 2026 ([com.callbackdev.chiaro.ui.today.Tonight]): at 23:28 a card still
+ * printed the day's «↑10° ↓−2°», the low of a morning already gone, under «Gelo stanotte, −1°»,
+ * two lows with no name. [evening] tells the card which pair it holds.
+ */
+internal data class CardPair(val highC: Double, val lowC: Double, val evening: Boolean)
+
+/** [CardPair] for [content]: the hero's own evening figures, else the day's row. */
+internal fun cardPair(content: TodayUiState.Content): CardPair? =
+    content.tonight?.let { CardPair(highC = it.tomorrowHighC, lowC = it.lowC, evening = true) }
+        ?: content.week.firstOrNull()?.forecast?.let { CardPair(highC = it.highC, lowC = it.lowC, evening = false) }
 
 /**
  * One of the two marks, sized on the figure's own text size and the reader's font scale —
@@ -730,14 +746,20 @@ private fun RangeMark(
     ink: androidx.glance.unit.ColorProvider,
     size: TextUnit,
     context: Context,
-    leading: Dp = 0.dp
+    leading: Dp = 0.dp,
+    evening: Boolean = false
 ) {
     val box = (size.value * context.resources.configuration.fontScale).dp
     Box(modifier = GlanceModifier.padding(start = leading, end = RangeMarkTextGap)) {
         Image(
             provider = ImageProvider(ChiaroIcons.rangeMarkRes(high)),
             contentDescription = context.getString(
-                if (high) R.string.widget_range_high else R.string.widget_range_low
+                when {
+                    evening && high -> R.string.widget_range_high_tomorrow
+                    evening -> R.string.widget_range_low_tonight
+                    high -> R.string.widget_range_high
+                    else -> R.string.widget_range_low
+                }
             ),
             colorFilter = ColorFilter.tint(ink),
             modifier = GlanceModifier.size(box)

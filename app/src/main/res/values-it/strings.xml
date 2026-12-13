@@ -103,20 +103,23 @@
          giorno prima è giusta entro un'ora il 26% delle volte in pianura padana. -->
     <string name="headline_frost">Gelo stamattina</string>
     <string name="headline_frost_morning">Gelo domattina, minima %1$s</string>
-    <string name="headline_frost_morning_brief">Gelo domattina, %1$s</string>
+    <string name="headline_frost_morning_brief">Gelo domattina, minima %1$s</string>
+    <string name="headline_frost_morning_bare">Gelo domattina</string>
     <string name="headline_frost_tonight">Gelo stanotte, minima %1$s</string>
     <string name="headline_frost_tonight_hardest">Gelo stanotte</string>
-    <string name="headline_frost_tonight_brief">Gelo stanotte, %1$s</string>
+    <string name="headline_frost_tonight_brief">Gelo stanotte, minima %1$s</string>
     <!-- Il caldo (14.6, 27 ott 2026): prima, il picco percepito del giorno e la sua ora; dentro,
          fino a quando, con il picco finché deve ancora venire; domani come ultimo gradino. -->
     <string name="headline_heat">Caldo: percepiti %1$s verso le %2$s</string>
-    <string name="headline_heat_brief">Caldo, %1$s verso le %2$s</string>
+    <string name="headline_heat_brief">Caldo, percepiti %1$s verso le %2$s</string>
+    <string name="headline_heat_bare">Caldo verso le %1$s</string>
     <string name="headline_heat_until_peak">Caldo fino alle %1$s, picco %2$s verso le %3$s</string>
     <string name="headline_heat_until">Caldo fino alle %1$s</string>
     <string name="headline_heat_all_day">Caldo per il resto della giornata</string>
     <string name="headline_heat_all_day_brief">Caldo tutto il giorno</string>
     <string name="headline_heat_tomorrow">Domani caldo: percepiti %1$s verso le %2$s</string>
-    <string name="headline_heat_tomorrow_brief">Domani caldo, %1$s</string>
+    <string name="headline_heat_tomorrow_brief">Domani caldo, percepiti %1$s</string>
+    <string name="headline_heat_tomorrow_bare">Domani caldo</string>
     <string name="headline_fog">Nebbia %1$s</string>
     <!-- La nebbia in arrivo a 0 °C o meno, la nebbia gelata del motore degli stati (12 dic 2026): dal quel giorno la nebbia viene prima del gelo della notte nella frase, e quando è gelata il gelo resta detto nelle sue parole. -->
     <string name="headline_fog_freezing">Nebbia gelata %1$s</string>
@@ -1858,6 +1861,8 @@
          TalkBack: un numero senza soggetto non è una previsione. -->
     <string name="widget_range_high">La massima di oggi</string>
     <string name="widget_range_low">La minima di oggi</string>
+    <string name="widget_range_low_tonight">La minima di stanotte</string>
+    <string name="widget_range_high_tomorrow">La massima di domani</string>
     <string name="widget_bg_color">Un colore</string>
     <string name="widget_color_blue">Blu</string>
     <string name="widget_color_azure">Blu chiaro</string>
@@ -1899,9 +1904,9 @@
     <string name="widget_bg_sky">Il cielo di adesso</string>
     <string name="widget_config_opacity">Opacità dello sfondo</string>
     <string name="widget_config_content">Contenuto</string>
-    <string name="widget_config_show_range">Massima e minima di oggi</string>
-    <string name="widget_config_show_range_note">Al bordo opposto, sotto la frase del giorno.</string>
-    <string name="widget_config_show_range_note_glance">Al bordo opposto, sotto la frase del giorno: sulla card a una riga da quattro celle in su e su quella da tre celle per due righe.</string>
+    <string name="widget_config_show_range">Massima e minima</string>
+    <string name="widget_config_show_range_note">Al bordo opposto, sotto la frase del giorno. Di giorno quelle di oggi, dal tramonto la minima di stanotte e la massima di domani, come in Oggi.</string>
+    <string name="widget_config_show_range_note_glance">Al bordo opposto, sotto la frase del giorno: sulla card a una riga da quattro celle in su e su quella da tre celle per due righe. Di giorno quelle di oggi, dal tramonto la minima di stanotte e la massima di domani, come in Oggi.</string>
     <string name="widget_config_show_sentence">La frase del giorno</string>
     <string name="widget_config_show_sentence_note">Ombrello verso le cinque, temporale alle tre — o, quando non c\'è niente da segnalare, cosa fa il cielo adesso. Compare dove la card ha spazio.</string>
     <string name="widget_config_show_warning">Le allerte ufficiali</string>
@@ -1915,7 +1920,7 @@
     <string name="text_form_panel">Largo e alto: la temperatura grande accanto alla frase del giorno. Da tre righe arrivano anche le prossime ore.</string>
     <string name="widget_config_show_later">Più tardi</string>
     <string name="widget_config_show_later_note">Le prossime ore in parole, ogni tre ore: l\'ora, la temperatura, il cielo e la pioggia quando è probabile. Solo dove la card è alta abbastanza.</string>
-    <string name="widget_config_show_range_note_text">Con le due frecce, sotto la frase del giorno.</string>
+    <string name="widget_config_show_range_note_text">Con le due frecce, sotto la frase del giorno. Di giorno quelle di oggi, dal tramonto la minima di stanotte e la massima di domani, come in Oggi.</string>
     <string name="widget_config_show_warning_note_text">Il livello della Protezione Civile per questo luogo, scritto in parole. Arancione e rosso li dice già la frase del giorno.</string>
     <string name="now_form_narrow">Una riga stretta: l\'icona, e accanto la temperatura sopra il luogo.</string>
     <string name="now_form_wide">Una riga larga: anche la frase del giorno e la giornata, al bordo opposto.</string>

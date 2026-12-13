@@ -110,21 +110,24 @@
          valley. -->
     <string name="headline_frost">Frost this morning</string>
     <string name="headline_frost_morning">Frost tomorrow morning, low of %1$s</string>
-    <string name="headline_frost_morning_brief">Frost tomorrow morning, %1$s</string>
+    <string name="headline_frost_morning_brief">Frost tomorrow morning, low of %1$s</string>
+    <string name="headline_frost_morning_bare">Frost tomorrow morning</string>
     <string name="headline_frost_tonight">Frost tonight, low of %1$s</string>
     <string name="headline_frost_tonight_hardest">Frost tonight</string>
-    <string name="headline_frost_tonight_brief">Frost tonight, %1$s</string>
+    <string name="headline_frost_tonight_brief">Frost tonight, low of %1$s</string>
     <!-- The heat (14.6, 27 Oct 2026): ahead of it, the day's peak feels-like and its hour; in
          it, when it lets up, with the peak while it is still to come; tomorrow's as the last
          rung. The brief register keeps the hour and drops the peak clause. -->
     <string name="headline_heat">Heat: feels like %1$s around %2$s</string>
-    <string name="headline_heat_brief">Heat, %1$s around %2$s</string>
+    <string name="headline_heat_brief">Heat, feels like %1$s around %2$s</string>
+    <string name="headline_heat_bare">Heat around %1$s</string>
     <string name="headline_heat_until_peak">Heat until %1$s, peak %2$s around %3$s</string>
     <string name="headline_heat_until">Heat until %1$s</string>
     <string name="headline_heat_all_day">Heat for the rest of the day</string>
     <string name="headline_heat_all_day_brief">Heat all day</string>
     <string name="headline_heat_tomorrow">Heat tomorrow: feels like %1$s around %2$s</string>
-    <string name="headline_heat_tomorrow_brief">Heat tomorrow, %1$s</string>
+    <string name="headline_heat_tomorrow_brief">Heat tomorrow, feels like %1$s</string>
+    <string name="headline_heat_tomorrow_bare">Heat tomorrow</string>
     <string name="headline_fog">Fog %1$s</string>
     <!-- Fog on the way at 0 °C or under, the state engine's freezing fog (12 Dec 2026): since that day fog comes before the night's frost in the sentence, and a freezing one keeps the frost said in its own words. -->
     <string name="headline_fog_freezing">Freezing fog %1$s</string>
@@ -1921,6 +1924,8 @@
          subject is not a forecast. -->
     <string name="widget_range_high">Today\'s high</string>
     <string name="widget_range_low">Today\'s low</string>
+    <string name="widget_range_low_tonight">Tonight\'s low</string>
+    <string name="widget_range_high_tomorrow">Tomorrow\'s high</string>
     <string name="widget_bg_color">A colour</string>
     <string name="widget_color_blue">Blue</string>
     <string name="widget_color_azure">Light blue</string>
@@ -1962,9 +1967,9 @@
     <string name="widget_bg_sky">The sky right now</string>
     <string name="widget_config_opacity">Background opacity</string>
     <string name="widget_config_content">Content</string>
-    <string name="widget_config_show_range">Today\'s high and low</string>
-    <string name="widget_config_show_range_note">At the far edge, under the day\'s sentence.</string>
-    <string name="widget_config_show_range_note_glance">At the far edge, under the day\'s sentence: on the one-row card from four cells up and on the card three cells wide and two rows tall.</string>
+    <string name="widget_config_show_range">High and low</string>
+    <string name="widget_config_show_range_note">At the far edge, under the day\'s sentence. By day today\'s, from sunset tonight\'s low and tomorrow\'s high, as on Today.</string>
+    <string name="widget_config_show_range_note_glance">At the far edge, under the day\'s sentence: on the one-row card from four cells up and on the card three cells wide and two rows tall. By day today\'s, from sunset tonight\'s low and tomorrow\'s high, as on Today.</string>
     <string name="widget_config_show_sentence">The day\'s sentence</string>
     <string name="widget_config_show_sentence_note">An umbrella around five, a thunderstorm at three — or, when there is nothing to warn about, what the sky is doing now. Shown where the card has room for it.</string>
     <string name="widget_config_show_warning">Official warnings</string>
@@ -1978,7 +1983,7 @@
     <string name="text_form_panel">Wide and tall: the temperature large beside the day\'s sentence. From three rows the next hours join in.</string>
     <string name="widget_config_show_later">Later</string>
     <string name="widget_config_show_later_note">The next hours in words, three hours apart: the time, the temperature, the sky, and the rain when it is likely. Only where the card is tall enough.</string>
-    <string name="widget_config_show_range_note_text">With its two arrows, under the day\'s sentence.</string>
+    <string name="widget_config_show_range_note_text">With its two arrows, under the day\'s sentence. By day today\'s, from sunset tonight\'s low and tomorrow\'s high, as on Today.</string>
     <string name="widget_config_show_warning_note_text">The Protezione Civile\'s level for this place, written as words. Orange and red are already in the day\'s sentence.</string>
     <string name="now_form_narrow">A narrow row: the icon, and beside it the temperature over the place.</string>
     <string name="now_form_wide">A wide row: the day\'s sentence and range too, at the far edge.</string>

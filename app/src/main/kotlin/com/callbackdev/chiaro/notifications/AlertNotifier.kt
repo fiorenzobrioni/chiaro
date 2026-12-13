@@ -222,11 +222,13 @@ object AlertNotifier {
         if (!WeatherRecency.coversNow(report, instant)) return null
         val read = WeatherRecency.trim(CurrentEstimate.apply(report, instant), instant)
         val timeFmt = clockFormat(context)
-        fun say(headline: Headline, brief: Boolean = false): String? =
-            HeadlineText.of(context, headline, timeFmt, units, brief)?.let(::sentence)
+        fun say(headline: Headline, brief: Boolean = false, numbers: Boolean = true): String? =
+            HeadlineText.of(context, headline, timeFmt, units, brief, numbers)?.let(::sentence)
         val ladder = HeadlineEngine.headline(read, now, warnings, awareness = awareness)
         val forms: List<String> = if (ladder != null) {
-            listOfNotNull(say(ladder), say(ladder, brief = true))
+            // The brief form names its number since 13 dic 2026, «Gelo stanotte, minima −1°.»: the
+            // one without it, «Gelo stanotte.», is the narrow line's last word.
+            listOfNotNull(say(ladder), say(ladder, brief = true), say(ladder, brief = true, numbers = false))
         } else {
             // The morning's turn (9 dic 2026) is read off today's row, as the hero reads it, and
             // says the sky's word for now first: the shade has no hero above its line.

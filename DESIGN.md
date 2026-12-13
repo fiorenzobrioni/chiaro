@@ -1984,6 +1984,28 @@ slash (the Today card, whose 113dp column will not take the marks) there is no m
 carry it, so there the ink stays the thing that sorts the pair: high first and strong, low
 after it and dimmed, which is the week rows' own emphasis.
 
+**From sunset the pair is the night's and tomorrow's** (13 Dec 2026, the committente, on his
+four-by-one at 23:28: «Gelo stanotte, −1°» over «↑10° ↓−2°», two lows and neither named). It
+follows the hero's line, which has said «Stanotte −1° · domani 8°» from sunset to midnight since
+7 Dec 2026 (`Tonight`): `cardPair` gives every card that draws the pair tonight's low and
+tomorrow's high, **the low first** («↓ −1° ↑ 8°»), the order the hero says them in, and a screen
+reader hears «La minima di stanotte», «La massima di domani». By day nothing changes. Words in
+the pair's place («Stanotte −1° · domani 8°», ~210dp at 16sp) do not fit the 104–174dp the far
+edge gives it, so the marks stay and the switch is said where the reader chooses the pair: its
+switch is «Massima e minima» (it was «… di oggi»), and its note says when it is whose. The cards
+repaint at sunset and at midnight on the alarm that already repaints them when their sentence
+changes (`WidgetData.sentenceChange`).
+
+**A number in a card's sentence says what it is, or is not there** (13 Dec 2026). The brief
+register had dropped the noun with the hour: «Gelo stanotte, −1°», «Domani caldo, 33°» (a
+feels-like, over a pair whose high was 28°). It says «Gelo stanotte, minima −1°», «Domani caldo,
+percepiti 33°», «Caldo, percepiti 34° verso le 15:00». A card whose evening pair prints that low
+says «Gelo stanotte», as the hero does over its own line. Where the named number would be cut
+(`cardSentence`: the lines the card's plan gives against the lines the text needs at its
+measure), the sentence goes without it, «Gelo stanotte», «Domani caldo», «Caldo verso le 15:00»:
+the number goes, never the noun. Drawn on the reference cards: the two-by-two «A colpo d'occhio»
+keeps «Gelo stanotte, minima −1°» on its two lines and says «Caldo verso le 15:00».
+
 **Air around a drawing is a wrapper, never the drawing's own padding.** Glance's `padding`
 is `RemoteViews.setViewPadding` on the same view its size lands on, and an `Image` scales
 its provider to fit what is left, so `padding(start = 8, end = 2).size(16)` is a **6dp**
