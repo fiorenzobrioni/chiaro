@@ -862,6 +862,9 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   2026): una sera di gelo, «Gelo stanotte, minima …» dal picco e «Gelo stanotte» dal tramonto; dopo
   mezzanotte con l'aria sopra zero «Gelo stamattina»; il riassunto della sera con «Stanotte minima … ·
   Gelo: …» in una riga o impilata dove le frasi si incontrano; la nebbia in arrivo per parte del giorno.
+  Le caselle qui sopra del 9–12 dic 2026 sul gelo e sulla nebbia descrivono le forme di allora, con
+  l'ora («minima … verso le …», «più intenso verso le …», «Nebbia verso le …»): le stesse situazioni
+  dicono ora le forme senza l'ora, e la prova è quella.
 
 ### Da decidere: se e quando
 
