@@ -43,9 +43,9 @@
     <string name="headline_severe_wind_until">Raffiche fino a %1$s, in calo verso le %2$s</string>
     <string name="headline_severe_wind_until_at_least">Raffiche fino a %1$s, ancora alle %2$s</string>
     <string name="headline_wet_soon">Ombrello verso le %1$s</string>
-    <string name="headline_wet_soon_clearing">Ombrello verso le %1$s, schiarisce dopo le %2$s</string>
+    <string name="headline_wet_soon_clearing">Ombrello verso le %1$s, fino alle %2$s circa</string>
     <string name="headline_snow_soon">Neve verso le %1$s</string>
-    <string name="headline_snow_soon_clearing">Neve verso le %1$s, schiarisce dopo le %2$s</string>
+    <string name="headline_snow_soon_clearing">Neve verso le %1$s, fino alle %2$s circa</string>
     <string name="headline_wet_now_stopping">La pioggia dovrebbe smettere verso le %1$s</string>
     <string name="headline_wet_now">Pioggia per il resto della giornata</string>
     <string name="headline_snow_now_stopping">La neve dovrebbe smettere verso le %1$s</string>
@@ -74,18 +74,28 @@
          (9 dic 2026). -->
     <string name="headline_wet_maybe">Possibile pioggia verso le %1$s</string>
     <string name="headline_snow_maybe">Possibile neve verso le %1$s</string>
-    <string name="headline_wet_tomorrow">Domani ombrello dalle %1$s</string>
-    <string name="headline_snow_tomorrow">Domani neve dalle %1$s</string>
+    <string name="headline_wet_tomorrow">Domani ombrello %1$s</string>
+    <string name="headline_snow_tomorrow">Domani neve %1$s</string>
     <!-- Pioggia e neve insieme (25 set 2026): il motore degli stati le scrive, e la frase
          diceva solo «pioggia». -->
     <string name="headline_mixed_soon">Pioggia e neve verso le %1$s</string>
-    <string name="headline_mixed_soon_clearing">Pioggia e neve verso le %1$s, schiarisce dopo le %2$s</string>
+    <string name="headline_mixed_soon_clearing">Pioggia e neve verso le %1$s, fino alle %2$s circa</string>
     <string name="headline_mixed_now_stopping">Pioggia e neve dovrebbero smettere verso le %1$s</string>
     <string name="headline_mixed_now">Pioggia e neve per il resto della giornata</string>
     <string name="headline_mixed_now_stopping_brief">Pioggia e neve fino alle %1$s circa</string>
     <string name="headline_mixed_now_brief">Pioggia e neve per il resto del giorno</string>
     <string name="headline_mixed_maybe">Possibile pioggia mista a neve verso le %1$s</string>
-    <string name="headline_mixed_tomorrow">Domani pioggia e neve dalle %1$s</string>
+    <string name="headline_mixed_tomorrow">Domani pioggia e neve %1$s</string>
+    <!-- Domani per parte del giorno, la notte che viene per ora (13 dic 2026): l'ora di una pioggia
+         è giusta il 65% delle volte già domani, sotto i due terzi; la parte il 78%. %1$s è la parte
+         («nel pomeriggio»). La notte prima delle sei è «stanotte», detta alla sera, e tiene l'ora. -->
+    <string name="headline_wet_tonight">Stanotte ombrello dalle %1$s</string>
+    <string name="headline_snow_tonight">Stanotte neve dalle %1$s</string>
+    <string name="headline_mixed_tonight">Stanotte pioggia e neve dalle %1$s</string>
+    <!-- Il temporale possibile del giorno nella parte dell'ombrello (13 dic 2026), prima della fine
+         e del cambio: è la metà più pericolosa del pomeriggio. -->
+    <string name="headline_soon_storm">%1$s, possibile qualche temporale</string>
+    <string name="headline_soon_storm_brief">%1$s, possibile temporale</string>
     <!-- Il gelo (9 dic 2026): fino al picco del giorno la notte in cui si è, senza parola per la
          notte; dopo il picco la notte che viene, «stanotte», con la minima e la sua ora, o solo
          l'ora dal tramonto, quando la minima la scrive già l'hero. L'ora è quella della minima,
@@ -118,6 +128,10 @@
     <string name="headline_wind_brief">Vento fino a %1$s</string>
     <string name="headline_wind_later">Vento forte verso le %2$s, fino a %1$s</string>
     <string name="headline_wind_later_brief">Vento verso le %2$s, fino a %1$s</string>
+    <!-- Solo le raffiche alla soglia, il vento medio sotto (13 dic 2026): «Raffiche», mai «Vento
+         forte» di un vento che le ore non hanno; la forma della burrasca, nei due registri. -->
+    <string name="headline_gusts">Raffiche fino a %1$s</string>
+    <string name="headline_gusts_later">Raffiche fino a %1$s verso le %2$s</string>
     <string name="headline_next_rain">Prossima pioggia %1$s</string>
     <string name="headline_next_snow">Prossima neve %1$s</string>
     <string name="headline_next_mixed">Prossima pioggia e neve %1$s</string>

@@ -228,6 +228,11 @@ class HeadlineEngineTest {
         val late = List(30) { i -> if (i >= 13) rain at 90 else clear at 10 }
         val tomorrow = HeadlineEngine.headline(report(late), now) as Headline.WetTomorrow
         assertEquals(now.plusHours(13), tomorrow.at)
+        // 03:00 is the night ahead's: «Stanotte ombrello dalle 03:00» (13 dic 2026).
+        assertTrue(tomorrow.tonight)
+        // Tomorrow afternoon's is said by its part of the day.
+        val afternoon = List(30) { i -> if (i >= 25) rain at 90 else clear at 10 }
+        assertFalse((HeadlineEngine.headline(report(afternoon), now) as Headline.WetTomorrow).tonight)
 
         // Seen at 22:00, rain from 03:00: still tonight, the notifier's six hours.
         val evening = LocalDateTime.of(2026, 9, 2, 22, 0)
@@ -510,8 +515,11 @@ class HeadlineEngineTest {
             }
         }
         val morning = at(9, 7, 54)
+        // The 10th's label is its rain, as the mapper reads it from the same hours.
         val report = clearAndCalm(cavenago(morning, wet)).let { r ->
-            r.copy(daily = listOf(9, 10, 11).map { d -> r.daily.first().copy(date = at(d, 0).toLocalDate(), condition = clear) })
+            r.copy(daily = listOf(9, 10, 11).map { d ->
+                r.daily.first().copy(date = at(d, 0).toLocalDate(), condition = if (d == 10) rain else clear)
+            })
         }
         assertNull(HeadlineEngine.headline(report, morning))
         val calm = HeadlineEngine.calm(report, morning)!!
@@ -747,8 +755,11 @@ class HeadlineEngineTest {
         // Rain at 90% from 09:00 on the 10th.
         val wet = cavenagoTemps.mapIndexed { i, t -> if (i >= 26) Hour(rain, 90, tempC = t) else Hour(clear, 5, tempC = t) }
         val morning = at(9, 7, 54)
+        // The 10th's label is its rain, as the mapper reads it from the same hours.
         val report = cavenago(morning, wet).let { r ->
-            r.copy(daily = listOf(9, 10, 11).map { d -> r.daily.first().copy(date = at(d, 0).toLocalDate(), condition = clear) })
+            r.copy(daily = listOf(9, 10, 11).map { d ->
+                r.daily.first().copy(date = at(d, 0).toLocalDate(), condition = if (d == 10) rain else clear)
+            })
         }
         // The frost waits too: at 07:54 the ladder has nothing for today.
         assertNull(HeadlineEngine.headline(report, morning))
@@ -922,6 +933,49 @@ class HeadlineEngineTest {
 
         val breeze = report(quiet(), windKph = 30.0, gustKph = 50.0)
         assertNull(HeadlineEngine.headline(breeze, now))
+    }
+
+    /** 13 dic 2026: «fino a» is the run's strongest, not its first hour's, and a wind whose
+     * steady speed stays under the bar is said by its gusts. */
+    @Test
+    fun `the wind says the run's strongest, and gusts alone are gusts`() {
+        val rising = report(quiet(), windKph = 25.0, gustKph = 62.0).let { r ->
+            r.copy(hourly = r.hourly.mapIndexed { i, h ->
+                h.copy(windKph = 25.0, gustKph = when (i) { 1 -> 66.0; 2 -> 64.0; else -> 20.0 })
+            })
+        }
+        val gusts = HeadlineEngine.headline(rising, now) as Headline.Wind
+        assertEquals(66.0, gusts.gustKph, 0.001)
+        assertFalse(gusts.strong)
+        assertTrue((HeadlineEngine.headline(report(quiet(), windKph = 42.0, gustKph = 45.0), now) as Headline.Wind).strong)
+        val later = report(quiet()).let { r ->
+            r.copy(hourly = r.hourly.mapIndexed { i, h ->
+                h.copy(windKph = 15.0, gustKph = when (i) { 4 -> 61.0; 5 -> 68.0; 6 -> 63.0; else -> 25.0 })
+            })
+        }
+        val rise = HeadlineEngine.headline(later, now) as Headline.Wind
+        assertEquals(now.plusHours(4), rise.at)
+        assertEquals(68.0, rise.gustKph, 0.001)
+    }
+
+    /** 13 dic 2026: a «rain possible» hour of sky takes the phase a likely hour takes. */
+    @Test
+    fun `rain possible below freezing is snow possible`() {
+        val cold = List(6) { i -> Hour(clear, if (i == 2) 55 else 10, tempC = -4.0) }
+        assertEquals(Headline.Falling.SNOW, (HeadlineEngine.headline(report(cold), now) as Headline.WetMaybe).falling)
+        val mild = cold.map { it.copy(tempC = 6.0) }
+        assertEquals(Headline.Falling.RAIN, (HeadlineEngine.headline(report(mild), now) as Headline.WetMaybe).falling)
+        // A snowy hour next to it gives its phase whatever the air.
+        val nearSnow = mild.mapIndexed { i, h -> if (i == 3) Hour(snow, 40, tempC = 6.0) else h }
+        assertEquals(Headline.Falling.SNOW, (HeadlineEngine.headline(report(nearSnow), now) as Headline.WetMaybe).falling)
+    }
+
+    /** 13 dic 2026: the umbrella's end is an hour with nothing falling, as the rain's under way. */
+    @Test
+    fun `the umbrella ends where nothing falls, not where the chance drops`() {
+        val report = report(clear at 5, rain at 80, rain at 40, rain at 30, clear at 20, clear at 5)
+        val headline = HeadlineEngine.headline(report, now) as Headline.WetSoon
+        assertEquals(now.plusHours(4), headline.clearsAt)
     }
 
     /** 24 set 2026: the rows carry the wind, so a gale this afternoon is news this morning. */
@@ -1246,13 +1300,33 @@ class HeadlineEngineTest {
         assertEquals(22.7, peak.tempC, 0.0)
     }
 
+    /** 13 dic 2026: the next rain is the next day whose label is rain, the icon its row wears; a
+     * wet hour under a label that is a sky («qualche goccia» on its row) is no next rain, and no
+     * day of «asciutto» either. Until then the hour alone said «Prossima pioggia domani». */
     @Test
-    fun `a wet hour on a later day ends the dry spell even under a dry label`() {
-        // 36 hours from 14:00: tomorrow 20:00 rains, though tomorrow's label says clear.
+    fun `a wet hour under a dry label is no next rain, and no dry spell either`() {
+        // 36 hours from 14:00: tomorrow 20:00 drops a little, though tomorrow's label says clear.
         val hours = List(36) { i -> if (i == 30) rain at 30 else clear at 10 }
-        val calm = HeadlineEngine.calm(calmReport(hours, clear, clear, clear, clear), now)!!
-        val dry = calm.dry as Headline.Calm.Dry.Until
-        assertEquals(1, dry.daysAhead)
+        val drops = HeadlineEngine.calm(calmReport(hours, clear, clear, clear, clear), now)
+        assertNull(drops?.dry)
+        // With the day after labelled rain, that day is the next rain.
+        val rainy = HeadlineEngine.calm(calmReport(hours, clear, clear, rain, clear), now)!!
+        assertEquals(2, (rainy.dry as Headline.Calm.Dry.Until).daysAhead)
+    }
+
+    /** 13 dic 2026: a yellow for rain or storms today, the Protezione Civile's or the region's, takes
+     * no rung, and the quiet sentence does not say «asciutto» over its banner. */
+    @Test
+    fun `a yellow for today's rain silences the dry spell`() {
+        val yellow = warnings(today = levels(thunderstorm = WarningLevel.YELLOW))
+        val week = calmReport(warmingDay, clear, clear, clear, clear, clear, clear, clear)
+        assertEquals(Headline.Calm.Dry.Days(7), HeadlineEngine.calm(week, now)!!.dry)
+        assertNull(HeadlineEngine.calm(week, now, warnings = yellow)?.dry)
+        val regionRain = region(regional(WarningLevel.YELLOW, AwarenessHazard.RAIN))
+        assertNull(HeadlineEngine.calm(week, now, awareness = regionRain)?.dry)
+        // A yellow for fog is no word on the rain.
+        val regionFog = region(regional(WarningLevel.YELLOW, AwarenessHazard.FOG))
+        assertEquals(Headline.Calm.Dry.Days(7), HeadlineEngine.calm(week, now, awareness = regionFog)!!.dry)
     }
 
     @Test
@@ -1492,7 +1566,14 @@ class HeadlineEngineTest {
         val wet = stormyRome(romeMorning).let { r ->
             r.copy(hourly = r.hourly.map { if (it.time.hour == 9) it.copy(precipChancePct = 80, condition = rain) else it })
         }
-        assertTrue(HeadlineEngine.headline(wet, romeMorning) is Headline.WetSoon)
+        val morningUmbrella = HeadlineEngine.headline(wet, romeMorning) as Headline.WetSoon
+        // The storm is the afternoon's: the morning's umbrella does not carry it.
+        assertFalse(morningUmbrella.storm)
+        // An umbrella in the afternoon carries it, in its second clause (13 dic 2026).
+        val afternoon = stormyRome(romeMorning).let { r ->
+            r.copy(hourly = r.hourly.map { if (it.time.hour == 14) it.copy(precipChancePct = 80, condition = rain) else it })
+        }
+        assertTrue((HeadlineEngine.headline(afternoon, romeMorning) as Headline.WetSoon).storm)
     }
 
     @Test

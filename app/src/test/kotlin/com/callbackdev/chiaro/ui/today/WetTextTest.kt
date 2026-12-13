@@ -74,10 +74,32 @@ class WetTextTest {
         )
         assertEquals("Ombrello verso le 14:00, poi neve dalle 17:00", text(soon))
         assertEquals("Ombrello verso le 14:00, poi neve", text(soon, brief = true))
+        // The end of the rain, not a clearing of the sky (13 dic 2026).
         assertEquals(
-            "Ombrello verso le 14:00, schiarisce dopo le 21:00",
+            "Ombrello verso le 14:00, fino alle 21:00 circa",
             text(soon.copy(turnsTo = null, turnsAt = null))
         )
+        // The day's possible storm in the umbrella's part of the day comes first.
+        assertEquals("Ombrello verso le 14:00, possibile qualche temporale", text(soon.copy(storm = true)))
+        assertEquals("Ombrello verso le 14:00, possibile temporale", text(soon.copy(storm = true), brief = true))
         assertEquals("Ombrello verso le 14:00", text(soon.copy(turnsTo = null, turnsAt = null), brief = true))
+    }
+
+    /** 13 dic 2026: tomorrow by the part of the day, the night ahead by its hour. */
+    @Test
+    fun `tomorrow's umbrella says its part of the day, the night ahead its hour`() {
+        val tomorrowAfternoon = LocalDateTime.of(2026, 12, 14, 15, 0)
+        assertEquals(
+            "Domani ombrello nel pomeriggio",
+            text(Headline.WetTomorrow(tomorrowAfternoon, 80, Headline.Falling.RAIN))
+        )
+        assertEquals(
+            "Domani neve al mattino",
+            text(Headline.WetTomorrow(tomorrowAfternoon.withHour(8), 80, Headline.Falling.SNOW))
+        )
+        assertEquals(
+            "Stanotte ombrello dalle 03:00",
+            text(Headline.WetTomorrow(tomorrowAfternoon.withHour(3), 80, Headline.Falling.RAIN), brief = true)
+        )
     }
 }

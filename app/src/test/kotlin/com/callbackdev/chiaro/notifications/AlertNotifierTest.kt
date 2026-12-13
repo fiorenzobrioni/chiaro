@@ -730,11 +730,13 @@ class AlertNotifierTest {
     }
 
     @Test
-    fun `the morning says it under the umbrella, and once only when the sentence takes it`() {
-        // The umbrella at 80% leads; the storm is a line of the day.
+    fun `the morning says it with the umbrella, and once only when the sentence takes it`() {
+        // The umbrella at 80% leads, and since 13 dic 2026 says the storm of its afternoon too
+        // (the review of the day's sentence): no line repeats it.
         post(summary, morningOf(unstable()))
         assertTrue(collapsed(), collapsed().startsWith("Umbrella around "))
-        assertTrue(expanded(), expanded().lines().contains("A chance of thunderstorms in the afternoon · Keep an eye on the sky"))
+        assertTrue(collapsed(), collapsed().endsWith(", a chance of thunderstorms."))
+        assertTrue(expanded(), expanded().lines().drop(1).none { "thunderstorms" in it })
         // At 40% there is no umbrella: the day's sentence is the storm, and no line repeats it.
         post(summary, morningOf(unstable(pct = 40)))
         assertEquals("A chance of thunderstorms in the afternoon.", collapsed())

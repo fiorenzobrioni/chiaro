@@ -46,9 +46,9 @@
     <string name="headline_severe_wind_until">Gusts up to %1$s, easing around %2$s</string>
     <string name="headline_severe_wind_until_at_least">Gusts up to %1$s, still at %2$s</string>
     <string name="headline_wet_soon">Umbrella around %1$s</string>
-    <string name="headline_wet_soon_clearing">Umbrella around %1$s, clearing after %2$s</string>
+    <string name="headline_wet_soon_clearing">Umbrella around %1$s, until about %2$s</string>
     <string name="headline_snow_soon">Snow around %1$s</string>
-    <string name="headline_snow_soon_clearing">Snow around %1$s, clearing after %2$s</string>
+    <string name="headline_snow_soon_clearing">Snow around %1$s, until about %2$s</string>
     <string name="headline_wet_now_stopping">Rain should stop around %1$s</string>
     <string name="headline_wet_now">Rain for the rest of the day</string>
     <string name="headline_snow_now_stopping">Snow should stop around %1$s</string>
@@ -80,18 +80,28 @@
          (9 Dec 2026). -->
     <string name="headline_wet_maybe">Rain possible around %1$s</string>
     <string name="headline_snow_maybe">Snow possible around %1$s</string>
-    <string name="headline_wet_tomorrow">Umbrella tomorrow from %1$s</string>
-    <string name="headline_snow_tomorrow">Snow tomorrow from %1$s</string>
+    <string name="headline_wet_tomorrow">Umbrella tomorrow %1$s</string>
+    <string name="headline_snow_tomorrow">Snow tomorrow %1$s</string>
     <!-- Rain and snow together (25 set 2026): the state engine writes it, and the
          sentence said rain alone. -->
     <string name="headline_mixed_soon">Rain and snow around %1$s</string>
-    <string name="headline_mixed_soon_clearing">Rain and snow around %1$s, clearing after %2$s</string>
+    <string name="headline_mixed_soon_clearing">Rain and snow around %1$s, until about %2$s</string>
     <string name="headline_mixed_now_stopping">Rain and snow should stop around %1$s</string>
     <string name="headline_mixed_now">Rain and snow for the rest of the day</string>
     <string name="headline_mixed_now_stopping_brief">Rain and snow until about %1$s</string>
     <string name="headline_mixed_now_brief">Rain and snow for the rest of the day</string>
     <string name="headline_mixed_maybe">Rain and snow possible around %1$s</string>
-    <string name="headline_mixed_tomorrow">Rain and snow tomorrow from %1$s</string>
+    <string name="headline_mixed_tomorrow">Rain and snow tomorrow %1$s</string>
+    <!-- Tomorrow by the part of the day, the night ahead by the hour (13 Dec 2026): the hour of a rain
+         is right 65% of the time a day ahead, under two thirds; the part 78%. %1$s is the part («in
+         the afternoon»). The night before six is «tonight», said in the evening, and keeps the hour. -->
+    <string name="headline_wet_tonight">Umbrella tonight from %1$s</string>
+    <string name="headline_snow_tonight">Snow tonight from %1$s</string>
+    <string name="headline_mixed_tonight">Rain and snow tonight from %1$s</string>
+    <!-- The day's possible storm in the umbrella's part of the day (13 Dec 2026), before the end and
+         the change: the more dangerous half of the afternoon. -->
+    <string name="headline_soon_storm">%1$s, a chance of thunderstorms</string>
+    <string name="headline_soon_storm_brief">%1$s, chance of storms</string>
     <!-- The frost (9 Dec 2026): until the day's peak the night the reader is in, with no word
          for its night; past the peak the night ahead, «tonight», with its low and the low's
          hour, or the hour alone from sunset, when the hero prints the low already. The hour is
@@ -125,6 +135,10 @@
     <string name="headline_wind_brief">Wind up to %1$s</string>
     <string name="headline_wind_later">Strong wind around %2$s, up to %1$s</string>
     <string name="headline_wind_later_brief">Wind around %2$s, up to %1$s</string>
+    <!-- Only the gusts at the bar, the steady wind under it (13 Dec 2026): «Gusts», never «Strong
+         wind» of a wind the hours do not have; the gale's shape, in both registers. -->
+    <string name="headline_gusts">Gusts up to %1$s</string>
+    <string name="headline_gusts_later">Gusts up to %1$s around %2$s</string>
     <string name="headline_next_rain">Next rain %1$s</string>
     <string name="headline_next_snow">Next snow %1$s</string>
     <string name="headline_next_mixed">Next rain and snow %1$s</string>

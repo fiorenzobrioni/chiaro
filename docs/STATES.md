@@ -688,6 +688,24 @@ How the screens say it is §7's.
     two fetches, a card between two syncs: until `CurrentEstimate` replaces the block (an hour on),
     the hour under way is read as the hours after the block are, so the hour boundary does not move
     the sentence by itself.
+- **What the sentence says of later hours, after the review's plan** (13 Dec 2026, the committente;
+  `HeadlineEngine`, `PLANNING.md`, «Il piano della review della frase: i passi senza misure nuove»):
+  - **The umbrella ends where nothing falls**, as the rain under way does (no precipitation state
+    and a chance under half), and says so, «Ombrello verso le 14:00, fino alle 18:00 circa»: the
+    chance alone fell on hours the strip draws wet, and «schiarisce» promised a sky.
+  - **The day's possible storm rides with the umbrella** when the umbrella's hour is in one of its
+    parts: «Ombrello verso le 15:00, possibile qualche temporale», first of the second clauses.
+  - **Tomorrow's umbrella is said by the part of the day** («Domani ombrello nel pomeriggio»), on
+    the measurement that took the hours out of the week's rows (the hour of a run right 65% a day
+    ahead, the part 78%); the night ahead, before six, keeps its hour, «Stanotte ombrello dalle
+    03:00».
+  - **A «rain possible» hour of sky takes rule 4's phase**: its own state's, else the nearest wet
+    hour's within three hours, else snow at 1 °C or under.
+  - **The wind's number is the run's strongest**, and a wind whose steady speed stays under 39 km/h
+    is said by its gusts, «Raffiche fino a 66 km/h».
+  - **The next rain is the next day whose label is rain**, the icon of its row; a spell of dry days
+    only when no hour of them has a drop; and neither under an authority's yellow for today's rain
+    (the Protezione Civile's at any hazard, the region's for rain, thunderstorms or floods).
 - **The reader's rules sum the amounts on the same split** (15.10, 29 Oct 2026): the rows carry
   each hour's total and snowfall (interval values, from the slot after the row, as the
   probability), and «the millimetres of rain in the next 6 hours» is the sum of total −

@@ -1408,3 +1408,89 @@ qualcosa di nuovo sul tempo, con i dati che ci sono già prima di tutto (CLAUDE.
     senza giorno anche quando l'allerta è di domani. **Proposta**: «Domani» davanti al livello, o il
     chip col bordo e senza riempimento per il giorno dopo; da provare sulle card, dove il chip ha
     una misura sua. Nessuna misura meteo.
+
+## Il piano della review della frase: i passi senza misure nuove (committente, 13 dic 2026)
+
+**La richiesta.** Sul piano qui sopra («La frase del giorno dopo la review», «Il piano dei punti
+rimasti»): «Procedi così se sei d'accordo. Rimaniamo in questa sezione finché il contesto ce lo
+permette. Implementa le altre regole sbagliate sistemate ora; implementa i punti del piano che puoi
+qui in questa sessione. Se pensi sia meglio implementarli in altre sezioni dimmelo.» Prima i passi
+che non affermano niente di nuovo sul tempo (un'incoerenza fra due gradini, una parola che dice
+altro dai numeri) o che hanno già la loro misura; dopo, in sezioni loro, quelli che chiedono una
+misura sugli archivi che ci sono.
+
+### Fatto
+
+- **Passo 10, la fine dell'ombrello.** `clearsAt` è la prima ora in cui non cade niente e la
+  probabilità è sotto la metà (`clears`, il criterio della pioggia in corso), e la frase dice «fino
+  alle … circa» al posto di «schiarisce dopo le …»: «Ombrello verso le 14:00, fino alle 18:00 circa»
+  («Umbrella around 14:00, until about 18:00»). Le chiavi `headline_*_soon_clearing` restano, col
+  testo nuovo.
+- **Passo 7, il temporale possibile con l'ombrello.** Quando l'ora dell'ombrello cade in una parte
+  del giorno col temporale possibile (`PossibleStorm.ahead`, la stessa lettura del gradino 3a), la
+  frase lo dice come seconda proposizione, prima del cambio di fase e della fine: «Ombrello verso le
+  15:00, possibile qualche temporale»; sulle card «…, possibile temporale». Il riassunto del mattino
+  non ripete la riga del temporale quando la frase lo dice (`saysStorm`), e `AlertNotifierTest` lo
+  dice ora così.
+- **Passo 3, l'ora solo dove regge, per domani.** La misura c'è già: l'ora di una corsa bagnata è
+  giusta il 65% delle volte un giorno avanti, sotto i due terzi a cui sono state tenute le righe della
+  settimana, la parte del giorno il 78% (archivio 10, «La frase del giorno aperto»). L'ombrello di
+  domani si dice per parte del giorno: «Domani ombrello nel pomeriggio», «Domani neve al mattino».
+  L'ora della notte che viene, prima delle sei, è di stanotte e tiene l'ora come l'ombrello di oggi,
+  con l'anticipo di quello (passo 11c): «Stanotte ombrello dalle 03:00», dove alle 19:00 si diceva
+  «Domani ombrello dalle 03:00». **Non fatto qui, e perché**: la nebbia a dodici ore e il minimo del
+  gelo di domattina. La misura del 31 ott 2026 è sulla pioggia; l'inizio della nebbia e l'ora del
+  minimo di un fronte chiedono una misura loro, a un anticipo che gli archivi (le prime ore di ogni
+  corsa, e le corse del giorno prima) non hanno: resta nel passo 3 del piano, sul runner.
+- **Passo 11a, il vento.** Il numero è il più forte della corsa di ore sopra la soglia, da adesso o
+  dall'ora detta, come per la burrasca; e quando la soglia la passano solo le raffiche, col vento
+  medio sotto i 39 km/h, la frase dice «Raffiche fino a 66 km/h» («Gusts up to 66 km/h»), nella forma
+  della burrasca, e non «Vento forte». **La parola «Vento forte» resta** da 39 km/h (passo 12b): la
+  fascia del riquadro del vento comincia lì, «Tieni il cappello», e chiamarla «vento fresco» come la
+  scala Beaufort italiana confonderebbe chi legge; quel che era sbagliato era dire «vento forte» di
+  un vento che le ore non hanno.
+- **Passo 11b, la fase della pioggia possibile.** Un'ora di cielo al 50% o più prende la fase della
+  regola 4 (STATES §3): la sua se lo stato ne ha una, l'ora bagnata più vicina entro tre ore, la neve
+  a 1 °C o meno. A −4 °C la frase diceva «Possibile pioggia».
+- **Passo 5, prima metà: la prossima pioggia.** È il primo giorno la cui etichetta è precipitazione,
+  l'icona della sua riga; il periodo asciutto si dice solo se nessuna ora dei giorni dopo ha una goccia
+  (e nessun giorno un pericolo). Un'ora da 0,1 mm al 20% diceva «Prossima pioggia domani» sopra una
+  riga con l'icona di un cielo e «qualche goccia» nella frase. **La seconda metà** (il periodo asciutto
+  ai giorni lontani) chiede la sua misura: sezione sua.
+- **Passo 8, il giallo che la frase contraddiceva.** Con l'allerta della Protezione Civile gialla o
+  più per oggi (ogni suo pericolo è della pioggia) o il livello della regione giallo o più per
+  pioggia, temporali o alluvioni, acceso o in arrivo oggi (`HeadlineEngine.wetWarningToday`), la frase
+  tranquilla non dice il periodo asciutto né la prossima pioggia. Il giallo resta fuori dalla scala.
+- **Passo 11d, il caldo.** La soglia resta; il commento di `HEAT_FEELS_C` dice che i 32 °C del DWD
+  sono sulla sua temperatura percepita (il modello Klima-Michel) e che le ore hanno
+  l'`apparent_temperature` di Open-Meteo, un altro indice.
+
+### Non fatto, e perché
+
+- **Passo 12a, «gelo» o «gelata».** Non lo cambierei. «Gelo stanotte», «Gelo stamattina», «gelo al
+  mattino» sono parole scelte dal committente fra il 9 e il 12 dic 2026 su tutte le superfici, e
+  «gelo notturno» è italiano corrente anche nei bollettini; «gelata» con l'intensità sarebbe più
+  tecnico e tocca la frase, le card, le notifiche e le guide. Se il committente lo vuole, è un passo
+  suo, solo di parole.
+- **Passo 13, ieri.** La massima di ieri è quella che la storia ha scritto l'ultima volta ieri, cioè
+  la previsione di ieri sera per le ore già passate di ieri: quasi un'analisi, non una previsione a
+  un giorno. Leggere le ore di ieri dal provider (`past_days=1`) costerebbe peso a ogni richiesta per
+  un guadagno piccolo. Resta com'è.
+
+### Dove sta scritto
+
+`HeadlineEngine` (`clears` nell'ombrello, `WetSoon.storm`, `WetTomorrow.tonight`, `Wind` e `strong`,
+`maybeFalling`, `calm` con `warnings` e `awareness`, `wetWarningToday`), `HeadlineText`,
+`OpenDaySentenceText.inPartRes`, `TodayUiState` e `AlertNotifier` (gli avvisi alla frase tranquilla,
+`saysStorm`); le stringhe IT/EN (`headline_soon_storm*`, `headline_gusts*`, `headline_*_tonight`,
+i testi di `headline_*_soon_clearing` e `headline_*_tomorrow`); STATES §7, il CHANGELOG.
+
+### Come è stato verificato
+
+`HeadlineEngineTest` (il vento della corsa e le raffiche sole; la pioggia possibile sotto zero, e
+accanto a un'ora di neve; la fine dell'ombrello dove non cade niente; il temporale con l'ombrello del
+pomeriggio e non con quello del mattino; stanotte e domani pomeriggio; il giallo di oggi, della
+Protezione Civile e della regione, e quello per nebbia che non conta; un'ora bagnata sotto
+un'etichetta di cielo che non è la prossima pioggia; e i casi di prima con l'etichetta di pioggia che
+il mapper scrive sul 10), `WetTextTest`, `SevereTextTest`, `AlertNotifierTest`; la suite intera e il
+lint prima del commit.

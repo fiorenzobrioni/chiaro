@@ -157,6 +157,18 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **The sentence's second clauses say what matters.** An umbrella in an afternoon that may bring
+  thunderstorms says so, «Umbrella around 15:00, a chance of thunderstorms»; the end of the rain is
+  the hour nothing falls, «Umbrella around 14:00, until about 18:00», no longer a «clearing» on an
+  hour still drawn wet. Tomorrow's umbrella is said by the part of the day, «Umbrella tomorrow in the
+  afternoon», as the week's rows say it, and the night's by its hour, «Umbrella tonight from 03:00».
+- **Gusts are gusts.** A wind whose gusts reach 60 km/h while the steady wind stays moderate is said
+  «Gusts up to 66 km/h», and the number is the strongest of the windy hours, not the first.
+- **«Next rain» is the next rainy day of the week.** It is the first day whose icon is rain; a day
+  with only a few drops no longer counts, and «Dry for the next 7 days» is said only when no hour has
+  a drop and no yellow warning for today's rain or storms is out. A «rain possible» hour below
+  freezing says «snow possible».
+
 - **The day's sentence says what is under way, and when it ends.** A thunderstorm already on the
   hero no longer reads as one arriving at the next hour: «Thunderstorm until about 16:00», and
   likewise heavy rain, heavy snow, freezing rain and a gale («Gusts up to 92 km/h, easing around

@@ -231,7 +231,7 @@ object AlertNotifier {
             // The morning's turn (9 dic 2026) is read off today's row, as the hero reads it, and
             // says the sky's word for now first: the shade has no hero above its line.
             val todayRow = TodayStateBuilder.todaySentence(read, report.zone(), now)
-            val calm = HeadlineEngine.calm(read, now, todayRow = todayRow)
+            val calm = HeadlineEngine.calm(read, now, todayRow = todayRow, warnings = warnings, awareness = awareness)
                 ?.sayingNow(read.current.condition.wmoCode) ?: return null
             listOfNotNull(
                 say(calm),
@@ -259,8 +259,11 @@ object AlertNotifier {
         // over a single part («Possibile temporale nel pomeriggio»). Over two or more the brief
         // is «Possibile temporale oggi», and taking it as said dropped the detail line too: the
         // parts and what to do were said nowhere (20 nov 2026, the review of PR #185).
-        val saysStorm = ladder is Headline.StormPossible &&
-            (collapsed == forms.first() || ladder.parts.size == 1)
+        // The umbrella with the day's possible storm in its part of the day says it in both forms
+        // (13 dic 2026), and the hour says when.
+        val saysStorm = (ladder is Headline.StormPossible &&
+            (collapsed == forms.first() || ladder.parts.size == 1)) ||
+            (ladder is Headline.WetSoon && ladder.storm)
         return DaySentence(collapsed, saysRain, saysHeat, saysStorm)
     }
 

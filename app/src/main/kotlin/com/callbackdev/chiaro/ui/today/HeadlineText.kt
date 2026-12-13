@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.AlertEngine
+import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.NowcastEngine
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.ui.format.Formats
@@ -130,6 +131,11 @@ object HeadlineText {
                 val turnsTo = headline.turnsTo
                 val turnsAt = headline.turnsAt
                 when {
+                    // The day's possible storm in the umbrella's part of the day (13 dic 2026), first
+                    // of the second clauses: the more dangerous half of the afternoon.
+                    headline.storm -> context.getString(
+                        if (brief) R.string.headline_soon_storm_brief else R.string.headline_soon_storm, start
+                    )
                     // What falls changes inside the spell (13 dic 2026): said in the clearing's place;
                     // the cards keep the change and leave its hour to the page.
                     turnsTo != null && turnsAt != null -> {
@@ -187,12 +193,15 @@ object HeadlineText {
                 // steady wind is not a gust worth naming.
                 val top = Formats.wind(maxOf(headline.speedKph, headline.gustKph), units.windSpeed, locale)
                 val at = headline.at
-                if (at == null) {
-                    context.getString(
+                when {
+                    // Only the gusts reach the bar (13 dic 2026): «Raffiche», never «Vento forte» of a
+                    // steady wind the hours do not have; the gale's own shape, in both registers.
+                    !headline.strong && at == null -> context.getString(R.string.headline_gusts, top)
+                    !headline.strong -> context.getString(R.string.headline_gusts_later, top, t(at!!))
+                    at == null -> context.getString(
                         if (brief) R.string.headline_wind_brief else R.string.headline_wind, top
                     )
-                } else {
-                    context.getString(
+                    else -> context.getString(
                         if (brief) R.string.headline_wind_later_brief else R.string.headline_wind_later,
                         top, t(at)
                     )
@@ -204,12 +213,22 @@ object HeadlineText {
                 ),
                 t(headline.at)
             )
-            is Headline.WetTomorrow -> context.getString(
-                headline.falling.pick(
-                    R.string.headline_wet_tomorrow, R.string.headline_snow_tomorrow, R.string.headline_mixed_tomorrow
-                ),
-                t(headline.at)
-            )
+            // Tomorrow by the part of the day, the night ahead by its hour (13 dic 2026).
+            is Headline.WetTomorrow -> if (headline.tonight) {
+                context.getString(
+                    headline.falling.pick(
+                        R.string.headline_wet_tonight, R.string.headline_snow_tonight, R.string.headline_mixed_tonight
+                    ),
+                    t(headline.at)
+                )
+            } else {
+                context.getString(
+                    headline.falling.pick(
+                        R.string.headline_wet_tomorrow, R.string.headline_snow_tomorrow, R.string.headline_mixed_tomorrow
+                    ),
+                    context.getString(OpenDaySentenceText.inPartRes(DayPart.of(headline.at)))
+                )
+            }
             // A quiet day's sentence (12 ott 2026) is the screen's, not the cards': the
             // brief register keeps its own fallback, the sky right now, which is what a
             // card with three short lines is for. A day that still changes (9 dic 2026) gives

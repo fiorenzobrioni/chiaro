@@ -94,4 +94,13 @@ class SevereTextTest {
         assertEquals("Raffiche fino a 92 km/h, in calo verso le 00:00", text(gale))
         assertEquals("Raffiche fino a 92 km/h, ancora alle 00:00", text(gale.copy(lasting = true)))
     }
+
+    /** 13 dic 2026: a wind whose steady speed stays under the bar is said by its gusts. */
+    @Test
+    fun `gusts alone are gusts, a steady wind is a strong wind`() {
+        assertEquals("Raffiche fino a 66 km/h", text(Headline.Wind(25.0, 66.0)))
+        assertEquals("Raffiche fino a 66 km/h verso le 00:00", text(Headline.Wind(25.0, 66.0, at = midnight), brief = true))
+        assertEquals("Vento forte, fino a 52 km/h", text(Headline.Wind(42.0, 52.0)))
+        assertEquals("Vento verso le 00:00, fino a 52 km/h", text(Headline.Wind(42.0, 52.0, at = midnight), brief = true))
+    }
 }
