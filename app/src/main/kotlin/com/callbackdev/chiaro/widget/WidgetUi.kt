@@ -1340,7 +1340,7 @@ fun rainInk(pct: Int, palette: WidgetPalette): androidx.glance.unit.ColorProvide
  * container, and the pair stops being the measured pair.
  */
 @Composable
-fun WarningChip(level: WarningLevel, palette: WidgetPalette) {
+fun WarningChip(level: WarningLevel, palette: WidgetPalette, tomorrow: Boolean = false, room: Dp? = null) {
     val context = LocalContext.current
     val colors = palette.colors
     val pair = when (level) {
@@ -1348,22 +1348,38 @@ fun WarningChip(level: WarningLevel, palette: WidgetPalette) {
         WarningLevel.ORANGE -> colors.warningOrange
         else -> colors.warningYellow
     }
-    val word = context.getString(WarningText.phraseRes(level))
+    // Tomorrow's level says its day (13 dic 2026), in the short form «Arancione domani» beside the
+    // mark, on the level's ground: «Allerta arancione domani» was cut on every card but the
+    // window's, drawn on the reference cards, and the mark says «allerta». Where the chip stands in
+    // a column that measures under it ([room]: a wide row's far edge, ~133 dp on a four-by-one,
+    // where «Arancione domani» takes 134 and «Allerta arancione» 129), the mark steps aside and
+    // the words stay: the level and its day are what the chip is for. TalkBack hears the whole.
+    val word = if (tomorrow) context.getString(tomorrowRes(level)) else context.getString(WarningText.phraseRes(level))
+    val marked = !tomorrow || room == null ||
+        measureWidgetText(context, word, WarningChipSp, medium = true) + WarningChipGlyph + WarningChipTextGap +
+        WarningChipPadH * 2 + RowFitSlack <= room
+    val spoken = if (tomorrow) {
+        context.getString(com.callbackdev.chiaro.R.string.widget_warning_tomorrow, context.getString(WarningText.phraseRes(level)))
+    } else {
+        word
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = GlanceModifier
             .background(FixedColorProvider(pair.container))
             .cornerRadius(WarningChipCorner)
             .padding(horizontal = WarningChipPadH, vertical = WarningChipPadV)
-            .semantics { contentDescription = word }
+            .semantics { contentDescription = spoken }
     ) {
-        Image(
-            provider = ImageProvider(ChiaroIcons.warningMarkRes()),
-            contentDescription = null, // the row's own semantics say the word
-            colorFilter = ColorFilter.tint(FixedColorProvider(pair.ink)),
-            modifier = GlanceModifier.size(WarningChipGlyph)
-        )
-        Spacer(modifier = GlanceModifier.width(WarningChipTextGap))
+        if (marked) {
+            Image(
+                provider = ImageProvider(ChiaroIcons.warningMarkRes()),
+                contentDescription = null, // the row's own semantics say the word
+                colorFilter = ColorFilter.tint(FixedColorProvider(pair.ink)),
+                modifier = GlanceModifier.size(WarningChipGlyph)
+            )
+            Spacer(modifier = GlanceModifier.width(WarningChipTextGap))
+        }
         Text(
             text = word,
             style = TextStyle(
@@ -1376,6 +1392,14 @@ fun WarningChip(level: WarningLevel, palette: WidgetPalette) {
     }
 }
 
+/** The level and «tomorrow» in the chip's short form (13 dic 2026): «Arancione domani». */
+@androidx.annotation.StringRes
+internal fun tomorrowRes(level: WarningLevel): Int = when (level) {
+    WarningLevel.RED -> com.callbackdev.chiaro.R.string.widget_warning_tomorrow_red
+    WarningLevel.ORANGE -> com.callbackdev.chiaro.R.string.widget_warning_tomorrow_orange
+    else -> com.callbackdev.chiaro.R.string.widget_warning_tomorrow_yellow
+}
+
 /**
  * The chip with the air above it, as ONE child of whatever column it joins: the gap is
  * the wrapper's padding rather than a `Spacer`, for the reason the arc's agenda gives —
@@ -1385,14 +1409,20 @@ fun WarningChip(level: WarningLevel, palette: WidgetPalette) {
  * a tinted gap is not a gap.
  */
 @Composable
-fun WarningChipRow(level: WarningLevel, palette: WidgetPalette, topGap: Dp = 0.dp) {
+fun WarningChipRow(
+    level: WarningLevel,
+    palette: WidgetPalette,
+    topGap: Dp = 0.dp,
+    tomorrow: Boolean = false,
+    room: Dp? = null
+) {
     Box(modifier = GlanceModifier.padding(top = topGap)) {
-        WarningChip(level, palette)
+        WarningChip(level, palette, tomorrow, room)
     }
 }
 
 /** The air between the mark and its word, the Sky chip's own. */
-private val WarningChipTextGap = 4.dp
+internal val WarningChipTextGap = 4.dp
 
 /** The verdict pair, resolved at render time like every other widget color: same
  * fixed semantics as in the app — a verdict means the same thing whatever the

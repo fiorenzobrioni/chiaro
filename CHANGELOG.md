@@ -157,6 +157,9 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **A warning for tomorrow says «tomorrow» on the widgets.** Its chip reads «Orange tomorrow»
+  («Arancione domani») instead of a line that looked like today's.
+
 - **Frost without the hour of the low.** «Frost tonight, low of −2°», «Frost tomorrow morning, low
   of −1°», «Frost this morning», and in the evening summary «Tonight a low of −4° · Freezing: ice on
   the glass»: the hour a night is coldest is too uncertain to name, and the sentences no longer say

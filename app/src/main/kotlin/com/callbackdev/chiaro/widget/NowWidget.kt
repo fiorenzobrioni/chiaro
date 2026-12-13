@@ -220,7 +220,10 @@ internal fun NowHeroRow(
                     )
                 }
                 model.warning?.maxLevel?.takeIf { plan.showWarning }?.let { level ->
-                    WarningChipRow(level, palette, if (plan.sentenceLines > 0) WarningChipGap else 0.dp)
+                    WarningChipRow(
+                        level, palette, if (plan.sentenceLines > 0) WarningChipGap else 0.dp, model.warningTomorrow,
+                        room = nowRowSentenceColumn(size, column)
+                    )
                 }
                 day?.takeIf { plan.showRange }?.let {
                     DayRange(it.highC, it.lowC, model.settings.units, palette, size = TextFactSp.sp, marks = true)
@@ -289,7 +292,7 @@ private fun TallContent(
             }
             // Five children at most in this column, against Glance's ten.
             model.warning?.maxLevel?.takeIf { warning.drawn }?.let { level ->
-                WarningChipRow(level, palette, if (withSentence) WarningChipGap else 0.dp)
+                WarningChipRow(level, palette, if (withSentence) WarningChipGap else 0.dp, model.warningTomorrow)
             }
             // Under the sentence the place closes it rather than heading the card.
             PlaceLine(

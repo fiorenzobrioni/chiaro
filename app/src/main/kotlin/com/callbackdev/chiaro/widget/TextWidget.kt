@@ -324,7 +324,7 @@ private fun RowContent(
                 )
             }
             model.warning?.maxLevel?.takeIf { plan.showWarning }?.let { level ->
-                WarningWord(level, palette, TextAlign.End)
+                WarningWord(level, palette, TextAlign.End, model.warningTomorrow)
             }
             content.week.firstOrNull()?.forecast?.takeIf { plan.showRange }?.let { day ->
                 DayRange(
@@ -421,7 +421,7 @@ private fun StackContent(
             )
         }
         model.warning?.maxLevel?.takeIf { plan.showWarning }?.let { level ->
-            WarningWord(level, palette, TextAlign.Start)
+            WarningWord(level, palette, TextAlign.Start, model.warningTomorrow)
         }
         today?.takeIf { plan.showRange }?.let { day ->
             DayRange(
@@ -530,7 +530,7 @@ private fun PanelContent(
                         )
                     }
                     model.warning?.maxLevel?.takeIf { plan.showWarning }?.let { level ->
-                        WarningWord(level, palette, TextAlign.End)
+                        WarningWord(level, palette, TextAlign.End, model.warningTomorrow)
                     }
                     today?.takeIf { plan.showRange }?.let { day ->
                         DayRange(
@@ -749,10 +749,11 @@ private fun PlaceLineText(
  * app, one tap away, exactly as they are from every other card's chip.
  */
 @Composable
-private fun WarningWord(level: WarningLevel, palette: WidgetPalette, align: TextAlign) {
+private fun WarningWord(level: WarningLevel, palette: WidgetPalette, align: TextAlign, tomorrow: Boolean = false) {
     val context = LocalContext.current
     Text(
-        text = context.getString(WarningText.phraseRes(level)),
+        // Tomorrow's level says its day (13 dic 2026), in the chip's short form: «Arancione domani».
+        text = context.getString(if (tomorrow) tomorrowRes(level) else WarningText.phraseRes(level)),
         style = TextStyle(
             color = palette.primary,
             fontSize = TextFactSp.sp,

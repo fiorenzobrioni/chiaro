@@ -1582,6 +1582,11 @@
     <!-- L'allerta di domani sulle card (13 dic 2026): «domani» dopo il livello, perché in un giorno di
          sole la card che diceva «Allerta arancione · temporali» si leggeva come di oggi. -->
     <string name="headline_warning_brief_tomorrow">%1$s domani · %2$s</string>
+    <!-- Il chip e la parola dell'allerta sulle card quando il suo livello più alto è solo di domani (13 dic 2026): «Allerta arancione domani». -->
+    <string name="widget_warning_tomorrow">%1$s domani</string>
+    <string name="widget_warning_tomorrow_yellow">Gialla domani</string>
+    <string name="widget_warning_tomorrow_orange">Arancione domani</string>
+    <string name="widget_warning_tomorrow_red">Rossa domani</string>
     <string name="warning_clause_first">%1$s per %2$s</string>
     <string name="warning_clause_more">%1$s per %2$s</string>
     <string name="warning_clause_join">", "</string>

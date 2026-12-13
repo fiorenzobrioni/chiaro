@@ -4143,7 +4143,11 @@ moment instead — the chip takes the sentence's place and the card grows by not
 Since 13 dic 2026 **tomorrow's** orange or red comes after today's severe hour and the region's
 level of today, and keeps its day on the card («Allerta arancione domani · temporali»): a card
 whose sentence says «Temporale verso le 16:00» is not saying the warning, and the chip takes a
-line of its own where the form has one, never the storm's place (`headlineIsWarning`).
+line of its own where the form has one, never the storm's place (`headlineIsWarning`). A chip whose
+level is tomorrow's only says so in a form no longer than today's, «Arancione domani» («Orange
+tomorrow»; «Allerta arancione domani» was cut on every card but the window's), and on the far edge
+of a wide row, ~133dp on a four-by-one where it measures 134, the mark steps aside and the words
+stay; TalkBack hears «Allerta arancione domani». The text card's word says the same.
 **Yellow is never in the sentence** and needs a line of its own, so it appears only where
 the form has one to spare: the Now widget wide and tall, the Today widget's hero row under
 the sentence, the window's picture (its top-left corner, over the sky). Never on a form with one line — the Now widget's

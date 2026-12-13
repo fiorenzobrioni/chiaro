@@ -1627,6 +1627,11 @@
     <!-- Tomorrow's warning on the cards (13 Dec 2026): «tomorrow» after the level, because on a
          sunny day the card that said «Orange warning · thunderstorms» read as today's. -->
     <string name="headline_warning_brief_tomorrow">%1$s tomorrow · %2$s</string>
+    <!-- The warning's chip and word on the cards when its highest level is tomorrow's only (13 Dec 2026): «Orange warning tomorrow». -->
+    <string name="widget_warning_tomorrow">%1$s tomorrow</string>
+    <string name="widget_warning_tomorrow_yellow">Yellow tomorrow</string>
+    <string name="widget_warning_tomorrow_orange">Orange tomorrow</string>
+    <string name="widget_warning_tomorrow_red">Red tomorrow</string>
     <string name="warning_clause_first">%1$s for %2$s</string>
     <string name="warning_clause_more">%1$s for %2$s</string>
     <string name="warning_clause_join">", "</string>

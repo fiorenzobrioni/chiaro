@@ -68,6 +68,12 @@ data class WidgetModel(
      */
     val warning: PlaceWarnings? = null,
     /**
+     * Whether [warning]'s highest level is tomorrow's only (13 dic 2026, the review of the day's
+     * sentence, step 14): its chip and its word then say «domani». On a sunny day a chip that said
+     * «Allerta arancione» of tomorrow's storms read as today's.
+     */
+    val warningTomorrow: Boolean = false,
+    /**
      * Tonight as the Sky tab judges it (20 ott 2026): the window's caption at night is the
      * Sky hero's verdict with the numbers that decided it. Null without a report.
      */
@@ -169,6 +175,7 @@ object WidgetData {
             moments = moments(context, city, zone, now, report, settings),
             zone = zone,
             warning = warning,
+            warningTomorrow = warningTomorrow(warning, now, zone),
             // Only the window reads tonight: the Sky state is a build, and a card that
             // never prints it should not pay for it at every repaint.
             tonight = if (kind == WidgetKind.WINDOW) tonight(context, city, report, settings, now) else null
@@ -204,6 +211,18 @@ object WidgetData {
         is ActiveSource.Saved -> source.city
         is ActiveSource.Gps -> source.lastFix
         ActiveSource.None, null -> null
+    }
+
+    /**
+     * Whether [warning]'s highest level falls on no day but tomorrow (13 dic 2026): the day the
+     * headline's own step zero reads ([com.callbackdev.chiaro.ui.today.HeadlineEngine], «today
+     * before tomorrow when both carry the peak»), on the place's calendar.
+     */
+    internal fun warningTomorrow(warning: PlaceWarnings?, now: Instant, zone: ZoneId): Boolean {
+        val peak = warning?.takeIf { it.maxLevel != com.callbackdev.chiaro.domain.warnings.WarningLevel.NONE }?.peakDays
+            ?: return false
+        val today = java.time.LocalDate.ofInstant(now, zone)
+        return peak.isNotEmpty() && peak.none { it.date == today }
     }
 
     /**

@@ -190,6 +190,9 @@ internal object MilanRecording {
             zone = zone,
             warning = (warnings(context) as? PlaceWarningState.Current)?.warnings
                 ?.takeIf { it.maxLevel != WarningLevel.NONE },
+            warningTomorrow = WidgetData.warningTomorrow(
+                (warnings(context) as? PlaceWarningState.Current)?.warnings, at, zone
+            ),
             tonight = SkyStateBuilder.build(city, report, subscriptions, settings, at).tonight
         )
     }
