@@ -221,7 +221,8 @@ object WidgetData {
     internal fun warningTomorrow(warning: PlaceWarnings?, now: Instant, zone: ZoneId): Boolean {
         val peak = warning?.takeIf { it.maxLevel != com.callbackdev.chiaro.domain.warnings.WarningLevel.NONE }?.peakDays
             ?: return false
-        val today = java.time.LocalDate.ofInstant(now, zone)
+        // Through ZonedDateTime: LocalDate.ofInstant is API 34, the app starts at 33.
+        val today = now.atZone(zone).toLocalDate()
         return peak.isNotEmpty() && peak.none { it.date == today }
     }
 
