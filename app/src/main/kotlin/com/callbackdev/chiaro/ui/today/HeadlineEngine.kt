@@ -235,12 +235,22 @@ sealed interface Headline {
 
 
     /**
-     * Fog on the way inside twelve hours, while it is not foggy now. [freezing] (12 dic 2026) is
+     * Fog on the way inside twelve hours, while it is not foggy now, **said by the part of the day**
+     * since 13 dic 2026 («Nebbia in serata», «Nebbia stanotte», «Nebbia domattina»): measured on
+     * the archive, the optimistic bound, when the fog comes the hour within one is right 38% of the
+     * time in the Po valley and the part 65%, and half the fogs said never come (PLANNING, «Il piano
+     * della review della frase: la sessione sul runner»). [at] stays the hour, for the ladder's
+     * order with the frost. [freezing] (12 dic 2026) is
      * that fog at 0 °C or under, the state engine's freezing fog: «Nebbia gelata verso le 23:00».
      * Since that day a fog that comes before the air starts to freeze is said before the night's
      * frost, and a freezing fog keeps the frost in the sentence in the words the hour wears.
      */
-    data class Fog(val at: LocalDateTime, val freezing: Boolean = false) : Headline
+    data class Fog(
+        val at: LocalDateTime,
+        val freezing: Boolean = false,
+        /** [at] is on the day after the one the sentence is read on (13 dic 2026): «domattina». */
+        val tomorrow: Boolean = false
+    ) : Headline
 
     /** The wind is strong enough to be the day's fact: the hero has no wind on it.
      * [at] null is now; otherwise the first hour of today (or of the next six) that
@@ -685,7 +695,13 @@ object HeadlineEngine {
         val fog = if (WmoCode.isFog(current.condition.wmoCode)) null else {
             val fogEnd = now.plusHours(FOG_LOOKAHEAD_HOURS)
             ahead.firstOrNull { !it.time.isAfter(fogEnd) && WmoCode.isFog(it.condition.wmoCode) }
-                ?.let { Headline.Fog(at = it.time, freezing = it.condition.wmoCode == WmoCode.RIME_FOG.code) }
+                ?.let {
+                    Headline.Fog(
+                        at = it.time,
+                        freezing = it.condition.wmoCode == WmoCode.RIME_FOG.code,
+                        tomorrow = it.time.toLocalDate().isAfter(today)
+                    )
+                }
         }?.takeUnless { coming ->
             // This morning's frost first (12 dic 2026): before ten, with the hero's number already
             // at 0 °C or under, the quiet sentence says «Gelo stamattina», and a fog that comes

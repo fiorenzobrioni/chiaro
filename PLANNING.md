@@ -852,10 +852,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **Il piano dei punti rimasti della review della frase** (qui sotto, stessa sezione, «Il piano
   dei punti rimasti», quattordici passi). Il 13 dic 2026 fatti o chiusi con la loro misura i passi 1,
   2, 3 per domani, 5, 6, 7, 8, 9, 10, 11, 12b e 13 (qui sotto, «Il piano della review della frase: i
-  passi senza misure nuove» e «… le misure»). Restano, con il loro perché: il passo 3 per la nebbia
-  a dodici ore e il minimo di un fronte, il 4 (il quarto d'ora al minuto) e il 5 nel nord dell'Europa
-  d'inverno, tutti e tre sul runner; il 14 (il chip dell'allerta di domani) in una sessione con le
-  immagini dei widget; il 12a («gelo» o «gelata»), una scelta del committente.
+  passi senza misure nuove» e «… le misure»). Il passo 3 è chiuso lo stesso giorno sui dati del repo (la nebbia per parte del
+  giorno, fatto; l'ora della minima del gelo, proposto senza l'ora). Restano: il 4 (il quarto d'ora al
+  minuto) e il 5 nel nord dell'Europa d'inverno, pronti sul runner (qui sotto, «… la sessione sul
+  runner»: Actions → Measure against METAR, con «sentence_plan», circa 860 chiamate); il 14 (il chip
+  dell'allerta di domani) in una sessione con le immagini dei widget; il 12a («gelo» o «gelata») e
+  l'ora della minima del gelo, scelte del committente.
 
 ### Da decidere: se e quando
 
@@ -1613,3 +1615,105 @@ README dice «Umbrella around 17:00, until about 19:00» dove diceva «clearing 
 `HeadlineEngineTest` (una quantità misurabile a una probabilità bassa non è un periodo asciutto; le
 ore di prova hanno ora la loro quantità, un millimetro dove cade qualcosa e zero sotto un cielo); la
 suite intera e il lint; la misura si rifà col comando sopra.
+
+## Il piano della review della frase: la sessione sul runner (committente, 13 dic 2026)
+
+**La richiesta.** «Sì, prepara la sessione di misure su GitHub Actions. Dimmi anche di preciso a
+cosa servono e quando vengono utilizzate.» I tre passi del piano che chiedevano dati che il repo non
+ha: il passo 3 (l'ora della nebbia a dodici ore e il minimo del gelo di domattina), il 4 (il quarto
+d'ora al minuto), il 5 nel nord dell'Europa d'inverno.
+
+### Due misure fatte qui invece, e la decisione sulla nebbia
+
+Preparando la sessione, il passo 3 si è deciso sui dati che ci sono già (`--sentence-plan`, parti 6
+e 7; zero chiamate), e non va sul runner:
+
+- **L'inizio della nebbia**, letto alle 12, 14, … 22 senza nebbia adesso, sull'archivio: il limite
+  **ottimistico**, perché le sue ore vengono da corse di al più sei ore. La nebbia detta entro dodici
+  ore non arriva in quattordici il 56% delle volte in pianura padana (51% in tutto); quando arriva,
+  l'ora detta è giusta entro un'ora il **38%** (pianura padana) e il 37% in tutto, già fra una e cinque
+  ore; la parte del giorno il 65% e il 59%. Se l'ora non regge nemmeno qui, non regge a dodici ore.
+  **Fatto**: la nebbia in arrivo si dice per parte del giorno, «Nebbia in serata», «Nebbia stanotte»,
+  «Nebbia gelata domattina», «Nebbia in mattinata» («Fog this evening», «Freezing fog tomorrow
+  morning»); l'ora resta dentro il motore, per l'ordine con il gelo (`Headline.Fog.tomorrow`,
+  `HeadlineText.fogWhen`, le stringhe `headline_when_*`). Le parti sono il pavimento, come per la
+  frase del giorno aperto: dicono quel che l'icona della striscia dice già.
+- **L'ora della minima di una notte di gelo**, le notti d'inverno e d'ottobre con la minima prevista a
+  0 °C o meno, contro l'ora più fredda dei METAR: entro un'ora il 26% in pianura padana un giorno
+  prima (30% in tutto); con un criterio largo, all'ora detta l'aeroporto era entro 1 °C dalla sua
+  minima, il **50%** in pianura padana e il 64% in tutto (58% e 72% sull'archivio). L'ora del minimo
+  non regge. **Proposto, non fatto**: «Gelo stanotte, minima −2°», «Gelo domattina, minima −1°»,
+  «Gelo fino al mattino», senza «verso le…». Le parole del gelo sono del committente (9–12 dic 2026)
+  e l'ora è anche nella riga della notte delle notifiche, con le sue prove di misura sulle righe
+  (`NotificationFitRenderTest`): lo decide lui, e il cambio è un passo suo.
+
+### Che cosa scarica il runner
+
+Due completamenti dei tre archivi METAR che ci sono (inverno 2025-26, estate 2026, ottobre 2026), in
+`tools/measure_against_metar.py`, che li aggiunge ai file senza riscaricare niente:
+
+1. **`--add-quarters`, i quarti d'ora** (passo 4): la precipitazione e la neve di `best_match` ogni
+   quindici minuti, come l'archivio di Open-Meteo le ha tenute, nei 13 aeroporti dentro la griglia
+   dove l'app legge i quarti (ICON-D2 meno il bordo: Linate, Malpensa, Bergamo, Torino, Verona,
+   Bologna, Venezia, Zurigo, Monaco, Vienna, Parigi, Amsterdam, Londra). Il log dice per ogni
+   aeroporto quanti quarti hanno un valore e in quante ore bagnate i quattro quarti sono uguali:
+   se l'archivio servisse l'ora tagliata in quattro, lo dice, e la misura non vale.
+   **Peso**: 2 variabili a richiesta, circa **170 chiamate** se il quarto d'ora pesa come l'ora, **680
+   al più** se pesa quattro volte.
+2. **`--add-witness-wet-runs`, la pioggia dei testimoni per giorno di anticipo** (passo 5): la
+   precipitazione di IFS e di UKMO per ogni ora, da zero a sei giorni prima, in tutti i 26
+   aeroporti. **Peso**: 7 variabili a richiesta, un modello alla volta, circa **690 chiamate**.
+
+In tutto **circa 860 chiamate, 1 400 al più**, sotto le 10 000 al giorno del piano gratuito; una
+pausa di tre secondi fra le richieste, una decina di minuti di runner più le attese di un 429.
+
+### Come si lancia
+
+A mano, dalla scheda **Actions → Measure against METAR → Run workflow**, sul ramo, con la casella
+**«sentence_plan»** spuntata e le date vuote. Un push non la lancia: il workflow al push completa solo
+quel che manca ai file con i completamenti di prima (zero chiamate oggi). Il runner scarica, lancia le
+due analisi (`analyze_against_metar.py --nowcast-timing` e `--sentence-plan`) e il loro testo è nel
+log del passo; committa i file sul ramo. Poi una sessione legge i numeri e decide.
+
+### A che cosa serve ciascuna, e quando si usa
+
+Nessuna di queste misure entra nell'app: nessuna chiamata dell'app cambia per farle, e nessun dato
+scaricato finisce in un APK. Servono una volta, a decidere una regola; si rifanno solo se il
+provider cambia (la sonda mensile lo dice).
+
+- **Il quarto d'ora** decide come la frase in cima a Oggi dice la pioggia delle prossime due ore,
+  dove l'app la legge un quarto d'ora alla volta (la pianura padana, il Nord Italia e l'Europa
+  centrale). Oggi dice «Pioggia debole tra circa 20 minuti», «a momenti», «La pioggia smette tra circa
+  25 minuti»: i minuti vengono da ICON-D2, che gira ogni tre ore, non da un radar, e non sono mai stati
+  confrontati con quel che è successo. L'analisi legge ogni mezz'ora, sette minuti dentro un quarto,
+  quando non piove: il primo quarto bagnato detto contro il primo METAR o SPECI con qualcosa che
+  cade, per anticipo (sotto i dieci minuti, 10–30, 30–60, 1–2 ore). **Decide**: i minuti dove il
+  quarto detto è giusto entro un quarto d'ora due volte su tre; la mezz'ora («verso le 15:30») dove
+  lo è entro trenta minuti; l'ora altrimenti. **Il limite, detto**: un METAR ogni mezz'ora vede l'inizio
+  della pioggia a mezz'ora al più; la misura confronta con l'intervallo fra l'ultimo rapporto asciutto
+  e il primo bagnato, ed è severa con i minuti per costruzione. **Si usa** nella frase dell'hero, solo
+  sulla pagina (le card non leggono i quarti), quando piove o sta per piovere.
+- **La pioggia dei testimoni** decide il periodo asciutto della frase tranquilla, «Asciutto per i
+  prossimi 7 giorni», detto nelle giornate senza niente da segnalare. Oggi lo dice `best_match` da
+  solo: in Italia è giusto quattro volte su cinque, nel nord dell'Europa d'inverno una su quattro.
+  L'analisi rilegge la stessa frase con l'accordo dei modelli: un giorno è asciutto solo se anche IFS
+  e UKMO non hanno un'ora da 0,1 mm. **Decide**: se l'accordo porta il nord d'inverno sopra i due terzi
+  senza togliere troppe frasi giuste in Italia, il periodo asciutto si legge sui tre modelli; se no
+  resta com'è, col limite scritto. **Costa all'app**, se passa: la pioggia dei due testimoni per sette
+  giorni nella richiesta dei testimoni, il peso nuovo scritto prima. **Si usa** nella frase tranquilla
+  dell'hero e nel riassunto del mattino.
+
+### Dove sta scritto
+
+`tools/measure_against_metar.py` (`--add-quarters`, `--add-witness-wet-runs`, il peso nei commenti),
+`tools/analyze_against_metar.py` (`--nowcast-timing`; `--sentence-plan`, parti 3 con l'accordo, 6 e
+7), `.github/workflows/measure-against-metar.yml` (l'ingresso `sentence_plan`, il passo che parte solo
+a mano); `HeadlineEngine` e `HeadlineText` (la nebbia per parte del giorno), le stringhe IT/EN;
+STATES §7, il CHANGELOG.
+
+### Come è stato verificato
+
+L'analisi del quarto d'ora provata qui su quarti finti, fatti dall'orario con una forma (gira, stampa
+la tabella e la decisione); quella dei testimoni stampa che manca la loro pioggia finché il runner non
+la porta. Il workflow letto come YAML. `FrostTextTest` (la nebbia per parte del giorno: in serata,
+stanotte, domattina, in mattinata, e sulle card); la suite e il lint prima del commit.

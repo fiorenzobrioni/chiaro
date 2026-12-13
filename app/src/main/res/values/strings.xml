@@ -125,9 +125,18 @@
     <string name="headline_heat_all_day_brief">Heat all day</string>
     <string name="headline_heat_tomorrow">Heat tomorrow: feels like %1$s around %2$s</string>
     <string name="headline_heat_tomorrow_brief">Heat tomorrow, %1$s</string>
-    <string name="headline_fog">Fog around %1$s</string>
+    <string name="headline_fog">Fog %1$s</string>
     <!-- Fog on the way at 0 °C or under, the state engine's freezing fog (12 Dec 2026): since that day fog comes before the night's frost in the sentence, and a freezing one keeps the frost said in its own words. -->
-    <string name="headline_fog_freezing">Freezing fog around %1$s</string>
+    <string name="headline_fog_freezing">Freezing fog %1$s</string>
+    <!-- When, for the fog on the way (13 Dec 2026): the part of the day, never the hour. Measured on
+         the archive, the optimistic bound: when it comes, the hour within one is right 38% of the
+         time in the Po valley, the part 65%. -->
+    <string name="headline_when_tonight">tonight</string>
+    <string name="headline_when_this_morning">this morning</string>
+    <string name="headline_when_this_afternoon">this afternoon</string>
+    <string name="headline_when_this_evening">this evening</string>
+    <string name="headline_when_tomorrow_morning">tomorrow morning</string>
+    <string name="headline_when_tomorrow_afternoon">tomorrow afternoon</string>
     <!-- The day's possible storm (Fase 17.5): the cards' brief form, one part of the day or «today». Never «Thunderstorms possible», which is the word of a storm-coded hour (1095). «Storms» and not «thunderstorms», as the full clause has it, because this form exists to fit one line: «Chance of thunderstorms in the afternoon.» is 264 dp at 14 sp, over the 247 dp a 360 dp phone's notification gives a line; «Chance of storms…» is 216, the Italian 223 (20 nov 2026). -->
     <string name="headline_storm_brief">Chance of storms %1$s</string>
     <string name="headline_storm_brief_today">Chance of storms today</string>

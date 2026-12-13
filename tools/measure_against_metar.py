@@ -25,6 +25,11 @@ tutto, poi foschia, cielo, pioggia e neve), scarica due cose per lo stesso perio
   intera per giorno di anticipo e non le prime ore di ciascuna: e' lo scarto fra i modelli sulla
   massima e sul cielo del giorno N dell'app, contro l'errore che `best_match` ha poi fatto.
 
+- **i quarti d'ora** di `best_match` (13 dic 2026, `--add-quarters`) negli aeroporti dentro la
+  griglia di ICON-D2, dove l'app li legge: la frase «tra circa 20 minuti» contro i METAR e gli SPECI;
+- **la pioggia dei testimoni per giorno di anticipo** (13 dic 2026, `--add-witness-wet-runs`): IFS e
+  UKMO da zero a sei giorni prima, per il periodo asciutto letto sull'accordo dei modelli.
+
 Salva tutto **grezzo** in un solo file JSON compresso: l'analisi (tools/analyze_against_metar.py)
 si fa dopo e si puo' rifare con soglie diverse senza riscaricare niente. Lo strumento serve
 solo a misurare: nessuna osservazione entra nell'app.
@@ -37,6 +42,8 @@ Solo libreria standard di Python 3.8+.
     python tools/measure_against_metar.py --start 2026-09-26 --end 2026-10-25 --add-models
     python tools/measure_against_metar.py --start 2026-09-26 --end 2026-10-25 --add-lead-days
     python tools/measure_against_metar.py --start 2026-09-26 --end 2026-10-25 --add-witness-runs
+    python tools/measure_against_metar.py --start 2026-09-26 --end 2026-10-25 --add-quarters
+    python tools/measure_against_metar.py --start 2026-09-26 --end 2026-10-25 --add-witness-wet-runs
 
 Il workflow `Measure against METAR` lo fa girare su un runner di GitHub, che ha un indirizzo suo:
 Open-Meteo conta le chiamate per indirizzo, e una misura completa ne consuma molte.
@@ -155,6 +162,26 @@ WITNESS_HOURLY = ["temperature_2m", "cloud_cover"]
 WET_RUN_DAYS = tuple(range(1, 7))
 WET_RUN_HOURLY = ["precipitation"]
 
+# The quarters of an hour (13 dic 2026, PLANNING, «Il piano della review della frase: la sessione
+# sul runner», step 4): `best_match`'s fifteen-minute precipitation and snowfall as the archive
+# kept them, at the airports inside the grid where the app reads the quarters (ICON-D2's, less its
+# edge: `NowcastCoverage`), to measure «Pioggia debole tra circa 20 minuti» against the reports.
+# Elsewhere the quarter is the hour cut in four and the app does not say it. Weight: 2 variables a
+# request, one call for two weeks of hours if the quarter counts as an hour does (four if it counts
+# four times): 2.1 for October's file, 4.4 for the winter's, 6.6 for the summer's; 13 airports,
+# ~170 calls in all (~680 at the most).
+QUARTER_MINUTELY = ["precipitation", "snowfall"]
+QUARTER_BOX = (43.35 + 0.25, 58.08 - 0.25, -3.94 + 0.25, 20.34 - 0.25)  # NowcastCoverage.IconD2, inset
+
+# The witnesses' rain per lead day (13 dic 2026, the same section, step 5): what IFS and UKMO said
+# of each hour from zero to six days before, beside `best_match`'s own (the wet runs), so that the
+# dry spell can be read on the agreement of the three. Weight: 7 variables a request, one call for
+# two weeks: 2.2 for October's file, 4.4 for the winter's, 6.6 for the summer's, two models a
+# station: ~690 calls in all.
+WITNESS_WET_MODELS = ["ecmwf_ifs", "ukmo_global_deterministic_10km"]
+WITNESS_WET_DAYS = tuple(range(0, 7))
+WITNESS_WET_HOURLY = ["precipitation"]
+
 HOURLY = [
     "weather_code", "temperature_2m", "dew_point_2m", "relative_humidity_2m", "visibility",
     "cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high",
@@ -248,6 +275,20 @@ def probability(lat, lon, start, end):
         "start_date": start, "end_date": end, "timezone": "GMT",
     })
     return json.loads(get(f"{FORECAST_API}?{query}"))
+
+
+def quarters(lat, lon, start, end):
+    """`best_match`'s quarters of an hour for the period, as the archive kept them."""
+    query = urllib.parse.urlencode({
+        "latitude": lat, "longitude": lon, "minutely_15": ",".join(QUARTER_MINUTELY),
+        "start_date": start, "end_date": end, "timezone": "GMT",
+    })
+    return json.loads(get(f"{FORECAST_API}?{query}"))
+
+
+def in_quarter_box(st):
+    lat_min, lat_max, lon_min, lon_max = QUARTER_BOX
+    return lat_min <= st["lat"] <= lat_max and lon_min <= st["lon"] <= lon_max
 
 
 def suffixed(hourly, model):
@@ -474,6 +515,89 @@ def add_wet_runs(out):
     return status or (1 if missing else 0)
 
 
+def add_quarters(out):
+    """The quarters of an hour of the stations of an existing file inside the app's grid (13 dic
+    2026, step 4), written after each one under `quarters`. A station remembers it was asked
+    (`quarters_asked`). The answer is checked before it is kept: a series with no value, or whose
+    four quarters are equal in nearly every wet hour (the hour cut in four, which the app does not
+    read as quarters), is said so, because then the archive does not serve what is measured."""
+    with gzip.open(out, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    status = 0
+    for st in data["stations"]:
+        if st.get("quarters_asked") or not in_quarter_box(st):
+            continue
+        try:
+            part = quarters(st["lat"], st["lon"], data["start"], data["end"])
+        except Exception as error:
+            print(f"   {st['icao']} ERRORE: {error}")
+            status = 1
+            continue
+        minutely = part.get("minutely_15") or {}
+        rain = minutely.get("precipitation") or []
+        full = sum(v is not None for v in rain)
+        hours = [rain[k:k + 4] for k in range(0, len(rain) - 3, 4)]
+        wet = [q for q in hours if all(v is not None for v in q) and sum(q) >= 0.1]
+        cut = sum(1 for q in wet if max(q) - min(q) < 1e-9)
+        st["quarters"] = {"time": minutely.get("time", []),
+                          **{v: minutely.get(v) for v in QUARTER_MINUTELY}}
+        st["quarters_asked"] = True
+        print(f"   {st['icao']} ok  {full} quarti con un valore, {len(wet)} ore bagnate, "
+              f"{cut} con i quattro quarti uguali")
+        if not full or (wet and cut >= 0.9 * len(wet)):
+            print(f"   {st['icao']} ATTENZIONE: l'archivio non serve quarti calcolati qui")
+        write(out, data)
+        time.sleep(3.0)
+    asked = [st["icao"] for st in data["stations"] if st.get("quarters_asked")]
+    print(f"\nFatto: quarti d'ora per {asked}")
+    return status
+
+
+def add_witness_wet_runs(out):
+    """IFS's and UKMO's precipitation for days 0-6 of every station of an existing file (13 dic
+    2026, step 5), written after each model under `previous_runs`, with the same hours as the
+    archive. A station remembers which models were asked (`witness_wet_models`)."""
+    with gzip.open(out, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    status = 0
+    for st in data["stations"]:
+        asked = list(st.get("witness_wet_models") or [])
+        for model in [m for m in WITNESS_WET_MODELS if m not in asked]:
+            try:
+                part = previous_runs(st["lat"], st["lon"], data["start"], data["end"], [model],
+                                     WITNESS_WET_DAYS, WITNESS_WET_HOURLY)
+            except NoData as error:
+                asked.append(model)
+                st["witness_wet_models"] = asked
+                print(f"   {st['icao']} fuori dal dominio di {model}: {error}")
+                write(out, data)
+                continue
+            except Exception as error:
+                print(f"   {st['icao']} ERRORE: {error}")
+                status = 1
+                continue
+            if part["hourly"]["time"] != st["forecast"]["hourly"]["time"]:
+                print(f"   {st['icao']} ERRORE: le ore delle corse non coincidono con quelle del file")
+                status = 1
+                continue
+            block = st.setdefault("previous_runs", {"hourly": {"time": part["hourly"]["time"]}, "hourly_units": {}})
+            columns = suffixed(part["hourly"], model)
+            added = [k for k in columns if k != "time"]
+            for k in added:
+                block["hourly"][k] = columns[k]
+            for k, unit in suffixed(part.get("hourly_units", {}), model).items():
+                block["hourly_units"].setdefault(k, unit)
+            asked.append(model)
+            st["witness_wet_models"] = asked
+            full = sum(1 for k in added if any(v is not None for v in columns[k]))
+            print(f"   {st['icao']} ok  {len(added)} colonne di precipitazione di {model}, {full} con dei valori")
+            write(out, data)
+            time.sleep(3.0)
+    done = [st["icao"] for st in data["stations"] if set(WITNESS_WET_MODELS) <= set(st.get("witness_wet_models") or [])]
+    print(f"\nFatto: la pioggia dei testimoni per giorno di anticipo per {len(done)} aeroporti")
+    return status
+
+
 def add_probability(out):
     """The probability for the stations of an existing file that do not have it yet, written
     after each one: one variable a station, the lightest request there is."""
@@ -515,6 +639,10 @@ def main():
                         help="aggiunge a un file esistente le corse dei testimoni per giorno di anticipo (giorni 1-7) di ogni aeroporto")
     parser.add_argument("--add-wet-runs", action="store_true",
                         help="aggiunge a un file esistente la precipitazione di best_match dei giorni 2-7 dell'app")
+    parser.add_argument("--add-quarters", action="store_true",
+                        help="aggiunge a un file esistente i quarti d'ora di best_match degli aeroporti nella griglia di ICON-D2")
+    parser.add_argument("--add-witness-wet-runs", action="store_true",
+                        help="aggiunge a un file esistente la precipitazione di IFS e UKMO per giorno di anticipo (giorni 1-7)")
     args = parser.parse_args()
     out = args.out or os.path.join(here, "measurements", f"metar-{args.start}-{args.end}.json.gz")
     if args.add_models:
@@ -525,6 +653,10 @@ def main():
         return add_witness_runs(out)
     if args.add_wet_runs:
         return add_wet_runs(out)
+    if args.add_quarters:
+        return add_quarters(out)
+    if args.add_witness_wet_runs:
+        return add_witness_wet_runs(out)
     if args.add_probability:
         return add_probability(out)
 

@@ -710,6 +710,13 @@ How the screens say it is §7's.
     zero calls): seven days said dry were all dry 77% of the time in the Po valley, 82% in the rest
     of Italy, 60% in the rest of Europe and 27% in its winter, the known limit; a day said dry this
     way was dry 88% of the time, 82% with the engine's 20% floor.
+  - **Fog on the way is said by the part of the day**, «Nebbia in serata», «Nebbia stanotte»,
+    «Nebbia gelata domattina», never by the hour: on the archive, the optimistic bound, the onset
+    of a fog said within twelve hours is right within an hour 38% of the time in the Po valley
+    when it comes, the part 65%, and 56% of the fogs said there do not come in fourteen hours. The
+    hour of a frosty night's low is right within an hour 26% of the time a day ahead in the Po
+    valley (the airport within 1 °C of its low at the hour said 50%); the sentence still says it,
+    and the change is proposed (`PLANNING.md`, «… la sessione sul runner»).
   - **Measured and left as they are** (same command): the umbrella on a three-hour window (two wet
     hours at 50% scores 0.33 against the hour at 70%'s 0.37), the hour a fog lifts (right within an
     hour 52% of the time in the Po valley, so no «Nebbia fino alle…»), the ladder by distance (18

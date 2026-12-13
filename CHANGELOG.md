@@ -157,6 +157,10 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **Fog on the way is said by the part of the day.** «Fog this evening», «Fog tonight», «Freezing
+  fog tomorrow morning»: the hour a fog sets in is too uncertain to name, and the sentence no
+  longer says «Fog around 23:00».
+
 - **The sentence's second clauses say what matters.** An umbrella in an afternoon that may bring
   thunderstorms says so, «Umbrella around 15:00, a chance of thunderstorms»; the end of the rain is
   the hour nothing falls, «Umbrella around 14:00, until about 18:00», no longer a «clearing» on an

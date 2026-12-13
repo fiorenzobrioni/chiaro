@@ -184,9 +184,11 @@ object HeadlineText {
                 }
             }
             // A fog at 0 °C or under says so (12 dic 2026): it comes before the night's frost now.
+            // By the part of the day since 13 dic 2026, never the hour: measured, the hour of a fog's
+            // onset is right within one 38% of the time in the Po valley.
             is Headline.Fog -> context.getString(
                 if (headline.freezing) R.string.headline_fog_freezing else R.string.headline_fog,
-                t(headline.at)
+                context.getString(fogWhen(headline))
             )
             is Headline.Wind -> {
                 // The bigger of the two is the number that matters; a gust under the
@@ -346,6 +348,15 @@ object HeadlineText {
                 }
             )
         }
+    }
+
+    /** When the fog comes, by the part of the day and the day (13 dic 2026). */
+    @StringRes
+    private fun fogWhen(fog: Headline.Fog): Int = when (DayPart.of(fog.at)) {
+        DayPart.NIGHT -> R.string.headline_when_tonight
+        DayPart.MORNING -> if (fog.tomorrow) R.string.headline_when_tomorrow_morning else R.string.headline_when_this_morning
+        DayPart.AFTERNOON -> if (fog.tomorrow) R.string.headline_when_tomorrow_afternoon else R.string.headline_when_this_afternoon
+        DayPart.EVENING -> R.string.headline_when_this_evening
     }
 
     /** What falls, as the name the sentence starts with (13 dic 2026). */

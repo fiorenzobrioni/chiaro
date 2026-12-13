@@ -7,7 +7,10 @@
 # file, it completes the files already there with what they lack (a model added to the script's
 # list, the probability of precipitation, the previous runs of the Italian airports, the
 # witnesses' runs per lead day, best_match's precipitation per lead day for the open day's
-# sentence). It never
+# sentence). The plan of the sentence's review (13 Dec 2026) adds two downloads that run only by
+# hand, with the "sentence_plan" box ticked: best_match's quarters of an hour at the airports
+# inside ICON-D2's grid (~170 weighted calls, ~680 at the most) and IFS's and UKMO's precipitation
+# per lead day (~690); a push never starts them. It never
 # builds or ships anything: it only downloads public data.
 name: Measure against METAR
 
@@ -27,6 +30,11 @@ on:
       end:
         description: "Last day (YYYY-MM-DD)"
         required: false
+      sentence_plan:
+        description: "The sentence plan's downloads: the quarters of an hour and the witnesses' rain per lead day (~860 calls, ~1 400 at the most)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -48,7 +56,7 @@ jobs:
         run: python3 tools/measure_against_metar.py --start "${{ inputs.start }}" --end "${{ inputs.end }}" --resume
 
       - name: Complete the files already there
-        if: github.event_name == 'push' || inputs.start == ''
+        if: github.event_name == 'push' || (inputs.start == '' && !inputs.sentence_plan)
         run: |
           status=0
           for f in tools/measurements/metar-*.json.gz; do
@@ -59,6 +67,25 @@ jobs:
             python3 tools/measure_against_metar.py --start "${period:0:10}" --end "${period:11:10}" --add-witness-runs || status=1
             python3 tools/measure_against_metar.py --start "${period:0:10}" --end "${period:11:10}" --add-wet-runs || status=1
           done
+          exit $status
+
+      # The plan of the sentence's review (PLANNING, «Il piano della review della frase: la sessione
+      # sul runner»): by hand only. The quarters first, the lighter and the more doubtful (whether
+      # the archive serves computed quarters is the first thing its log says), then the witnesses.
+      - name: The sentence plan's downloads
+        if: github.event_name == 'workflow_dispatch' && inputs.sentence_plan
+        run: |
+          status=0
+          for f in tools/measurements/metar-*.json.gz; do
+            period=$(basename "$f" .json.gz); period=${period#metar-}
+            python3 tools/measure_against_metar.py --start "${period:0:10}" --end "${period:11:10}" --add-quarters || status=1
+          done
+          for f in tools/measurements/metar-*.json.gz; do
+            period=$(basename "$f" .json.gz); period=${period#metar-}
+            python3 tools/measure_against_metar.py --start "${period:0:10}" --end "${period:11:10}" --add-witness-wet-runs || status=1
+          done
+          python3 tools/analyze_against_metar.py --nowcast-timing tools/measurements/metar-*.json.gz || status=1
+          python3 tools/analyze_against_metar.py --sentence-plan tools/measurements/metar-*.json.gz || status=1
           exit $status
 
       # Committed even when a station failed: what did arrive is kept, and the next run adds the rest.

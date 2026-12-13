@@ -30,8 +30,15 @@ class FrostTextTest {
     @Test
     fun `a freezing fog on the way says so`() {
         val at = LocalDateTime.of(2026, 12, 12, 23, 0)
-        assertEquals("Nebbia gelata verso le 23:00", HeadlineText.of(context, Headline.Fog(at, freezing = true), timeFmt, UnitSettings()))
-        assertEquals("Nebbia verso le 23:00", HeadlineText.of(context, Headline.Fog(at), timeFmt, UnitSettings()))
+        // By the part of the day since 13 dic 2026, never the hour.
+        assertEquals("Nebbia gelata in serata", HeadlineText.of(context, Headline.Fog(at, freezing = true), timeFmt, UnitSettings()))
+        assertEquals("Nebbia in serata", HeadlineText.of(context, Headline.Fog(at), timeFmt, UnitSettings()))
+        assertEquals("Nebbia stanotte", HeadlineText.of(context, Headline.Fog(at.plusHours(3), tomorrow = true), timeFmt, UnitSettings()))
+        assertEquals(
+            "Nebbia gelata domattina",
+            HeadlineText.of(context, Headline.Fog(at.plusHours(9), freezing = true, tomorrow = true), timeFmt, UnitSettings(), brief = true)
+        )
+        assertEquals("Nebbia in mattinata", HeadlineText.of(context, Headline.Fog(at.withHour(9)), timeFmt, UnitSettings()))
     }
 
     @Test
