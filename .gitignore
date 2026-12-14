@@ -30,6 +30,11 @@ out/
 # Logs
 *.log
 
+# The measurement tools write an archive beside its name and rename it when it is whole: a run
+# cancelled in between leaves the half, and the workflow's `git add tools/measurements` took it
+# (14 Dec 2026, a truncated gzip committed by a cancelled run).
+tools/measurements/*.tmp
+
 # OS
 .DS_Store
 Thumbs.db

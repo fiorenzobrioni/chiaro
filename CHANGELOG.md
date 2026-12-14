@@ -175,9 +175,10 @@ sections are a normal size and live here alone.
   every quarter of an hour, the sentence at the top said «Light rain in about 20 minutes, for
   about 30 minutes». Checked against what airports reported over three seasons, the quarter it
   named was right within a quarter of an hour less than one time in two, and within an hour seven
-  in ten. It now says «Light rain within the hour», «Light rain around 16:00», «The rain may stop
-  within the hour»; the card under it still draws every quarter, and its note says a start or an
-  end can move by as much as an hour.
+  in ten. It now says «Light rain possible within the hour», «Light rain possible around 16:00»,
+  «The rain may stop within the hour»: a start is a possibility as an end is, because in the Po
+  valley rain said within the hour was seen within it about one time in two. The card under it
+  still draws every quarter, and its note says a start or an end can move by as much as an hour.
 - **A warning for tomorrow says «tomorrow» on the widgets.** Its chip reads «Orange tomorrow»
   («Arancione domani») instead of a line that looked like today's.
 
@@ -197,8 +198,8 @@ sections are a normal size and live here alone.
   afternoon», as the week's rows say it, and the night's by its hour, «Umbrella tonight from 03:00».
 - **Gusts are gusts.** A wind whose gusts reach 60 km/h while the steady wind stays moderate is said
   «Gusts up to 66 km/h», and the number is the strongest of the windy hours, not the first.
-- **«Next rain» is the next rainy day of the week.** It is the first day whose icon is rain; a day
-  with only a few drops no longer counts, and «Dry for the next 7 days» is said only when no hour has
+- **«Next rain» is the next rainy day of the week.** It is the first day whose icon is rain, or
+  that has an hour to take the umbrella for; a day with only a few drops no longer counts, and «Dry for the next 7 days» is said only when no hour has
   a measurable amount, at any chance, and no yellow warning for today's rain or storms is out: said
   that way, seven dry days were all dry four times in five in Italy. A «rain possible» hour below
   freezing says «snow possible».
@@ -206,7 +207,8 @@ sections are a normal size and live here alone.
 - **The day's sentence says what is under way, and when it ends.** A thunderstorm already on the
   hero no longer reads as one arriving at the next hour: «Thunderstorm until about 16:00», and
   likewise heavy rain, heavy snow, freezing rain and a gale («Gusts up to 92 km/h, easing around
-  18:00»). A storm hour with no rain is said as the strip and the notification say it,
+  18:00»). A gale that a thunderstorm takes over says the storm, «Gusts up to 95 km/h, thunderstorm
+  around 16:00», and never gusts that ease. A storm hour with no rain is said as the strip and the notification say it,
   «Thunderstorms possible around 15:00», never as a certain storm. «Rain for the rest of the day»
   only when the rain lasts to midnight; an afternoon rain that outlasts the twelve hours ahead says
   «Rain until at least 02:00», and a rain at night that stops at four in the afternoon says so.
@@ -221,7 +223,8 @@ sections are a normal size and live here alone.
   today's storm the warning's chip keeps a line of its own where the card has one.
 - **The widgets keep their sentence true between two updates.** A card used to keep «Rain until
   about 15:00» until the next sync, up to two hours later. It now repaints from the data it already
-  has when its sentence would change: no download, and an alarm that never wakes the phone.
+  has when its sentence would change, within ten minutes of that moment: no download, and an alarm
+  that never wakes the phone. It keeps doing so on a phone that has been offline for hours.
 
 - **The weather icons are Chiaro's own.** Every drawing of the weather is new: the sky of an
   hour and of a day, the marks of wind, humidity, pressure, UV and pollens, the moments of the

@@ -2017,7 +2017,7 @@ The last drops tomorrow's high: in the evening the night's low is the figure to 
 comes back at midnight as the day's, and one figure with its name is clearer than two without.
 The switch is «Massima e minima» (it was «… di oggi»), and its note says when they are whose. The
 cards repaint at sunset and at midnight on the alarm that already repaints them when their
-sentence changes (`WidgetData.sentenceChange`). Drawn on the reference cards at 340, 380, 398, 412
+sentence changes (`WidgetData.sentenceChanges`). Drawn on the reference cards at 340, 380, 398, 412
 and 600dp, «In parole» at one, two and three cells, the hours' card: each line whole.
 
 **A number in a card's sentence says what it is, or is not there** (13 Dec 2026). The brief
@@ -2667,11 +2667,15 @@ window draws nothing (§1.1), and the hours' title then opens the paper as befor
 what falls (rain, snow, or both, by the window's own quarters), with «Ogni 15 minuti» as its hint.
 
 The card is the sentence's arithmetic. The sentence at the top says it in words, to the hour and
-never to the minute («Pioggia debole entro un'ora», «Pioggia debole verso le 16:00», «La pioggia
-potrebbe smettere entro un'ora»: since 13 Dec 2026, measured against the airports' reports, the
-quarter it names is right within an hour seven times in ten and within a quarter of an hour less
-than one in two; `PLANNING.md`, «Il piano della review della frase: la chiusura»); the card draws the
-model's quarters and its caption gives the numbers:
+never to the minute («Possibile pioggia debole entro un'ora», «Possibile pioggia debole verso le
+16:00», «La pioggia potrebbe smettere entro un'ora»: since 13 Dec 2026, measured against the
+airports' reports, the quarter it names is right within an hour seven times in ten and within a
+quarter of an hour less than one in two; `PLANNING.md`, «Il piano della review della frase: la
+chiusura»). A start is a possibility as an end is, and says no length (14 Dec 2026: «entro un'ora»
+counted on a wet report seen inside the hour is right 48–59% of the time, 40–49% in the Po valley,
+where nothing falls in three hours 27–32% of the times; `PLANNING.md`, «La review della PR #230»);
+rain already falling keeps «almeno fino alle…». The card draws the model's quarters and its
+caption gives the numbers:
 
 - **A bar a quarter** on a time axis that starts where the reader stands, «Ora» at its left edge,
   the quarter we are in cut at now, and ends on the last whole quarter within two hours. 2dp of

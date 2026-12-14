@@ -71,6 +71,15 @@ sealed interface Headline {
      * «Temporale fino alle 16:00 circa»; with [lasting], no such hour inside the window, and
      * [at] is where the window ends, «Temporale almeno fino alle 02:00». Until then a storm under
      * way was said as one arriving, «Temporale verso le 15:00» while it thundered.
+     *
+     * [then] (14 dic 2026, the review of PR #230) is another hazard that takes over a gale under
+     * way before its gusts ease: its arrival, said after the gusts, «Raffiche fino a 95 km/h,
+     * temporale verso le 16:00». The gale is the gust's, whatever the hour's code: until then its
+     * run ended at the first hour of another bucket, and a storm hour with gusts of 95 read
+     * «Raffiche fino a 85 km/h, in calo verso le 16:00», a calm that was a storm, with the lower
+     * peak. Only the gale carries it: the hero has no wind on it, so the gusts under way are
+     * still the sentence's to say. Under any other hazard the hero's word says what is under
+     * way, and the one that takes its place is said as the arrival it is ([ongoing] false).
      */
     data class Severe(
         val bucket: AlertEngine.SevereBucket,
@@ -78,7 +87,8 @@ sealed interface Headline {
         val gustKph: Double? = null,
         val possible: Boolean = false,
         val ongoing: Boolean = false,
-        val lasting: Boolean = false
+        val lasting: Boolean = false,
+        val then: Severe? = null
     ) : Headline
 
     /**
@@ -916,6 +926,9 @@ object HeadlineEngine {
      * place's bar — the sentence says when it ends: the first hour after the one under way that
      * is not that hazard, inside the window. Until then the hour under way was skipped (the
      * rows ahead start after it), and a storm in progress read as one arriving at the next hour.
+     * A gale's run is counted on the gusts, and where another hazard takes over, in the run or
+     * at the hour that ends it, the sentence says that arrival and never an end (14 dic 2026,
+     * [Headline.Severe.then]).
      *
      * **Ahead**, the first severe hour inside [AlertEngine.SEVERE_LOOKAHEAD_HOURS], as before;
      * a storm hour with no rain is said as the possibility it is ([Headline.Severe.possible]).
@@ -929,11 +942,36 @@ object HeadlineEngine {
         val block = report.current
         val nowBucket = AlertEngine.severeBucket(block.condition.wmoCode, block.precipitation.chancePct)
             ?: AlertEngine.SevereBucket.WIND.takeIf { block.wind.gustKph >= AlertEngine.windGustBar(elevation) }
+        // A severe hour as its arrival: the form of the hours ahead.
+        fun arrival(hour: HourlyForecast, bucket: AlertEngine.SevereBucket) = Headline.Severe(
+            bucket = bucket,
+            at = hour.time,
+            gustKph = if (bucket == AlertEngine.SevereBucket.WIND) {
+                AlertEngine.peakGust(hours, hour.time, elevation)
+            } else {
+                null
+            },
+            possible = hour.condition.wmoCode == possibleCode
+        )
         if (nowBucket != null) {
             val window = afterBlock(report).filter { !it.time.isAfter(severeEnd) }
-            val run = window.takeWhile { AlertEngine.severeBucket(it, elevation) == nowBucket }
-            val end = window.getOrNull(run.size)
             val wind = nowBucket == AlertEngine.SevereBucket.WIND
+            // The gale runs on its gusts, through an hour whose code is another hazard (14 dic
+            // 2026): the table gives such an hour to its code, and the gusts do not ease in it.
+            val run = window.takeWhile {
+                if (wind) AlertEngine.isWind(it, elevation) else AlertEngine.severeBucket(it, elevation) == nowBucket
+            }
+            val end = window.getOrNull(run.size)
+            // Another hazard takes over (14 dic 2026), inside the gale or at the hour that ends
+            // the run: «fino alle 16:00 circa» of a storm that heavy snow follows at four, or «in
+            // calo verso le 16:00» of gusts a storm takes up, promised an end the day does not have.
+            val next = (run + listOfNotNull(end)).firstNotNullOfOrNull { hour ->
+                AlertEngine.severeBucket(hour, elevation)?.takeIf { it != nowBucket }?.let { arrival(hour, it) }
+            }
+            // The hero says a storm, the ice, the downpour, the snow under way: what comes next
+            // is the arrival. It has no wind on it, so the gale keeps its gusts and says the
+            // arrival after them.
+            if (next != null && !wind) return next
             return Headline.Severe(
                 bucket = nowBucket,
                 at = end?.time ?: (run.lastOrNull() ?: hours.first()).time.plusHours(1),
@@ -941,24 +979,13 @@ object HeadlineEngine {
                 possible = nowBucket == AlertEngine.SevereBucket.THUNDER &&
                     block.condition.wmoCode == possibleCode && run.all { it.condition.wmoCode == possibleCode },
                 ongoing = true,
-                lasting = end == null
+                lasting = end == null,
+                then = next
             )
         }
         return ahead.asSequence()
             .takeWhile { !it.time.isAfter(severeEnd) }
-            .firstNotNullOfOrNull { hour -> AlertEngine.severeBucket(hour, elevation)?.let { hour to it } }
-            ?.let { (hour, bucket) ->
-                Headline.Severe(
-                    bucket = bucket,
-                    at = hour.time,
-                    gustKph = if (bucket == AlertEngine.SevereBucket.WIND) {
-                        AlertEngine.peakGust(hours, hour.time, elevation)
-                    } else {
-                        null
-                    },
-                    possible = hour.condition.wmoCode == possibleCode
-                )
-            }
+            .firstNotNullOfOrNull { hour -> AlertEngine.severeBucket(hour, elevation)?.let { arrival(hour, it) } }
     }
 
     /**
@@ -1058,7 +1085,8 @@ object HeadlineEngine {
      *   own call for the day, so a likely hour does not count, a possible shower and a wet
      *   one at 20% do), and no authority warns of today's rain ([wetWarningToday], 13 dic
      *   2026). Then the first later day whose label is precipitation ends the spell (13 dic
-     *   2026: the label only, the icon its row wears; until then a wet hour too); with none,
+     *   2026: the icon its row wears; until then any wet hour too), or that has an hour the
+     *   umbrella is for (14 dic 2026: what the ladder says of tomorrow from the peak); with none,
      *   the spell is the forecast's length when no hour of it has a drop — said only from
      *   [CALM_MIN_DRY_DAYS] days, because "dry for the next 2 days" is the week
      *   running out, not news.
@@ -1107,8 +1135,17 @@ object HeadlineEngine {
             // The next rain is the next day whose label says something falls (13 dic 2026), the
             // icon its row wears: one hour of 0.1 mm at 20% said «Prossima pioggia domani» over a
             // row whose icon is a sky and whose sentence says «qualche goccia».
+            //
+            // Or the next day with an hour the umbrella is for (14 dic 2026, the review of PR
+            // #230): an hour at 80% under a label that stayed a sky (under 1 mm and three hours)
+            // is what the ladder says from the day's peak, «Domani ombrello in serata», and the
+            // morning said «Prossima pioggia venerdì» of the same forecast. One definition of
+            // «rain coming» ([AlertEngine.isUmbrella]); the 0.1 mm at 20% stays out.
             val laterDays = report.daily.filter { it.date.isAfter(today) }
-            val wetDay = laterDays.firstOrNull { WmoCode.isPrecipitation(it.condition.wmoCode) }
+            val wetDay = laterDays.firstOrNull { day ->
+                WmoCode.isPrecipitation(day.condition.wmoCode) ||
+                    hours.any { it.time.toLocalDate() == day.date && AlertEngine.isUmbrella(it) }
+            }
             val days = report.daily.count { !it.date.isBefore(today) }
             // A spell of days only when no hour of it has a measurable amount, at any chance (13 dic
             // 2026, measured: `analyze_against_metar.py --sentence-plan`, «il periodo asciutto»). So

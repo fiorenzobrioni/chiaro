@@ -1243,6 +1243,46 @@ class HeadlineEngineTest {
         assertTrue(headline.ongoing)
         assertEquals(now.plusHours(3), headline.at)
         assertEquals(92.0, headline.gustKph!!, 0.001)
+        assertNull(headline.then)
+    }
+
+    /** 14 dic 2026 (the review of PR #230): the gale's run ended at the first hour of another
+     * bucket, and a storm hour with gusts of 95 read «Raffiche fino a 85 km/h, in calo verso le
+     * 16:00». The run is the gusts', and the storm that takes it over is said as its arrival. */
+    @Test
+    fun `a gale a storm takes over keeps its gusts and says the storm's arrival`() {
+        val gusts = listOf(80.0, 85.0, 95.0, 95.0, 30.0, 20.0)
+        val skies = listOf(clear, clear, storm, storm, clear, clear)
+        val front = report(skies.map { it at 80 }, gustKph = 80.0, currentCondition = clear).let { r ->
+            r.copy(hourly = r.hourly.mapIndexed { i, hour -> hour.copy(gustKph = gusts[i], windKph = 30.0) })
+        }
+        val headline = HeadlineEngine.headline(front, now.plusMinutes(20)) as Headline.Severe
+        assertEquals(AlertEngine.SevereBucket.WIND, headline.bucket)
+        assertTrue(headline.ongoing)
+        // The strongest gust of the whole run, the storm's hours included; it eases after them.
+        assertEquals(95.0, headline.gustKph!!, 0.001)
+        assertEquals(now.plusHours(4), headline.at)
+        val next = headline.then!!
+        assertEquals(AlertEngine.SevereBucket.THUNDER, next.bucket)
+        assertEquals(now.plusHours(2), next.at)
+        assertFalse(next.ongoing)
+        // A storm with no gusts at the hour the gale ends: still its arrival, never «in calo».
+        val calmStorm = front.copy(hourly = front.hourly.mapIndexed { i, hour -> if (i >= 2) hour.copy(gustKph = 30.0) else hour })
+        val ended = HeadlineEngine.headline(calmStorm, now.plusMinutes(20)) as Headline.Severe
+        assertEquals(85.0, ended.gustKph!!, 0.001)
+        assertEquals(now.plusHours(2), ended.then!!.at)
+    }
+
+    /** 14 dic 2026: under a hazard the hero names, the one that takes its place is the arrival. */
+    @Test
+    fun `a storm that heavy snow follows says the snow's arrival, not the storm's end`() {
+        val heavySnow = WeatherCondition(WmoCode.SNOW_HEAVY.code)
+        val headline = HeadlineEngine.headline(
+            report(storm at 90, storm at 90, heavySnow at 90, heavySnow at 90, clear at 5), now.plusMinutes(20)
+        ) as Headline.Severe
+        assertEquals(AlertEngine.SevereBucket.SNOW, headline.bucket)
+        assertFalse(headline.ongoing)
+        assertEquals(now.plusHours(2), headline.at)
     }
 
     /** 13 dic 2026: tomorrow's warning came first and left today's storm unsaid. */
@@ -1315,6 +1355,23 @@ class HeadlineEngineTest {
         // With the day after labelled rain, that day is the next rain.
         val rainy = HeadlineEngine.calm(calmReport(hours, clear, clear, rain, clear), now)!!
         assertEquals(2, (rainy.dry as Headline.Calm.Dry.Until).daysAhead)
+    }
+
+    /** 14 dic 2026 (the review of PR #230): an hour the umbrella is for under a label that stayed
+     * a sky is the next rain, as the ladder says it from the day's peak. Until then the morning
+     * said «Prossima pioggia venerdì» and the afternoon «Domani ombrello in serata». */
+    @Test
+    fun `an umbrella hour under a dry label is the next rain, as the ladder says it later`() {
+        // Tomorrow 20:00 at 80%; the peak at 17:00 keeps the morning's sentence the quiet one.
+        val hours = List(48) { i -> Hour(if (i == 30) rain else clear, if (i == 30) 80 else 10, tempC = if (i == 3) 23.0 else 20.0) }
+        val r = calmReport(hours, clear, clear, rain, clear)
+        assertNull(HeadlineEngine.headline(r, now))
+        val dry = HeadlineEngine.calm(r, now)!!.dry as Headline.Calm.Dry.Until
+        assertEquals(1, dry.daysAhead)
+        assertEquals(Headline.Falling.RAIN, dry.falling)
+        // Past the peak the ladder names the same hour.
+        val evening = r.copy(hourly = r.hourly.drop(5))
+        assertEquals(now.plusHours(30), (HeadlineEngine.headline(evening, now.plusHours(5)) as Headline.WetTomorrow).at)
     }
 
     /** 13 dic 2026: a yellow for rain or storms today, the Protezione Civile's or the region's, takes

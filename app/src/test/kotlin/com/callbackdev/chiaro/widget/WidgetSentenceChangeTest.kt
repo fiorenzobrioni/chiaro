@@ -35,9 +35,20 @@ class WidgetSentenceChangeTest {
     }
 
     @Test
-    fun `a sentence that holds through the horizon arms nothing`() {
+    fun `a sentence that holds through the horizon has no change inside it`() {
         assertNull(change(Duration.ofHours(4)))
         assertNull(WidgetData.firstChange(now, WidgetData.SentenceHorizon, WidgetData.SentenceStep) { "Sereno" })
+    }
+
+    /** 14 dic 2026: the earliest place decides, and with no change the chain goes on at the
+     * horizon's end, where until then it stopped and waited for a sync that may not come. */
+    @Test
+    fun `the next look is the earliest change, else the horizon's end, and nothing with no place`() {
+        val soon = now.plus(Duration.ofMinutes(40))
+        val later = now.plus(Duration.ofMinutes(95))
+        assertEquals(soon, WidgetData.nextLook(now, listOf(later, null, soon)))
+        assertEquals(now.plus(WidgetData.SentenceHorizon), WidgetData.nextLook(now, listOf(null, null)))
+        assertNull(WidgetData.nextLook(now, emptyList()))
     }
 
     @Test

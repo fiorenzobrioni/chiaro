@@ -95,6 +95,25 @@ class SevereTextTest {
         assertEquals("Raffiche fino a 92 km/h, ancora alle 00:00", text(gale.copy(lasting = true)))
     }
 
+    /** 14 dic 2026: a gale another hazard takes over says that arrival, never «in calo». */
+    @Test
+    fun `a gale a storm takes over says the gusts and the storm's arrival`() {
+        val storm = Headline.Severe(AlertEngine.SevereBucket.THUNDER, midnight.plusHours(2))
+        val gale = Headline.Severe(
+            AlertEngine.SevereBucket.WIND, midnight.plusHours(4), gustKph = 95.0, ongoing = true, then = storm
+        )
+        assertEquals("Raffiche fino a 95 km/h, temporale verso le 02:00", text(gale))
+        assertEquals("Raffiche fino a 95 km/h, temporale verso le 02:00", text(gale, brief = true))
+        assertEquals(
+            "Raffiche fino a 95 km/h, temporali possibili verso le 02:00",
+            text(gale.copy(then = storm.copy(possible = true)))
+        )
+        assertEquals(
+            "Raffiche fino a 95 km/h, neve fitta verso le 02:00",
+            text(gale.copy(then = Headline.Severe(AlertEngine.SevereBucket.SNOW, midnight.plusHours(2))))
+        )
+    }
+
     /** 13 dic 2026: a wind whose steady speed stays under the bar is said by its gusts. */
     @Test
     fun `gusts alone are gusts, a steady wind is a strong wind`() {

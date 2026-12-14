@@ -45,6 +45,10 @@
     <string name="headline_severe_until_at_least">%1$s until at least %2$s</string>
     <string name="headline_severe_wind_until">Gusts up to %1$s, easing around %2$s</string>
     <string name="headline_severe_wind_until_at_least">Gusts up to %1$s, still at %2$s</string>
+    <!-- A gale under way that another hazard takes over before its gusts ease (14 Dec 2026): the
+         gusts, then that hazard's arrival. %2$s is its sentence, first letter lowered
+         ("thunderstorm around 16:00"). -->
+    <string name="headline_severe_wind_then">Gusts up to %1$s, %2$s</string>
     <string name="headline_wet_soon">Umbrella around %1$s</string>
     <string name="headline_wet_soon_clearing">Umbrella around %1$s, until about %2$s</string>
     <string name="headline_snow_soon">Snow around %1$s</string>
@@ -239,8 +243,12 @@
     <string name="nowcast_noun_mixed_heavy">Heavy rain and snow</string>
     <string name="nowcast_when_within_hour">within the hour</string>
     <string name="nowcast_when_at">around %1$s</string>
-    <string name="nowcast_starts">%1$s %2$s</string>
-    <string name="nowcast_tail_at_least">until at least %1$s</string>
+    <!-- A start is a possibility, as an end is (14 Dec 2026, the review of PR #230): in the Po
+         valley "within the hour" is right 57-59% of the time, and 27-32% of the time nothing falls
+         in three hours. %1$s is what falls, first letter lowered by the code and raised again at
+         the head of the sentence ("Light rain possible…"), %2$s when. No "until at least…": a
+         possibility has no certain length. -->
+    <string name="nowcast_starts">%1$s possible %2$s</string>
     <string name="nowcast_lasts">%1$s until at least %2$s</string>
     <string name="nowcast_stops_rain">The rain may stop %1$s</string>
     <string name="nowcast_stops_snow">The snow may stop %1$s</string>
@@ -683,7 +691,7 @@
     <string name="guide_today_rain_title">Is it about to rain?</string>
     <string name="guide_today_rain_body">Three places answer that: the sentence at the top, right below it the chances hour by hour, each with its bar, as tall as it is likely, and a line saying when the chance peaks, and in the details how many millimetres are expected today and over how many hours. Chiaro describes rain the way its data arrives — how likely, how much, from when to when.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>
-    <string name="guide_today_nowcast_body">In northern Italy (down to Florence and Ancona), Switzerland, Austria, Germany, Slovenia, the Czech Republic and the United States, the forecast is also computed every quarter of an hour. When something is going to fall in the next two hours, a card appears above the hours: a bar per quarter, as tall as the rain is heavy, on the words light, moderate and heavy, and under it from when to when and the heaviest moment. The sentence at the top then says whether it starts within the hour or around what time, «Light rain within the hour», or whether the rain you see may stop: to the hour, not the minute, because the quarter it names is right within an hour seven times in ten and within a quarter of an hour less than one time in two. Tap the card for every quarter in words. It is a model, not a radar: a start or an end can move by as much as an hour, and sometimes nothing falls. Elsewhere, and on a dry afternoon, the card is not there.</string>
+    <string name="guide_today_nowcast_body">In northern Italy (down to Florence and Ancona), Switzerland, Austria, Germany, Slovenia, the Czech Republic and the United States, the forecast is also computed every quarter of an hour. When something is going to fall in the next two hours, a card appears above the hours: a bar per quarter, as tall as the rain is heavy, on the words light, moderate and heavy, and under it from when to when and the heaviest moment. The sentence at the top then says whether it may start within the hour or around what time, «Light rain possible within the hour», or whether the rain you see may stop: to the hour, not the minute, because the quarter it names is right within an hour seven times in ten and within a quarter of an hour less than one time in two. Tap the card for every quarter in words. It is a model, not a radar: a start or an end can move by as much as an hour, and sometimes nothing falls. Elsewhere, and on a dry afternoon, the card is not there.</string>
     <string name="guide_today_fresh_title">How fresh the numbers are</string>
     <string name="guide_today_fresh_body">When what you are reading is no longer fresh, Chiaro says its real age instead of hiding it, and an update that failed says why. If the data is over an hour old, the top of the screen shows the forecast for this hour instead of the old reading, and says «Estimated from the forecast» under the temperature. Pull the screen down to ask for a new one, or tap the age itself to try again.</string>
     <string name="guide_today_fresh_caption">An example: the age of what you are reading — tap it to try again.</string>

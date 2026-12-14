@@ -229,7 +229,7 @@ object WidgetData {
     /**
      * The region's level ([load] says why a card reads it), read from the store once and judged
      * at the instant asked (13 dic 2026: the cards' sentence is read at later instants too,
-     * [sentenceChange]); never fails the card.
+     * [sentenceChanges]); never fails the card.
      */
     private suspend fun awarenessAt(context: Context, city: City): ((Instant) -> PlaceAwareness?)? =
         runCatching {
@@ -257,33 +257,60 @@ object WidgetData {
         ) as? TodayUiState.Content
 
     /**
-     * When the sentence [appWidgetId] prints, or its pair of figures ([cardPair]), changes next on
-     * the report it already has, inside
-     * [SentenceHorizon] from [now]; null when it does not (13 dic 2026, the review of the day's
-     * sentence). A card is repainted when a sync lands, an hour apart by default and two at the
-     * most, and in between its sentence stood still while the clock moved: «Pioggia fino alle
+     * When the sentence the cards print, or their pair of figures ([cardPair]), changes next on
+     * the report they already have, inside [SentenceHorizon] from [now]: one answer a place that
+     * has a report, null where nothing changes inside the horizon (13 dic 2026, the review of the
+     * day's sentence). A card is repainted when a sync lands, an hour apart by default and two at
+     * the most, and in between its sentence stood still while the clock moved: «Pioggia fino alle
      * 15:00 circa» at half past four, «Ombrello verso le 14:00» in the rain, «Possibile temporale
      * nel pomeriggio» at seven. The cards' sentence and their weather line are read at the
      * quarters ahead as they would be drawn then — the same report, the hours gone trimmed, the
      * forecast for now in a block grown old — and the first quarter that reads otherwise is
      * narrowed to its minute. Nothing is fetched: what the card will say then is what the cache
      * already says.
+     *
+     * **A place, not a card** (14 dic 2026, the review of PR #230): what is read depends on the
+     * place and on nothing of the card, and until then five cards on one city read its forecast
+     * five times over after every repaint, thirteen quarters each, for one answer. The settings
+     * are read once, each place once.
      */
-    suspend fun sentenceChange(context: Context, appWidgetId: Int, now: Instant): Instant? {
+    suspend fun sentenceChanges(context: Context, appWidgetIds: Collection<Int>, now: Instant): List<Instant?> {
+        if (appWidgetIds.isEmpty()) return emptyList()
         val settings = ServiceLocator.settingsStore(context).settings.first()
-        val pinned = pinnedCity(context, appWidgetId)
-        val city = pinned ?: activeCity(activeSource(context)) ?: return null
-        val report = ServiceLocator.weatherRepository(context).cachedReport(city) ?: return null
-        val warning = runCatching { ServiceLocator.warningReader(context).graded(city) }.getOrNull()
-        val awareness = awarenessAt(context, city)
         val units = settings.units
-        // The pair too (13 dic 2026): at sunset it becomes tonight's low and tomorrow's high, as
-        // the hero's line does, and back to the day's at midnight.
-        fun said(at: Instant): Triple<String?, String?, CardPair?>? =
-            contentAt(city, report, at, settings, warning, awareness?.invoke(at))
-                ?.let { Triple(sentence(context, it, units), headline(context, it, units), cardPair(it)) }
-        return firstChange(now, SentenceHorizon, SentenceStep, ::said)
+        val active = activeCity(activeSource(context))
+        val places = appWidgetIds.mapNotNull { pinnedCity(context, it) ?: active }.distinct()
+        return buildList {
+            for (city in places) {
+                // A place that fails to read is a place with nothing to say, as a card of it is.
+                runCatching {
+                    val report = ServiceLocator.weatherRepository(context).cachedReport(city) ?: return@runCatching
+                    val warning = runCatching { ServiceLocator.warningReader(context).graded(city) }.getOrNull()
+                    val awareness = awarenessAt(context, city)
+                    // The pair too (13 dic 2026): at sunset it becomes tonight's low and tomorrow's
+                    // high, as the hero's line does, and back to the day's at midnight.
+                    fun said(at: Instant): Triple<String?, String?, CardPair?>? =
+                        contentAt(city, report, at, settings, warning, awareness?.invoke(at))
+                            ?.let { Triple(sentence(context, it, units), headline(context, it, units), cardPair(it)) }
+                    add(firstChange(now, SentenceHorizon, SentenceStep, ::said))
+                }
+            }
+        }
     }
+
+    /**
+     * When the cards are next looked at ([sentenceChanges], one answer a place with a report):
+     * the earliest change; the horizon's end where no place changes inside it; null with no
+     * place to say. Pure, for the test.
+     *
+     * The horizon's end (14 dic 2026, the review of PR #230): until then no change inside the
+     * three hours armed nothing, on the word that a sync lands within two. A phone with no
+     * network, or a job the system holds back, has no sync, and the chain stopped there: a change
+     * four hours on («Ombrello verso le 18:00» read at two) was never repainted. One look at the
+     * horizon's end reads the three hours after it, from the same cache, and the chain goes on.
+     */
+    internal fun nextLook(now: Instant, changes: List<Instant?>): Instant? =
+        if (changes.isEmpty()) null else changes.filterNotNull().minOrNull() ?: now.plus(SentenceHorizon)
 
     /**
      * The first instant after [now], to the minute, at which [said] reads otherwise than at
@@ -311,7 +338,10 @@ object WidgetData {
         return null
     }
 
-    /** How far ahead the cards' sentence is read: past it a sync has landed, at two hours. */
+    /**
+     * How far ahead the cards' sentence is read: past it a sync has landed, at two hours, and
+     * where none has the cards are looked at again there ([nextLook]).
+     */
     internal val SentenceHorizon: Duration = Duration.ofHours(3)
 
     /** The quarters the cards' sentence is read at before it is narrowed to the minute. */

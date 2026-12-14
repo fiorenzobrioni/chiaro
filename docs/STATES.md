@@ -334,7 +334,7 @@ on the provider's code, as the app did before the engine:
   is the quarter just ended, the section starts with the one under way, and when they disagree
   the hero decides. A wet hero over dry quarters is rain about to stop («La pioggia potrebbe
   smettere entro un'ora»; «… smette a momenti» from 17 Oct to 13 Dec 2026); a dry hero over a
-  wet quarter is rain about to start («Pioggia debole entro un'ora», «dalle 12:30 alle 13:00»),
+  wet quarter is rain about to start («Possibile pioggia debole entro un'ora», «dalle 12:30 alle 13:00»),
   never rain that is already falling and stops: at Cavenago di Brianza at 12:32 the page said
   «Coperto» over «La pioggia smette tra circa 30 minuti». **The sentence says the quarters to the
   hour** (13 Dec 2026): on the archive's quarters at 13 airports inside ICON-D2's grid, three
@@ -344,7 +344,16 @@ on the provider's code, as the app did before the engine:
   time in four the rain was still falling three hours on. A start under an hour away is «entro
   un'ora» (66–68%), one further the clock's hour nearest its quarter (68%), a stop «potrebbe
   smettere» by the same hours, and no length in minutes is said
-  (`tools/analyze_against_metar.py --nowcast-timing`).
+  (`tools/analyze_against_metar.py --nowcast-timing`). **A start is a possibility too** (14 Dec
+  2026, the review of PR #230): the 66–68% counts «entro un'ora» right when the onset the
+  half-hourly reports saw *may* lie inside the hour; counted on a report with something falling
+  inside it (the same report's «visto» columns) it is 59% under ten minutes away, 57% at 10–30,
+  48% at 30–60, and in the Po valley 57–59% the first way and 49%, 49%, 40% the second, with
+  nothing falling in three hours 27–32% of the times (20–22% everywhere). Under two in three
+  where the reader lives, and the end, at 64%, already said «potrebbe»: so «Possibile pioggia
+  debole entro un'ora», «Possibile neve moderata verso le 16:00», with no «almeno fino alle…»
+  after it, which gave a certain length to a rain that may not come. Rain already falling keeps
+  its «almeno fino alle 16:00».
 
 ## 6. The day
 
@@ -691,6 +700,16 @@ How the screens say it is §7's.
     the first hour after the one under way that is not that bucket: «Temporale fino alle 16:00
     circa»; with none inside the twelve hours, where they end: «… almeno fino alle 02:00». Until
     then the hour under way was skipped and a storm in progress was announced at the next hour.
+  - **A hazard that another takes over says that arrival, never an end** (14 Dec 2026, the review
+    of PR #230). A gale under way runs on its gusts (`AlertEngine.isWind`), through an hour whose
+    code is another hazard: the table gives a storm hour with gusts of 95 km/h to the storm, the
+    gale's run stopped there, and the sentence read «Raffiche fino a 85 km/h, in calo verso le
+    16:00» of a front that brought a storm and stronger gusts at four. Now the number is the
+    strongest gust of the whole run and the other hazard's arrival takes the end's place:
+    «Raffiche fino a 95 km/h, temporale verso le 16:00». Under a hazard the hero names (a storm,
+    freezing rain, a downpour, heavy snow) the hour that ends its run being another hazard, the
+    sentence is that arrival, «Neve fitta verso le 16:00», and no «fino alle 16:00 circa»: the
+    hero already says what is under way, and the day has no end at four.
   - **What falls is read over the spell.** Wet now, the end is the first hour with nothing falling
     and a chance under half, looked for to midnight or twelve hours, whichever is further, and «for
     the rest of the day» is said only of a window that reached midnight; otherwise «until at least»
@@ -701,7 +720,13 @@ How the screens say it is §7's.
   - **A block read in an earlier hour leaves the hour under way to the forecast.** A cache between
     two fetches, a card between two syncs: until `CurrentEstimate` replaces the block (an hour on),
     the hour under way is read as the hours after the block are, so the hour boundary does not move
-    the sentence by itself.
+    the sentence by itself. Where the forecast's hour under way no longer has what the block shows,
+    the end said is the hour just turned, «Temporale fino alle 14:00 circa» read at 14:40, until
+    the estimate takes the block's place (an hour after the block was read at the longest; on a card between two syncs it is the
+    ordinary case). Left
+    so on purpose (14 Dec 2026, the review of PR #230): the hero still draws the block's storm, and
+    a sentence that went on to «Prossima pioggia domani» under it would contradict the hero with
+    no reason given, where the end just passed is the forecast's own reading of a block grown old.
 - **What the sentence says of later hours, after the review's plan** (13 Dec 2026, the committente;
   `HeadlineEngine`, `PLANNING.md`, «Il piano della review della frase: i passi senza misure nuove»):
   - **The umbrella ends where nothing falls**, as the rain under way does (no precipitation state
@@ -717,7 +742,11 @@ How the screens say it is §7's.
     hour's within three hours, else snow at 1 °C or under.
   - **The wind's number is the run's strongest**, and a wind whose steady speed stays under 39 km/h
     is said by its gusts, «Raffiche fino a 66 km/h».
-  - **The next rain is the next day whose label is rain**, the icon of its row; a spell of dry days
+  - **The next rain is the next day whose label is rain**, the icon of its row, or that has an
+    hour the umbrella is for (`AlertEngine.isUmbrella`, a precipitation code at 70% or more; 14 Dec
+    2026, the review of PR #230: an hour at 80% under a label that stayed a sky was «Domani
+    ombrello in serata» from the day's peak and «Prossima pioggia venerdì» in the morning of the
+    same forecast; one hour of 0.1 mm at 20% still does not count); a spell of dry days
     only when no hour of it has a measurable amount at any chance; and neither under an authority's
     yellow for today's rain (the Protezione Civile's at any hazard, the region's for rain,
     thunderstorms or floods). The spell is measured (`analyze_against_metar.py --sentence-plan`,

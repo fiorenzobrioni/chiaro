@@ -64,23 +64,23 @@ class NextRainTextTest {
     private fun dry(n: Int) = DoubleArray(n) { 0.0 }
 
     @Test
-    fun `rain on the way within the hour is said so, with no minutes and no length`() {
+    fun `rain on the way within the hour is a possibility, with no minutes and no length`() {
         // Starts 14:30, 23 minutes from 14:07, stops 15:00. Measured (13 dic 2026): the quarter
         // is right within fifteen minutes less than one time in two, within the hour two in three.
-        assertEquals("Pioggia debole entro un'ora", say(reading(0.0, 0.0, 0.2, 0.2, *dry(12))))
-        assertEquals("Pioggia moderata entro un'ora", say(reading(0.0, 0.0, 0.8, 0.8, 0.8, 0.8, *dry(10))))
+        assertEquals("Possibile pioggia debole entro un'ora", say(reading(0.0, 0.0, 0.2, 0.2, *dry(12))))
+        assertEquals("Possibile pioggia moderata entro un'ora", say(reading(0.0, 0.0, 0.8, 0.8, 0.8, 0.8, *dry(10))))
     }
 
     @Test
     fun `a start under ten minutes away is within the hour too`() {
         // 14:15 is eight minutes from 14:07: «a momenti» was right within a quarter 59% of the time.
-        assertEquals("Pioggia forte entro un'ora", say(reading(0.0, 2.5, *dry(14))))
+        assertEquals("Possibile pioggia forte entro un'ora", say(reading(0.0, 2.5, *dry(14))))
     }
 
     @Test
-    fun `a spell that outlasts the window holds at least to its end`() {
+    fun `a start that would outlast the window says no length either`() {
         assertEquals(
-            "Pioggia debole entro un'ora, almeno fino alle 16:00",
+            "Possibile pioggia debole entro un'ora",
             say(reading(0.0, 0.0, 0.2, *DoubleArray(13) { 0.2 }))
         )
     }
@@ -89,7 +89,7 @@ class NextRainTextTest {
     fun `a start an hour away or more is said by the clock's nearest hour`() {
         // 15:15, 68 minutes from 14:07: «verso le 15:00», not the quarter's 15:15.
         assertEquals(
-            "Pioggia debole verso le 15:00",
+            "Possibile pioggia debole verso le 15:00",
             say(reading(0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 0.2, 0.2, *DoubleArray(8) { 0.2 }))
         )
     }
@@ -120,7 +120,7 @@ class NextRainTextTest {
     fun `under a dry hero the rain in the quarter we are in is starting, not stopping`() {
         // Cavenago di Brianza, 17 Nov 2026, 12:32: «Coperto» above, and below it «La pioggia
         // smette tra circa 30 minuti». The hero says whether it rains now; the quarters, next.
-        assertEquals("Pioggia debole entro un'ora", say(reading(0.3, 0.3, *dry(14))))
+        assertEquals("Possibile pioggia debole entro un'ora", say(reading(0.3, 0.3, *dry(14))))
     }
 
     @Test
@@ -151,7 +151,7 @@ class NextRainTextTest {
             until = LocalDateTime.of(2026, 10, 17, 16, 0)
         )
         assertEquals(
-            "Neve moderata entro un'ora, almeno fino alle 16:00",
+            "Possibile neve moderata entro un'ora",
             HeadlineText.nextRain(context, headline) { it.format(fmt) }
         )
     }
@@ -164,14 +164,14 @@ class NextRainTextTest {
     @Test
     @Config(qualifiers = "en")
     fun `in English`() {
-        assertEquals("Light rain within the hour", say(reading(0.0, 0.0, 0.2, 0.2, *dry(12))))
+        assertEquals("Light rain possible within the hour", say(reading(0.0, 0.0, 0.2, 0.2, *dry(12))))
         val code = WmoCode.RAIN_SLIGHT.code
         assertEquals(
             "The rain may stop within the hour, then start again",
             say(reading(0.3, 0.3, 0.0, 0.0, 0.0, 0.3, *dry(10), currentCode = code), code)
         )
         assertEquals(
-            "Light rain around 15:00",
+            "Light rain possible around 15:00",
             say(reading(0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 0.2, 0.2, *DoubleArray(8) { 0.2 }))
         )
     }

@@ -107,24 +107,9 @@ object HeadlineText {
                 }
             }
             // Under way (13 dic 2026): when it ends, in both registers.
-            is Headline.Severe -> if (headline.ongoing) severeUntil(context, headline, ::t, units, locale) else when (headline.bucket) {
-                // A storm hour with no rain (1095, 13 dic 2026) in the hour's own word.
-                AlertEngine.SevereBucket.THUNDER -> context.getString(
-                    if (headline.possible) R.string.headline_severe_thunder_possible else R.string.headline_severe_thunder,
-                    t(headline.at)
-                )
-                AlertEngine.SevereBucket.ICE -> context.getString(R.string.headline_severe_ice, t(headline.at))
-                AlertEngine.SevereBucket.RAIN -> context.getString(R.string.headline_severe_rain, t(headline.at))
-                AlertEngine.SevereBucket.SNOW -> context.getString(R.string.headline_severe_snow, t(headline.at))
-                // The gale (14.7): the run's strongest gust in the reader's unit, and the hour
-                // it starts; without a number (a run whose rows lost their gust between the
-                // engine and the text, unreachable today) the hour alone.
-                AlertEngine.SevereBucket.WIND -> headline.gustKph?.let { gust ->
-                    context.getString(
-                        R.string.headline_severe_wind, Formats.wind(gust, units.windSpeed, locale), t(headline.at)
-                    )
-                } ?: context.getString(R.string.headline_severe_wind_bare, t(headline.at))
-            }
+            is Headline.Severe ->
+                if (headline.ongoing) severeUntil(context, headline, ::t, units, locale)
+                else severeArrival(context, headline, ::t, units, locale)
             // The quarters (17 ott 2026): the same sentence in both registers, though no card
             // asks for it — the widgets pass no reading — because a card that one day does
             // must not get a second wording of the same fact.
@@ -261,11 +246,38 @@ object HeadlineText {
         }
     }
 
+    /** A severe hour ahead, by the hour it arrives: «Temporale verso le 16:00». */
+    private fun severeArrival(
+        context: Context,
+        headline: Headline.Severe,
+        t: (LocalDateTime) -> String,
+        units: UnitSettings,
+        locale: Locale
+    ): String = when (headline.bucket) {
+        // A storm hour with no rain (1095, 13 dic 2026) in the hour's own word.
+        AlertEngine.SevereBucket.THUNDER -> context.getString(
+            if (headline.possible) R.string.headline_severe_thunder_possible else R.string.headline_severe_thunder,
+            t(headline.at)
+        )
+        AlertEngine.SevereBucket.ICE -> context.getString(R.string.headline_severe_ice, t(headline.at))
+        AlertEngine.SevereBucket.RAIN -> context.getString(R.string.headline_severe_rain, t(headline.at))
+        AlertEngine.SevereBucket.SNOW -> context.getString(R.string.headline_severe_snow, t(headline.at))
+        // The gale (14.7): the run's strongest gust in the reader's unit, and the hour
+        // it starts; without a number (a run whose rows lost their gust between the
+        // engine and the text, unreachable today) the hour alone.
+        AlertEngine.SevereBucket.WIND -> headline.gustKph?.let { gust ->
+            context.getString(
+                R.string.headline_severe_wind, Formats.wind(gust, units.windSpeed, locale), t(headline.at)
+            )
+        } ?: context.getString(R.string.headline_severe_wind_bare, t(headline.at))
+    }
+
     /**
      * A hazard under way (13 dic 2026): when it ends, «Temporale fino alle 16:00 circa», or where the
      * window that does not see the end stops, «Temporale almeno fino alle 02:00»; the gale with its
-     * strongest gust, «Raffiche fino a 90 km/h, in calo verso le 18:00». One form for the page and
-     * the cards: it is as short as the arrival's.
+     * strongest gust, «Raffiche fino a 90 km/h, in calo verso le 18:00», and when another hazard
+     * takes it over that arrival in the end's place, «Raffiche fino a 95 km/h, temporale verso le
+     * 16:00» (14 dic 2026). One form for the page and the cards: it is as short as the arrival's.
      */
     private fun severeUntil(
         context: Context,
@@ -277,6 +289,13 @@ object HeadlineText {
         if (headline.bucket == AlertEngine.SevereBucket.WIND) {
             val gust = headline.gustKph?.let { Formats.wind(it, units.windSpeed, locale) }
                 ?: return context.getString(R.string.headline_severe_wind_bare, t(headline.at))
+            headline.then?.let { next ->
+                return context.getString(
+                    R.string.headline_severe_wind_then,
+                    gust,
+                    severeArrival(context, next, t, units, locale).replaceFirstChar { it.lowercase(locale) }
+                )
+            }
             return context.getString(
                 if (headline.lasting) R.string.headline_severe_wind_until_at_least else R.string.headline_severe_wind_until,
                 gust, t(headline.at)
@@ -411,9 +430,19 @@ object HeadlineText {
     private val OpenDaySentence.Sentence.dry: Boolean get() = falls.isEmpty() && storm == null
 
     /**
-     * «Pioggia debole entro un'ora»; «Pioggia debole entro un'ora, almeno fino alle 16:00»; «Neve moderata verso le 16:00»;
-     * «La pioggia potrebbe smettere entro un'ora, poi riprendere»; «Pioggia moderata almeno fino
-     * alle 16:00».
+     * «Possibile pioggia debole entro un'ora»; «Possibile neve moderata verso le 16:00»; «La pioggia
+     * potrebbe smettere entro un'ora, poi riprendere»; «Pioggia moderata almeno fino alle 16:00».
+     *
+     * **A start is a possibility, as an end is** (14 dic 2026, the review of PR #230, the
+     * committente): «entro un'ora» stood as a certainty at 66–68%, a share that counts the
+     * sentence right when the onset the reports saw *may* fall inside the hour; counted on a
+     * wet report seen inside the hour it is 48–59%, and in the Po valley 57–59% the first way
+     * and 40–49% the second, with nothing falling in three hours 27–32% of the times
+     * (`analyze_against_metar.py --nowcast-timing`, the «visto» columns). Under the two in three
+     * where the reader lives, and the end, at 64%, already said «potrebbe». So «Possibile pioggia
+     * debole entro un'ora», the register of «Possibile pioggia verso le…»; and no «almeno fino
+     * alle…» after it, which gave a certain length to a rain that may not come. Rain already
+     * falling keeps it («Pioggia moderata almeno fino alle 16:00»): that one is seen.
      *
      * Said to the hour, never to the minute (13 dic 2026, PLANNING, «Il piano della review della
      * frase: la chiusura»): measured on the archive's quarters against the airports' reports, the
@@ -432,18 +461,15 @@ object HeadlineText {
         val change = headline.change
         val then = headline.then
         if (!headline.wetNow && change != null) {
-            val head = context.getString(
+            // A possibility, with no length (14 dic 2026). The noun goes inside the sentence in
+            // Italian («Possibile pioggia debole…») and heads it in English («Light rain
+            // possible…»): lowered here, and the sentence's first letter raised again.
+            val locale = Locale.getDefault()
+            return context.getString(
                 R.string.nowcast_starts,
-                context.getString(nounRes(headline.falling, headline.intensity)),
+                context.getString(nounRes(headline.falling, headline.intensity)).replaceFirstChar { it.lowercase(locale) },
                 whenOf(headline.changeInMinutes, change)
-            )
-            // Past the window it holds «at least» to its end, the safe side of a measured end
-            // (rain outlasts the quarters more often than it stops early); a spell that ends
-            // inside it says no length, and a start said by the clock is already within an hour
-            // of the window's end.
-            val near = (headline.changeInMinutes ?: Long.MAX_VALUE) < SAY_THE_HOUR_FROM_MIN
-            if (then != null || !near) return head
-            return context.getString(R.string.nowcast_pair, head, context.getString(R.string.nowcast_tail_at_least, t(headline.until)))
+            ).replaceFirstChar { it.titlecase(locale) }
         }
         if (change == null) {
             return context.getString(

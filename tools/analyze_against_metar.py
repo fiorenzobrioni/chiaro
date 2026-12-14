@@ -3842,8 +3842,13 @@ def nowcast_timing_report(data):
                 # The forms that say less (13 dic 2026, after the table above): «entro mezz'ora»
                 # and «entro un'ora» from now, right when the onset may lie inside them; the
                 # clock's hour nearest the quarter («verso le 15»), within the hour.
+                # The same forms counted on what was seen (14 dic 2026, the review of PR #230):
+                # a report with something falling inside the span. «May lie inside» gives the
+                # sentence every onset the half-hourly reports cannot place; this one gives it
+                # none, and the truth is between the two.
                 for span in (30, 60):
                     c[f"entro {span} min da ora"] += last_dry <= now + dt.timedelta(minutes=span)
+                    c[f"visto entro {span} min da ora"] += first <= now + dt.timedelta(minutes=span)
                 hour = (start + dt.timedelta(minutes=30)).replace(minute=0)
                 c["l'ora tonda entro 60 min"] += last_dry - dt.timedelta(hours=1) <= hour <= first + dt.timedelta(hours=1)
             # The end, the same way: wet now (the quarter under way and the last report), said:
@@ -3917,13 +3922,15 @@ def nowcast_timing_report(data):
                    else "l'ora" if share[60] >= 2 / 3 else "niente di piu' preciso della possibilita'")
         print(f"  {name}: {verdict} (15 min {share[15]:.0%}, 30 min {share[30]:.0%}, 60 min {share[60]:.0%})")
     cols = ("entro 30 min da ora", "entro 60 min da ora", "l'ora tonda entro 60 min")
+    seen = ("visto entro 30 min da ora", "visto entro 60 min da ora")
     print("\nLe forme che dicono meno, sull'inizio: «entro mezz'ora», «entro un'ora» da adesso (giuste se")
-    print("l'inizio visto può cadere lì dentro), e l'ora del quadrante più vicina al quarto («verso le 15»):\n")
-    print("| gruppo | il quarto detto fra | dette | " + " | ".join(cols) + " |")
-    print("|---|---|---:|" + "---:|" * len(cols))
+    print("l'inizio visto può cadere lì dentro), e l'ora del quadrante più vicina al quarto («verso le 15»);")
+    print("«visto»: le stesse, giuste solo se un rapporto con qualcosa che cade sta lì dentro:\n")
+    print("| gruppo | il quarto detto fra | dette | " + " | ".join(cols + seen) + " |")
+    print("|---|---|---:|" + "---:|" * len(cols + seen))
     for key in sorted(tally):
         c = tally[key]
-        print(f"| {key[0]} | {key[1]} | {c['dette']} | " + " | ".join(f"{c[x] / c['dette']:.0%}" for x in cols) + " |")
+        print(f"| {key[0]} | {key[1]} | {c['dette']} | " + " | ".join(f"{c[x] / c['dette']:.0%}" for x in cols + seen) + " |")
     print("\nLa fine, allo stesso modo: piove adesso (il quarto in corso e l'ultimo rapporto), detto il primo")
     print("quarto asciutto delle prossime due ore, visto fra l'ultimo rapporto bagnato e il primo asciutto:\n")
     cols = ("entro 15 min", "entro 30 min", "entro 60 min") + cols

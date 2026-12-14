@@ -850,14 +850,20 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   frase dice il temporale, il chip l'allerta dove la card ha una riga), e uno di sole con l'allerta di
   domani («Allerta arancione domani · temporali» sulle card); una card che cambia frase fra due sync
   senza aprire l'app (l'allarme del ridisegno), e quel che costa in batteria in una giornata.
+  Dal 14 dic 2026 (qui sotto, «La review della PR #230»): una burrasca in corso che un temporale
+  raccoglie («Raffiche fino a …, temporale verso le …», mai «in calo»); un mattino quieto con
+  un'ora da ombrello domani sotto un giorno che resta «Nuvoloso» («Prossima pioggia domani», e dal
+  picco «Domani ombrello …»); la card che cambia frase entro dieci minuti dal momento giusto a
+  schermo acceso, e che continua a cambiarla con il telefono senza rete da più di tre ore.
 - [x] **Il piano dei punti rimasti della review della frase** (qui sotto, stessa sezione, «Il piano
   dei punti rimasti», quattordici passi). Chiuso il 13 dic 2026: tutti fatti o chiusi con la loro
   misura (qui sotto, «Il piano della review della frase: la chiusura»). Il 4 detto all'ora, il 5 non
   adottato, il 12a resta «gelo», il 14 il chip «Arancione domani».
 - [ ] **La pioggia delle prossime due ore all'ora, e il chip di domani, sul telefono** (qui sotto, «Il
   piano della review della frase: la chiusura», 13 dic 2026). Dove ci sono i quarti, un pomeriggio
-  asciutto con la pioggia in arrivo: «Pioggia debole entro un'ora» e, più lontana, «… verso le 16:00»
-  all'ora tonda; sotto la pioggia, «La pioggia potrebbe smettere entro un'ora», con «poi riprendere»
+  asciutto con la pioggia in arrivo: «Possibile pioggia debole entro un'ora» e, più lontana, «… verso
+  le 16:00» all'ora tonda (dal 14 dic 2026 l'inizio è una possibilità e non dice «almeno fino alle…»:
+  qui sotto, «La review della PR #230»); sotto la pioggia, «La pioggia potrebbe smettere entro un'ora», con «poi riprendere»
   se la scheda mostra una pausa; la nota della scheda («anche di un'ora»). Sulle card, un giorno con
   l'allerta solo di domani: «Arancione domani» col segno, e sul 4×1 largo senza il segno se la riga
   è stretta; TalkBack legge «Allerta arancione domani».
@@ -2113,3 +2119,144 @@ non deve basare misure o scelte su una versione che non è più quella. Le misur
 loro data e il sistema di allora («6 dic 2026, One UI 8»): sono la loro storia. Il committente preferisce
 non attivare le opzioni sviluppatore su questo telefono: le misure si leggono dagli screenshot, sui segni
 a dp fissi dell'app.
+
+## La review della PR #230: il vento che un temporale raccoglie, l'ombrello di domani, l'inizio come possibilità, l'allarme delle card (committente, 14 dic 2026)
+
+**La richiesta.** «Fai una review di controllo delle implementazioni nella PR #230, prima che la
+mergio in main. Verifica che non ci siano bug ma anche se la logica dell'implementazione è corretta»;
+poi, letti i sette punti (A–G): «Ok per le correzioni A, B e D. La C se va bene come è ora lasciamola
+così ma se pensi che sia meglio il tuo suggerimento di come è ora sistema anche quello. Voglio fare
+anche i due suggerimenti F e G. Il PLANNING lo archiviamo dopo».
+
+**Che cosa la review ha controllato.** La CI della PR verde sull'ultimo commit; i tre archivi dei
+METAR integri e le due misure della chiusura rieseguite (`--nowcast-timing`, `--sentence-plan`): i
+numeri scritti qui sopra si riproducono tutti. Tre difetti trovati con il motore, su report di prova;
+due cose da migliorare; una da archiviare (questo registro, oltre le mille righe: dopo, per sua
+scelta).
+
+### A. La burrasca che un temporale raccoglie
+
+**Il difetto.** `HeadlineEngine.severe`, il ramo «in corso» del 13 dic: la corsa del pericolo era
+contata con `severeBucket(ora) == quello di adesso`, e la tabella dà un'ora al suo codice prima che
+alla raffica. Una burrasca in corso (raffiche a 80, poi 85) davanti a due ore di temporale con
+raffiche a 95 finiva alla prima ora di temporale: «Raffiche fino a 85 km/h, in calo verso le 16:00».
+Una calma che era un temporale, e il picco più basso del vero. Lo stesso, più mite, per ogni
+pericolo seguito da un altro: «Temporale fino alle 16:00 circa» con la neve fitta dalle 16.
+
+**La regola.** La corsa della burrasca si conta sulle raffiche (`AlertEngine.isWind`), qualunque sia
+il codice dell'ora: il numero è la raffica più forte di tutta la corsa. Se dentro la corsa, o
+all'ora che la chiude, c'è un altro pericolo, la frase dice il suo arrivo al posto della fine:
+«Raffiche fino a 95 km/h, temporale verso le 16:00» (`Headline.Severe.then`,
+`headline_severe_wind_then`; il secondo pezzo è la frase dell'arrivo, con «Temporali possibili»
+dove l'ora non ha pioggia). Sotto un pericolo che l'hero nomina (temporale, gelicidio, pioggia
+forte, neve fitta) l'hero dice già che cosa è in corso: la frase è l'arrivo di quello che viene,
+«Neve fitta verso le 16:00», e non una fine che il giorno non ha. La burrasca tiene le raffiche
+nella frase perché l'hero non ha il vento.
+
+Questo cambia «La frase del giorno dopo la review: sei correzioni…» (qui sopra, 13 dic 2026), il
+punto del pericolo in corso: la fine si dice solo dove dopo non c'è un altro pericolo.
+
+### B. Il periodo asciutto e l'ombrello di domani
+
+**Il difetto.** Dal 13 dic la prossima pioggia della frase quieta è il primo giorno la cui
+etichetta è una precipitazione, e basta. Un'ora all'80% domani sera sotto un giorno che resta
+«Nuvoloso» (meno di 1 mm e di tre ore) non contava: il mattino diceva «Prossima pioggia venerdì» e,
+passato il picco, la scala diceva «Domani ombrello in serata». Due frasi della stessa previsione che
+si smentiscono a poche ore di distanza.
+
+**La regola.** Il periodo asciutto finisce al primo giorno con l'etichetta di precipitazione **o**
+con un'ora da ombrello (`AlertEngine.isUmbrella`: un codice di precipitazione al 70% o più), che è
+la stessa definizione che la scala usa per «Domani ombrello». L'ora da 0,1 mm al 20% continua a non
+contare: è quello che il 13 dic aveva tolto, e resta tolto. Questo cambia «Il piano della review
+della frase: i passi senza misure nuove» (qui sopra), dove era scritto «la sola etichetta».
+
+### C. La fine detta al passato con un blocco dell'ora prima: lasciata com'è
+
+**Che cos'è.** Un blocco letto alle 13:50 con un temporale, le ore dalle 14 serene: alle 14:40 la
+frase dice «Temporale fino alle 14:00 circa», fino a quando la stima prende il posto del blocco (al
+più un'ora dopo la lettura; su una card fra due sync è il caso normale, non solo senza rete). Per la
+pioggia è lo stesso, ed è voluto e provato (`HeadlineEngineTest`, «a block read in an earlier hour
+leaves the hour under way to the forecast»).
+
+**Perché non si cambia.** Il suggerimento della review era: se la fine non è dopo adesso, il
+pericolo non è più «in corso» e la scala va avanti. Ma l'hero disegna ancora il temporale del
+blocco, e sotto ci sarebbe «Prossima pioggia domani»: una contraddizione fra hero e frase senza
+niente che la spieghi. «Fino alle 14:00 circa» letto alle 14:40 è invece quel che la previsione dice
+di un blocco invecchiato, e spiega l'icona. Il male minore è quello di adesso. La correzione vera
+sarebbe sull'hero (il blocco che cede alla previsione al cambio d'ora, non dopo sessanta minuti), ed
+è una scelta sua con la sua misura: non è di questa review.
+
+### D. L'archivio a metà
+
+`tools/measurements/metar-2026-09-26-2026-10-25.json.gz.tmp`, un gzip troncato: l'aveva lasciato una
+corsa del workflow annullata, fra la scrittura e la rinomina, e il passo `git add
+tools/measurements` l'aveva preso. Tolto, e `tools/measurements/*.tmp` in `.gitignore`: `git add`
+non lo prende più. Il workflow non è stato toccato apposta: una modifica al suo file fa partire la
+misura sul push. La descrizione della PR diceva gli archivi «completati»: ottobre ha le corse dei
+testimoni di 20 aeroporti su 26 (come già scritto qui sopra, «la sessione sul runner»), e la
+descrizione va corretta.
+
+### F. L'inizio della pioggia è una possibilità, come la fine
+
+**La misura.** «Entro un'ora» era detto come una certezza al 66–68%. Quella quota conta la frase
+giusta quando l'inizio visto *può* cadere dentro l'ora (fra l'ultimo rapporto asciutto e il primo
+bagnato, che arrivano ogni mezz'ora). Contata su un rapporto con qualcosa che cade dentro l'ora
+(`analyze_against_metar.py --nowcast-timing`, le colonne «visto», aggiunte oggi; zero chiamate), sui
+tre archivi, 13 aeroporti, 2 559 inizi:
+
+| il quarto detto fra | tutti: può cadere / visto | pianura padana: può cadere / visto | niente in 3 h (tutti / pianura) |
+|---|---:|---:|---:|
+| sotto i 10 min | 68% / 59% | 57% / 49% | 22% / 32% |
+| 10–30 min | 66% / 57% | 59% / 49% | 21% / 27% |
+| 30–60 min | 66% / 48% | 57% / 40% | 20% / 29% |
+| 1–2 h (detto «verso le…») | l'ora tonda 68% | 56% | 20% / 27% |
+
+La verità sta fra le due colonne. In pianura padana, dove il lettore vive, anche la più generosa è
+sotto i due terzi, e più di una volta su quattro non cade niente in tre ore. La fine, al 64%, diceva
+già «potrebbe smettere».
+
+**La regola.** «Possibile pioggia debole entro un'ora», «Possibile neve moderata verso le 16:00»
+(`nowcast_starts`; in inglese «Light rain possible within the hour»), nel registro di «Possibile
+pioggia verso le…». E senza «almeno fino alle 16:00» dopo: dava una durata certa a una pioggia che
+può non venire (`nowcast_tail_at_least` tolta). La pioggia che cade già tiene il suo «Pioggia
+moderata almeno fino alle 16:00». Questo cambia «Il piano della review della frase: la chiusura»
+(qui sopra), passo 4: l'ora resta, la certezza no.
+
+### G. L'allarme delle card
+
+Tre cose, in `WidgetSentenceAlarm` e `WidgetData`:
+
+- **Dentro dieci minuti.** `set` lasciava al sistema di spostare l'allarme quanto voleva (la
+  documentazione di `AlarmManager.set`: «may be deferred and delivered some time later», e più è
+  lontano più può tardare): un cambio a due ore poteva essere disegnato molto dopo, che è la frase
+  ferma che l'allarme deve togliere. Ora `setWindow(RTC, …, 10 minuti)`: la finestra più corta che
+  la piattaforma tiene per un allarme inesatto. Resta inesatto, senza `SCHEDULE_EXACT_ALARM`, e
+  non sveglia il telefono.
+- **Un luogo, non una card.** Quel che si legge dipende dal luogo e da niente della card: cinque
+  card sulla stessa città leggevano la sua previsione cinque volte dopo ogni ridisegno.
+  `WidgetData.sentenceChanges` (era `sentenceChange`, una card per volta) legge le impostazioni una
+  volta e ogni luogo una volta.
+- **La catena non si ferma.** Senza cambi dentro le tre ore non si armava niente, contando su un
+  sync entro due. Senza rete, o con il lavoro trattenuto dal sistema, il sync non c'è e un cambio a
+  quattro ore non veniva più disegnato. Ora, dove un luogo ha un report e niente cambia, si guarda
+  di nuovo alla fine dell'orizzonte (`WidgetData.nextLook`): al più un ridisegno ogni tre ore di
+  schermo acceso, dalla cache, senza scaricare niente.
+
+**Quel che costa.** Nessuna chiamata in più: la somma resta 9,1 a fetch. Nessun risveglio.
+
+### Fatto
+
+`HeadlineEngine` (`severe`, `calm`, `Headline.Severe.then`), `HeadlineText` (`severeArrival`,
+`severeUntil`, `nextRain`), le stringhe IT/EN (`headline_severe_wind_then`, `nowcast_starts`, la
+guida), `WidgetData` (`sentenceChanges`, `nextLook`), `WidgetSentenceAlarm` (`setWindow`, `Window`),
+`tools/analyze_against_metar.py` (le colonne «visto»), `.gitignore`. Test: `HeadlineEngineTest`
+(la burrasca raccolta dal temporale, con e senza raffiche nelle ore del temporale; il temporale
+seguito dalla neve fitta; l'ora da ombrello sotto un'etichetta asciutta, al mattino e dopo il
+picco), `SevereTextTest`, `NextRainTextTest` (le forme con «Possibile», in italiano e in inglese),
+`WidgetSentenceChangeTest` (il prossimo sguardo). STATES §5 e §7, DESIGN §8.3c, VISION, README, la
+guida e il CHANGELOG al passo. Le immagini del README non cambiano: la registrazione non ha una
+scheda dei quarti né una burrasca, e il suo primo giorno di pioggia è lo stesso con le due regole
+(24 nov: 1,7 mm in tre ore, e due ore da ombrello).
+
+**Resta.** L'archivio di questo registro, dopo (il committente). Le prove sul telefono sono nelle
+caselle di «Aperto» («La frase dopo la review…», «La pioggia delle prossime due ore…»), aggiornate.

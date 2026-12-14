@@ -42,6 +42,10 @@
     <string name="headline_severe_until_at_least">%1$s almeno fino alle %2$s</string>
     <string name="headline_severe_wind_until">Raffiche fino a %1$s, in calo verso le %2$s</string>
     <string name="headline_severe_wind_until_at_least">Raffiche fino a %1$s, ancora alle %2$s</string>
+    <!-- La burrasca in corso che un altro pericolo raccoglie prima che le raffiche calino (14 dic
+         2026): le raffiche, poi l'arrivo di quello. %2$s è la sua frase, con l'iniziale minuscola
+         («temporale verso le 16:00»). -->
+    <string name="headline_severe_wind_then">Raffiche fino a %1$s, %2$s</string>
     <string name="headline_wet_soon">Ombrello verso le %1$s</string>
     <string name="headline_wet_soon_clearing">Ombrello verso le %1$s, fino alle %2$s circa</string>
     <string name="headline_snow_soon">Neve verso le %1$s</string>
@@ -229,8 +233,11 @@
     <string name="nowcast_noun_mixed_heavy">Pioggia e neve forti</string>
     <string name="nowcast_when_within_hour">entro un\'ora</string>
     <string name="nowcast_when_at">verso le %1$s</string>
-    <string name="nowcast_starts">%1$s %2$s</string>
-    <string name="nowcast_tail_at_least">almeno fino alle %1$s</string>
+    <!-- L'inizio è una possibilità, come la fine (14 dic 2026, la review della PR #230): in
+         pianura padana «entro un'ora» è giusto il 57–59% delle volte, e il 27–32% delle volte non
+         cade niente in tre ore. %1$s è quel che cade, con l'iniziale minuscola («pioggia debole»),
+         %2$s quando. Senza «almeno fino alle…»: una possibilità non ha una durata certa. -->
+    <string name="nowcast_starts">Possibile %1$s %2$s</string>
     <string name="nowcast_lasts">%1$s almeno fino alle %2$s</string>
     <string name="nowcast_stops_rain">La pioggia potrebbe smettere %1$s</string>
     <string name="nowcast_stops_snow">La neve potrebbe smettere %1$s</string>
@@ -658,7 +665,7 @@
     <string name="guide_today_rain_title">Sta per piovere?</string>
     <string name="guide_today_rain_body">La risposta è in tre punti: la frase in cima, subito sotto le probabilità ora per ora, ciascuna con la sua barra, alta quanto è probabile, e una riga che dice quando la probabilità tocca il massimo, e nei dettagli quanti millimetri sono previsti oggi e per quante ore. Chiaro descrive la pioggia nella lingua in cui arrivano i dati: quanto è probabile, quanta, da che ora a che ora.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>
-    <string name="guide_today_nowcast_body">Nel Nord Italia (fino a Firenze e Ancona), in Svizzera, Austria, Germania, Slovenia, Repubblica Ceca e negli Stati Uniti la previsione è calcolata anche ogni quarto d\'ora. Quando nelle prossime due ore sta per cadere qualcosa, sopra le ore compare una scheda: una barra per quarto d\'ora, alta quanto la pioggia è forte, sulle parole debole, moderata e forte, e sotto da che ora a che ora e il momento più intenso. La frase in cima allora dice se comincia entro un\'ora o verso che ora, «Pioggia debole entro un\'ora», oppure se la pioggia che vedi potrebbe smettere: all\'ora e non al minuto, perché il quarto d\'ora detto è giusto entro un\'ora sette volte su dieci e entro un quarto d\'ora meno di una su due. Tocca la scheda per ogni quarto d\'ora a parole. È un modello, non un radar: l\'inizio e la fine possono spostarsi anche di un\'ora, e a volte non cade niente. Altrove, e in un pomeriggio asciutto, la scheda non c\'è.</string>
+    <string name="guide_today_nowcast_body">Nel Nord Italia (fino a Firenze e Ancona), in Svizzera, Austria, Germania, Slovenia, Repubblica Ceca e negli Stati Uniti la previsione è calcolata anche ogni quarto d\'ora. Quando nelle prossime due ore sta per cadere qualcosa, sopra le ore compare una scheda: una barra per quarto d\'ora, alta quanto la pioggia è forte, sulle parole debole, moderata e forte, e sotto da che ora a che ora e il momento più intenso. La frase in cima allora dice se può cominciare entro un\'ora o verso che ora, «Possibile pioggia debole entro un\'ora», oppure se la pioggia che vedi potrebbe smettere: all\'ora e non al minuto, perché il quarto d\'ora detto è giusto entro un\'ora sette volte su dieci e entro un quarto d\'ora meno di una su due. Tocca la scheda per ogni quarto d\'ora a parole. È un modello, non un radar: l\'inizio e la fine possono spostarsi anche di un\'ora, e a volte non cade niente. Altrove, e in un pomeriggio asciutto, la scheda non c\'è.</string>
     <string name="guide_today_fresh_title">Quanto sono freschi i numeri</string>
     <string name="guide_today_fresh_body">Quando quello che stai leggendo non è più fresco, Chiaro ne dice l\'età vera invece di nasconderla, e un aggiornamento fallito dice perché. Se i dati hanno più di un\'ora, in cima non trovi quelli di allora ma la previsione per quest\'ora, e sotto la temperatura c\'è scritto «Stima dalla previsione». Tira giù la schermata per chiederne uno nuovo, o tocca l\'età stessa per riprovare.</string>
     <string name="guide_today_fresh_caption">Un esempio: l\'età di quello che stai leggendo — si tocca per riprovare.</string>
