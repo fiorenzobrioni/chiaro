@@ -867,6 +867,11 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   stanotte» senza il numero sopra la coppia, «Gelo stanotte, minima …» dove la coppia è spenta; un
   giorno di caldo «Domani caldo, percepiti …»; il nome e la nota «Massima e minima» nelle impostazioni
   del widget; un carattere di sistema più grande, dove la coppia scende alla forma più corta.
+- [ ] **La percepita accanto alla parola del cielo, sul telefono** (qui sotto, «L'hero: la percepita
+  accanto alla parola del cielo», 14 dic 2026): «Sereno · percepiti −1°» sulla stessa linea di base,
+  e la riga sotto «Massima … · minima …» o la sera «Stanotte … · domani …»; col testo al 130% una
+  parola lunga che manda la percepita su una riga sua; il nastro trascinato, dove la percepita si fa
+  da parte e niente si sposta; TalkBack.
 - [ ] **Il gelo senza l'ora, sul telefono** (qui sotto, «Il gelo senza l'ora della minima», 13 dic
   2026): una sera di gelo, «Gelo stanotte, minima …» dal picco e «Gelo stanotte» dal tramonto; dopo
   mezzanotte con l'aria sopra zero «Gelo stamattina»; il riassunto della sera con «Stanotte minima … ·
@@ -1999,3 +2004,64 @@ tagliata. `CardPairTest` (le tre forme a 300, 169, 111 e 40 dp, l'inglese); la s
 **Dove sta scritto**: `WidgetUi` (`eveningPairText`, `DayRange(evening, room)`), i quattro punti che
 disegnano la coppia in `NowWidget` e `TextWidget`, le stringhe IT/EN (`hero_tonight_tomorrow` per la
 forma intera, `widget_pair_evening_short`, `widget_pair_evening_low`); DESIGN §5, il CHANGELOG.
+
+## L'hero: la percepita accanto alla parola del cielo (committente, 14 dic 2026)
+
+**La richiesta.** «Guarda nel hero la riga dove viene visualizzata min, max (o le alternative) e
+percepita: solo la prima parola è maiuscola […] Pensi va bene così? […] inoltre il valore percepito
+messo lì in fondo alla riga penso che potrebbe essere frainteso o non si capisce che è riferito alla
+temperatura corrente.» Sul parere dato in chat (le maiuscole vanno bene: la riga è una frase e il «·»
+lavora come una virgola; la percepita sta nel gruppo sbagliato): «Sì, sposta la percepita accanto alla
+parola del cielo. Fai un lavoro pulito ed elegante per quanto riguarda il design. Se va a capo per
+schermi piccoli non c'è problema a mio parere, ma dimmi per quali schermi accadrebbe.»
+
+**Perché.** L'hero è tre gruppi (DESIGN §8.1a, 15 ott 2026): l'adesso (il numero, la parola del
+cielo), la giornata (i suoi numeri), la frase. La percepita è dell'adesso ed era in coda ai numeri
+della giornata: «Massima 28° · minima 25° · percepiti 29°» si leggeva come una massima percepita, e
+dal 7 dic, la sera, «Stanotte −1° · domani 8° · percepiti −1°» come quella di domani (lo screenshot del
+committente da Cavenago alle 23:27).
+
+### Fatto
+
+- **Accanto alla parola** (`ConditionLine`): «Sereno · percepiti −1°», la parola in `titleLarge`, la
+  percepita un gradino sotto, in `bodyLarge` tabulare come i numeri della giornata, sulla stessa linea
+  di base, dopo il «·» che quei numeri usano. Sempre solo quando differisce di un grado o più.
+- **Dove le due non stanno su una riga** (`feelsBesideWord`, misurato sulla parola di adesso nel
+  carattere del lettore), la percepita va su una riga sua sotto la parola, «Percepiti −1°», mai un a
+  capo dentro la frase.
+- **La riga della giornata torna una coppia**, «Massima 8° · minima 1°», «Stanotte −1° · domani 8°»:
+  una frase con la sua maiuscola, e il dubbio delle maiuscole sparisce con lei.
+- **Sotto un'ora trascinata** sul nastro la parola è di quell'ora e la percepita, che è di adesso, si
+  fa da parte tenendo il suo posto, come la nota della stima: niente si sposta quando il dito tocca.
+- TalkBack: «Sereno, percepiti −1°».
+
+### Quando va a capo (la risposta alla domanda)
+
+Misurato in Inter (il carattere di serie dell'app), con «−12°», la percepita più larga; la riga dell'hero
+è lo schermo meno 32 dp.
+
+- **Al carattere di serie**: le parole di tutti i giorni («Sereno», «Coperto», «Nuvoloso», «Quasi
+  sereno», «Pioggia») chiedono 200–270 dp e stanno su una riga su ogni telefono. Le più lunghe:
+  «Temporali possibili» ~330 dp, al limite su un telefono da 360 dp, su una riga da 384 dp in su;
+  «Condizioni sconosciute» (il codice che il provider non dà, raro) 375 dp, a capo sotto i ~410 dp.
+- **Col testo al 130%**: su un telefono da 384 dp (la classe dell'S24 Ultra allo zoom di serie) vanno a
+  capo le parole lunghe, «Temporali possibili», «Pioviggine gelata», «Pioggia possibile», «Rovesci
+  possibili», «Temporale forte» (355–385 dp); «Sereno», «Coperto», «Quasi sereno» (250–320) no.
+- **In inglese** le parole sono più lunghe: «Thunderstorms possible» chiede 388 dp, a capo sotto i
+  ~420 dp di schermo; «Strong thunderstorm» e «Unknown conditions» (~345) sotto i ~380.
+- Tablet e pieghevoli: mai.
+
+### Come è stato verificato
+
+Le immagini del README rigenerate e guardate: «High cloud · feels like 4°» sopra «High 10° · low 5°»
+sull'hero di giorno, sul pieghevole, e la sera «Mostly clear · feels like 5°» sopra «Tonight 6° ·
+tomorrow 10°». Disegnate a parte (un test di lavoro, non nel repository) la riga a 328 e 360 dp con
+«Temporali possibili», «Condizioni sconosciute», «Quasi sereno» e «−12°»: a 328 «Condizioni sconosciute»
+va a capo con «Percepiti -12°» sotto, le altre restano su una riga. `ConditionLineTest` (accanto su un
+telefono, a capo dove non ci sta, il testo più grande che chiede più posto); la suite intera e il lint.
+
+### Dove sta scritto
+
+`TodayHero` (`ConditionLine`, `feelsBesideWord`; la riga della giornata senza la percepita), DESIGN
+§8.1a e il paragrafo nuovo prima di «The figure is 88sp», VISION §5.2, il CHANGELOG, le immagini
+`today-now.png`, `today-night.png`, `today-foldable.png`.

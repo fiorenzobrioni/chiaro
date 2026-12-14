@@ -157,6 +157,11 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **What the air feels like stands beside the sky's word.** On Today it closed the line of the
+  day's figures, «High 8° · low 1° · feels like −1°», and in the evening «Tonight −1° · tomorrow
+  8° · feels like −1°» read as tomorrow's. It is the temperature of now, so it now stands with the
+  word for now: «Clear · feels like −1°», a step smaller, and on a line of its own under the word
+  when the two do not fit (a long word on a narrow phone, or large text).
 - **The widgets' high and low follow the evening, and their numbers say what they are.** From
   sunset to midnight a widget shows tonight's low and tomorrow's high, as Today does, instead of
   the high and low of a day already over, and says so in words: «Stanotte −1° · domani 8°» where

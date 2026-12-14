@@ -322,8 +322,9 @@ forecast's alerts, ready-made and the reader's own, on the right. DESIGN §8.12c
 
 The spine of the product, one vertical scroll, in this order:
 
-1. **The canvas**: place, current temperature, condition, the day's high and low (from sunset,
-   tonight's low and tomorrow's high in their place, 7 Dec 2026), feels-like, the
+1. **The canvas**: place, current temperature, condition with the feels-like beside it (14 Dec
+   2026: it is the now's, and at the end of the day's figures it read as theirs), the day's high
+   and low (from sunset, tonight's low and tomorrow's high in their place, 7 Dec 2026), the
    daylight ribbon, and the headline sentence (§3.3). Scrolled, the temperature goes under the
    pinned bar and the bar shows it, with the sky's icon (18 ott 2026).
 2. **A freshness chip** when, and only when, it matters: "Updated 3 hours ago" in amber, tappable to

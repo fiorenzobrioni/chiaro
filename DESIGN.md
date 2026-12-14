@@ -2304,9 +2304,10 @@ leaves the list the part that leaves with it is already hidden under that row's 
 
 **8.1a The hero's three groups** (review of Today, 15 ott 2026). The canvas' text is three
 things and is spaced as three: the **now** — the figure (`heroTemperature`), the sky's word at
-`titleLarge`, and 4dp under it **the day's figures** at `bodyLarge`, tabular: «Massima 23° ·
-minima 17°», with «percepiti 22°» after them when the air feels a degree or more off (second
-review, 15 ott 2026); the estimate's note 4dp under them (`bodyMedium`) — packed under the
+`titleLarge` with **what the air feels like beside it** when it feels a degree or more off,
+«Sereno · percepiti −1°» (at `bodyLarge`, tabular, on the word's baseline; 14 dic 2026, below),
+and 4dp under it **the day's figures** at `bodyLarge`, tabular: «Massima 23° · minima 17°»; the
+estimate's note 4dp under them (`bodyMedium`) — packed under the
 figure, whose own line already leaves air under its digits; the **day's sentence**, 8dp below, at `bodyLarge`; and the **ribbon**,
 20dp below that, with its clock times 4dp under it. Until then one 6dp step ran between every
 line, and the sentence was `titleLarge` like the word above it: two lines about the day
@@ -2317,6 +2318,24 @@ The two steps were 12 and 16dp until 17 ott 2026: measured on a phone, that left
 both sides, the ribbon none), so it floated between the two. At 8 and 20 the air is 17 (word
 to figures), 21 (figures to sentence), 30 (sentence to ribbon): each step larger than the one
 above it, and the canvas the same height.
+
+**The feels-like is the now's, and stands with the now** (14 dic 2026, the committente: «il
+valore percepito messo lì in fondo alla riga potrebbe essere frainteso o non si capisce che è
+riferito alla temperatura corrente»). From 15 ott 2026 it closed the day's figures, «Massima 8° ·
+minima 1° · percepiti −1°», and from 7 dic, in the evening, «Stanotte −1° · domani 8° · percepiti
+−1°» read as tomorrow's. It now stands beside the sky's word, the other thing the hero says about
+this moment: the word at `titleLarge`, then « · percepiti −1°» a step down at the figures'
+`bodyLarge`, tabular, on the word's baseline (`ConditionLine`). The figures' line is a pair again,
+one phrase with its one capital. **Where the two do not fit one line** (`feelsBesideWord`, measured
+on the now's own word in the reader's font) the feels-like takes a line of its own under the word,
+«Percepiti −1°», never a break inside it. Measured in Inter with «−12°», the widest figure: at the
+reader's default size the longest everyday word, «Temporali possibili», asks for about 330dp of
+line, so on a phone of 360dp or more (328dp of hero) everything but «Condizioni sconosciute» (375)
+stays on one line; at 1.3× text a 384dp phone sends the longest words down («Temporali
+possibili», «Pioviggine gelata», «Pioggia possibile», 360–385), and «Sereno», «Coperto», «Quasi
+sereno» (250–320) stay up everywhere. English runs longer: «Thunderstorms possible» is 388dp at
+1×. Under a dragged hour the word is that hour's and the feels-like, the now's, steps aside
+keeping its place, as the estimate's note does. A screen reader hears «Sereno, percepiti −1°».
 
 **The figure is 88sp** (second review, 15 ott 2026; 64sp until then), the size a premium
 weather app gives the one number it is opened for, and the day's high and low stand right
