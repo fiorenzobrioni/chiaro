@@ -662,10 +662,11 @@ fun DayRange(
      * at on every card that draws a place beside it. */
     size: TextUnit = DayRangeSp,
     marks: Boolean = false,
-    /** The evening's pair ([CardPair.evening]): tonight's low and tomorrow's high, the low
-     * first, in the order the hero says them («Stanotte −1° · domani 8°»), and named so to a
-     * screen reader. Only in the marks dress, where the marks say which is which. */
-    evening: Boolean = false
+    /** The evening's pair ([CardPair.evening]): tonight's low and tomorrow's high, said in
+     * words ([eveningPairText]) in the longest form that fits [room]. */
+    evening: Boolean = false,
+    /** The width the line may take: the far edge's column the card measures its sentence in. */
+    room: Dp = Dp.Infinity
 ) {
     val locale = glanceLocale()
     val context = LocalContext.current
@@ -676,23 +677,29 @@ fun DayRange(
         fontSize = size,
         fontWeight = FontWeight.Medium
     )
+    if (evening) {
+        // In the pair's own dress: one line, the figures' size, weight and ink.
+        Text(
+            text = eveningPairText(context, highC, lowC, units, size.value, room, locale),
+            style = strong,
+            maxLines = 1
+        )
+        return
+    }
     val high = Formats.temperature(highC, units.temperature, locale)
     val low = Formats.temperature(lowC, units.temperature, locale)
     Row(verticalAlignment = Alignment.CenterVertically) {
+        if (marks) RangeMark(high = true, ink = palette.primary, size = size, context = context)
+        Text(text = high, style = strong, maxLines = 1)
         if (marks) {
-            // The air between the two halves is the second mark's own leading padding, so the
-            // row stays four children rather than five (Glance drops the eleventh child of a
-            // container without a word, and every widget here counts them).
-            val lowFirst = evening
-            RangeMark(high = !lowFirst, ink = palette.primary, size = size, context = context, evening = evening)
-            Text(text = if (lowFirst) low else high, style = strong, maxLines = 1)
+            // The air between the two halves is the mark's own leading padding, so the
+            // row stays four children rather than five (Glance drops the eleventh child
+            // of a container without a word, and every widget here counts them).
             RangeMark(
-                high = lowFirst, ink = palette.primary, size = size, context = context,
-                leading = RangeMarkGap, evening = evening
+                high = false, ink = palette.primary, size = size, context = context,
+                leading = RangeMarkGap
             )
-            Text(text = if (lowFirst) high else low, style = strong, maxLines = 1)
         } else {
-            Text(text = high, style = strong, maxLines = 1)
             // Punctuation, not prose: a slash between two temperatures reads the same in
             // every language this app speaks, so it stays in the code.
             Text(
@@ -700,9 +707,49 @@ fun DayRange(
                 style = secondaryStyle(palette, size),
                 maxLines = 1
             )
-            Text(text = low, style = secondaryStyle(palette, size), maxLines = 1)
         }
+        Text(
+            text = low,
+            style = if (marks) strong else secondaryStyle(palette, size),
+            maxLines = 1
+        )
     }
+}
+
+/**
+ * The evening's pair in words (14 dic 2026, the committente: «la chiarezza delle informazioni
+ * deve essere nel punto dove sono presenti le informazioni stesse, non altrove»): the longest of
+ * three forms that fits [room] at [sizeSp], measured in the reader's font scale with the
+ * family's slack ([RowFitSlack]). By day the marks stay: ↑ and ↓ under a place read as the day's
+ * high and low in every weather app. In the evening they did not say that the figures had
+ * become tonight's and tomorrow's, and the switch's note in the settings is not where a reader
+ * looks.
+ *
+ * - «Stanotte −1° · domani 8°», the hero's own line (171 dp at 16 sp, 185 at «−12° · −3°"): a
+ *   tablet's card, a four-by-one from ~412 dp.
+ * - «Notte −1° · domani 8°» (149, 163): a four-by-one from ~380 dp, the committente's 398 among
+ *   them, where the long form misses by 1 to 6 dp.
+ * - «Stanotte −1°» alone (85, 94): the reference four-by-one (340 dp, 111–132 of column), a
+ *   two-by-two. Tonight's low is the evening's figure; tomorrow's high comes back at midnight as
+ *   the day's. One figure with its name is clearer than two without.
+ */
+internal fun eveningPairText(
+    context: Context,
+    highC: Double,
+    lowC: Double,
+    units: UnitSettings,
+    sizeSp: Float,
+    room: Dp,
+    locale: Locale = Locale.getDefault()
+): String {
+    val high = Formats.temperature(highC, units.temperature, locale)
+    val low = Formats.temperature(lowC, units.temperature, locale)
+    val forms = listOf(
+        context.getString(R.string.hero_tonight_tomorrow, low, high),
+        context.getString(R.string.widget_pair_evening_short, low, high)
+    )
+    return forms.firstOrNull { measureWidgetText(context, it, sizeSp, medium = true) + RowFitSlack <= room }
+        ?: context.getString(R.string.widget_pair_evening_low, low)
 }
 
 /**
@@ -711,7 +758,8 @@ fun DayRange(
  * low; **from sunset to midnight tonight's low and tomorrow's high**, as the hero's line has
  * said them since 7 dic 2026 ([com.callbackdev.chiaro.ui.today.Tonight]): at 23:28 a card still
  * printed the day's «↑10° ↓−2°», the low of a morning already gone, under «Gelo stanotte, −1°»,
- * two lows with no name. [evening] tells the card which pair it holds.
+ * two lows with no name. [evening] tells the card which pair it holds, and the card says it in
+ * words ([eveningPairText]).
  */
 internal data class CardPair(val highC: Double, val lowC: Double, val evening: Boolean)
 
@@ -746,20 +794,14 @@ private fun RangeMark(
     ink: androidx.glance.unit.ColorProvider,
     size: TextUnit,
     context: Context,
-    leading: Dp = 0.dp,
-    evening: Boolean = false
+    leading: Dp = 0.dp
 ) {
     val box = (size.value * context.resources.configuration.fontScale).dp
     Box(modifier = GlanceModifier.padding(start = leading, end = RangeMarkTextGap)) {
         Image(
             provider = ImageProvider(ChiaroIcons.rangeMarkRes(high)),
             contentDescription = context.getString(
-                when {
-                    evening && high -> R.string.widget_range_high_tomorrow
-                    evening -> R.string.widget_range_low_tonight
-                    high -> R.string.widget_range_high
-                    else -> R.string.widget_range_low
-                }
+                if (high) R.string.widget_range_high else R.string.widget_range_low
             ),
             colorFilter = ColorFilter.tint(ink),
             modifier = GlanceModifier.size(box)

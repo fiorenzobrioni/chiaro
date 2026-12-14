@@ -1984,17 +1984,30 @@ slash (the Today card, whose 113dp column will not take the marks) there is no m
 carry it, so there the ink stays the thing that sorts the pair: high first and strong, low
 after it and dimmed, which is the week rows' own emphasis.
 
-**From sunset the pair is the night's and tomorrow's** (13 Dec 2026, the committente, on his
-four-by-one at 23:28: «Gelo stanotte, −1°» over «↑10° ↓−2°», two lows and neither named). It
-follows the hero's line, which has said «Stanotte −1° · domani 8°» from sunset to midnight since
-7 Dec 2026 (`Tonight`): `cardPair` gives every card that draws the pair tonight's low and
-tomorrow's high, **the low first** («↓ −1° ↑ 8°»), the order the hero says them in, and a screen
-reader hears «La minima di stanotte», «La massima di domani». By day nothing changes. Words in
-the pair's place («Stanotte −1° · domani 8°», ~210dp at 16sp) do not fit the 104–174dp the far
-edge gives it, so the marks stay and the switch is said where the reader chooses the pair: its
-switch is «Massima e minima» (it was «… di oggi»), and its note says when it is whose. The cards
-repaint at sunset and at midnight on the alarm that already repaints them when their sentence
-changes (`WidgetData.sentenceChange`).
+**From sunset the pair is the night's and tomorrow's, in words** (13 and 14 Dec 2026, the
+committente, on his four-by-one at 23:28: «Gelo stanotte, −1°» over «↑10° ↓−2°», two lows and
+neither named). It follows the hero's line, which has said «Stanotte −1° · domani 8°» from
+sunset to midnight since 7 Dec 2026 (`Tonight`): `cardPair` gives every card that draws the pair
+tonight's low and tomorrow's high. **By day the marks; in the evening the words**, because ↑ and ↓
+under a place read as the day's high and low in every weather app, and the evening's figures are
+not those: «la chiarezza delle informazioni deve essere nel punto dove sono presenti le
+informazioni stesse, non altrove» (the committente, 14 Dec 2026; for a day the switch's note in
+the settings was the only place that said it). `eveningPairText` takes the longest of three forms
+that fits the column the card measures its sentence in, at the reader's font scale with
+`RowFitSlack`, measured at 16sp Medium:
+
+| form | width | where it fits |
+|---|---|---|
+| «Stanotte −1° · domani 8°» (the hero's line) | 171dp, 185 at «−12° · −3°» | a four-by-one from ~412dp, every tablet's |
+| «Notte −1° · domani 8°» | 149, 163 | from ~380dp: the committente's 398 (169–174 of column) |
+| «Stanotte −1°» | 85, 94 | the reference four-by-one (340dp, 111–132), a two-by-two |
+
+The last drops tomorrow's high: in the evening the night's low is the figure to act on, the high
+comes back at midnight as the day's, and one figure with its name is clearer than two without.
+The switch is «Massima e minima» (it was «… di oggi»), and its note says when they are whose. The
+cards repaint at sunset and at midnight on the alarm that already repaints them when their
+sentence changes (`WidgetData.sentenceChange`). Drawn on the reference cards at 340, 380, 398, 412
+and 600dp, «In parole» at one, two and three cells, the hours' card: each line whole.
 
 **A number in a card's sentence says what it is, or is not there** (13 Dec 2026). The brief
 register had dropped the noun with the hour: «Gelo stanotte, −1°», «Domani caldo, 33°» (a

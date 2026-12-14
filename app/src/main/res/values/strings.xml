@@ -1924,8 +1924,8 @@
          subject is not a forecast. -->
     <string name="widget_range_high">Today\'s high</string>
     <string name="widget_range_low">Today\'s low</string>
-    <string name="widget_range_low_tonight">Tonight\'s low</string>
-    <string name="widget_range_high_tomorrow">Tomorrow\'s high</string>
+    <string name="widget_pair_evening_short">Night %1$s · tomorrow %2$s</string>
+    <string name="widget_pair_evening_low">Tonight %1$s</string>
     <string name="widget_bg_color">A colour</string>
     <string name="widget_color_blue">Blue</string>
     <string name="widget_color_azure">Light blue</string>

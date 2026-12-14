@@ -231,7 +231,8 @@ internal fun NowHeroRow(
                 day?.takeIf { plan.showRange }?.let {
                     DayRange(
                         it.highC, it.lowC, model.settings.units, palette,
-                        size = TextFactSp.sp, marks = true, evening = it.evening
+                        size = TextFactSp.sp, marks = true, evening = it.evening,
+                        room = nowRowSentenceColumn(size, column)
                     )
                 }
             }

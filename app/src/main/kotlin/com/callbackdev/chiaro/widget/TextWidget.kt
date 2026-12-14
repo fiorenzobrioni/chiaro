@@ -339,7 +339,8 @@ private fun RowContent(
             pair?.takeIf { plan.showRange }?.let { day ->
                 DayRange(
                     day.highC, day.lowC, model.settings.units, palette,
-                    size = TextFactSp.sp, marks = true, evening = day.evening
+                    size = TextFactSp.sp, marks = true, evening = day.evening,
+                    room = textSentenceColumn(size)
                 )
             }
         }
@@ -441,7 +442,8 @@ private fun StackContent(
         today?.takeIf { plan.showRange }?.let { day ->
             DayRange(
                 day.highC, day.lowC, model.settings.units, palette,
-                size = TextFactSp.sp, marks = true, evening = day.evening
+                size = TextFactSp.sp, marks = true, evening = day.evening,
+                room = size.width - WidgetCardPadding * 2
             )
         }
         LaterTable(
@@ -559,7 +561,8 @@ private fun PanelContent(
                     today?.takeIf { plan.showRange }?.let { day ->
                         DayRange(
                             day.highC, day.lowC, model.settings.units, palette,
-                            size = TextFactSp.sp, marks = true, evening = day.evening
+                            size = TextFactSp.sp, marks = true, evening = day.evening,
+                            room = textPanelSentenceColumn(size)
                         )
                     }
                 }

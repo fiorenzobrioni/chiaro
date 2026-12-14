@@ -133,11 +133,30 @@ class CardPairTest {
         assertEquals("Gelo stanotte", shown)
     }
 
+    /** The evening's pair says whose figures they are where it stands (14 dic 2026): the hero's
+     * own line where it fits, a shorter one, or tonight's low alone; never the bare marks. */
+    @Test
+    fun `the evening's pair is said in words, in the longest form that fits`() {
+        fun said(room: Int) = eveningPairText(context, 8.0, -1.0, UnitSettings(), 16f, room.dp)
+        // A tablet's card, or a four-by-one from ~412 dp.
+        assertEquals("Stanotte -1° · domani 8°", said(300))
+        // The committente's 398 dp card with «Cavenago di Brianza» and its pin: 169 dp.
+        assertEquals("Notte -1° · domani 8°", said(169))
+        // The reference four-by-one, a two-by-two.
+        assertEquals("Stanotte -1°", said(111))
+        // Below even that the line holds the low with its name, and the card cuts it.
+        assertEquals("Stanotte -1°", said(40))
+    }
+
     @Test
     @Config(qualifiers = "en")
     fun `in English`() {
         val late = content(LocalDateTime.of(day, java.time.LocalTime.of(23, 28)))
         assertEquals("Frost tonight, low of -1°", sentence(context, late, UnitSettings()))
         assertEquals("Frost tonight", sentence(context, late, UnitSettings(), pairShowsNight = true))
+        fun said(room: Int) = eveningPairText(context, 8.0, -1.0, UnitSettings(), 16f, room.dp)
+        assertEquals("Tonight -1° · tomorrow 8°", said(300))
+        assertEquals("Night -1° · tomorrow 8°", said(175))
+        assertEquals("Tonight -1°", said(111))
     }
 }

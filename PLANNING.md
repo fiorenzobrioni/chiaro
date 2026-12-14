@@ -861,11 +861,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   l'allerta solo di domani: «Arancione domani» col segno, e sul 4×1 largo senza il segno se la riga
   è stretta; TalkBack legge «Allerta arancione domani».
 - [ ] **Le card la sera, sul telefono** (qui sotto, «Le card: la coppia della sera e i numeri della
-  frase», 13 dic 2026). Dopo il tramonto, con la coppia accesa: «↓ minima di stanotte ↑ massima di
-  domani» su ogni card, e a mezzanotte di nuovo quelle del giorno, senza aprire l'app; una notte di
-  gelo «Gelo stanotte» senza il numero sopra la coppia, «Gelo stanotte, minima …» dove la coppia è
-  spenta; un giorno di caldo «Domani caldo, percepiti …»; TalkBack sulle due frecce; il nome e la
-  nota «Massima e minima» nelle impostazioni del widget.
+  frase», 13 dic 2026, e «… la coppia della sera a parole», 14 dic 2026). Dopo il tramonto, con la
+  coppia accesa: a parole su ogni card, «Notte … · domani …» sul 4×1 del committente, «Stanotte …» su
+  un 2×2, e a mezzanotte di nuovo le frecce del giorno, senza aprire l'app; una notte di gelo «Gelo
+  stanotte» senza il numero sopra la coppia, «Gelo stanotte, minima …» dove la coppia è spenta; un
+  giorno di caldo «Domani caldo, percepiti …»; il nome e la nota «Massima e minima» nelle impostazioni
+  del widget; un carattere di sistema più grande, dove la coppia scende alla forma più corta.
 - [ ] **Il gelo senza l'ora, sul telefono** (qui sotto, «Il gelo senza l'ora della minima», 13 dic
   2026): una sera di gelo, «Gelo stanotte, minima …» dal picco e «Gelo stanotte» dal tramonto; dopo
   mezzanotte con l'aria sopra zero «Gelo stamattina»; il riassunto della sera con «Stanotte minima … ·
@@ -1959,3 +1960,42 @@ e il lint. Le immagini del README rigenerate: nessuna cambia (sono di giorno, se
 `cardSentence`), `TextWidget`, `TodayContent`, `WidgetData.sentenceChange`, `HeadlineText`
 (`numbers`), `AlertNotifier`; le stringhe IT/EN (`headline_*_brief` col nome, `headline_*_bare`,
 `widget_range_*_tonight/tomorrow`, `widget_config_show_range*`); DESIGN §5, il CHANGELOG.
+
+## Le card: la coppia della sera a parole (committente, 14 dic 2026)
+
+**La richiesta.** Dopo la prova sul telefono della sezione qui sopra: «in riferimento alla cosa che
+non hai fatto di scrivere la coppia serale a parole non mi trovi d'accordo. Un utente potrebbe non
+leggere la descrizione delle impostazioni e non sapere quei numeri su widget a cosa sono riferiti
+[…] la chiarezza delle informazioni devono essere nel punto dove sono presenti le informazioni
+stesse, non altrove.» Sulla proposta con le misure: «Sì, implementa le tre forme serali e aggiungile
+alla PR. Di giorno vanno bene le frecce che è lo standard delle app meteo e si leggono come massima e
+minima.» Cambia la decisione del 13 dic 2026 («Le card: la coppia della sera e i numeri della frase»,
+punto 1: le frecce anche la sera, con l'ordine e TalkBack a dirlo).
+
+**La misura** (16 sp Medium, il carattere della coppia, con i 4 dp di `RowFitSlack`). Il 13 dic la
+stima era ~210 dp per «Stanotte −1° · domani 8°»: misurata è 171 (185 con «−12° · −3°»), «Notte −1° ·
+domani 8°» 149 (163), «Stanotte −1°» 85 (94). La colonna della frase su un 4×1: 111–132 dp a 340 dp
+di card (il telefono di riferimento delle misure, 384 dp, la classe di un S24 Ultra allo zoom di
+serie), 151–156 a 380, 169–174 a 398 (quella del committente, con «Cavenago di Brianza» e il segno
+del GPS o con un nome corto), 183–188 a 412, da 221 a 450 e oltre (tablet, pieghevoli).
+
+**Fatto.** Di giorno le frecce. La sera, sempre a parole, la forma più lunga che ci sta
+(`eveningPairText`), misurata card per card nella colonna dove la card misura la sua frase e nella
+scala del carattere del lettore: «Stanotte −1° · domani 8°», la riga dell'hero (da ~412 dp e sui
+tablet); «Notte −1° · domani 8°» (da ~380 dp, la card del committente); «Stanotte −1°» da sola (il 4×1
+di riferimento, i 2×2): la sera il numero da usare è la minima della notte, la massima di domani torna
+a mezzanotte come quella del giorno, e un numero col suo nome è più chiaro di due senza. In inglese
+«Tonight −1° · tomorrow 8°», «Night −1° · tomorrow 8°», «Tonight −1°». Via le frecce serali con la
+minima prima e le loro due descrizioni per TalkBack: le parole si leggono da sole. La frase sopra
+resta «Gelo stanotte» senza il numero, che ognuna delle tre forme stampa.
+
+**Disegnato sulle card** (un test di lavoro sulle immagini dei widget del README, in italiano, non
+nel repository), alle 23:28 di una notte di gelo: «A colpo d'occhio» 4×1 a 340 e 380 dp con «Cavenago
+di Brianza» e il segno «Stanotte -1°», a 398 «Notte -1° · domani 8°», a 412 e a 600 «Stanotte -1° ·
+domani 8°»; «In parole» a una riga a 340 «Stanotte -1°» e a 398 «Notte -1° · domani 8°», 2×2 «Stanotte
+-1°», 3×2 «Notte -1° · domani 8°»; la card delle ore a 398 «Notte -1° · domani 8°». Nessuna riga
+tagliata. `CardPairTest` (le tre forme a 300, 169, 111 e 40 dp, l'inglese); la suite intera e il lint.
+
+**Dove sta scritto**: `WidgetUi` (`eveningPairText`, `DayRange(evening, room)`), i quattro punti che
+disegnano la coppia in `NowWidget` e `TextWidget`, le stringhe IT/EN (`hero_tonight_tomorrow` per la
+forma intera, `widget_pair_evening_short`, `widget_pair_evening_low`); DESIGN §5, il CHANGELOG.
