@@ -129,14 +129,18 @@ internal val TextPlaceColumnIdeal = 168.dp
  * rest** (committente, 8 dic 2026, on his phone: «se c'è anche l'icona del GPS la scritta
  * "Cavenago di Brianza" viene troncata. Vorrei che questa scritta ci stia per intero»). 168 dp
  * holds the name and its pin with 3 dp to spare in Roboto, the face the column was measured
- * in; a phone whose system font sets the same letters a few percent wider (the committente's,
- * on a four-by-one 398 dp wide) cut the name on its last letters. 184 holds it with 19 dp to
- * spare, an eighth of the name.
+ * in; a phone whose system font sets the same letters a few percent wider cut the name on its
+ * last letters. 184 holds it with 19 dp to spare, an eighth of the name. (That phone was taken
+ * to be the committente's, on a four-by-one 398 dp wide, from a screenshot read at 2.36 px/dp.
+ * Re-measured on 14 dic 2026 at the device's 2.8125 his card is ~334 × 81 dp and his text is
+ * ~84% of the default, smaller and not wider: on his card this rule does not come into play,
+ * and the name stands whole because the text is smaller. The rule stays, for the wider cards
+ * it was written for. PLANNING, «Il telefono del committente, rimisurato».)
  *
  * Paid only where the sentence already has the reference card's 132 dp
  * ([TextSentenceColumnReference]): the reference four-cell card is unchanged, a card 16 dp
  * wider gives them all to the place, and past that the sentence takes the rest again, as it
- * did. On the committente's 398 dp card the sentence keeps 174.
+ * did. On a 398 dp card the sentence keeps 174.
  */
 internal val TextPlaceColumnRoomy = 184.dp
 

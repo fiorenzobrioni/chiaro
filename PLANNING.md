@@ -800,7 +800,8 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **«A colpo d'occhio» di una riga col disegno alto quanto la riga, sul telefono** (archivio
   22, «"A colpo d'occhio" di una riga: il disegno alto quanto la riga», 11 dic 2026). Il
   layout è stato scelto su un bozzetto e misurato dai test su un'immagine, mai visto su un
-  launcher. Da guardare: **(1)** il suo 4×1 (398 × 96 dp): il disegno da 68 dp tra i due
+  launcher. Da guardare: **(1)** il suo 4×1 (~334 × 81 dp, rimisurato il 14 dic 2026; era scritto
+  398 × 96): il disegno da 68 dp tra i due
   margini, l'inchiostro della nuvola sul margine delle parole, il 34 sp sopra «Cavenago di
   Brianza» col segno della posizione **intero** a 13 sp, e la frase a destra su due righe con
   la minima e la massima; **(2)** i due margini: la testa delle cifre e il piede del nome alla
@@ -1981,13 +1982,15 @@ punto 1: le frecce anche la sera, con l'ordine e TalkBack a dirlo).
 stima era ~210 dp per «Stanotte −1° · domani 8°»: misurata è 171 (185 con «−12° · −3°»), «Notte −1° ·
 domani 8°» 149 (163), «Stanotte −1°» 85 (94). La colonna della frase su un 4×1: 111–132 dp a 340 dp
 di card (il telefono di riferimento delle misure, 384 dp, la classe di un S24 Ultra allo zoom di
-serie), 151–156 a 380, 169–174 a 398 (quella del committente, con «Cavenago di Brianza» e il segno
-del GPS o con un nome corto), 183–188 a 412, da 221 a 450 e oltre (tablet, pieghevoli).
+serie), 151–156 a 380, 169–174 a 398 (con «Cavenago di Brianza» e il segno del GPS o con un nome
+corto; presa qui per la card del committente, che misura ~334 dp: «Il telefono del committente,
+rimisurato», qui sotto), 183–188 a 412, da 221 a 450 e oltre (tablet, pieghevoli).
 
 **Fatto.** Di giorno le frecce. La sera, sempre a parole, la forma più lunga che ci sta
 (`eveningPairText`), misurata card per card nella colonna dove la card misura la sua frase e nella
 scala del carattere del lettore: «Stanotte −1° · domani 8°», la riga dell'hero (da ~412 dp e sui
-tablet); «Notte −1° · domani 8°» (da ~380 dp, la card del committente); «Stanotte −1°» da sola (il 4×1
+tablet); «Notte −1° · domani 8°» (da ~380 dp; sulla card del committente, ~334 dp col suo testo più
+piccolo, al limite); «Stanotte −1°» da sola (il 4×1
 di riferimento, i 2×2): la sera il numero da usare è la minima della notte, la massima di domani torna
 a mezzanotte come quella del giorno, e un numero col suo nome è più chiaro di due senza. In inglese
 «Tonight −1° · tomorrow 8°», «Night −1° · tomorrow 8°», «Tonight −1°». Via le frecce serali con la
@@ -2065,3 +2068,48 @@ telefono, a capo dove non ci sta, il testo più grande che chiede più posto); l
 `TodayHero` (`ConditionLine`, `feelsBesideWord`; la riga della giornata senza la percepita), DESIGN
 §8.1a e il paragrafo nuovo prima di «The figure is 88sp», VISION §5.2, il CHANGELOG, le immagini
 `today-now.png`, `today-night.png`, `today-foldable.png`.
+
+## Il telefono del committente, rimisurato (committente, 14 dic 2026)
+
+**La richiesta.** Alla domanda del committente sull'S24 Ultra («con risoluzione di default i dpi sono
+411: confermi?») la risposta è stata no, misurata; poi: «Ti mando uno screenshot di ieri sera […] a
+te serve solo per vedere le dimensioni della schermata e calcolare i dp», e: «Sì, correggi i numeri.
+La versione di One UI forse è meglio non metterla, potrebbe anche cambiare».
+
+**La misura.** Sugli screenshot del committente a risoluzione piena (1080 × 2340), con due segni
+dell'app che non cambiano col carattere: la «pillola» della scheda Oggi nella barra in basso, 56 × 32
+dp, è 156 × 89 px; le celle delle prossime ore, 42 dp, distano 118 px (a un carattere di sistema non
+più grande del normale, che non le allarga). **2,8125 px per dp, 384 dp di schermo**, una densità di
+450 dpi in FHD+: quella che la sessione del 12 set 2026 aveva già letto (`NowWidgetLayoutTest`) e che
+il 6 dic 2026 aveva dato «S24 Ultra a 384 dp». Il 411–412 dei siti di specifiche è la risoluzione
+nativa divisa per un rapporto stimato (1440 / 3,5), non il valore del telefono. **La sua card 4×1 è
+~334 × 81 dp** (940 × 228 px), la classe della card di riferimento (340 × 82). **Il suo testo è circa
+l'84% del normale**: il nome del luogo, la frase e l'altezza del numero lo dicono tutti e tre, ed è
+quello che faceva sembrare giusta una densità più bassa: 2,8125 × 0,84 ≈ 2,36. Se sia la dimensione del
+carattere impostata un passo sotto o il carattere del sistema, lo screenshot non lo dice.
+
+**Che cosa cambia.** I numeri, non le regole. Dall'8 dic 2026 la sua card era scritta «398 × 96 dp»,
+letta a ~2,36 px per dp. Quel che fu misurato in sp sul suo screenshot regge; quel che fu misurato in
+dp (la card, i suoi margini, il disegno) è 0,84 di quanto scritto. Le regole sono misurate su card di
+ogni misura e restano. Questo cambia, senza riscriverle (l'archivio è congelato), le misure del suo
+telefono in: archivio 21 (`21-dicembre-7-10.md`), «Il margine basso come quello alto, e il nome intero
+con il segno della posizione», «Il numero al tetto della famiglia, l'icona più grande e i gradi ad
+anello», «L'icona centrata sulle cifre, il numero fermo»; archivio 22 (`22-dicembre-10-12.md`), «"A colpo
+d'occhio" di una riga: il disegno alto quanto la riga, il numero sopra il luogo». In particolare:
+`TextPlaceColumnRoomy` (184 dp per il luogo sulle card più larghe della riferimento) fu motivato da «un
+carattere un po' più largo» sulla sua card da 398: la sua card è più stretta e il suo testo più
+piccolo, la regola sulla sua card non entra in gioco e il nome sta intero perché il testo è più piccolo;
+resta, per le card larghe per cui è scritta.
+
+**Fatto.** I commenti di `NowWidgetLayout` (il luogo a 13 sp), `TextWidgetLayout`
+(`TextPlaceColumnRoomy`), `WidgetUi` (`eveningPairText`: sulla sua card «Notte −1° · domani 8°» ha 122
+dp per 117 + 4, al limite); nei test la card da 398 × 96 si chiama `wider`, una card di un telefono più
+largo, e la sua vera, 334 × 81, entra nelle verifiche di `NowWidgetLayoutTest` (la forma larga, il
+numero mai più stretto della cifra più larga, il disegno); DESIGN §5 («His card, re-measured») e i suoi
+richiami; qui sopra le sezioni del 14 dic e la casella del 4×1 nell'«Aperto».
+
+**La versione del sistema non si scrive** (il committente): cambia senza avviso e una sessione futura
+non deve basare misure o scelte su una versione che non è più quella. Le misure passate restano con la
+loro data e il sistema di allora («6 dic 2026, One UI 8»): sono la loro storia. Il committente preferisce
+non attivare le opzioni sviluppatore su questo telefono: le misure si leggono dagli screenshot, sui segni
+a dp fissi dell'app.

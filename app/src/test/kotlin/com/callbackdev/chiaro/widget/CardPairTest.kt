@@ -140,7 +140,7 @@ class CardPairTest {
         fun said(room: Int) = eveningPairText(context, 8.0, -1.0, UnitSettings(), 16f, room.dp)
         // A tablet's card, or a four-by-one from ~412 dp.
         assertEquals("Stanotte -1° · domani 8°", said(300))
-        // The committente's 398 dp card with «Cavenago di Brianza» and its pin: 169 dp.
+        // A 398 dp card with «Cavenago di Brianza» and its pin: 169 dp.
         assertEquals("Notte -1° · domani 8°", said(169))
         // The reference four-by-one, a two-by-two.
         assertEquals("Stanotte -1°", said(111))

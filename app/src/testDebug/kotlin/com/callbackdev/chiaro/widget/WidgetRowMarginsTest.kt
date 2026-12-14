@@ -130,7 +130,7 @@ class WidgetRowMarginsTest {
 
     @Test
     fun `the phone's own long name stands whole with its pin`() {
-        listOf(Committente, Reference).forEach { size ->
+        listOf(Wider, Reference).forEach { size ->
             val now = lines(size) { NowWidgetContent(atCavenago(WidgetKind.NOW), schemes, null) }
             val words = lines(size) { TextWidgetContent(atCavenago(WidgetKind.TEXT), schemes, null) }
             listOf("now" to now, "words" to words).forEach { (card, read) ->
@@ -142,7 +142,7 @@ class WidgetRowMarginsTest {
 
     @Test
     fun `the number's baseline is as far over the bottom as the place's capitals under the top`() {
-        listOf(Committente, Reference, DpSize(340.dp, 82.dp)).forEach { size ->
+        listOf(Wider, Reference, DpSize(340.dp, 82.dp)).forEach { size ->
             val read = lines(size) { TextWidgetContent(atCavenago(WidgetKind.TEXT), schemes, null) }
             val top = read.single { it.text == Cavenago }.capTop
             val number = read.maxBy { it.sizePx }
@@ -168,7 +168,7 @@ class WidgetRowMarginsTest {
      */
     @Test
     fun `at a glance, the number's capitals are as far under the top as the place's baseline over the bottom`() {
-        listOf(Committente, Reference, DpSize(340.dp, 82.dp)).forEach { size ->
+        listOf(Wider, Reference, DpSize(340.dp, 82.dp)).forEach { size ->
             val read = lines(size) { NowWidgetContent(atCavenago(WidgetKind.NOW), schemes, null) }
             val number = read.maxBy { it.sizePx }
             assertTrue("at $size: the number says «${number.spoken}»", number.spoken.endsWith("°"))
@@ -190,7 +190,7 @@ class WidgetRowMarginsTest {
      */
     @Test
     fun `the hero's degree is a ring on the figures' top, a third of their height`() {
-        listOf(Committente, Reference, DpSize(159.dp, 189.dp), DpSize(340.dp, 189.dp)).forEach { size ->
+        listOf(Wider, Reference, DpSize(159.dp, 189.dp), DpSize(340.dp, 189.dp)).forEach { size ->
             listOf(WidgetKind.NOW, WidgetKind.TEXT).forEach { kind ->
                 val read = card(size) {
                     if (kind == WidgetKind.NOW) {
@@ -225,7 +225,7 @@ class WidgetRowMarginsTest {
      */
     @Test
     fun `the drawing stands between the card's insets, the number and the place beside it`() {
-        listOf(Committente, Reference, DpSize(340.dp, 82.dp)).forEach { size ->
+        listOf(Wider, Reference, DpSize(340.dp, 82.dp)).forEach { size ->
             val read = card(size) { NowWidgetContent(atCavenago(WidgetKind.NOW), schemes, null) }
             val at = "at $size"
             val number = read.lines.maxBy { it.sizePx }
@@ -246,8 +246,10 @@ class WidgetRowMarginsTest {
     private companion object {
         const val Cavenago = "Cavenago di Brianza"
 
-        /** The committente's four-by-one, measured on his phone's screenshot. */
-        val Committente = DpSize(398.dp, 96.dp)
+        /** A wider phone's four-by-one. Until 14 dic 2026 taken for the committente's, read off
+         * his screenshot at 2.36 px/dp; his is ~334 × 81 dp (PLANNING, «Il telefono del
+         * committente, rimisurato»). */
+        val Wider = DpSize(398.dp, 96.dp)
         val Reference = DpSize(340.dp, 85.dp)
     }
 }

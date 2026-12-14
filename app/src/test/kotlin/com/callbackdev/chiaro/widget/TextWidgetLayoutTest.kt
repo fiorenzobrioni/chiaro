@@ -102,7 +102,7 @@ class TextWidgetLayoutTest {
         // A stale marker is never dropped, so it is paid for out of the number: on this row
         // the number is on old data's own floor, which is the reason it has one.
         assertEquals(TextHeroStaleFloor, textRowHeroSp(fourByOne, 1f, stale = true), 0.01f)
-        // On the committente's 96 dp row old data pays it above the floor: 28.5 sp.
+        // On a wider phone's 96 dp row old data pays it above the floor: 28.5 sp.
         assertEquals(28.535f, textRowHeroSp(DpSize(398.dp, 96.dp), 1f, stale = true), 0.01f)
         assertTrue(TextHeroStaleFloor < TextHeroFloor)
         // The taller row the other launcher grants would print 44.3 sp without the cap.
@@ -454,13 +454,14 @@ class TextWidgetLayoutTest {
             }
         }
         // 14 dp of inset and 0.338 em of a 16 sp line over a capital: 19.4 dp, where the
-        // committente's phone measured 19.5.
+        // committente's screenshot gave 19.5, read at 2.36 px/dp (16.4 at the device's 2.8125,
+        // where his text, smaller than the default, makes the capital lower too).
         assertEquals(19.41f, rowMargin(1f).value, 0.01f)
         // Old data keeps the fresh card's air: the marker is paid out of the number.
-        val committente = DpSize(398.dp, 96.dp)
+        val wider = DpSize(398.dp, 96.dp)
         assertEquals(
-            rowAir(96.dp, 1f, textRowHeroSp(committente, 1f, stale = false)).value,
-            (committente.height - oneRowColumn(committente, 1f)).value,
+            rowAir(96.dp, 1f, textRowHeroSp(wider, 1f, stale = false)).value,
+            (wider.height - oneRowColumn(wider, 1f)).value,
             0.01f
         )
     }

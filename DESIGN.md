@@ -1824,8 +1824,9 @@ own rule into the air the smaller number leaves, and three cells now draw it.
 **A one-row card's number stops at the family's hero, and its glyph takes the height under the
 place** (`NowRowHeroMax`, `nowRowGlyphSize`, 8 dic 2026, committente, with the four-by-one over the
 family's cards: «la temperatura attuale mi sembra troppo grande da soffocare l'icona del meteo»).
-Measured on his screenshot (398 × 96dp): the number at ~39.5sp, its «6» 29dp tall, the sun's ink
-~35dp, 1.2 times the figures; the family's big numbers beside it at 34sp. The number on the Now
+Measured on his screenshot (read then as 398 × 96dp; see «His card, re-measured» below): the
+number at ~39.5sp, its «6» 29dp tall, the sun's ink ~35dp, 1.2 times the figures; the family's big
+numbers beside it at 34sp. The number on the Now
 card's one-row forms now stops at the family's hero (`WidgetType.Hero`, 34sp), and the glyph is
 the band between the place's line and the baseline: its ink's top 3dp under the place's line
 (`NowGlyphPlaceAir`), its foot 1.5dp under the baseline (`NowGlyphBaselineDrop`, where a drawing's
@@ -1865,17 +1866,17 @@ temperatura corrente nella dimensione come è ora… i testi a destra del widget
 come sono»). It changes his decisions of 15 nov and of 8 dic 2026 above for the Now card's
 one-row forms and the hours' card's hero; the text card keeps every rule above. A place over
 the row kept the drawing to what was left under it, the smallest sky on a home screen whose
-other cards draw theirs the height of the card. Four sketches on his 398 × 96dp card, his own
-request among them; he chose the fourth. Measured:
+other cards draw theirs the height of the card. Four sketches on a 398 × 96dp card (taken then for
+his; below), his own request among them; he chose the fourth. Measured:
 
 - **The drawing** is a box the row's height less the card's 14dp above and below, centred on the
-  row: 57dp on the reference 85dp row (42.0 until then), 68 on his 96 (57.9), 54 on a launcher's
+  row: 57dp on the reference 85dp row (42.0 until then), 68 on a wider phone's 96 (57.9), 54 on a launcher's
   82, 73 on the other launcher's 101. The box and not the ink, which ends at a different height
   on every drawing. **Its box stands 6dp from the card's edge** (`NowGlyphShift`, two after the
   4dp inset): he asked for the side margin to be the one above and below, and read on the box
   that puts a cloud's ink 21 to 22.4dp from the edge and takes 8dp from the words for a margin
   nobody sees; with the box at 6 the ink stands on the words' 14 (a cloud's at 13.0dp on the
-  reference row and 14.4 on his, the sun's at 17.5 and 19.7). Never wider than leaves the
+  reference row and 14.4 on the 96dp one, the sun's at 17.5 and 19.7). Never wider than leaves the
   widest number its line: on two cells of a row taller than 89dp it is 59.6dp beside 34sp.
 - **The number and the place** stand beside it, left aligned, between the row's two margins
   (`rowMargin`, 19.4dp): the number's capitals as far under the card's top as the place's
@@ -1939,10 +1940,20 @@ in its type beside it.
 **The place's column grows past the reference card** (`TextPlaceColumnRoomy`, 8 dic 2026, the same
 day: «se c'è anche l'icona del GPS la scritta "Cavenago di Brianza" viene troncata»). 168dp
 (`TextPlaceColumnIdeal`) holds the name with the position's pin with 3dp to spare in Roboto, the
-face it was measured in; his phone's face, a few percent wider, cut it on its last letters on a
-398dp four-by-one. A card wider than the reference now gives the place the next 16dp before the
-sentence takes the rest: the reference four-cell card is unchanged (168 against 132), his card has
-184 against 174, and the name stands whole with 19dp to spare.
+face it was measured in; a face a few percent wider cuts it on its last letters on a 398dp
+four-by-one (his phone's, it was thought then; below). A card wider than the reference now gives the
+place the next 16dp before the sentence takes the rest: the reference four-cell card is unchanged
+(168 against 132), a 398dp card has 184 against 174, and the name stands whole with 19dp to spare.
+
+**His card, re-measured** (14 Dec 2026). The «398 × 96dp» above was his screenshot read at 2.36
+px/dp, a density guessed from the size of its text. Read with the app's own marks that do not move
+with the text (the tab's 56 × 32dp pill, 156 × 89px; the hours' 42dp cells, 118px apart), his phone
+is 2.8125 px/dp, 384dp wide, and his four-by-one is **~334 × 81dp**, the reference card's class.
+His text is ~84% of the default size (the place, the sentence and the number's height agree), which
+is what made a lower density look right: 2.8125 × 0.84 ≈ 2.36. So what was measured on his
+screenshot in sp holds, and what was measured in dp (the card, its margins, its drawing) is 0.84 of
+what is written; the rules stand, measured on cards of every size. The 398 × 96dp card stays in the
+tests as a wider phone's (`NowWidgetLayoutTest`, `WidgetRowMarginsTest`), and his own is there too.
 
 **A hero temperature is Bold** (20 set 2026, committente, with the cards side by side on
 the home screen). It was the text widget's own weight for a day, on the argument that a
@@ -1999,7 +2010,7 @@ that fits the column the card measures its sentence in, at the reader's font sca
 | form | width | where it fits |
 |---|---|---|
 | «Stanotte −1° · domani 8°» (the hero's line) | 171dp, 185 at «−12° · −3°» | a four-by-one from ~412dp, every tablet's |
-| «Notte −1° · domani 8°» | 149, 163 | from ~380dp: the committente's 398 (169–174 of column) |
+| «Notte −1° · domani 8°» | 149, 163 | from ~380dp (169–174 of column at 398); his ~334dp card with his smaller text, at the limit (122 for 117 + 4) |
 | «Stanotte −1°» | 85, 94 | the reference four-by-one (340dp, 111–132), a two-by-two |
 
 The last drops tomorrow's high: in the evening the night's low is the figure to act on, the high

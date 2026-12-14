@@ -115,22 +115,31 @@ class NowWidgetLayoutTest {
 
     private val reference = DpSize(340.dp, 85.dp)
 
-    /** The committente's four-by-one, measured on his phone's screenshot (8 dic 2026). */
-    private val committente = DpSize(398.dp, 96.dp)
+    /**
+     * A wider phone's four-by-one, 398 × 96 dp. Until 14 dic 2026 it was taken for the
+     * committente's, read off his screenshot at 2.36 px/dp; at the device's 2.8125 his card is
+     * [committente], with his text at ~84% of the default (PLANNING, «Il telefono del
+     * committente, rimisurato»). It stays as the wider card it is.
+     */
+    private val wider = DpSize(398.dp, 96.dp)
+
+    /** The committente's four-by-one, re-measured on 14 dic 2026 with the app's own fixed-dp
+     * marks (the tab's 56 × 32 dp pill, the hours' 42 dp cells): ~334 × 81 dp. */
+    private val committente = DpSize(334.dp, 81.dp)
 
     private val oneRow = listOf(
-        twoByOne, threeByOne, fourByOne, reference, committente, DpSize(340.dp, 101.dp),
+        twoByOne, threeByOne, fourByOne, reference, wider, committente, DpSize(340.dp, 101.dp),
         DpSize(320.dp, 101.dp), DpSize(159.dp, 101.dp), DpSize(140.dp, 82.dp), DpSize(110.dp, 82.dp)
     )
 
     /** The drawing's box is the row's height less the card's 14 dp above and below
      * (committente, 11 dic 2026: «a tutta grandezza… fino a lasciare liberi i margini superiore
      * e inferiore predefiniti»): 57 dp on the reference row where the band under the place
-     * left 42.0, 68 on his where it left 57.9. */
+     * left 42.0, 68 on the wider 96 dp row where it left 57.9. */
     @Test
     fun `the drawing is the row's height less the card's insets`() {
         assertEquals(57f, nowRowGlyphBox(reference).value, 0.01f)
-        assertEquals(68f, nowRowGlyphBox(committente).value, 0.01f)
+        assertEquals(68f, nowRowGlyphBox(wider).value, 0.01f)
         assertEquals(54f, nowRowGlyphBox(fourByOne).value, 0.01f)
         assertEquals(73f, nowRowGlyphBox(DpSize(340.dp, 101.dp)).value, 0.01f)
         // Two and three cells draw the box four cells draw on the same row.
@@ -155,17 +164,17 @@ class NowWidgetLayoutTest {
         val box = WidgetCardPaddingLeading.value + NowGlyphShift.value
         assertEquals(6f, box, 0.01f)
         assertEquals("the cloud's ink", 13.01f, box + 0.123f * nowRowGlyphBox(reference).value, 0.05f)
-        assertEquals("the cloud's ink on his row", 14.36f, box + 0.123f * nowRowGlyphBox(committente).value, 0.05f)
+        assertEquals("the cloud's ink on the wider row", 14.36f, box + 0.123f * nowRowGlyphBox(wider).value, 0.05f)
         assertEquals("the sun's ink", 17.46f, box + 0.201f * nowRowGlyphBox(reference).value, 0.05f)
         // The words start after the box and its gap, and end at the card's trailing inset.
         assertEquals(255f, nowRowWords(reference).value, 0.01f)
-        assertEquals(302f, nowRowWords(committente).value, 0.01f)
+        assertEquals(302f, nowRowWords(wider).value, 0.01f)
         assertEquals(77f, nowRowWords(twoByOne).value, 0.01f)
     }
 
     /** «Nella dimensione come è ora»: where the height sets the number it is the size it had
      * with the place over the row, to a fifth of a point (29.05 sp on the reference row, 26.19
-     * on a launcher's 82 dp), and on the committente's 96 dp row and the other launcher's 101
+     * on a launcher's 82 dp), and on a wider phone's 96 dp row and the other launcher's 101
      * the family's hero, 34 sp, as since 8 dic 2026. */
     @Test
     fun `the number is the size it was, up to the family's hero`() {
@@ -175,7 +184,7 @@ class NowWidgetLayoutTest {
         assertEquals(nowRowHeroSp(fourByOne, 1f, stale = false), nowRowHeroSp(twoByOne, 1f, stale = false), 0.01f)
         assertEquals(nowRowHeroSp(fourByOne, 1f, stale = false), nowRowHeroSp(threeByOne, 1f, stale = false), 0.01f)
         listOf(
-            committente, DpSize(340.dp, 101.dp), DpSize(320.dp, 101.dp), DpSize(250.dp, 101.dp), DpSize(159.dp, 101.dp)
+            wider, DpSize(340.dp, 101.dp), DpSize(320.dp, 101.dp), DpSize(250.dp, 101.dp), DpSize(159.dp, 101.dp)
         ).forEach { size ->
             assertEquals("$size", NowRowHeroMax, nowRowHeroSp(size, 1f, stale = false), 0.01f)
         }
@@ -218,14 +227,14 @@ class NowWidgetLayoutTest {
         assertEquals(9.58f, row.top.value, 0.02f)
         assertEquals(NowRowLineAir.value, row.air.value, 0.01f)
         assertEquals(15.89f, row.bottom.value, 0.02f)
-        // On the committente's row the family's hero stops the number, and the air is 10.16.
-        assertEquals(10.16f, nowRowBlock(committente, 1f, stale = false).air.value, 0.02f)
+        // On the wider 96 dp row the family's hero stops the number, and the air is 10.16.
+        assertEquals(10.16f, nowRowBlock(wider, 1f, stale = false).air.value, 0.02f)
     }
 
     /** Old data's marker stands under the place and is the last line; the number pays for it,
      * down to old data's floor. On the reference row that floor's line, the place's and the
      * marker's are 3.1 dp taller than the card between its margins, and the margins give half
-     * each (17.84 dp); on the committente's 96 dp row the number is 24.9 sp between margins
+     * each (17.84 dp); on a wider phone's 96 dp row the number is 24.9 sp between margins
      * that are whole. The drawing is the size it was: a glyph does not change with the age of
      * the data. */
     @Test
@@ -235,8 +244,8 @@ class NowWidgetLayoutTest {
         assertEquals(0f, row.air.value, 0.01f)
         val capitals = row.top + ((RobotoRowFace.topEm - RobotoRowFace.capEm) * TextHeroStaleFloor).dp
         assertEquals(17.84f, capitals.value, 0.02f)
-        assertEquals(24.93f, nowRowHeroSp(committente, 1f, stale = true), 0.02f)
-        assertEquals(NowRowLineAir.value, nowRowBlock(committente, 1f, stale = true).air.value, 0.01f)
+        assertEquals(24.93f, nowRowHeroSp(wider, 1f, stale = true), 0.02f)
+        assertEquals(NowRowLineAir.value, nowRowBlock(wider, 1f, stale = true).air.value, 0.01f)
         assertTrue(nowRowShowsIcon(reference, 1f))
         assertEquals(57f, nowRowGlyphBox(reference).value, 0.01f)
     }
@@ -261,7 +270,7 @@ class NowWidgetLayoutTest {
      * so four cells on every grid measured and never three. */
     @Test
     fun `four cells have a far edge beside the drawing, three do not`() {
-        listOf(reference, committente, fourByOne, DpSize(320.dp, 85.dp), DpSize(320.dp, 101.dp)).forEach {
+        listOf(reference, wider, committente, fourByOne, DpSize(320.dp, 85.dp), DpSize(320.dp, 101.dp)).forEach {
             assertEquals("$it", NowLayout.WIDE, nowLayout(it))
         }
         listOf(twoByOne, threeByOne, DpSize(250.dp, 101.dp), DpSize(270.dp, 85.dp)).forEach {
@@ -289,14 +298,14 @@ class NowWidgetLayoutTest {
         val long = nowRowLeading(reference, 1f, sp, words = cavenago)
         assertEquals(139f, long.value, 0.01f)
         assertEquals(TextSentenceColumnMin.value, nowRowSentenceColumn(reference, long).value, 0.01f)
-        // On the committente's card: 174 dp for the sentence with a short name, 150.9 with his.
-        val his = nowRowLeading(committente, 1f, NowRowHeroMax, words = cavenago)
-        assertEquals(139.1f, his.value, 0.01f)
-        assertEquals(150.9f, nowRowSentenceColumn(committente, his).value, 0.01f)
-        val hisShort = nowRowLeading(committente, 1f, NowRowHeroMax, words = 60.dp)
-        assertEquals(174f, nowRowSentenceColumn(committente, hisShort).value, 0.01f)
+        // On a 398 dp card: 174 dp for the sentence with a short name, 150.9 with the long one.
+        val long398 = nowRowLeading(wider, 1f, NowRowHeroMax, words = cavenago)
+        assertEquals(139.1f, long398.value, 0.01f)
+        assertEquals(150.9f, nowRowSentenceColumn(wider, long398).value, 0.01f)
+        val short398 = nowRowLeading(wider, 1f, NowRowHeroMax, words = 60.dp)
+        assertEquals(174f, nowRowSentenceColumn(wider, short398).value, 0.01f)
         // Never narrower than the widest number, never past what the sentence must keep.
-        listOf(reference, committente, fourByOne, DpSize(320.dp, 85.dp), DpSize(320.dp, 101.dp)).forEach { size ->
+        listOf(reference, wider, committente, fourByOne, DpSize(320.dp, 85.dp), DpSize(320.dp, 101.dp)).forEach { size ->
             listOf(0.dp, 60.dp, cavenago, 400.dp).forEach { words ->
                 val number = nowRowHeroSp(size, 1f, stale = false)
                 val column = nowRowLeading(size, 1f, number, words)

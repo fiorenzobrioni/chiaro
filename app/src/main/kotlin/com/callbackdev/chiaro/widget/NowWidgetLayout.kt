@@ -193,12 +193,15 @@ internal val NowGlyphMin = 32.dp
  * ink ([PlaceWeight]), a step under the 16 sp it had over the row (committente, 11 dic 2026,
  * the fourth of four sketches of his card).
  *
- * The step is what the far edge costs. Beside the drawing the words have 302 dp on his
- * 398 dp card and 255 on the reference 340: «Cavenago di Brianza» with its position pin is
- * 165 dp at 16 sp and 135 at 13 (the name 145.3 and 118.1 in Roboto, the pin its size and
- * 4 dp), so at 16 sp the sentence was left 125 dp on his card and 78 on the reference one,
- * under its narrowest column; at 13 it has 151 and 104. Under a 34 sp number a 13 sp place
- * reads as its caption, which is what a place under a number is.
+ * The step is what the far edge costs. Beside the drawing the words have 302 dp on a 398 dp
+ * card and 255 on the reference 340: «Cavenago di Brianza» with its position pin is 165 dp at
+ * 16 sp and 135 at 13 (the name 145.3 and 118.1 in Roboto, the pin its size and 4 dp), so at
+ * 16 sp the sentence was left 125 dp on the wider card and 78 on the reference one, under its
+ * narrowest column; at 13 it has 151 and 104. Under a 34 sp number a 13 sp place reads as its
+ * caption, which is what a place under a number is. (The 398 dp card was taken for the
+ * committente's until 14 dic 2026: read at the device's 2.8125 px/dp his is ~334 × 81 dp, the
+ * reference card's class, with his text at ~84% of the default; PLANNING, «Il telefono del
+ * committente, rimisurato».)
  */
 internal const val NowRowPlaceSp = WidgetType.Label
 

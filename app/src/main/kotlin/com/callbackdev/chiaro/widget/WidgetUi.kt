@@ -727,8 +727,9 @@ fun DayRange(
  *
  * - «Stanotte −1° · domani 8°», the hero's own line (171 dp at 16 sp, 185 at «−12° · −3°"): a
  *   tablet's card, a four-by-one from ~412 dp.
- * - «Notte −1° · domani 8°» (149, 163): a four-by-one from ~380 dp, the committente's 398 among
- *   them, where the long form misses by 1 to 6 dp.
+ * - «Notte −1° · domani 8°» (149, 163): a four-by-one from ~380 dp, where the long form misses by
+ *   1 to 6 dp at 398; and the committente's ~334 dp card, whose text at ~84% of the default
+ *   leaves it 122 dp for a form of 117 (measured on 14 dic 2026, at the limit).
  * - «Stanotte −1°» alone (85, 94): the reference four-by-one (340 dp, 111–132 of column), a
  *   two-by-two. Tonight's low is the evening's figure; tomorrow's high comes back at midnight as
  *   the day's. One figure with its name is clearer than two without.
