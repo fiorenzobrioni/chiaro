@@ -14,6 +14,13 @@ sections are a normal size and live here alone.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The air quality no longer says «0, clean air» when the provider's feed is empty.** For a
+  day in December 2026 Open-Meteo served zeros for the whole of Europe, and Today, the morning
+  summary and the alerts on the air read them as clean air. Chiaro now tells an empty feed from
+  a true zero: with an empty one the air and the pollen are not shown, and a true zero still is.
+
 ## [2.1.0] - 2026-12-15
 
 **The whole night sky to explore, the Aeronautica Militare's levels in Italy, ground frost, and

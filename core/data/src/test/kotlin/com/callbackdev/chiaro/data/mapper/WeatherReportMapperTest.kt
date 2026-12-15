@@ -2,6 +2,7 @@ package com.callbackdev.chiaro.data.mapper
 
 import com.callbackdev.chiaro.data.remote.dto.AirQualityCurrentDto
 import com.callbackdev.chiaro.data.remote.dto.AirQualityHourlyDto
+import com.callbackdev.chiaro.data.remote.dto.AirQualityResponseDto
 import com.callbackdev.chiaro.data.remote.dto.CurrentDto
 import com.callbackdev.chiaro.data.remote.dto.DailyDto
 import com.callbackdev.chiaro.data.remote.dto.ForecastResponseDto
@@ -1288,6 +1289,85 @@ class WeatherReportMapperTest {
     fun `air quality without us aqi maps to null`() {
         val report = map(airQuality = AirQualityCurrentDto(time = "2026-08-13T14:00"))
         assertNull(report.airQuality)
+    }
+
+    // --- the empty feed (15 dic 2026) ---------------------------------------------
+
+    @Test
+    fun `an empty feed is no air and no pollen`() {
+        // Milan, 15 Dec 2026, 13:00, as served while the provider's European runs were
+        // stored empty: every pollutant 0.0, both indices 0. The air was at 74.
+        val empty = AirQualityCurrentDto(
+            time = "2026-12-15T13:00", usAqi = 0, europeanAqi = 0, carbonMonoxide = 0.0
+        )
+        val report = map(airQuality = empty, pollenHours = pollenDay())
+        assertNull(report.airQuality)
+        // The pollens are columns of the same answer: their zeros are the feed's, not the day's.
+        assertNull(report.pollen)
+    }
+
+    @Test
+    fun `the witness is read from the provider's answer as it writes it`() {
+        // The `current` block Open-Meteo answered for Milan on 15 Dec 2026 at 14:00, after the
+        // feed came back, and the same block with the values of the empty runs. A name the
+        // decoder did not match would leave the witness null, and the empty feed believed.
+        fun current(values: String) = Json { ignoreUnknownKeys = true }.decodeFromString(
+            AirQualityResponseDto.serializer(),
+            """{"latitude":45.5,"longitude":9.200001,"timezone":"Europe/Rome",""" +
+                """"current_units":{"time":"iso8601","interval":"seconds","us_aqi":"USAQI",""" +
+                """"european_aqi":"EAQI","carbon_monoxide":"μg/m³"},""" +
+                """"current":{"time":"2026-12-15T14:00","interval":3600,$values}}"""
+        ).current
+        val back = current(""""us_aqi":161,"european_aqi":73,"carbon_monoxide":653.0""")
+        assertEquals(653.0, back.carbonMonoxide!!, 0.0)
+        assertEquals(161, map(airQuality = back).airQuality!!.aqiIndex)
+        val empty = current(""""us_aqi":0,"european_aqi":0,"carbon_monoxide":0.0""")
+        assertEquals(0.0, empty.carbonMonoxide!!, 0.0)
+        assertNull(map(airQuality = empty).airQuality)
+    }
+
+    @Test
+    fun `an empty feed is told in its first day, while the US mean is still coming down`() {
+        // Milan, the hour of 14 Dec 2026, 23:00 UTC, in the empty run as read on the 15th: the
+        // EEA's index at 0 since the run's first hour, the US one, a mean over 24 hours, at 19
+        // on its way down from 136.
+        val firstDay = AirQualityCurrentDto(
+            time = "2026-12-15T00:00", usAqi = 19, europeanAqi = 0, carbonMonoxide = 0.0
+        )
+        assertNull(map(airQuality = firstDay).airQuality)
+    }
+
+    @Test
+    fun `a true zero is printed`() {
+        // An index of 0 beside a carbon monoxide that is there is the air's own 0: the tile
+        // is drawn, with its 0, and the pollen of the same answer with it. 39 µg/m³ is the
+        // lowest the gas was in 39 744 hours of 18 places (Tahiti, McMurdo, Punta Arenas).
+        val clean = AirQualityCurrentDto(
+            time = "2026-08-13T14:00", usAqi = 0, europeanAqi = 0, carbonMonoxide = 39.0
+        )
+        val report = map(airQuality = clean, pollenHours = pollenDay())
+        assertEquals(0, report.airQuality!!.aqiIndex)
+        assertEquals(0, report.airQuality!!.europeanAqi)
+        assertEquals(PollenLevel.NONE, report.pollen!!.grass)
+    }
+
+    @Test
+    fun `a zero with no witness is believed as it is`() {
+        // An answer from before the carbon monoxide was asked for, a cached one: nothing says
+        // the feed was empty, and a 0 that may be true is not taken off the screen.
+        val old = AirQualityCurrentDto(time = "2026-08-13T14:00", usAqi = 0, europeanAqi = 0)
+        assertEquals(0, map(airQuality = old).airQuality!!.aqiIndex)
+    }
+
+    @Test
+    fun `the carbon monoxide at zero hides nothing by itself`() {
+        // One pollutant's column empty and the indices standing: not the empty feed.
+        val partial = AirQualityCurrentDto(
+            time = "2026-08-13T14:00", usAqi = 69, europeanAqi = 51, carbonMonoxide = 0.0
+        )
+        val report = map(airQuality = partial, pollenHours = pollenDay())
+        assertEquals(69, report.airQuality!!.aqiIndex)
+        assertEquals(PollenLevel.NONE, report.pollen!!.grass)
     }
 
     @Test

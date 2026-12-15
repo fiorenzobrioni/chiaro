@@ -355,6 +355,17 @@ says why a value is what it is, not which sister has it too.
   `tools/measurements/probe-<date>.json`. The workflow keeps the last twelve probes in the
   tree (17 Nov 2026); an older one, a file a comment cites by date included, is in the
   history: `git log -- tools/measurements/probe-<date>.json`.
+- **An empty feed is not a zero** (15 Dec 2026, the committente; `PLANNING.md`, «L'aria a zero:
+  il feed vuoto non è uno zero»). From 14 Dec 2026, 11:35 UTC, to 15 Dec, 13:29 UTC, Open-Meteo
+  served 0 for every pollutant of the European air model: two daily runs stored empty, and a
+  stored 0 is a value, not a null. Today printed «0, clean air» over a Milan at 49 to 80 on the
+  EEA's scale. The app tells that 0 from a true one by the **carbon monoxide**, which it asks
+  for only as this witness and never prints: never under 39 µg/m³ in 39 744 hours of 18 places,
+  0.0 everywhere in the empty runs. Carbon monoxide at 0 **with** an index at 0 is no air and
+  no pollen (`WeatherReportMapper.isEmptyFeed`); an index at 0 beside a carbon monoxide that
+  is there is the air's own and is printed. A provider's 0 that a screen would print as good
+  news gets the same question before it gets a tile: what would this field be if the feed were
+  empty, and what tells the two apart.
 - **Free and without a key is a constraint, not a default** (committente, 27 Oct 2026).
   Open-Meteo's non-commercial tier counts calls per IP address and application — 600 a
   minute, 5 000 an hour, 10 000 a day, where a request weighs `variables / 10` beyond ten
@@ -362,7 +373,7 @@ says why a value is what it is, not which sister has it too.
   for the free tier on 18 Oct 2026 (#2219) after the Central-Europe overload of #2220.
   Hence: every request the app sends carries its weight in calls in a comment beside its
   variable list (today: forecast 5.3, witnesses 2.8, air 1 — 9.1 a fetch, measured by
-  the probe; 7.9 until the witnesses' cloud layers came in on 22 Nov 2026 for the sky of
+  the probe, the air at 1 with nine variables since 15 Dec 2026 as with eight; 7.9 until the witnesses' cloud layers came in on 22 Nov 2026 for the sky of
   three models, 7.8 until `cape` on 19 Nov 2026); a new request or variable writes the new sum in `PLANNING.md`; no scheduled
   fetch is pinned to the full hour (the provider drops requests at XX:00 under load). The
   measurement APIs (Ensemble, Historical Forecast, Previous Runs, Single Runs, Satellite

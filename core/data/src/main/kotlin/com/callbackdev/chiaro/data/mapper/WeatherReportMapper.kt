@@ -360,8 +360,11 @@ object WeatherReportMapper {
             )
                 ?: CurrentEstimate.estimate(hourly, precipitation, clock.instantOf(providerNow))
                 ?: error("the current block has a hole in it and the hours cannot stand in"),
-            airQuality = airQuality?.toAirQuality(PlaceRegion.inEurope(city.countryCode)),
-            pollen = pollenHours?.toPollenReport(),
+            // An empty feed is no air and no pollen (15 dic 2026): the pollens are columns of
+            // the same answer, and their zeros would print «None» as the index's printed 0.
+            airQuality = airQuality?.takeUnless { it.isEmptyFeed }
+                ?.toAirQuality(PlaceRegion.inEurope(city.countryCode)),
+            pollen = pollenHours?.takeUnless { airQuality?.isEmptyFeed == true }?.toPollenReport(),
             astronomical = mapAstronomical(city, clock, localTime, fetchedAt),
             hourly = hourly,
             daily = mapDaily(forecast, providerTimes, slotStates, rowStates, clock),
@@ -1057,6 +1060,34 @@ object WeatherReportMapper {
             daylightDuration = day.daylight
         )
     }
+
+    /**
+     * An answer from a run the provider stored empty (15 dic 2026, the committente).
+     *
+     * From 14 Dec 2026, 11:35 UTC, to 15 Dec, 13:29 UTC, Open-Meteo served 0 for every
+     * pollutant of the European air model: the two daily runs had been written empty (each
+     * pollutant's file 267 680 bytes where the days before had 10 to 18 MB), and a stored 0
+     * is a value, not a null. Today printed «0, clean air» over Milan while the air was at
+     * 49 to 80 on the EEA's scale, the morning summary of the 15th said the same, and a
+     * reader's rule on the air read 0.
+     *
+     * **A true 0 must still be printed**, so the index's own 0 decides nothing: what tells
+     * the two apart is a gas that is never absent. In 18 places over 92 days (13 Sep to 13
+     * Dec 2026, 39 744 hours, the cleanest air the provider has among them: Tahiti, McMurdo,
+     * Punta Arenas, Kiruna, Reykjavik) the carbon monoxide was never under 39 µg/m³, and in
+     * the empty runs it was 0.0 everywhere. So the feed is empty when the carbon monoxide
+     * is exactly 0 **and** an index is 0 with it: the EEA's index falls to 0 in the first
+     * hour of an empty run, where the US one, a mean over 24 hours, takes a day to get
+     * there and is by then a mean of real hours and empty ones.
+     *
+     * Where it does not hold: an answer without the carbon monoxide (a cached one from
+     * before 15 Dec 2026) is believed as it is, 0 included; and a run with some pollutants
+     * empty and others not would pass, because the indices would not be 0. In those 39 744
+     * hours neither index was ever 0 (the lowest: 6 and 9), so a true 0 is a case this
+     * rule keeps open and the measurement has not met.
+     */
+    private val AirQualityCurrentDto.isEmptyFeed: Boolean
+        get() = carbonMonoxide == 0.0 && (europeanAqi == 0 || usAqi == 0)
 
     /**
      * [inEurope] picks the scale the place reads (24 set 2026): the EEA's where the place is
