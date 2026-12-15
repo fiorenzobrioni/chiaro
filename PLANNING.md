@@ -879,6 +879,9 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   e la riga sotto «Massima … · minima …» o la sera «Stanotte … · domani …»; col testo al 130% una
   parola lunga che manda la percepita su una riga sua; il nastro trascinato, dove la percepita si fa
   da parte e niente si sposta; TalkBack.
+- [ ] **L'aria del riepilogo, sul telefono** (qui sotto, «La review del README contro l'app, e l'aria
+  del riepilogo», 15 dic 2026): il riepilogo del mattino di un luogo in Europa dice dell'aria lo
+  stesso numero del riquadro di Oggi, con la stessa frase.
 - [ ] **Il gelo senza l'ora, sul telefono** (qui sotto, «Il gelo senza l'ora della minima», 13 dic
   2026): una sera di gelo, «Gelo stanotte, minima …» dal picco e «Gelo stanotte» dal tramonto; dopo
   mezzanotte con l'aria sopra zero «Gelo stamattina»; il riassunto della sera con «Stanotte minima … ·
@@ -2260,3 +2263,105 @@ scheda dei quarti né una burrasca, e il suo primo giorno di pioggia è lo stess
 
 **Resta.** L'archivio di questo registro, dopo (il committente). Le prove sul telefono sono nelle
 caselle di «Aperto» («La frase dopo la review…», «La pioggia delle prossime due ore…»), aggiornate.
+
+## La review del README contro l'app, e l'aria del riepilogo (committente, 15 dic 2026)
+
+**La richiesta.** «Fai una review del README.md (con lo stato attuale dell'app)», poi: «Applica tutte
+le correzioni. Anche quelle che richiedono una mia decisione: in questo caso dimmi il tuo consiglio».
+
+**Come è stata fatta.** Ogni affermazione del README controllata contro quello che dice: il catalogo
+delle versioni, le stringhe inglesi, il motore, i workflow, il CHANGELOG e questo piano; le sedici
+immagini guardate una per una contro il loro testo alternativo. Sul ramo `claude/readme-review`.
+
+### Che cosa non reggeva
+
+- **Il badge di Kotlin diceva 2.2**: il catalogo ha 2.4.21, e «Tech stack» nello stesso file diceva
+  già 2.4.
+- **L'introduzione prometteva ancora «what changed in the forecast since the last look»**: la sezione
+  è uscita dall'app il 23 nov 2026 (archivio 17, ««Cosa è cambiato» esce dall'app»).
+- **La roadmap aveva una voce sola, MeteoAlarm per il resto d'Europa**, scritta come cosa in arrivo:
+  è in «Da decidere: se e quando» dal 16 nov 2026, e la trasmissione di Gadgetbridge, che sta nella
+  stessa lista, non c'era. Con il feed italiano di MeteoAlarm letto dal 4 dic 2026 come livelli
+  dell'Aeronautica, «behind the same warning model» era anche ambigua.
+- **La pagina descrive `main`, il pulsante scarica la 2.0.0** del 2 nov 2026: chi scarica non trova
+  l'esploratore del cielo, i livelli dell'Aeronautica, le finiture e il settimo colore dei widget, le
+  icone di Chiaro, la brina, e trova «Cosa è cambiato» e lo stile delle icone. `[Unreleased]` ha
+  passato le 600 righe.
+- **Mancava il nastro trascinato** (dal 23 nov 2026 anche indietro), la cosa più visibile entrata su
+  Oggi dopo la 2.0.0; e l'introduzione nominava il bollettino senza i livelli dell'Aeronautica.
+- **Cinque testi alternativi indietro sulle loro immagini**: `today-day.png` diceva «your Bike and
+  Run alerts where they hold» e l'immagine ha solo Run (Bike è «Not right now»); `today-now`,
+  `today-night` e `today-foldable`, ridisegnate il 14 dic 2026 con la percepita accanto alla parola
+  del cielo, non la dicevano; `settings.png` diceva «the typeface and the icons», un resto di quando
+  lo stile delle icone si sceglieva.
+- **L'albero del progetto senza `docs/`**, e `tools/` senza le sonde e le misure.
+- **`CLAUDE.md` nominava `widget-day-arc.png`**: il file è `widget-window.png`.
+- **Due immagini del README si contraddicevano, ed era l'app**: `today-details.png` dice «Air quality
+  47», `notification-summary.png` diceva «Air quality 71», la stessa Milano alla stessa ora. Il
+  riquadro di Oggi legge dal 24 set 2026 l'indice del luogo (`AirQuality.shownIndex`, l'europeo in
+  Europa; archivio 04, «Indice europeo solo per codice di paese»); il riepilogo del mattino era
+  rimasto all'indice americano (`aqiIndex`) con la sua frase sulla scala americana. Con questi due
+  numeri la frase era la stessa («Fine for being outside»); con un europeo di 70 e un americano di 90
+  il riquadro dice la frase di «sensitive» e la notifica diceva quella di «moderate».
+
+### Fatto
+
+- **`AlertNotifier.dayDetails`**: la riga dell'aria dice `shownIndex` con `WeatherText.airMeaning`, il
+  numero e la frase del riquadro. È l'unico posto, fuori dalle regole, che leggeva `aqiIndex`: il
+  riepilogo della sera e i widget non dicono l'aria.
+- **`README.md`**: il badge; l'introduzione senza «what changed», con i livelli dell'Aeronautica; una
+  riga sotto il pulsante del download; la voce di Oggi con il nastro trascinato e quella delle
+  prossime ore con che cosa tiene il resto della giornata (i momenti di luce, gli avvisi che valgono,
+  la finestra dell'arcobaleno); la roadmap riscritta; i cinque testi alternativi; l'albero.
+- **`notification-summary.png` ridisegnata**: ora dice «Air quality 47», come il riquadro.
+- **`CLAUDE.md`**: il nome dell'immagine dei widget. **`CHANGELOG.md`**: la riga dell'aria fra i
+  «Fixed» di `[Unreleased]`.
+
+### Le decisioni che erano del committente, e il consiglio dato
+
+Ha chiesto di applicarle tutte con il consiglio: quello che segue è stato fatto così, e ognuna si
+cambia con una riga.
+
+1. **Il download indietro sulla pagina.** Il consiglio è rilasciare: sei settimane e seicento righe
+   di `[Unreleased]` sono una versione, e l'archivio di questo registro aspetta già un rilascio o il
+   suo via. Il rilascio non è stato fatto qui (un tag pubblica un APK firmato: è del committente).
+   Fatta invece la riga sotto il pulsante: «This page follows `main`, so between two releases it can
+   be ahead of the download», con il rimando a `[Unreleased]`. È scritta per essere vera sempre, il
+   giorno del rilascio compreso: non è una riga da ricordarsi di togliere.
+2. **La roadmap.** «Nothing is scheduled. Two things are being considered, with no date»: gli avvisi
+   ufficiali fuori dall'Italia e la trasmissione di Gadgetbridge (issue #72), come stanno in «Da
+   decidere: se e quando». Non «undecided» in chiaro: l'issue #72 dice ancora che si farà, senza
+   data, e «considered, with no date» è vero nelle due letture. VISION §10 non è stata toccata: è la
+   lista delle fasi come furono pianificate, e la Fase 12 lì resta scritta com'era.
+3. **La frase sulla luna tolta dall'introduzione** («The moon keeps a strip of its own… is not the
+   one in the sky»). È una regola del disegno, non una cosa che chi arriva deve sapere per prima, e
+   sta scritta dove serve, in DESIGN §3.9 («Three frames, on purpose»). L'introduzione dice ancora
+   «the moon with its true phase and tilt», che è vero.
+4. **Le regole sull'aria non sono state toccate.** `current.aqi_index` resta l'indice americano e
+   `current.aqi_eu_index` l'europeo, per la decisione del 24 set 2026 (archivio 04: «Le regole su
+   `current.aqi_index` non cambiano significato»): sono due variabili con due nomi, non un numero che
+   cambia scala. Confermata.
+
+### Come è stato verificato
+
+Sulla macchina del committente, con il JDK di Android Studio. `AlertNotifierTest` (38 test, uno nuovo)
+e `NotificationFitRenderTest` (`:app:testDebugRenderUnitTest`, 8 test) verdi: la riga dell'aria
+entra come prima nelle larghezze misurate. `notification-summary.png` ridisegnata con
+`--tests "*ReadmeScreenshots.notificationSummary" -PupdateScreenshots` e guardata; confrontata punto
+per punto con quella di prima, cambia solo il rettangolo del numero nelle due schede (x 258–289),
+«71» diventato «47». La suite intera di `:app` (`:app:testDebugUnitTest`): 1 524 test, 16 saltati
+(le immagini del README), uno caduto, `TonightStageTest` («the Explore pill hands over…»), con
+«Compose did not get idle after 1 attempts in 60 SECONDS» dentro una corsa da 23 minuti: un test del
+Cielo che questo cambio non tocca. Rilanciata da sola, la classe passa (9 test,
+nessuno caduto, 247 secondi): i suoi test sono lenti qui e quello è andato oltre il minuto sotto il
+carico della suite; non è stato cercato oltre. Lint e i moduli `:core` non sono stati
+lanciati: nessun file loro è cambiato. Il README non ha lineette lunghe né medie (contate: zero).
+
+### Dove sta scritto
+
+`AlertNotifier.kt` (`dayDetails`), `AlertNotifierTest` («the air is said on the scale the place
+reads»: un luogo europeo legge 70 con la frase della scala europea, lo stesso report senza scala 90
+con quella americana), `README.md`, `docs/screenshots/notification-summary.png`, `CLAUDE.md`,
+`CHANGELOG.md`. STATES, DESIGN e VISION non cambiano: nessuna regola del motore e nessun disegno.
+
+**Resta.** La decisione sul rilascio. Una casella in «Aperto» per il riepilogo sul telefono.

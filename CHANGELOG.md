@@ -484,6 +484,10 @@ sections are a normal size and live here alone.
 
 ### Fixed
 
+- **The summary's air quality is the number Today shows.** In Europe the morning summary
+  printed the American index while Today's tile printed the European one: «Air quality 71» in
+  the notification and 47 on the tile, for the same place at the same hour. The summary now
+  says the index the place reads, with the line that goes with it on that scale.
 - **A widget one row high no longer cuts its sentence for the day's high and low.** On a
   four-by-one with the high and low turned on, a sentence that needed three lines was cut on
   its second: «Umbrella tomorrow from 2…», the hour gone. The sentence now gets the lines it

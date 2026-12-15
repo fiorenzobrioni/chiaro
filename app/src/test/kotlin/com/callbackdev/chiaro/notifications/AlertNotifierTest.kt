@@ -9,6 +9,8 @@ import com.callbackdev.chiaro.domain.Alert
 import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.AlertKind
 import com.callbackdev.chiaro.domain.DayPart
+import com.callbackdev.chiaro.domain.model.AirQuality
+import com.callbackdev.chiaro.domain.model.AqiScale
 import com.callbackdev.chiaro.domain.model.Coordinates
 import com.callbackdev.chiaro.domain.model.DailyForecast
 import com.callbackdev.chiaro.domain.model.HourlyForecast
@@ -611,6 +613,21 @@ class AlertNotifierTest {
         post(daily, six)
         assertTrue(expanded(), expanded().lines().any { it.startsWith("Sunrise ") && it.contains(", sunset ") })
         assertFalse(expanded(), expanded().contains("than yesterday"))
+    }
+
+    /** The air's line is the tile's: the index the place reads, with its line on that scale
+     * (15 dic 2026). Until then it was the US index everywhere, and a place in Europe read
+     * one number here and another on Today at the same hour. */
+    @Test
+    fun `the air is said on the scale the place reads`() {
+        val morning = morningOf(report())
+        post(summary, morning.copy(airQuality = AirQuality(aqiIndex = 90, europeanAqi = 70, scale = AqiScale.EUROPEAN)))
+        val european = expanded().lines().single { it.startsWith("Air quality ") }
+        assertEquals("Air quality 70 · " + context.getString(R.string.aqi_meaning_sensitive), european)
+
+        post(summary, morning.copy(airQuality = AirQuality(aqiIndex = 90, europeanAqi = 70)))
+        val us = expanded().lines().single { it.startsWith("Air quality ") }
+        assertEquals("Air quality 90 · " + context.getString(R.string.aqi_meaning_moderate), us)
     }
 
     /** When the day's sentence already says the umbrella's hour, the rain line is not
