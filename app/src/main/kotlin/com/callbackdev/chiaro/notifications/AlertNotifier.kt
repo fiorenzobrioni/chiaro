@@ -855,10 +855,13 @@ object AlertNotifier {
             }
         }
         report.airQuality?.let { air ->
-            val meaning = context.getString(WeatherText.aqiMeaning(air.aqiIndex))
+            // The index the place reads, and its line on that scale: the number of Today's
+            // tile (15 dic 2026). Until then this printed the US index everywhere, and a
+            // place in Europe read 71 here and 47 on the tile at the same hour.
+            val meaning = context.getString(WeatherText.airMeaning(air))
             line(
-                context.getString(R.string.notif_detail_air, air.aqiIndex, meaning),
-                context.getString(R.string.notif_detail_air_short, air.aqiIndex, meaning)
+                context.getString(R.string.notif_detail_air, air.shownIndex, meaning),
+                context.getString(R.string.notif_detail_air_short, air.shownIndex, meaning)
             )
         }
     }

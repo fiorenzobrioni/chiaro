@@ -190,7 +190,7 @@ ordinary run rewrites an image. Standing rules (committente, 25 set 2026):
 - **Re-record the data** (`python3 tools/record_readme_data.py`) only when the recording no
   longer holds what a screen needs (a new field the old response does not have); a
   re-recording changes every picture, so it is a change of its own.
-- The widgets are drawn too (`widgets.png`, `widget-day-arc.png`): Glance composes each
+- The widgets are drawn too (`widgets.png`, `widget-window.png`): Glance composes each
   one into the `RemoteViews` a launcher receives, applied to a real view and drawn through
   the GPU pipeline so the outline-rounded corners come out round. A widget change
   regenerates them like a screen change does.

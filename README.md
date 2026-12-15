@@ -12,11 +12,14 @@ Free, no account, no ads, no tracking, no API key.
 ![CI](https://img.shields.io/github/actions/workflow/status/fiorenzobrioni/chiaro/android-ci.yml?branch=main&label=CI&labelColor=FCFAF6&color=2E6B3E)
 ![License](https://img.shields.io/badge/license-GPL--3.0-007DB6?labelColor=FCFAF6)
 ![minSdk](https://img.shields.io/badge/minSdk-33-70569C?labelColor=FCFAF6)
-![Kotlin](https://img.shields.io/badge/Kotlin-2.2-F1A000?labelColor=FCFAF6)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4-F1A000?labelColor=FCFAF6)
 ![Compose](https://img.shields.io/badge/UI-Compose%20Material%203-007DB6?labelColor=FCFAF6)
 ![API key](https://img.shields.io/badge/API%20key-none%20needed-2E6B3E?labelColor=FCFAF6)
 
 [**⬇️ Download the latest release**](https://github.com/fiorenzobrioni/chiaro/releases/latest)
+
+<sub>This page follows `main`, so between two releases it can be ahead of the download.
+What is waiting for the next one is under "Unreleased" in [CHANGELOG.md](./CHANGELOG.md).</sub>
 
 </div>
 
@@ -25,31 +28,30 @@ Free, no account, no ads, no tracking, no API key.
 Chiaro answers the question people actually have: is it worth going outside, and when. It
 opens on a computed sky and one sentence ("Umbrella around 17:00, until about 19:00"), with
 the numbers underneath, and every number says what to do with it: UV 8 is "burns in about 15
-minutes, cover up", not an 8. At night the sky is the real one: the stars in front of you facing
-south (north, south of the equator), drawn where they stand, the Milky Way where it crosses, as faint
-as the moon leaves it, and the moon with its true phase and tilt. The moon keeps a strip of its own, between the place name and the big number, so its
-distance from a star on the screen is not the one in the sky.
+minutes, cover up", not an 8. At night the sky is the real one: the stars in front of you
+facing south (north, south of the equator), drawn where they stand, the Milky Way where it
+crosses, as faint as the moon leaves it, and the moon with its true phase and tilt.
 
 Around the forecast: an agenda of the sky (golden hour, dark window, moon, planets, meteor
-peaks) with a verdict on each moment, the whole night sky to explore with a finger, what
-changed in the forecast since the last look, alerts you write yourself, and in Italy the
-official Protezione Civile bulletin. It works offline with the last data it
-fetched, and says how old that data is.
+peaks) with a verdict on each moment, the whole night sky to explore with a finger, alerts
+you write yourself, and in Italy the official Protezione Civile bulletin, with the
+Aeronautica Militare's levels for the region under it. It works offline with the last data
+it fetched, and says how old that data is.
 
 ## Screenshots
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/screenshots/today-now.png" width="200" alt="The sky canvas, a morning sky under a high veil drawn with its clouds, with the temperature, the condition High cloud, the day's high and low, the sentence on how the day turns (partly cloudy in the evening, high of 10 degrees around 14:00) and the daylight ribbon, then the next hours on a card of their own and the start of the rest of the day"><br><sub><b>Today</b>: the sky, then the numbers</sub></td>
-    <td align="center" width="25%"><img src="docs/screenshots/today-day.png" width="200" alt="The rest of the day as a list of rows: your Bike and Run alerts where they hold, the evening golden hour until sunset with its verdict So-so at 38% cloud, the blue hour So-so under high cloud, and full darkness with the moon up all night"><br><sub><b>The rest of the day</b>, with a verdict on each moment</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/today-now.png" width="200" alt="The sky canvas, a morning sky under a high veil drawn with its clouds, with the temperature, the condition High cloud and what the air feels like beside it, the day's high and low, the sentence on how the day turns (partly cloudy in the evening, high of 10 degrees around 14:00) and the daylight ribbon, then the next hours on a card of their own and the start of the rest of the day"><br><sub><b>Today</b>: the sky, then the numbers</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/today-day.png" width="200" alt="The rest of the day as a list of rows: your Run alert, which holds right now, the evening golden hour until sunset with its verdict So-so at 38% cloud, the blue hour So-so under high cloud, and full darkness with the moon up all night"><br><sub><b>The rest of the day</b>, with a verdict on each moment</sub></td>
     <td align="center" width="25%"><img src="docs/screenshots/today-week.png" width="200" alt="The week on one shared temperature scale, each day a row with its temperature bar and a mark that says it opens, and tomorrow open inside its own row: its ribbon of light and sky under the bar with the evening's rain marked, its sentence, partly cloudy in the morning, overcast from the afternoon, light rain in the evening, then its millimetres, its snow line and its hours"><br><sub><b>The week</b>, on one temperature scale</sub></td>
     <td align="center" width="25%"><img src="docs/screenshots/today-details.png" width="200" alt="The details grid: rain today, UV, wind, clouds, humidity, pressure, air quality and pollen, each with the line that says what to do with it, and at the foot the hour of the update and where the data come from, the clouds from several models"><br><sub><b>Details</b>: every number with its meaning</sub></td>
   </tr>
 </table>
 
-<p align="center"><img src="docs/screenshots/today-night.png" width="384" alt="Today at 19:00 in the dark theme: a night of broken cloud over Milan, the moon a day before full low among the clouds, then 7 degrees, Mostly clear, tonight's low and tomorrow's high (the day's high and low are behind it by then), the line that says it is estimated from the forecast, the sentence about tomorrow and the daylight ribbon with its dot past sunset"><br><sub><b>At night</b>: the stars that are there, the moon as it looks</sub></p>
+<p align="center"><img src="docs/screenshots/today-night.png" width="384" alt="Today at 19:00 in the dark theme: a night of broken cloud over Milan, the moon a day before full low among the clouds, then 7 degrees, Mostly clear and what the air feels like, tonight's low and tomorrow's high (the day's high and low are behind it by then), the line that says it is estimated from the forecast, the sentence about tomorrow and the daylight ribbon with its dot past sunset"><br><sub><b>At night</b>: the stars that are there, the moon as it looks</sub></p>
 
-<p align="center"><img src="docs/screenshots/today-foldable.png" width="520" alt="Today on an open foldable: the tabs on a rail at the left, the veiled sky across the whole page with the temperature, the day's high and low, its sentence and the daylight ribbon over the left half, then two panes under it, the next hours and the rest of the day on the left, the week on the right"><br><sub><b>On a foldable or a tablet</b>: the sky across the page, today on the left, the week on the right</sub></p>
+<p align="center"><img src="docs/screenshots/today-foldable.png" width="520" alt="Today on an open foldable: the tabs on a rail at the left, the veiled sky across the whole page with the temperature, the sky's word and what the air feels like, the day's high and low, its sentence and the daylight ribbon over the left half, then two panes under it, the next hours and the rest of the day on the left, the week on the right"><br><sub><b>On a foldable or a tablet</b>: the sky across the page, today on the left, the week on the right</sub></p>
 
 <table>
   <tr>
@@ -63,7 +65,7 @@ fetched, and says how old that data is.
     <td align="center"><img src="docs/screenshots/guide.png" width="250" alt="The guide: a tour of the three screens, what each one answers and what it cannot say out loud"><br><sub><b>The guide</b>, in the app</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/settings.png" width="250" alt="Settings, at Appearance: a live preview of the sky, the typeface and the icons above the theme, the palette and the typeface rows"><br><sub><b>Appearance</b>, with a live preview</sub></td>
+    <td align="center"><img src="docs/screenshots/settings.png" width="250" alt="Settings, at Appearance: a live preview of the sky with a temperature and its word, an icon, a verdict and a scale, above the rows of the theme, the palette and the typeface and the switches for the animated sky and the wallpaper's colours"><br><sub><b>Appearance</b>, with a live preview</sub></td>
     <td align="center"><img src="docs/screenshots/widgets.png" width="250" alt="Widgets: At a glance on one row, In words, The window by day with the veiled sky of the hour and the next moment of light, and At a glance two rows tall with the next hours"><br><sub><b>Widgets</b>: At a glance, In words, The window, the next hours</sub></td>
     <td align="center"><img src="docs/screenshots/widget-window.png" width="250" alt="The window widget: at night over Milan, the moon a day before full with its glow and the stars where they stand, the place, the age of the data where the compass and the hour of the sky would stand, and tonight's sentence at its foot; and by day, taller, the veiled sky with the moments you follow and their verdicts under it"><br><sub><b>The window</b>: the sky of this hour, the moments you follow</sub></td>
   </tr>
@@ -77,9 +79,9 @@ and the launcher are not in the pictures. The command that redraws them is in [B
 
 ## Features
 
-- 🌤️ **Today**: a sky computed from the sun, the clouds and the moon, and one sentence on what is coming (the umbrella's hour, a storm, the ground frost of a clear, calm night).
+- 🌤️ **Today**: a sky computed from the sun, the clouds and the moon, and one sentence on what is coming (the umbrella's hour, a storm, the ground frost of a clear, calm night). Drag the ribbon under the temperature and the sky, the number and the word become that hour's.
 - ☔ **The next two hours**: in northern Italy, the Alps, Germany and the United States, rain and snow a quarter of an hour at a time, and a sentence that says whether it may start within the hour or around what time, and whether it may stop.
-- 🕐 **The next hours**: temperature as a curve, chance of rain, and the rest of the day as one timeline.
+- 🕐 **The next hours**: temperature as a curve and the chance of rain. Under them, the rest of the day as one timeline: the moments of light, your alerts that hold, and the window a rainbow could stand in when the sun is low and rain is likely.
 - 📅 **The week**: seven days on one temperature scale. Open a day for its ribbon of light and sky, its shape in one sentence, then its hours.
 - 🔢 **Details**: UV, wind, clouds, air quality, pollen, each with the line that says what to do with it.
 - 🌅 **Sky**: tonight's sky with its verdict and the night as a ribbon to drag, the moments ahead with a compass for where to look, and a catalog of 62, all computed on the phone.
@@ -151,8 +153,12 @@ are in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Roadmap
 
-- **MeteoAlarm** for the rest of Europe, behind the same warning model; the Protezione Civile
-  keeps precedence in Italy.
+Nothing is scheduled. Two things are being considered, with no date:
+
+- **Official warnings outside Italy**, from MeteoAlarm. In Italy the alert stays the
+  Protezione Civile's.
+- **Chiaro's weather for other apps**, through the weather broadcast Gadgetbridge listens to,
+  off by default ([#72](https://github.com/fiorenzobrioni/chiaro/issues/72)).
 
 Out of scope on purpose: radar and satellite imagery, tides, aurora, Wear OS, a second
 provider. The plan, with every decision and its reason, is in [PLANNING.md](./PLANNING.md) (the closed periods in [docs/planning](./docs/planning/README.md)).
@@ -212,7 +218,9 @@ chiaro/
 │   ├── domain/             # pure Kotlin: states, alerts, rules, astronomy, the weather model
 │   ├── data/               # Open-Meteo client, mapper, Room, DataStore
 │   └── sync/               # the one periodic job
-├── tools/                  # icon drawing, palette generators, README data recorder
+├── docs/                   # STATES.md, the closed periods of the plan, the README screenshots
+├── tools/                  # icon drawing, palette generators, the provider's probes, the
+│                           # measurements against observations, the README data recorder
 ├── licenses/               # what ships inside the APK and is not ours
 └── keystore/               # the shared debug key (deliberately committed)
 ```
