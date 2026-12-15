@@ -30,10 +30,29 @@
     <string name="headline_severe_snow">Heavy snow around %1$s</string>
     <string name="headline_severe_wind">Gusts up to %1$s around %2$s</string>
     <string name="headline_severe_wind_bare">Strong gusts around %1$s</string>
+    <!-- A storm hour with no measurable rain (1095, 13 Dec 2026): the hour's own word, as its icon
+         and the notification say it, never «Thunderstorm», which is a certainty. -->
+    <string name="headline_severe_thunder_possible">Thunderstorms possible around %1$s</string>
+    <!-- The hazard already under way, the one the hero shows (13 Dec 2026): when it ends, not when
+         it arrives. The hazard's name, then the end («until about …») or, when the twelve-hour
+         window does not see one, where the window ends («until at least …»). -->
+    <string name="headline_severe_now_thunder">Thunderstorm</string>
+    <string name="headline_severe_now_thunder_possible">Thunderstorms possible</string>
+    <string name="headline_severe_now_ice">Freezing rain</string>
+    <string name="headline_severe_now_rain">Heavy rain</string>
+    <string name="headline_severe_now_snow">Heavy snow</string>
+    <string name="headline_severe_until">%1$s until about %2$s</string>
+    <string name="headline_severe_until_at_least">%1$s until at least %2$s</string>
+    <string name="headline_severe_wind_until">Gusts up to %1$s, easing around %2$s</string>
+    <string name="headline_severe_wind_until_at_least">Gusts up to %1$s, still at %2$s</string>
+    <!-- A gale under way that another hazard takes over before its gusts ease (14 Dec 2026): the
+         gusts, then that hazard's arrival. %2$s is its sentence, first letter lowered
+         ("thunderstorm around 16:00"). -->
+    <string name="headline_severe_wind_then">Gusts up to %1$s, %2$s</string>
     <string name="headline_wet_soon">Umbrella around %1$s</string>
-    <string name="headline_wet_soon_clearing">Umbrella around %1$s, clearing after %2$s</string>
+    <string name="headline_wet_soon_clearing">Umbrella around %1$s, until about %2$s</string>
     <string name="headline_snow_soon">Snow around %1$s</string>
-    <string name="headline_snow_soon_clearing">Snow around %1$s, clearing after %2$s</string>
+    <string name="headline_snow_soon_clearing">Snow around %1$s, until about %2$s</string>
     <string name="headline_wet_now_stopping">Rain should stop around %1$s</string>
     <string name="headline_wet_now">Rain for the rest of the day</string>
     <string name="headline_snow_now_stopping">Snow should stop around %1$s</string>
@@ -45,49 +64,86 @@
     <!-- Already brief in English; Italian shortens «della giornata» to «del giorno». -->
     <string name="headline_wet_now_brief">Rain for the rest of the day</string>
     <string name="headline_snow_now_brief">Snow for the rest of the day</string>
+    <!-- The rest of the day only when the window reaches midnight (13 Dec 2026); a window that ends
+         tomorrow with the rain still falling says where it ends. -->
+    <string name="headline_wet_now_at_least">Rain until at least %1$s</string>
+    <string name="headline_snow_now_at_least">Snow until at least %1$s</string>
+    <string name="headline_mixed_now_at_least">Rain and snow until at least %1$s</string>
+    <!-- What falls changes before it stops (13 Dec 2026): the rain that turns to snow. The name of
+         what comes, then the hour; under the hero, which says what falls now. -->
+    <string name="headline_falling_rain">Rain</string>
+    <string name="headline_falling_snow">Snow</string>
+    <string name="headline_falling_mixed">Rain and snow</string>
+    <string name="headline_now_turns">%1$s from %2$s</string>
+    <string name="headline_now_turns_stopping">%1$s from %2$s, until about %3$s</string>
+    <string name="headline_now_turns_at_least">%1$s from %2$s, until at least %3$s</string>
+    <string name="headline_soon_turns">%1$s, then %2$s from %3$s</string>
+    <string name="headline_soon_turns_brief">%1$s, then %2$s</string>
     <!-- The sentence looks ahead (9 set 2026): rain possible today, rain likely tomorrow,
          frost tonight, fog on the way, a strong wind now. Tomorrow from the day's peak
          (9 Dec 2026). -->
     <string name="headline_wet_maybe">Rain possible around %1$s</string>
     <string name="headline_snow_maybe">Snow possible around %1$s</string>
-    <string name="headline_wet_tomorrow">Umbrella tomorrow from %1$s</string>
-    <string name="headline_snow_tomorrow">Snow tomorrow from %1$s</string>
+    <string name="headline_wet_tomorrow">Umbrella tomorrow %1$s</string>
+    <string name="headline_snow_tomorrow">Snow tomorrow %1$s</string>
     <!-- Rain and snow together (25 set 2026): the state engine writes it, and the
          sentence said rain alone. -->
     <string name="headline_mixed_soon">Rain and snow around %1$s</string>
-    <string name="headline_mixed_soon_clearing">Rain and snow around %1$s, clearing after %2$s</string>
+    <string name="headline_mixed_soon_clearing">Rain and snow around %1$s, until about %2$s</string>
     <string name="headline_mixed_now_stopping">Rain and snow should stop around %1$s</string>
     <string name="headline_mixed_now">Rain and snow for the rest of the day</string>
     <string name="headline_mixed_now_stopping_brief">Rain and snow until about %1$s</string>
     <string name="headline_mixed_now_brief">Rain and snow for the rest of the day</string>
     <string name="headline_mixed_maybe">Rain and snow possible around %1$s</string>
-    <string name="headline_mixed_tomorrow">Rain and snow tomorrow from %1$s</string>
-    <!-- The frost (9 Dec 2026): until the day's peak the night the reader is in, with no word
-         for its night; past the peak the night ahead, «tonight», with its low and the low's
-         hour, or the hour alone from sunset, when the hero prints the low already. The hour is
-         the low's, never the one the frost starts at, and since 10 Dec 2026 the words say so
-         in every form: «Frost around 06:00» read as a start. A front's low past the hour after
-         the dawn is tomorrow morning's, always with its number. -->
-    <string name="headline_frost">Frost, hardest around %1$s</string>
-    <string name="headline_frost_morning">Frost tomorrow morning, low of %1$s around %2$s</string>
-    <string name="headline_frost_morning_brief">Frost tomorrow morning, %1$s</string>
-    <string name="headline_frost_tonight">Frost tonight, low of %1$s around %2$s</string>
-    <string name="headline_frost_tonight_hardest">Frost tonight, hardest around %1$s</string>
-    <string name="headline_frost_tonight_brief">Frost tonight, %1$s</string>
+    <string name="headline_mixed_tomorrow">Rain and snow tomorrow %1$s</string>
+    <!-- Tomorrow by the part of the day, the night ahead by the hour (13 Dec 2026): the hour of a rain
+         is right 65% of the time a day ahead, under two thirds; the part 78%. %1$s is the part («in
+         the afternoon»). The night before six is «tonight», said in the evening, and keeps the hour. -->
+    <string name="headline_wet_tonight">Umbrella tonight from %1$s</string>
+    <string name="headline_snow_tonight">Snow tonight from %1$s</string>
+    <string name="headline_mixed_tonight">Rain and snow tonight from %1$s</string>
+    <!-- The day's possible storm in the umbrella's part of the day (13 Dec 2026), before the end and
+         the change: the more dangerous half of the afternoon. -->
+    <string name="headline_soon_storm">%1$s, a chance of thunderstorms</string>
+    <string name="headline_soon_storm_brief">%1$s, chance of storms</string>
+    <!-- The frost (9 Dec 2026): until the day's peak the night the reader is in, «this morning»;
+         past the peak the night ahead, «tonight», with its low, or without it from sunset, when the
+         hero prints the low already. A front's low past the hour after the dawn is tomorrow
+         morning's, always with its number. Without the low's hour since 13 Dec 2026 (the
+         committente): measured, a day ahead it is right within an hour 26% of the time in the Po
+         valley. -->
+    <string name="headline_frost">Frost this morning</string>
+    <string name="headline_frost_morning">Frost tomorrow morning, low of %1$s</string>
+    <string name="headline_frost_morning_brief">Frost tomorrow morning, low of %1$s</string>
+    <string name="headline_frost_morning_bare">Frost tomorrow morning</string>
+    <string name="headline_frost_tonight">Frost tonight, low of %1$s</string>
+    <string name="headline_frost_tonight_hardest">Frost tonight</string>
+    <string name="headline_frost_tonight_brief">Frost tonight, low of %1$s</string>
     <!-- The heat (14.6, 27 Oct 2026): ahead of it, the day's peak feels-like and its hour; in
          it, when it lets up, with the peak while it is still to come; tomorrow's as the last
          rung. The brief register keeps the hour and drops the peak clause. -->
     <string name="headline_heat">Heat: feels like %1$s around %2$s</string>
-    <string name="headline_heat_brief">Heat, %1$s around %2$s</string>
+    <string name="headline_heat_brief">Heat, feels like %1$s around %2$s</string>
+    <string name="headline_heat_bare">Heat around %1$s</string>
     <string name="headline_heat_until_peak">Heat until %1$s, peak %2$s around %3$s</string>
     <string name="headline_heat_until">Heat until %1$s</string>
     <string name="headline_heat_all_day">Heat for the rest of the day</string>
     <string name="headline_heat_all_day_brief">Heat all day</string>
     <string name="headline_heat_tomorrow">Heat tomorrow: feels like %1$s around %2$s</string>
-    <string name="headline_heat_tomorrow_brief">Heat tomorrow, %1$s</string>
-    <string name="headline_fog">Fog around %1$s</string>
+    <string name="headline_heat_tomorrow_brief">Heat tomorrow, feels like %1$s</string>
+    <string name="headline_heat_tomorrow_bare">Heat tomorrow</string>
+    <string name="headline_fog">Fog %1$s</string>
     <!-- Fog on the way at 0 °C or under, the state engine's freezing fog (12 Dec 2026): since that day fog comes before the night's frost in the sentence, and a freezing one keeps the frost said in its own words. -->
-    <string name="headline_fog_freezing">Freezing fog around %1$s</string>
+    <string name="headline_fog_freezing">Freezing fog %1$s</string>
+    <!-- When, for the fog on the way (13 Dec 2026): the part of the day, never the hour. Measured on
+         the archive, the optimistic bound: when it comes, the hour within one is right 38% of the
+         time in the Po valley, the part 65%. -->
+    <string name="headline_when_tonight">tonight</string>
+    <string name="headline_when_this_morning">this morning</string>
+    <string name="headline_when_this_afternoon">this afternoon</string>
+    <string name="headline_when_this_evening">this evening</string>
+    <string name="headline_when_tomorrow_morning">tomorrow morning</string>
+    <string name="headline_when_tomorrow_afternoon">tomorrow afternoon</string>
     <!-- The day's possible storm (Fase 17.5): the cards' brief form, one part of the day or «today». Never «Thunderstorms possible», which is the word of a storm-coded hour (1095). «Storms» and not «thunderstorms», as the full clause has it, because this form exists to fit one line: «Chance of thunderstorms in the afternoon.» is 264 dp at 14 sp, over the 247 dp a 360 dp phone's notification gives a line; «Chance of storms…» is 216, the Italian 223 (20 nov 2026). -->
     <string name="headline_storm_brief">Chance of storms %1$s</string>
     <string name="headline_storm_brief_today">Chance of storms today</string>
@@ -95,6 +151,10 @@
     <string name="headline_wind_brief">Wind up to %1$s</string>
     <string name="headline_wind_later">Strong wind around %2$s, up to %1$s</string>
     <string name="headline_wind_later_brief">Wind around %2$s, up to %1$s</string>
+    <!-- Only the gusts at the bar, the steady wind under it (13 Dec 2026): «Gusts», never «Strong
+         wind» of a wind the hours do not have; the gale's shape, in both registers. -->
+    <string name="headline_gusts">Gusts up to %1$s</string>
+    <string name="headline_gusts_later">Gusts up to %1$s around %2$s</string>
     <string name="headline_next_rain">Next rain %1$s</string>
     <string name="headline_next_snow">Next snow %1$s</string>
     <string name="headline_next_mixed">Next rain and snow %1$s</string>
@@ -181,24 +241,19 @@
     <string name="nowcast_noun_mixed_light">Light rain and snow</string>
     <string name="nowcast_noun_mixed_moderate">Rain and snow</string>
     <string name="nowcast_noun_mixed_heavy">Heavy rain and snow</string>
-    <string name="nowcast_when_now">any minute now</string>
-    <plurals name="nowcast_when_minutes">
-        <item quantity="one">in about %d minute</item>
-        <item quantity="other">in about %d minutes</item>
-    </plurals>
+    <string name="nowcast_when_within_hour">within the hour</string>
     <string name="nowcast_when_at">around %1$s</string>
-    <string name="nowcast_starts">%1$s %2$s</string>
-    <plurals name="nowcast_tail_for">
-        <item quantity="one">for about %d minute</item>
-        <item quantity="other">for about %d minutes</item>
-    </plurals>
-    <string name="nowcast_tail_until">until about %1$s</string>
-    <string name="nowcast_tail_at_least">until at least %1$s</string>
+    <!-- A start is a possibility, as an end is (14 Dec 2026, the review of PR #230): in the Po
+         valley "within the hour" is right 57-59% of the time, and 27-32% of the time nothing falls
+         in three hours. %1$s is what falls, first letter lowered by the code and raised again at
+         the head of the sentence ("Light rain possible…"), %2$s when. No "until at least…": a
+         possibility has no certain length. -->
+    <string name="nowcast_starts">%1$s possible %2$s</string>
     <string name="nowcast_lasts">%1$s until at least %2$s</string>
-    <string name="nowcast_stops_rain">The rain stops %1$s</string>
-    <string name="nowcast_stops_snow">The snow stops %1$s</string>
-    <string name="nowcast_stops_mixed">The rain and snow stop %1$s</string>
-    <string name="nowcast_resumes">then starts again %1$s</string>
+    <string name="nowcast_stops_rain">The rain may stop %1$s</string>
+    <string name="nowcast_stops_snow">The snow may stop %1$s</string>
+    <string name="nowcast_stops_mixed">The rain and snow may stop %1$s</string>
+    <string name="nowcast_resumes">then start again</string>
     <string name="nowcast_pair">%1$s, %2$s</string>
     <!-- The section. -->
     <string name="nowcast_title_rain">Rain in the next 2 hours</string>
@@ -224,7 +279,7 @@
     <string name="nowcast_sheet_dry">nothing</string>
     <string name="nowcast_sheet_row_desc">From %1$s to %2$s: %3$s, %4$s</string>
     <string name="nowcast_sheet_row_desc_dry">From %1$s to %2$s: nothing falls</string>
-    <string name="nowcast_sheet_note">A high-resolution model\'s forecast, not a radar: a start or an end can move by a quarter of an hour or two.</string>
+    <string name="nowcast_sheet_note">A high-resolution model\'s forecast, not a radar: a start or an end can move by as much as an hour, and sometimes nothing falls.</string>
 
     <!-- Details grid: labels. One line beside the tile's 34dp icon, which on a
          360dp screen is a budget of 84dp (94 until the icons grew on 6 set, 88 until
@@ -636,7 +691,7 @@
     <string name="guide_today_rain_title">Is it about to rain?</string>
     <string name="guide_today_rain_body">Three places answer that: the sentence at the top, right below it the chances hour by hour, each with its bar, as tall as it is likely, and a line saying when the chance peaks, and in the details how many millimetres are expected today and over how many hours. Chiaro describes rain the way its data arrives — how likely, how much, from when to when.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>
-    <string name="guide_today_nowcast_body">In northern Italy (down to Florence and Ancona), Switzerland, Austria, Germany, Slovenia, the Czech Republic and the United States, the forecast is also computed every quarter of an hour. When something is going to fall in the next two hours, a card appears above the hours: a bar per quarter, as tall as the rain is heavy, on the words light, moderate and heavy, and under it from when to when and the heaviest moment. The sentence at the top then says it in minutes: «Light rain in about 20 minutes, for about 30 minutes», or when the rain you see will stop. Tap the card for every quarter in words. It is a model, not a radar: a start or an end can move by a quarter of an hour or two. Elsewhere, and on a dry afternoon, the card is not there.</string>
+    <string name="guide_today_nowcast_body">In northern Italy (down to Florence and Ancona), Switzerland, Austria, Germany, Slovenia, the Czech Republic and the United States, the forecast is also computed every quarter of an hour. When something is going to fall in the next two hours, a card appears above the hours: a bar per quarter, as tall as the rain is heavy, on the words light, moderate and heavy, and under it from when to when and the heaviest moment. The sentence at the top then says whether it may start within the hour or around what time, «Light rain possible within the hour», or whether the rain you see may stop: to the hour, not the minute, because the quarter it names is right within an hour seven times in ten and within a quarter of an hour less than one time in two. Tap the card for every quarter in words. It is a model, not a radar: a start or an end can move by as much as an hour, and sometimes nothing falls. Elsewhere, and on a dry afternoon, the card is not there.</string>
     <string name="guide_today_fresh_title">How fresh the numbers are</string>
     <string name="guide_today_fresh_body">When what you are reading is no longer fresh, Chiaro says its real age instead of hiding it, and an update that failed says why. If the data is over an hour old, the top of the screen shows the forecast for this hour instead of the old reading, and says «Estimated from the forecast» under the temperature. Pull the screen down to ask for a new one, or tap the age itself to try again.</string>
     <string name="guide_today_fresh_caption">An example: the age of what you are reading — tap it to try again.</string>
@@ -1571,6 +1626,14 @@
     <string name="headline_warning_today">%1$s for %2$s, today</string>
     <string name="headline_warning_tomorrow">%1$s for %2$s, tomorrow</string>
     <string name="headline_warning_brief">%1$s · %2$s</string>
+    <!-- Tomorrow's warning on the cards (13 Dec 2026): «tomorrow» after the level, because on a
+         sunny day the card that said «Orange warning · thunderstorms» read as today's. -->
+    <string name="headline_warning_brief_tomorrow">%1$s tomorrow · %2$s</string>
+    <!-- The warning's chip and word on the cards when its highest level is tomorrow's only (13 Dec 2026): «Orange warning tomorrow». -->
+    <string name="widget_warning_tomorrow">%1$s tomorrow</string>
+    <string name="widget_warning_tomorrow_yellow">Yellow tomorrow</string>
+    <string name="widget_warning_tomorrow_orange">Orange tomorrow</string>
+    <string name="widget_warning_tomorrow_red">Red tomorrow</string>
     <string name="warning_clause_first">%1$s for %2$s</string>
     <string name="warning_clause_more">%1$s for %2$s</string>
     <string name="warning_clause_join">", "</string>
@@ -1681,6 +1744,8 @@
     <string name="headline_awareness_today">%1$s: %2$s for %3$s, today</string>
     <string name="headline_awareness_tomorrow">%1$s: %2$s for %3$s, tomorrow</string>
     <string name="headline_awareness_brief">%2$s for %3$s · %1$s</string>
+    <!-- Tomorrow's level on the cards (13 Dec 2026), as the warning's: «tomorrow» after the level. -->
+    <string name="headline_awareness_brief_tomorrow">%2$s tomorrow for %3$s · %1$s</string>
     <string name="notif_channel_awareness_high">Aeronautica Militare: orange and red</string>
     <string name="notif_channel_awareness_yellow">Aeronautica Militare: yellow</string>
     <string name="notif_awareness_collapsed">%1$s, %2$s · Aeronautica Militare</string>
@@ -1807,7 +1872,7 @@
     <string name="notif_detail_daylight_less_short">%1$d min less light</string>
     <!-- The evening summary\'s own lines: the night between here and tomorrow, then the
          parts of tomorrow worth acting on tonight. -->
-    <string name="notif_detail_night">Tonight a low of %1$s around %2$s · %3$s</string>
+    <string name="notif_detail_night">Tonight a low of %1$s · %2$s</string>
     <string name="notif_detail_night_rain">Rain overnight up to %1$d%%, worst around %2$s</string>
     <string name="notif_detail_tomorrow_rain">Tomorrow rain from %1$s to %2$s, up to %3$d%%</string>
     <string name="notif_detail_tomorrow_rain_from">Tomorrow rain from %1$s on, up to %2$d%%</string>
@@ -1867,6 +1932,8 @@
          subject is not a forecast. -->
     <string name="widget_range_high">Today\'s high</string>
     <string name="widget_range_low">Today\'s low</string>
+    <string name="widget_pair_evening_short">Night %1$s · tomorrow %2$s</string>
+    <string name="widget_pair_evening_low">Tonight %1$s</string>
     <string name="widget_bg_color">A colour</string>
     <string name="widget_color_blue">Blue</string>
     <string name="widget_color_azure">Light blue</string>
@@ -1908,9 +1975,9 @@
     <string name="widget_bg_sky">The sky right now</string>
     <string name="widget_config_opacity">Background opacity</string>
     <string name="widget_config_content">Content</string>
-    <string name="widget_config_show_range">Today\'s high and low</string>
-    <string name="widget_config_show_range_note">At the far edge, under the day\'s sentence.</string>
-    <string name="widget_config_show_range_note_glance">At the far edge, under the day\'s sentence: on the one-row card from four cells up and on the card three cells wide and two rows tall.</string>
+    <string name="widget_config_show_range">High and low</string>
+    <string name="widget_config_show_range_note">At the far edge, under the day\'s sentence. By day today\'s, from sunset tonight\'s low and tomorrow\'s high, as on Today.</string>
+    <string name="widget_config_show_range_note_glance">At the far edge, under the day\'s sentence: on the one-row card from four cells up and on the card three cells wide and two rows tall. By day today\'s, from sunset tonight\'s low and tomorrow\'s high, as on Today.</string>
     <string name="widget_config_show_sentence">The day\'s sentence</string>
     <string name="widget_config_show_sentence_note">An umbrella around five, a thunderstorm at three — or, when there is nothing to warn about, what the sky is doing now. Shown where the card has room for it.</string>
     <string name="widget_config_show_warning">Official warnings</string>
@@ -1924,7 +1991,7 @@
     <string name="text_form_panel">Wide and tall: the temperature large beside the day\'s sentence. From three rows the next hours join in.</string>
     <string name="widget_config_show_later">Later</string>
     <string name="widget_config_show_later_note">The next hours in words, three hours apart: the time, the temperature, the sky, and the rain when it is likely. Only where the card is tall enough.</string>
-    <string name="widget_config_show_range_note_text">With its two arrows, under the day\'s sentence.</string>
+    <string name="widget_config_show_range_note_text">With its two arrows, under the day\'s sentence. By day today\'s, from sunset tonight\'s low and tomorrow\'s high, as on Today.</string>
     <string name="widget_config_show_warning_note_text">The Protezione Civile\'s level for this place, written as words. Orange and red are already in the day\'s sentence.</string>
     <string name="now_form_narrow">A narrow row: the icon, and beside it the temperature over the place.</string>
     <string name="now_form_wide">A wide row: the day\'s sentence and range too, at the far edge.</string>

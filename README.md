@@ -23,7 +23,7 @@ Free, no account, no ads, no tracking, no API key.
 ## What Chiaro is
 
 Chiaro answers the question people actually have: is it worth going outside, and when. It
-opens on a computed sky and one sentence ("Umbrella around 17:00, clearing after 19:00"), with
+opens on a computed sky and one sentence ("Umbrella around 17:00, until about 19:00"), with
 the numbers underneath, and every number says what to do with it: UV 8 is "burns in about 15
 minutes, cover up", not an 8. At night the sky is the real one: the stars in front of you facing
 south (north, south of the equator), drawn where they stand, the Milky Way where it crosses, as faint
@@ -78,7 +78,7 @@ and the launcher are not in the pictures. The command that redraws them is in [B
 ## Features
 
 - 🌤️ **Today**: a sky computed from the sun, the clouds and the moon, and one sentence on what is coming (the umbrella's hour, a storm, the ground frost of a clear, calm night).
-- ☔ **The next two hours**: in northern Italy, the Alps, Germany and the United States, rain and snow a quarter of an hour at a time, and a sentence that says when it starts and stops, in minutes.
+- ☔ **The next two hours**: in northern Italy, the Alps, Germany and the United States, rain and snow a quarter of an hour at a time, and a sentence that says whether it may start within the hour or around what time, and whether it may stop.
 - 🕐 **The next hours**: temperature as a curve, chance of rain, and the rest of the day as one timeline.
 - 📅 **The week**: seven days on one temperature scale. Open a day for its ribbon of light and sky, its shape in one sentence, then its hours.
 - 🔢 **Details**: UV, wind, clouds, air quality, pollen, each with the line that says what to do with it.

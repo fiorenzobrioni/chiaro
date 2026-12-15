@@ -332,11 +332,28 @@ on the provider's code, as the app did before the engine:
   shower read from the model's `showers` for want of CAPE in that file, saw rain at the Po
   valley's airports about one time in five; the file was not kept). **Whether it is falling now is the hero's** (17 Nov 2026): the current block
   is the quarter just ended, the section starts with the one under way, and when they disagree
-  the hero decides. A wet hero over dry quarters is rain about to stop («La pioggia smette a
-  momenti», since 17 Oct 2026); a dry hero over a wet quarter is rain about to start («Pioggia
-  debole a momenti, per circa 30 minuti», «dalle 12:30 alle 13:00»), never rain that is
-  already falling and stops: at Cavenago di Brianza at 12:32 the page said «Coperto» over «La
-  pioggia smette tra circa 30 minuti».
+  the hero decides. A wet hero over dry quarters is rain about to stop («La pioggia potrebbe
+  smettere entro un'ora»; «… smette a momenti» from 17 Oct to 13 Dec 2026); a dry hero over a
+  wet quarter is rain about to start («Possibile pioggia debole entro un'ora», «dalle 12:30 alle 13:00»),
+  never rain that is already falling and stops: at Cavenago di Brianza at 12:32 the page said
+  «Coperto» over «La pioggia smette tra circa 30 minuti». **The sentence says the quarters to the
+  hour** (13 Dec 2026): on the archive's quarters at 13 airports inside ICON-D2's grid, three
+  seasons, read every half hour seven minutes into a quarter, the first wet quarter said against
+  the reports' onset was right within 15 minutes 46% of the time, within 30 58%, within 60 72%
+  (2 559 starts; the Po valley 31–50% within 15); an end within 60 minutes 64% (2 125), and one
+  time in four the rain was still falling three hours on. A start under an hour away is «entro
+  un'ora» (66–68%), one further the clock's hour nearest its quarter (68%), a stop «potrebbe
+  smettere» by the same hours, and no length in minutes is said
+  (`tools/analyze_against_metar.py --nowcast-timing`). **A start is a possibility too** (14 Dec
+  2026, the review of PR #230): the 66–68% counts «entro un'ora» right when the onset the
+  half-hourly reports saw *may* lie inside the hour; counted on a report with something falling
+  inside it (the same report's «visto» columns) it is 59% under ten minutes away, 57% at 10–30,
+  48% at 30–60, and in the Po valley 57–59% the first way and 49%, 49%, 40% the second, with
+  nothing falling in three hours 27–32% of the times (20–22% everywhere). Under two in three
+  where the reader lives, and the end, at 64%, already said «potrebbe»: so «Possibile pioggia
+  debole entro un'ora», «Possibile neve moderata verso le 16:00», with no «almeno fino alle…»
+  after it, which gave a certain length to a rain that may not come. Rain already falling keeps
+  its «almeno fino alle 16:00».
 
 ## 6. The day
 
@@ -549,7 +566,13 @@ How the screens say it is §7's.
   counts (10 Dec 2026, `Tonight.inNight`), «Gelo, più intenso verso le…» in the night the
   reader is in, and «Gelo domattina, minima… verso le…» for a front's low later in the morning
   (10 Dec 2026: the hour is the low's, and every form now says so, where «Gelo verso le…» read
-  as the hour the frost starts); `HeadlineEngine`). The day's peak is the first
+  as the hour the frost starts); `HeadlineEngine`). **Since 13 Dec 2026 no form says the low's
+  hour** (the committente, on `analyze_against_metar.py --sentence-plan`, part 7: a day ahead the
+  hour of a frosty night's low is right within one 26% of the time in the Po valley, and the
+  airport is within 1 °C of its low at the hour said 50% of the time there): «Gelo stanotte,
+  minima −2°», «Gelo stanotte» once the hero prints the low, «Gelo domattina, minima −1°», and in
+  the night the reader is in «Gelo stamattina»; the evening summary's night line says «Stanotte
+  minima −4° · Gelo: …». The day's peak is the first
   hour left that prints the whole day's high, the hours gone included (10 Dec 2026): an evening
   hour warmer than now does not put the day ahead again. Where the air does not freeze and the ground does, the frost is no rung of
   the ladder: it is **the second half of the quiet day's sentence, past the day's peak**, in
@@ -666,6 +689,83 @@ How the screens say it is §7's.
   verso le…». The notification says what falls, from the hour's own state: «Neve in arrivo»,
   «Pioggia e neve in arrivo»; until then it said «Ombrello… pioggia 80%» over an hour of
   snow, a quarter of the winter's umbrella hours outside Italy (454 of 1 720).
+- **Today's sentence reads the states of the whole spell, and says the one under way** (13 Dec
+  2026, the committente, after the review of the day's sentence; `HeadlineEngine`, `PLANNING.md`,
+  «La frase del giorno dopo la review»). Four rules, no new threshold:
+  - **1095 in its own word.** A storm hour with no measurable rain is «Maltempo» (rule 1), and the
+    sentence says it as the hour's icon and the notification do: «Temporali possibili verso le
+    15:00», never «Temporale», which is a certainty.
+  - **The hazard under way says when it ends.** When the hero's now (the `current` block's state,
+    with its chance, or its gust at the place's bar) is a severe bucket already, the sentence names
+    the first hour after the one under way that is not that bucket: «Temporale fino alle 16:00
+    circa»; with none inside the twelve hours, where they end: «… almeno fino alle 02:00». Until
+    then the hour under way was skipped and a storm in progress was announced at the next hour.
+  - **A hazard that another takes over says that arrival, never an end** (14 Dec 2026, the review
+    of PR #230). A gale under way runs on its gusts (`AlertEngine.isWind`), through an hour whose
+    code is another hazard: the table gives a storm hour with gusts of 95 km/h to the storm, the
+    gale's run stopped there, and the sentence read «Raffiche fino a 85 km/h, in calo verso le
+    16:00» of a front that brought a storm and stronger gusts at four. Now the number is the
+    strongest gust of the whole run and the other hazard's arrival takes the end's place:
+    «Raffiche fino a 95 km/h, temporale verso le 16:00». Under a hazard the hero names (a storm,
+    freezing rain, a downpour, heavy snow) the hour that ends its run being another hazard, the
+    sentence is that arrival, «Neve fitta verso le 16:00», and no «fino alle 16:00 circa»: the
+    hero already says what is under way, and the day has no end at four.
+  - **What falls is read over the spell.** Wet now, the end is the first hour with nothing falling
+    and a chance under half, looked for to midnight or twelve hours, whichever is further, and «for
+    the rest of the day» is said only of a window that reached midnight; otherwise «until at least»
+    where it ends. A change of phase inside the spell, rain to snow or back, is said from the hour
+    it holds: two wet hours of the other phase in a row, or the spell's last; the mixed hour between
+    the two is the change's own, and one hour of snow between two of rain is none. «Neve dalle
+    17:00, fino alle 22:00 circa», «Ombrello verso le 14:00, poi neve dalle 18:00».
+  - **A block read in an earlier hour leaves the hour under way to the forecast.** A cache between
+    two fetches, a card between two syncs: until `CurrentEstimate` replaces the block (an hour on),
+    the hour under way is read as the hours after the block are, so the hour boundary does not move
+    the sentence by itself. Where the forecast's hour under way no longer has what the block shows,
+    the end said is the hour just turned, «Temporale fino alle 14:00 circa» read at 14:40, until
+    the estimate takes the block's place (an hour after the block was read at the longest; on a card between two syncs it is the
+    ordinary case). Left
+    so on purpose (14 Dec 2026, the review of PR #230): the hero still draws the block's storm, and
+    a sentence that went on to «Prossima pioggia domani» under it would contradict the hero with
+    no reason given, where the end just passed is the forecast's own reading of a block grown old.
+- **What the sentence says of later hours, after the review's plan** (13 Dec 2026, the committente;
+  `HeadlineEngine`, `PLANNING.md`, «Il piano della review della frase: i passi senza misure nuove»):
+  - **The umbrella ends where nothing falls**, as the rain under way does (no precipitation state
+    and a chance under half), and says so, «Ombrello verso le 14:00, fino alle 18:00 circa»: the
+    chance alone fell on hours the strip draws wet, and «schiarisce» promised a sky.
+  - **The day's possible storm rides with the umbrella** when the umbrella's hour is in one of its
+    parts: «Ombrello verso le 15:00, possibile qualche temporale», first of the second clauses.
+  - **Tomorrow's umbrella is said by the part of the day** («Domani ombrello nel pomeriggio»), on
+    the measurement that took the hours out of the week's rows (the hour of a run right 65% a day
+    ahead, the part 78%); the night ahead, before six, keeps its hour, «Stanotte ombrello dalle
+    03:00».
+  - **A «rain possible» hour of sky takes rule 4's phase**: its own state's, else the nearest wet
+    hour's within three hours, else snow at 1 °C or under.
+  - **The wind's number is the run's strongest**, and a wind whose steady speed stays under 39 km/h
+    is said by its gusts, «Raffiche fino a 66 km/h».
+  - **The next rain is the next day whose label is rain**, the icon of its row, or that has an
+    hour the umbrella is for (`AlertEngine.isUmbrella`, a precipitation code at 70% or more; 14 Dec
+    2026, the review of PR #230: an hour at 80% under a label that stayed a sky was «Domani
+    ombrello in serata» from the day's peak and «Prossima pioggia venerdì» in the morning of the
+    same forecast; one hour of 0.1 mm at 20% still does not count); a spell of dry days
+    only when no hour of it has a measurable amount at any chance; and neither under an authority's
+    yellow for today's rain (the Protezione Civile's at any hazard, the region's for rain,
+    thunderstorms or floods). The spell is measured (`analyze_against_metar.py --sentence-plan`,
+    zero calls): seven days said dry were all dry 77% of the time in the Po valley, 82% in the rest
+    of Italy, 60% in the rest of Europe and 27% in its winter, the known limit; a day said dry this
+    way was dry 88% of the time, 82% with the engine's 20% floor.
+  - **Fog on the way is said by the part of the day**, «Nebbia in serata», «Nebbia stanotte»,
+    «Nebbia gelata domattina», never by the hour: on the archive, the optimistic bound, the onset
+    of a fog said within twelve hours is right within an hour 38% of the time in the Po valley
+    when it comes, the part 65%, and 56% of the fogs said there do not come in fourteen hours. The
+    hour of a frosty night's low is right within an hour 26% of the time a day ahead in the Po
+    valley (the airport within 1 °C of its low at the hour said 50%): since the same day, the
+    committente's, no frost sentence and no night line says it (above, «The morning's frost»).
+  - **Measured and left as they are** (same command): the umbrella on a three-hour window (two wet
+    hours at 50% scores 0.33 against the hour at 70%'s 0.37), the hour a fog lifts (right within an
+    hour 52% of the time in the Po valley, so no «Nebbia fino alle…»), the ladder by distance (18
+    mornings of 17 098 have a nearer fog, wind or frost under a far umbrella), rain on frozen ground
+    (69 morning hours in a winter and an October, the freezing rain among them already the provider's
+    code, rule 2).
 - **The reader's rules sum the amounts on the same split** (15.10, 29 Oct 2026): the rows carry
   each hour's total and snowfall (interval values, from the slot after the row, as the
   probability), and «the millimetres of rain in the next 6 hours» is the sum of total −
@@ -1396,6 +1496,20 @@ the autumn.
   better either: k = 5 the same score with fewer alarms and fewer frosts (0.54, FAR 0.26, bias
   0.76), two frosty hours in a row better in the autumn and worse in the winter, the air within
   3 °C of its dew point far worse (0.35). The rule stays as it is.
+- **The deposition** (13 Dec 2026, the review of the day's sentence; `tools/analyze_frost.py
+  --brina`, `PLANNING.md`, «La frase del giorno dopo la review»). «Brina» promises ice laid on the
+  glass, which needs the ground under the air's frost point; the rule reads no humidity. Tried on
+  the nights of «brina» (the forecast air over zero all night): the rule with the ground estimate
+  no more than `d` degrees over the frost point of the forecast dew point (Magnus over water and
+  over ice) in the same hour, `d` from 0 to 6, against target B (and B0, the dew point not under
+  the ground). On the plain and the valleys the frozen ground is nearly always a saturated one
+  (Insubria 255 of 288 brina nights, the plateau 647 of 662, the valleys 478 of 494), and the
+  forecast dew point takes away more true nights than false ones: `d` = 0 is worse everywhere
+  (Insubria's winter 0.45 → 0.42, its autumn 0.44 → 0.35, the valleys 0.48 → 0.39), from `d` = 3
+  nothing moves (the plain and valleys 0.50 → 0.51). Only the mountains' dry winter air gains a
+  little (0.41 → 0.44 at `d` = 2, bias 1.15 → 1.04), and their autumn loses (0.60 → 0.58). The
+  false «brina» of the plain comes from the forecast cover and wind, not from the air's moisture.
+  The rule stays as it is.
 
 ## 12. The witnesses
 

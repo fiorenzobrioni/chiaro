@@ -27,10 +27,29 @@
     <string name="headline_severe_snow">Neve fitta verso le %1$s</string>
     <string name="headline_severe_wind">Raffiche fino a %1$s verso le %2$s</string>
     <string name="headline_severe_wind_bare">Raffiche forti verso le %1$s</string>
+    <!-- Un'ora di temporale senza pioggia misurabile (1095, 13 dic 2026): la parola dell'ora,
+         come la dicono la sua icona e la notifica, mai «Temporale», che è una certezza. -->
+    <string name="headline_severe_thunder_possible">Temporali possibili verso le %1$s</string>
+    <!-- Il pericolo già in corso, quello che l'hero mostra (13 dic 2026): quando finisce, non quando
+         arriva. Il nome del pericolo, poi la fine («fino alle … circa») o, se la finestra di dodici
+         ore non la vede, dove finisce la finestra («almeno fino alle …»). -->
+    <string name="headline_severe_now_thunder">Temporale</string>
+    <string name="headline_severe_now_thunder_possible">Temporali possibili</string>
+    <string name="headline_severe_now_ice">Pioggia gelata</string>
+    <string name="headline_severe_now_rain">Pioggia forte</string>
+    <string name="headline_severe_now_snow">Neve fitta</string>
+    <string name="headline_severe_until">%1$s fino alle %2$s circa</string>
+    <string name="headline_severe_until_at_least">%1$s almeno fino alle %2$s</string>
+    <string name="headline_severe_wind_until">Raffiche fino a %1$s, in calo verso le %2$s</string>
+    <string name="headline_severe_wind_until_at_least">Raffiche fino a %1$s, ancora alle %2$s</string>
+    <!-- La burrasca in corso che un altro pericolo raccoglie prima che le raffiche calino (14 dic
+         2026): le raffiche, poi l'arrivo di quello. %2$s è la sua frase, con l'iniziale minuscola
+         («temporale verso le 16:00»). -->
+    <string name="headline_severe_wind_then">Raffiche fino a %1$s, %2$s</string>
     <string name="headline_wet_soon">Ombrello verso le %1$s</string>
-    <string name="headline_wet_soon_clearing">Ombrello verso le %1$s, schiarisce dopo le %2$s</string>
+    <string name="headline_wet_soon_clearing">Ombrello verso le %1$s, fino alle %2$s circa</string>
     <string name="headline_snow_soon">Neve verso le %1$s</string>
-    <string name="headline_snow_soon_clearing">Neve verso le %1$s, schiarisce dopo le %2$s</string>
+    <string name="headline_snow_soon_clearing">Neve verso le %1$s, fino alle %2$s circa</string>
     <string name="headline_wet_now_stopping">La pioggia dovrebbe smettere verso le %1$s</string>
     <string name="headline_wet_now">Pioggia per il resto della giornata</string>
     <string name="headline_snow_now_stopping">La neve dovrebbe smettere verso le %1$s</string>
@@ -39,48 +58,84 @@
     <string name="headline_snow_now_stopping_brief">Neve fino alle %1$s circa</string>
     <string name="headline_wet_now_brief">Pioggia per il resto del giorno</string>
     <string name="headline_snow_now_brief">Neve per il resto del giorno</string>
+    <!-- Il resto della giornata solo quando la finestra arriva a mezzanotte (13 dic 2026); una
+         finestra che finisce domani con la pioggia ancora in corso dice dove finisce. -->
+    <string name="headline_wet_now_at_least">Pioggia almeno fino alle %1$s</string>
+    <string name="headline_snow_now_at_least">Neve almeno fino alle %1$s</string>
+    <string name="headline_mixed_now_at_least">Pioggia e neve almeno fino alle %1$s</string>
+    <!-- Quel che cade cambia prima di smettere (13 dic 2026): la pioggia che diventa neve. Il nome
+         di quel che viene, poi l'ora; sotto l'hero, che dice quel che cade adesso. -->
+    <string name="headline_falling_rain">Pioggia</string>
+    <string name="headline_falling_snow">Neve</string>
+    <string name="headline_falling_mixed">Pioggia e neve</string>
+    <string name="headline_now_turns">%1$s dalle %2$s</string>
+    <string name="headline_now_turns_stopping">%1$s dalle %2$s, fino alle %3$s circa</string>
+    <string name="headline_now_turns_at_least">%1$s dalle %2$s, almeno fino alle %3$s</string>
+    <string name="headline_soon_turns">%1$s, poi %2$s dalle %3$s</string>
+    <string name="headline_soon_turns_brief">%1$s, poi %2$s</string>
     <!-- La frase anticipa (9 set 2026): pioggia possibile oggi, pioggia probabile domani,
          gelo stanotte, nebbia in arrivo, vento forte adesso. Domani dal picco del giorno
          (9 dic 2026). -->
     <string name="headline_wet_maybe">Possibile pioggia verso le %1$s</string>
     <string name="headline_snow_maybe">Possibile neve verso le %1$s</string>
-    <string name="headline_wet_tomorrow">Domani ombrello dalle %1$s</string>
-    <string name="headline_snow_tomorrow">Domani neve dalle %1$s</string>
+    <string name="headline_wet_tomorrow">Domani ombrello %1$s</string>
+    <string name="headline_snow_tomorrow">Domani neve %1$s</string>
     <!-- Pioggia e neve insieme (25 set 2026): il motore degli stati le scrive, e la frase
          diceva solo «pioggia». -->
     <string name="headline_mixed_soon">Pioggia e neve verso le %1$s</string>
-    <string name="headline_mixed_soon_clearing">Pioggia e neve verso le %1$s, schiarisce dopo le %2$s</string>
+    <string name="headline_mixed_soon_clearing">Pioggia e neve verso le %1$s, fino alle %2$s circa</string>
     <string name="headline_mixed_now_stopping">Pioggia e neve dovrebbero smettere verso le %1$s</string>
     <string name="headline_mixed_now">Pioggia e neve per il resto della giornata</string>
     <string name="headline_mixed_now_stopping_brief">Pioggia e neve fino alle %1$s circa</string>
     <string name="headline_mixed_now_brief">Pioggia e neve per il resto del giorno</string>
     <string name="headline_mixed_maybe">Possibile pioggia mista a neve verso le %1$s</string>
-    <string name="headline_mixed_tomorrow">Domani pioggia e neve dalle %1$s</string>
-    <!-- Il gelo (9 dic 2026): fino al picco del giorno la notte in cui si è, senza parola per la
-         notte; dopo il picco la notte che viene, «stanotte», con la minima e la sua ora, o solo
-         l'ora dal tramonto, quando la minima la scrive già l'hero. L'ora è quella della minima,
-         mai quella in cui comincia a gelare, e dal 10 dic 2026 le parole lo dicono in ogni forma:
-         «Gelo verso le 06:00» si leggeva come un inizio. La minima di un fronte oltre l'ora dopo
-         l'alba è di domattina, sempre con il suo numero. -->
-    <string name="headline_frost">Gelo, più intenso verso le %1$s</string>
-    <string name="headline_frost_morning">Gelo domattina, minima %1$s verso le %2$s</string>
-    <string name="headline_frost_morning_brief">Gelo domattina, %1$s</string>
-    <string name="headline_frost_tonight">Gelo stanotte, minima %1$s verso le %2$s</string>
-    <string name="headline_frost_tonight_hardest">Gelo stanotte, più intenso verso le %1$s</string>
-    <string name="headline_frost_tonight_brief">Gelo stanotte, %1$s</string>
+    <string name="headline_mixed_tomorrow">Domani pioggia e neve %1$s</string>
+    <!-- Domani per parte del giorno, la notte che viene per ora (13 dic 2026): l'ora di una pioggia
+         è giusta il 65% delle volte già domani, sotto i due terzi; la parte il 78%. %1$s è la parte
+         («nel pomeriggio»). La notte prima delle sei è «stanotte», detta alla sera, e tiene l'ora. -->
+    <string name="headline_wet_tonight">Stanotte ombrello dalle %1$s</string>
+    <string name="headline_snow_tonight">Stanotte neve dalle %1$s</string>
+    <string name="headline_mixed_tonight">Stanotte pioggia e neve dalle %1$s</string>
+    <!-- Il temporale possibile del giorno nella parte dell'ombrello (13 dic 2026), prima della fine
+         e del cambio: è la metà più pericolosa del pomeriggio. -->
+    <string name="headline_soon_storm">%1$s, possibile qualche temporale</string>
+    <string name="headline_soon_storm_brief">%1$s, possibile temporale</string>
+    <!-- Il gelo (9 dic 2026): fino al picco del giorno la notte in cui si è, «stamattina»; dopo il
+         picco la notte che viene, «stanotte», con la minima, o senza dal tramonto, quando la minima
+         la scrive già l'hero. La minima di un fronte oltre l'ora dopo l'alba è di domattina, sempre
+         con il suo numero. Senza l'ora della minima dal 13 dic 2026 (il committente): misurata, un
+         giorno prima è giusta entro un'ora il 26% delle volte in pianura padana. -->
+    <string name="headline_frost">Gelo stamattina</string>
+    <string name="headline_frost_morning">Gelo domattina, minima %1$s</string>
+    <string name="headline_frost_morning_brief">Gelo domattina, minima %1$s</string>
+    <string name="headline_frost_morning_bare">Gelo domattina</string>
+    <string name="headline_frost_tonight">Gelo stanotte, minima %1$s</string>
+    <string name="headline_frost_tonight_hardest">Gelo stanotte</string>
+    <string name="headline_frost_tonight_brief">Gelo stanotte, minima %1$s</string>
     <!-- Il caldo (14.6, 27 ott 2026): prima, il picco percepito del giorno e la sua ora; dentro,
          fino a quando, con il picco finché deve ancora venire; domani come ultimo gradino. -->
     <string name="headline_heat">Caldo: percepiti %1$s verso le %2$s</string>
-    <string name="headline_heat_brief">Caldo, %1$s verso le %2$s</string>
+    <string name="headline_heat_brief">Caldo, percepiti %1$s verso le %2$s</string>
+    <string name="headline_heat_bare">Caldo verso le %1$s</string>
     <string name="headline_heat_until_peak">Caldo fino alle %1$s, picco %2$s verso le %3$s</string>
     <string name="headline_heat_until">Caldo fino alle %1$s</string>
     <string name="headline_heat_all_day">Caldo per il resto della giornata</string>
     <string name="headline_heat_all_day_brief">Caldo tutto il giorno</string>
     <string name="headline_heat_tomorrow">Domani caldo: percepiti %1$s verso le %2$s</string>
-    <string name="headline_heat_tomorrow_brief">Domani caldo, %1$s</string>
-    <string name="headline_fog">Nebbia verso le %1$s</string>
+    <string name="headline_heat_tomorrow_brief">Domani caldo, percepiti %1$s</string>
+    <string name="headline_heat_tomorrow_bare">Domani caldo</string>
+    <string name="headline_fog">Nebbia %1$s</string>
     <!-- La nebbia in arrivo a 0 °C o meno, la nebbia gelata del motore degli stati (12 dic 2026): dal quel giorno la nebbia viene prima del gelo della notte nella frase, e quando è gelata il gelo resta detto nelle sue parole. -->
-    <string name="headline_fog_freezing">Nebbia gelata verso le %1$s</string>
+    <string name="headline_fog_freezing">Nebbia gelata %1$s</string>
+    <!-- Quando, per la nebbia in arrivo (13 dic 2026): la parte del giorno, mai l'ora. Misurato
+         sull'archivio, il limite ottimistico: quando arriva, l'ora entro un'ora è giusta il 38% delle
+         volte in pianura padana, la parte il 65%. -->
+    <string name="headline_when_tonight">stanotte</string>
+    <string name="headline_when_this_morning">in mattinata</string>
+    <string name="headline_when_this_afternoon">nel pomeriggio</string>
+    <string name="headline_when_this_evening">in serata</string>
+    <string name="headline_when_tomorrow_morning">domattina</string>
+    <string name="headline_when_tomorrow_afternoon">domani pomeriggio</string>
     <!-- Il temporale possibile del giorno (Fase 17.5): la forma breve delle card, una parte del giorno o «oggi». Mai «Temporali possibili», che è la parola di un'ora con il codice di temporale (1095). -->
     <string name="headline_storm_brief">Possibile temporale %1$s</string>
     <string name="headline_storm_brief_today">Possibile temporale oggi</string>
@@ -88,6 +143,10 @@
     <string name="headline_wind_brief">Vento fino a %1$s</string>
     <string name="headline_wind_later">Vento forte verso le %2$s, fino a %1$s</string>
     <string name="headline_wind_later_brief">Vento verso le %2$s, fino a %1$s</string>
+    <!-- Solo le raffiche alla soglia, il vento medio sotto (13 dic 2026): «Raffiche», mai «Vento
+         forte» di un vento che le ore non hanno; la forma della burrasca, nei due registri. -->
+    <string name="headline_gusts">Raffiche fino a %1$s</string>
+    <string name="headline_gusts_later">Raffiche fino a %1$s verso le %2$s</string>
     <string name="headline_next_rain">Prossima pioggia %1$s</string>
     <string name="headline_next_snow">Prossima neve %1$s</string>
     <string name="headline_next_mixed">Prossima pioggia e neve %1$s</string>
@@ -172,24 +231,18 @@
     <string name="nowcast_noun_mixed_light">Pioggia e neve deboli</string>
     <string name="nowcast_noun_mixed_moderate">Pioggia e neve</string>
     <string name="nowcast_noun_mixed_heavy">Pioggia e neve forti</string>
-    <string name="nowcast_when_now">a momenti</string>
-    <plurals name="nowcast_when_minutes">
-        <item quantity="one">tra circa %d minuto</item>
-        <item quantity="other">tra circa %d minuti</item>
-    </plurals>
+    <string name="nowcast_when_within_hour">entro un\'ora</string>
     <string name="nowcast_when_at">verso le %1$s</string>
-    <string name="nowcast_starts">%1$s %2$s</string>
-    <plurals name="nowcast_tail_for">
-        <item quantity="one">per circa %d minuto</item>
-        <item quantity="other">per circa %d minuti</item>
-    </plurals>
-    <string name="nowcast_tail_until">fino alle %1$s circa</string>
-    <string name="nowcast_tail_at_least">almeno fino alle %1$s</string>
+    <!-- L'inizio è una possibilità, come la fine (14 dic 2026, la review della PR #230): in
+         pianura padana «entro un'ora» è giusto il 57–59% delle volte, e il 27–32% delle volte non
+         cade niente in tre ore. %1$s è quel che cade, con l'iniziale minuscola («pioggia debole»),
+         %2$s quando. Senza «almeno fino alle…»: una possibilità non ha una durata certa. -->
+    <string name="nowcast_starts">Possibile %1$s %2$s</string>
     <string name="nowcast_lasts">%1$s almeno fino alle %2$s</string>
-    <string name="nowcast_stops_rain">La pioggia smette %1$s</string>
-    <string name="nowcast_stops_snow">La neve smette %1$s</string>
-    <string name="nowcast_stops_mixed">Pioggia e neve smettono %1$s</string>
-    <string name="nowcast_resumes">poi riprende %1$s</string>
+    <string name="nowcast_stops_rain">La pioggia potrebbe smettere %1$s</string>
+    <string name="nowcast_stops_snow">La neve potrebbe smettere %1$s</string>
+    <string name="nowcast_stops_mixed">Pioggia e neve potrebbero smettere %1$s</string>
+    <string name="nowcast_resumes">poi riprendere</string>
     <string name="nowcast_pair">%1$s, %2$s</string>
     <!-- La sezione. -->
     <string name="nowcast_title_rain">Pioggia nelle prossime 2 ore</string>
@@ -215,7 +268,7 @@
     <string name="nowcast_sheet_dry">niente</string>
     <string name="nowcast_sheet_row_desc">Dalle %1$s alle %2$s: %3$s, %4$s</string>
     <string name="nowcast_sheet_row_desc_dry">Dalle %1$s alle %2$s: non cade niente</string>
-    <string name="nowcast_sheet_note">Previsione di un modello ad alta risoluzione, non di un radar: l\'inizio e la fine possono spostarsi di un quarto d\'ora o due.</string>
+    <string name="nowcast_sheet_note">Previsione di un modello ad alta risoluzione, non di un radar: l\'inizio e la fine possono spostarsi anche di un\'ora, e a volte non cade niente.</string>
 
     <!-- Griglia dettagli: etichette. Una riga sola accanto all'icona da 34dp:
          su uno schermo da 360dp sono 84dp (erano 94 con l'icona da 24 il 6 set e
@@ -264,7 +317,7 @@
          prima che qualcuno ci stia dentro, quindi ogni fascia è una decisione di stasera. -->
     <string name="night_meaning_freezing">Gelo: ghiaccio sui vetri al mattino</string>
     <string name="night_meaning_frost">Brina: possibile sul vetro dell\'auto al mattino</string>
-    <!-- Le forme corte delle due righe del gelo (12 dic 2026), per la riga della notte nella notifica della sera quando quella lunga non sta in una riga: la riga dice già la notte, «Stanotte minima 1° verso le 06:00», e la lunga della brina andava a capo a metà frase. -->
+    <!-- Le forme corte delle due righe del gelo (12 dic 2026), per la riga della notte nella notifica della sera quando quella lunga non sta in una riga: la riga dice già la notte, «Stanotte minima 1°», e la lunga della brina andava a capo a metà frase. -->
     <string name="night_meaning_freezing_short">Gelo: ghiaccio sui vetri</string>
     <string name="night_meaning_frost_short">Brina: possibile sul vetro dell\'auto</string>
     <string name="night_meaning_cold">Notte fredda, cappotto se esci</string>
@@ -612,7 +665,7 @@
     <string name="guide_today_rain_title">Sta per piovere?</string>
     <string name="guide_today_rain_body">La risposta è in tre punti: la frase in cima, subito sotto le probabilità ora per ora, ciascuna con la sua barra, alta quanto è probabile, e una riga che dice quando la probabilità tocca il massimo, e nei dettagli quanti millimetri sono previsti oggi e per quante ore. Chiaro descrive la pioggia nella lingua in cui arrivano i dati: quanto è probabile, quanta, da che ora a che ora.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>
-    <string name="guide_today_nowcast_body">Nel Nord Italia (fino a Firenze e Ancona), in Svizzera, Austria, Germania, Slovenia, Repubblica Ceca e negli Stati Uniti la previsione è calcolata anche ogni quarto d\'ora. Quando nelle prossime due ore sta per cadere qualcosa, sopra le ore compare una scheda: una barra per quarto d\'ora, alta quanto la pioggia è forte, sulle parole debole, moderata e forte, e sotto da che ora a che ora e il momento più intenso. La frase in cima allora lo dice in minuti: «Pioggia debole tra circa 20 minuti, per circa 30 minuti», oppure quando smetterà la pioggia che vedi. Tocca la scheda per ogni quarto d\'ora a parole. È un modello, non un radar: l\'inizio e la fine possono spostarsi di un quarto d\'ora o due. Altrove, e in un pomeriggio asciutto, la scheda non c\'è.</string>
+    <string name="guide_today_nowcast_body">Nel Nord Italia (fino a Firenze e Ancona), in Svizzera, Austria, Germania, Slovenia, Repubblica Ceca e negli Stati Uniti la previsione è calcolata anche ogni quarto d\'ora. Quando nelle prossime due ore sta per cadere qualcosa, sopra le ore compare una scheda: una barra per quarto d\'ora, alta quanto la pioggia è forte, sulle parole debole, moderata e forte, e sotto da che ora a che ora e il momento più intenso. La frase in cima allora dice se può cominciare entro un\'ora o verso che ora, «Possibile pioggia debole entro un\'ora», oppure se la pioggia che vedi potrebbe smettere: all\'ora e non al minuto, perché il quarto d\'ora detto è giusto entro un\'ora sette volte su dieci e entro un quarto d\'ora meno di una su due. Tocca la scheda per ogni quarto d\'ora a parole. È un modello, non un radar: l\'inizio e la fine possono spostarsi anche di un\'ora, e a volte non cade niente. Altrove, e in un pomeriggio asciutto, la scheda non c\'è.</string>
     <string name="guide_today_fresh_title">Quanto sono freschi i numeri</string>
     <string name="guide_today_fresh_body">Quando quello che stai leggendo non è più fresco, Chiaro ne dice l\'età vera invece di nasconderla, e un aggiornamento fallito dice perché. Se i dati hanno più di un\'ora, in cima non trovi quelli di allora ma la previsione per quest\'ora, e sotto la temperatura c\'è scritto «Stima dalla previsione». Tira giù la schermata per chiederne uno nuovo, o tocca l\'età stessa per riprovare.</string>
     <string name="guide_today_fresh_caption">Un esempio: l\'età di quello che stai leggendo — si tocca per riprovare.</string>
@@ -1527,6 +1580,14 @@
     <string name="headline_warning_today">%1$s per %2$s, oggi</string>
     <string name="headline_warning_tomorrow">%1$s per %2$s, domani</string>
     <string name="headline_warning_brief">%1$s · %2$s</string>
+    <!-- L'allerta di domani sulle card (13 dic 2026): «domani» dopo il livello, perché in un giorno di
+         sole la card che diceva «Allerta arancione · temporali» si leggeva come di oggi. -->
+    <string name="headline_warning_brief_tomorrow">%1$s domani · %2$s</string>
+    <!-- Il chip e la parola dell'allerta sulle card quando il suo livello più alto è solo di domani (13 dic 2026): «Allerta arancione domani». -->
+    <string name="widget_warning_tomorrow">%1$s domani</string>
+    <string name="widget_warning_tomorrow_yellow">Gialla domani</string>
+    <string name="widget_warning_tomorrow_orange">Arancione domani</string>
+    <string name="widget_warning_tomorrow_red">Rossa domani</string>
     <string name="warning_clause_first">%1$s per %2$s</string>
     <string name="warning_clause_more">%1$s per %2$s</string>
     <string name="warning_clause_join">", "</string>
@@ -1636,6 +1697,8 @@
     <string name="headline_awareness_today">%1$s: %2$s per %3$s, oggi</string>
     <string name="headline_awareness_tomorrow">%1$s: %2$s per %3$s, domani</string>
     <string name="headline_awareness_brief">%2$s per %3$s · %1$s</string>
+    <!-- Il livello di domani sulle card (13 dic 2026), come l'allerta: «domani» dopo il livello. -->
+    <string name="headline_awareness_brief_tomorrow">%2$s domani per %3$s · %1$s</string>
     <string name="notif_channel_awareness_high">Aeronautica Militare: arancione e rosso</string>
     <string name="notif_channel_awareness_yellow">Aeronautica Militare: giallo</string>
     <string name="notif_awareness_collapsed">%1$s, %2$s · Aeronautica Militare</string>
@@ -1747,7 +1810,7 @@
     <string name="notif_detail_daylight_less_short">%1$d min di luce in meno</string>
     <!-- Le righe del riepilogo della sera: la notte che separa da domani, e le parti di
          domani su cui si può già fare qualcosa stasera. -->
-    <string name="notif_detail_night">Stanotte minima %1$s verso le %2$s · %3$s</string>
+    <string name="notif_detail_night">Stanotte minima %1$s · %2$s</string>
     <string name="notif_detail_night_rain">Pioggia stanotte fino a %1$d%%, il peggio verso le %2$s</string>
     <string name="notif_detail_tomorrow_rain">Domani pioggia dalle %1$s alle %2$s, fino a %3$d%%</string>
     <string name="notif_detail_tomorrow_rain_from">Domani pioggia dalle %1$s in poi, fino a %2$d%%</string>
@@ -1805,6 +1868,10 @@
          TalkBack: un numero senza soggetto non è una previsione. -->
     <string name="widget_range_high">La massima di oggi</string>
     <string name="widget_range_low">La minima di oggi</string>
+    <!-- La coppia della sera sulle card (14 dic 2026), quando «Stanotte %1$s · domani %2$s», la riga
+         dell'hero, non ci sta: la forma corta, poi la minima di stanotte da sola. -->
+    <string name="widget_pair_evening_short">Notte %1$s · domani %2$s</string>
+    <string name="widget_pair_evening_low">Stanotte %1$s</string>
     <string name="widget_bg_color">Un colore</string>
     <string name="widget_color_blue">Blu</string>
     <string name="widget_color_azure">Blu chiaro</string>
@@ -1846,9 +1913,9 @@
     <string name="widget_bg_sky">Il cielo di adesso</string>
     <string name="widget_config_opacity">Opacità dello sfondo</string>
     <string name="widget_config_content">Contenuto</string>
-    <string name="widget_config_show_range">Massima e minima di oggi</string>
-    <string name="widget_config_show_range_note">Al bordo opposto, sotto la frase del giorno.</string>
-    <string name="widget_config_show_range_note_glance">Al bordo opposto, sotto la frase del giorno: sulla card a una riga da quattro celle in su e su quella da tre celle per due righe.</string>
+    <string name="widget_config_show_range">Massima e minima</string>
+    <string name="widget_config_show_range_note">Al bordo opposto, sotto la frase del giorno. Di giorno quelle di oggi, dal tramonto la minima di stanotte e la massima di domani, come in Oggi.</string>
+    <string name="widget_config_show_range_note_glance">Al bordo opposto, sotto la frase del giorno: sulla card a una riga da quattro celle in su e su quella da tre celle per due righe. Di giorno quelle di oggi, dal tramonto la minima di stanotte e la massima di domani, come in Oggi.</string>
     <string name="widget_config_show_sentence">La frase del giorno</string>
     <string name="widget_config_show_sentence_note">Ombrello verso le cinque, temporale alle tre — o, quando non c\'è niente da segnalare, cosa fa il cielo adesso. Compare dove la card ha spazio.</string>
     <string name="widget_config_show_warning">Le allerte ufficiali</string>
@@ -1862,7 +1929,7 @@
     <string name="text_form_panel">Largo e alto: la temperatura grande accanto alla frase del giorno. Da tre righe arrivano anche le prossime ore.</string>
     <string name="widget_config_show_later">Più tardi</string>
     <string name="widget_config_show_later_note">Le prossime ore in parole, ogni tre ore: l\'ora, la temperatura, il cielo e la pioggia quando è probabile. Solo dove la card è alta abbastanza.</string>
-    <string name="widget_config_show_range_note_text">Con le due frecce, sotto la frase del giorno.</string>
+    <string name="widget_config_show_range_note_text">Con le due frecce, sotto la frase del giorno. Di giorno quelle di oggi, dal tramonto la minima di stanotte e la massima di domani, come in Oggi.</string>
     <string name="widget_config_show_warning_note_text">Il livello della Protezione Civile per questo luogo, scritto in parole. Arancione e rosso li dice già la frase del giorno.</string>
     <string name="now_form_narrow">Una riga stretta: l\'icona, e accanto la temperatura sopra il luogo.</string>
     <string name="now_form_wide">Una riga larga: anche la frase del giorno e la giornata, al bordo opposto.</string>

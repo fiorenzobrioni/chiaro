@@ -22,8 +22,9 @@ class WidgetWarningTest {
         enabled: Boolean = true,
         headlineShown: Boolean = false,
         sentenceSlot: Boolean = false,
-        ownRow: Boolean = false
-    ) = warningSlot(level, enabled, headlineShown, sentenceSlot, ownRow)
+        ownRow: Boolean = false,
+        headlineIsWarning: Boolean = true
+    ) = warningSlot(level, enabled, headlineShown, sentenceSlot, ownRow, headlineIsWarning)
 
     @Test
     fun `nothing graded draws nothing, whatever the form offers`() {
@@ -60,6 +61,20 @@ class WidgetWarningTest {
         assertEquals(
             WarningSlot.NONE,
             slot(RED, headlineShown = true, sentenceSlot = true, ownRow = true)
+        )
+    }
+
+    /** 13 dic 2026: tomorrow's orange comes after today's storm, and a sentence that says the
+     * storm is not saying the warning. The chip takes a line of its own, never the storm's place. */
+    @Test
+    fun `a sentence that says something more pressing leaves the chip a line of its own`() {
+        assertEquals(
+            WarningSlot.OWN_ROW,
+            slot(ORANGE, headlineShown = true, sentenceSlot = true, ownRow = true, headlineIsWarning = false)
+        )
+        assertEquals(
+            WarningSlot.NONE,
+            slot(RED, headlineShown = true, sentenceSlot = true, headlineIsWarning = false)
         )
     }
 

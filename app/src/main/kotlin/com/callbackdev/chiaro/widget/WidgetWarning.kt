@@ -20,6 +20,10 @@ import com.callbackdev.chiaro.domain.warnings.WarningLevel
  *   turned it off, or this card's sentence slot is showing something else, as the arc's
  *   can) the chip takes the sentence's place, so the warning reaches the card anyway and
  *   the card grows by nothing.
+ * - **Unless the sentence says something more pressing** (13 dic 2026): tomorrow's orange
+ *   comes after today's severe hour and the region's level of today, and a card whose sentence
+ *   says «Temporale verso le 16:00» is not saying tomorrow's warning. The chip then takes a
+ *   line of its own where the form has one, and never the sentence's place.
  * - **Yellow** is never in the sentence — in an Italian autumn yellow is frequent, and a
  *   line that repeats stops being read (the same reason Today's headline does not carry
  *   it) — so it needs a line of its own, and it only appears where the form has room for
@@ -42,8 +46,11 @@ enum class WarningSlot {
  * @param level what the bulletin grades this place at, null when there is none
  * @param enabled the per-instance switch ([WidgetLook.showWarning], `ArcSettings.warning`)
  * @param headlineShown whether a slot on this card is right now printing the day's
- *   headline — which for orange and red IS the warning. False on a card whose sentence
- *   slot carries something else (the arc's next moment) or is not drawn at all.
+ *   headline — which for orange and red is the warning, unless [headlineIsWarning] says it is
+ *   not. False on a card whose sentence slot carries something else (the arc's next moment)
+ *   or is not drawn at all.
+ * @param headlineIsWarning whether that headline is the warning itself (13 dic 2026): false
+ *   when a severe hour of today or the region's level of today comes before tomorrow's orange
  * @param sentenceSlot whether this form HAS a sentence slot the chip could stand in
  * @param ownRow whether the form has room for one line more than it is already using
  */
@@ -52,12 +59,15 @@ fun warningSlot(
     enabled: Boolean,
     headlineShown: Boolean,
     sentenceSlot: Boolean,
-    ownRow: Boolean
+    ownRow: Boolean,
+    headlineIsWarning: Boolean = true
 ): WarningSlot {
     if (!enabled || level == null || level == WarningLevel.NONE) return WarningSlot.NONE
     if (level >= WarningLevel.ORANGE) {
         return when {
-            headlineShown -> WarningSlot.NONE
+            headlineShown && headlineIsWarning -> WarningSlot.NONE
+            // The sentence says today's severe hour: never in its place.
+            headlineShown -> if (ownRow) WarningSlot.OWN_ROW else WarningSlot.NONE
             sentenceSlot -> WarningSlot.SENTENCE
             ownRow -> WarningSlot.OWN_ROW
             else -> WarningSlot.NONE

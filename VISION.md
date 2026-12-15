@@ -143,8 +143,9 @@ accounts and tracking, that works offline with the last data it managed to fetch
    has yesterday — never a filler. **The day's peak divides it** (committente, 9 Dec 2026): until
    the warmest hour, and never before midday, the line is about today, past both about tonight
    and tomorrow. A frost of the
-   night ahead is said from the peak on, with its night ("Frost tonight, low of 0° around
-   05:00"), never at breakfast 21 hours early; tomorrow's umbrella and heat wait for the peak as
+   night ahead is said from the peak on, with its night ("Frost tonight, low of 0°"; since 13 Dec
+   2026 without the low's hour, which a day ahead is right within one hour a time in four in the
+   Po valley), never at breakfast 21 hours early; tomorrow's umbrella and heat wait for the peak as
    well. A quiet morning whose sky still turns says how, without the stretch the hero already
    shows: "Mostly clear from the afternoon, high of 8° around 13:00"; a widget, which prints no
    word for the sky, says it first: "Cloudy, mostly clear from the afternoon". A morning whose
@@ -321,8 +322,9 @@ forecast's alerts, ready-made and the reader's own, on the right. DESIGN §8.12c
 
 The spine of the product, one vertical scroll, in this order:
 
-1. **The canvas**: place, current temperature, condition, the day's high and low (from sunset,
-   tonight's low and tomorrow's high in their place, 7 Dec 2026), feels-like, the
+1. **The canvas**: place, current temperature, condition with the feels-like beside it (14 Dec
+   2026: it is the now's, and at the end of the day's figures it read as theirs), the day's high
+   and low (from sunset, tonight's low and tomorrow's high in their place, 7 Dec 2026), the
    daylight ribbon, and the headline sentence (§3.3). Scrolled, the temperature goes under the
    pinned bar and the bar shows it, with the sky's icon (18 ott 2026).
 2. **A freshness chip** when, and only when, it matters: "Updated 3 hours ago" in amber, tappable to
@@ -374,8 +376,10 @@ computes the quarter of an hour (northern Italy to Florence and Ancona, Switzerl
 Germany, Slovenia, Czechia, the United States) and only when something falls in them: a bar a
 quarter on a fixed scale whose only axis is the words light, moderate and heavy, a caption that
 says from when to when and the heaviest moment, and a page with every quarter and where the
-forecast comes from. The headline sentence says it in minutes there («Pioggia debole tra circa 20
-minuti, per circa 30 minuti»), taking the place of the hourly «wet now» and umbrella rungs, never
+forecast comes from. The headline sentence says it there to the hour, a start and an end both as
+possibilities («Possibile pioggia debole entro un'ora», «La pioggia potrebbe smettere entro un'ora»;
+in minutes until 13 Dec 2026, when the minutes were measured and did not hold; the start as a
+certainty until 14 Dec 2026), taking the place of the hourly «wet now» and umbrella rungs, never
 of a warning or a severe hour. Quarters and hours are the same model, so the two cannot disagree;
 where the 15-minute series is the hourly one split in four, the section is not drawn (DESIGN §8.3c,
 `PLANNING.md`, «La pioggia nelle prossime due ore»).

@@ -66,6 +66,13 @@ vero, con la verita' presa da fuori dai modelli:
   detto: due istantanee l'ora vedono meno un rovescio di dieci minuti che una pioggia di un'ora,
   e il confronto vale fra classi misurate nello stesso modo (PLANNING, «I rovesci possibili»).
 
+- **il piano della review della frase** (13 dic 2026): `--sentence-plan`, l'ombrello sulla
+  finestra, la nebbia che si alza, il periodo asciutto per anticipo, la scala e la distanza, la
+  pioggia su suolo gelato, l'inizio della nebbia, l'ora della minima di una notte di gelo, e con i
+  dati del runner il periodo asciutto sull'accordo dei testimoni (PLANNING.md, «Il piano della
+  review della frase: le misure», «… la sessione sul runner»); `--nowcast-timing`, il quarto d'ora
+  contro i METAR, sui quarti di `measure_against_metar.py --add-quarters`.
+
 - **la media dei modelli nei numeri e nel cielo** (22 nov 2026, Fase 18): `--blend`, la
   temperatura di `best_match`, di IFS, di UKMO, della media dei tre (un testimone che e'
   `best_match` stesso, `same_model`, fuori) e delle tre rampe del peso, per giorno di anticipo
@@ -3300,6 +3307,642 @@ def frost_ladder_report(data):
               f"{share(tb, 'ombrello coperto: pioggia vista', 'ombrello coperto: letto')} |")
     print()
 
+# ------------------------------------------- il piano della review della frase (13 dic 2026)
+
+def plan_group(icao):
+    if icao in PO_VALLEY:
+        return "pianura padana"
+    if icao.startswith("LI"):
+        return "resto d'Italia"
+    return "resto d'Europa"
+
+
+class PlanStation:
+    """One airport as the plan's measurements read it: the day-one forecast of `best_match` with its
+    chance, the reports, the local clock, and rule 5's fog of the two models' votes."""
+
+    def __init__(self, st):
+        self.st = st
+        self.h = st["forecast"]["hourly"]
+        self.times = [dt.datetime.strptime(t, "%Y-%m-%dT%H:%M") for t in self.h["time"]]
+        self.zone = zone_of(st["icao"])
+        utc = dt.timezone.utc
+        self.local = [t.replace(tzinfo=utc).astimezone(self.zone) for t in self.times] if self.zone else None
+        self.obs = observations(st["metar"])
+        prob = (st.get("probability") or {}).get("hourly", {})
+        self.pop = dict(zip(prob.get("time", []), prob.get("precipitation_probability", [])))
+        self.best = Series(self.h, "best_match")
+        self.models = {m: Series(self.h, m) for m in VOTES_WITNESSES}
+        self.has = {m for m, s_ in self.models.items() if s_.has("visibility") or s_.has("relative_humidity_2m")}
+        self._wit, self._fog, self._seen = {}, {}, {}
+
+    def chance(self, i):
+        """The chance of the hour that starts at row i (the interval value, as the app reads it)."""
+        if not (0 <= i + 1 < len(self.times)):
+            return None
+        return self.pop.get(self.h["time"][i + 1])
+
+    def wet(self, i, floor=20):
+        c = self.chance(i)
+        return wet(self.best, i) and c is not None and c >= floor
+
+    def seen_wet(self, i):
+        if i not in self._seen:
+            self._seen[i] = wet_seen(self.obs, self.times[i]) if 0 <= i < len(self.times) else None
+        return self._seen[i]
+
+    def witnesses_at(self, k):
+        if k not in self._wit:
+            self._wit[k] = [self.models[m] for m in VOTES_WITNESSES
+                            if m in self.has and not same_model(self.best, self.models[m], k)]
+        return self._wit[k]
+
+    def fog(self, k):
+        if k not in self._fog:
+            self._fog[k] = 0 <= k < len(self.times) and votes_fog_now(self.best, self.witnesses_at, k)
+        return self._fog[k]
+
+    def seen_fog(self, k):
+        o = nearest(self.obs, self.times[k]) if 0 <= k < len(self.times) else None
+        c = observed_class(o)
+        return None if c is None else c == "fog"
+
+
+def contingency(cells):
+    a, b, c, d = cells["a"], cells["b"], cells["c"], cells["d"]
+    pod = a / (a + c) if a + c else float("nan")
+    far = b / (a + b) if a + b else float("nan")
+    den = (a + c) * (c + d) + (a + b) * (b + d)
+    hss = 2 * (a * d - b * c) / den if den else float("nan")
+    bias = (a + b) / (a + c) if a + c else float("nan")
+    return f"{a + b + c + d} | {a + c} | {a + b} | {a} | {pod:.2f} | {far:.2f} | {hss:.2f} | {bias:.2f}"
+
+
+def add_cell(cells, said, seen):
+    cells["a" if said and seen else "b" if said else "c" if seen else "d"] += 1
+
+
+PLAN_WET_WITNESSES = ("ecmwf_ifs", "ukmo_global_deterministic_10km")
+
+PLAN_UMBRELLA_RULES = {
+    "oggi: un'ora bagnata al 70%": lambda S, rows: any(S.wet(k, 70) for k in rows),
+    "un'ora bagnata al 60%": lambda S, rows: any(S.wet(k, 60) for k in rows),
+    "2 ore bagnate al 50% su 3": lambda S, rows: any(sum(S.wet(k, 50) for k in rows[j:j + 3]) >= 2
+                                                     for j in range(len(rows))),
+    "2 ore bagnate al 40% su 3": lambda S, rows: any(sum(S.wet(k, 40) for k in rows[j:j + 3]) >= 2
+                                                     for j in range(len(rows))),
+    "oggi, o 2 al 50% su 3": lambda S, rows: any(S.wet(k, 70) for k in rows) or
+        any(sum(S.wet(k, 50) for k in rows[j:j + 3]) >= 2 for j in range(len(rows))),
+}
+
+
+def sentence_plan_report(data):
+    """The measurements of the plan of the day's sentence's review (13 dic 2026, PLANNING, «Il piano
+    della review della frase: le misure»), on the archives that are here, zero calls:
+
+    1. **L'ombrello sulla finestra** (passo 6): a reading every three hours, dry now; said when the
+       rule finds its hours in the next six; seen when the airport reports something falling in
+       them (at least five of the six hours read). The rule of today against the window variants.
+    2. **La nebbia che si alza** (passo 9): mornings (06-09) whose forecast is fog now (rule 5) and
+       whose airport sees it: the first hour the forecast is not fog, against the first the airport
+       does not see it, inside twelve hours.
+    3. **Il periodo asciutto** (passo 5): per local day and lead (0 the archive, 1-6 the previous
+       runs, `--add-wet-runs`), a day with no hour of 0.1 mm against a day with nothing seen; then
+       the claim «asciutto per N giorni» made on a day, every day of it by its own lead; and at lead
+       0 the strict day against the engine's (0.1 mm and 20%), where the archive has the chance.
+    4. **La scala e la distanza** (passo 1): mornings (06-09) whose umbrella of today is six hours
+       or more away while fog, a steady wind of 39 km/h (the archive has no gusts) or the air at
+       0 °C comes within three.
+    5. **La pioggia su suolo gelato** (passo 2): morning hours (04-10) of liquid rain at +2 °C or
+       under after twelve hours with an hour of freezing air, in winter and October: how often, and
+       what the airport reported.
+    """
+    groups = ("pianura padana", "resto d'Italia", "resto d'Europa", "tutti")
+    umbrella = collections.defaultdict(collections.Counter)
+    lift = collections.defaultdict(collections.Counter)
+    day_dry = collections.defaultdict(collections.Counter)
+    spell = collections.defaultdict(collections.Counter)
+    day0 = collections.defaultdict(collections.Counter)
+    distance = collections.defaultdict(collections.Counter)
+    frozen = collections.defaultdict(collections.Counter)
+    agreed = collections.defaultdict(collections.Counter)
+    onset = collections.defaultdict(collections.Counter)
+    low_hour = collections.defaultdict(collections.Counter)
+    witnesses_wet = 0
+    for st in data["stations"]:
+        S = PlanStation(st)
+        if S.zone is None:
+            continue
+        g = plan_group(st["icao"])
+        keys = ((g,), ("tutti",))
+        n = len(S.times)
+        rows_by_day = collections.defaultdict(list)
+        for i in range(n - 1):
+            rows_by_day[S.local[i].date()].append(i)
+
+        # 1. The umbrella on the window.
+        for i in range(0, n - 8, 3):
+            rows = list(range(i + 1, i + 7))
+            known = [x for x in (S.seen_wet(k) for k in rows) if x is not None]
+            if len(known) < 5 or S.wet(i, 20) or wet_seen(S.obs, S.times[i]):
+                continue
+            for name, rule in PLAN_UMBRELLA_RULES.items():
+                said = rule(S, rows)
+                for key in keys:
+                    add_cell(umbrella[key + (name,)], said, any(known))
+
+        for i in range(1, n - 20):
+            hour = S.local[i].hour
+            # 2. The fog that lifts.
+            if hour in (6, 7, 8, 9) and S.fog(i):
+                for key in keys:
+                    lift[key]["nebbia prevista"] += 1
+                if S.seen_fog(i):
+                    pred = next((k for k in range(i + 1, i + 13) if not S.fog(k)), None)
+                    seen_lift = next((k for k in range(i + 1, i + 13) if S.seen_fog(k) is False), None)
+                    for key in keys:
+                        lift[key]["vista adesso"] += 1
+                    if pred is not None and seen_lift is not None:
+                        d = pred - seen_lift
+                        for key in keys:
+                            c = lift[key]
+                            c["coppie"] += 1
+                            c["esatta"] += d == 0
+                            c["entro 1 h"] += abs(d) <= 1
+                            c["entro 2 h"] += abs(d) <= 2
+                            c["parte giusta"] += part_of(S.local[pred].hour) == part_of(S.local[seen_lift].hour)
+            # 4. The ladder and the distance.
+            if hour in (6, 7, 8, 9) and not S.wet(i, 20):
+                day = S.local[i].date()
+                today = [k for k in range(i + 1, i + 19) if S.local[k].date() == day or k <= i + 6]
+                umb = next((k for k in today if S.wet(k, 70)), None)
+                for key in keys:
+                    distance[key]["mattine"] += 1
+                if umb is not None and umb - i >= 6:
+                    near = range(i + 1, i + 4)
+                    t_now = S.best("temperature_2m", i)
+                    kinds = []
+                    if not S.fog(i) and any(S.fog(k) for k in near):
+                        kinds.append("nebbia")
+                    if any((S.best("wind_speed_10m", k) or 0) >= LADDER_WIND_KPH for k in near):
+                        kinds.append("vento")
+                    if t_now is not None and t_now > 0 and any((S.best("temperature_2m", k) or 9) <= 0 for k in near):
+                        kinds.append("gelo")
+                    for key in keys:
+                        distance[key]["ombrello a 6 h o più"] += 1
+                        distance[key]["con un evento più vicino"] += bool(kinds)
+                        for kd in kinds:
+                            distance[key][f"vicino: {kd}"] += 1
+                    if "nebbia" in kinds:
+                        seen = [x for x in (S.seen_fog(k) for k in range(i + 1, i + 5)) if x is not None]
+                        for key in keys:
+                            distance[key]["nebbia vicina: letta"] += bool(seen)
+                            distance[key]["nebbia vicina: vista"] += any(seen)
+            # 5. Rain on frozen ground.
+            if S.local[i].month in (10, 11, 12, 1, 2, 3) and hour in range(4, 11) and i >= 12 and S.wet(i, 20):
+                snow = (S.best("snowfall", i + 1) or 0) / SNOW_CM_PER_MM > (S.best("precipitation", i + 1) or 0) / 2
+                t = S.best("temperature_2m", i)
+                before = [S.best("temperature_2m", k) for k in range(i - 12, i)]
+                if not snow and t is not None and t <= 2 and all(x is not None for x in before) and min(before) <= 0:
+                    reports = [o for tt, o in S.obs if S.times[i] <= tt < S.times[i] + dt.timedelta(hours=2)]
+                    fz = any("FZ" in o["wx"] for o in reports)
+                    for key in keys:
+                        c = frozen[key]
+                        c["ore"] += 1
+                        c["FZRA, FZDZ"] += fz
+                        c["pioggia con l'aria a 0 o meno"] += not fz and any(
+                            o["rain"] and o["temp_c"] is not None and o["temp_c"] <= 0 for o in reports)
+                        c["gelicidio nel codice previsto"] += S.best("weather_code", i + 1) in FREEZING_CODES
+
+        # 3. The dry spell.
+        block = (st.get("previous_runs") or {}).get("hourly", {})
+
+        def forecast_dry(day, lead):
+            rows = rows_by_day.get(day)
+            if not rows or len(rows) < 23:
+                return None
+            col = S.h.get("precipitation_best_match") if lead == 0 else \
+                block.get(f"precipitation_previous_day{lead}_best_match")
+            if not col:
+                return None
+            mms = [col[k + 1] if k + 1 < len(col) else None for k in rows]
+            if any(x is None for x in mms):
+                return None
+            return all(x < MEASURABLE_MM - 1e-9 for x in mms)
+
+        def seen_dry(day):
+            rows = rows_by_day.get(day)
+            if not rows or len(rows) < 23:
+                return None
+            told = [x for x in (S.seen_wet(k) for k in rows) if x is not None]
+            if len(told) < COVERED * len(rows):
+                return None
+            return not any(told)
+
+        wet_witnesses = [m for m in PLAN_WET_WITNESSES if any(
+            block.get(f"precipitation_previous_day{d}_{m}") for d in range(7))]
+        if wet_witnesses:
+            witnesses_wet += 1
+
+        def agreed_dry(day, lead):
+            """`best_match` dry, and every witness that answers for the day dry too."""
+            own = forecast_dry(day, lead)
+            if not own:
+                return own
+            rows = rows_by_day.get(day)
+            for m in wet_witnesses:
+                col = block.get(f"precipitation_previous_day{lead}_{m}")
+                if not col:
+                    continue
+                mms = [col[k + 1] if k + 1 < len(col) else None for k in rows]
+                if any(x is None for x in mms):
+                    continue
+                if any(x >= MEASURABLE_MM - 1e-9 for x in mms):
+                    return False
+            return True
+
+        for day, rows in rows_by_day.items():
+            seen = seen_dry(day)
+            if seen is None:
+                continue
+            strict = forecast_dry(day, 0)
+            engine = all(not S.wet(k, 20) for k in rows)
+            for key in keys:
+                c = day0[key + (st["period"],)]
+                if strict:
+                    c["stretto: detti"] += 1
+                    c["stretto: veri"] += seen
+                if engine:
+                    c["motore: detti"] += 1
+                    c["motore: veri"] += seen
+            if not st.get("wet_runs"):
+                continue
+            for lead in range(7):
+                said = forecast_dry(day, lead)
+                if said:
+                    for key in keys:
+                        day_dry[key + (lead,)]["detti"] += 1
+                        day_dry[key + (lead,)]["veri"] += seen
+            for length in range(3, 8):
+                days = [day + dt.timedelta(days=k) for k in range(length)]
+                said = [forecast_dry(d, k) for k, d in enumerate(days)]
+                seens = [seen_dry(d) for d in days]
+                if any(x is None for x in said + seens) or not all(said):
+                    continue
+                for key in keys + ((g, st["period"]),):
+                    spell[key + (length,)]["detti"] += 1
+                    spell[key + (length,)]["veri"] += all(seens)
+            if wet_witnesses:
+                for length in range(3, 8):
+                    days = [day + dt.timedelta(days=k) for k in range(length)]
+                    said = [agreed_dry(d, k) for k, d in enumerate(days)]
+                    seens = [seen_dry(d) for d in days]
+                    if any(x is None for x in said + seens) or not all(said):
+                        continue
+                    for key in keys + ((g, st["period"]),):
+                        agreed[key + (length,)]["detti"] += 1
+                        agreed[key + (length,)]["veri"] += all(seens)
+
+        # 6. The fog's onset (13 dic 2026, step 3): readings at 12-22 with no fog now, the first
+        # fog hour said within twelve, against the first the airport sees (fog not seen at the
+        # reading, twelve of the fourteen hours read). The archive is the optimistic bound: its
+        # hours come from runs at most six hours old.
+        for i in range(1, n - 14):
+            if S.local[i].hour not in (12, 14, 16, 18, 20, 22) or S.fog(i):
+                continue
+            said = next((k for k in range(i + 1, i + 13) if S.fog(k)), None)
+            if said is None:
+                continue
+            seens = [S.seen_fog(k) for k in range(i, i + 15)]
+            if sum(x is not None for x in seens) < 12 or seens[0]:
+                continue
+            first = next((k for k in range(i + 1, i + 15) if S.seen_fog(k)), None)
+            band = "fra 1 e 5 h" if said - i <= 5 else "fra 6 e 12 h"
+            for key in (keys[0] + (band,), keys[1] + (band,), keys[0] + ("tutte",), keys[1] + ("tutte",)):
+                c = onset[key]
+                c["dette"] += 1
+                if first is None:
+                    c["mai vista"] += 1
+                    continue
+                c["vista"] += 1
+                c["entro 1 h"] += abs(said - first) <= 1
+                c["parte giusta"] += part_of(S.local[said].hour) == part_of(S.local[first].hour)
+
+        # 7. The hour of the night's low (13 dic 2026, step 3): nights (18-10 local) of winter and
+        # October whose forecast low is 0 °C or under, a day before (previous_day1) and on the
+        # archive; the hour said against the coldest hour reported, and whether at the hour said the
+        # airport was within 1 °C of its low (METAR temperatures are whole degrees).
+        prev_t = block.get("temperature_2m_previous_day1_best_match")
+        own_t = S.h.get("temperature_2m_best_match")
+        nights_ = collections.defaultdict(list)
+        for k, t in enumerate(S.local):
+            if t.month in (10, 11, 12, 1, 2, 3):
+                if t.hour >= 18:
+                    nights_[t.date() + dt.timedelta(days=1)].append(k)
+                elif t.hour < 10:
+                    nights_[t.date()].append(k)
+        for rows in nights_.values():
+            if len(rows) != 16:
+                continue
+            reported = {}
+            for k in rows:
+                temps = [o["temp_c"] for tt, o in S.obs
+                         if S.times[k] <= tt < S.times[k] + dt.timedelta(hours=1) and o["temp_c"] is not None]
+                if temps:
+                    reported[k] = min(temps)
+            if len(reported) < 13:
+                continue
+            coldest = min(reported, key=lambda k: (reported[k], k))
+            for lead, col in (("un giorno prima", prev_t), ("archivio", own_t)):
+                if not col or any(col[k] is None for k in rows):
+                    continue
+                said = min(rows, key=lambda k: (col[k], k))
+                if col[said] > 0:
+                    continue
+                for key in (keys[0] + (lead,), keys[1] + (lead,)):
+                    c = low_hour[key]
+                    c["notti"] += 1
+                    c["entro 1 h"] += abs(said - coldest) <= 1
+                    c["entro 1 °C dal minimo"] += said in reported and reported[said] <= reported[coldest] + 1.0
+
+    print("## 1. L'ombrello sulla finestra (passo 6)\n")
+    print("| gruppo | regola | letture | viste | dette | colpite | POD | FAR | HSS | bias |")
+    print("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for g in groups:
+        for name in PLAN_UMBRELLA_RULES:
+            if (g, name) in umbrella:
+                print(f"| {g} | {name} | {contingency(umbrella[(g, name)])} |")
+    print("\n## 2. La nebbia che si alza (passo 9)\n")
+    cols = ["nebbia prevista", "vista adesso", "coppie", "esatta", "entro 1 h", "entro 2 h", "parte giusta"]
+    print("| gruppo | " + " | ".join(cols) + " |")
+    print("|---|" + "---:|" * len(cols))
+    for g in groups:
+        c = lift[(g,)]
+        cells = [str(c[x]) if x in cols[:3] else (f"{c[x]} ({c[x] / c['coppie']:.0%})" if c["coppie"] else "0")
+                 for x in cols]
+        print(f"| {g} | " + " | ".join(cells) + " |")
+    print("\n## 3. Il periodo asciutto (passo 5)\n")
+    print("Un giorno detto asciutto (nessuna ora da 0,1 mm), per anticipo, e quante volte lo era:\n")
+    print("| gruppo | " + " | ".join(f"giorno {k}" for k in range(7)) + " |")
+    print("|---|" + "---:|" * 7)
+    for g in groups:
+        cells = []
+        for lead in range(7):
+            c = day_dry[(g, lead)]
+            cells.append(f"{c['veri']}/{c['detti']} ({c['veri'] / c['detti']:.0%})" if c["detti"] else "–")
+        print(f"| {g} | " + " | ".join(cells) + " |")
+    print("\n«Asciutto per N giorni», detto in un giorno: quante volte tutti i giorni lo erano:\n")
+    print("| gruppo | " + " | ".join(f"{k} giorni" for k in range(3, 8)) + " |")
+    print("|---|" + "---:|" * 5)
+    for g in groups:
+        cells = []
+        for length in range(3, 8):
+            c = spell.get((g, length))
+            cells.append(f"{c['veri']}/{c['detti']} ({c['veri'] / c['detti']:.0%})" if c and c["detti"] else "–")
+        if any(x != "–" for x in cells):
+            print(f"| {g} | " + " | ".join(cells) + " |")
+    for (g, period) in sorted({k[:2] for k in spell if len(k) == 3 and k[0] in groups[:3]}):
+        cells = []
+        for length in range(3, 8):
+            c = spell.get((g, period, length))
+            cells.append(f"{c['veri']}/{c['detti']} ({c['veri'] / c['detti']:.0%})" if c and c["detti"] else "–")
+        print(f"| {g}, {period} | " + " | ".join(cells) + " |")
+    if witnesses_wet:
+        print(f"\nLo stesso con l'accordo dei testimoni ({', '.join(PLAN_WET_WITNESSES)}, {witnesses_wet} aeroporti-periodo):")
+        print("un giorno asciutto se best_match e ogni testimone che risponde non hanno un'ora da 0,1 mm.\n")
+        print("| gruppo | " + " | ".join(f"{k} giorni" for k in range(3, 8)) + " |")
+        print("|---|" + "---:|" * 5)
+        rows_ = [(g,) for g in groups] + sorted({k[:2] for k in agreed if len(k) == 3 and k[0] in groups[:3]})
+        for key in rows_:
+            cells = []
+            for length in range(3, 8):
+                c = agreed.get(key + (length,))
+                cells.append(f"{c['veri']}/{c['detti']} ({c['veri'] / c['detti']:.0%})" if c and c["detti"] else "–")
+            print(f"| {', '.join(key)} | " + " | ".join(cells) + " |")
+    else:
+        print("\n(Manca la pioggia dei testimoni per giorno di anticipo: `measure_against_metar.py --add-witness-wet-runs`.)")
+    print("\nIl giorno 0 (l'archivio, che ha la probabilità): il giorno stretto (nessuna ora da 0,1 mm) e")
+    print("quello del motore (nessuna ora da 0,1 mm al 20%), detti e veri:\n")
+    print("| gruppo | periodo | stretto | motore |")
+    print("|---|---|---:|---:|")
+    for key in sorted(day0):
+        c = day0[key]
+        def share(name):
+            return f"{c[name + ': veri']}/{c[name + ': detti']} ({c[name + ': veri'] / c[name + ': detti']:.0%})" \
+                if c[name + ": detti"] else "–"
+        print(f"| {key[0]} | {key[1]} | {share('stretto')} | {share('motore')} |")
+    print("\n## 4. La scala e la distanza (passo 1)\n")
+    cols = ["mattine", "ombrello a 6 h o più", "con un evento più vicino", "vicino: nebbia", "nebbia vicina: vista",
+            "nebbia vicina: letta", "vicino: vento", "vicino: gelo"]
+    print("| gruppo | " + " | ".join(cols) + " |")
+    print("|---|" + "---:|" * len(cols))
+    for g in groups:
+        print(f"| {g} | " + " | ".join(str(distance[(g,)][x]) for x in cols) + " |")
+    print("\n## 5. La pioggia su suolo gelato (passo 2), inverno e ottobre\n")
+    cols = ["ore", "FZRA, FZDZ", "pioggia con l'aria a 0 o meno", "gelicidio nel codice previsto"]
+    print("| gruppo | " + " | ".join(cols) + " |")
+    print("|---|" + "---:|" * len(cols))
+    for g in groups:
+        print(f"| {g} | " + " | ".join(str(frozen[(g,)][x]) for x in cols) + " |")
+    print("\n## 6. L'inizio della nebbia (passo 3), sull'archivio: il limite ottimistico\n")
+    print("| gruppo | anticipo | dette | mai vista in 14 h | vista | l'ora entro 1 h | la parte giusta |")
+    print("|---|---|---:|---:|---:|---:|---:|")
+    for g in groups:
+        for band in ("fra 1 e 5 h", "fra 6 e 12 h", "tutte"):
+            c = onset[(g, band)]
+            if not c["dette"]:
+                continue
+            seen_n = c["vista"]
+            print(f"| {g} | {band} | {c['dette']} | {c['mai vista']} ({c['mai vista'] / c['dette']:.0%}) | {seen_n} | "
+                  f"{c['entro 1 h'] / seen_n if seen_n else float('nan'):.0%} | "
+                  f"{c['parte giusta'] / seen_n if seen_n else float('nan'):.0%} |")
+    print("\n## 7. L'ora della minima di una notte di gelo (passo 3), inverno e ottobre\n")
+    print("| gruppo | previsione | notti | l'ora entro 1 h | all'ora detta entro 1 °C dal minimo |")
+    print("|---|---|---:|---:|---:|")
+    for g in groups:
+        for lead in ("archivio", "un giorno prima"):
+            c = low_hour[(g, lead)]
+            if c["notti"]:
+                print(f"| {g} | {lead} | {c['notti']} | {c['entro 1 h'] / c['notti']:.0%} | "
+                      f"{c['entro 1 °C dal minimo'] / c['notti']:.0%} |")
+    print()
+
+
+PLAN_NOWCAST_LEADS = ((0, 10, "sotto i 10 min («a momenti»)"), (10, 30, "10-30 min"), (30, 60, "30-60 min"),
+                      (60, 121, "1-2 h"))
+
+
+def nowcast_timing_report(data):
+    """«Pioggia debole tra circa 20 minuti» against the reports (13 dic 2026, PLANNING, «Il piano
+    della review della frase: la sessione sul runner», step 4), on the quarters `--add-quarters`
+    downloads. A reading every half hour, seven minutes into its quarter, dry now (the quarter under way dry and the last report
+    with nothing falling); said: the first quarter of the next two hours that the app calls wet
+    (its rate at 0.1 mm/h or more and its hour's chance at 20% or more), at its start; seen: the
+    onset lies between the last report with nothing falling and the first with something, which a
+    report every half hour places only that well. Right within a tolerance when the start said is
+    within it of that interval. The minutes said as the app says them are right when the start is
+    within 15 minutes two times in three; the half hour within 30; else the hour."""
+    tally = collections.defaultdict(collections.Counter)
+    ends = collections.defaultdict(collections.Counter)
+    asked = 0
+    for st in data["stations"]:
+        q = st.get("quarters") or {}
+        if not q.get("time") or not any(v is not None for v in (q.get("precipitation") or [])):
+            continue
+        asked += 1
+        S = PlanStation(st)
+        g = plan_group(st["icao"])
+        times = [dt.datetime.strptime(t, "%Y-%m-%dT%H:%M") for t in q["time"]]
+        rain = q["precipitation"]
+        hour_index = {t: k for k, t in enumerate(S.times)}
+
+        def wet_quarter(k):
+            mm = rain[k]
+            if mm is None or mm * 4 < MEASURABLE_MM - 1e-9:
+                return False
+            row = hour_index.get(times[k].replace(minute=0))
+            chance = S.chance(row) if row is not None else None
+            return chance is None or chance >= PROBABLE_PCT
+
+        # The hour cut in four: every quarter of a wet hour equal. The app reads no quarters there.
+        cut_hours = set()
+        for k in range(0, len(times) - 3):
+            if times[k].minute == 0 and all(rain[k + j] is not None for j in range(4)):
+                four = rain[k:k + 4]
+                if sum(four) > 0 and max(four) - min(four) < 1e-9:
+                    cut_hours.add(times[k])
+        reports = [(t, o) for t, o in S.obs]
+        for k in range(0, len(times) - 8, 2):
+            # Seven minutes into the quarter, as a page is read at any minute: the next quarter is
+            # then eight minutes away, «a momenti» in the app's words.
+            now = times[k] + dt.timedelta(minutes=7)
+            if times[k].replace(minute=0) in cut_hours or wet_quarter(k):
+                continue
+            before = [o for t, o in reports if now - dt.timedelta(minutes=40) <= t <= now]
+            if not before or before[-1]["precip"]:
+                continue
+            said = next((j for j in range(k + 1, k + 8) if wet_quarter(j)), None)
+            if said is None:
+                continue
+            minutes = (times[said] - now).total_seconds() / 60
+            bucket = next(name for a, b, name in PLAN_NOWCAST_LEADS if a <= minutes < b)
+            after = [(t, o) for t, o in reports if now < t <= now + dt.timedelta(hours=3)]
+            first = next((t for t, o in after if o["precip"]), None)
+            for key in ((g, bucket), ("tutti", bucket), ("tutti", "tutti")):
+                c = tally[key]
+                c["dette"] += 1
+                if first is None:
+                    c["niente in 3 h"] += 1
+                    continue
+                last_dry = max([now] + [t for t, o in after if t < first and not o["precip"]])
+                start = times[said]
+                for tolerance in (15, 30, 60):
+                    tau = dt.timedelta(minutes=tolerance)
+                    c[f"entro {tolerance} min"] += last_dry - tau <= start <= first + tau
+                # The forms that say less (13 dic 2026, after the table above): «entro mezz'ora»
+                # and «entro un'ora» from now, right when the onset may lie inside them; the
+                # clock's hour nearest the quarter («verso le 15»), within the hour.
+                # The same forms counted on what was seen (14 dic 2026, the review of PR #230):
+                # a report with something falling inside the span. «May lie inside» gives the
+                # sentence every onset the half-hourly reports cannot place; this one gives it
+                # none, and the truth is between the two.
+                for span in (30, 60):
+                    c[f"entro {span} min da ora"] += last_dry <= now + dt.timedelta(minutes=span)
+                    c[f"visto entro {span} min da ora"] += first <= now + dt.timedelta(minutes=span)
+                hour = (start + dt.timedelta(minutes=30)).replace(minute=0)
+                c["l'ora tonda entro 60 min"] += last_dry - dt.timedelta(hours=1) <= hour <= first + dt.timedelta(hours=1)
+            # The end, the same way: wet now (the quarter under way and the last report), said:
+            # the first dry quarter of the next two hours; seen: between the last report with
+            # something falling and the first with nothing.
+    for st in data["stations"]:
+        q = st.get("quarters") or {}
+        if not q.get("time") or not any(v is not None for v in (q.get("precipitation") or [])):
+            continue
+        S = PlanStation(st)
+        g = plan_group(st["icao"])
+        times = [dt.datetime.strptime(t, "%Y-%m-%dT%H:%M") for t in q["time"]]
+        rain = q["precipitation"]
+        hour_index = {t: k for k, t in enumerate(S.times)}
+
+        def wet_q(k):
+            mm = rain[k]
+            if mm is None or mm * 4 < MEASURABLE_MM - 1e-9:
+                return False
+            row = hour_index.get(times[k].replace(minute=0))
+            chance = S.chance(row) if row is not None else None
+            return chance is None or chance >= PROBABLE_PCT
+
+        reports = [(t, o) for t, o in S.obs]
+        for k in range(0, len(times) - 8, 2):
+            now = times[k] + dt.timedelta(minutes=7)
+            if not wet_q(k):
+                continue
+            before = [o for t, o in reports if now - dt.timedelta(minutes=40) <= t <= now]
+            if not before or not before[-1]["precip"]:
+                continue
+            said = next((j for j in range(k + 1, k + 8) if not wet_q(j)), None)
+            if said is None:
+                continue
+            minutes = (times[said] - now).total_seconds() / 60
+            bucket = next(name for a, b, name in PLAN_NOWCAST_LEADS if a <= minutes < b)
+            after = [(t, o) for t, o in reports if now < t <= now + dt.timedelta(hours=3)]
+            first = next((t for t, o in after if not o["precip"]), None)
+            for key in ((g, bucket), ("tutti", bucket), ("tutti", "tutti")):
+                c = ends[key]
+                c["dette"] += 1
+                if first is None:
+                    c["ancora in 3 h"] += 1
+                    continue
+                last_wet = max([now] + [t for t, o in after if t < first and o["precip"]])
+                stop = times[said]
+                for tolerance in (15, 30, 60):
+                    tau = dt.timedelta(minutes=tolerance)
+                    c[f"entro {tolerance} min"] += last_wet - tau <= stop <= first + tau
+                for span in (30, 60):
+                    c[f"entro {span} min da ora"] += last_wet <= now + dt.timedelta(minutes=span)
+                hour = (stop + dt.timedelta(minutes=30)).replace(minute=0)
+                c["l'ora tonda entro 60 min"] += last_wet - dt.timedelta(hours=1) <= hour <= first + dt.timedelta(hours=1)
+    if not asked:
+        print("IL QUARTO D'ORA: nessun aeroporto ha i quarti d'ora (measure_against_metar.py --add-quarters)\n")
+        return
+    print(f"## Il quarto d'ora contro i METAR (passo 4), {asked} aeroporti-periodo\n")
+    print("| gruppo | il quarto detto fra | dette | niente in 3 h | entro 15 min | entro 30 min | entro 60 min |")
+    print("|---|---|---:|---:|---:|---:|---:|")
+    for key in sorted(tally):
+        c = tally[key]
+        print(f"| {key[0]} | {key[1]} | {c['dette']} | {c['niente in 3 h'] / c['dette']:.0%} | "
+              + " | ".join(f"{c[f'entro {m} min'] / c['dette']:.0%}" for m in (15, 30, 60)) + " |")
+    print("\nDECISIONE, per anticipo (su tutti gli aeroporti, sulle frasi dette):")
+    for a, b, name in PLAN_NOWCAST_LEADS:
+        c = tally[("tutti", name)]
+        if not c["dette"]:
+            continue
+        share = {m: c[f"entro {m} min"] / c["dette"] for m in (15, 30, 60)}
+        verdict = ("i minuti" if share[15] >= 2 / 3 else "la mezz'ora" if share[30] >= 2 / 3
+                   else "l'ora" if share[60] >= 2 / 3 else "niente di piu' preciso della possibilita'")
+        print(f"  {name}: {verdict} (15 min {share[15]:.0%}, 30 min {share[30]:.0%}, 60 min {share[60]:.0%})")
+    cols = ("entro 30 min da ora", "entro 60 min da ora", "l'ora tonda entro 60 min")
+    seen = ("visto entro 30 min da ora", "visto entro 60 min da ora")
+    print("\nLe forme che dicono meno, sull'inizio: «entro mezz'ora», «entro un'ora» da adesso (giuste se")
+    print("l'inizio visto può cadere lì dentro), e l'ora del quadrante più vicina al quarto («verso le 15»);")
+    print("«visto»: le stesse, giuste solo se un rapporto con qualcosa che cade sta lì dentro:\n")
+    print("| gruppo | il quarto detto fra | dette | " + " | ".join(cols + seen) + " |")
+    print("|---|---|---:|" + "---:|" * len(cols + seen))
+    for key in sorted(tally):
+        c = tally[key]
+        print(f"| {key[0]} | {key[1]} | {c['dette']} | " + " | ".join(f"{c[x] / c['dette']:.0%}" for x in cols + seen) + " |")
+    print("\nLa fine, allo stesso modo: piove adesso (il quarto in corso e l'ultimo rapporto), detto il primo")
+    print("quarto asciutto delle prossime due ore, visto fra l'ultimo rapporto bagnato e il primo asciutto:\n")
+    cols = ("entro 15 min", "entro 30 min", "entro 60 min") + cols
+    print("| gruppo | il quarto detto fra | dette | ancora in 3 h | " + " | ".join(cols) + " |")
+    print("|---|---|---:|---:|" + "---:|" * len(cols))
+    for key in sorted(ends):
+        c = ends[key]
+        print(f"| {key[0]} | {key[1]} | {c['dette']} | {c['ancora in 3 h'] / c['dette']:.0%} | "
+              + " | ".join(f"{c[x] / c['dette']:.0%}" for x in cols) + " |")
+    print()
+
+
 REPORTS = {
     "--frost-ladder": frost_ladder_report,
     "--blend": blend_report,
@@ -3312,6 +3955,8 @@ REPORTS = {
     "--hazards": hazards_report,
     "--fog-cover": fog_cover_report,
     "--wet-timing": wet_timing_report,
+    "--sentence-plan": sentence_plan_report,
+    "--nowcast-timing": nowcast_timing_report,
 }
 
 

@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -255,16 +256,27 @@ internal fun CanvasHeader(
                 // hero straight down to 16sp was a cliff, and the word that says what the sky
                 // is doing is the second thing a reader wants. No space over it: the figure's
                 // own line already leaves air under its digits.
-                Text(
-                    text = stringResource(WeatherText.condition(hour?.condition?.wmoCode ?: current.condition.wmoCode)),
-                    style = MaterialTheme.typography.titleLarge.copy(shadow = halo),
-                    color = SkyPalette.Ink
+                //
+                // What the air feels like stands beside it since 14 dic 2026 ([ConditionLine]):
+                // it is the now's, like the word, and at the end of the day's figures it read as
+                // theirs («Stanotte −1° · domani 8° · percepiti −1°», tomorrow's?). Only when it
+                // says something (§1.2): "21°, feels like 21°" is a number with nothing to do about
+                // it, and a degree apart is where a body starts to notice.
+                ConditionLine(
+                    word = stringResource(WeatherText.condition(hour?.condition?.wmoCode ?: current.condition.wmoCode)),
+                    feels = if (kotlin.math.abs(current.feelsLikeC - current.tempC) >= FeelsLikeMinDeltaC) {
+                        stringResource(R.string.feels_like, Formats.temperature(current.feelsLikeC, units.temperature, locale))
+                    } else {
+                        null
+                    },
+                    nowWord = stringResource(WeatherText.condition(current.condition.wmoCode)),
+                    scrubbing = hour != null,
+                    halo = halo,
+                    locale = locale
                 )
                 // The day's range under the word (15 ott 2026), the number a reader looks for
                 // right after the one above: it was only in the week's first row, two screens
-                // down. The feels-like joins it only when it says something (§1.2): "21° /
-                // feels like 21°" is a number with nothing to do about it, and a degree apart
-                // is where a body starts to notice.
+                // down.
                 //
                 // From sunset to midnight it says the night and tomorrow in the day's place
                 // (committente, 7 dic 2026, [Tonight]): by then the high is over and the low was
@@ -286,14 +298,6 @@ internal fun CanvasHeader(
                                 Formats.temperature(it.lowC, units.temperature, locale)
                             )
                         }
-                    },
-                    if (kotlin.math.abs(current.feelsLikeC - current.tempC) >= FeelsLikeMinDeltaC) {
-                        stringResource(
-                            R.string.feels_like,
-                            Formats.temperature(current.feelsLikeC, units.temperature, locale)
-                        )
-                    } else {
-                        null
                     }
                 )
                 // Under a scrubbed hour the line says whose the figure is, in the day's place: a
@@ -301,10 +305,7 @@ internal fun CanvasHeader(
                 // for one line, so nothing on the canvas moves when the finger lands.
                 if (forecastAt != null || figures.isNotEmpty()) {
                     Text(
-                        // One sentence of figures: only its first word keeps its capital.
-                        text = forecastAt ?: figures.mapIndexed { i, figure ->
-                            if (i == 0) figure else figure.replaceFirstChar { it.lowercase(locale) }
-                        }.joinToString(" · "),
+                        text = forecastAt ?: figures.joinToString(" · "),
                         style = MaterialTheme.typography.bodyLarge.tabular().copy(shadow = halo),
                         color = SkyPalette.Ink,
                         modifier = Modifier.padding(top = HeroLineGap)
@@ -550,8 +551,81 @@ internal fun heroFontScale(fontScale: Float): Float = fontScale.coerceAtMost(Her
 
 internal const val HeroScaleCeiling = 1.3f
 
-/** Below this the feels-like line is not drawn: the air feels like what it is. */
+/** Below this the feels-like is not drawn: the air feels like what it is. */
 internal const val FeelsLikeMinDeltaC = 1.0
+
+/**
+ * The sky's word and, beside it, what the air feels like (14 dic 2026, the committente: «il
+ * valore percepito messo lì in fondo alla riga potrebbe essere frainteso»): «Sereno · percepiti
+ * −1°». Both are the now's, so they share its line, the feels-like a step down at the day's
+ * figures' `bodyLarge`, tabular, on the word's baseline, after the same « · » the figures use.
+ * Until that day it closed the day's figures, and «Stanotte −1° · domani 8° · percepiti −1°»
+ * read as tomorrow's.
+ *
+ * **When the two do not fit one line it takes a line of its own** under the word, «Percepiti
+ * −1°», never a break inside it: the choice is measured ([feelsBesideWord]) on the now's own
+ * word, so it does not change when a finger walks the ribbon. Under a dragged hour the word is
+ * that hour's and the feels-like, the now's, steps aside keeping its place, as the estimate's
+ * note does: nothing on the canvas moves when the finger lands. A screen reader hears «Sereno,
+ * percepiti −1°».
+ */
+@Composable
+internal fun ConditionLine(
+    word: String,
+    feels: String?,
+    nowWord: String,
+    scrubbing: Boolean,
+    halo: androidx.compose.ui.graphics.Shadow?,
+    locale: Locale
+) {
+    val wordStyle = MaterialTheme.typography.titleLarge.copy(shadow = halo)
+    val feelsStyle = MaterialTheme.typography.bodyLarge.tabular().copy(shadow = halo)
+    if (feels == null) {
+        Text(text = word, style = wordStyle, color = SkyPalette.Ink)
+        return
+    }
+    val tail = FeelsSeparator + feels.replaceFirstChar { it.lowercase(locale) }
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints {
+        val beside = feelsBesideWord(measurer, nowWord, wordStyle, tail, feelsStyle, constraints.maxWidth)
+        val hide = if (scrubbing) Modifier.alpha(0f).clearAndSetSemantics { } else Modifier
+        if (beside) {
+            Row(
+                modifier = Modifier.clearAndSetSemantics {
+                    contentDescription = if (scrubbing) word else "$word, ${tail.removePrefix(FeelsSeparator)}"
+                }
+            ) {
+                Text(text = word, style = wordStyle, color = SkyPalette.Ink, modifier = Modifier.alignByBaseline())
+                if (!scrubbing) {
+                    Text(
+                        text = tail, style = feelsStyle, color = SkyPalette.Ink, maxLines = 1,
+                        modifier = Modifier.alignByBaseline()
+                    )
+                }
+            }
+        } else {
+            Column {
+                Text(text = word, style = wordStyle, color = SkyPalette.Ink)
+                Text(text = feels, style = feelsStyle, color = SkyPalette.Ink, maxLines = 1, modifier = hide)
+            }
+        }
+    }
+}
+
+/** Whether «word · percepiti −1°» holds one line of [maxWidth] px, each half in its own style. */
+internal fun feelsBesideWord(
+    measurer: androidx.compose.ui.text.TextMeasurer,
+    word: String,
+    wordStyle: TextStyle,
+    tail: String,
+    tailStyle: TextStyle,
+    maxWidth: Int
+): Boolean =
+    measurer.measure(word, wordStyle, maxLines = 1, softWrap = false).size.width +
+        measurer.measure(tail, tailStyle, maxLines = 1, softWrap = false).size.width <= maxWidth
+
+/** Between the word and its feels-like: the separator the day's figures use. */
+private const val FeelsSeparator = " · "
 
 /** The sentence, or nothing: [HeadlineText]'s mapping, shared with the Today widget. */
 @Composable

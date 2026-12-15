@@ -661,7 +661,12 @@ fun DayRange(
     /** The pair's size. The default is the place name's, which is the rank the pair sits
      * at on every card that draws a place beside it. */
     size: TextUnit = DayRangeSp,
-    marks: Boolean = false
+    marks: Boolean = false,
+    /** The evening's pair ([CardPair.evening]): tonight's low and tomorrow's high, said in
+     * words ([eveningPairText]) in the longest form that fits [room]. */
+    evening: Boolean = false,
+    /** The width the line may take: the far edge's column the card measures its sentence in. */
+    room: Dp = Dp.Infinity
 ) {
     val locale = glanceLocale()
     val context = LocalContext.current
@@ -672,13 +677,20 @@ fun DayRange(
         fontSize = size,
         fontWeight = FontWeight.Medium
     )
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        if (marks) RangeMark(high = true, ink = palette.primary, size = size, context = context)
+    if (evening) {
+        // In the pair's own dress: one line, the figures' size, weight and ink.
         Text(
-            text = Formats.temperature(highC, units.temperature, locale),
+            text = eveningPairText(context, highC, lowC, units, size.value, room, locale),
             style = strong,
             maxLines = 1
         )
+        return
+    }
+    val high = Formats.temperature(highC, units.temperature, locale)
+    val low = Formats.temperature(lowC, units.temperature, locale)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (marks) RangeMark(high = true, ink = palette.primary, size = size, context = context)
+        Text(text = high, style = strong, maxLines = 1)
         if (marks) {
             // The air between the two halves is the mark's own leading padding, so the
             // row stays four children rather than five (Glance drops the eleventh child
@@ -697,12 +709,65 @@ fun DayRange(
             )
         }
         Text(
-            text = Formats.temperature(lowC, units.temperature, locale),
+            text = low,
             style = if (marks) strong else secondaryStyle(palette, size),
             maxLines = 1
         )
     }
 }
+
+/**
+ * The evening's pair in words (14 dic 2026, the committente: «la chiarezza delle informazioni
+ * deve essere nel punto dove sono presenti le informazioni stesse, non altrove»): the longest of
+ * three forms that fits [room] at [sizeSp], measured in the reader's font scale with the
+ * family's slack ([RowFitSlack]). By day the marks stay: ↑ and ↓ under a place read as the day's
+ * high and low in every weather app. In the evening they did not say that the figures had
+ * become tonight's and tomorrow's, and the switch's note in the settings is not where a reader
+ * looks.
+ *
+ * - «Stanotte −1° · domani 8°», the hero's own line (171 dp at 16 sp, 185 at «−12° · −3°"): a
+ *   tablet's card, a four-by-one from ~412 dp.
+ * - «Notte −1° · domani 8°» (149, 163): a four-by-one from ~380 dp, where the long form misses by
+ *   1 to 6 dp at 398; and the committente's ~334 dp card, whose text at ~84% of the default
+ *   leaves it 122 dp for a form of 117 (measured on 14 dic 2026, at the limit).
+ * - «Stanotte −1°» alone (85, 94): the reference four-by-one (340 dp, 111–132 of column), a
+ *   two-by-two. Tonight's low is the evening's figure; tomorrow's high comes back at midnight as
+ *   the day's. One figure with its name is clearer than two without.
+ */
+internal fun eveningPairText(
+    context: Context,
+    highC: Double,
+    lowC: Double,
+    units: UnitSettings,
+    sizeSp: Float,
+    room: Dp,
+    locale: Locale = Locale.getDefault()
+): String {
+    val high = Formats.temperature(highC, units.temperature, locale)
+    val low = Formats.temperature(lowC, units.temperature, locale)
+    val forms = listOf(
+        context.getString(R.string.hero_tonight_tomorrow, low, high),
+        context.getString(R.string.widget_pair_evening_short, low, high)
+    )
+    return forms.firstOrNull { measureWidgetText(context, it, sizeSp, medium = true) + RowFitSlack <= room }
+        ?: context.getString(R.string.widget_pair_evening_low, low)
+}
+
+/**
+ * The pair a card draws beside its sentence (13 dic 2026, the committente: «nel widget la frase
+ * non mi sembra chiara, soprattutto la temperatura dopo la virgola»). By day the day's high and
+ * low; **from sunset to midnight tonight's low and tomorrow's high**, as the hero's line has
+ * said them since 7 dic 2026 ([com.callbackdev.chiaro.ui.today.Tonight]): at 23:28 a card still
+ * printed the day's «↑10° ↓−2°», the low of a morning already gone, under «Gelo stanotte, −1°»,
+ * two lows with no name. [evening] tells the card which pair it holds, and the card says it in
+ * words ([eveningPairText]).
+ */
+internal data class CardPair(val highC: Double, val lowC: Double, val evening: Boolean)
+
+/** [CardPair] for [content]: the hero's own evening figures, else the day's row. */
+internal fun cardPair(content: TodayUiState.Content): CardPair? =
+    content.tonight?.let { CardPair(highC = it.tomorrowHighC, lowC = it.lowC, evening = true) }
+        ?: content.week.firstOrNull()?.forecast?.let { CardPair(highC = it.highC, lowC = it.lowC, evening = false) }
 
 /**
  * One of the two marks, sized on the figure's own text size and the reader's font scale —
@@ -1340,7 +1405,7 @@ fun rainInk(pct: Int, palette: WidgetPalette): androidx.glance.unit.ColorProvide
  * container, and the pair stops being the measured pair.
  */
 @Composable
-fun WarningChip(level: WarningLevel, palette: WidgetPalette) {
+fun WarningChip(level: WarningLevel, palette: WidgetPalette, tomorrow: Boolean = false, room: Dp? = null) {
     val context = LocalContext.current
     val colors = palette.colors
     val pair = when (level) {
@@ -1348,22 +1413,38 @@ fun WarningChip(level: WarningLevel, palette: WidgetPalette) {
         WarningLevel.ORANGE -> colors.warningOrange
         else -> colors.warningYellow
     }
-    val word = context.getString(WarningText.phraseRes(level))
+    // Tomorrow's level says its day (13 dic 2026), in the short form «Arancione domani» beside the
+    // mark, on the level's ground: «Allerta arancione domani» was cut on every card but the
+    // window's, drawn on the reference cards, and the mark says «allerta». Where the chip stands in
+    // a column that measures under it ([room]: a wide row's far edge, ~133 dp on a four-by-one,
+    // where «Arancione domani» takes 134 and «Allerta arancione» 129), the mark steps aside and
+    // the words stay: the level and its day are what the chip is for. TalkBack hears the whole.
+    val word = if (tomorrow) context.getString(tomorrowRes(level)) else context.getString(WarningText.phraseRes(level))
+    val marked = !tomorrow || room == null ||
+        measureWidgetText(context, word, WarningChipSp, medium = true) + WarningChipGlyph + WarningChipTextGap +
+        WarningChipPadH * 2 + RowFitSlack <= room
+    val spoken = if (tomorrow) {
+        context.getString(com.callbackdev.chiaro.R.string.widget_warning_tomorrow, context.getString(WarningText.phraseRes(level)))
+    } else {
+        word
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = GlanceModifier
             .background(FixedColorProvider(pair.container))
             .cornerRadius(WarningChipCorner)
             .padding(horizontal = WarningChipPadH, vertical = WarningChipPadV)
-            .semantics { contentDescription = word }
+            .semantics { contentDescription = spoken }
     ) {
-        Image(
-            provider = ImageProvider(ChiaroIcons.warningMarkRes()),
-            contentDescription = null, // the row's own semantics say the word
-            colorFilter = ColorFilter.tint(FixedColorProvider(pair.ink)),
-            modifier = GlanceModifier.size(WarningChipGlyph)
-        )
-        Spacer(modifier = GlanceModifier.width(WarningChipTextGap))
+        if (marked) {
+            Image(
+                provider = ImageProvider(ChiaroIcons.warningMarkRes()),
+                contentDescription = null, // the row's own semantics say the word
+                colorFilter = ColorFilter.tint(FixedColorProvider(pair.ink)),
+                modifier = GlanceModifier.size(WarningChipGlyph)
+            )
+            Spacer(modifier = GlanceModifier.width(WarningChipTextGap))
+        }
         Text(
             text = word,
             style = TextStyle(
@@ -1376,6 +1457,14 @@ fun WarningChip(level: WarningLevel, palette: WidgetPalette) {
     }
 }
 
+/** The level and «tomorrow» in the chip's short form (13 dic 2026): «Arancione domani». */
+@androidx.annotation.StringRes
+internal fun tomorrowRes(level: WarningLevel): Int = when (level) {
+    WarningLevel.RED -> com.callbackdev.chiaro.R.string.widget_warning_tomorrow_red
+    WarningLevel.ORANGE -> com.callbackdev.chiaro.R.string.widget_warning_tomorrow_orange
+    else -> com.callbackdev.chiaro.R.string.widget_warning_tomorrow_yellow
+}
+
 /**
  * The chip with the air above it, as ONE child of whatever column it joins: the gap is
  * the wrapper's padding rather than a `Spacer`, for the reason the arc's agenda gives —
@@ -1385,14 +1474,20 @@ fun WarningChip(level: WarningLevel, palette: WidgetPalette) {
  * a tinted gap is not a gap.
  */
 @Composable
-fun WarningChipRow(level: WarningLevel, palette: WidgetPalette, topGap: Dp = 0.dp) {
+fun WarningChipRow(
+    level: WarningLevel,
+    palette: WidgetPalette,
+    topGap: Dp = 0.dp,
+    tomorrow: Boolean = false,
+    room: Dp? = null
+) {
     Box(modifier = GlanceModifier.padding(top = topGap)) {
-        WarningChip(level, palette)
+        WarningChip(level, palette, tomorrow, room)
     }
 }
 
 /** The air between the mark and its word, the Sky chip's own. */
-private val WarningChipTextGap = 4.dp
+internal val WarningChipTextGap = 4.dp
 
 /** The verdict pair, resolved at render time like every other widget color: same
  * fixed semantics as in the app — a verdict means the same thing whatever the

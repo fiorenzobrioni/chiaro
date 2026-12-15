@@ -390,7 +390,9 @@ object TodayStateBuilder {
             ) ?: HeadlineEngine.calm(
                 trimmed, local, yesterdayHighC,
                 tomorrowShown = tonight != null,
-                todayRow = todaySentence(week, local)
+                todayRow = todaySentence(week, local),
+                warnings = graded,
+                awareness = awareness
             ),
             strip = trimmed.hourly.drop(1).take(STRIP_HOURS).map { stripHour(it, zone, coords) },
             timeline = timeline(

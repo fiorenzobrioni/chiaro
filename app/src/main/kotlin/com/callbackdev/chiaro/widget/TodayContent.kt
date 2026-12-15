@@ -32,6 +32,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
+import com.callbackdev.chiaro.ui.today.Headline
 import com.callbackdev.chiaro.ui.today.TodayUiState
 
 /**
@@ -54,8 +55,8 @@ private fun TodayContent(
     val fontScale = fontScale(context)
     val cells = todayStripCells(size.width, stripCellFor(widestStripLabel(context, is24h, locale)))
     val shown = content.strip.take(cells)
-    val today = content.week.firstOrNull()?.forecast
-    val range = today?.takeIf { model.look.showDayRange }
+    // The pair the hero row draws ([cardPair]): the day's, or from sunset tonight's and tomorrow's.
+    val range = cardPair(content)?.takeIf { model.look.showDayRange }
     val sentenceOn = model.look.showSentence
     val anyRain = shown.any { (it.hour.precipChancePct ?: 0) > 0 }
     // The warning's chip (Fase 11) is settled on the card the reader would have WITHOUT
@@ -70,7 +71,8 @@ private fun TodayContent(
         headlineShown = sentenceOn && wide,
         sentenceSlot = wide,
         ownRow = wide &&
-            todayHasWarningRow(size, fontScale, content.marked, sentenceOn, range != null)
+            todayHasWarningRow(size, fontScale, content.marked, sentenceOn, range != null),
+        headlineIsWarning = content.headline is Headline.Official
     )
     // The rain row appears when any visible hour has something to report — then EVERY
     // cell prints its figure, because a 0% next to an 80% is information (the app

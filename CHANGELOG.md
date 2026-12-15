@@ -157,6 +157,75 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **What the air feels like stands beside the sky's word.** On Today it closed the line of the
+  day's figures, «High 8° · low 1° · feels like −1°», and in the evening «Tonight −1° · tomorrow
+  8° · feels like −1°» read as tomorrow's. It is the temperature of now, so it now stands with the
+  word for now: «Clear · feels like −1°», a step smaller, and on a line of its own under the word
+  when the two do not fit (a long word on a narrow phone, or large text).
+- **The widgets' high and low follow the evening, and their numbers say what they are.** From
+  sunset to midnight a widget shows tonight's low and tomorrow's high, as Today does, instead of
+  the high and low of a day already over, and says so in words: «Stanotte −1° · domani 8°» where
+  there is room, «Notte −1° · domani 8°» on most phones, «Stanotte −1°» on the narrowest cards. By
+  day the ↑ and ↓ stay. The sentence above no longer repeats that low («Gelo stanotte»), and a
+  number it does say has its name: «Gelo stanotte, minima −1°», «Domani caldo, percepiti 33°».
+  Where a card has no room for both, the number goes and the words stay. The widget setting is
+  now «Massima e minima» («High and low»), and its note says when they are tonight's and
+  tomorrow's.
+- **The next two hours are said to the hour, not the minute.** Where the forecast is computed
+  every quarter of an hour, the sentence at the top said «Light rain in about 20 minutes, for
+  about 30 minutes». Checked against what airports reported over three seasons, the quarter it
+  named was right within a quarter of an hour less than one time in two, and within an hour seven
+  in ten. It now says «Light rain possible within the hour», «Light rain possible around 16:00»,
+  «The rain may stop within the hour»: a start is a possibility as an end is, because in the Po
+  valley rain said within the hour was seen within it about one time in two. The card under it
+  still draws every quarter, and its note says a start or an end can move by as much as an hour.
+- **A warning for tomorrow says «tomorrow» on the widgets.** Its chip reads «Orange tomorrow»
+  («Arancione domani») instead of a line that looked like today's.
+
+- **Frost without the hour of the low.** «Frost tonight, low of −2°», «Frost tomorrow morning, low
+  of −1°», «Frost this morning», and in the evening summary «Tonight a low of −4° · Freezing: ice on
+  the glass»: the hour a night is coldest is too uncertain to name, and the sentences no longer say
+  «around 06:00».
+
+- **Fog on the way is said by the part of the day.** «Fog this evening», «Fog tonight», «Freezing
+  fog tomorrow morning»: the hour a fog sets in is too uncertain to name, and the sentence no
+  longer says «Fog around 23:00».
+
+- **The sentence's second clauses say what matters.** An umbrella in an afternoon that may bring
+  thunderstorms says so, «Umbrella around 15:00, a chance of thunderstorms»; the end of the rain is
+  the hour nothing falls, «Umbrella around 14:00, until about 18:00», no longer a «clearing» on an
+  hour still drawn wet. Tomorrow's umbrella is said by the part of the day, «Umbrella tomorrow in the
+  afternoon», as the week's rows say it, and the night's by its hour, «Umbrella tonight from 03:00».
+- **Gusts are gusts.** A wind whose gusts reach 60 km/h while the steady wind stays moderate is said
+  «Gusts up to 66 km/h», and the number is the strongest of the windy hours, not the first.
+- **«Next rain» is the next rainy day of the week.** It is the first day whose icon is rain, or
+  that has an hour to take the umbrella for; a day with only a few drops no longer counts, and «Dry for the next 7 days» is said only when no hour has
+  a measurable amount, at any chance, and no yellow warning for today's rain or storms is out: said
+  that way, seven dry days were all dry four times in five in Italy. A «rain possible» hour below
+  freezing says «snow possible».
+
+- **The day's sentence says what is under way, and when it ends.** A thunderstorm already on the
+  hero no longer reads as one arriving at the next hour: «Thunderstorm until about 16:00», and
+  likewise heavy rain, heavy snow, freezing rain and a gale («Gusts up to 92 km/h, easing around
+  18:00»). A gale that a thunderstorm takes over says the storm, «Gusts up to 95 km/h, thunderstorm
+  around 16:00», and never gusts that ease. A storm hour with no rain is said as the strip and the notification say it,
+  «Thunderstorms possible around 15:00», never as a certain storm. «Rain for the rest of the day»
+  only when the rain lasts to midnight; an afternoon rain that outlasts the twelve hours ahead says
+  «Rain until at least 02:00», and a rain at night that stops at four in the afternoon says so.
+- **Rain that turns to snow is said.** When what falls changes before it stops, the sentence says
+  the change and its hour: «Snow from 17:00, until about 22:00» under a hero that says «Rain»,
+  «Umbrella around 14:00, then snow from 18:00», and the other way round. Until now it said «Rain
+  should stop around 22:00» over five hours of snow.
+- **Tomorrow's warning waits for today's storm, and says «tomorrow» on the widgets.** An orange or
+  red warning for tomorrow no longer takes the sentence from a thunderstorm forecast for this
+  afternoon, nor from the region's level for today; on the widgets it reads «Orange warning
+  tomorrow · thunderstorms» instead of a line that looked like today's, and when the sentence says
+  today's storm the warning's chip keeps a line of its own where the card has one.
+- **The widgets keep their sentence true between two updates.** A card used to keep «Rain until
+  about 15:00» until the next sync, up to two hours later. It now repaints from the data it already
+  has when its sentence would change, within ten minutes of that moment: no download, and an alarm
+  that never wakes the phone. It keeps doing so on a phone that has been offline for hours.
+
 - **The weather icons are Chiaro's own.** Every drawing of the weather is new: the sky of an
   hour and of a day, the marks of wind, humidity, pressure, UV and pollens, the moments of the
   Sky page and the phases of the moon, on the screens, the widgets and the notifications. Full

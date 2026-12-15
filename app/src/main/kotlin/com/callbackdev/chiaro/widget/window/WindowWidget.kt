@@ -186,7 +186,7 @@ internal fun WindowWidgetContent(model: WidgetModel, schemes: WidgetSchemes, sky
                             )
                         }
                         if (warning != null && plan.warning) {
-                            WarningChipRow(warning.maxLevel, palette, topGap = if (plan.weather) 6.dp else 0.dp)
+                            WarningChipRow(warning.maxLevel, palette, topGap = if (plan.weather) 6.dp else 0.dp, tomorrow = model.warningTomorrow)
                         }
                     }
                 }

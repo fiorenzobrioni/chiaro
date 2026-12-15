@@ -181,6 +181,10 @@ object OpenDaySentenceText {
 
     private fun String.lowered(): String = replaceFirstChar { it.lowercase(Locale.getDefault()) }
 
+    /** «nel pomeriggio»: the part of the day as the sentences say it, for the hero's tomorrow too. */
+    @StringRes
+    internal fun inPartRes(part: DayPart): Int = inPart(part)
+
     @StringRes
     private fun inPart(part: DayPart): Int = when (part) {
         DayPart.NIGHT -> R.string.day_sentence_in_night

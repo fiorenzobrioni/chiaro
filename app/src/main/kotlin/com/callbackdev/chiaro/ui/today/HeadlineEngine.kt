@@ -5,6 +5,7 @@ import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.MorningFrost
 import com.callbackdev.chiaro.domain.NowcastEngine
 import com.callbackdev.chiaro.domain.PossibleStorm
+import com.callbackdev.chiaro.domain.WeatherStateEngine
 import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.WeatherReport
@@ -58,11 +59,36 @@ sealed interface Headline {
      * "severe" in the whole app). [gustKph] is the strongest gust of the run when the
      * hazard is the wind (14.7, 27 Oct 2026), the number «raffiche fino a» says; null for
      * every other bucket.
+     *
+     * [possible] (13 dic 2026, the review of the sentence) is a storm hour with no measurable
+     * rain, the engine's 1095: said in the hour's own word, «Temporali possibili verso le
+     * 15:00», as the strip's icon and the notification say it. Until then the sentence said
+     * «Temporale verso le 15:00», a certainty, over an hour every other surface calls a
+     * possibility.
+     *
+     * [ongoing] (13 dic 2026) is the hazard the hero shows already, the `current` block's state
+     * or gust: [at] is then when it ends, the first hour after the one under way that is not it,
+     * «Temporale fino alle 16:00 circa»; with [lasting], no such hour inside the window, and
+     * [at] is where the window ends, «Temporale almeno fino alle 02:00». Until then a storm under
+     * way was said as one arriving, «Temporale verso le 15:00» while it thundered.
+     *
+     * [then] (14 dic 2026, the review of PR #230) is another hazard that takes over a gale under
+     * way before its gusts ease: its arrival, said after the gusts, «Raffiche fino a 95 km/h,
+     * temporale verso le 16:00». The gale is the gust's, whatever the hour's code: until then its
+     * run ended at the first hour of another bucket, and a storm hour with gusts of 95 read
+     * «Raffiche fino a 85 km/h, in calo verso le 16:00», a calm that was a storm, with the lower
+     * peak. Only the gale carries it: the hero has no wind on it, so the gusts under way are
+     * still the sentence's to say. Under any other hazard the hero's word says what is under
+     * way, and the one that takes its place is said as the arrival it is ([ongoing] false).
      */
     data class Severe(
         val bucket: AlertEngine.SevereBucket,
         val at: LocalDateTime,
-        val gustKph: Double? = null
+        val gustKph: Double? = null,
+        val possible: Boolean = false,
+        val ongoing: Boolean = false,
+        val lasting: Boolean = false,
+        val then: Severe? = null
     ) : Headline
 
     /**
@@ -96,7 +122,8 @@ sealed interface Headline {
      * [change] is when it starts (dry now) or stops (wet now), null when it does not stop
      * inside the window; [then] is the turn after it — the stop after a start, the return
      * after a stop — when the window has one. The minutes are counted from the reading's
-     * own now, so «in about 20 minutes» is right at the minute the page is built for.
+     * own now; the words say them to the hour, never to the minute («entro un'ora», «verso le
+     * 16:00»: measured, `HeadlineText.nextRain`).
      */
     data class NextRain(
         val falling: Falling,
@@ -110,16 +137,48 @@ sealed interface Headline {
         val until: LocalDateTime
     ) : Headline
 
-    /** Already wet: when it should stop, or the honest "not today". */
-    data class WetNow(val stopsAt: LocalDateTime?, val falling: Falling) : Headline
+    /**
+     * Already wet: when it should stop, or the honest "not today".
+     *
+     * «Per il resto della giornata» ([stopsAt] and [atLeastUntil] both null) is said only of a
+     * window that reaches the end of the day (13 dic 2026): the stop is looked for up to
+     * midnight, or twelve hours when that is further, and a window that ends tomorrow with
+     * the rain still falling says where it ends, [atLeastUntil], «Pioggia almeno fino alle
+     * 02:00». Until then «per il resto della giornata» meant «no stop in twelve hours», and at
+     * 03:00 it was said of a rain that stopped at 16:00.
+     *
+     * [turnsTo] (13 dic 2026) is what falls from [turnsAt] when it changes before it stops, the
+     * rain that becomes snow as the air cools: «Neve dalle 17:00, fino alle 22:00 circa» under a
+     * hero that says «Pioggia». Until then the stop was looked for as the first hour with
+     * nothing falling, snow being something, and the sentence said «La pioggia dovrebbe
+     * smettere verso le 22:00» of five hours of snow.
+     */
+    data class WetNow(
+        val stopsAt: LocalDateTime?,
+        val falling: Falling,
+        val atLeastUntil: LocalDateTime? = null,
+        val turnsTo: Falling? = null,
+        val turnsAt: LocalDateTime? = null
+    ) : Headline
 
     /** Dry now, likely wet later today: the umbrella sentence. [clearsAt] is the first
-     * hour the chance drops back under half, when the forecast shows one. */
+     * hour it stops (13 dic 2026: nothing falls and the chance is under half, as for the rain
+     * under way; until then the chance alone, and «schiarisce dopo le…» could fall on an hour
+     * the strip still draws wet and promised a sky the rain's end is not). [turnsTo] is what
+     * falls from [turnsAt] when it changes inside the spell (13 dic 2026, as [WetNow]'s):
+     * «Ombrello verso le 14:00, poi neve dalle 18:00», in the clearing's place. [storm] (13 dic
+     * 2026) is the day's possible storm in the part of the day the umbrella's hour is in: «Ombrello
+     * verso le 15:00, possibile qualche temporale», first of the second clauses, because the
+     * lightning, the hail and the squall are the more dangerous half of that afternoon, and until
+     * then the umbrella's rung, above the storm's, left them unsaid. */
     data class WetSoon(
         val at: LocalDateTime,
         val pct: Int,
         val falling: Falling,
-        val clearsAt: LocalDateTime?
+        val clearsAt: LocalDateTime?,
+        val turnsTo: Falling? = null,
+        val turnsAt: LocalDateTime? = null,
+        val storm: Boolean = false
     ) : Headline
 
     /**
@@ -163,19 +222,20 @@ sealed interface Headline {
      * tomorrow at ten, and at 07:54 in Cavenago the sentence said «Gelo verso le 05:00» of the
      * next night, 21 hours away, over the morning's own news and with no word for its day.
      *
-     * [at] is the coldest hour, and is said as the low's hour, never as the frost's start: in
-     * every form the words say so (10 dic 2026, «più intenso verso le…», «minima… verso le…»).
-     * Until then the night the reader is in said «Gelo verso le 06:00», the shape of «Nebbia
-     * verso le…», whose hour is a start: it read as one, and the air was under zero two hours or
-     * more before the hour said on 45% of the times it was said in an Insubrian winter.
-     * [lowShown] is the hero printing that low already, from sunset («Stanotte −2°», [Tonight]):
-     * the sentence then says only when the frost is hardest.
+     * [at] is the coldest hour, for the ladder's order with the fog; **the sentence no longer
+     * says it** (13 dic 2026, the committente): a day ahead, the hour of a frosty night's low is
+     * right within one 26% of the time in the Po valley, 30% in all, and at the hour said the
+     * airport was within 1 °C of its low 50% of the time there (`analyze_against_metar.py
+     * --sentence-plan`, part 7). From 10 dic 2026 it was said as the low's hour, «più intenso
+     * verso le…», «minima… verso le…», where «Gelo verso le 06:00» had read as a start. Now:
+     * «Gelo stanotte, minima −2°», «Gelo domattina, minima −1°», and in the night the reader is
+     * in «Gelo stamattina». [lowShown] is the hero printing that low already, from sunset
+     * («Stanotte −2°», [Tonight]): the sentence then says «Gelo stanotte» alone.
      *
      * [tomorrowMorning] is the night ahead's low past the hour after its dawn, a front's (10 dic
-     * 2026): «Gelo domattina, minima −1° verso le 09:00». It is not the night's, so not
-     * «stanotte», and the hour alone, said at two in the afternoon, named no day; its low is
+     * 2026): «Gelo domattina, minima −1°». It is not the night's, so not «stanotte»; its low is
      * never the hero's «Stanotte», which stops before it, so it is always said. Neither flag is
-     * the night the reader is in: «Gelo, più intenso verso le 06:00».
+     * the night the reader is in: «Gelo stamattina».
      */
     data class Frost(
         val at: LocalDateTime,
@@ -187,23 +247,57 @@ sealed interface Headline {
 
 
     /**
-     * Fog on the way inside twelve hours, while it is not foggy now. [freezing] (12 dic 2026) is
+     * Fog on the way inside twelve hours, while it is not foggy now, **said by the part of the day**
+     * since 13 dic 2026 («Nebbia in serata», «Nebbia stanotte», «Nebbia domattina»): measured on
+     * the archive, the optimistic bound, when the fog comes the hour within one is right 38% of the
+     * time in the Po valley and the part 65%, and half the fogs said never come (PLANNING, «Il piano
+     * della review della frase: la sessione sul runner»). [at] stays the hour, for the ladder's
+     * order with the frost. [freezing] (12 dic 2026) is
      * that fog at 0 °C or under, the state engine's freezing fog: «Nebbia gelata verso le 23:00».
      * Since that day a fog that comes before the air starts to freeze is said before the night's
      * frost, and a freezing fog keeps the frost in the sentence in the words the hour wears.
      */
-    data class Fog(val at: LocalDateTime, val freezing: Boolean = false) : Headline
+    data class Fog(
+        val at: LocalDateTime,
+        val freezing: Boolean = false,
+        /** [at] is on the day after the one the sentence is read on (13 dic 2026): «domattina». */
+        val tomorrow: Boolean = false
+    ) : Headline
 
     /** The wind is strong enough to be the day's fact: the hero has no wind on it.
      * [at] null is now; otherwise the first hour of today (or of the next six) that
-     * reaches it, which the rows can say since they carry the wind (24 set 2026). */
-    data class Wind(val speedKph: Double, val gustKph: Double, val at: LocalDateTime? = null) : Headline
+     * reaches it, which the rows can say since they carry the wind (24 set 2026).
+     *
+     * Since 13 dic 2026 (the review of the day's sentence) the numbers are the run's strongest,
+     * the consecutive hours over the bar from now or from [at], as the gale's are: «fino a» named
+     * the first hour's, the weakest of a wind that rises. And [strong] says whether the steady
+     * wind reaches the bar: when only the gusts do, the sentence says «Raffiche fino a…», where
+     * «Vento forte» named a wind the hours do not have. */
+    data class Wind(
+        val speedKph: Double,
+        val gustKph: Double,
+        val at: LocalDateTime? = null,
+        val strong: Boolean = speedKph >= HeadlineEngine.WIND_STRONG_KPH
+    ) : Headline
 
     /** Rain possible today: the chance is at least half but under the umbrella bar. */
     data class WetMaybe(val at: LocalDateTime, val pct: Int, val falling: Falling) : Headline
 
-    /** Dry today, likely wet tomorrow: the first hour tomorrow over the umbrella bar. */
-    data class WetTomorrow(val at: LocalDateTime, val pct: Int, val falling: Falling) : Headline
+    /**
+     * Dry today, likely wet tomorrow: the first hour tomorrow over the umbrella bar.
+     *
+     * Said by the part of the day since 13 dic 2026 (the review of the day's sentence): «Domani
+     * ombrello nel pomeriggio». The hour of a wet run is right 65% of the time a day ahead
+     * against the METARs of 26 airports, under the two thirds the week's rows were held to, and
+     * the part 78% (archivio 10, «La frase del giorno aperto»); the hero said «Domani ombrello
+     * dalle 15:00» of a day whose row says «pioggia nel pomeriggio». An hour of the night ahead,
+     * before six, is tonight's and keeps its hour, as today's umbrella keeps it: «Stanotte
+     * ombrello dalle 03:00», where «Domani ombrello dalle 03:00» was said at seven in the evening.
+     */
+    data class WetTomorrow(val at: LocalDateTime, val pct: Int, val falling: Falling) : Headline {
+        /** The hour is in the night ahead (before six), and the sentence says «stanotte». */
+        val tonight: Boolean get() = DayPart.of(at) == DayPart.NIGHT
+    }
 
     /**
      * A day with nothing to warn about (committente, 12 ott 2026). Until then such a day
@@ -362,10 +456,13 @@ sealed interface Headline {
  *
  * The ladder, first match wins:
  *
- * 0. an official warning at **orange or red** for the place (Fase 11) — an authority
- *    grading the day outranks a model's reading of it;
+ * 0. an official warning at **orange or red** for the place **today** (Fase 11) — an
+ *    authority grading the day outranks a model's reading of it;
  * 1. a severe hour inside [AlertEngine.SEVERE_LOOKAHEAD_HOURS] — a gale among them since
- *    14.7 (27 Oct 2026), at the place's own bar;
+ *    14.7 (27 Oct 2026), at the place's own bar; under way already, when it ends (13 dic 2026);
+ * 1a. the region's orange or red today (20.3), then **tomorrow's** official orange or red and
+ *    the region's tomorrow (13 dic 2026: until then tomorrow's warning came first, and on a day
+ *    with a storm at four the sentence said tomorrow and left today's storm unsaid);
  * 1b. where the quarters are read ([Headline.NextRain], 17 ott 2026): what falls in the next
  *    two hours, a quarter at a time — it starts, stops, or holds;
  * 2. wet now — when it stops;
@@ -443,6 +540,14 @@ object HeadlineEngine {
      * «starke Wärmebelastung», a perceived 32 °C in the early afternoon. The notification's
      * bar is higher ([AlertEngine.HEAT_FEELS_C], 35): a page may say a hot afternoon, only a
      * dangerous one rings. Internal because the summaries' heat lines read it too.
+     *
+     * **What the number is not** (13 dic 2026, the review of the day's sentence): DWD's 32 °C is on
+     * its own perceived temperature, the Klima-Michel model's, and the rows carry Open-Meteo's
+     * `apparent_temperature`, another index (air, humidity, wind and the sun's radiation). The bar
+     * borrows DWD's figure, not its measurement: on a humid, still afternoon the two can part by a
+     * few degrees. No Italian or European index is published per city as an open feed; a bar of
+     * the app's own would be measured on the summer archives against an index rebuilt from the
+     * METARs (`PLANNING.md`, «La frase del giorno dopo la review», step 11d).
      */
     internal const val HEAT_FEELS_C = 32.0
 
@@ -451,7 +556,7 @@ object HeadlineEngine {
 
     /** The "hold on to your hat" band of the wind tile's own scale, and the gust that
      * matters on its own whatever the steady wind is doing. */
-    private const val WIND_STRONG_KPH = 39.0
+    internal const val WIND_STRONG_KPH = 39.0
     private const val GUST_STRONG_KPH = 60.0
 
     /** The calm sentence's dry spell is said from three days of forecast: fewer is the
@@ -481,7 +586,7 @@ object HeadlineEngine {
         warnings: PlaceWarnings? = null,
         /**
          * Today's reading of the quarters ([nextRain]), or null — the widgets pass none: a
-         * card repainted once an hour cannot say «in about 20 minutes».
+         * card repainted once an hour cannot say «entro un'ora».
          */
         nextRain: Headline.NextRain? = null,
         /**
@@ -495,31 +600,29 @@ object HeadlineEngine {
          */
         tonightLowC: Double? = null
     ): Headline? {
-        official(warnings, now)?.let { return it }
+        // Today's warning first; tomorrow's after today's severe hour and the region's today
+        // (13 dic 2026): a storm at four is the more exact thing to say this morning, and the
+        // warning of tomorrow keeps its banner, its notification and the evening.
+        val official = official(warnings, now)
+        if (official?.today == true) return official
 
         val hours = report.hourly
-        if (hours.isEmpty()) return null
-        val ahead = hours.filter { !it.time.isBefore(now) }
+        if (hours.isEmpty()) return official
+        // The hero's block read in an earlier hour (13 dic 2026): a cache between two fetches, a
+        // card between two syncs. The hour under way is then still a forecast, as every hour
+        // after the block is, and the rungs read it with them; from an hour on the forecast for
+        // now replaces the block ([com.callbackdev.chiaro.domain.CurrentEstimate]) and the hour
+        // is the hero's again. Until then the hour boundary moved the sentence on its own:
+        // «Ombrello verso le 14:00» became «verso le 15:00» at 14:01, the rain of 14:00 unsaid.
+        val afterBlock = afterBlock(report)
+        val ahead = if (afterBlock.size == hours.size) hours else hours.filter { !it.time.isBefore(now) }
 
-        // The place's own gust bar (14.7): the elevation the report carries, or the lowland's.
-        val elevation = report.location.elevationM
-        val severeEnd = now.plusHours(AlertEngine.SEVERE_LOOKAHEAD_HOURS)
-        ahead.asSequence()
-            .takeWhile { !it.time.isAfter(severeEnd) }
-            .firstNotNullOfOrNull { hour -> AlertEngine.severeBucket(hour, elevation)?.let { hour to it } }
-            ?.let { (hour, bucket) ->
-                return Headline.Severe(
-                    bucket = bucket,
-                    at = hour.time,
-                    gustKph = if (bucket == AlertEngine.SevereBucket.WIND) {
-                        AlertEngine.peakGust(hours, hour.time, elevation)
-                    } else {
-                        null
-                    }
-                )
-            }
+        severe(report, now, ahead)?.let { return it }
 
-        regional(awareness, now, report.zone())?.let { return it }
+        val regional = regional(awareness, now, report.zone())
+        if (regional?.today == true) return regional
+        official?.let { return it }
+        regional?.let { return it }
 
         nextRain?.let { return it }
 
@@ -530,47 +633,65 @@ object HeadlineEngine {
         // dovrebbe smettere verso le 18:00» — the end of a rain the screen said was not
         // there. An hour that will be wet without being wet now is the next rungs' to tell.
         val current = hours.first()
+        val today = now.toLocalDate()
         val fallingNow = report.current.condition.wmoCode
         if (WmoCode.isPrecipitation(fallingNow)) {
-            val stopsAt = hours.asSequence()
-                .drop(1)
-                .takeWhile { it.time.isBefore(now.plusHours(TURN_LOOKAHEAD_HOURS)) }
-                .firstOrNull {
-                    // An hour with no forecast chance is not evidence that it clears:
-                    // the sentence waits for an hour that actually says so (Fase 26).
-                    !WmoCode.isPrecipitation(it.condition.wmoCode) &&
-                        (it.precipChancePct ?: return@firstOrNull false) < CLEAR_BELOW_PCT
-                }
+            val falling = Headline.Falling.of(fallingNow)
+            // The stop is looked for to the end of the day, or twelve hours when that is further
+            // (13 dic 2026): «per il resto della giornata» is then a window that reached midnight
+            // with the rain still falling, never «no stop in twelve hours».
+            val endOfDay = today.plusDays(1).atStartOfDay()
+            val windowEnd = maxOf(endOfDay, now.plusHours(TURN_LOOKAHEAD_HOURS))
+            val window = afterBlock.filter { it.time.isBefore(windowEnd) }
+            val stop = window.firstOrNull(::clears)
+            val spell = if (stop == null) window else window.takeWhile { it.time.isBefore(stop.time) }
+            // Where the rows say it still falls: the end of the last hour read.
+            val reach = (window.lastOrNull() ?: current).time.plusHours(1)
+            val atLeast = when {
+                stop != null -> null
+                windowEnd == endOfDay && !reach.isBefore(endOfDay) -> null
+                else -> reach
+            }
+            val turn = turn(falling, spell)
             return Headline.WetNow(
-                stopsAt = stopsAt?.time,
-                falling = Headline.Falling.of(fallingNow)
+                stopsAt = stop?.time,
+                falling = falling,
+                atLeastUntil = atLeast,
+                turnsTo = turn?.first,
+                turnsAt = turn?.second
             )
         }
 
         // "Today" for the umbrella: the rest of the local day, and never less than the
         // notifier's six hours — at 22:00 the rain at 03:00 is still tonight's business.
-        val today = now.toLocalDate()
         val soonEnd = now.plusHours(AlertEngine.PRECIP_LOOKAHEAD_HOURS)
         val todays = ahead.filter { it.time.toLocalDate() == today || !it.time.isAfter(soonEnd) }
+        val stormParts = report.daily.firstOrNull { it.date == today }
+            ?.let { PossibleStorm.ahead(it, hours, now) }
+            .orEmpty()
         todays.firstOrNull(AlertEngine::isUmbrella)?.let { wetHour ->
             val clearsAt = hours.asSequence()
                 .filter { it.time.isAfter(wetHour.time) }
                 .takeWhile { it.time.isBefore(wetHour.time.plusHours(TURN_LOOKAHEAD_HOURS)) }
-                .firstOrNull { (it.precipChancePct ?: return@firstOrNull false) < CLEAR_BELOW_PCT }
+                .firstOrNull(::clears)
+            val falling = Headline.Falling.of(wetHour.condition.wmoCode)
+            // What falls through the spell, to its clearing or the same twelve hours (13 dic 2026).
+            val spellEnd = clearsAt?.time ?: wetHour.time.plusHours(TURN_LOOKAHEAD_HOURS)
+            val turn = turn(falling, hours.filter { it.time.isAfter(wetHour.time) && it.time.isBefore(spellEnd) })
             return Headline.WetSoon(
                 at = wetHour.time,
                 pct = wetHour.chance,
-                falling = Headline.Falling.of(wetHour.condition.wmoCode),
-                clearsAt = clearsAt?.time
+                falling = falling,
+                clearsAt = clearsAt?.time,
+                turnsTo = turn?.first,
+                turnsAt = turn?.second,
+                storm = wetHour.time.toLocalDate() == today && DayPart.of(wetHour.time) in stormParts
             )
         }
 
         // A storm possible later today (17.5): the day's own possibility, read on the hours not
         // over yet, so an afternoon whose unstable hour has gone says nothing of it.
-        report.daily.firstOrNull { it.date == today }
-            ?.let { PossibleStorm.ahead(it, hours, now) }
-            ?.takeIf { it.isNotEmpty() }
-            ?.let { return Headline.StormPossible(it) }
+        stormParts.takeIf { it.isNotEmpty() }?.let { return Headline.StormPossible(it) }
 
         // Heat (14.6): ahead of it, the peak and its hour; in it, when it lets up. The
         // feels-like is the rows', like the wind: a row without one is never hot.
@@ -586,7 +707,13 @@ object HeadlineEngine {
         val fog = if (WmoCode.isFog(current.condition.wmoCode)) null else {
             val fogEnd = now.plusHours(FOG_LOOKAHEAD_HOURS)
             ahead.firstOrNull { !it.time.isAfter(fogEnd) && WmoCode.isFog(it.condition.wmoCode) }
-                ?.let { Headline.Fog(at = it.time, freezing = it.condition.wmoCode == WmoCode.RIME_FOG.code) }
+                ?.let {
+                    Headline.Fog(
+                        at = it.time,
+                        freezing = it.condition.wmoCode == WmoCode.RIME_FOG.code,
+                        tomorrow = it.time.toLocalDate().isAfter(today)
+                    )
+                }
         }?.takeUnless { coming ->
             // This morning's frost first (12 dic 2026): before ten, with the hero's number already
             // at 0 °C or under, the quiet sentence says «Gelo stamattina», and a fog that comes
@@ -658,25 +785,34 @@ object HeadlineEngine {
         // hour of the umbrella's horizon that reaches the same bar — until then this was
         // the one step of the ladder that could not look ahead, and a gale at four was
         // news only at four. A row with no wind at all is not a calm one: it is skipped.
+        // The numbers are the run's strongest (13 dic 2026): the hours over the bar that follow.
+        fun windy(hour: HourlyForecast) =
+            (hour.windKph ?: 0.0) >= WIND_STRONG_KPH || (hour.gustKph ?: 0.0) >= GUST_STRONG_KPH
         val wind = report.current.wind
         if (wind.speedKph >= WIND_STRONG_KPH || wind.gustKph >= GUST_STRONG_KPH) {
-            return Headline.Wind(speedKph = wind.speedKph, gustKph = wind.gustKph)
-        }
-        todays.firstOrNull {
-            (it.windKph ?: 0.0) >= WIND_STRONG_KPH || (it.gustKph ?: 0.0) >= GUST_STRONG_KPH
-        }?.let { windy ->
+            val run = afterBlock.filter { it.time.toLocalDate() == today || !it.time.isAfter(soonEnd) }
+                .takeWhile(::windy)
             return Headline.Wind(
-                speedKph = windy.windKph ?: 0.0,
-                gustKph = windy.gustKph ?: 0.0,
-                at = windy.time
+                speedKph = (run.mapNotNull { it.windKph } + wind.speedKph).max(),
+                gustKph = (run.mapNotNull { it.gustKph } + wind.gustKph).max()
+            )
+        }
+        val windyAt = todays.indexOfFirst(::windy)
+        if (windyAt >= 0) {
+            val run = todays.drop(windyAt).takeWhile(::windy)
+            return Headline.Wind(
+                speedKph = run.maxOf { it.windKph ?: 0.0 },
+                gustKph = run.maxOf { it.gustKph ?: 0.0 },
+                at = run.first().time
             )
         }
 
-        todays.firstOrNull { it.chance >= CLEAR_BELOW_PCT }?.let { maybe ->
+        todays.indexOfFirst { it.chance >= CLEAR_BELOW_PCT }.takeIf { it >= 0 }?.let { i ->
+            val maybe = todays[i]
             return Headline.WetMaybe(
                 at = maybe.time,
                 pct = maybe.chance,
-                falling = Headline.Falling.of(maybe.condition.wmoCode)
+                falling = maybeFalling(hours, hours.indexOf(maybe))
             )
         }
 
@@ -783,6 +919,134 @@ object HeadlineEngine {
     }
 
     /**
+     * Step 1, the severe hour (the same table the notifier reads; the gale since 14.7).
+     *
+     * **Under way** (13 dic 2026): when the hero's now is a hazard already — the `current`
+     * block's state, read with its own chance as the table reads an hour, or its gust at the
+     * place's bar — the sentence says when it ends: the first hour after the one under way that
+     * is not that hazard, inside the window. Until then the hour under way was skipped (the
+     * rows ahead start after it), and a storm in progress read as one arriving at the next hour.
+     * A gale's run is counted on the gusts, and where another hazard takes over, in the run or
+     * at the hour that ends it, the sentence says that arrival and never an end (14 dic 2026,
+     * [Headline.Severe.then]).
+     *
+     * **Ahead**, the first severe hour inside [AlertEngine.SEVERE_LOOKAHEAD_HOURS], as before;
+     * a storm hour with no rain is said as the possibility it is ([Headline.Severe.possible]).
+     */
+    private fun severe(report: WeatherReport, now: LocalDateTime, ahead: List<HourlyForecast>): Headline.Severe? {
+        val hours = report.hourly
+        // The place's own gust bar (14.7): the elevation the report carries, or the lowland's.
+        val elevation = report.location.elevationM
+        val severeEnd = now.plusHours(AlertEngine.SEVERE_LOOKAHEAD_HOURS)
+        val possibleCode = WmoCode.THUNDERSTORM_POSSIBLE.code
+        val block = report.current
+        val nowBucket = AlertEngine.severeBucket(block.condition.wmoCode, block.precipitation.chancePct)
+            ?: AlertEngine.SevereBucket.WIND.takeIf { block.wind.gustKph >= AlertEngine.windGustBar(elevation) }
+        // A severe hour as its arrival: the form of the hours ahead.
+        fun arrival(hour: HourlyForecast, bucket: AlertEngine.SevereBucket) = Headline.Severe(
+            bucket = bucket,
+            at = hour.time,
+            gustKph = if (bucket == AlertEngine.SevereBucket.WIND) {
+                AlertEngine.peakGust(hours, hour.time, elevation)
+            } else {
+                null
+            },
+            possible = hour.condition.wmoCode == possibleCode
+        )
+        if (nowBucket != null) {
+            val window = afterBlock(report).filter { !it.time.isAfter(severeEnd) }
+            val wind = nowBucket == AlertEngine.SevereBucket.WIND
+            // The gale runs on its gusts, through an hour whose code is another hazard (14 dic
+            // 2026): the table gives such an hour to its code, and the gusts do not ease in it.
+            val run = window.takeWhile {
+                if (wind) AlertEngine.isWind(it, elevation) else AlertEngine.severeBucket(it, elevation) == nowBucket
+            }
+            val end = window.getOrNull(run.size)
+            // Another hazard takes over (14 dic 2026), inside the gale or at the hour that ends
+            // the run: «fino alle 16:00 circa» of a storm that heavy snow follows at four, or «in
+            // calo verso le 16:00» of gusts a storm takes up, promised an end the day does not have.
+            val next = (run + listOfNotNull(end)).firstNotNullOfOrNull { hour ->
+                AlertEngine.severeBucket(hour, elevation)?.takeIf { it != nowBucket }?.let { arrival(hour, it) }
+            }
+            // The hero says a storm, the ice, the downpour, the snow under way: what comes next
+            // is the arrival. It has no wind on it, so the gale keeps its gusts and says the
+            // arrival after them.
+            if (next != null && !wind) return next
+            return Headline.Severe(
+                bucket = nowBucket,
+                at = end?.time ?: (run.lastOrNull() ?: hours.first()).time.plusHours(1),
+                gustKph = if (wind) (run.mapNotNull { it.gustKph } + block.wind.gustKph).max() else null,
+                possible = nowBucket == AlertEngine.SevereBucket.THUNDER &&
+                    block.condition.wmoCode == possibleCode && run.all { it.condition.wmoCode == possibleCode },
+                ongoing = true,
+                lasting = end == null,
+                then = next
+            )
+        }
+        return ahead.asSequence()
+            .takeWhile { !it.time.isAfter(severeEnd) }
+            .firstNotNullOfOrNull { hour -> AlertEngine.severeBucket(hour, elevation)?.let { arrival(hour, it) } }
+    }
+
+    /**
+     * The rows after the hour the hero's block was read in (13 dic 2026): the hours after the one
+     * under way, as `hourly[0]` is the hour now is in; all of them when the block comes from an
+     * earlier hour (fetched before the hour under way began, and not yet replaced by the forecast
+     * for now). A block that is an estimate is the hour under way's own.
+     */
+    private fun afterBlock(report: WeatherReport): List<HourlyForecast> {
+        val hours = report.hourly
+        val earlier = !report.current.estimated && hours.firstOrNull()?.at?.isAfter(report.systemInfo.lastSync) == true
+        return if (earlier) hours else hours.drop(1)
+    }
+
+    /**
+     * What a «rain possible» hour would bring (13 dic 2026, the review of the day's sentence): the
+     * phase the state engine gives a likely hour with nothing measurable (rule 4, STATES §3), read
+     * on the rows: the hour's own state when it says one, else the nearest hour within
+     * [WeatherStateEngine.LIKELY_PHASE_REACH_HOURS] where something falls, else snow at
+     * [WeatherStateEngine.RAIN_SNOW_C] or under. Until then an hour of sky at 55% took its words
+     * from its sky code, which is no phase, and at −4 °C the sentence said «Possibile pioggia».
+     */
+    private fun maybeFalling(hours: List<HourlyForecast>, i: Int): Headline.Falling {
+        val own = hours.getOrNull(i) ?: return Headline.Falling.RAIN
+        WmoCode.of(own.condition.wmoCode)?.takeIf { it.phase != WmoCode.Phase.NONE }
+            ?.let { return Headline.Falling.of(it.code) }
+        for (distance in 1..WeatherStateEngine.LIKELY_PHASE_REACH_HOURS) {
+            for (j in intArrayOf(i - distance, i + distance)) {
+                val near = hours.getOrNull(j) ?: continue
+                if (WmoCode.isPrecipitation(near.condition.wmoCode)) return Headline.Falling.of(near.condition.wmoCode)
+            }
+        }
+        return if (own.tempC <= WeatherStateEngine.RAIN_SNOW_C) Headline.Falling.SNOW else Headline.Falling.RAIN
+    }
+
+    /** An hour that says the rain is over: nothing falls in it, and its chance is under half.
+     * An hour with no forecast chance is not evidence that it clears: the sentence waits for
+     * an hour that actually says so (Fase 26). */
+    private fun clears(hour: HourlyForecast): Boolean =
+        !WmoCode.isPrecipitation(hour.condition.wmoCode) &&
+            (hour.precipChancePct ?: return false) < CLEAR_BELOW_PCT
+
+    /**
+     * Where what falls changes inside a [spell] that started as [falling] (13 dic 2026): the
+     * first wet hour of something else that the next wet hour keeps, or the spell's last wet
+     * hour. One hour of snow between two of rain is the model hesitating at the edge, not the
+     * day turning; the hour of sleet between the rain and the snow is the turn's own, and the
+     * snow is said from the hour it holds. Null when it does not change.
+     */
+    private fun turn(falling: Headline.Falling, spell: List<HourlyForecast>): Pair<Headline.Falling, LocalDateTime>? {
+        val wet = spell.filter { WmoCode.isPrecipitation(it.condition.wmoCode) }
+        wet.forEachIndexed { i, hour ->
+            val other = Headline.Falling.of(hour.condition.wmoCode)
+            if (other == falling) return@forEachIndexed
+            val next = wet.getOrNull(i + 1)
+            if (next == null || Headline.Falling.of(next.condition.wmoCode) == other) return other to hour.time
+        }
+        return null
+    }
+
+    /**
      * The heat rung (14.6). Over the bar now — the `current` block's feels-like, the number
      * the hero prints — the sentence says when it lets up: the first hour after now under
      * the bar, inside [HEAT_UNTIL_LOOKAHEAD_HOURS], with the peak when it is still ahead.
@@ -819,9 +1083,11 @@ object HeadlineEngine {
      *
      * - **Dry**: only when no hour left today has something falling (the state engine's
      *   own call for the day, so a likely hour does not count, a possible shower and a wet
-     *   one at 20% do). Then the
-     *   first later day with a wet hour, or whose label is precipitation, ends the spell;
-     *   with none, the spell is the forecast's length — said only from
+     *   one at 20% do), and no authority warns of today's rain ([wetWarningToday], 13 dic
+     *   2026). Then the first later day whose label is precipitation ends the spell (13 dic
+     *   2026: the icon its row wears; until then any wet hour too), or that has an hour the
+     *   umbrella is for (14 dic 2026: what the ladder says of tomorrow from the peak); with none,
+     *   the spell is the forecast's length when no hour of it has a drop — said only from
      *   [CALM_MIN_DRY_DAYS] days, because "dry for the next 2 days" is the week
      *   running out, not news.
      * - **Warmth**: today's warmest hour (the first that prints its figure) while it is
@@ -852,23 +1118,44 @@ object HeadlineEngine {
         now: LocalDateTime,
         yesterdayHighC: Double? = null,
         tomorrowShown: Boolean = false,
-        todayRow: OpenDaySentence.Sentence? = null
+        todayRow: OpenDaySentence.Sentence? = null,
+        /** The place's official warnings and the region's levels, as the ladder reads them: a
+         * yellow for rain or storms today silences the dry spell (13 dic 2026, [wetWarningToday]). */
+        warnings: PlaceWarnings? = null,
+        awareness: PlaceAwareness? = null
     ): Headline.Calm? {
         val hours = report.hourly
         if (hours.isEmpty()) return null
         val today = now.toLocalDate()
         val todays = hours.filter { it.time.toLocalDate() == today }
 
-        val dry: Headline.Calm.Dry? = if (todays.any { it.isWet }) {
+        val dry: Headline.Calm.Dry? = if (todays.any { it.isWet } || wetWarningToday(warnings, awareness, now, report.zone())) {
             null
         } else {
-            val wetDay = report.daily
-                .filter { it.date.isAfter(today) }
-                .firstOrNull { day ->
-                    WmoCode.isPrecipitation(day.condition.wmoCode) ||
-                        hours.any { it.time.toLocalDate() == day.date && it.isWet }
-                }
+            // The next rain is the next day whose label says something falls (13 dic 2026), the
+            // icon its row wears: one hour of 0.1 mm at 20% said «Prossima pioggia domani» over a
+            // row whose icon is a sky and whose sentence says «qualche goccia».
+            //
+            // Or the next day with an hour the umbrella is for (14 dic 2026, the review of PR
+            // #230): an hour at 80% under a label that stayed a sky (under 1 mm and three hours)
+            // is what the ladder says from the day's peak, «Domani ombrello in serata», and the
+            // morning said «Prossima pioggia venerdì» of the same forecast. One definition of
+            // «rain coming» ([AlertEngine.isUmbrella]); the 0.1 mm at 20% stays out.
+            val laterDays = report.daily.filter { it.date.isAfter(today) }
+            val wetDay = laterDays.firstOrNull { day ->
+                WmoCode.isPrecipitation(day.condition.wmoCode) ||
+                    hours.any { it.time.toLocalDate() == day.date && AlertEngine.isUmbrella(it) }
+            }
             val days = report.daily.count { !it.date.isBefore(today) }
+            // A spell of days only when no hour of it has a measurable amount, at any chance (13 dic
+            // 2026, measured: `analyze_against_metar.py --sentence-plan`, «il periodo asciutto»). So
+            // «asciutto» never stands over a row that says «qualche goccia», and the claim is the one
+            // measured: seven days said dry were all dry 77% of the times in the Po valley, 82% in
+            // the rest of Italy, 60% in the rest of Europe (27% in its winter, the known limit);
+            // a day said dry was dry 88% of the times this way, 82% with the engine's 20% floor. An
+            // hour with no amount is not a dry one.
+            val noDrop = hours.all { hour -> hour.precipMm?.let { it < WeatherStateEngine.MEASURABLE_MM - 1e-9 } ?: false } &&
+                laterDays.none { WmoCode.of(it.condition.wmoCode)?.hazard != null }
             when {
                 wetDay != null -> Headline.Calm.Dry.Until(
                     date = wetDay.date,
@@ -878,7 +1165,7 @@ object HeadlineEngine {
                             ?.condition?.wmoCode ?: wetDay.condition.wmoCode
                     )
                 )
-                days >= CALM_MIN_DRY_DAYS -> Headline.Calm.Dry.Days(days)
+                days >= CALM_MIN_DRY_DAYS && noDrop -> Headline.Calm.Dry.Days(days)
                 else -> null
             }
         }
@@ -1048,6 +1335,36 @@ object HeadlineEngine {
         if (hazards.isEmpty()) return null
         return Headline.Official(level = level, hazards = hazards, today = day.date == today)
     }
+
+    /**
+     * Whether an authority has a word on today's rain at the place (13 dic 2026, the review of the
+     * day's sentence): the Protezione Civile's bulletin at yellow or more today, every hazard of
+     * which is the rain's (hydraulic, hydrogeological, thunderstorms), or the region's level at
+     * yellow or more for rain, thunderstorms or floods in a window that is on or starts today. A
+     * yellow takes no rung of the ladder (Fase 11), but the quiet sentence must not say «Asciutto
+     * per i prossimi 7 giorni» above a banner that warns of today's storms.
+     */
+    internal fun wetWarningToday(
+        warnings: PlaceWarnings?,
+        awareness: PlaceAwareness?,
+        now: LocalDateTime,
+        zone: ZoneId
+    ): Boolean {
+        val today = now.toLocalDate()
+        val official = warnings?.days?.firstOrNull { it.date == today }?.let { it.maxLevel >= WarningLevel.YELLOW } == true
+        if (official) return true
+        val dayEnd = today.plusDays(1).atStartOfDay(zone).toInstant()
+        val from = now.atZone(zone).toInstant()
+        return awareness?.hazards.orEmpty()
+            .filter { it.hazard in WET_AWARENESS }
+            .flatMap { it.windows }
+            .any { it.level >= WarningLevel.YELLOW && it.onset.isBefore(dayEnd) && it.expires.isAfter(from) }
+    }
+
+    /** The region's phenomena that are the rain's. */
+    private val WET_AWARENESS = setOf(
+        AwarenessHazard.RAIN, AwarenessHazard.THUNDERSTORM, AwarenessHazard.FLOOD, AwarenessHazard.RAIN_FLOOD
+    )
 
     /**
      * The region's orange or red, for today before tomorrow as the alert's is. The day is the

@@ -1824,8 +1824,9 @@ own rule into the air the smaller number leaves, and three cells now draw it.
 **A one-row card's number stops at the family's hero, and its glyph takes the height under the
 place** (`NowRowHeroMax`, `nowRowGlyphSize`, 8 dic 2026, committente, with the four-by-one over the
 family's cards: «la temperatura attuale mi sembra troppo grande da soffocare l'icona del meteo»).
-Measured on his screenshot (398 × 96dp): the number at ~39.5sp, its «6» 29dp tall, the sun's ink
-~35dp, 1.2 times the figures; the family's big numbers beside it at 34sp. The number on the Now
+Measured on his screenshot (read then as 398 × 96dp; see «His card, re-measured» below): the
+number at ~39.5sp, its «6» 29dp tall, the sun's ink ~35dp, 1.2 times the figures; the family's big
+numbers beside it at 34sp. The number on the Now
 card's one-row forms now stops at the family's hero (`WidgetType.Hero`, 34sp), and the glyph is
 the band between the place's line and the baseline: its ink's top 3dp under the place's line
 (`NowGlyphPlaceAir`), its foot 1.5dp under the baseline (`NowGlyphBaselineDrop`, where a drawing's
@@ -1865,17 +1866,17 @@ temperatura corrente nella dimensione come è ora… i testi a destra del widget
 come sono»). It changes his decisions of 15 nov and of 8 dic 2026 above for the Now card's
 one-row forms and the hours' card's hero; the text card keeps every rule above. A place over
 the row kept the drawing to what was left under it, the smallest sky on a home screen whose
-other cards draw theirs the height of the card. Four sketches on his 398 × 96dp card, his own
-request among them; he chose the fourth. Measured:
+other cards draw theirs the height of the card. Four sketches on a 398 × 96dp card (taken then for
+his; below), his own request among them; he chose the fourth. Measured:
 
 - **The drawing** is a box the row's height less the card's 14dp above and below, centred on the
-  row: 57dp on the reference 85dp row (42.0 until then), 68 on his 96 (57.9), 54 on a launcher's
+  row: 57dp on the reference 85dp row (42.0 until then), 68 on a wider phone's 96 (57.9), 54 on a launcher's
   82, 73 on the other launcher's 101. The box and not the ink, which ends at a different height
   on every drawing. **Its box stands 6dp from the card's edge** (`NowGlyphShift`, two after the
   4dp inset): he asked for the side margin to be the one above and below, and read on the box
   that puts a cloud's ink 21 to 22.4dp from the edge and takes 8dp from the words for a margin
   nobody sees; with the box at 6 the ink stands on the words' 14 (a cloud's at 13.0dp on the
-  reference row and 14.4 on his, the sun's at 17.5 and 19.7). Never wider than leaves the
+  reference row and 14.4 on the 96dp one, the sun's at 17.5 and 19.7). Never wider than leaves the
   widest number its line: on two cells of a row taller than 89dp it is 59.6dp beside 34sp.
 - **The number and the place** stand beside it, left aligned, between the row's two margins
   (`rowMargin`, 19.4dp): the number's capitals as far under the card's top as the place's
@@ -1939,10 +1940,20 @@ in its type beside it.
 **The place's column grows past the reference card** (`TextPlaceColumnRoomy`, 8 dic 2026, the same
 day: «se c'è anche l'icona del GPS la scritta "Cavenago di Brianza" viene troncata»). 168dp
 (`TextPlaceColumnIdeal`) holds the name with the position's pin with 3dp to spare in Roboto, the
-face it was measured in; his phone's face, a few percent wider, cut it on its last letters on a
-398dp four-by-one. A card wider than the reference now gives the place the next 16dp before the
-sentence takes the rest: the reference four-cell card is unchanged (168 against 132), his card has
-184 against 174, and the name stands whole with 19dp to spare.
+face it was measured in; a face a few percent wider cuts it on its last letters on a 398dp
+four-by-one (his phone's, it was thought then; below). A card wider than the reference now gives the
+place the next 16dp before the sentence takes the rest: the reference four-cell card is unchanged
+(168 against 132), a 398dp card has 184 against 174, and the name stands whole with 19dp to spare.
+
+**His card, re-measured** (14 Dec 2026). The «398 × 96dp» above was his screenshot read at 2.36
+px/dp, a density guessed from the size of its text. Read with the app's own marks that do not move
+with the text (the tab's 56 × 32dp pill, 156 × 89px; the hours' 42dp cells, 118px apart), his phone
+is 2.8125 px/dp, 384dp wide, and his four-by-one is **~334 × 81dp**, the reference card's class.
+His text is ~84% of the default size (the place, the sentence and the number's height agree), which
+is what made a lower density look right: 2.8125 × 0.84 ≈ 2.36. So what was measured on his
+screenshot in sp holds, and what was measured in dp (the card, its margins, its drawing) is 0.84 of
+what is written; the rules stand, measured on cards of every size. The 398 × 96dp card stays in the
+tests as a wider phone's (`NowWidgetLayoutTest`, `WidgetRowMarginsTest`), and his own is there too.
 
 **A hero temperature is Bold** (20 set 2026, committente, with the cards side by side on
 the home screen). It was the text widget's own weight for a day, on the argument that a
@@ -1983,6 +1994,41 @@ worth of presence for it: on the device it simply read as the smaller number. Wi
 slash (the Today card, whose 113dp column will not take the marks) there is no mark to
 carry it, so there the ink stays the thing that sorts the pair: high first and strong, low
 after it and dimmed, which is the week rows' own emphasis.
+
+**From sunset the pair is the night's and tomorrow's, in words** (13 and 14 Dec 2026, the
+committente, on his four-by-one at 23:28: «Gelo stanotte, −1°» over «↑10° ↓−2°», two lows and
+neither named). It follows the hero's line, which has said «Stanotte −1° · domani 8°» from
+sunset to midnight since 7 Dec 2026 (`Tonight`): `cardPair` gives every card that draws the pair
+tonight's low and tomorrow's high. **By day the marks; in the evening the words**, because ↑ and ↓
+under a place read as the day's high and low in every weather app, and the evening's figures are
+not those: «la chiarezza delle informazioni deve essere nel punto dove sono presenti le
+informazioni stesse, non altrove» (the committente, 14 Dec 2026; for a day the switch's note in
+the settings was the only place that said it). `eveningPairText` takes the longest of three forms
+that fits the column the card measures its sentence in, at the reader's font scale with
+`RowFitSlack`, measured at 16sp Medium:
+
+| form | width | where it fits |
+|---|---|---|
+| «Stanotte −1° · domani 8°» (the hero's line) | 171dp, 185 at «−12° · −3°» | a four-by-one from ~412dp, every tablet's |
+| «Notte −1° · domani 8°» | 149, 163 | from ~380dp (169–174 of column at 398); his ~334dp card with his smaller text, at the limit (122 for 117 + 4) |
+| «Stanotte −1°» | 85, 94 | the reference four-by-one (340dp, 111–132), a two-by-two |
+
+The last drops tomorrow's high: in the evening the night's low is the figure to act on, the high
+comes back at midnight as the day's, and one figure with its name is clearer than two without.
+The switch is «Massima e minima» (it was «… di oggi»), and its note says when they are whose. The
+cards repaint at sunset and at midnight on the alarm that already repaints them when their
+sentence changes (`WidgetData.sentenceChanges`). Drawn on the reference cards at 340, 380, 398, 412
+and 600dp, «In parole» at one, two and three cells, the hours' card: each line whole.
+
+**A number in a card's sentence says what it is, or is not there** (13 Dec 2026). The brief
+register had dropped the noun with the hour: «Gelo stanotte, −1°», «Domani caldo, 33°» (a
+feels-like, over a pair whose high was 28°). It says «Gelo stanotte, minima −1°», «Domani caldo,
+percepiti 33°», «Caldo, percepiti 34° verso le 15:00». A card whose evening pair prints that low
+says «Gelo stanotte», as the hero does over its own line. Where the named number would be cut
+(`cardSentence`: the lines the card's plan gives against the lines the text needs at its
+measure), the sentence goes without it, «Gelo stanotte», «Domani caldo», «Caldo verso le 15:00»:
+the number goes, never the noun. Drawn on the reference cards: the two-by-two «A colpo d'occhio»
+keeps «Gelo stanotte, minima −1°» on its two lines and says «Caldo verso le 15:00».
 
 **Air around a drawing is a wrapper, never the drawing's own padding.** Glance's `padding`
 is `RemoteViews.setViewPadding` on the same view its size lands on, and an `Image` scales
@@ -2269,9 +2315,10 @@ leaves the list the part that leaves with it is already hidden under that row's 
 
 **8.1a The hero's three groups** (review of Today, 15 ott 2026). The canvas' text is three
 things and is spaced as three: the **now** — the figure (`heroTemperature`), the sky's word at
-`titleLarge`, and 4dp under it **the day's figures** at `bodyLarge`, tabular: «Massima 23° ·
-minima 17°», with «percepiti 22°» after them when the air feels a degree or more off (second
-review, 15 ott 2026); the estimate's note 4dp under them (`bodyMedium`) — packed under the
+`titleLarge` with **what the air feels like beside it** when it feels a degree or more off,
+«Sereno · percepiti −1°» (at `bodyLarge`, tabular, on the word's baseline; 14 dic 2026, below),
+and 4dp under it **the day's figures** at `bodyLarge`, tabular: «Massima 23° · minima 17°»; the
+estimate's note 4dp under them (`bodyMedium`) — packed under the
 figure, whose own line already leaves air under its digits; the **day's sentence**, 8dp below, at `bodyLarge`; and the **ribbon**,
 20dp below that, with its clock times 4dp under it. Until then one 6dp step ran between every
 line, and the sentence was `titleLarge` like the word above it: two lines about the day
@@ -2282,6 +2329,24 @@ The two steps were 12 and 16dp until 17 ott 2026: measured on a phone, that left
 both sides, the ribbon none), so it floated between the two. At 8 and 20 the air is 17 (word
 to figures), 21 (figures to sentence), 30 (sentence to ribbon): each step larger than the one
 above it, and the canvas the same height.
+
+**The feels-like is the now's, and stands with the now** (14 dic 2026, the committente: «il
+valore percepito messo lì in fondo alla riga potrebbe essere frainteso o non si capisce che è
+riferito alla temperatura corrente»). From 15 ott 2026 it closed the day's figures, «Massima 8° ·
+minima 1° · percepiti −1°», and from 7 dic, in the evening, «Stanotte −1° · domani 8° · percepiti
+−1°» read as tomorrow's. It now stands beside the sky's word, the other thing the hero says about
+this moment: the word at `titleLarge`, then « · percepiti −1°» a step down at the figures'
+`bodyLarge`, tabular, on the word's baseline (`ConditionLine`). The figures' line is a pair again,
+one phrase with its one capital. **Where the two do not fit one line** (`feelsBesideWord`, measured
+on the now's own word in the reader's font) the feels-like takes a line of its own under the word,
+«Percepiti −1°», never a break inside it. Measured in Inter with «−12°», the widest figure: at the
+reader's default size the longest everyday word, «Temporali possibili», asks for about 330dp of
+line, so on a phone of 360dp or more (328dp of hero) everything but «Condizioni sconosciute» (375)
+stays on one line; at 1.3× text a 384dp phone sends the longest words down («Temporali
+possibili», «Pioviggine gelata», «Pioggia possibile», 360–385), and «Sereno», «Coperto», «Quasi
+sereno» (250–320) stay up everywhere. English runs longer: «Thunderstorms possible» is 388dp at
+1×. Under a dragged hour the word is that hour's and the feels-like, the now's, steps aside
+keeping its place, as the estimate's note does. A screen reader hears «Sereno, percepiti −1°».
 
 **The figure is 88sp** (second review, 15 ott 2026; 64sp until then), the size a premium
 weather app gives the one number it is opened for, and the day's high and low stand right
@@ -2601,8 +2666,16 @@ Germany, Slovenia, Czechia, the United States) and only when something falls in 
 window draws nothing (§1.1), and the hours' title then opens the paper as before. The title names
 what falls (rain, snow, or both, by the window's own quarters), with «Ogni 15 minuti» as its hint.
 
-The card is the sentence's arithmetic. The sentence at the top says it in words («Pioggia debole tra
-circa 20 minuti, per circa 30 minuti»); the card draws it and its caption gives the numbers:
+The card is the sentence's arithmetic. The sentence at the top says it in words, to the hour and
+never to the minute («Possibile pioggia debole entro un'ora», «Possibile pioggia debole verso le
+16:00», «La pioggia potrebbe smettere entro un'ora»: since 13 Dec 2026, measured against the
+airports' reports, the quarter it names is right within an hour seven times in ten and within a
+quarter of an hour less than one in two; `PLANNING.md`, «Il piano della review della frase: la
+chiusura»). A start is a possibility as an end is, and says no length (14 Dec 2026: «entro un'ora»
+counted on a wet report seen inside the hour is right 48–59% of the time, 40–49% in the Po valley,
+where nothing falls in three hours 27–32% of the times; `PLANNING.md`, «La review della PR #230»);
+rain already falling keeps «almeno fino alle…». The card draws the model's quarters and its
+caption gives the numbers:
 
 - **A bar a quarter** on a time axis that starts where the reader stands, «Ora» at its left edge,
   the quarter we are in cut at now, and ends on the last whole quarter within two hours. 2dp of
@@ -4140,6 +4213,14 @@ all five cards). The day's sentence in its brief register IS the orange and the 
 («Allerta arancione · temporali»), so where that sentence is on the card there is no chip;
 where it is not — the reader turned it off, or the arc's hero is showing the next light
 moment instead — the chip takes the sentence's place and the card grows by nothing.
+Since 13 dic 2026 **tomorrow's** orange or red comes after today's severe hour and the region's
+level of today, and keeps its day on the card («Allerta arancione domani · temporali»): a card
+whose sentence says «Temporale verso le 16:00» is not saying the warning, and the chip takes a
+line of its own where the form has one, never the storm's place (`headlineIsWarning`). A chip whose
+level is tomorrow's only says so in a form no longer than today's, «Arancione domani» («Orange
+tomorrow»; «Allerta arancione domani» was cut on every card but the window's), and on the far edge
+of a wide row, ~133dp on a four-by-one where it measures 134, the mark steps aside and the words
+stay; TalkBack hears «Allerta arancione domani». The text card's word says the same.
 **Yellow is never in the sentence** and needs a line of its own, so it appears only where
 the form has one to spare: the Now widget wide and tall, the Today widget's hero row under
 the sentence, the window's picture (its top-left corner, over the sky). Never on a form with one line — the Now widget's
@@ -4345,7 +4426,8 @@ says "Nessun fenomeno intenso segnalato per la regione." in place of the list.
   per vento, oggi"). The preposition is avoided on purpose: "in Lombardia" is "nel Lazio" and
   "nelle Marche".
 - **On the widgets** (20.4, 4 dic 2026, the committente): the same step, in the brief register,
-  which drops the day and puts the region **last**: "Livello arancione per temporali e vento ·
+  which drops «oggi» (tomorrow keeps its day since 13 dic 2026, "Livello arancione domani per
+  vento · Lombardia") and puts the region **last**: "Livello arancione per temporali e vento ·
   Emilia-Romagna", the alert's own shape ("Allerta arancione · temporali") with "Livello" where
   the alert says "Allerta". Drawn on the reference cards with the region first, the four-by-one
   "In parole" gave the region its first line and cut the second on "per t…": whose level, and
@@ -4716,7 +4798,10 @@ notification to remove. What changed is **when** they speak:
   (since 9 Dec 2026 «Gelo stanotte, minima −2° verso le 07:00» from the day's peak; since 10 Dec
   2026 «Gelo, più intenso verso le 07:00» in the night the reader is in, where «Gelo verso le
   07:00» read as the hour it starts, and «Gelo domattina, minima −1° verso le 09:00» for a
-  front's low past the night); where it stays over zero and a clear, calm night freezes the ground, the
+  front's low past the night; since 13 Dec 2026, the committente, without the low's hour, which
+  is right within one 26% of the time a day ahead in the Po valley: «Gelo stanotte, minima −2°»,
+  «Gelo stamattina», «Gelo domattina, minima −1°», and the night line «Stanotte minima −1° ·
+  Gelo: …»); where it stays over zero and a clear, calm night freezes the ground, the
   quiet day's sentence, past the day's peak, says «Asciutto per i prossimi 7 giorni, brina
   stanotte» («Dry for the next 7 days, ground frost tonight») where it said «domani tra 0° e 8°»,
   the week's first row again, and «brina stanotte» also once it is on the ground (until 10 Dec

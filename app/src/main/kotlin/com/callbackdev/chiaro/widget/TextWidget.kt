@@ -36,6 +36,7 @@ import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.format.LocalClock
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
+import com.callbackdev.chiaro.ui.today.Headline
 import com.callbackdev.chiaro.ui.today.StripHour
 import com.callbackdev.chiaro.ui.today.TodayUiState
 import com.callbackdev.chiaro.ui.today.WeatherText
@@ -246,16 +247,27 @@ private fun RowContent(
         enabled = model.look.showWarning,
         headlineShown = sentenceOn,
         sentenceSlot = true,
-        ownRow = textRowHasFactLine(size, scale, sentenceOn)
+        ownRow = textRowHasFactLine(size, scale, sentenceOn),
+        headlineIsWarning = content.headline is Headline.Official
     )
-    val sentenceText = sentence(context, content, model.settings.units)
-    val plan = textRowPlan(
-        size, scale,
-        sentence = sentenceOn,
-        warning = warning.drawn,
-        range = model.look.showDayRange && content.week.firstOrNull() != null,
-        // Counted, so a sentence that needs the column is never cut for the range.
-        sentenceNeeds = widgetTextLines(context, sentenceText, TextSentenceSp, medium = true, textSentenceColumn(size))
+    val pair = cardPair(content)?.takeIf { model.look.showDayRange }
+    // Counted, so a sentence that needs the column is never cut for the range.
+    fun needs(text: String) = widgetTextLines(context, text, TextSentenceSp, medium = true, textSentenceColumn(size))
+    val (sentenceText, plan) = cardSentence(
+        context, content, model.settings.units,
+        nightPairAsked = pair?.evening == true,
+        needs = ::needs,
+        plan = {
+            textRowPlan(
+                size, scale,
+                sentence = sentenceOn,
+                warning = warning.drawn,
+                range = pair != null,
+                sentenceNeeds = needs(it)
+            )
+        },
+        lines = { it.sentenceLines },
+        pairShown = { it.showRange }
     )
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -322,12 +334,13 @@ private fun RowContent(
                 )
             }
             model.warning?.maxLevel?.takeIf { plan.showWarning }?.let { level ->
-                WarningWord(level, palette, TextAlign.End)
+                WarningWord(level, palette, TextAlign.End, model.warningTomorrow)
             }
-            content.week.firstOrNull()?.forecast?.takeIf { plan.showRange }?.let { day ->
+            pair?.takeIf { plan.showRange }?.let { day ->
                 DayRange(
                     day.highC, day.lowC, model.settings.units, palette,
-                    size = TextFactSp.sp, marks = true
+                    size = TextFactSp.sp, marks = true, evening = day.evening,
+                    room = textSentenceColumn(size)
                 )
             }
         }
@@ -356,7 +369,7 @@ private fun StackContent(
     val context = LocalContext.current
     val scale = fontScale(context)
     val sentenceOn = model.look.showSentence
-    val today = content.week.firstOrNull()?.forecast
+    val today = cardPair(content)
     // Settled without itself, as on the one-row card. A stack is at least 150 dp tall by
     // construction, which always pays for the sentence's two lines, so the switch is the
     // honest answer to `headlineShown` here too.
@@ -365,7 +378,8 @@ private fun StackContent(
         enabled = model.look.showWarning,
         headlineShown = sentenceOn,
         sentenceSlot = true,
-        ownRow = textStackHasFactLine(size, scale, content.marked, sentenceOn)
+        ownRow = textStackHasFactLine(size, scale, content.marked, sentenceOn),
+        headlineIsWarning = content.headline is Headline.Official
     )
     val later = laterHours(content.strip, content.now)
     val plan = textStackPlan(
@@ -404,7 +418,12 @@ private fun StackContent(
         }
         if (plan.sentenceLines > 0) {
             Text(
-                text = sentence(context, content, model.settings.units),
+                text = cardSentence(
+                    context, content, model.settings.units,
+                    pairShowsNight = today?.evening == true && plan.showRange,
+                    sizeSp = TextSentenceSp, width = size.width - WidgetCardPadding * 2,
+                    lines = plan.sentenceLines
+                ),
                 style = textSentenceStyle(palette, TextAlign.Start),
                 maxLines = plan.sentenceLines,
                 // The 10 dp the card's edge gave the glyph, given back: the sentence wraps
@@ -418,12 +437,13 @@ private fun StackContent(
             )
         }
         model.warning?.maxLevel?.takeIf { plan.showWarning }?.let { level ->
-            WarningWord(level, palette, TextAlign.Start)
+            WarningWord(level, palette, TextAlign.Start, model.warningTomorrow)
         }
         today?.takeIf { plan.showRange }?.let { day ->
             DayRange(
                 day.highC, day.lowC, model.settings.units, palette,
-                size = TextFactSp.sp, marks = true
+                size = TextFactSp.sp, marks = true, evening = day.evening,
+                room = size.width - WidgetCardPadding * 2
             )
         }
         LaterTable(
@@ -460,26 +480,36 @@ private fun PanelContent(
     val context = LocalContext.current
     val scale = fontScale(context)
     val sentenceOn = model.look.showSentence
-    val today = content.week.firstOrNull()?.forecast
+    val today = cardPair(content)
     val warning = warningSlot(
         level = model.warning?.maxLevel,
         enabled = model.look.showWarning,
         headlineShown = sentenceOn,
         sentenceSlot = true,
-        ownRow = textPanelHasFactLine(size, scale, sentenceOn)
+        ownRow = textPanelHasFactLine(size, scale, sentenceOn),
+        headlineIsWarning = content.headline is Headline.Official
     )
     val later = laterHours(content.strip, content.now)
-    val sentenceText = sentence(context, content, model.settings.units)
-    val plan = textPanelPlan(
-        size, scale,
-        stale = content.marked,
-        sentence = sentenceOn,
-        warning = warning.drawn,
-        range = model.look.showDayRange && today != null,
-        later = model.look.showLater && later.size >= TextLaterMinRows,
-        sentenceFitsOneLine = measureWidgetText(context, sentenceText, TextSentenceSp, medium = true) +
-            RowFitSlack <= textPanelSentenceColumn(size),
-        descentEm = widgetTextDescentEm()
+    fun fitsOneLine(text: String) =
+        measureWidgetText(context, text, TextSentenceSp, medium = true) + RowFitSlack <= textPanelSentenceColumn(size)
+    val (sentenceText, plan) = cardSentence(
+        context, content, model.settings.units,
+        nightPairAsked = model.look.showDayRange && today?.evening == true,
+        needs = { widgetTextLines(context, it, TextSentenceSp, medium = true, textPanelSentenceColumn(size)) },
+        plan = {
+            textPanelPlan(
+                size, scale,
+                stale = content.marked,
+                sentence = sentenceOn,
+                warning = warning.drawn,
+                range = model.look.showDayRange && today != null,
+                later = model.look.showLater && later.size >= TextLaterMinRows,
+                sentenceFitsOneLine = fitsOneLine(it),
+                descentEm = widgetTextDescentEm()
+            )
+        },
+        lines = { it.sentenceLines },
+        pairShown = { it.showRange }
     )
     val icon = if (model.look.showIcon) textPanelIconSize(size, scale, plan) else 0.dp
     Column(modifier = GlanceModifier.fillMaxSize()) {
@@ -526,12 +556,13 @@ private fun PanelContent(
                         )
                     }
                     model.warning?.maxLevel?.takeIf { plan.showWarning }?.let { level ->
-                        WarningWord(level, palette, TextAlign.End)
+                        WarningWord(level, palette, TextAlign.End, model.warningTomorrow)
                     }
                     today?.takeIf { plan.showRange }?.let { day ->
                         DayRange(
                             day.highC, day.lowC, model.settings.units, palette,
-                            size = TextFactSp.sp, marks = true
+                            size = TextFactSp.sp, marks = true, evening = day.evening,
+                            room = textPanelSentenceColumn(size)
                         )
                     }
                 }
@@ -745,10 +776,11 @@ private fun PlaceLineText(
  * app, one tap away, exactly as they are from every other card's chip.
  */
 @Composable
-private fun WarningWord(level: WarningLevel, palette: WidgetPalette, align: TextAlign) {
+private fun WarningWord(level: WarningLevel, palette: WidgetPalette, align: TextAlign, tomorrow: Boolean = false) {
     val context = LocalContext.current
     Text(
-        text = context.getString(WarningText.phraseRes(level)),
+        // Tomorrow's level says its day (13 dic 2026), in the chip's short form: «Arancione domani».
+        text = context.getString(if (tomorrow) tomorrowRes(level) else WarningText.phraseRes(level)),
         style = TextStyle(
             color = palette.primary,
             fontSize = TextFactSp.sp,

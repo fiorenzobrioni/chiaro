@@ -318,7 +318,9 @@ class AlertNotifierTest {
     fun `the collapsed line is the day's sentence, and the numbers follow it`() {
         post(evening())
         val text = collapsed()
-        assertTrue(text, text.startsWith("Frost tonight, low of -1° around "))
+        assertTrue(text, text.startsWith("Frost tonight, low of -1°"))
+        // No hour of the low since 13 dic 2026.
+        assertTrue(text, " around " !in text)
         assertFalse(text, text.contains("Overcast"))
         val lines = expanded().lines()
         assertEquals(text, lines[0])
@@ -420,9 +422,10 @@ class AlertNotifierTest {
         )
         post(morning, atFive)
         assertTrue(collapsed(), collapsed().startsWith("Frost this morning"))
-        // At +0.6° the same hour is no frost of now: the hour at 0° is a forecast, the ladder's.
+        // At +0.6° the same hour is no frost of now: the hour at 0° is a forecast, the ladder's,
+        // said with no hour since 13 dic 2026 and no second half.
         post(morning, atFive.copy(current = atFive.current.copy(tempC = 0.6)))
-        assertTrue(collapsed(), collapsed().startsWith("Frost, hardest around"))
+        assertEquals("Frost this morning.", collapsed())
     }
 
     /** With no sentence to say (a day the ladder and the quiet day's own sentence have
@@ -730,11 +733,13 @@ class AlertNotifierTest {
     }
 
     @Test
-    fun `the morning says it under the umbrella, and once only when the sentence takes it`() {
-        // The umbrella at 80% leads; the storm is a line of the day.
+    fun `the morning says it with the umbrella, and once only when the sentence takes it`() {
+        // The umbrella at 80% leads, and since 13 dic 2026 says the storm of its afternoon too
+        // (the review of the day's sentence): no line repeats it.
         post(summary, morningOf(unstable()))
         assertTrue(collapsed(), collapsed().startsWith("Umbrella around "))
-        assertTrue(expanded(), expanded().lines().contains("A chance of thunderstorms in the afternoon · Keep an eye on the sky"))
+        assertTrue(collapsed(), collapsed().endsWith(", a chance of thunderstorms."))
+        assertTrue(expanded(), expanded().lines().drop(1).none { "thunderstorms" in it })
         // At 40% there is no umbrella: the day's sentence is the storm, and no line repeats it.
         post(summary, morningOf(unstable(pct = 40)))
         assertEquals("A chance of thunderstorms in the afternoon.", collapsed())

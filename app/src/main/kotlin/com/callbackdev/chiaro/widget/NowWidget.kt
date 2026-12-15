@@ -193,17 +193,21 @@ internal fun NowHeroRow(
                 enabled = model.look.showWarning,
                 headlineShown = sentenceOn,
                 sentenceSlot = true,
-                ownRow = nowRowHasWarningRow(size, scale, sentenceOn)
+                ownRow = nowRowHasWarningRow(size, scale, sentenceOn),
+                headlineIsWarning = content.headline is Headline.Official
             )
-            val day = content.week.firstOrNull()?.forecast?.takeIf { model.look.showDayRange }
-            val sentenceText = sentence(context, content, model.settings.units)
-            val plan = nowRowPlan(
-                size, scale, sentenceOn, slot.drawn, range = day != null,
-                // Counted at the width the place leaves, so a sentence that needs the column
-                // is never cut for the range.
-                sentenceNeeds = widgetTextLines(
-                    context, sentenceText, SentenceSp, medium = true, nowRowSentenceColumn(size, column)
-                )
+            val day = cardPair(content)?.takeIf { model.look.showDayRange }
+            // Counted at the width the place leaves, so a sentence that needs the column is
+            // never cut for the range.
+            fun needs(text: String) =
+                widgetTextLines(context, text, SentenceSp, medium = true, nowRowSentenceColumn(size, column))
+            val (sentenceText, plan) = cardSentence(
+                context, content, model.settings.units,
+                nightPairAsked = day?.evening == true,
+                needs = ::needs,
+                plan = { nowRowPlan(size, scale, sentenceOn, slot.drawn, range = day != null, sentenceNeeds = needs(it)) },
+                lines = { it.sentenceLines },
+                pairShown = { it.showRange }
             )
             // Three children at most, against Glance's ten.
             Column(
@@ -219,10 +223,17 @@ internal fun NowHeroRow(
                     )
                 }
                 model.warning?.maxLevel?.takeIf { plan.showWarning }?.let { level ->
-                    WarningChipRow(level, palette, if (plan.sentenceLines > 0) WarningChipGap else 0.dp)
+                    WarningChipRow(
+                        level, palette, if (plan.sentenceLines > 0) WarningChipGap else 0.dp, model.warningTomorrow,
+                        room = nowRowSentenceColumn(size, column)
+                    )
                 }
                 day?.takeIf { plan.showRange }?.let {
-                    DayRange(it.highC, it.lowC, model.settings.units, palette, size = TextFactSp.sp, marks = true)
+                    DayRange(
+                        it.highC, it.lowC, model.settings.units, palette,
+                        size = TextFactSp.sp, marks = true, evening = it.evening,
+                        room = nowRowSentenceColumn(size, column)
+                    )
                 }
             }
         }
@@ -280,7 +291,13 @@ private fun TallContent(
             Temperature(content, model, palette, temperatureSp)
             if (withSentence) {
                 Text(
-                    text = sentence(context, content, model.settings.units),
+                    // The words' measure: the card's 14 at the start, its 4 and the column's 10
+                    // at the end.
+                    text = cardSentence(
+                        context, content, model.settings.units, pairShowsNight = false,
+                        sizeSp = SentenceSp, width = size.width - WidgetCardPadding * 2,
+                        lines = TallSentenceMaxLines
+                    ),
                     style = sentenceStyle(palette, TextAlign.Start),
                     maxLines = TallSentenceMaxLines,
                     modifier = GlanceModifier.fillMaxWidth()
@@ -288,7 +305,7 @@ private fun TallContent(
             }
             // Five children at most in this column, against Glance's ten.
             model.warning?.maxLevel?.takeIf { warning.drawn }?.let { level ->
-                WarningChipRow(level, palette, if (withSentence) WarningChipGap else 0.dp)
+                WarningChipRow(level, palette, if (withSentence) WarningChipGap else 0.dp, model.warningTomorrow)
             }
             // Under the sentence the place closes it rather than heading the card.
             PlaceLine(
@@ -430,10 +447,71 @@ private fun StaleLine(content: TodayUiState.Content, palette: WidgetPalette, wid
  * and «In parole», with no icon, said nothing of the sky right now. A quiet evening or morning
  * of ground frost says the frost the same way (10 dic 2026): «Sereno, brina stanotte».
  */
-internal fun sentence(context: Context, content: TodayUiState.Content, units: UnitSettings): String {
+internal fun sentence(
+    context: Context,
+    content: TodayUiState.Content,
+    units: UnitSettings,
+    pairShowsNight: Boolean = false,
+    numbers: Boolean = true
+): String {
     val now = content.report.current.condition.wmoCode
-    return brief(context, (content.headline as? Headline.Calm)?.sayingNow(now) ?: content.headline, units)
+    val headline = (content.headline as? Headline.Calm)?.sayingNow(now) ?: content.headline
+    // The night's low the card's own pair prints (13 dic 2026): «Gelo stanotte» over «↓−1° ↑8°»,
+    // as the hero says it over «Stanotte −1° · domani 8°», and not the number twice.
+    val repeats = pairShowsNight && headline is Headline.Frost && headline.tonight &&
+        !headline.tomorrowMorning && headline.lowShown
+    return brief(context, headline, units, numbers && !repeats)
         ?: context.getString(WeatherText.condition(now))
+}
+
+/**
+ * The card's sentence and its plan, settled together (13 dic 2026): the sentence with its
+ * numbers, each with its noun, and without the night's low when the card's evening pair prints
+ * it ([pairShowsNight], asked of [plan] through [pairShown]); when the plan would cut it, the
+ * same sentence without its numbers («Gelo stanotte», «Domani caldo»), which loses the number
+ * and keeps what it is about. [needs] counts the lines a text takes at the card's measure.
+ */
+internal fun <P> cardSentence(
+    context: Context,
+    content: TodayUiState.Content,
+    units: UnitSettings,
+    nightPairAsked: Boolean,
+    needs: (String) -> Int,
+    plan: (String) -> P,
+    lines: (P) -> Int,
+    pairShown: (P) -> Boolean
+): Pair<String, P> {
+    var text = sentence(context, content, units, pairShowsNight = nightPairAsked)
+    var settled = plan(text)
+    if (nightPairAsked && !pairShown(settled)) {
+        text = sentence(context, content, units)
+        settled = plan(text)
+    }
+    val given = lines(settled)
+    if (given in 1 until needs(text)) {
+        val bare = sentence(context, content, units, pairShowsNight = nightPairAsked && pairShown(settled), numbers = false)
+        if (bare != text) {
+            text = bare
+            settled = plan(text)
+        }
+    }
+    return text to settled
+}
+
+/** The sentence for a card whose lines do not depend on it: with its numbers, or without them
+ * where they would be cut at [lines] lines of [width] ([cardSentence]'s rule). */
+internal fun cardSentence(
+    context: Context,
+    content: TodayUiState.Content,
+    units: UnitSettings,
+    pairShowsNight: Boolean,
+    sizeSp: Float,
+    width: Dp,
+    lines: Int
+): String {
+    val text = sentence(context, content, units, pairShowsNight)
+    if (lines <= 0 || widgetTextLines(context, text, sizeSp, medium = true, width) <= lines) return text
+    return sentence(context, content, units, pairShowsNight, numbers = false)
 }
 
 /** The day's headline in its brief register, null on a quiet day: [sentence] without its
@@ -443,11 +521,11 @@ internal fun sentence(context: Context, content: TodayUiState.Content, units: Un
 internal fun headline(context: Context, content: TodayUiState.Content, units: UnitSettings): String? =
     brief(context, content.headline, units)
 
-private fun brief(context: Context, headline: Headline?, units: UnitSettings): String? {
+private fun brief(context: Context, headline: Headline?, units: UnitSettings, numbers: Boolean = true): String? {
     val timeFmt = Formats.timeFormatter(
         android.text.format.DateFormat.is24HourFormat(context), Locale.getDefault()
     )
-    return HeadlineText.of(context, headline, timeFmt, units, brief = true)
+    return HeadlineText.of(context, headline, timeFmt, units, brief = true, numbers = numbers)
 }
 
 /** The sentence's dress on every form: 16 sp Medium in the strong ink — the second
@@ -538,7 +616,8 @@ internal fun NowWidgetContent(model: WidgetModel, schemes: WidgetSchemes, skyBit
                             enabled = model.look.showWarning,
                             headlineShown = sentenceOn,
                             sentenceSlot = true,
-                            ownRow = nowTallHasWarningRow(hero, scale, stale, sentenceOn)
+                            ownRow = nowTallHasWarningRow(hero, scale, stale, sentenceOn),
+                            headlineIsWarning = content.headline is Headline.Official
                         )
                     )
                 }

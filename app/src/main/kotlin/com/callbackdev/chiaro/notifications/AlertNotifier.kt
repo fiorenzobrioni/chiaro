@@ -222,16 +222,18 @@ object AlertNotifier {
         if (!WeatherRecency.coversNow(report, instant)) return null
         val read = WeatherRecency.trim(CurrentEstimate.apply(report, instant), instant)
         val timeFmt = clockFormat(context)
-        fun say(headline: Headline, brief: Boolean = false): String? =
-            HeadlineText.of(context, headline, timeFmt, units, brief)?.let(::sentence)
+        fun say(headline: Headline, brief: Boolean = false, numbers: Boolean = true): String? =
+            HeadlineText.of(context, headline, timeFmt, units, brief, numbers)?.let(::sentence)
         val ladder = HeadlineEngine.headline(read, now, warnings, awareness = awareness)
         val forms: List<String> = if (ladder != null) {
-            listOfNotNull(say(ladder), say(ladder, brief = true))
+            // The brief form names its number since 13 dic 2026, «Gelo stanotte, minima −1°.»: the
+            // one without it, «Gelo stanotte.», is the narrow line's last word.
+            listOfNotNull(say(ladder), say(ladder, brief = true), say(ladder, brief = true, numbers = false))
         } else {
             // The morning's turn (9 dic 2026) is read off today's row, as the hero reads it, and
             // says the sky's word for now first: the shade has no hero above its line.
             val todayRow = TodayStateBuilder.todaySentence(read, report.zone(), now)
-            val calm = HeadlineEngine.calm(read, now, todayRow = todayRow)
+            val calm = HeadlineEngine.calm(read, now, todayRow = todayRow, warnings = warnings, awareness = awareness)
                 ?.sayingNow(read.current.condition.wmoCode) ?: return null
             listOfNotNull(
                 say(calm),
@@ -259,8 +261,11 @@ object AlertNotifier {
         // over a single part («Possibile temporale nel pomeriggio»). Over two or more the brief
         // is «Possibile temporale oggi», and taking it as said dropped the detail line too: the
         // parts and what to do were said nowhere (20 nov 2026, the review of PR #185).
-        val saysStorm = ladder is Headline.StormPossible &&
-            (collapsed == forms.first() || ladder.parts.size == 1)
+        // The umbrella with the day's possible storm in its part of the day says it in both forms
+        // (13 dic 2026), and the hour says when.
+        val saysStorm = (ladder is Headline.StormPossible &&
+            (collapsed == forms.first() || ladder.parts.size == 1)) ||
+            (ladder is Headline.WetSoon && ladder.storm)
         return DaySentence(collapsed, saysRain, saysHeat, saysStorm)
     }
 
@@ -888,10 +893,11 @@ object AlertNotifier {
             // where its air freezes (the review of 2 dic 2026): a low under zero after sunrise is
             // the sentence's «Gelo», and the line, whose low ends at sunrise, must not say «Brina».
             val frost = MorningFrost.night(report.hourly, tomorrow, from = now)?.takeUnless { it.airFreezes } != null
+            // The low without its hour since 13 dic 2026 (the committente): the hour of a night's low
+            // is right within one about a time in three (`analyze_against_metar.py --sentence-plan`).
             fun nightLine(meaning: Int) = context.getString(
                 R.string.notif_detail_night,
                 Formats.temperature(night.lowC, units.temperature, locale),
-                night.lowAt.format(clock),
                 context.getString(meaning)
             )
             // The frost's and the ground frost's shorter form (12 dic 2026), for a row that cannot
