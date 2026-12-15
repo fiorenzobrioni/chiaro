@@ -1,0 +1,10 @@
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>DPC_BULLETIN_2026_12_15_9909</identifier>
+  <sender>2.49.0.0.380.1</sender>
+  <sent>2026-12-15T14:19:00+01:00</sent>
+  <status>Actual</status>
+  <msgType>Alert</msgType>
+  <scope>Public</scope>
+  <note>Per la giornata di oggi: nessuna
+Per la giornata di domani: nessuna</note>
+</alert>

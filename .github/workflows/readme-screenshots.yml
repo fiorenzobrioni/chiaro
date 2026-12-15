@@ -14,6 +14,13 @@
 # hour when the machine's zone is not the place's, and a runner is in UTC. Never commit those
 # two from here.
 #
+# Started by hand, it can also record first (15 Dec 2026). The day and the hour of a recording
+# are chosen for what they show (CLAUDE.md, «The day is chosen, the data are not»), and the
+# clear morning or the golden hour does not wait for somebody to be at a machine with the
+# repository: `record` runs `tools/record_readme_data.py` here, at that moment, for the main
+# recording or for a scene, and the recording is uploaded beside the pictures drawn from it.
+# Nothing is committed here either: the recording is looked at like the pictures are.
+#
 # By hand from the Actions tab, on any branch; and on a push that touches this file, so that
 # a branch can ask for its pictures before the workflow is on `main` (a workflow can be
 # started by hand only once the default branch has it). Never on `main` itself: there the
@@ -28,6 +35,15 @@ on:
     paths:
       - .github/workflows/readme-screenshots.yml
   workflow_dispatch:
+    inputs:
+      record:
+        description: 'Record Milan now, before drawing (main: before 12:00 in Milan)'
+        type: choice
+        default: nothing
+        options:
+          - nothing
+          - main
+          - golden
 
 permissions:
   contents: read
@@ -76,6 +92,28 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-images-newest
           restore-keys: robolectric-images-
+
+      # Before the drawing, and uploaded before it too: the moment is the one thing that
+      # cannot be had again, and a picture that fails to draw must not lose it.
+      - name: Record Milan now
+        if: github.event_name == 'workflow_dispatch' && inputs.record != 'nothing'
+        env:
+          RECORD: ${{ inputs.record }}
+        run: |
+          if [ "$RECORD" = "main" ]; then
+            python3 tools/record_readme_data.py
+          else
+            python3 tools/record_readme_data.py --scene "$RECORD"
+          fi
+
+      - name: Upload the recording
+        if: github.event_name == 'workflow_dispatch' && inputs.record != 'nothing'
+        uses: actions/upload-artifact@v7
+        with:
+          name: readme-recording
+          path: app/src/test/resources/readme/
+          if-no-files-found: error
+          retention-days: 14
 
       # The one class, with the property that lets it write: without it the tests are
       # skipped, which is why no ordinary run rewrites a picture.

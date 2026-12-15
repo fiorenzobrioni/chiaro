@@ -30,8 +30,33 @@ vecchia contiene), poi
 `./gradlew :app:testDebugUnitTest --tests "*ReadmeScreenshots" -PupdateScreenshots`.
 
     python3 tools/record_readme_data.py
+
+**Il giorno si sceglie, i dati no** (committente, 15 dic 2026). La registrazione del 23 nov
+2026 era una mattina velata con la luna piena, e le immagini, vere, mostravano poco di quel
+che l'app sa disegnare. Da allora il giorno e l'ora in cui si lancia questo script si
+scelgono per quel che fanno vedere (una mattina serena, con una sera e una notte limpide);
+quel che il fornitore risponde non si tocca mai. Tre cose da guardare prima di tenere una
+registrazione:
+
+- **quella principale si fa di mattina, prima delle 12**: l'immagine del riepilogo del
+  mattino e' la notifica che il motore trova al momento della registrazione, dentro la
+  finestra del riepilogo (6-12); lo script lo ricorda se e' piu' tardi;
+- **l'aria**: il 14-15 dic 2026 il feed europeo della qualita' dell'aria ha servito 0 per
+  ogni inquinante. L'app da allora lo riconosce e non disegna la scheda (`PLANNING.md`,
+  «L'aria a zero: il feed vuoto non e' uno zero»): le immagini verrebbero senza l'aria e
+  senza il polline; lo script lo dice se lo vede;
+- **la registrazione principale e' anche la Milano di una trentina di test dell'app**
+  (`MilanRecording`): rifarla e' un cambio a se', con tutti i test rilanciati.
+
+**Le scene** (15 dic 2026). Un'immagine che e' di un altro momento, l'ora dorata, la pioggia,
+non si disegna spostando l'orologio sulla registrazione del mattino, che a quell'ora porta
+il suo «Aggiornato 6 ore fa»: si registra quel momento, in una cartella dentro quella
+principale, e solo l'immagine che ne ha bisogno la legge.
+
+    python3 tools/record_readme_data.py --scene golden
 """
 
+import argparse
 import io
 import json
 import re
@@ -105,6 +130,18 @@ def pretty(raw: bytes) -> str:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Registra Milano per le immagini del README.")
+    parser.add_argument(
+        "--scene",
+        metavar="NOME",
+        help="registra una scena (una cartella dentro quella principale) invece della "
+        "registrazione principale: golden, l'ora dorata del pieghevole",
+    )
+    args = parser.parse_args()
+    if args.scene is not None and not re.fullmatch(r"[a-z][a-z0-9-]*", args.scene):
+        sys.exit("the scene's name is a folder's: lowercase letters, digits and dashes")
+    out = OUT / args.scene if args.scene else OUT
+
     source = APIS.read_text(encoding="utf-8")
     forecast_vars = kotlin_constants(source, "OpenMeteoForecastApi")
     air_vars = kotlin_constants(source, "OpenMeteoAirQualityApi")
@@ -170,13 +207,13 @@ def main() -> int:
             sys.exit("no Cap_*.xml in the DPC archive")
         bulletin = archive.read(caps[0])
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "geocoding.json").write_text(pretty(geocoding), encoding="utf-8")
-    (OUT / "forecast.json").write_text(pretty(forecast), encoding="utf-8")
-    (OUT / "air-quality.json").write_text(pretty(air), encoding="utf-8")
-    (OUT / "witnesses.json").write_text(pretty(witnesses), encoding="utf-8")
-    (OUT / "bulletin.xml").write_bytes(bulletin)
-    (OUT / "recording.json").write_text(
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "geocoding.json").write_text(pretty(geocoding), encoding="utf-8")
+    (out / "forecast.json").write_text(pretty(forecast), encoding="utf-8")
+    (out / "air-quality.json").write_text(pretty(air), encoding="utf-8")
+    (out / "witnesses.json").write_text(pretty(witnesses), encoding="utf-8")
+    (out / "bulletin.xml").write_bytes(bulletin)
+    (out / "recording.json").write_text(
         json.dumps(
             {
                 "fetchedAt": fetched_at.isoformat().replace("+00:00", "Z"),
@@ -192,6 +229,20 @@ def main() -> int:
     print(f"{place['name']} at {current['time']} ({json.loads(forecast)['timezone']}): "
           f"{current['temperature_2m']} °C, code {current['weather_code']}, "
           f"cloud {current['cloud_cover']}%; bulletin {Path(caps[0]).name}")
+    print(f"written to {out.relative_to(ROOT).as_posix()}")
+
+    # The two things a recording was found wrong for on 15 dic 2026: said, never decided here.
+    air_now = json.loads(air).get("current", {})
+    # The app's own test (`WeatherReportMapper.isEmptyFeed`): the carbon monoxide at 0 with an
+    # index at 0.
+    indices = [air_now.get(name) for name in ("us_aqi", "european_aqi")]
+    if air_now.get("carbon_monoxide") == 0 and any(value == 0 for value in indices):
+        print("WARNING: the air feed is empty (the carbon monoxide and an index at 0): the app "
+              "reads it as no air, so the pictures would have no air tile, no pollen and no air "
+              "line in the summary. Record again when the feed answers.", file=sys.stderr)
+    if args.scene is None and int(current["time"][11:13]) >= 12:
+        print("WARNING: the main recording is made before 12:00, inside the morning summary's "
+              "window: with this one ReadmeScreenshots.notificationSummary fails.", file=sys.stderr)
     return 0
 
 
