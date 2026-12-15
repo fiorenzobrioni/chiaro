@@ -39,8 +39,9 @@ trova più.
 
 ## Stato
 
-- **Rilasciata**: 2.0.0 (2 nov 2026, `v2.0.0`; archivio 10, «La 2.0.0»), dopo la 1.1.0
-  (1 ott 2026, `v1.1.0`). Quel che entra dopo sta nella sezione `[Unreleased]` del `CHANGELOG.md`.
+- **Rilasciata**: 2.1.0 (15 dic 2026, `v2.1.0`; archivio 23, «La 2.1.0»), dopo la 2.0.0 (2 nov
+  2026, `v2.0.0`; archivio 10, «La 2.0.0») e la 1.1.0 (1 ott 2026, `v1.1.0`). Quel che entra dopo
+  sta nella sezione `[Unreleased]` del `CHANGELOG.md`.
 - **Chiusa il 29 ott 2026**: **Fase 15**, la schermata Avvisi dopo la revisione (dal 28 ott 2026): dodici step,
   uno per chat, in ordine di urgenza (quel che mente, poi il rumore, poi le migliorie, poi il valore
   nuovo); la revisione, le decisioni, le regole comuni e la descrizione di ogni step sono in
@@ -2365,3 +2366,84 @@ con quella americana), `README.md`, `docs/screenshots/notification-summary.png`,
 `CHANGELOG.md`. STATES, DESIGN e VISION non cambiano: nessuna regola del motore e nessun disegno.
 
 **Resta.** La decisione sul rilascio. Una casella in «Aperto» per il riepilogo sul telefono.
+
+## La 2.1.0 (committente, 15 dic 2026)
+
+**La richiesta.** Dopo la review del README (qui sopra), alla domanda «Intendi rilasciare una nuova
+pubblicazione di app su github?» e ai quattro passi che la risposta elencava (il numero, il
+CHANGELOG, l'archivio, il tag), con 2.1.0 come numero proposto: «Ok facciamolo. Puoi fare tu anche il
+tag. Procedi in autonomia fin che puoi, il resto chiedilo a me». Sul ramo `claude/release-2.1.0`,
+che parte da `claude/readme-review` (PR #231): la PR ha `main` come base e si unisce dopo quella.
+
+### Il numero, e l'argomento contrario
+
+Il numero è **2.1.0**. Il criterio è quello scritto per la 2.0.0 (archivio 10, «La 2.0.0»): una
+major quando la versione **toglie** cose che chi aggiorna usava, e «la quantità da sola non decide»
+(dalla 2.0.0 sono 379 commit e 85 PR unite: più della volta scorsa, e non conta).
+
+L'argomento per una 3.0.0 c'è e va detto: questa versione toglie «Cosa è cambiato» da Oggi (archivio
+17, ««Cosa è cambiato» esce dall'app», 23 nov 2026), che il CHANGELOG della 2.0.0 prometteva
+(«"What changed" stays on Today»), e la scelta dello stile delle icone, nelle impostazioni e nei
+widget (archivio 22, «Le icone di Chiaro: la famiglia di prima esce dal repo»). Alla lettera del
+criterio sono cose che un lettore usava.
+
+Resta 2.1.0 perché quello che la 2.0.0 toglieva era di un altro peso: una scheda intera con la
+storia del lettore, e due widget che sparivano dalla schermata home. Qui se ne va una sezione di una
+pagina e due scelte d'aspetto; niente lascia la schermata home, e niente di quello che il lettore ha
+salvato si perde. La sezione del CHANGELOG lo dice in testa, «What does not come with you», come la
+2.0.0. Se il committente legge il criterio alla lettera, il numero si cambia in due righe prima del
+tag.
+
+### Chi aggiorna dalla 2.0.0: controllato sul codice
+
+«Installs over 2.0.0 and keeps your places, alerts, widgets and settings» è un'affermazione, ed è
+stata controllata confrontando `v2.0.0` con questo ramo, non ricordata:
+
+| Che cosa | Dalla 2.0.0 | Esito |
+|---|---|---|
+| I widget nel manifest | nessun ricevitore tolto o rinominato; uno aggiunto (`WidgetSentenceReceiver`) | le card restano sulla schermata home |
+| Il database | versione 6, come allora; nessuna colonna, nessuna migrazione | niente da migrare |
+| Le variabili delle regole salvate | nessuna tolta; una aggiunta (`next_Nh.frost`) | ogni avviso scritto si legge come prima |
+| Le chiavi delle impostazioni | non più lette: `appearance_weather_icons`, `appearance_animated_icons`, `sky_bare_sky`; nei widget `arrangement_N` e `icons_N` | restano sul disco o si tolgono al primo salvataggio, senza effetto |
+| Il primo avvio | `first_run_migrated` non più letta (archivio 17, «Milano non è più scritta nel codice») | chi aggiorna ha già le due risposte e non vede niente |
+| La cache dei report | una voce scritta dalla 2.0.0 ha un'altra firma della richiesta (`ReportDiskCache.isCurrentRequest`) | non vale come fresca: la prima apertura con la rete la riscarica |
+
+Non controllato qui, perché non si può: l'aggiornamento vero, su un telefono con la 2.0.0 installata.
+
+### Fatto
+
+- **`app/build.gradle.kts`**: `versionName` a `2.1.0`, `versionCode` a **4**.
+- **`CHANGELOG.md`**: `## [2.1.0] - 2026-12-15`, nella forma della 2.0.0: il titolo, la riga
+  d'installazione con quel che non viene con te, poi punti corti in New, Changed, Removed, Fixed.
+  118 righe al posto delle 631 di `[Unreleased]`, che resta vuota sopra. Il dettaglio di ogni
+  modifica resta nel registro, nell'archivio e nei commit. Ogni punto è stato scritto sulle voci di
+  `[Unreleased]` e non a memoria; quattro, riassunti dai soli titoli, sono stati riletti per intero
+  e due corretti (la notifica dell'allerta che diceva «Domani» il mattino dopo, l'ora di un avviso
+  che si scrive dove l'orologio non entra).
+- **«Stato»**: la riga «Rilasciata».
+
+### Come è stato verificato
+
+L'estrazione di `release.yml` (lo stesso `awk`) provata sulla sezione: 118 righe, la pagina non è
+vuota. I test, il lint e l'APK minificato li fa la CI sulla PR, e di nuovo `release.yml` sul tag.
+Nessun codice dell'app cambia in questo passo oltre al numero.
+
+### Che cosa questa versione pubblica senza una prova sul telefono
+
+Va detto prima del tag, perché un build verde qui non è mai bastato: «Aperto» ha 32 caselle aperte.
+Dodici sono prove dal vivo o misure che aspettano il tempo o la stagione (la nebbia, la brina, i
+rovesci, il temporale, il cielo d'inverno) e una è la causa del crash nativo dei test: non fermano
+un rilascio. Le altre diciannove sono prove sul telefono, e fra loro ci sono cose che la 2.1.0 mette
+in mano a chi scarica: tutta la famiglia delle icone, le righe e lo scorrimento dopo Material 3 1.5,
+«A colpo d'occhio» di una riga, le card la sera, la percepita accanto alla parola del cielo, le
+parole del gelo, la notifica coi caratteri grandi, TalkBack. E l'APK minificato di questo ramo non
+è stato installato da nessuno: quello della CI (`chiaro-release-apk-testing-only`) è lo stesso
+codice con la chiave di debug, e una prova di aggiornamento sopra la 2.0.0 vera si può fare solo con
+la chiave vera, cioè con la release stessa.
+
+### Il tag
+
+`v2.1.0` su `main`, dopo le due PR unite, creato da qui per delega del committente (la 2.0.0 la
+taggò lui): `release.yml` rifà test e lint, firma con la chiave vera e pubblica APK, checksum e
+mapping con la sezione del CHANGELOG. La data della sezione è il 15 dic 2026: se il tag cade un altro
+giorno, si corregge prima di crearlo.

@@ -19,8 +19,8 @@ android {
         // Same floor as the rest of the series, for the same reasons.
         minSdk = 33
         targetSdk = 37
-        versionCode = 3
-        versionName = "2.0.0"
+        versionCode = 4
+        versionName = "2.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
