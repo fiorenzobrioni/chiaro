@@ -17,7 +17,13 @@ data class AirQualityCurrentDto(
     val time: String,
     @SerialName("us_aqi") val usAqi: Int? = null,
     /** The EEA's index (bands revised 2024), served for every place since 24 set 2026. */
-    @SerialName("european_aqi") val europeanAqi: Int? = null
+    @SerialName("european_aqi") val europeanAqi: Int? = null,
+    /**
+     * µg/m³, and never printed (15 dic 2026): the gas that is never absent from real air,
+     * asked for so that an index of 0 can be told from an empty feed's
+     * (`WeatherReportMapper.isEmptyFeed`). Null in an answer from before it was asked for.
+     */
+    @SerialName("carbon_monoxide") val carbonMonoxide: Double? = null
 )
 
 /**

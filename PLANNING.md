@@ -895,6 +895,11 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   Le caselle qui sopra del 9–12 dic 2026 sul gelo e sulla nebbia descrivono le forme di allora, con
   l'ora («minima … verso le …», «più intenso verso le …», «Nebbia verso le …»): le stesse situazioni
   dicono ora le forme senza l'ora, e la prova è quella.
+- [ ] **Il feed vuoto dell'aria, dal vivo** (qui sotto, «L'aria a zero: il feed vuoto non è uno
+  zero», 15 dic 2026): la prossima volta che Open-Meteo serve tutti gli inquinanti a zero, Oggi
+  senza la scheda dell'aria e senza quella del polline, e il riepilogo del mattino senza la riga
+  dell'aria. Non si può provocare: il 15 dic 2026 il feed è tornato prima che la regola fosse
+  scritta. Fino ad allora la tengono i test, sui valori serviti quel giorno.
 
 ### Da decidere: se e quando
 
@@ -954,3 +959,85 @@ prima che i file ci siano.
 
 **Non verificato.** L'aggiornamento vero, la 2.1.0 installata sopra la 2.0.0 su un telefono: una
 casella in «Aperto».
+
+## L'aria a zero: il feed vuoto non è uno zero (committente, 15 dic 2026)
+
+**La richiesta.** Dalla review delle immagini del README, lo stesso giorno: una registrazione di
+Milano delle 13:15 portava «Qualità dell'aria 0 · Aria pulita». «Fai un'analisi del problema degli
+inquinanti dell'aria e verifica se è un problema noto di OpenMeteo o se quei dati non sono più
+erogati dal servizio», poi: «Prepara la protezione su un ramo separato. Fatta in modo che non
+compaia la scheda solo se i dati sono veramente mancanti, se i dati sono invece veramente a 0
+deve comunque uscire la scheda». La issue a Open-Meteo non si apre (sua decisione: «magari è una
+cosa che si risolve nei prossimi giorni»; si è risolta lo stesso pomeriggio).
+
+**Che cosa è successo.** Dal 14 dic 2026 alle 11:35 UTC al 15 dic alle 13:29 UTC Open-Meteo ha
+servito 0 per ogni inquinante del modello europeo dell'aria (`cams_europe`: PM2.5, PM10, NO₂,
+ozono, SO₂, CO, polveri) e 0 per l'indice europeo; l'indice USA, che è una media sulle 24 ore,
+è sceso in un giorno (a Milano da 136 a 19 nelle 24 ore del 14, poi 0). In tutto il dominio
+(Milano, Berlino, Madrid, Reykjavik, Istanbul, Mosca, Il Cairo), non fuori (New York, Tokyo), e
+non nel modello globale
+(`domains=cams_global`, Milano a 51 nelle stesse ore). Il servizio non è dismesso: i due run
+giornalieri del 14 e del 15 erano stati scritti vuoti, ogni inquinante un file di 267 680 byte
+nel bucket pubblico dove i giorni prima ne aveva da 10 a 18 MB, la stessa misura del polline
+d'ontano, che d'inverno è tutto zeri. Uno zero scritto è un valore, non un null. Alle 13:29 UTC
+del 15 il run è stato riscritto e le ore del buco riempite. Nessuna issue né discussione sul
+repository del fornitore in quei due giorni; il precedente è la #2331 del 15 nov 2026, lo stesso
+feed fermo a un run vecchio per uno scaricamento fallito da Copernicus.
+
+**Che cosa ha detto l'app.** Per circa 26 ore, in Europa: «0 · Aria pulita» su Oggi, la stessa
+riga nel riepilogo del mattino del 15, e 0 nelle regole dei lettori che leggono l'aria. A Milano
+l'aria di quelle ore, letta dopo il riempimento, era fra 49 e 80 sulla scala europea.
+
+**La misura.** Diciotto luoghi, 92 giorni prima del buco (13 set – 13 dic 2026), 39 744 ore, con
+l'aria più pulita che il fornitore abbia (Tahiti, McMurdo, Punta Arenas, Kiruna, Reykjavik,
+Tromsø, Tórshavn, Lerwick, Zermatt, Nuuk, Honolulu, Hobart, Anchorage) accanto a Milano, Berlino,
+Lisbona, New York e al bordo del dominio europeo. 18 richieste all'API dell'aria da qui, una
+volta, più altrettante per il monossido.
+
+| | minimo | ore a zero |
+|---|---|---|
+| indice europeo | 6 | 0 |
+| indice USA | 9 | 0 |
+| ozono | 0,0 | molte (di notte in città) |
+| monossido di carbonio | 39 µg/m³ | 0 |
+
+**La regola.** Uno zero vero deve restare a schermo, quindi lo zero dell'indice da solo non
+decide niente. Decide un gas che nell'aria vera non manca mai: il monossido di carbonio, che
+torna nella richiesta dell'aria (era uscito il 17 nov 2026 con gli altri cinque inquinanti,
+perché nessuno lo leggeva) come testimone e non come numero da stampare. Il feed è vuoto quando
+il monossido è esattamente 0 **e** uno dei due indici è 0 con lui (`WeatherReportMapper.isEmptyFeed`):
+l'indice europeo cade a 0 dalla prima ora di un run vuoto, quindi la regola vale anche nel primo
+giorno, quando l'indice USA sta ancora scendendo ed è una media di ore vere e ore vuote. Con un
+feed vuoto il report non ha aria e non ha polline (i pollini sono colonne della stessa risposta:
+i loro zeri direbbero «Nessuno»), e quindi le due schede non si disegnano, la riga del riepilogo
+non si scrive e la variabile delle regole non si risolve, come per ogni report senza aria. Un
+indice a 0 con il monossido presente è lo zero dell'aria e si stampa. E il monossido a 0 con gli
+indici in piedi non nasconde niente: è il dubbio del committente a regola scritta («non vorrei
+che quel valore sia a zero ma i dati aqi corretti e non mi visualizza la scheda»), ed è il motivo
+per cui il testimone non decide mai da solo.
+
+**Dove non regge.** Una risposta senza il monossido (una in cache da prima di questo cambio) è
+creduta com'è, zero compreso. Un run con alcuni inquinanti vuoti e altri no passerebbe, perché
+gli indici non sarebbero 0. Che i pollini di un run vuoto siano a zero è dedotto dai file (tutti
+alla misura del vuoto), non visto: a dicembre sono a zero comunque. E uno zero vero la misura non
+l'ha mai incontrato: la regola lo tiene aperto, non lo ha visto passare.
+
+**Il peso.** L'aria passa da 8 a 9 variabili e resta 1 chiamata (una richiesta pesa di più solo
+oltre le dieci): la somma del fetch resta 9,1. Misurato sulla richiesta dell'app com'è ora, il
+contatore del fornitore la conta 1 (`X-RateLimit-Cost: 1.0`). La lista entra nella chiave della cache
+(`OpenMeteoAirQualityApi.REQUEST`): una voce presa con la lista di prima non è un colpo fresco e
+si richiede.
+
+**Non fatto.** Il ripiego sul modello globale quando l'europeo è vuoto: 45 km invece di 11, numeri
+diversi, e senza polline; un numero di un altro modello al posto di una scheda che manca non è
+stato chiesto.
+
+**Verificato.** I test del mapper sui valori serviti durante il buco, letti quel giorno (Milano,
+15 dic 13:00: 0, 0, 0,0; l'ora delle 23:00 UTC del 14: indice europeo 0 con l'USA ancora a
+19), sullo zero vero, sulla risposta senza testimone, sul monossido a zero da solo, e sul nome
+del campo letto dalla risposta del fornitore com'è scritta (un nome sbagliato lascerebbe il
+testimone a null e il feed vuoto creduto). Verdi i test di `:core:domain` (602), `:core:data`
+(358) e `:core:sync` (60); quelli di `:app` qui non sono arrivati in fondo (la macchina li ha
+fermati per la memoria, senza un test caduto fin lì) e girano nella CI della PR. **Non
+verificato**: il buco dal vivo con questa versione, perché il feed è tornato prima che fosse
+scritta; una casella in «Aperto».

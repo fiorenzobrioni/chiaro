@@ -170,14 +170,20 @@ interface OpenMeteoAirQualityApi {
         const val BASE_URL = "https://air-quality-api.open-meteo.com/"
 
         /**
-         * 8 variables, the two indices of the current hour and the six pollens of the day:
-         * **1 call** a fetch (CLAUDE.md, the free tier's arithmetic). The six pollutants
+         * 9 variables, the two indices of the current hour, the carbon monoxide beside them and
+         * the six pollens of the day: **1 call** a fetch, as with 8 (CLAUDE.md, the free tier's
+         * arithmetic: a request weighs more only beyond ten variables). The six pollutants
          * behind the indices (PM2.5, PM10, ozone, NO2, SO2, CO) left on 17 nov 2026: asked
          * for and mapped since the first release, and read by no screen, no alert and no
          * rule; with them the request weighed 1.4. A screen that wants one asks for it again,
          * with its reader.
+         *
+         * The carbon monoxide came back on 15 dic 2026 with its reader, and it is not a number
+         * for a screen: it is the witness that the feed is not empty
+         * (`WeatherReportMapper.isEmptyFeed`). An index of 0 with no witness cannot be told
+         * from the 0 of a run the provider stored empty.
          */
-        const val CURRENT_VARIABLES = "us_aqi,european_aqi"
+        const val CURRENT_VARIABLES = "us_aqi,european_aqi,carbon_monoxide"
 
         /**
          * The pollens by the hour, for today (17 nov 2026): the classes the app prints are
