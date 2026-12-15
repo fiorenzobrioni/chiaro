@@ -900,6 +900,23 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   senza la scheda dell'aria e senza quella del polline, e il riepilogo del mattino senza la riga
   dell'aria. Non si può provocare: il 15 dic 2026 il feed è tornato prima che la regola fosse
   scritta. Fino ad allora la tengono i test, sui valori serviti quel giorno.
+- [ ] **La registrazione principale del README in un mattino sereno** (qui sotto, «Le immagini del
+  README: il giorno si sceglie, i dati no», 15 dic 2026, punto 1): un mattino sereno con la sera e
+  la notte serene dietro, **prima delle 12**, `python tools/record_readme_data.py` (o il workflow
+  `README screenshots` con `record: main`, e la registrazione dal suo artifact); guardare la
+  scheda dell'aria; `MilanRecording.night` alla sera di quel giorno; riallineare i test che
+  leggono i fatti della sera del 23 nov (19 in 9 classi, contati lì) e rilanciare la suite intera;
+  ridisegnare tutte le immagini, guardarle, e riscrivere nel README i testi alternativi che
+  descrivono il cielo di allora. `MilanGoldenHour` va ripresa lo stesso giorno, o resta di un
+  giorno suo.
+- [ ] **Una scena di pioggia al posto dell'hero di notte** (stessa sezione, punto 4): in un giorno
+  di pioggia vera, `python tools/record_readme_data.py --scene rain`, un `Recording("readme/rain")`
+  accanto a `MilanGoldenHour`, l'immagine dell'hero disegnata da lì al posto di `today-night.png`,
+  con la sua didascalia. Se la principale nuova ha già la sera serena, si decide allora quale
+  delle due immagini di Oggi cede il posto.
+- [ ] **Il workflow che registra, lanciato una volta** (stessa sezione, «Non verificato»):
+  `README screenshots` a mano con `record: golden`, quando è su `main`: la registrazione
+  nell'artifact `readme-recording`, le immagini in `readme-screenshots`.
 
 ### Da decidere: se e quando
 
@@ -1041,3 +1058,73 @@ testimone a null e il feed vuoto creduto). Verdi i test di `:core:domain` (602),
 fermati per la memoria, senza un test caduto fin lì) e girano nella CI della PR. **Non
 verificato**: il buco dal vivo con questa versione, perché il feed è tornato prima che fosse
 scritta; una casella in «Aperto».
+
+## Le immagini del README: il giorno si sceglie, i dati no (committente, 15 dic 2026)
+
+**La richiesta.** «Fai una review degli screenshot che compaiono nel README.md»: sono veri ma non
+fanno vedere «quello che realmente l'app può visualizzare. Intendo schermate più belle e
+accattivanti. Ad esempio la schermata Cielo di ora fa vedere solo la luna e non si vedono stelle
+perché c'è copertura di nuvole al 48%». Chiedeva se sostituirne alcune, senza farne di più, e
+proponeva dati di Milano inventati con una nota nel README che lo dicesse. Poi, sul parere qui
+sotto: «Sì, procedi con la nuova registrazione e l'esploratore al posto della guida. Fai tutti e
+4 i punti».
+
+**Il parere, che è diventato la regola.** La diagnosi è giusta, il rimedio no. Una sera coperta
+ritratta bene fa sembrare povera un'app che di sera serena disegna le stelle, i pianeti e tre
+verdetti buoni; ma i dati inventati tolgono al README la frase che lo distingue («from real
+data»), vogliono una nota sotto ogni immagine, e lo stesso risultato si ha scegliendo il giorno.
+Quindi **«No invented data» resta**, e accanto entra: **il giorno e l'ora di una registrazione si
+scelgono per quel che mostrano; quel che il fornitore ha risposto non si tocca mai** (`CLAUDE.md`,
+«README screenshots»; il README lo dice sotto le immagini). Cambia la regola del 25 set 2026 in un
+punto solo: prima si riregistrava solo quando alla registrazione mancava un campo.
+
+**I quattro punti.**
+
+1. **La registrazione principale in un mattino sereno. Non fatta: una casella.** La prova è
+   stata fatta: Milano registrata il 15 dic alle 13:15, serena al 3%, e tutte le immagini
+   disegnate da lì (non entrate nel repo). Viene quel che si voleva: l'hero sereno con «Next rain
+   Thursday», tre verdetti «Great», il Cielo stellato, l'esploratore con Saturno, la luna al 36% e
+   le costellazioni, la settimana dal sole alla pioggia. Tre cose l'hanno fermata. Il riepilogo
+   del mattino è l'allerta trovata nel momento della registrazione, e fuori dalla sua finestra
+   (6–12) `notificationSummary` cade: la principale si registra **prima delle 12**. La scheda
+   dell'aria diceva 0: era il feed vuoto di quel giorno (qui sopra, «L'aria a zero»). E la
+   registrazione principale è la Milano che leggono una trentina di test dell'app
+   (`MilanRecording`): misurato su tutta la suite con quella del 13:15 al posto di quella del 23
+   nov, **19 test su 1 524 cadono, in 9 classi** (`TonightStageTest` 5, `SkyMomentsRowsTest` 3,
+   `WindowPainterTest` 3, `SkyHeroPageTest` 2, `WindowWeatherTest` 2, `SkyStaleVerdictsTest`,
+   `TodayAgendaTest`, `TodayRibbonTest` e `SettingsScreenTest` 1 ciascuno): leggono fatti di
+   quella sera, la luna quasi piena, il cielo coperto, «6° · High cloud». Una riregistrazione è
+   un cambio suo, con quei test riallineati e la suite intera rilanciata.
+2. **L'esploratore al posto della guida. Fatto.** `guide.png` esce (una pagina di testo: non
+   mostra niente che il README non dica già) e al suo posto entra `sky-explore-event.png`: la
+   notte di un evento come la apre «See that night's sky», con il foglio della cosa aperto. Dalla
+   registrazione del 23 nov è la notte delle Geminidi, guardando a sud, con le costellazioni e le
+   stelle col nome: oltre l'orizzonte della previsione il cielo è l'astronomia sola e lo dice
+   («Drawn without clouds»), quindi le nuvole di quella sera non la toccano. Il numero delle
+   immagini non cambia.
+3. **Il pieghevole all'ora dorata. Fatto**, da una **scena**: una seconda registrazione vera,
+   di un altro momento, letta da una sola immagine: `readme/golden/`, Milano il 15 dic 2026
+   alle 16:08, serena, mezz'ora prima del tramonto (`MilanGoldenHour`). Non un'ora più tarda
+   disegnata dalla registrazione del mattino: la pagina porterebbe a schermo l'età di quei dati
+   («Updated 6 hours ago», visto nella prova). Una prima presa alle 15:38 era troppo presto, il
+   cielo ancora azzurro: l'ora dorata dell'app comincia tre quarti d'ora prima del tramonto, e
+   la scena si prende nella sua seconda metà. È presa con la lista dell'aria di qui sopra, a
+   feed tornato: l'aria è quella vera (73 sulla scala europea).
+4. **Una scena di pioggia al posto dell'hero di notte. Non fatta: una casella.** Vuole un giorno
+   di pioggia vera, e il 15 dic Milano era serena; la previsione di quel giorno la dà da giovedì
+   17 a domenica 20.
+
+**Le scene, come sono fatte.** `MilanRecording` era un oggetto con la cartella scritta dentro: è
+diventato `Recording(cartella)`, con `MilanRecording` e `MilanGoldenHour` come sue due istanze;
+nessun test che legge `MilanRecording` cambia. `tools/record_readme_data.py --scene <nome>` scrive
+in `app/src/test/resources/readme/<nome>/`, e avverte quando una principale è presa dopo le 12 e
+quando il feed dell'aria è vuoto (la stessa prova dell'app, qui sopra: le immagini verrebbero
+senza l'aria e senza il polline). Il workflow `README screenshots`, lanciato a
+mano, può registrare prima di disegnare (`record`: `main` o `golden`) e carica la registrazione
+accanto alle immagini: il mattino sereno o l'ora dorata non aspettano che qualcuno sia a una
+macchina con il repository. Niente viene committato da lì, come prima.
+
+**Verificato.** Dopo il cambio a `Recording`, tutta la classe `ReadmeScreenshots` ridisegnata: le
+14 immagini non toccate escono identiche al byte a quelle committate. Le due nuove sono state
+guardate. **Non verificato**: il workflow con `record`, che si può lanciare a mano solo quando è
+su `main`.

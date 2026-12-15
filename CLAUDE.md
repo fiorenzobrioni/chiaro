@@ -176,7 +176,8 @@ The full system is `DESIGN.md`; these are the rules that get broken by accident.
 
 The pictures of the app's screens in the root `README.md` (`docs/screenshots/*.png`) are
 drawn by `ReadmeScreenshots` (`app/src/testDebug/.../readme/`), widgets included, from a recorded Milan
-(`app/src/test/resources/readme/`, written by `tools/record_readme_data.py`), in English,
+(`app/src/test/resources/readme/`, written by `tools/record_readme_data.py`; one main
+recording and, since 15 Dec 2026, its scenes), in English,
 and only on request:
 `./gradlew :app:testDebugUnitTest --tests "*ReadmeScreenshots" -PupdateScreenshots` (plus
 the mirror init script in the sandbox). Without the property the tests are skipped, so no
@@ -188,8 +189,21 @@ ordinary run rewrites an image. Standing rules (committente, 25 set 2026):
   with its caption and alt text in the README; **drop one** whose screen is gone. Keep the
   set small: the meaningful views only.
 - **Re-record the data** (`python3 tools/record_readme_data.py`) only when the recording no
-  longer holds what a screen needs (a new field the old response does not have); a
-  re-recording changes every picture, so it is a change of its own.
+  longer holds what a screen needs (a new field the old response does not have), or to show
+  the app on a better day (below); a re-recording changes every picture and is the Milan some
+  thirty tests of the app read (`MilanRecording`), so it is a change of its own, with the
+  whole suite run again.
+- **The day is chosen, the data are not** (committente, 15 Dec 2026; `PLANNING.md`, «Le
+  immagini del README: il giorno si sceglie, i dati no»). A recording is made on a day and at
+  an hour chosen for what they show (a clear morning with a clear evening and night behind
+  it), because a true picture of a dull day undersells the app; what the provider answered is
+  never edited. The main recording is made **before 12:00** (the morning summary's picture is
+  the alert found at the recording's own moment), and its air tile is looked at: with an empty
+  feed, as on 14-15 Dec 2026, the pictures have no air and no pollen. The recorder says both.
+- **A scene is one more real recording**, for the picture that is of another moment
+  (`--scene golden`, the golden hour of the foldable; `app/src/test/resources/readme/<scene>/`,
+  `MilanGoldenHour`). Never a later hour drawn from the morning's recording where the page
+  shows: it would carry the recording's age as the app's.
 - The widgets are drawn too (`widgets.png`, `widget-window.png`): Glance composes each
   one into the `RemoteViews` a launcher receives, applied to a real view and drawn through
   the GPU pipeline so the outline-rounded corners come out round. A widget change

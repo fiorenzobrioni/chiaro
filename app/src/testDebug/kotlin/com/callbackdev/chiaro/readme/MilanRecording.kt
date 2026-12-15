@@ -46,21 +46,28 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Milan as Open-Meteo and the Protezione Civile served it, recorded by
- * `tools/record_readme_data.py` into `src/test/resources/readme/`: the README's pictures
- * are drawn from real responses put through the app's own pipeline (the DTOs, the
+ * `tools/record_readme_data.py` into `src/test/resources/` under [folder]: the README's
+ * pictures are drawn from real responses put through the app's own pipeline (the DTOs, the
  * mapper, the state builders), never from numbers made up to look good.
  *
  * The screens are drawn five minutes after the recording, as somebody opening the app
  * just after its refresh would see them. The settings are a fresh install's: the
  * pictures show the app a new reader gets, and follow its defaults when they change.
+ *
+ * More than one since 15 dic 2026 (the committente; `PLANNING.md`, «Le immagini del README:
+ * il giorno si sceglie, i dati no»): [MilanRecording] is the one nearly every picture and
+ * some thirty tests read, and a **scene** is one more recording, of another moment, for the
+ * picture that needs that moment ([MilanGoldenHour]). The day and the hour of a recording
+ * are chosen for what they show; what the provider answered is never touched.
  */
-internal object MilanRecording {
+internal open class Recording(private val folder: String) {
 
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun text(name: String): String =
-        checkNotNull(javaClass.getResource("/readme/$name")) {
-            "src/test/resources/readme/$name is missing: run tools/record_readme_data.py"
+        checkNotNull(javaClass.getResource("/$folder/$name")) {
+            "src/test/resources/$folder/$name is missing: run tools/record_readme_data.py" +
+                (if (folder == MainFolder) "" else " --scene ${folder.substringAfterLast('/')}")
         }.readText()
 
     /**
@@ -69,7 +76,7 @@ internal object MilanRecording {
      * from before, and the screens are then one model's, as a phone whose witnesses failed.
      */
     private val witnesses: WitnessResponseDto? =
-        javaClass.getResource("/readme/witnesses.json")?.readText()
+        javaClass.getResource("/$folder/witnesses.json")?.readText()
             ?.let { json.decodeFromString(WitnessResponseDto.serializer(), it) }
 
     val fetchedAt: Instant = Instant.parse(
@@ -78,17 +85,6 @@ internal object MilanRecording {
 
     /** The moment every screen is drawn at. */
     val now: Instant = fetchedAt.plus(Duration.ofMinutes(5))
-
-    /**
-     * The night the README's night picture is drawn at (20 ott 2026; the recording of 23 nov
-     * 2026, Fase 18.4): the recording's own evening, 19:00 of the day it was fetched, the first
-     * full hour of full night (the sun at −23°). Chosen on the recording, not for looks: it is
-     * also the night's most open hour (48% of cloud, the others 81 to 100%), the moon a day
-     * from full stands low in the east, and the stars are the few the cloud and the moon leave.
-     * The forecast is the morning run's, so by then the page honestly wears its «updated 9
-     * hours ago» chip; the picture stops above it, see [ReadmeScreenshots.todayNight].
-     */
-    val night: Instant = Instant.parse("2026-11-23T18:00:00Z")
 
     val settings = AppSettings()
 
@@ -238,3 +234,34 @@ internal object MilanRecording {
         warnings = warnings(context)
     )
 }
+
+/** The folder of the recording nearly everything reads; a scene's is a folder inside it. */
+private const val MainFolder = "readme"
+
+/**
+ * The recording nearly every picture is drawn from, and the Milan some thirty tests of the
+ * app read: a morning, because the morning summary's picture is the alert the engine finds
+ * at the recording's own moment, inside the summary's window (6 to 12).
+ */
+internal object MilanRecording : Recording(MainFolder) {
+
+    /**
+     * The night the README's night picture is drawn at (20 ott 2026; the recording of 23 nov
+     * 2026, Fase 18.4): the recording's own evening, 19:00 of the day it was fetched, the first
+     * full hour of full night (the sun at −23°). Chosen on the recording, not for looks: it is
+     * also the night's most open hour (48% of cloud, the others 81 to 100%), the moon a day
+     * from full stands low in the east, and the stars are the few the cloud and the moon leave.
+     * The forecast is the morning run's, so by then the page honestly wears its «updated 9
+     * hours ago» chip; the picture stops above it, see [ReadmeScreenshots.todayNight].
+     */
+    val night: Instant = Instant.parse("2026-11-23T18:00:00Z")
+}
+
+/**
+ * The scene of the golden hour (15 dic 2026): Milan recorded again in the last hour of a
+ * clear day's sun, for the one picture that is of that hour, the open foldable. Until then
+ * the foldable was the morning's page drawn wider, the same sky as the picture beside it;
+ * a later hour drawn from the morning's recording would have carried its «Updated 6 hours
+ * ago», which is the recording's age and not the app's.
+ */
+internal object MilanGoldenHour : Recording("$MainFolder/golden")

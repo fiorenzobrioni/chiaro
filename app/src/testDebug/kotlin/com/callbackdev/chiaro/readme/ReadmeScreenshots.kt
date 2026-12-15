@@ -59,7 +59,6 @@ import com.callbackdev.chiaro.ui.alerts.AlertsActions
 import com.callbackdev.chiaro.ui.alerts.AlertsScreen
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.format.LocalClock
-import com.callbackdev.chiaro.ui.guide.GuideRoute
 import com.callbackdev.chiaro.ui.settings.SettingsActions
 import com.callbackdev.chiaro.ui.settings.SettingsScreen
 import com.callbackdev.chiaro.ui.shell.BottomBarHeight
@@ -70,8 +69,10 @@ import com.callbackdev.chiaro.ui.shell.RailMinWidth
 import com.callbackdev.chiaro.ui.shell.railInset
 import com.callbackdev.chiaro.ui.shell.ShellTab
 import com.callbackdev.chiaro.ui.sky.SkyActions
+import com.callbackdev.chiaro.ui.sky.SkyEventNights
 import com.callbackdev.chiaro.ui.sky.SkyScreen
 import com.callbackdev.chiaro.ui.sky.compass.CompassState
+import com.callbackdev.chiaro.ui.sky.explore.ExploreEventNight
 import com.callbackdev.chiaro.ui.sky.explore.SkyExploreScreen
 import com.callbackdev.chiaro.ui.sky.nightDate
 import androidx.compose.runtime.mutableStateOf
@@ -199,12 +200,19 @@ class ReadmeScreenshots {
         save("today-week")
     }
 
-    /** On an open foldable (DESIGN §8.12c): the rail at the start, the sky across the page,
-     * the hours and the day under the hero, the week and the details beside them. */
+    /**
+     * On an open foldable (DESIGN §8.12c): the rail at the start, the sky across the page,
+     * the hours and the day under the hero, the week and the details beside them.
+     *
+     * At the golden hour, from the scene recorded in it ([MilanGoldenHour], 15 dic 2026): the
+     * widest sky of the set is the one picture of the hour the hero is warmest in, and no
+     * longer the morning's page a second time.
+     */
     @Test
     @Config(qualifiers = "+w841dp-h701dp")
     fun todayFoldable() {
-        showTab(ShellTab.TODAY) { today() }
+        val scene = MilanGoldenHour
+        showTab(ShellTab.TODAY, at = scene.now) { today(scene.now, scene) }
         save("today-foldable")
     }
 
@@ -236,8 +244,8 @@ class ReadmeScreenshots {
     }
 
     @Composable
-    private fun today(at: Instant = MilanRecording.now) {
-        val state = MilanRecording.today(app, at)
+    private fun today(at: Instant = MilanRecording.now, from: Recording = MilanRecording) {
+        val state = from.today(app, at)
         TodayPage(
             state = state,
             title = state.city.name,
@@ -275,6 +283,46 @@ class ReadmeScreenshots {
         // has a moment in its row, then the calendar.
         scrollUnderHeader(R.string.sky_day_tomorrow)
         save("sky-ahead")
+    }
+
+    /**
+     * The night of an event (15 dic 2026, in the place the guide's picture had): the explorer
+     * as «See that night's sky» opens it under the first row of the calendar ahead that has a
+     * night of its own, on that night, at the thing's hour, turned to it and with the sheet
+     * about it ([SkyEventNights.of], the link's own road). The night is past the forecast, so
+     * the sky is the astronomy alone and says so: «Drawn without clouds». Which event it is
+     * follows the recording: the nearest one from its day.
+     */
+    @Test
+    fun skyExploreEvent() {
+        val state = MilanRecording.sky()
+        val coordinates = checkNotNull(state.coordinates)
+        val night = checkNotNull(
+            state.events.firstNotNullOfOrNull { SkyEventNights.of(it, state.zone, coordinates, state.subscribedIds) }
+        ) { "no event of the calendar ahead has a night of its own" }
+        show(dark = true, at = MilanRecording.now) {
+            SkyExploreScreen(
+                coordinates = coordinates,
+                zone = state.zone,
+                nights = checkNotNull(state.nights),
+                tonightDate = nightDate(state.tonight, MilanRecording.now, state.zone),
+                openAt = night.at,
+                facingDeg = night.facingDeg,
+                followed = state.subscribedIds,
+                bareSky = false,
+                onBareSky = {},
+                constellations = state.constellations,
+                onConstellations = {},
+                onBack = {},
+                openDate = night.date,
+                openPick = night.pick,
+                eventNights = state.events.mapNotNull { event ->
+                    SkyEventNights.dateOf(event, state.zone)?.let { ExploreEventNight(it, event.job.id, event.quarter != null) }
+                },
+                phone = { remember { mutableStateOf(CompassState(supported = true)) } }
+            )
+        }
+        save("sky-explore-event")
     }
 
     /**
@@ -317,7 +365,7 @@ class ReadmeScreenshots {
         onOpenGuide = {}
     )
 
-    // ----------------------------------------------------------- Alerts, Settings, guide
+    // ------------------------------------------------------------------ Alerts, Settings
 
     @Test
     fun alerts() {
@@ -363,12 +411,6 @@ class ReadmeScreenshots {
         }
         scrollUnderBar(R.string.settings_group_appearance)
         save("settings")
-    }
-
-    @Test
-    fun guide() {
-        show { GuideRoute(onBack = {}, onOpenSkyGuide = {}) }
-        save("guide")
     }
 
     // ---------------------------------------------------------------------- widgets

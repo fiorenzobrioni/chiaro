@@ -51,7 +51,7 @@ it fetched, and says how old that data is.
 
 <p align="center"><img src="docs/screenshots/today-night.png" width="384" alt="Today at 19:00 in the dark theme: a night of broken cloud over Milan, the moon a day before full low among the clouds, then 7 degrees, Mostly clear and what the air feels like, tonight's low and tomorrow's high (the day's high and low are behind it by then), the line that says it is estimated from the forecast, the sentence about tomorrow and the daylight ribbon with its dot past sunset"><br><sub><b>At night</b>: the stars that are there, the moon as it looks</sub></p>
 
-<p align="center"><img src="docs/screenshots/today-foldable.png" width="520" alt="Today on an open foldable: the tabs on a rail at the left, the veiled sky across the whole page with the temperature, the sky's word and what the air feels like, the day's high and low, its sentence and the daylight ribbon over the left half, then two panes under it, the next hours and the rest of the day on the left, the week on the right"><br><sub><b>On a foldable or a tablet</b>: the sky across the page, today on the left, the week on the right</sub></p>
+<p align="center"><img src="docs/screenshots/today-foldable.png" width="520" alt="Today on an open foldable at the golden hour: the tabs on a rail at the left, a clear sky going from violet to orange across the whole page, the sun low and a thin moon beside it, with the temperature, the sky's word and what the air feels like, the day's high and low, its sentence (the next rain on Thursday, ground frost tonight) and the daylight ribbon with its mark just before sunset over the left half, then two panes under it, the next hours and the rest of the day on the left, the week on the right"><br><sub><b>On a foldable or a tablet</b>, at the golden hour: the sky across the page, today on the left, the week on the right</sub></p>
 
 <table>
   <tr>
@@ -60,9 +60,9 @@ it fetched, and says how old that data is.
     <td align="center"><img src="docs/screenshots/sky-ahead.png" width="250" alt="Under the pinned place row, which carries the night's word beside the place: tomorrow's sunrise in its row, the hour at the start, the bell at the end and its verdict No chance at 99% cloud; then the calendar ahead, the meteor peaks past the forecast horizon, each with the link that opens the sky of that night"><br><sub><b>The calendar ahead</b>, honestly dated</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/screenshots/sky-explore-event.png" width="250" alt="The night of an event, opened from the link under its row of the calendar: the full-screen sky of the Geminids' night looking south, the constellations traced, a ring where the meteors seem to come from, and the sheet about the shower over it: where it stands, the line that says the sky is drawn without clouds because the forecast does not reach that night, the hours its point rises, stands highest and sets, how long it is worth looking, and the button that asks for a reminder on the night of the peak"><br><sub><b>An event's night</b>: what it is, and when to look</sub></td>
     <td align="center"><img src="docs/screenshots/alerts.png" width="250" alt="Alerts, under the place's name: one card at the top with the answer of the official Protezione Civile bulletin for the zone, the window the phone may ring in next and the day of alerts drawn under it, then the switch that follows the bulletin and the level it starts from, and under it the title of the Aeronautica Militare's own group"><br><sub><b>Alerts</b> and the official bulletin</sub></td>
     <td align="center"><img src="docs/screenshots/alerts-yours.png" width="250" alt="Your own alerts: two rules made from the ideas, Bike and Run, each written out as its sentence with the thresholds in bold, its hours (only in daylight) and whether it is true right now, with its switch, under the summaries with their hours in a column and a title that carries Add at its end"><br><sub><b>Your own alerts</b>, written as sentences</sub></td>
-    <td align="center"><img src="docs/screenshots/guide.png" width="250" alt="The guide: a tour of the three screens, what each one answers and what it cannot say out loud"><br><sub><b>The guide</b>, in the app</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/settings.png" width="250" alt="Settings, at Appearance: a live preview of the sky with a temperature and its word, an icon, a verdict and a scale, above the rows of the theme, the palette and the typeface and the switches for the animated sky and the wallpaper's colours"><br><sub><b>Appearance</b>, with a live preview</sub></td>
@@ -73,9 +73,11 @@ it fetched, and says how old that data is.
 
 <p align="center"><img src="docs/screenshots/notification-summary.png" width="300" alt="The morning summary for Milan opened in the notification shade, on a light and on a dark shade: the day's sentence, the rest of the day's temperature as a curve with its high and low over the ribbon of the day's light, then the temperature now, the UV, the wind, the sunset with the light gained or lost on yesterday, and the air quality, each with what it means"><br><sub><b>The morning summary</b>, opened</sub></p>
 
-Drawn by the app's own screens from real data for Milan (a recorded Open-Meteo forecast and
-Protezione Civile bulletin), in English (the app also speaks Italian). The phone's status bar
-and the launcher are not in the pictures. The command that redraws them is in [Build](#build).
+Drawn by the app's own screens from real data for Milan (recorded Open-Meteo forecasts and a
+Protezione Civile bulletin), in English (the app also speaks Italian). The day and the hour of
+a recording are chosen for what they show; what the provider answered is never edited. The
+phone's status bar and the launcher are not in the pictures. The command that redraws them is
+in [Build](#build).
 
 ## Features
 
