@@ -884,6 +884,10 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **L'aria del riepilogo, sul telefono** (archivio 23, «La review del README contro l'app, e l'aria
   del riepilogo», 15 dic 2026): il riepilogo del mattino di un luogo in Europa dice dell'aria lo
   stesso numero del riquadro di Oggi, con la stessa frase.
+- [ ] **La 2.1.0 sopra la 2.0.0, sul telefono** (qui sotto, «La 2.1.0 pubblicata», 15 dic 2026):
+  l'APK della release installato sopra la 2.0.0; restano i luoghi, gli avvisi scritti, i widget
+  sulla schermata home con le icone nuove e le impostazioni; la versione nelle impostazioni dice
+  2.1.0.
 - [ ] **Il gelo senza l'ora, sul telefono** (archivio 23, «Il gelo senza l'ora della minima», 13 dic
   2026): una sera di gelo, «Gelo stanotte, minima …» dal picco e «Gelo stanotte» dal tramonto; dopo
   mezzanotte con l'aria sopra zero «Gelo stamattina»; il riassunto della sera con «Stanotte minima … ·
@@ -924,3 +928,29 @@ forma che sta in una riga», «Il widget «Le prossime ore» va via».
 ---
 
 ## Registro dal 15 dic 2026, dopo l'archivio 23
+
+## La 2.1.0 pubblicata (committente, 15 dic 2026)
+
+**La richiesta.** «Ho unito le due PR, crea il tag v2.1.0».
+
+**Il tag c'era già.** Unite la #231 e la #232, `v2.1.0` era su `origin` prima che qui si creasse:
+punta al merge della #232 su `main` (`8b7df95d`), ed è nato con una release del committente
+(l'autore è lui, non il workflow), pubblicata alle 12:01 (11:01:32Z), un secondo prima che
+`release.yml` partisse. Non è stato ricreato né spostato. Cambia
+l'archivio 23 (`docs/planning/23-verso-2.1.0.md`), «La 2.1.0», «Il tag», che lo diceva «creato da
+qui per delega»: lo ha creato il committente, come `v2.0.0`.
+
+**Che cosa ha fatto `release.yml`.** Partito dal tag, verde in dodici minuti (11:01–11:13Z): i test,
+il lint, l'APK firmato con la chiave vera. La release creata a mano aveva il testo vuoto e nessun
+file; il workflow l'ha riempita con la sezione `[2.1.0]` del CHANGELOG (119 righe) e con
+`chiaro-v2.1.0.apk` (8,5 MB), `chiaro-v2.1.0.apk.sha256` e `mapping-v2.1.0.txt`. Per quei dodici
+minuti la pagina dell'ultima release è stata vuota: un tag spinto da riga di comando non la crea
+prima che i file ci siano.
+
+**Verificato sul file pubblicato**, scaricato dalla release: il checksum corrisponde
+(`sha256sum -c`); il certificato di firma è quello del README (SHA-256 `7B:05:E2:47…8E:7B:22`,
+`apksigner verify --print-certs`); il pacchetto è `com.callbackdev.chiaro`, `versionCode` 4,
+`versionName` 2.1.0, minSdk 33, targetSdk 37.
+
+**Non verificato.** L'aggiornamento vero, la 2.1.0 installata sopra la 2.0.0 su un telefono: una
+casella in «Aperto».
