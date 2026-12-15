@@ -1400,3 +1400,80 @@ per nome e leggere dal punto giusto. Il registro del periodo corrente non c'è: 
   - L1266: Cosa resta
 - L1272: Gelo stamattina: il mattino che gela non tace più (committente, 12 dic 2026)
 - L1370: Gelo stamattina: «adesso» è il numero dell'hero (committente, 12 dic 2026)
+
+## [23-verso-2.1.0.md](23-verso-2.1.0.md): PLANNING, archivio 23: 12-15 dicembre 2026: il gelo e la nebbia nella frase, la review della frase del giorno e il suo piano, le card la sera, la percepita nell'hero, la review del README, e la 2.1.0
+
+- L17: Gelo stanotte: la sera che gela già (committente, 12 dic 2026)
+- L98: La review di gelo e brina: la parola della settimana e quel che il gelo della sera copre (committente, 12 dic 2026)
+- L162: Il gelo dopo la nebbia, e la nebbia gelata (committente, 12 dic 2026)
+- L221: Gelo stamattina prima della nebbia che viene dopo (committente, 12 dic 2026)
+- L250: Gelo e brina nelle notifiche: gli a capo e la riga stretta (committente, 12 dic 2026)
+- L294: La frase del giorno dopo la review: sei correzioni, la brina misurata, il piano del resto (committente, 13 dic 2026)
+  - L314: Fatto
+  - L385: La brina e l'umidità: misurata, la regola resta (punto 17)
+  - L420: Dove sta scritto
+  - L430: Come è stato verificato
+  - L443: Il piano dei punti rimasti
+- L539: Il piano della review della frase: i passi senza misure nuove (committente, 13 dic 2026)
+  - L549: Fatto
+  - L595: Non fatto, e perché
+  - L607: Dove sta scritto
+  - L615: Come è stato verificato
+- L625: Il piano della review della frase: le misure (committente, 13 dic 2026)
+  - L636: 1. L'ombrello sulla finestra (passo 6): la regola resta
+  - L654: 2. La nebbia che si alza (passo 9): nessun gradino nuovo
+  - L672: 3. Il periodo asciutto (passo 5): il criterio stretto
+  - L697: 4. La scala e la distanza (passo 1): raro, nessun cambio
+  - L704: 5. La pioggia su suolo gelato (passo 2): rara, e il pericolo vero ha già il suo nome
+  - L713: Che cosa resta del piano, e dove
+  - L728: Dove sta scritto
+  - L735: Come è stato verificato
+- L741: Il piano della review della frase: la sessione sul runner (committente, 13 dic 2026)
+  - L748: Due misure fatte qui invece, e la decisione sulla nebbia
+  - L772: Che cosa scarica il runner
+  - L792: Come si lancia
+  - L800: A che cosa serve ciascuna, e quando si usa
+  - L828: Dove sta scritto
+  - L836: Come è stato verificato
+- L843: Il gelo senza l'ora della minima (committente, 13 dic 2026)
+- L879: Il piano della review della frase: la chiusura (committente, 13 dic 2026)
+  - L884: Il passo 14, il chip dell'allerta di domani sulle card: fatto
+  - L900: Il passo 12a, «gelo» o «gelata»: chiuso, resta «gelo»
+  - L907: La misura sul runner: due corse
+  - L921: Il passo 4, il quarto d'ora al minuto: fatto, all'ora
+  - L964: Il passo 5, il periodo asciutto con l'accordo dei testimoni: chiuso, resta com'è
+  - L985: Il piano è chiuso
+  - L991: Dove sta scritto
+  - L1001: Come è stato verificato
+- L1008: Le card: la coppia della sera e i numeri della frase (committente, 13 dic 2026)
+  - L1024: Fatto
+  - L1049: Come è stato verificato
+  - L1063: Dove sta scritto
+- L1070: Le card: la coppia della sera a parole (committente, 14 dic 2026)
+- L1111: L'hero: la percepita accanto alla parola del cielo (committente, 14 dic 2026)
+  - L1127: Fatto
+  - L1141: Quando va a capo (la risposta alla domanda)
+  - L1157: Come è stato verificato
+  - L1166: Dove sta scritto
+- L1172: Il telefono del committente, rimisurato (committente, 14 dic 2026)
+- L1217: La review della PR #230: il vento che un temporale raccoglie, l'ombrello di domani, l'inizio come possibilità, l'allarme delle card (committente, 14 dic 2026)
+  - L1231: A. La burrasca che un temporale raccoglie
+  - L1253: B. Il periodo asciutto e l'ombrello di domani
+  - L1267: C. La fine detta al passato con un blocco dell'ora prima: lasciata com'è
+  - L1283: D. L'archivio a metà
+  - L1293: F. L'inizio della pioggia è una possibilità, come la fine
+  - L1319: G. L'allarme delle card
+  - L1341: Fatto
+- L1358: La review del README contro l'app, e l'aria del riepilogo (committente, 15 dic 2026)
+  - L1367: Che cosa non reggeva
+  - L1398: Fatto
+  - L1411: Le decisioni che erano del committente, e il consiglio dato
+  - L1436: Come è stato verificato
+  - L1451: Dove sta scritto
+- L1460: La 2.1.0 (committente, 15 dic 2026)
+  - L1468: Il numero, e l'argomento contrario
+  - L1487: Chi aggiorna dalla 2.0.0: controllato sul codice
+  - L1503: Fatto
+  - L1515: Come è stato verificato
+  - L1521: Che cosa questa versione pubblica senza una prova sul telefono
+  - L1534: Il tag
