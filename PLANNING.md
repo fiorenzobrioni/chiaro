@@ -917,10 +917,14 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **Il workflow che registra, lanciato una volta** (stessa sezione, «Non verificato»):
   `README screenshots` a mano con `record: golden`, quando è su `main`: la registrazione
   nell'artifact `readme-recording`, le immagini in `readme-screenshots`.
-- [ ] **I modelli a km al Nord, Milano per prima: la misura** (qui sotto, «Il Nord prima di tutto,
-  Milano come riferimento», 16 dic 2026, punto 1): ICON-CH1, ICON-CH2 e ICON-2I contro
-  `best_match` in pianura, sul rilievo e in montagna, con Milano città come riga a sé. Il criterio
-  è scritto lì, prima dei dati.
+- [x] **I modelli a km al Nord, Milano per prima: la misura** (qui sotto, «Il Nord prima di tutto,
+  Milano come riferimento», 16 dic 2026, punto 1). Fatta lo stesso giorno (qui sotto, «I modelli a
+  km al Nord: il verdetto»): la temperatura di nessuno dei tre entra in nessuna fascia; la pioggia
+  passa in quattro celle, tutte dal giorno 3 e fuori dalla pianura.
+- [ ] **La pioggia di ICON-CH2 e di ICON-2I sul rilievo e in montagna dal giorno 3** (qui sotto, «I
+  modelli a km al Nord: il verdetto», «Che cosa apre»): lo step che il criterio apre. Prima del
+  disegno, la misura che manca: `best_match` con la sua soglia del 20%, com'è servito, contro gli
+  stessi pluviometri. Non si comincia senza il via del committente.
 - [ ] **Un archivio di quel che le fonti non tengono** (stessa sezione, punto 2): le stazioni di
   ARPA Lombardia, che l'API tiene circa sette mesi, e la probabilità di pioggia di ICON-CH2, se
   l'archivio delle previsioni non la tiene. Prima di luglio 2027, o l'inverno 2026-27 di Milano
@@ -1270,3 +1274,78 @@ e d'autunno. Dieci METAR e quattordici stazioni svizzere per due periodi, tredic
 **circa 1 900 chiamate pesate al più**, più sette all'Elevation API, sul runner (workflow `Measure
 north`), in meno di un'ora; zero nell'app. È più grande di 14.4 (1 050) e di 14.10 (1 196): il
 committente ha chiesto di partire.
+
+## I modelli a km al Nord: il verdetto (committente, 16 dic 2026)
+
+Il punto 1 della sezione qui sopra, con il criterio scritto lì e committato prima dei dati
+(`f39d69c`), lo strumento `tools/measure_north.py`, il workflow `Measure north` e l'analisi
+`tools/analyze_north.py`, che applica il criterio così com'è.
+
+**I dati.** Inverno: 24 stazioni su 24 (dieci METAR, quattordici MeteoSwiss). Estate: 37 su 37 (le
+tredici lombarde in più). Autunno: 7 su 13, Milano città intera (le quattro stazioni), Como, Lecco
+e Varese. Il committente ha chiesto di fermare il download dopo 3 ore e 55 minuti («Sta usando
+troppo tempo»): mancavano Luino e le cinque valli lombarde d'autunno, che si stampano e non
+decidono. Ogni modello ha risposto a ogni stazione, con una sola eccezione: ICON-CH1 non ha il
+giorno 2 nella Previous Runs API, quindi la sua cella del giorno 2 è vuota. Le fasce date dalla
+regola: pianura dieci stazioni (sei aeroporti e Milano città), rilievo ventidue (Orio al Serio
+compreso: 571 m di rilievo), montagna cinque.
+
+**Perché quattro ore e non una.** Non per i limiti di Open-Meteo, che ha risposto 429 una volta
+sola: ogni stazione costava da 3 a 5 minuti di risposte lente, con 71 handshake TLS scaduti e
+ripresi. Una misura così grande va scaricata in parallelo, o divisa in più corse.
+
+**La temperatura: no, in ogni cella.** Errore medio assoluto orario, inverno ed estate insieme, °C:
+
+| Fascia | Giorno | `best_match` | ICON-CH1 | ICON-CH2 | ICON-2I |
+|---|---:|---:|---:|---:|---:|
+| pianura | 1 | **0,97** | 1,10 | 1,17 | 1,48 |
+| pianura | 2 | **1,22** | — | 1,50 | 1,49 |
+| pianura | 3 | **1,37** | — | 1,58 | 1,54 |
+| rilievo | 1 | 1,42 | **1,37** | 1,67 | 2,00 |
+| rilievo | 3 | 2,04 | — | **2,01** | 2,05 |
+| montagna | 1 | 1,87 | **1,85** | 1,91 | 2,29 |
+| montagna | 3 | 2,15 | — | **2,01** | 2,28 |
+| montagna | 5 | 2,35 | — | **2,17** | — |
+
+- In **pianura** `best_match` (che al Nord nei giorni 1–2 è ICON-D2, uguale ora per ora) è il
+  migliore a ogni giorno; ICON-2I è il peggiore, come in 14.4.
+- Sul **rilievo** ICON-CH1 al giorno 1 guadagna 0,07 °C d'inverno e 0,05 d'estate, l'intervallo
+  sopra lo zero, ma il criterio ne chiedeva 0,15.
+- In **montagna** ICON-CH2 dal giorno 3 guadagna 0,20–0,28 °C d'estate e niente d'inverno: il
+  criterio chiedeva entrambi i periodi.
+
+**La pioggia: quattro celle passano**, tutte dal giorno 3 e fuori dalla pianura (ΔCSI per
+inverno / estate, intervallo al 95% dei due periodi insieme):
+
+| Cella | ΔCSI inverno | ΔCSI estate | IC 95% |
+|---|---:|---:|---|
+| ICON-CH2, rilievo, giorno 3 | +0,061 | +0,054 | +0,027…+0,098 |
+| ICON-CH2, rilievo, giorno 5 | +0,063 | +0,040 | +0,036…+0,083 |
+| ICON-CH2, montagna, giorno 3 | +0,059 | +0,058 | +0,020…+0,087 |
+| ICON-2I, rilievo, giorno 3 | +0,036 | +0,046 | +0,012…+0,083 |
+
+Non passano il giorno 4 di ICON-CH2 sul rilievo (+0,025 d'inverno), i giorni 4–5 in montagna e
+nessuna cella di pianura. Milano città non decide nessuna di queste celle, che non sono di pianura.
+
+**Che cosa apre, e con quali cautele.** Il criterio dice che una cella che passa apre uno step con il
+suo disegno, e che la misura da sola non cambia l'APK. Prima di disegnarlo restano tre cose:
+
+1. **La misura è senza la probabilità**, come in 14.4: l'ora è bagnata per un modello da 0,1 mm.
+   L'app invece legge `best_match` con la soglia del 20%, che toglie gran parte delle sue ore false
+   (d'estate, al giorno 5, `best_match` senza soglia segna pioggia in 3 214 ore di pianura con 670
+   ore bagnate osservate). Lo step comincia con la misura che manca: `best_match` **come l'app lo
+   mostra**, con la soglia, contro gli stessi pluviometri delle celle che passano.
+2. **Il giorno 3 e il giorno 5 sì e il giorno 4 no** sono il segno di un guadagno vicino al
+   margine, non di un modello chiaramente migliore. Si dice, e non si va a cercare perché.
+3. **Lo stato dell'ora** legge quantità, neve e temperatura dello stesso modello: cambiare la sola
+   pioggia renderebbe incoerenti la fase e la parola. Il disegno dice se cambia l'ora intera.
+
+**Milano città, stampato e non deciso** (estate e autunno, giorno 1): `best_match` sbaglia di
+1,09 °C, ICON-CH1 di 1,23, ICON-CH2 di 1,26 e ICON-2I di 1,64. Tutti i modelli sono più freddi della
+città: `best_match` di 0,75 °C in media. Non è uniforme: di notte a Brera e a Juvara è 1–1,4 °C sotto
+(l'isola di calore), a Lambrate 0,3–0,4 °C sopra, a Zavattari 2 °C sotto anche di giorno, che fa
+pensare a come è installata la stazione. Una correzione urbana sarebbe un'ipotesi nuova, da misurare
+con un criterio suo e sapendo dove stanno le stazioni; non è uno step.
+
+**Che cosa non cambia.** Nessun codice dell'app, nessuna stringa, nessuna immagine. I modelli a km
+fuori da `best_match` restano fuori dalla temperatura al Nord, misurati e non più per analogia.
