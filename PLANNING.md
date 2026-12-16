@@ -955,8 +955,10 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   le stazioni di ARPA Lombardia, che l'API tiene circa sette mesi, e la probabilità di pioggia di
   ICON-CH2, se l'archivio delle previsioni non la tiene. Prima di luglio 2027, o l'inverno 2026-27 di
   Milano città è perso.
-- [ ] **La minima della pianura nella temperatura dal secondo giorno** (stessa sezione, punto 3): il
-  criterio, scritto prima di scaricare l'inverno 2026-27.
+- [ ] **La minima della pianura nella temperatura dal secondo giorno** (stessa sezione, punto 3; qui
+  sotto, «La minima della pianura: il criterio, scritto prima dei dati»): il criterio è scritto; si
+  scarica l'inverno 2026-27 a marzo 2027 (Milano città prima di luglio, quando l'API di ARPA
+  Lombardia lo perde), si stampa, e si decide a settembre 2027 con l'estate.
 - [ ] **La probabilità di pioggia di un ensemble a km, al Nord** (stessa sezione, punto 4): dopo
   l'estate 2027, con l'archivio del punto 2.
 
@@ -1374,3 +1376,74 @@ urbano. Il Nord è dove `best_match` è ICON-D2 nei primi due giorni, e la misur
 stazioni. Milano resta come guardia, perché di notte la città ha un regime suo che gli aeroporti non
 vedono, e lì sta gran parte dei lettori. Il criterio dei modelli a km resta com'era scritto: la sua
 condizione (d) è già questa guardia.
+
+## La minima della pianura: il criterio, scritto prima dei dati (committente, 16 dic 2026)
+
+**La richiesta.** Il punto 3 di «Il Nord prima di tutto»: «Scrivilo con attenzione e committalo già
+tu con le tue scelte». Committato prima che una sola ora dell'inverno 2026-27 sia scaricata o
+guardata: è un'ipotesi caduta riprovata su dati nuovi («Come è fatto», «Le decisioni di una
+misura»).
+
+**Da dove viene.** La temperatura dal secondo giorno come media di `best_match`, IFS e UKMO (archivio
+17, «18.2») toglieva l'11% dell'errore ai giorni 5–7, e non è entrata per una sola condizione: la
+minima in pianura padana peggiorava, 1,48 → 1,68 °C ai giorni 4–7 d'estate. È il comportamento che ci
+si aspetta dove l'aria fredda ristagna di notte: i due globali, a 9–10 km, smussano l'inversione che
+ICON-D2 e ICON-EU tengono meglio. L'ipotesi è che la media serva di giorno e nuoccia nelle notti calme.
+
+**La regola misurata**, fissata ora. Per ogni ora:
+
+- T = T_bm + w · m · (T_media − T_bm), con T_media la media di `best_match`, IFS (`ecmwf_ifs`) e UKMO
+  (`ukmo_global_deterministic_10km`), un testimone che è `best_match` stesso o che manca fuori (archivio
+  17, «Fase 18», «Decisioni prese oggi», punto 3), e w la rampa A di 18.2: zero fino a 24 ore, in linea
+  retta fino a uno a 72, piena dopo; nella misura h = 12 + 24 · (N − 1) per il giorno N.
+- m = 0 in un'**ora di notte calma**, 0,5 nell'ora prima e in quella dopo un tratto di notte calma,
+  1 altrimenti (il mezzo passo evita un salto di un grado sul grafico delle ore).
+- **Notte calma**: il sole sotto l'orizzonte nel luogo, o nella prima ora dopo l'alba, che è l'ora
+  della minima; e il vento a 10 m di `best_match` in quell'ora, nella stessa corsa, a **12 km/h o
+  meno**, la calma che l'app usa già per la nebbia e la brina (STATES §2, `CALM_KPH`). La corsa è
+  quella che l'app avrebbe avuto: nessuna osservazione entra nella regola. Le nuvole non c'entrano:
+  il ristagno sotto la nebbia è un'inversione quanto quello di una notte serena.
+- La minima e la massima del giorno sono gli estremi delle ore della serie con la regola, come
+  scritto in 18.2; l'app sposterebbe i propri estremi della stessa differenza.
+
+**Dove decide.** Il primo cerchio, Nord Italia, fascia pianura: gli aeroporti che la regola delle
+fasce mette in pianura (Linate, Malpensa, Caselle, Villafranca, Bologna, Tessera; Orio al Serio è sul
+rilievo), con Milano città (Brera, Juvara, Lambrate, Zavattari) come guardia. Nessun altro cerchio e
+nessun'altra fascia: lì la regola non vale finché non è misurata («I cerchi»).
+
+**I periodi**, entrambi senza un solo dato oggi: **inverno**, 1 dic 2026–28 feb 2027, e **estate**,
+1 giu–31 ago 2027. L'inverno si scarica a marzo 2027 e si stampa senza decidere; si decide a settembre
+2027 con i due. L'estate 2026, l'inverno 2025-26 e l'ottobre 2026, che hanno fatto cadere 18.2, si
+possono stampare e non decidono.
+
+**La decisione.** La regola entra nel Nord in pianura se, in **ciascuno** dei due periodi:
+
+- (a) l'errore medio assoluto orario dei giorni 5–7 insieme scende di almeno il **5%** rispetto a
+  `best_match`;
+- (b) in nessun giorno da 1 a 7 sale di più di **0,02 °C**;
+- (c) la minima e la massima dei giorni 4–7 insieme **non peggiorano**;
+
+e inoltre:
+
+- (d) sui due periodi insieme, l'intervallo al 95% del guadagno orario dei giorni 5–7 sta sopra lo
+  zero (bootstrap a blocchi di 7 giorni consecutivi, gli stessi per tutte le stazioni, 2 000
+  ricampionamenti, seme fisso);
+- (e) a Milano città, sui due periodi insieme, né l'errore orario dei giorni 5–7 né quello della
+  minima dei giorni 4–7 salgono di più di **0,05 °C**.
+
+Il minimo per decidere è quello di norma: 3 stazioni e 1 000 ore a periodo; sotto, «non decide».
+Si stampano, senza decidere: la quota delle ore di notte che la regola dice calme; la media senza
+eccezione (la rampa A di 18.2) sugli stessi dati; ogni aeroporto; la notte e il giorno. Dopo i numeri
+non si cerca un'altra soglia di vento, un'altra rampa o un sottoinsieme in cui passi.
+
+**Che cosa vuol dire.** Se passa, apre uno step con il suo disegno: i numeri della temperatura dal
+secondo giorno al Nord in pianura, la percepita ricalcolata da lì, gli stati che continuano a leggere
+la temperatura del modello dell'ora (`CLAUDE.md`, la regola dell'ora intera: è un numero che lo stato
+non legge), la fascia riconosciuta dall'app, e una casella per il cerchio successivo. Se non passa,
+la media della temperatura resta fuori anche al Nord, e non si riprova sugli stessi dati.
+
+**Il costo**, scritto prima: le corse da uno a sette giorni di `best_match` (temperatura e vento),
+IFS e UKMO (temperatura) per sei aeroporti e quattro stazioni di Milano, circa 400 chiamate pesate a
+periodo sul runner, sotto la soglia della misura grande; i METAR e le osservazioni di ARPA Lombardia
+non pesano su Open-Meteo. Nessuna chiamata nell'app.
+
