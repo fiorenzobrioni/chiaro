@@ -8,6 +8,9 @@ this repository.
 **Chiaro** is an Android weather app (Kotlin 2.4 / Jetpack Compose Material 3) built for
 a general audience: a computed sky as the hero, one sentence before any number, an agenda
 of the day's sun and sky with a verdict, and alerts the reader writes themselves. Free, no account, no ads, no API key.
+Its centre of use is **northern Italy** (the committente, 16 Dec 2026): what the app measures
+starts there and widens in circles, Italy, Europe, the world, with Milan's urban stations as the
+plain's guard (`PLANNING.md`, «Come è fatto», «I cerchi»).
 
 It was born as the **daylight edition of [tweather](https://github.com/fiorenzobrioni/tweather)**:
 its data layer, alert engine, rules engine and astronomy engine, with the code-editor UI
@@ -124,6 +127,10 @@ The full system is `DESIGN.md`; these are the rules that get broken by accident.
   does not hold, tested, and named where the page says where its data come from.
   Precipitation amounts and probabilities are never averaged: the mean of two rains is a
   drizzle no model forecast.
+  A model other than `best_match` (16 Dec 2026, the committente) serves either the whole hour or
+  only a number no state reads; never the temperature, the amounts or the snow of an hour alone,
+  which the state reads together to know what falls (a snow at +4 °C). A combination that passed
+  its own measurement is not this case: the sky of three models (22 Nov 2026) is the hour's cloud.
   An estimate on screen says it is one. A **state** may read several models — that is what the witnesses
   are for: fog is two models' votes, filtered by the mean of their humidities without the
   highest and the lowest (17 Nov 2026) — and what it reads from them reaches a screen as a
@@ -369,6 +376,9 @@ says why a value is what it is, not which sister has it too.
   `tools/measurements/probe-<date>.json`. The workflow keeps the last twelve probes in the
   tree (17 Nov 2026); an older one, a file a comment cites by date included, is in the
   history: `git log -- tools/measurements/probe-<date>.json`.
+  Every rule that chooses or combines models (16 Dec 2026, the committente) is measured again
+  within a year of entering, or sooner when the probe sees one of its models change; without
+  that model the rule does what it already does when the model is missing (STATES §4).
 - **An empty feed is not a zero** (15 Dec 2026, the committente; `PLANNING.md`, «L'aria a zero:
   il feed vuoto non è uno zero»). From 14 Dec 2026, 11:35 UTC, to 15 Dec, 13:29 UTC, Open-Meteo
   served 0 for every pollutant of the European air model: two daily runs stored empty, and a
