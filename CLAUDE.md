@@ -127,10 +127,10 @@ The full system is `DESIGN.md`; these are the rules that get broken by accident.
   does not hold, tested, and named where the page says where its data come from.
   Precipitation amounts and probabilities are never averaged: the mean of two rains is a
   drizzle no model forecast.
-  A model other than `best_match` (16 Dec 2026, the committente) serves either the whole hour
-  (temperature, amounts, snow and cloud from that one model, so the state reads one model's
-  phase) or only a number no state reads; never one field of an hour that the state reads with
-  the others.
+  A model other than `best_match` (16 Dec 2026, the committente) serves either the whole hour or
+  only a number no state reads; never the temperature, the amounts or the snow of an hour alone,
+  which the state reads together to know what falls (a snow at +4 °C). A combination that passed
+  its own measurement is not this case: the sky of three models (22 Nov 2026) is the hour's cloud.
   An estimate on screen says it is one. A **state** may read several models — that is what the witnesses
   are for: fog is two models' votes, filtered by the mean of their humidities without the
   highest and the lowest (17 Nov 2026) — and what it reads from them reaches a screen as a

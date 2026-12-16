@@ -1403,7 +1403,11 @@ essere sicuro»).
 8. **«Vale anche altrove?»** («I cerchi»).
 9. **Il Nord Italia come centro d'uso**, in `CLAUDE.md`, «What this repository is».
 10. **Un modello che non è `best_match` vale per l'ora intera o per un numero che gli stati non
-    leggono**, in `CLAUDE.md`, «Numbers are what models forecast; states are the app's».
+    leggono**, mai per la sola temperatura, la sola quantità o la sola neve di un'ora, che lo stato
+    legge insieme per sapere che cosa cade; in `CLAUDE.md`, «Numbers are what models forecast; states
+    are the app's». Una combinazione che ha passato la sua misura non è questo caso: il cielo dei tre
+    modelli (22 nov 2026) resta la nuvola dell'ora. Precisata rileggendo il testo scritto, che com'era
+    avrebbe vietato anche quella.
 11. **La riverifica**, in `CLAUDE.md`, «The provider is a moving target»: ogni regola che sceglie o
     combina modelli si rimisura entro un anno, o prima se la sonda vede cambiare uno dei suoi modelli;
     senza quel modello vale quel che la regola già fa quando manca (STATES §4). Una casella in «Aperto»
