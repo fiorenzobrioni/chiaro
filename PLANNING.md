@@ -35,7 +35,33 @@ trova più.
     scritte nel registro, nell'archivio o nella storia del ramo;
   - **quanto grandi**: la domanda che decide e solo quella, un periodo se uno basta, il costo in
     chiamate e minuti scritto prima di lanciare. Una misura grande si propone al committente, non si
-    lancia.
+    lancia. **Grande** (committente, 16 dic 2026) è oltre 1 000 chiamate pesate o oltre un'ora di
+    runner; si scarica in parallelo, entro i limiti al minuto del fornitore, o in più corse.
+- **I cerchi** (committente, 16 dic 2026; qui sotto, «Il Nord Italia al centro, Milano di guardia»):
+  - **l'ordine**: Nord Italia → Italia → Europa → mondo. Il **Nord Italia** è il primo cerchio: si
+    misura per primo e decide per primo. È fatto dalle otto regioni (Valle d'Aosta, Piemonte, Liguria,
+    Lombardia, Trentino-Alto Adige, Veneto, Friuli Venezia Giulia, Emilia-Romagna), che l'app legge
+    dalla zona di allerta del luogo (`WarningZoneIndex`). Le stazioni appena oltre confine, nello
+    stesso clima (il Ticino, i Grigioni italiani), possono servire da prova; il cerchio dove una
+    modifica si applica resta italiano. Non è retroattiva: le regole già entrate restano dove sono;
+  - **dove vale una modifica**: solo nei cerchi, e dentro un cerchio nelle fasce (pianura, rilievo,
+    montagna), dove la sua misura l'ha fatta vincere; altrove resta quel che c'era. Una modifica che
+    vale ovunque si misura in ogni cerchio e non ne peggiora nessuno;
+  - **Milano città è una riga di guardia, non un cerchio**: le sue stazioni urbane si stampano in
+    ogni misura del Nord, nei periodi in cui ci sono, e una regola che le peggiora oltre il margine
+    non entra in pianura. Milano da sola non decide niente;
+  - **«vale anche altrove?»**: ogni modifica entrata in un cerchio apre una casella per il cerchio
+    successivo.
+- **Le decisioni di una misura** (committente, 16 dic 2026):
+  - **il minimo**: di norma una cella (cerchio, fascia, giorno di anticipo) decide solo con almeno 3
+    stazioni, 1 000 ore per periodo e, per la pioggia, 30 ore bagnate osservate, salvo un minimo
+    diverso scritto nel criterio prima dei dati (la nebbia e la brina contano eventi, non ore). Sotto,
+    si stampa e non decide;
+  - **gli intervalli**: il criterio chiede il margine in ogni periodo che fa decidere e, sui periodi
+    insieme, l'intervallo al 95% della differenza (bootstrap a blocchi di 7 giorni consecutivi, gli
+    stessi per tutte le stazioni) sopra lo zero;
+  - **un'ipotesi caduta si riprova** solo su dati che non esistevano quando il suo criterio è stato
+    scritto; sugli stessi dati, cercare sottoinsiemi resta vietato.
 
 ## Stato
 
@@ -921,6 +947,10 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   Milano come riferimento», 16 dic 2026, punto 1). Fatta lo stesso giorno (qui sotto, «I modelli a
   km al Nord: il verdetto»): la temperatura di nessuno dei tre entra in nessuna fascia; la pioggia
   passa in quattro celle, tutte dal giorno 3 e fuori dalla pianura.
+- [ ] **La riverifica delle regole che leggono più modelli** (qui sotto, «Il Nord Italia al centro,
+  Milano di guardia», regola 11): la nebbia dei due modelli (entrata il 17 nov 2026), il cielo dei tre
+  (22 nov 2026) e la brina sulla loro copertura (2 dic 2026), rimisurate entro un anno dall'entrata o
+  prima, se la sonda vede cambiare uno dei loro modelli.
 - [ ] **La pioggia di ICON-CH2 e di ICON-2I sul rilievo e in montagna dal giorno 3** (qui sotto, «I
   modelli a km al Nord: il verdetto», «Che cosa apre»): lo step che il criterio apre. Prima del
   disegno, la misura che manca: `best_match` con la sua soglia del 20%, com'è servito, contro gli
@@ -1349,3 +1379,45 @@ con un criterio suo e sapendo dove stanno le stazioni; non è uno step.
 
 **Che cosa non cambia.** Nessun codice dell'app, nessuna stringa, nessuna immagine. I modelli a km
 fuori da `best_match` restano fuori dalla temperatura al Nord, misurati e non più per analogia.
+
+## Il Nord Italia al centro, Milano di guardia: le regole delle misure (committente, 16 dic 2026)
+
+**La richiesta.** Dopo il verdetto dei modelli a km: tenere il miglioramento di tutta Italia, dell'Europa
+e del mondo dentro le regole, con un ordine a cerchi; togliere Milano da centro e partire dal Nord
+Italia; le regole proposte, rilette, poi scritte con il suo ok («Ok per tutte. Rileggile prima per
+essere sicuro»).
+
+**Deciso.** Undici regole, tutte del committente lo stesso giorno:
+
+1. **I cerchi**, Nord Italia → Italia → Europa → mondo, il Nord dalle otto regioni lette dalla zona di
+   allerta (`PLANNING.md`, «Come è fatto», «I cerchi»).
+2. **Dove vale una modifica**: solo dove ha vinto, per cerchio e per fascia (stessa sezione).
+3. **Milano città riga di guardia** (stessa sezione). **Cambia** la sezione di oggi «Il Nord prima di
+   tutto, Milano come riferimento», il paragrafo «Milano come riferimento»: il riferimento è il Nord
+   Italia, Milano è la guardia della pianura. Il criterio dei modelli a km, scritto prima dei dati,
+   resta com'era: la sua condizione (d) è già una guardia.
+4. **Il minimo per decidere**, di norma (`PLANNING.md`, «Le decisioni di una misura»).
+5. **Gli intervalli** (stessa sezione).
+6. **Un'ipotesi caduta si riprova su dati nuovi** (stessa sezione).
+7. **Quando una misura è grande**: dentro la regola «quanto grandi» che c'era, non accanto.
+8. **«Vale anche altrove?»** («I cerchi»).
+9. **Il Nord Italia come centro d'uso**, in `CLAUDE.md`, «What this repository is».
+10. **Un modello che non è `best_match` vale per l'ora intera o per un numero che gli stati non
+    leggono**, in `CLAUDE.md`, «Numbers are what models forecast; states are the app's».
+11. **La riverifica**, in `CLAUDE.md`, «The provider is a moving target»: ogni regola che sceglie o
+    combina modelli si rimisura entro un anno, o prima se la sonda vede cambiare uno dei suoi modelli;
+    senza quel modello vale quel che la regola già fa quando manca (STATES §4). Una casella in «Aperto»
+    per le tre che ci sono.
+
+**Rilette prima di scriverle**, e precisate senza cambiarle: il minimo e gli intervalli valgono «di
+norma», perché la nebbia e la brina contano eventi e non ore; il margine si chiede nei periodi che
+fanno decidere, perché la regola che c'era vuole «un periodo se uno basta»; la misura grande entra
+nella regola che c'era; i cerchi non sono retroattivi; la guardia di Milano vale nei periodi in cui
+ci sono i suoi dati, e il suo inverno manca finché non lo si conserva (la casella dell'archivio).
+
+**Perché il Nord e non Milano.** Milano da sola non regge una decisione: quattro stazioni urbane che
+dicono cose diverse (a Zavattari 2 °C sotto di giorno, a Lambrate sopra di notte) e Linate, senza
+inverno urbano. Il Nord è il dominio dove `best_match` è ICON-D2 nei primi due giorni, e la misura di
+oggi vi ha avuto 37 stazioni. Milano resta, perché di notte la città ha un regime suo che gli
+aeroporti non vedono, e lì sta gran parte dei lettori.
+
