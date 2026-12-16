@@ -37,7 +37,7 @@ trova più.
     chiamate e minuti scritto prima di lanciare. Una misura grande si propone al committente, non si
     lancia. **Grande** (committente, 16 dic 2026) è oltre 1 000 chiamate pesate o oltre un'ora di
     runner; si scarica in parallelo, entro i limiti al minuto del fornitore, o in più corse.
-- **I cerchi** (committente, 16 dic 2026; qui sotto, «Il Nord Italia al centro, Milano di guardia»):
+- **I cerchi** (committente, 16 dic 2026; qui sotto, «Le regole delle misure»):
   - **l'ordine**: Nord Italia → Italia → Europa → mondo. Il **Nord Italia** è il primo cerchio: si
     misura per primo e decide per primo. È fatto dalle otto regioni (Valle d'Aosta, Piemonte, Liguria,
     Lombardia, Trentino-Alto Adige, Veneto, Friuli Venezia Giulia, Emilia-Romagna), che l'app legge
@@ -943,28 +943,21 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **Il workflow che registra, lanciato una volta** (stessa sezione, «Non verificato»):
   `README screenshots` a mano con `record: golden`, quando è su `main`: la registrazione
   nell'artifact `readme-recording`, le immagini in `readme-screenshots`.
-- [x] **I modelli a km al Nord, Milano per prima: la misura** (qui sotto, «Il Nord prima di tutto,
-  Milano come riferimento», 16 dic 2026, punto 1). Fatta lo stesso giorno (qui sotto, «I modelli a
-  km al Nord: il verdetto»): la temperatura di nessuno dei tre entra in nessuna fascia; la pioggia
-  passa in quattro celle, tutte dal giorno 3 e fuori dalla pianura.
-- [ ] **La riverifica delle regole che leggono più modelli** (qui sotto, «Il Nord Italia al centro,
-  Milano di guardia», regola 11): la nebbia dei due modelli (entrata il 17 nov 2026), il cielo dei tre
-  (22 nov 2026) e la brina sulla loro copertura (2 dic 2026), rimisurate entro un anno dall'entrata o
-  prima, se la sonda vede cambiare uno dei loro modelli.
+- [ ] **La riverifica delle regole che leggono più modelli** («Come è fatto», «Le misure»; qui sotto,
+  «Le regole delle misure»): la nebbia dei due modelli (17 nov 2026), il cielo dei tre (22 nov 2026)
+  e la brina sulla loro copertura (2 dic 2026), rimisurate entro un anno dall'entrata, o prima se la
+  sonda vede cambiare uno dei loro modelli.
 - [ ] **La pioggia di ICON-CH2 e di ICON-2I sul rilievo e in montagna dal giorno 3** (qui sotto, «I
-  modelli a km al Nord: il verdetto», «Che cosa apre»): lo step che il criterio apre. Prima del
-  disegno, la misura che manca: `best_match` con la sua soglia del 20%, com'è servito, contro gli
-  stessi pluviometri. Non si comincia senza il via del committente.
-- [ ] **Un archivio di quel che le fonti non tengono** (stessa sezione, punto 2): le stazioni di
-  ARPA Lombardia, che l'API tiene circa sette mesi, e la probabilità di pioggia di ICON-CH2, se
-  l'archivio delle previsioni non la tiene. Prima di luglio 2027, o l'inverno 2026-27 di Milano
-  città è perso.
-- [ ] **Gli intervalli nelle misure contro i METAR** (stessa sezione, punto 3):
-  `analyze_against_metar.py` stampa accanto ai margini l'intervallo al 95% a blocchi di 7 giorni.
-- [ ] **La minima della pianura nella temperatura dal secondo giorno** (stessa sezione, punto 4):
-  il criterio, scritto prima di scaricare l'inverno 2026-27; se è un'ipotesi legittima lo decide il
-  committente.
-- [ ] **La probabilità di pioggia di un ensemble a km, al Nord** (stessa sezione, punto 5): dopo
+  modelli a km al Nord: il verdetto»): lo step che il criterio apre. Prima del disegno, la misura che
+  manca: `best_match` con la sua soglia del 20%, com'è servito, contro gli stessi pluviometri. Non si
+  comincia senza il via del committente.
+- [ ] **Un archivio di quel che le fonti non tengono** (qui sotto, «Il Nord prima di tutto», punto 2):
+  le stazioni di ARPA Lombardia, che l'API tiene circa sette mesi, e la probabilità di pioggia di
+  ICON-CH2, se l'archivio delle previsioni non la tiene. Prima di luglio 2027, o l'inverno 2026-27 di
+  Milano città è perso.
+- [ ] **La minima della pianura nella temperatura dal secondo giorno** (stessa sezione, punto 3): il
+  criterio, scritto prima di scaricare l'inverno 2026-27.
+- [ ] **La probabilità di pioggia di un ensemble a km, al Nord** (stessa sezione, punto 4): dopo
   l'estate 2027, con l'archivio del punto 2.
 
 ### Da decidere: se e quando
@@ -1178,54 +1171,36 @@ macchina con il repository. Niente viene committato da lì, come prima.
 guardate. **Non verificato**: il workflow con `record`, che si può lanciare a mano solo quando è
 su `main`.
 
-## Il Nord prima di tutto, Milano come riferimento (committente, 16 dic 2026)
+## Il Nord prima di tutto (committente, 16 dic 2026)
 
-**La richiesta.** Migliorare la previsione dove l'app si usa di più, il Nord Italia, con **Milano
-come riferimento**: le cose da fare scritte come punti, e per prima la misura dei modelli a km
-fuori da `best_match` («Parti con la misura»). Le regole del repo che conviene cambiare il
-committente le decide a parte.
+**La richiesta.** Migliorare la previsione dove l'app si usa di più, il Nord Italia: le cose da fare
+scritte come punti, e per prima la misura dei modelli a km fuori da `best_match` («Parti con la
+misura»).
 
-**Da dove si parte.** Quel che è già misurato, e regge: ICON-2I non batte `best_match` sugli
-aeroporti, né al nord né al sud (archivio 08, «14.4»); la media di tre modelli sulla temperatura
-dal secondo giorno cade solo per la minima della pianura padana (archivio 17, «18.2»); una
-correzione statica guadagna al più 0,1 °C (archivio 17, «Fase 18», «Cosa ho trovato», punto 6);
-lo scarto fra i modelli non regge una frase sul giorno (archivio 08, «14.10»). Che cosa **non** è
-misurato: ICON-CH1 e ICON-CH2, esclusi nella Fase 18 per analogia con ICON-2I e mai provati;
-nessun modello fuori dagli aeroporti, cioè né le valli, né i laghi, né la montagna, né il centro
-di una città; e Milano stessa solo da Linate e Malpensa, che non sono la città di notte.
+**Da dove si parte.** Già misurato: ICON-2I non batte `best_match` sugli aeroporti (archivio 08,
+«14.4»); la media di tre modelli sulla temperatura dal secondo giorno cade solo per la minima della
+pianura padana (archivio 17, «18.2»); una correzione statica guadagna al più 0,1 °C (archivio 17,
+«Fase 18», «Cosa ho trovato», punto 6). Mai misurato: ICON-CH1 e ICON-CH2, esclusi nella Fase 18 per
+analogia; nessun modello fuori dagli aeroporti (valli, laghi, montagna, il centro di una città).
 
 **I punti, in ordine.**
 
-1. **I modelli a km al Nord, Milano per prima.** ICON-CH1 (1 km, 33 ore), ICON-CH2 (2,1 km, 5
-   giorni) e ICON-2I (2,2 km, 3 giorni) contro `best_match` com'è servito, per giorno di
-   anticipo, in tre fasce definite da una regola che l'app può calcolare per ogni luogo, con Milano
-   città come riga a sé. Il criterio è qui sotto, scritto prima che lo strumento scarichi un dato.
-   È il punto di partenza perché è la domanda aperta più grande (un modello migliore per un'area,
-   per tutti i numeri del giorno 1–2) e perché costa zero chiamate all'app finché non vince.
-2. **Un archivio di quel che le fonti non tengono.** L'API di ARPA Lombardia tiene circa sette
-   mesi (il 16 dic 2026 parte dal 17 mag 2026): l'inverno 2026-27 di Milano città si misura solo
-   se qualcuno lo conserva prima di luglio 2027. La probabilità di pioggia di ICON-CH2 (la quota dei
-   membri del suo ensemble sopra 0,1 mm) va conservata se l'archivio delle previsioni non la tiene,
-   da verificare prima di scrivere il raccoglitore. Un workflow che committa un file al mese, le
-   chiamate sul runner, nessuna nell'app.
-3. **Gli intervalli nelle misure contro i METAR.** I criteri usano margini fissi su celle a volte
-   piccole (258 ore bagnate a ottobre al sud, in 14.4): `analyze_against_metar.py` stampa accanto
-   al margine l'intervallo al 95% della differenza, da un bootstrap a blocchi di 7 giorni (i giorni
-   di uno stesso episodio non sono indipendenti). La misura del punto 1 lo usa già nel criterio.
-4. **La minima della pianura nella temperatura dal secondo giorno.** La media di tre modelli fa
-   meno errore dal secondo giorno (−11% ai giorni 5–7 d'estate) e perde solo sulla minima in
-   pianura padana, le notti d'inversione che i globali smussano. Un'ipotesi nuova: la media di
-   giorno e per la massima, `best_match` per le notti stabili (vento debole, cielo sereno, soglie
-   scritte prima). Sui dati che l'hanno fatta cadere sarebbe un sottoinsieme cercato dopo i numeri,
-   che i criteri di 18.2 vietano; su dati mai visti, l'inverno 2026-27, è una misura nuova. Si
-   scrive il criterio prima di scaricarlo, e se è legittima lo decide il committente.
-5. **La probabilità di pioggia di un ensemble a km, al Nord.** Nelle prime 48 ore la probabilità
-   dell'ensemble di ICON-CH2 al posto di quella di `best_match` (ensemble a 13–25 km), per la soglia
-   del 20% e per la percentuale a schermo. Si misura dopo l'estate 2027, la stagione dei
-   temporali, con l'archivio del punto 2.
-
-**Milano come riferimento**, da oggi, in ogni misura che decide qualcosa al Nord: le stazioni
-urbane di ARPA Lombardia sono una riga a sé, e una regola che le peggiora non entra in pianura.
+1. **I modelli a km al Nord.** ICON-CH1, ICON-CH2 e ICON-2I contro `best_match` per giorno di
+   anticipo, in pianura, sul rilievo e in montagna, con Milano città come riga a sé. Il criterio è
+   qui sotto, scritto prima dei dati; il verdetto nella sezione che segue.
+2. **Un archivio di quel che le fonti non tengono.** L'API di ARPA Lombardia tiene circa sette mesi
+   (il 16 dic 2026 parte dal 17 mag 2026): l'inverno 2026-27 di Milano città si misura solo se lo si
+   conserva prima di luglio 2027. La probabilità di pioggia di ICON-CH2 va conservata se l'archivio
+   delle previsioni non la tiene, da verificare prima. Un workflow che committa un file al mese,
+   nessuna chiamata nell'app.
+3. **La minima della pianura nella temperatura dal secondo giorno.** La media di tre modelli perde
+   solo sulla minima in pianura padana, le notti d'inversione che i globali smussano. L'ipotesi: la
+   media di giorno e per la massima, `best_match` nelle notti stabili (vento debole, cielo sereno,
+   soglie scritte prima), sull'inverno 2026-27, che nessuno ha visto: un'ipotesi caduta riprovata su
+   dati nuovi («Come è fatto», «Le decisioni di una misura»).
+4. **La probabilità di pioggia di un ensemble a km, al Nord.** Nelle prime 48 ore quella di ICON-CH2
+   al posto di quella di `best_match`, per la soglia del 20% e per la percentuale a schermo; dopo
+   l'estate 2027, con l'archivio del punto 2.
 
 ### I modelli a km al Nord: il criterio, scritto prima dei dati
 
@@ -1307,22 +1282,17 @@ committente ha chiesto di partire.
 
 ## I modelli a km al Nord: il verdetto (committente, 16 dic 2026)
 
-Il punto 1 della sezione qui sopra, con il criterio scritto lì e committato prima dei dati
-(`f39d69c`), lo strumento `tools/measure_north.py`, il workflow `Measure north` e l'analisi
-`tools/analyze_north.py`, che applica il criterio così com'è.
+Il punto 1 della sezione qui sopra: il criterio committato prima dei dati (`f39d69c`), lo strumento
+`tools/measure_north.py`, il workflow `Measure north` e l'analisi `tools/analyze_north.py`, che lo
+applica così com'è.
 
 **I dati.** Inverno: 24 stazioni su 24 (dieci METAR, quattordici MeteoSwiss). Estate: 37 su 37 (le
-tredici lombarde in più). Autunno: 7 su 13, Milano città intera (le quattro stazioni), Como, Lecco
-e Varese. Il committente ha chiesto di fermare il download dopo 3 ore e 55 minuti («Sta usando
-troppo tempo»): mancavano Luino e le cinque valli lombarde d'autunno, che si stampano e non
-decidono. Ogni modello ha risposto a ogni stazione, con una sola eccezione: ICON-CH1 non ha il
-giorno 2 nella Previous Runs API, quindi la sua cella del giorno 2 è vuota. Le fasce date dalla
-regola: pianura dieci stazioni (sei aeroporti e Milano città), rilievo ventidue (Orio al Serio
-compreso: 571 m di rilievo), montagna cinque.
-
-**Perché quattro ore e non una.** Non per i limiti di Open-Meteo, che ha risposto 429 una volta
-sola: ogni stazione costava da 3 a 5 minuti di risposte lente, con 71 handshake TLS scaduti e
-ripresi. Una misura così grande va scaricata in parallelo, o divisa in più corse.
+tredici lombarde in più). Autunno: 7 su 13, Milano città intera, Como, Lecco e Varese: il download è
+stato fermato dopo 3 ore e 55 minuti, su richiesta del committente, e mancavano solo stazioni che si
+stampano e non decidono. Le ore lunghe non erano i limiti di Open-Meteo (un solo 429) ma risposte
+lente, da 3 a 5 minuti a stazione: da qui la regola della misura grande in più corse. ICON-CH1 non ha
+il giorno 2 nella Previous Runs API, e la sua cella è vuota. Le fasce date dalla regola: pianura dieci
+stazioni, rilievo ventidue (Orio al Serio compreso), montagna cinque.
 
 **La temperatura: no, in ogni cella.** Errore medio assoluto orario, inverno ed estate insieme, °C:
 
@@ -1380,48 +1350,27 @@ con un criterio suo e sapendo dove stanno le stazioni; non è uno step.
 **Che cosa non cambia.** Nessun codice dell'app, nessuna stringa, nessuna immagine. I modelli a km
 fuori da `best_match` restano fuori dalla temperatura al Nord, misurati e non più per analogia.
 
-## Il Nord Italia al centro, Milano di guardia: le regole delle misure (committente, 16 dic 2026)
+## Le regole delle misure: il Nord Italia al centro, Milano di guardia (committente, 16 dic 2026)
 
-**La richiesta.** Dopo il verdetto dei modelli a km: tenere il miglioramento di tutta Italia, dell'Europa
-e del mondo dentro le regole, con un ordine a cerchi; togliere Milano da centro e partire dal Nord
-Italia; le regole proposte, rilette, poi scritte con il suo ok («Ok per tutte. Rileggile prima per
-essere sicuro»).
+**La richiesta.** Tenere dentro le regole il miglioramento di tutta Italia, dell'Europa e del mondo,
+con un ordine a cerchi che parte dal Nord Italia e non da Milano; le regole proposte, rilette e
+scritte con il suo ok.
 
-**Deciso.** Undici regole, tutte del committente lo stesso giorno:
+**Deciso**, ed è scritto dove si legge:
 
-1. **I cerchi**, Nord Italia → Italia → Europa → mondo, il Nord dalle otto regioni lette dalla zona di
-   allerta (`PLANNING.md`, «Come è fatto», «I cerchi»).
-2. **Dove vale una modifica**: solo dove ha vinto, per cerchio e per fascia (stessa sezione).
-3. **Milano città riga di guardia** (stessa sezione). **Cambia** la sezione di oggi «Il Nord prima di
-   tutto, Milano come riferimento», il paragrafo «Milano come riferimento»: il riferimento è il Nord
-   Italia, Milano è la guardia della pianura. Il criterio dei modelli a km, scritto prima dei dati,
-   resta com'era: la sua condizione (d) è già una guardia.
-4. **Il minimo per decidere**, di norma (`PLANNING.md`, «Le decisioni di una misura»).
-5. **Gli intervalli** (stessa sezione).
-6. **Un'ipotesi caduta si riprova su dati nuovi** (stessa sezione).
-7. **Quando una misura è grande**: dentro la regola «quanto grandi» che c'era, non accanto.
-8. **«Vale anche altrove?»** («I cerchi»).
-9. **Il Nord Italia come centro d'uso**, in `CLAUDE.md`, «What this repository is».
-10. **Un modello che non è `best_match` vale per l'ora intera o per un numero che gli stati non
-    leggono**, mai per la sola temperatura, la sola quantità o la sola neve di un'ora, che lo stato
-    legge insieme per sapere che cosa cade; in `CLAUDE.md`, «Numbers are what models forecast; states
-    are the app's». Una combinazione che ha passato la sua misura non è questo caso: il cielo dei tre
-    modelli (22 nov 2026) resta la nuvola dell'ora. Precisata rileggendo il testo scritto, che com'era
-    avrebbe vietato anche quella.
-11. **La riverifica**, in `CLAUDE.md`, «The provider is a moving target»: ogni regola che sceglie o
-    combina modelli si rimisura entro un anno, o prima se la sonda vede cambiare uno dei suoi modelli;
-    senza quel modello vale quel che la regola già fa quando manca (STATES §4). Una casella in «Aperto»
-    per le tre che ci sono.
-
-**Rilette prima di scriverle**, e precisate senza cambiarle: il minimo e gli intervalli valgono «di
-norma», perché la nebbia e la brina contano eventi e non ore; il margine si chiede nei periodi che
-fanno decidere, perché la regola che c'era vuole «un periodo se uno basta»; la misura grande entra
-nella regola che c'era; i cerchi non sono retroattivi; la guardia di Milano vale nei periodi in cui
-ci sono i suoi dati, e il suo inverno manca finché non lo si conserva (la casella dell'archivio).
+- in «Come è fatto», «Le misure»: la misura grande (oltre 1 000 chiamate pesate o un'ora di runner)
+  dentro «quanto grandi»; «I cerchi», con Milano città come riga di guardia della pianura e «vale
+  anche altrove?»; «Le decisioni di una misura», con il minimo per decidere, gli intervalli e
+  l'ipotesi caduta riprovata su dati nuovi;
+- in `CLAUDE.md`: il Nord Italia come centro d'uso; un modello che non è `best_match` vale per l'ora
+  intera o per un numero che gli stati non leggono, mai per la sola temperatura, quantità o neve di
+  un'ora (il cielo dei tre modelli, una combinazione misurata, resta la nuvola dell'ora); la
+  riverifica entro un anno di ogni regola che sceglie o combina modelli, con la sua casella in
+  «Aperto».
 
 **Perché il Nord e non Milano.** Milano da sola non regge una decisione: quattro stazioni urbane che
-dicono cose diverse (a Zavattari 2 °C sotto di giorno, a Lambrate sopra di notte) e Linate, senza
-inverno urbano. Il Nord è il dominio dove `best_match` è ICON-D2 nei primi due giorni, e la misura di
-oggi vi ha avuto 37 stazioni. Milano resta, perché di notte la città ha un regime suo che gli
-aeroporti non vedono, e lì sta gran parte dei lettori.
-
+dicono cose diverse (a Zavattari 2 °C sotto di giorno, a Lambrate sopra di notte) e nessun inverno
+urbano. Il Nord è dove `best_match` è ICON-D2 nei primi due giorni, e la misura di oggi vi ha avuto 37
+stazioni. Milano resta come guardia, perché di notte la città ha un regime suo che gli aeroporti non
+vedono, e lì sta gran parte dei lettori. Il criterio dei modelli a km resta com'era scritto: la sua
+condizione (d) è già questa guardia.

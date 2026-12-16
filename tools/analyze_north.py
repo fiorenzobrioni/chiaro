@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""I modelli a km al Nord, Milano per prima: l'analisi e il verdetto (PLANNING, «Il Nord prima di
-tutto, Milano come riferimento», 16 dic 2026, «I modelli a km al Nord: il criterio, scritto prima
-dei dati»).
+"""I modelli a km al Nord: l'analisi e il verdetto (PLANNING, «Il Nord prima di tutto», 16 dic 2026,
+«I modelli a km al Nord: il criterio, scritto prima dei dati»).
 
 Legge i file di tools/measure_north.py e applica il criterio cosi' com'e' scritto: per ogni cella
 (un modello a km, una fascia, un giorno di anticipo) la temperatura e la pioggia, contro

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""I modelli a km al Nord, Milano per prima: lo scarico (PLANNING, «Il Nord prima di tutto, Milano
-come riferimento», 16 dic 2026, e il criterio scritto lì prima dei dati).
+"""I modelli a km al Nord: lo scarico (PLANNING, «Il Nord prima di tutto», 16 dic 2026, e il criterio
+scritto lì prima dei dati).
 
 Per tre reti di stazioni del Nord Italia e della Svizzera italiana scarica, per lo stesso periodo:
 
@@ -30,7 +30,7 @@ si era fermato: una stazione gia' scaricata non si richiede. Solo libreria stand
     python tools/measure_north.py --period winter
 
 Il peso (scritto nel criterio): ~1 900 chiamate pesate al piu', sul runner (workflow `Measure
-north`); nessuna nell'app. Lo strumento serve solo a misurare: nessuna osservazione entra nell'app.
+north`, una corsa per periodo: e' una misura grande, «Come è fatto», «Le misure»); nessuna nell'app. Lo strumento serve solo a misurare: nessuna osservazione entra nell'app.
 """
 
 import argparse

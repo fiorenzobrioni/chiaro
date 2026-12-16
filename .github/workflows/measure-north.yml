@@ -1,22 +1,21 @@
-# The km models in the North, Milan first (PLANNING, «Il Nord prima di tutto, Milano come
-# riferimento», 16 Dec 2026, and the criterion written there before the data).
+# The km models in the North (PLANNING, «Il Nord prima di tutto», 16 Dec 2026, and the criterion
+# written there before the data).
 #
 # Runs tools/measure_north.py on a runner, which has an address of its own (Open-Meteo counts its
-# free calls per address: ~1 900 weighted calls at most), and commits the raw files to the branch
-# that asked for them, under tools/measurements/. On a push that touches the script or this file,
-# or by hand. The script resumes: a station already in a file is not asked again. It never builds
-# or ships anything: it only downloads public forecasts and public observations.
+# free calls per address), and commits the raw files to the branch that asked for them, under
+# tools/measurements/. By hand only, one period a run: a large measurement is proposed, not launched
+# by a push (PLANNING, «Come è fatto», «Le misure»). The script resumes: a station already in a file
+# is not asked again. It never builds or ships anything: it only downloads public data.
 name: Measure north
 
 on:
-  push:
-    # Branches only: a tag's commit cannot be pushed back.
-    branches:
-      - "**"
-    paths:
-      - tools/measure_north.py
-      - .github/workflows/measure-north.yml
   workflow_dispatch:
+    inputs:
+      period:
+        description: "The criterion's period to download"
+        type: choice
+        options: [winter, summer, autumn]
+        required: true
 
 permissions:
   contents: write
@@ -28,15 +27,15 @@ concurrency:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 180
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
       - name: Download the observations and the forecasts
-        run: python3 tools/measure_north.py
+        run: python3 tools/measure_north.py --period "${{ inputs.period }}"
 
-      # Committed even when a station failed: what did arrive is kept, and the next run adds the rest.
+      # Committed even when a station failed or the run was stopped: what arrived is kept.
       - name: Commit the measurement to this branch
         if: always() && github.ref_type == 'branch'
         run: |
