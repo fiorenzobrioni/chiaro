@@ -1,0 +1,52 @@
+# The km models in the North, Milan first (PLANNING, «Il Nord prima di tutto, Milano come
+# riferimento», 16 Dec 2026, and the criterion written there before the data).
+#
+# Runs tools/measure_north.py on a runner, which has an address of its own (Open-Meteo counts its
+# free calls per address: ~1 900 weighted calls at most), and commits the raw files to the branch
+# that asked for them, under tools/measurements/. On a push that touches the script or this file,
+# or by hand. The script resumes: a station already in a file is not asked again. It never builds
+# or ships anything: it only downloads public forecasts and public observations.
+name: Measure north
+
+on:
+  push:
+    # Branches only: a tag's commit cannot be pushed back.
+    branches:
+      - "**"
+    paths:
+      - tools/measure_north.py
+      - .github/workflows/measure-north.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: measure-north-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download the observations and the forecasts
+        run: python3 tools/measure_north.py
+
+      # Committed even when a station failed: what did arrive is kept, and the next run adds the rest.
+      - name: Commit the measurement to this branch
+        if: always() && github.ref_type == 'branch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/measurements
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+          else
+            git commit -m "Measurement of the km models in the North, $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
