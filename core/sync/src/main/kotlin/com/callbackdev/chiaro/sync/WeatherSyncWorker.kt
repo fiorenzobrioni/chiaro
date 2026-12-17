@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.first
  * cache HIT is free when the reader just used the app; one more per saved place a rule
  * is bound to (15.11) and per city pinned to a widget, only while there is one.
  *
- * Inherited from tweather minus its widget legs; what it says when something fires
+ * Inherited from the earlier app minus its widget legs; what it says when something fires
  * is [SyncNotifiers]' business, in :app.
  */
 class WeatherSyncWorker(

@@ -23,7 +23,7 @@ import java.time.format.DateTimeFormatter
 /**
  * The rules engine in words (VISION §5.4): every variable id becomes a phrase, every
  * operator a word, every threshold a number with its unit — and the dotted ids never
- * reach a screen. tweather shows `next_6h.precip_chance_max >= 60`; Chiaro says
+ * reach a screen. The earlier app shows `next_6h.precip_chance_max >= 60`; Chiaro says
  * "quando la pioggia nelle prossime 6 ore è almeno 60%". Same rule, same engine.
  */
 object RuleText {
@@ -424,7 +424,7 @@ object RuleText {
      * the reader's language, and are never translated again.
      *
      * The seed names are CAPITALIZED (committente, 4 set). They arrived lowercase
-     * from tweather, where `alerts.rules` is a configuration file and a lowercase
+     * from the earlier app, where `alerts.rules` is a configuration file and a lowercase
      * identifier is the code register — the one register this product deliberately
      * does not have (CLAUDE.md). Here the name is a proper name in a title's place:
      * the rule's card, and the notification's own `“Bike” · Milan`. Only the SEED

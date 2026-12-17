@@ -1,5 +1,5 @@
 // Pure Kotlin/JVM, and it must stay that way: the engines Chiaro inherited from
-// tweather (the ephemeris, the verdicts, the rules, the alert buckets) have no
+// the earlier app (the ephemeris, the verdicts, the rules, the alert buckets) have no
 // Android in them, and the module that holds them is where that is enforced.
 // If a class here ever needs a Context or a Resources, it is in the wrong module.
 plugins {

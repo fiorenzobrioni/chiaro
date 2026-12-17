@@ -38,7 +38,7 @@ import kotlin.math.absoluteValue
 /**
  * Renders a built-in [Alert] as a system notification, in Chiaro's idiom: a short
  * localized title naming the place, and a body that is a sentence — the condition in
- * words, the hour, the number. tweather rendered the same alerts as JSON because its
+ * words, the hour, the number. The earlier app rendered the same alerts as JSON because its
  * reader lives in a code editor; this reader does not, so nothing here looks like a
  * file (the reskin's whole point).
  *
@@ -47,7 +47,7 @@ import kotlin.math.absoluteValue
  * gave back exactly what it already said). Collapsed is that sentence, because the
  * system gives it one line and cuts the rest. Expanded keeps it as the headline and
  * puts the rest of the story under it, one fact per line, each with what to do about
- * it — the details grid's own rule (DESIGN §1.2). tweather folds and unfolds a JSON
+ * it — the details grid's own rule (DESIGN §1.2). The earlier app folds and unfolds a JSON
  * node in the same place; this is the same idea in this product's register.
  *
  * Nothing in the expanded body is invented: the window comes from [AlertDetails] and

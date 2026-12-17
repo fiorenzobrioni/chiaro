@@ -19,7 +19,7 @@ import com.callbackdev.chiaro.domain.sky.SkyJobShape
  * facts that make it worth going outside for — the zodiacal light, why the earliest
  * sunset is not the shortest day, why a gibbous moon ruins a galaxy.
  *
- * Ported from tweather's `man 7 <job>` pages (its Fase 23), which is where the prose
+ * Ported from the earlier app's `man 7 <job>` pages (its Fase 23), which is where the prose
  * was written; the register is not. Every sentence that spoke about a crontab line, a
  * job or a file says event, entry, app and place here, because this edition has none
  * of those words on screen and a page that mentions one would be the fork showing

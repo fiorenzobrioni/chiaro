@@ -8,7 +8,7 @@ import java.time.ZoneId
 import kotlin.math.abs
 
 /**
- * **Reading this package's comments.** The engines came from another app (`UPSTREAM.md`) and
+ * **Reading this package's comments.** The engines came from another app and
  * their comments still speak of its screen and its documents: `sky.crontab` and «the file»
  * are that app's list of moments (here the Sky tab), `VISION_SKY.md` its design document,
  * and «upstream Fase 16b» to «16f», 19, 27 and 28 its phases. Chiaro's own Fase 16 (10 to 12

@@ -1592,6 +1592,6 @@ and built the same day (`PLANNING.md`, «Fase 17 — Il motore dopo la review es
 and «17.4»). The possible showers were measured and built on 6 Dec 2026 (`PLANNING.md`, «I
 rovesci possibili»), from a signal seen the day before against the METARs. The morning's frost was measured and built in the Fase 19 (`PLANNING.md`, «Il
 parabrezza no, la brina sì: la Fase 19» and the sections after it, 1–2 Dec 2026), born of a
-proposal for a windscreen widget that did not ship. The day's rules were inherited from tweather's
+proposal for a windscreen widget that did not ship. The day's rules were inherited from the earlier app's
 phases 13b, 13c and 26 and refined on 24 Sep 2026 (`04-verso-1.1.0.md`, «La soglia del
 maltempo», «Neve a 0%»). The index of every archived section is `docs/planning/README.md`.

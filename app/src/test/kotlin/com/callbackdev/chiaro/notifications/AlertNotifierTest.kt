@@ -558,7 +558,7 @@ class AlertNotifierTest {
     @Test
     fun `the provider's English descriptions never reach the notification`() {
         post(evening())
-        // `WeatherCondition.description` is tweather's JSON vocabulary, not Chiaro's:
+        // `WeatherCondition.description` is the earlier app's JSON vocabulary, not Chiaro's:
         // the screen says "Overcast" because a string resource does, and "☁️" is an
         // emoji, which is never iconography here (CLAUDE.md).
         assertFalse(expanded(), expanded().contains("☁️"))

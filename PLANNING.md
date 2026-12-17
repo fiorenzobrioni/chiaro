@@ -2,7 +2,7 @@
 
 Il registro del lavoro: **ogni decisione e ogni deviazione si annotano con il motivo**
 (regola della serie). Il perimetro del prodotto sta in `VISION.md`, il sistema di design in
-`DESIGN.md`, la storia del core in `UPSTREAM.md`.
+`DESIGN.md`.
 
 Quel che **non** si annota, dal 21 set 2026 su richiesta del committente: le valutazioni
 finite con «non si fa niente». Una strada scartata prima di imboccarla non è una deviazione
@@ -1128,3 +1128,26 @@ macchina con il repository. Niente viene committato da lì, come prima.
 14 immagini non toccate escono identiche al byte a quelle committate. Le due nuove sono state
 guardate. **Non verificato**: il workflow con `record`, che si può lanciare a mano solo quando è
 su `main`.
+
+## L'app d'origine non è più chiamata per nome (committente, 17 dic 2026)
+
+**Chiesto.** L'app da cui Chiaro è nato e due sorelle della serie sono progetti annullati, i
+loro repository cancellati: i riferimenti rimasti nei repository vivi vanno tolti, e con loro il
+file che legava Chiaro al suo upstream, perché i due progetti non si sincronizzano più. Sulla
+profondità, chiesta prima di cominciare: tutti i file vivi, gli archivi no.
+
+**Fatto.** Tolti `UPSTREAM.md` (il registro di dove veniva `:core`, già congelato il 23 set 2026)
+e i due script `tools/seed_core.py` e `tools/seed_edits.py`, che giravano solo contro un checkout
+dell'app d'origine. Nei file vivi (`CLAUDE.md`, `README.md`, `VISION.md`, `DESIGN.md`,
+`docs/STATES.md`, questo file, i commenti del codice e dei file di build) l'app d'origine non ha
+più il suo nome: è «the earlier app», e i link al suo repository non ci sono più. VISION §7.3 dice
+che non esiste più; la riga sullo stile del README (`CLAUDE.md`) nomina la famiglia e non le due
+sorelle. Nessuna riga di codice cambia: commenti e documenti.
+
+**Non toccati, di proposito.** Gli archivi congelati (`docs/planning/NN-*.md`, con il loro
+indice) e `docs/CHANGELOG-1.0.0.md` raccontano com'è andata e non si modificano: lì il nome
+resta, e chi cerca la storia del core la trova nell'archivio della Fase 0 e nella storia di git
+(`UPSTREAM.md` fino a questo commit).
+
+**Verificato.** Una ricerca dei tre nomi e di `UPSTREAM.md` nei file tracciati, fuori dagli
+archivi, non trova più nulla. La CI al push, perché i commenti toccano file compilati.

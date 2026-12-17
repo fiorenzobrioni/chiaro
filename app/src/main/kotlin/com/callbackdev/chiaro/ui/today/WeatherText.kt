@@ -18,7 +18,7 @@ import com.callbackdev.chiaro.domain.model.WeatherCondition
  * The WMO vocabulary and the meaning lines, as string resources — which is the whole
  * localization architecture of this app: everything on screen is prose or data, so
  * everything on screen is a resource (VISION §8). The domain carries no words of its
- * own for a condition since 24 set 2026 — tweather's English descriptions went — only
+ * own for a condition since 24 set 2026 — the earlier app's English descriptions went — only
  * the code and the [ConditionWord] group it belongs to.
  *
  * The meaning bands are the product's editorial voice (DESIGN §1.2): every band is an

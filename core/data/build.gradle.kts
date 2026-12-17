@@ -1,5 +1,5 @@
 // Android library: the Open-Meteo client, the mapper, the Room history and the
-// DataStore stores, inherited from tweather. Everything user-visible stays out.
+// DataStore stores, inherited from the earlier app. Everything user-visible stays out.
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.serialization)
