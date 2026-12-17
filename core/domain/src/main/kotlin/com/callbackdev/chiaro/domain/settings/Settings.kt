@@ -3,7 +3,7 @@ package com.callbackdev.chiaro.domain.settings
 /**
  * The preferences the ENGINES read, and only those.
  *
- * They lived in tweather's `SettingsStore` next to the DataStore keys, which made
+ * They lived in the earlier app's `SettingsStore` next to the DataStore keys, which made
  * the domain import the data layer to evaluate a rule ([com.callbackdev.chiaro.domain
  * .rules.RuleVariables] renders a threshold in the reader's units, so it needs to know
  * them). Chiaro splits the two: the values that decide an engine's answer live here,

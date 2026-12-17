@@ -63,7 +63,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 /**
  * The periodic job against an unreachable provider: what it does when there is
  * nothing to sync for, what keeps it alive, and what a failed fetch leaves behind.
- * Ported from tweather's `WeatherSyncWorkerTest` on 9 set 2026 (`UPSTREAM.md`); the
+ * Ported from the earlier app's `WeatherSyncWorkerTest` on 9 set 2026; the
  * widget and the notifiers arrive through [SyncDependencies] here, so they are fakes
  * rather than a placed widget, and the last test is this app's own — the widget repaint
  * that lets the stale marker appear. Since 15.11 (29 Oct 2026) the job also reads the rules

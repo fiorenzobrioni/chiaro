@@ -38,8 +38,8 @@ import org.robolectric.shadows.ShadowAlarmManager
  * The alarm half of the sky reminders (Fase 5): what gets armed, how, and what
  * happens when the module is off. The decisions live in
  * [com.callbackdev.chiaro.domain.sky.SkyReminderPlanner] and are tested there; this
- * is the plumbing. Ported from tweather's `SkyAlarmSchedulerTest` on 9 set 2026
- * (`UPSTREAM.md`): the scheduler is a near-verbatim copy, so its guard is too.
+ * is the plumbing. Ported from the earlier app's `SkyAlarmSchedulerTest` on 9 set 2026:
+ * the scheduler is a near-verbatim copy, so its guard is too.
  *
  * **On a bare [Application], and that is the whole isolation of this class**
  * (22 set 2026, after it failed ~2 times in 30 runs with «nothing was armed»).

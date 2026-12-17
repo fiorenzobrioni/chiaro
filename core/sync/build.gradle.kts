@@ -63,7 +63,7 @@ dependencies {
     implementation(libs.androidx.work.runtime)
 
     testImplementation(libs.junit)
-    // WeatherSyncWorkerTest (9 set 2026, ported from tweather): the worker runs on
+    // WeatherSyncWorkerTest (9 set 2026, ported from the earlier app): the worker runs on
     // Robolectric against the real repository pointed at an unreachable host, so the
     // test builds that repository itself — the data layer's libraries, test-only here.
     testImplementation(libs.robolectric)

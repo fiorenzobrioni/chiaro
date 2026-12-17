@@ -74,7 +74,7 @@ data class Location(
 /**
  * A condition is its WMO code and nothing else (24 set 2026).
  *
- * It used to carry tweather's English description and an emoji beside the code —
+ * It used to carry the earlier app's English description and an emoji beside the code —
  * `"Partly Cloudy ⛅"` — which no screen of this app ever showed (`WeatherText` picks
  * the word, `ChiaroIcons` the drawing) but which the history snapshots stored and
  * compared. Everything a reader or an engine needs is read off the code through
@@ -453,7 +453,7 @@ data class DailyForecast(
      * sentence [precipPct] carries, for the same reason, about the field beside it in
      * the same block.
      *
-     * It used to travel with a `uvDescription` label. That was tweather's JSON
+     * It used to travel with a `uvDescription` label. That was the earlier app's JSON
      * vocabulary — English, never localized, and read by nothing in this app but the
      * test that asserted the mapper had written it, the way `WeatherCondition.description`
      * is (see `WeatherText`'s own note). A nullable index forced the question of what

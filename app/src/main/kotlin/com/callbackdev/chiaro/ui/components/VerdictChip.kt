@@ -24,7 +24,7 @@ import com.callbackdev.chiaro.ui.theme.forText
 import com.callbackdev.chiaro.ui.theme.tabular
 
 /** The four answers the sky can give. The UI's own enum, not the domain's: the domain
- * ships English words (`pass`, `unstable`) because tweather printed them as code, and
+ * ships English words (`pass`, `unstable`) because the earlier app printed them as code, and
  * in Chiaro every one of them is a localized sentence fragment. */
 enum class VerdictKind { PASS, UNSTABLE, FAIL, UNKNOWN }
 

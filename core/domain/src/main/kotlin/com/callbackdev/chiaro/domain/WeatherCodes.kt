@@ -8,7 +8,7 @@ import com.callbackdev.chiaro.domain.model.PollenLevel
  * decided from them. The wind's compass point lived here until 17 nov 2026: computed for
  * every report and printed by no screen, which draw the direction from its degrees.
  *
- * This object used to be tweather's label table — English descriptions with an emoji,
+ * This object used to be the earlier app's label table — English descriptions with an emoji,
  * `"Moderate ☀️"` for a UV index, `"Good ⚪"` for an air quality — none of which ever
  * reached a screen of this app: every surface localizes through `WeatherText`.
  */

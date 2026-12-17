@@ -1,4 +1,4 @@
-# Inherited from tweather (see UPSTREAM.md). The Compose BOM now carries the whole
+# Inherited from the earlier app. The Compose BOM now carries the whole
 # UI rather than a hand-rolled editor kit; everything else is the same graph, because
 # it is the same data layer talking to the same provider.
 [versions]

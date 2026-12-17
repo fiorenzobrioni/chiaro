@@ -238,7 +238,6 @@ chiaro/
 | [PLANNING.md](./PLANNING.md) | the live plan: the state, what is open, and the current log of decisions with their reasons |
 | [docs/STATES.md](./docs/STATES.md) | what an hour, a quarter and a day are: the state engine's rules, each threshold with its reason and measurement |
 | [docs/planning](./docs/planning/README.md) | the closed periods of that log, frozen, with an index of every section |
-| [UPSTREAM.md](./UPSTREAM.md) | history: where the engines came from, frozen since Chiaro became independent |
 | [CHANGELOG.md](./CHANGELOG.md) | what shipped, per version; a section is written before its tag |
 | [CLAUDE.md](./CLAUDE.md) | the operating rules for AI-assisted development in this repo |
 

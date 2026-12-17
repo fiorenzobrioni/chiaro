@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.first
 
 /**
  * Desired-state reconciliation for the single periodic background job (Fase 6),
- * inherited from tweather with its battery choices intact: no flex window (default =
+ * inherited from the earlier app with its battery choices intact: no flex window (default =
  * whole period = maximum OS batching freedom), only a CONNECTED constraint, no
  * battery-not-low (it would suppress severe alerts exactly when they matter; flip
  * here if ever reconsidered), backoff only for the no-network edge. Survives reboots

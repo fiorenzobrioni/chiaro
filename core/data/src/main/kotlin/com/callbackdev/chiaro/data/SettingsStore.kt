@@ -151,7 +151,7 @@ data class AppSettings(
  * "how fresh should the weather be" is one question, not two). */
 val UpdateFrequencies = listOf(15, 30, 60, 120)
 
-/** 60: right default for a polling interval (decision inherited from tweather). */
+/** 60: right default for a polling interval (decision inherited from the earlier app). */
 const val DefaultUpdateFrequencyMin = 60
 
 /** App settings persisted as DataStore preferences. */

@@ -9,16 +9,16 @@ this repository.
 a general audience: a computed sky as the hero, one sentence before any number, an agenda
 of the day's sun and sky with a verdict, and alerts the reader writes themselves. Free, no account, no ads, no API key.
 
-It was born as the **daylight edition of [tweather](https://github.com/fiorenzobrioni/tweather)**:
-its data layer, alert engine, rules engine and astronomy engine, with the code-editor UI
-replaced. **Since 23 set 2026 it is an independent product**: Chiaro no longer tracks
-tweather, which follows its own road. The core is Chiaro's own — a fix is made here, for
-this app, and is not carried back or kept in step.
+It was born as the **daylight edition of an earlier weather app** by the same developer, one
+drawn as a code editor: its data layer, alert engine, rules engine and astronomy engine, with
+the code-editor UI replaced. **Since 23 set 2026 it is an independent product**, and since
+17 dic 2026 that app no longer exists: the documents and the comments call it «the earlier
+app», never by name. The core is Chiaro's own — a fix is made here, for this app.
 
 Source of truth:
 
 - `VISION.md` — the product: positioning against the store field (§2), identity (§3),
-  design language (§4), every screen (§5), the parity map with tweather it started from
+  design language (§4), every screen (§5), the parity map with the earlier app it started from
   (§6), the module split (§7), the roadmap (§10), the decisions still open (§12).
 - `DESIGN.md` — the design system: color (generated, plus the semantic tokens Material
   has no slot for), the sky canvas, the daylight ribbon, type, shape, motion, the
@@ -41,8 +41,6 @@ Source of truth:
 - `docs/STATES.md` — what an hour, a quarter and a day *are*: the state engine's rules in
   order, every threshold with its reason and measurement. Living: kept in step with
   `WeatherStateEngine` and the day's code.
-- `UPSTREAM.md` — **history, frozen on 23 set 2026**: where `:core` came from and how it
-  drifted until the split. Read it for context; do not keep it up to date.
 
 ## Build and commands
 
@@ -220,8 +218,8 @@ ordinary run rewrites an image. Standing rules (committente, 25 set 2026):
 
 **No em dashes (`—`) or en dashes (`–`) in the root `README.md`.** Rewrite the sentence
 rather than swapping in a hyphen: use a colon when the clause explains, a full stop when
-the thoughts are separate, parentheses for an aside. Same house style as tweather, tsteps
-and thabit, deliberately scoped to that one file: every other file keeps normal
+the thoughts are separate, parentheses for an aside. Same house style as the
+family's, deliberately scoped to that one file: every other file keeps normal
 punctuation.
 
 ## The family
@@ -275,7 +273,7 @@ says why a value is what it is, not which sister has it too.
   December, ahead in the Po valley and elsewhere. The visibility tile follows the same state
   (drawn only in fog, never «haze» from a number the mist measurement found wrong 78% of the
   time, STATES §10), with the kilometres only where they are a fog's.
-- **Reading the provider's `weather_code`** (inherited from tweather's Fase 13b/13c,
+- **Reading the provider's `weather_code`** (inherited from the earlier app's Fase 13b/13c,
   re-measured 6 Sep 2026 over 23 cities and 3 864 hours; now rules 1–2 of the engine and
   the day's label on its states): the day's code comes from the day's own hours, and
   precipitation must be material before it labels the day (≥ 1 mm or ≥ 3 hours, hazard
@@ -344,7 +342,7 @@ says why a value is what it is, not which sister has it too.
   only from the CAP's `awareness_level` and `awareness_type` numbers, never from the Atom's
   prose. One look an hour at most, in the shared job, and only with a place in Italy
   (`PLANNING.md`, «Fase 20»; DESIGN §8.13b).
-- **The engines are tested, and they are Chiaro's.** They came from tweather and have been
+- **The engines are tested, and they are Chiaro's.** They came from the earlier app and have been
   this app's own since 23 set 2026: change them here, with their tests, for what Chiaro
   needs. There is no upstream to keep in step with and no shared core to extract.
 - **The provider is a moving target** (27 Oct 2026). Open-Meteo changes feeds and the

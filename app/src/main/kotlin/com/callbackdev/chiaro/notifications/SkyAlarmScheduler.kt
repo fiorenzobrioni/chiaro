@@ -17,7 +17,7 @@ import java.time.Instant
 import kotlinx.coroutines.flow.first
 
 /**
- * Arms the next sky reminder (Fase 5). Inherited from tweather nearly verbatim,
+ * Arms the next sky reminder (Fase 5). Inherited from the earlier app nearly verbatim,
  * because the reasoning is the product's:
  *
  * **Deliberately inexact.** `setAndAllowWhileIdle`, never `setExact*`, never

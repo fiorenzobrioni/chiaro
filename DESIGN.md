@@ -24,7 +24,7 @@ holds it. Nothing is "roughly amber".
 
 The t-series' hard rule, in a UI with no text to say it. Its four visual forms:
 
-| Situation | tweather said | Chiaro shows |
+| Situation | The earlier app said | Chiaro shows |
 |---|---|---|
 | data older than the interval | `# stale` | a freshness chip with the real age, in the warning role, tappable to retry |
 | the provider has no data for here | the key is absent | the card is not drawn; the details sheet names what is unavailable and why |
@@ -197,7 +197,7 @@ other keeps under a tenth**: the ink collapses on paper, the container collapses
 dark, and orange↔red is the weak pair either way. So a level is **a word and a glyph
 before it is a colour**, exactly as a verdict is (§8.7) — the banner of §8.13 never says
 "orange" in orange alone, and `PaletteContrastTest` asserts the collapse rather than
-hoping for it. (The `unstable`↔`fail` figure above comes from tweather's own validator on
+hoping for it. (The `unstable`↔`fail` figure above comes from the earlier app's own validator on
 its own scale; it is not comparable with this table, and the two are kept apart on
 purpose.)
 
@@ -3663,7 +3663,7 @@ and the rail (§8.12) and is the night's in both themes, as the hero is.
 
 **8.9 RuleSentence** — the alert builder as a sentence of tappable chips: *Notify me when*
 `[rain, next 6 h]` *is* `[above]` `[70%]`. Every chip opens a picker; no free-text field
-for a value with a range, which is how tweather's "a syntax error is not writable" property
+for a value with a range, which is how the earlier app's "a syntax error is not writable" property
 survives into a UI with no syntax. The one free-text field with a rule is the name, and a
 name is one rule's (15.4, 28 Oct 2026): typed while another rule has it (case and the blanks
 around aside), the field turns to its error state with «Un altro avviso ha già questo nome.»

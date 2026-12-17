@@ -1,16 +1,17 @@
 # VISION.md — Chiaro
 
 > **The weather app that tells you what to do about it.**
-> The same engine as tweather, with the code editor taken off.
+> The same engine as the app it came from, with the code editor taken off.
 
-Chiaro is the **daylight edition** of [tweather](https://github.com/fiorenzobrioni/tweather): the same
+Chiaro is the **daylight edition** of an earlier weather app drawn as a code editor («the earlier
+app» in this document; it no longer exists, §7.3): the same
 data layer, the same astronomy engine, the same rules engine, the same honesty — rendered for
-somebody who has never opened a terminal. tweather is furniture for developers and was built that
+somebody who has never opened a terminal. The earlier app is furniture for developers and was built that
 way on purpose; Chiaro is the same product for everybody else.
 
 It is not a replacement and not a rewrite. The two apps ship side by side, from the same developer
-account, sharing a verified core (§7). tweather keeps its audience; Chiaro goes after the one
-tweather deliberately excluded.
+account, sharing a verified core (§7). The earlier app keeps its audience; Chiaro goes after the one
+the earlier app deliberately excluded.
 
 This document fixes the premise (§1), the positioning (§2), the product identity (§3), the design
 language (§4), the screens (§5), the parity map (§6), the architecture and what is reused (§7),
@@ -23,7 +24,7 @@ decisions still open (§12).
 
 ### 1.1 Two editions, one engine
 
-Everything below the UI in tweather is domain logic with no opinion about looking like a code
+Everything below the UI in the earlier app is domain logic with no opinion about looking like a code
 editor: an Open-Meteo client, a mapper, a Room history, a WorkManager sync job, a WMO code table,
 an alert engine, a rules engine, and a full solar/lunar ephemeris. That is roughly two thirds of
 the codebase and effectively all of the tests. Chiaro takes it as it stands and puts a Material 3
@@ -40,7 +41,7 @@ The skin is thrown away. The soul is not, because the soul was never the monospa
 - **The file must not lie** becomes **the screen must not lie**. Missing data is absent, not zeroed.
   Stale data says how old it is instead of posing as current. Estimates are labeled. A number is
   never invented to fill a layout.
-- **A verdict always ships with its arithmetic.** tweather prints `~ unstable  cloud 61%`; Chiaro
+- **A verdict always ships with its arithmetic.** The earlier app prints `~ unstable  cloud 61%`; Chiaro
   prints a chip that says *So-so* with *61% cloud* next to it. The evidence travels with the
   judgement, always.
 - **Battery is a feature.** One shared periodic job, no polling, no foreground services, no
@@ -57,7 +58,7 @@ The skin is thrown away. The soul is not, because the soul was never the monospa
 - The fixed dark palette. Chiaro follows the system by default and supports dynamic color; the
   reader can force either mode (§4).
 - Emoji as iconography (§4.5).
-- Jargon of every kind. Not "translated jargon" — **absent** jargon. Where tweather taught the
+- Jargon of every kind. Not "translated jargon" — **absent** jargon. Where the earlier app taught the
   reader a borrowed word and glossed it in `HELP.md`, Chiaro simply never borrows it.
 - The dot-notation vocabulary (`golden_hour.pm`, `next_6h.precip_chance_max`). It stays in the code
   as identifiers and never reaches a screen.
@@ -90,7 +91,7 @@ them, and that the enthusiast apps will not do, because their audience is not th
    the moon, the meteor peaks — each with *will the sky allow it* answered from the same hourly
    cloud and precipitation forecast the app already downloads, and the number that decided it
    printed beside the answer. The engine exists and is tested; this is presentation work.
-2. **Memory of the forecast.** tweather already stores every fetch as a snapshot and diffs the next
+2. **Memory of the forecast.** The earlier app already stores every fetch as a snapshot and diffs the next
    days against the previous fetch. Nobody in the mainstream tells a user that Saturday's forecast
    *changed*: rain 70% → 30% is more actionable than either number alone. From 14 ott 2026 this was
    a section of Today, "What changed" (§5.2.6), and no longer a screen of its own: the Journal that
@@ -129,7 +130,7 @@ accounts and tracking, that works offline with the last data it managed to fetch
 - Not an astronomy app. The sky section plans the naked-eye sky; seeing, transparency, Bortle
   ratings and telescope talk stay out.
 - Not a dashboard for enthusiasts. Every advanced number is one tap deeper than the answer.
-- Not a re-theme of tweather. A person who used both should recognize the honesty and nothing else.
+- Not a re-theme of the earlier app. A person who used both should recognize the honesty and nothing else.
 
 ### 3.3 Product principles
 
@@ -159,7 +160,7 @@ accounts and tracking, that works offline with the last data it managed to fetch
    line with "frost tonight" (12 Dec 2026), never over the fog, the wind or tomorrow's umbrella.
 3. **Every number says what to do with it.** UV 7 is not a number, it is "burns in about 25 minutes,
    wear something". AQI 112 is "fine for a walk, not for a run". This is the mainstream inversion of
-   the series' evidence rule: tweather ships the arithmetic with the verdict, Chiaro ships the
+   the series' evidence rule: the earlier app ships the arithmetic with the verdict, Chiaro ships the
    verdict with the arithmetic.
 4. **The screen must not lie** (§1.2), including about itself: a section with no data is not drawn.
 5. **Depth is optional, never mandatory.** Three levels: the sentence, the card, the detail sheet.
@@ -214,7 +215,7 @@ under a full moon it is not black.
 
 This is a differentiator precisely because it is not decoration: it is the same ephemeris that
 drives the sky section, so the canvas cannot disagree with the data below it (there is a test for
-that in tweather already — one engine, one sunrise). Competitors animate a generic loop; Chiaro
+that in the earlier app already — one engine, one sunrise). Competitors animate a generic loop; Chiaro
 paints the sky it just described.
 
 The canvas draws more than the gradient since 15 ott 2026 (DESIGN §3.5, §3.9): one shader paints
@@ -252,7 +253,7 @@ canvas' own colors hour by hour, with the wet hours marked under it: each day of
 
 ### 4.5 Iconography (the emoji have to go)
 
-tweather renders weather as Unicode emoji inside the JSON, which was right there and is wrong here:
+The earlier app renders weather as Unicode emoji inside the JSON, which was right there and is wrong here:
 emoji are rendered by the system font, differ per device and per OEM, cannot be tinted, and read as
 cheap in a designed layout. Chiaro needs a **vector icon family**: one weight, two tones, animated
 for four or five states (rain, snow, wind, sun, moon), covering the full WMO code table plus the
@@ -563,10 +564,10 @@ The differentiator with the most engineering already behind it.
   from my moments» — or «add» on a row of the calendar for everybody — because most of what the
   agenda shows the reader never picked, and "what is that" arrives on the row; and the index,
   from the Sky screen and from the guide in Settings, for a reader who came to understand rather
-  than to subscribe. The prose is ported from tweather's manual pages; the dotted names it was written
+  than to subscribe. The prose is ported from the earlier app's manual pages; the dotted names it was written
   around are not.
 - **Reminders**: 15/30/60 minutes before, per moment, plus a default; inexact alarms, exactly as in
-  tweather. A reminder for an event the sky will ruin is off by default.
+  the earlier app. A reminder for an event the sky will ruin is off by default.
 
 Everything on this screen speaks words: `golden_hour.pm` is "Golden hour, evening", and the dot
 notation never appears.
@@ -641,7 +642,7 @@ Three groups, one screen (the first arrived with §12.8, 9 set 2026; the screen 
   - **The builder** is a sentence with three tappable chips: *Notify me when* **[rain, next 6 h]**
     *is* **[above]** **[70%]**, plus up to two more conditions (three in all since 26 set 2026:
     a range is two) and the message. Pickers, never a text field for a value that has a range:
-    the property tweather bought with token-by-token editing — a syntax error cannot be
+    the property the earlier app bought with token-by-token editing — a syntax error cannot be
     written — is kept, and it costs nothing in a chip UI. **A name is one rule's** (15.4,
     28 Oct 2026): the name field says so while a name another rule has is typed, and on closing
     the rule keeps the name it had; an idea added twice is numbered («Bici 2»). The name is the
@@ -708,7 +709,7 @@ moment observed and failed update, a heat strip of how the week's forecast had d
 how the forecast did on the days already over. It was removed on the committente's call, with every
 table and column only it read (`PLANNING.md`, «Via il Diario»).
 
-The honest reason: it was the tweather `git log` read as prose, an answer to a question the general
+The honest reason: it was the earlier app's `git log` read as prose, an answer to a question the general
 audience of this product does not ask — a weather app is opened for what is coming, for seconds — and
 its one piece that does answer one, "Saturday improved: rain 70% → 30%", already lived on Today
 (§5.2.6), where it stayed until 23 nov 2026, when it was removed too. The forecast check was the weakest of it: three days of evidence at most,
@@ -764,7 +765,7 @@ they have a page of their own, two pages on. «Iniziamo» moves on. It is not st
 reopened after the process died starts from it again, and costs a tap.
 
 Then the place, one page and two answers: use my location, or search for a place. Skipping
-(«Più tardi») is allowed and lands on a real "no place yet" state, exactly as tweather's
+(«Più tardi») is allowed and lands on a real "no place yet" state, exactly as the earlier app's
 `ActiveSource.None`. No carousel, no account, no permission asked before the sentence explaining
 why it is asked.
 
@@ -1021,9 +1022,9 @@ yellow level stays on Today and Alerts.
 
 ## 6. Parity map
 
-Nothing in tweather is dropped. Everything moves to the surface that fits a Material product.
+Nothing in the earlier app is dropped. Everything moves to the surface that fits a Material product.
 
-| tweather | Chiaro |
+| The earlier app | Chiaro |
 |---|---|
 | `weather_data.json` (current, air quality, pollen, astronomical, hourly, daily, system info) | **Today**: canvas, next hours, week, details grid |
 | `README.md` tab (human summary, `## Status`) | **The headline sentence** + the "rest of the day" timeline |
@@ -1033,10 +1034,10 @@ Nothing in tweather is dropped. Everything moves to the surface that fits a Mate
 | `alerts.rules` (user rules, dry run, master switch) | **Alerts → Yours**: templates + chip builder + preview |
 | built-in alert toggles | **Alerts → Ready-made** |
 | `history.diff` + `forecast.diff` + `sky_runs.log` + fired-rule check lines | **Journal** until 14 ott 2026; then Today's "What changed" (removed 23 nov 2026) and Alerts' «last fired», which remains |
-| `HELP.md` + `$ tweather init` | **Guide** + first run |
-| widget (`tweather --now`, terminal tiers) | **Widgets** (Now / Today / In words / Sky / the window) |
+| `HELP.md` + its `init` command | **Guide** + first run |
+| widget (its `--now` line, terminal tiers) | **Widgets** (Now / Today / In words / Sky / the window) |
 | theme profiles Obsidian/Dracula/Monokai | dynamic color + curated palette, light and dark |
-| — (nothing: tweather reads no official feed) | **Official warnings** — Protezione Civile in Italy (Fase 11), MeteoAlarm elsewhere (Fase 12); the one feature that is Chiaro's before it is the series' (§12.8) |
+| — (nothing: the earlier app reads no official feed) | **Official warnings** — Protezione Civile in Italy (Fase 11), MeteoAlarm elsewhere (Fase 12); the one feature that is Chiaro's before it is the series' (§12.8) |
 
 ---
 
@@ -1095,8 +1096,8 @@ the whole argument for this project.
 
 Three options were considered:
 
-1. **Copy at fork.** The series' own precedent (tsteps and thabit copy the editor kit from tweather
-   and never link it). Zero infrastructure, immediate, and it means a provider change has to be
+1. **Copy at fork.** The series' own precedent (two sister apps copied the editor kit from the earlier app
+   and never linked it). Zero infrastructure, immediate, and it means a provider change has to be
    fixed twice.
 2. **Extract `weather-core` into its own repo**, consumed by both apps via git subtree or a
    published artifact. Correct, and it puts a release process between the developer and a one-line
@@ -1105,16 +1106,17 @@ Three options were considered:
    products look like one on GitHub, which they are not.
 
 **Decision: option 1 now, option 2 when it bites twice.** Chiaro is seeded by copying the core, and
-`UPSTREAM.md` records the exact tweather commit each core file came from. The first time the same
+a ledger records the exact commit each core file came from. The first time the same
 bug has to be fixed in both repos, the ledger is what makes the extraction a mechanical afternoon
 rather than an archaeology project. The `:core:*` modules exist from day one for exactly that reason:
 the extraction must never require moving code between packages.
 
-**Superseded on 23 set 2026 (committente): the pairing is over.** tweather follows its own road
-(and is paused); Chiaro's `:core` is its own. Fixes are made here and are not carried back, the
-ledger in `UPSTREAM.md` is frozen as history, and option 2 is off the table: there is no second
-consumer to share a core with. Where this document compares Chiaro with tweather (§1, §6), it is
-describing where Chiaro came from, not a sibling it has to stay in step with.
+**Superseded on 23 set 2026 (committente): the pairing is over.** Chiaro's `:core` is its own:
+fixes are made here, and option 2 is off the table, there being no second consumer to share a
+core with. **On 17 dic 2026 (committente) the earlier app no longer exists**: its repository is
+gone, the ledger went with it, and this document no longer names it. Where it compares Chiaro
+with the earlier app (§1, §6), it is describing where Chiaro came from, not a sibling it has to
+stay in step with.
 
 ### 7.4 Engineering rules kept
 
@@ -1131,7 +1133,7 @@ as the rest of the series.
 
 Italian and English through the system per-app language picker, as the series.
 
-The three-register rule (code / data / prose) that tweather spent a whole phase on **does not
+The three-register rule (code / data / prose) that the earlier app spent a whole phase on **does not
 survive, because its problem does not exist here**: there is no code register on screen. No keys, no
 filenames, no `$` commands, no git chrome. Everything Chiaro renders is prose or data, and therefore
 **everything Chiaro renders is localized**, with no exceptions to guard and no reflection test to
@@ -1188,8 +1190,8 @@ civil-protection instruction is a sentence nobody signed.
 
 ## 10. Roadmap
 
-**Fase 0** — Repo, CI, signing, version catalog, `:core:*` seeded from tweather with the refactors
-of §7.2, `UPSTREAM.md`, the whole inherited test suite green.
+**Fase 0** — Repo, CI, signing, version catalog, `:core:*` seeded from the earlier app with the refactors
+of §7.2, the whole inherited test suite green.
 **Fase 1** — `DESIGN.md`: color (dynamic + fallback), type, shape, motion, the canvas spec, the
 ribbon spec, the icon decision. Compose theme and the component kit.
 **Fase 2** — Today: canvas, headline sentence, next hours, week, details grid.
@@ -1220,7 +1222,7 @@ after v1.0.0 (§12.8).
 
 ## 11. Success criteria
 
-The first release succeeds if a person who has never heard of tweather can install Chiaro, add their
+The first release succeeds if a person who has never heard of the earlier app can install Chiaro, add their
 city in one screen, and:
 
 - get an answer to "do I need a jacket" before they have finished reading the screen;
@@ -1271,7 +1273,7 @@ The first is settled and recorded here with its reason, as the series does. The 
    «Le misure») so the decision, when it comes, starts from facts.
 6. **Monetization.** Free with no ads is assumed. If that ever changes, the honest form is a paid
    version, never an ad slot or a subscription wall in front of data that is free upstream.
-7. **Whether the two editions cross-link** on the store, and how much of tweather's story to tell on
+7. **Whether the two editions cross-link** on the store, and how much of the earlier app's story to tell on
    Chiaro's listing.
 8. **Official warnings — decided 9 set 2026: yes, in two layers, the Protezione Civile first.**
    Open-Meteo has no warnings and its maintainer has said he has no plans for them; the WMO's

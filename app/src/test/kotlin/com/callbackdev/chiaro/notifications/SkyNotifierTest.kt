@@ -21,8 +21,8 @@ import org.robolectric.annotation.Config
 /**
  * The reminder's two bodies (Fase 6b): collapsed, the lead and the verdict share one
  * line; expanded, they take a line each and the catalog's own sentence on what the
- * moment IS comes last. The structure is tweather's `SkyNotifierTest` (ported 9 set
- * 2026, `UPSTREAM.md`); the words are this app's, and so is the last test — the
+ * moment IS comes last. The structure is the earlier app's `SkyNotifierTest` (ported 9 set
+ * 2026); the words are this app's, and so is the last test — the
  * dotted job ids are code and never reach a screen here, a notification included.
  *
  * The clock is asserted by shape, not by value: `SkyNotifier` follows the device's

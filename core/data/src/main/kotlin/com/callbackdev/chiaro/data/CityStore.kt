@@ -183,7 +183,7 @@ class CityStore(
      * Adds (or refreshes) [city] and makes it active — the search flow.
      *
      * A city already in the list is REPLACED, not skipped: the stored record can be
-     * older than the geocoding answer the user just tapped. Inherited fix (tweather,
+     * older than the geocoding answer the user just tapped. Inherited fix (the earlier app,
      * Fase 13f): a Milano searched in Italian kept rendering under its old English
      * record — same GeoNames id as the stored "Milan", so the add was a no-op. Same
      * bug for anyone who switches the phone's language and re-adds a city. Its
@@ -240,7 +240,7 @@ class CityStore(
 
     /**
      * Removes [city] — the last one included. The old guard against removing the
-     * last place existed only because tweather's main screen once could not survive
+     * last place existed only because the earlier app's main screen once could not survive
      * without a subject; here "no place yet" is a state the screen says out loud.
      * Removing the active city activates the first one left, or nothing.
      */

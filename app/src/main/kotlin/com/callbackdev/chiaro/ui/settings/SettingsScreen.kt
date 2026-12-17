@@ -397,7 +397,7 @@ private fun SettingsList(
         item { GroupHeader(stringResource(R.string.settings_privacy)) }
         item { PrivacyCard() }
 
-        // The About block completed against tweather's own (committente, 8 set): who
+        // The About block completed against the earlier app's own (committente, 8 set): who
         // wrote it, what it is licensed as, and what it is built out of. The series
         // ships the same facts on both apps, and the credits are exactly what
         // `licenses/README.md` says travels inside the APK — a bundled font is
