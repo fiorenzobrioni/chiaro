@@ -384,11 +384,17 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
   riaccendere lo schermo.
   Fatto dal committente il 1 dic 2026 (il registro, «I widget che seguono le impostazioni,
   provati sul telefono»).
-- [ ] **La nebbia dei due modelli, dal vivo dopo il 30 novembre** (archivio 15, «La nebbia: due
+- [x] **La nebbia dei due modelli, dal vivo dopo il 30 novembre** (archivio 15, «La nebbia: due
   modelli», 17 nov 2026): la sonda di dicembre (`Probe provider`) che trova vuota la visibilità
   di ICON in Italia, e l'app che non cambia nulla quel giorno; un mattino di nebbia padana in cui
   la pagina dice «Nebbia» dove due modelli la vedono, e il riquadro della visibilità con la
-  parola dove il numero manca o supera il chilometro.
+  parola dove il numero manca o supera il chilometro. Fatto il 20 dic 2026 (il registro, «La
+  nebbia a Cavenago, dopo il 30 novembre»): la sonda del 3 dic e la nebbia vista dal committente;
+  il riquadro resta nella casella che segue.
+- [ ] **Il riquadro della visibilità in una nebbia, dal vivo** (il registro, «La nebbia a
+  Cavenago, dopo il 30 novembre», 20 dic 2026): in un'ora di nebbia il riquadro con i chilometri
+  dove sono di una nebbia (1 km o meno), «prudenza in strada» sotto, e la parola dello stato dove
+  il numero manca o supera il chilometro.
 - [ ] **L'hero nelle ore da 0,1 mm, dal vivo** (archivio 15, «La review del motore, punto 1», 17
   nov 2026): un luogo fuori dal quarto d'ora calcolato (Roma, Napoli, una città fuori
   dall'Europa) in un'ora di pioggia debolissima, con l'hero che dice «Pioviggine» come la cella
@@ -1151,3 +1157,27 @@ resta, e chi cerca la storia del core la trova nell'archivio della Fase 0 e nell
 
 **Verificato.** Una ricerca dei tre nomi e di `UPSTREAM.md` nei file tracciati, fuori dagli
 archivi, non trova più nulla. La CI al push, perché i commenti toccano file compilati.
+
+## La nebbia a Cavenago, dopo il 30 novembre (committente, 20 dic 2026)
+
+**Il caso.** Il committente, oggi, sul posto: l'app dice «Nebbia» a Cavenago di Brianza, e la
+nebbia c'è. Il luogo è quello del falso allarme da cui la regola dei due modelli è nata (archivio
+15, «La nebbia: due modelli», 17 nov 2026) e del primo vero positivo, la sera stessa (archivio 16,
+«La nebbia a Cavenago, vista la sera stessa»); questo è il primo dopo il 30 novembre, il giorno in
+cui DWD ha tolto la visibilità a ICON, ICON-EU e ICON-D2.
+
+**Il 30 novembre, nella sonda.** La sonda del 3 dic 2026 (`tools/measurements/probe-2026-12-03.json`,
+`witness_nulls`) trova la visibilità di ICON-D2 nulla in tutte le ore a Milano, Torino, Trieste,
+Bologna, Firenze e Ancona (il 2 nov era nulla nel 63,7%, oltre il suo orizzonte), e la sentinella
+muta: la regola non la legge, e nessun commit ha toccato `:core:domain` o `:core:data` fra il 28
+nov e il 2 dic. Il giorno è passato senza che l'app cambiasse, com'era deciso.
+
+**Cosa vale e cosa no.** Un giorno, un luogo: un vero positivo, non una misura (la CSI della
+regola resta lo 0,299 dei 26 aeroporti). Non ho letto i voti dei quattro testimoni né l'umidità
+del modello dell'ora: Open-Meteo rifiutava l'indirizzo del container («Daily API request limit
+exceeded», una chiamata, non ripetuta), come il 17 nov. Non so l'ora né cosa diceva il riquadro
+della visibilità.
+
+**La casella** «La nebbia dei due modelli, dal vivo dopo il 30 novembre» si chiude: la sonda e la
+pagina che dice «Nebbia» dove la nebbia c'è, dopo quel giorno. Il riquadro della visibilità, non
+visto, passa a una casella sua in «Aperto».
