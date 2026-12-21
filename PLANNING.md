@@ -394,7 +394,8 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
 - [ ] **Il riquadro della visibilità in una nebbia, dal vivo** (il registro, «La nebbia a
   Cavenago, dopo il 30 novembre», 20 dic 2026): in un'ora di nebbia il riquadro con i chilometri
   dove sono di una nebbia (1 km o meno), «prudenza in strada» sotto, e la parola dello stato dove
-  il numero manca o supera il chilometro.
+  il numero manca o supera il chilometro. La parola è vista dal committente il 21 dic 2026 (il
+  registro, «Il riquadro che dice «Nebbia», e i voti di quella sera»); restano i chilometri.
 - [ ] **L'hero nelle ore da 0,1 mm, dal vivo** (archivio 15, «La review del motore, punto 1», 17
   nov 2026): un luogo fuori dal quarto d'ora calcolato (Roma, Napoli, una città fuori
   dall'Europa) in un'ora di pioggia debolissima, con l'hero che dice «Pioviggine» come la cella
@@ -1181,3 +1182,33 @@ della visibilità.
 **La casella** «La nebbia dei due modelli, dal vivo dopo il 30 novembre» si chiude: la sonda e la
 pagina che dice «Nebbia» dove la nebbia c'è, dopo quel giorno. Il riquadro della visibilità, non
 visto, passa a una casella sua in «Aperto».
+
+## Il riquadro che dice «Nebbia», e i voti di quella sera (committente, 21 dic 2026)
+
+**Il caso.** Il committente, la sera, sul posto: ancora nebbia a Cavenago di Brianza, l'app la
+dice, e il riquadro della visibilità porta la parola «Nebbia» al posto dei chilometri.
+
+**I voti, letti questa volta** (Open-Meteo, una richiesta alle 22:17, la corsa di quel momento, che
+può non essere quella che il telefono aveva in cache):
+
+| Ora | Modello dell'ora (umidità, vento) | DMI | KNMI | UKMO | ECMWF | Voti |
+|---|---|---|---|---|---|---|
+| 18 | 95%, 3 km/h | 2,4 km | 2,4 km | 17,6 km | 10,1 km | 0 |
+| 19 | 98%, 2 km/h | 160 m | 50 km | 15,8 km | 11,5 km | 2 |
+| 20 | 100%, 2 km/h | 120 m | 220 m | 14,0 km | 16,2 km | 3 |
+| 21 | 100%, 2 km/h | 440 m | 1,9 km | 12,2 km | 16,2 km | 2 |
+| 22 | 99%, 3 km/h | 200 m | 620 m | 9,0 km | 16,2 km | 3 |
+| 23 | 98%, 3 km/h | 120 m | 80 m | 8,5 km | 16,0 km | 3 |
+
+La nebbia la vedono i due HARMONIE e l'aria satura del modello dell'ora; ECMWF e UKMO non la
+vedono mai. L'umidità media dei modelli, senza la più alta e la più bassa, è 97% alle 19 e 99%
+alle 22, sopra il 93% della regola.
+
+**Il riquadro ha fatto la cosa giusta.** La visibilità di `best_match` era 16,2 km, la stessa di
+ECMWF in ogni ora letta: dopo il 30 novembre, qui, il numero non manca, viene da un altro modello.
+Senza il tetto del chilometro (`fogTileKm`) il riquadro avrebbe detto «16 km» con «prudenza in
+strada» sotto, davanti a una nebbia vera. Da qui anche che i chilometri, in Italia, si vedranno
+solo in una nebbia che vede anche ECMWF: più di rado della parola.
+
+**Cosa vale e cosa no.** Un altro vero positivo, stesso luogo: non una misura. La casella resta
+aperta per i soli chilometri. Nessuna riga di codice cambia.
