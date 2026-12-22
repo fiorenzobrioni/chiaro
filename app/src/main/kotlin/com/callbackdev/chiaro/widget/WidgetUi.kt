@@ -37,6 +37,7 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
+import androidx.glance.appwidget.LocalAppWidgetOptions
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.semantics.contentDescription
@@ -140,16 +141,6 @@ fun rememberWidgetModel(
         if (revision != loadedAt) value = WidgetData.load(context, appWidgetId)
     }
     return model
-}
-
-/** The plain sky dress for [model] ([skyGradientBitmap]), recomputed only when the sky or the
- * look really moves: a recomposition is not a reason to allocate another bitmap. */
-@Composable
-fun rememberSkyBitmap(model: WidgetModel): Bitmap? {
-    val sky = model.content?.sky?.takeIf { model.look.background == WidgetBackground.SKY }
-    val opacity = model.look.opacityPct
-    val table = paletteFor(model.settings.palette).sky
-    return remember(sky, opacity, table) { sky?.let { skyGradientBitmap(it, opacity, table) } }
 }
 
 /** The two schemes this widget writes in, rebuilt only when the choice behind them does. */
@@ -294,7 +285,7 @@ val WidgetCardPaddingTrailing = WidgetCardPadding
 /**
  * The card every widget lives in. The sky dress is the same gradient the app's canvas
  * computes for this exact moment, brought down in its own hues until the white pair reads
- * on it (DESIGN §2.8), plain ([skyBitmap]) or with the reader's finish; the reader's
+ * on it (DESIGN §2.8), plain or with the reader's finish; the reader's
  * opacity thins it, down to fully see-through — the ink always stays full strength. With
  * no report yet there is no sky to show, so SKY falls back to the system card rather
  * than inventing a weather-less gradient.
@@ -303,7 +294,6 @@ val WidgetCardPaddingTrailing = WidgetCardPadding
 fun WidgetCard(
     model: WidgetModel,
     schemes: WidgetSchemes,
-    skyBitmap: Bitmap?,
     contentPadding: Dp = WidgetCardPadding,
     /**
      * The two horizontal edges on their own, because what sits against them is not
@@ -329,11 +319,12 @@ fun WidgetCard(
     content: @Composable (WidgetPalette) -> Unit
 ) {
     val look = model.look
-    val effectiveBackground = effectiveWidgetBackground(look, hasSky = skyBitmap != null)
+    val hasSky = model.content?.sky != null
+    val effectiveBackground = effectiveWidgetBackground(look, hasSky)
     val alpha = look.opacityPct / 100f
     val context = LocalContext.current
     val night = isNight(context)
-    val ink = resolveWidgetInk(context, look, schemes, hasSky = skyBitmap != null)
+    val ink = resolveWidgetInk(context, look, schemes, hasSky)
     val resolved = palette(ink, schemes)
     val sky = model.content?.sky
         ?.takeIf { effectiveBackground == WidgetBackground.SKY }
@@ -363,13 +354,6 @@ fun WidgetCard(
     ) {
         if (finished != null) {
             FinishedGround(finished, alpha)
-        } else if (effectiveBackground == WidgetBackground.SKY && skyBitmap != null) {
-            Image(
-                provider = ImageProvider(skyBitmap),
-                contentDescription = null,
-                contentScale = ContentScale.FillBounds,
-                modifier = GlanceModifier.fillMaxSize()
-            )
         } else {
             val fill = FixedColorProvider(
                 widgetCardFill(effectiveBackground, schemes, night, alpha, look.cardColor)
@@ -439,9 +423,10 @@ fun resolveWidgetInk(
  * per quanto è possibile», DESIGN §2.8): Glow and Glass, drawn from [sky]'s own colours, and
  * no aurora, whose hues the sky does not have ([onSky]).
  *
- * Null for a flat card, the plain sky included ([skyGradientBitmap] paints it); for a sky
- * with no [sky] to draw; and for a card with no ground left to finish: at no opacity a finish
- * would be bitmaps of nothing, sent at every repaint.
+ * The plain sky is a ground too, a gradient like the others, painted the same way.
+ *
+ * Null for a flat card; for a sky with no [sky] to draw; and for a card with no ground left to
+ * finish: at no opacity a finish would be bitmaps of nothing, sent at every repaint.
  */
 fun widgetFinishedGround(
     look: WidgetLook,
@@ -452,9 +437,7 @@ fun widgetFinishedGround(
 ): WidgetGround? {
     if (look.opacityPct <= 0) return null
     if (background == WidgetBackground.SKY) {
-        val finish = look.finish.onSky()
-        if (sky == null || finish == WidgetFinish.FLAT) return null
-        return widgetSkyGround(finish, sky, SkyInks, SkyInkContrast)
+        return sky?.let { widgetSkyGround(look.finish, it, SkyInks, SkyInkContrast) }
     }
     if (look.finish == WidgetFinish.FLAT) return null
     val base = widgetCardFill(background, schemes, night, 1f, look.cardColor)
@@ -479,8 +462,9 @@ private fun FinishedGround(ground: WidgetGround, alpha: Float) {
     val density = context.resources.displayMetrics.density
     val widthPx = (size.width.value * density).roundToInt()
     val heightPx = (size.height.value * density).roundToInt()
-    val bitmap = remember(ground, widthPx, heightPx, alpha) {
-        GroundPainter.paintGround(ground, widthPx, heightPx, alpha)
+    val scale = groundScale(widthPx, heightPx, cardSizesPx(LocalAppWidgetOptions.current, density))
+    val bitmap = remember(ground, widthPx, heightPx, alpha, scale) {
+        GroundPainter.paintGround(ground, widthPx, heightPx, alpha, scale)
     }
     Image(
         provider = ImageProvider(bitmap),
@@ -603,23 +587,20 @@ internal val SkyInks: List<Color> = listOf(SkyInk)
 internal const val SkyInkContrast: Float = 4.8f
 
 /**
- * The plain sky, rendered (DESIGN §2.8): the canvas' three stops top-to-bottom, each brought
- * down in its own hue until white reads on it at [SkyInkContrast] (uniform rule here — every
- * pixel of a widget can carry text), thinned by the widget's opacity so transparency thins the sky, never
- * the words. Until 5 dic 2026 it was the stops under the §3.6 scrim, a grey veil at 0.55.
- * Painted by [GroundPainter] like a finished ground, at a quarter of [SkyBitmapSide]: a
- * gradient enlarged by the launcher's filtering stays smooth.
+ * The plain sky as the settings' row for it shows it (DESIGN §2.8): the canvas' three stops
+ * top-to-bottom, each brought down in its own hue until white reads on it at [SkyInkContrast]
+ * (uniform rule here — every pixel of a widget can carry text).
  */
-fun skyGradientBitmap(sky: SkySnapshot, opacityPct: Int, table: SkyPalette): Bitmap =
+internal fun skySwatchBitmap(sky: SkySnapshot, table: SkyPalette): Bitmap =
     GroundPainter.paintGround(
         widgetSkyGround(WidgetFinish.FLAT, skyGradient(sky, table), SkyInks, SkyInkContrast),
-        SkyBitmapSide,
-        SkyBitmapSide,
-        opacityPct.coerceIn(0, 100) / 100f
+        SkySwatchSide,
+        SkySwatchSide,
+        alpha = 1f
     )
 
-/** The side, in pixels, the plain sky is painted for: the launcher stretches it to the card. */
-private const val SkyBitmapSide = 320
+/** The side, in pixels, the row's sky is painted for. */
+private const val SkySwatchSide = 160
 
 /**
  * The day's high and low, as the trailing edge of a hero row (committente, 4 set).

@@ -1,7 +1,6 @@
 package com.callbackdev.chiaro.widget
 
 import android.content.Context
-import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.sp
@@ -105,7 +104,7 @@ class TextWidget : GlanceAppWidget() {
             val schemes = rememberWidgetSchemes(
                 context, model.settings.dynamicColor, model.settings.palette
             )
-            TextWidgetContent(model, schemes, rememberSkyBitmap(model))
+            TextWidgetContent(model, schemes)
         }
     }
 }
@@ -116,7 +115,7 @@ class TextWidget : GlanceAppWidget() {
  * launcher does rather than a lookalike.
  */
 @Composable
-internal fun TextWidgetContent(model: WidgetModel, schemes: WidgetSchemes, skyBitmap: Bitmap?) {
+internal fun TextWidgetContent(model: WidgetModel, schemes: WidgetSchemes) {
     val content = model.content
     val size = LocalSize.current
     val form = if (content == null) null else textForm(size)
@@ -142,7 +141,7 @@ internal fun TextWidgetContent(model: WidgetModel, schemes: WidgetSchemes, skyBi
     // than two conditions free to disagree — see there for the day they did.
     val give = textEdgeGive(form, model.look.showIcon)
     WidgetCard(
-        model, schemes, skyBitmap,
+        model, schemes,
         contentPaddingEnd = textCardPaddingEnd(form, model.look.showIcon),
         contentPaddingTop = vertical,
         contentPaddingBottom = vertical

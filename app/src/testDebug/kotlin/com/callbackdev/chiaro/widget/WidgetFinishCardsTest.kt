@@ -17,7 +17,6 @@ import com.callbackdev.chiaro.readme.MilanRecording
 import com.callbackdev.chiaro.ui.theme.SkyFinishes
 import com.callbackdev.chiaro.ui.theme.WidgetCardColor
 import com.callbackdev.chiaro.ui.theme.WidgetFinish
-import com.callbackdev.chiaro.ui.theme.paletteFor
 import com.callbackdev.chiaro.ui.today.SkySnapshot
 import java.io.File
 import kotlin.math.roundToInt
@@ -68,13 +67,10 @@ class WidgetFinishCardsTest {
         val content = recorded.content?.let { it.copy(sky = moment(it.sky)) }
         val model = recorded.copy(look = look, content = content)
         val schemes = widgetSchemes(app, model.settings.dynamicColor, model.settings.palette)
-        val sky = model.content?.sky
-            ?.takeIf { look.background == WidgetBackground.SKY }
-            ?.let { skyGradientBitmap(it, look.opacityPct, paletteFor(model.settings.palette).sky) }
         val views = GlanceRemoteViews().compose(app, size) {
             when (kind) {
-                WidgetKind.TEXT -> TextWidgetContent(model, schemes, sky)
-                else -> NowWidgetContent(model, schemes, sky)
+                WidgetKind.TEXT -> TextWidgetContent(model, schemes)
+                else -> NowWidgetContent(model, schemes)
             }
         }.remoteViews
         val host = FrameLayout(app).apply { layoutDirection = direction }

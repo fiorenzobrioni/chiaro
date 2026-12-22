@@ -924,6 +924,10 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **Il workflow che registra, lanciato una volta** (stessa sezione, «Non verificato»):
   `README screenshots` a mano con `record: golden`, quando è su `main`: la registrazione
   nell'artifact `readme-recording`, le immagini in `readme-screenshots`.
+- [ ] **Gli sfondi senza bande, sul telefono** («Gli sfondi dei widget senza bande», 22 dic 2026): il
+  Vetro su una 4×2, su un colore e sullo scuro, al 100% e al 60%, senza striscia e senza gradini;
+  Luce e Aurora; la card con il cielo, di giorno e di notte; la card ancora al suo posto dopo un
+  ridisegno e dopo aver girato il telefono.
 
 ### Da decidere: se e quando
 
@@ -1212,3 +1216,34 @@ solo in una nebbia che vede anche ECMWF: più di rado della parola.
 
 **Cosa vale e cosa no.** Un altro vero positivo, stesso luogo: non una misura. La casella resta
 aperta per i soli chilometri. Nessuna riga di codice cambia.
+
+## Gli sfondi dei widget senza bande (committente, 22 dic 2026)
+
+**La richiesta.** Sul telefono la finitura Vetro mostrava delle bande («mi sembra che la sfumatura non
+sia omogenea ma si vedano delle bande»), viste prima sulla card di Saldo; il codice è quello di
+famiglia, e la correzione è stata chiesta anche qui.
+
+**Le due cause.** Il Vetro aveva quattro fermate unite da tratti dritti, la seconda meno colorata
+delle vicine: una striscia grigia a un terzo della card. E ogni sfondo, il cielo compreso, era dipinto
+a un quarto dei pixel con il retino della piattaforma, che ingrandito diventava righe.
+
+**Cosa cambia** (DESIGN §2.7 e §2.8; cambia la pittura decisa nell'archivio 18, «Una finitura per lo
+sfondo dei widget», e nell'archivio 20, «Il cielo dei widget più vivo, e la finitura anche lì»):
+
+- il Vetro è una curva sola; sul cielo passa per il colore di mezzo del cielo, che resta il suo;
+- le macchie di Luce e Aurora sfumano senza spigoli;
+- lo sfondo è dipinto ai pixel della card, con la grana, e gli sfondi di un aggiornamento si dividono
+  3 MB (`groundScale`): oltre un certo peso Android chiude l'app che li manda;
+- il cielo semplice non ha più un'immagine sua, 80 pixel per lato stirati sulla card: è uno sfondo
+  come gli altri. `rememberSkyBitmap` e il parametro `skyBitmap` delle card non ci sono più.
+
+**Il costo.** Una card 4×2 finita, o con il cielo, porta circa 1,8 MB invece di 110 KB a ogni
+ridisegno; quando si ridisegna non cambia. La «Finestra» ha un'immagine sua e non è toccata.
+
+**Verificato qui**: i test dei widget, della «Finestra» e delle finiture; guardate le card finite e il
+cielo a nove ore del giorno. `GroundPainterTest` ha tre misure nuove: nessuna striscia lungo il
+Vetro, ogni riga della card dipinta al suo colore nei tre canali al 100% e al 60%, e il peso che le
+misure di un aggiornamento si dividono. Le immagini del README, ridisegnate, non cambiano. La suite
+intera, il lint e la build minificata sono quelli della CI sul ramo.
+
+**Non visto qui**: un telefono. La casella è in «Aperto».

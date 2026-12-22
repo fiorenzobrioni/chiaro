@@ -98,14 +98,14 @@ class WidgetReadingOrderTest {
     fun `a one-row card of words says the place first`() {
         val wide = DpSize(340.dp, 82.dp)
         val narrow = DpSize(159.dp, 82.dp)
-        assertEquals(place, readingOrder(wide) { TextWidgetContent(words, schemes, null) }.first().text)
-        assertEquals(place, readingOrder(narrow) { TextWidgetContent(words, schemes, null) }.first().text)
+        assertEquals(place, readingOrder(wide) { TextWidgetContent(words, schemes) }.first().text)
+        assertEquals(place, readingOrder(narrow) { TextWidgetContent(words, schemes) }.first().text)
     }
 
     @Test
     fun `a one-row card with its drawing says the number, then the place`() {
         listOf(DpSize(340.dp, 82.dp), DpSize(159.dp, 82.dp)).forEach { size ->
-            val read = readingOrder(size) { NowWidgetContent(now, schemes, null) }
+            val read = readingOrder(size) { NowWidgetContent(now, schemes) }
             assertTrue("$size: ${read[0].text}", read[0].text.endsWith("°"))
             assertEquals("$size", place, read[1].text)
         }
@@ -114,7 +114,7 @@ class WidgetReadingOrderTest {
     @Test
     fun `the hours card says the number first, then the place, and keeps its hours`() {
         val size = DpSize(340.dp, 189.dp)
-        val read = readingOrder(size) { NowWidgetContent(now, schemes, null) }
+        val read = readingOrder(size) { NowWidgetContent(now, schemes) }
         assertTrue(read[0].text, read[0].text.endsWith("°"))
         assertEquals(place, read[1].text)
         // The hero wraps its content: a leading column stretched to the row once made the row

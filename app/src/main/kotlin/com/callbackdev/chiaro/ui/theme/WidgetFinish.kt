@@ -2,7 +2,6 @@ package com.callbackdev.chiaro.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -122,15 +121,21 @@ fun widgetGround(finish: WidgetFinish, base: Color, inks: List<Color>, appHue: F
 
         WidgetFinish.GLASS -> WidgetGround(
             base,
+            // One curve from the head to the foot. Until 22 Dec 2026 it was four stops joined by
+            // straight runs, the second paler in chroma than the ones around it: a greyish stripe a
+            // third of the way down, and an edge the eye draws wherever a slope turns (owner, on
+            // the phone: "I see bands").
             linear = WidgetGround.Linear(
                 180f,
-                listOf(
-                    0f to shades.moved(0.09, chromaTimes = 1.1),
-                    0.32f to shades.moved(0.02),
-                    0.5f to base,
+                smoothRun(
+                    from = shades.moved(0.09, chromaTimes = GLASS_CHROMA),
                     // A white pane's foot takes the app's hue, as Glow's deep corner does: left to
                     // its own grey it reads as a shadow under the card, not as glass.
-                    1f to if (neutral && lightGround) shades.at(-0.1, appHue, GLASS_FOOT_TINT) else shades.moved(-0.1),
+                    to = if (neutral && lightGround) {
+                        shades.at(-0.1, appHue, GLASS_FOOT_TINT)
+                    } else {
+                        shades.moved(-0.12, chromaTimes = GLASS_CHROMA)
+                    },
                 ),
             ),
             edge = when {
@@ -169,7 +174,7 @@ fun widgetGround(finish: WidgetFinish, base: Color, inks: List<Color>, appHue: F
 
                 else -> shades.moved(0.04, -45.0, 1.45) to shades.moved(-0.02, 50.0, 1.45)
             }
-            val alphas = listOf(0f to 1f, 0.35f to 0.75f, 1f to 0f)
+            val alphas = falloff(reach = 1f)
             WidgetGround(
                 base,
                 washes = listOf(
@@ -317,12 +322,13 @@ fun widgetSkyGround(
             worn.mid,
             linear = WidgetGround.Linear(
                 180f,
-                listOf(
-                    0f to zenith.moved(0.09, chromaTimes = 1.1),
-                    0.32f to Shades(lerp(worn.top, worn.mid, 0.64f), inks, bar).moved(0.02),
-                    0.5f to worn.mid,
-                    1f to horizon.moved(-0.1),
-                ),
+                // Through the sky's own middle in one curve: until 22 Dec 2026 a stop at a third of
+                // the way, paler than the ones around it, drew a line across the card (§2.7).
+                smoothThrough(
+                    head = zenith.moved(0.09, chromaTimes = GLASS_CHROMA),
+                    middle = worn.mid,
+                    foot = horizon.moved(-0.1),
+                ) { Oklch(readableLightness(it, inks, bar), it.c, it.h) },
             ),
             edge = skyGlassEdge(worn),
         )
@@ -358,7 +364,69 @@ private const val SKY_WARM_TURN = -12.0
 private const val SKY_FULL_TURN_AT = 0.5
 
 /** The light's fall from its corner, the same on a card and on a sky: whole at the corner, gone at 0.7 of the ellipse. */
-private val GLOW_ALPHAS = listOf(0f to 1f, 0.25f to 0.6f, 0.7f to 0f)
+private val GLOW_ALPHAS = falloff(reach = 0.7f)
+
+/**
+ * The stops of one unbroken run between two shades: straight in OKLab, so neither its lightness
+ * nor its colour turns back on the way, and eased a little at both ends, so nothing on the card
+ * starts or stops at a line.
+ */
+private fun smoothRun(from: Color, to: Color): List<Pair<Float, Color>> {
+    val head = Oklch.of(from)
+    val foot = Oklch.of(to)
+    return (0..CURVE_STEPS).map { step ->
+        val t = step / CURVE_STEPS.toDouble()
+        val eased = (1 - RUN_EASE) * t + RUN_EASE * smoothstep(t)
+        t.toFloat() to head.towards(foot, eased).toColor()
+    }
+}
+
+/**
+ * The stops of one curve from [head] to [foot] through [middle] at the half: a monotone cubic in
+ * OKLab, so its slope never jumps and no channel overshoots a shade it passes. Each step is
+ * [held] to what the ground must keep, since a mix of two readable shades is not promised to be.
+ */
+private fun smoothThrough(head: Color, middle: Color, foot: Color, held: (Oklch) -> Oklch): List<Pair<Float, Color>> {
+    val knots = listOf(head, middle, foot).map { Oklch.of(it).lab() }
+    fun channel(i: Int, t: Double): Double {
+        val (from, half, to) = knots.map { it[i] }
+        val first = half - from
+        val second = to - half
+        val turn = if (first * second > 0) 2 * first * second / (first + second) else 0.0
+        val upper = t <= 0.5
+        val u = if (upper) t * 2 else t * 2 - 1
+        val run = if (upper) first else second
+        // The free end's slope is the one that leaves the curve straightest there.
+        val end = (3 * run - turn) / 2
+        val (start, stop) = if (upper) end to turn else turn to end
+        val origin = if (upper) from else half
+        return origin + run * smoothstep(u) + u * (1 - u) * (start * (1 - u) - stop * u)
+    }
+    return (0..CURVE_STEPS).map { step ->
+        val t = step / CURVE_STEPS.toDouble()
+        t.toFloat() to held(Oklch.ofLab(channel(0, t), channel(1, t), channel(2, t))).toColor()
+    }
+}
+
+/** A wash's strength from its corner (1) to [reach] of its ellipse (0), with no turn in between. */
+private fun falloff(reach: Float): List<Pair<Float, Float>> {
+    val run = (0..CURVE_STEPS).map { step ->
+        val t = step / CURVE_STEPS.toDouble()
+        (t * reach).toFloat() to smoothstep(1 - t).toFloat()
+    }
+    return if (reach < 1f) run + (1f to 0f) else run
+}
+
+private fun smoothstep(t: Double): Double = t * t * (3 - 2 * t)
+
+/** Enough straight pieces that a curve shows no corner. */
+private const val CURVE_STEPS = 16
+
+/** How much of the pane's run is eased; the rest is straight, so no stretch of it stands still. */
+private const val RUN_EASE = 0.35
+
+/** The pane holds a little more colour than the card, from its head to its foot. */
+private const val GLASS_CHROMA = 1.12
 
 /** How far apart two colours are, in OKLab: about 0.02 is the least an eye tells apart side by side. */
 fun oklabDistance(a: Color, b: Color): Float {
@@ -461,6 +529,15 @@ private data class Oklch(val l: Double, val c: Double, val h: Double) {
         return Color(encode(rgb[0]), encode(rgb[1]), encode(rgb[2]))
     }
 
+    /** The colour [t] of the way to [other], along a straight line in OKLab. */
+    fun towards(other: Oklch, t: Double): Oklch {
+        val (l, a, b) = lab().zip(other.lab()) { from, to -> from + (to - from) * t }
+        return ofLab(l, a, b)
+    }
+
+    /** Its three OKLab coordinates, the ones a mix is taken in. */
+    fun lab(): DoubleArray = doubleArrayOf(l, c * cos(h * PI / 180), c * sin(h * PI / 180))
+
     private fun linear(chroma: Double): DoubleArray {
         val a = chroma * cos(h * PI / 180)
         val b = chroma * sin(h * PI / 180)
@@ -485,9 +562,11 @@ private data class Oklch(val l: Double, val c: Double, val h: Double) {
             val okL = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s
             val okA = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s
             val okB = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
-            val hue = (atan2(okB, okA) * 180 / PI + 360) % 360
-            return Oklch(okL, sqrt(okA * okA + okB * okB), hue)
+            return ofLab(okL, okA, okB)
         }
+
+        fun ofLab(l: Double, a: Double, b: Double): Oklch =
+            Oklch(l, sqrt(a * a + b * b), (atan2(b, a) * 180 / PI + 360) % 360)
 
         private const val GAMUT_SLACK = 1e-6
 

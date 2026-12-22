@@ -70,7 +70,6 @@ import com.callbackdev.chiaro.widget.window.WindowForm
 import com.callbackdev.chiaro.widget.window.WindowWidgetContent
 import com.callbackdev.chiaro.widget.window.windowForm
 import com.callbackdev.chiaro.ui.theme.SectionTop
-import com.callbackdev.chiaro.ui.theme.paletteFor
 import kotlin.math.roundToInt
 
 /*
@@ -272,15 +271,12 @@ internal fun WidgetPreview(
     LaunchedEffect(kind, model, size) {
         if (model == null) return@LaunchedEffect
         val schemes = widgetSchemes(context, model.settings.dynamicColor, model.settings.palette)
-        val sky = model.content?.sky
-            ?.takeIf { model.look.background == WidgetBackground.SKY }
-            ?.let { skyGradientBitmap(it, model.look.opacityPct, paletteFor(model.settings.palette).sky) }
         views = runCatching {
             GlanceRemoteViews().compose(context, size) {
                 when (kind) {
-                    WidgetKind.NOW -> NowWidgetContent(model, schemes, sky)
-                    WidgetKind.WINDOW -> WindowWidgetContent(model, schemes, sky)
-                    else -> TextWidgetContent(model, schemes, sky)
+                    WidgetKind.NOW -> NowWidgetContent(model, schemes)
+                    WidgetKind.WINDOW -> WindowWidgetContent(model, schemes)
+                    else -> TextWidgetContent(model, schemes)
                 }
             }.remoteViews
         }.getOrNull()

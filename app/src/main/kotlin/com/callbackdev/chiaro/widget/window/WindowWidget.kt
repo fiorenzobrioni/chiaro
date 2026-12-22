@@ -1,7 +1,6 @@
 package com.callbackdev.chiaro.widget.window
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -59,7 +58,6 @@ import com.callbackdev.chiaro.widget.WidgetRefresh
 import com.callbackdev.chiaro.widget.WidgetSchemes
 import com.callbackdev.chiaro.widget.fontScale
 import com.callbackdev.chiaro.widget.isNight
-import com.callbackdev.chiaro.widget.rememberSkyBitmap
 import com.callbackdev.chiaro.widget.rememberWidgetModel
 import com.callbackdev.chiaro.widget.rememberWidgetSchemes
 import com.callbackdev.chiaro.widget.resolveWidgetPalette
@@ -106,7 +104,7 @@ class WindowWidget : GlanceAppWidget() {
             val schemes = rememberWidgetSchemes(
                 context, model.settings.dynamicColor, model.settings.palette
             )
-            WindowWidgetContent(model, schemes, rememberSkyBitmap(model))
+            WindowWidgetContent(model, schemes)
         }
     }
 }
@@ -114,18 +112,17 @@ class WindowWidget : GlanceAppWidget() {
 /**
  * The whole card for [model] at the launcher's [LocalSize], split off `provideGlance` so
  * the configuration screen's preview and the render tests draw the SAME composition the
- * launcher does. [skyBitmap] is the family's gradient dress, used only by the plain card
- * the window falls back to when there is nothing to draw: the window's own ground is
- * its picture.
+ * launcher does. The window's own ground is its picture; with nothing to draw it falls back
+ * to the plain card.
  */
 @Composable
-internal fun WindowWidgetContent(model: WidgetModel, schemes: WidgetSchemes, skyBitmap: Bitmap?) {
+internal fun WindowWidgetContent(model: WidgetModel, schemes: WidgetSchemes) {
     val context = LocalContext.current
     val size = LocalSize.current
     val content = model.content
     val city = model.city
     if (content == null || city == null) {
-        WidgetCard(model, schemes, skyBitmap) { palette ->
+        WidgetCard(model, schemes) { palette ->
             if (city == null) NoPlaceContent(palette) else NoDataContent(palette)
         }
         return

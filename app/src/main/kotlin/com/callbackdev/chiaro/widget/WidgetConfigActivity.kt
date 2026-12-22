@@ -496,7 +496,7 @@ internal fun BackgroundSection(
     val dress = app?.palette ?: AppPalette.VIVID
     val schemes = remember(dynamic, dress) { widgetSchemes(context, dynamic, dress) }
     val skyImage = remember(sky, dress) {
-        sky?.let { skyGradientBitmap(it, 100, paletteFor(dress).sky).asImageBitmap() }
+        sky?.let { skySwatchBitmap(it, paletteFor(dress).sky).asImageBitmap() }
     }
     val colors = MaterialTheme.colorScheme
     val fallback = Brush.linearGradient(listOf(colors.primaryContainer, colors.tertiaryContainer))

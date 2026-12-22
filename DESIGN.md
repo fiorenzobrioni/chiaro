@@ -439,7 +439,8 @@ and Glass, drawn from its own colours, and no aurora (§2.8).
 - **Glow** («Luce»): a light in the upper-left corner, fuller in colour (OKLCH chroma ×1.55),
   over a ground that deepens toward the lower right (−0.13 OKLCH lightness): the light of the
   icon's ground (§3.8), made a source.
-- **Glass** («Vetro»): light from above (+0.09 at the top, −0.10 at the foot) and a one-dp
+- **Glass** («Vetro»): light from above (+0.09 at the top, −0.12 at the foot, −0.10 on a white
+  card, in one curve with no stop between) and a one-dp
   thread of light along the top edge, following the launcher's corner; on a light card the
   thread is dark and at the foot, where a light one would not show, and the foot takes the
   scheme's hue (left to the surface's own grey it read as a shadow under the card).
@@ -479,9 +480,15 @@ others, and Glow and Aurora 0.06 apart on a colour. The ink rule (`widgetInk`) d
 change: a finish never decides an ink.
 
 **Painted, as the sky is** (`widget/GroundPainter.kt`): a `RemoteViews` takes no gradient built
-at run time. The ground is gradients only, so it is painted at a quarter of the card's pixels
-and enlarged by the launcher's filtering (about 110 KB for a four-by-two card, against 1.8 MB at
-full size, sent at every repaint); the thread, one pixel sharp, at full size in a strip as tall
+at run time. The ground is painted at the card's own pixels, computed in floats and rounded once,
+each pixel up or down by chance as often as its value asks (a grain). Until 22 dic 2026 it was a
+quarter of the pixels with the platform's ordered dither, whose pattern, enlarged by the launcher,
+came out as rows; and Glass had a stop at a third of the way, paler than the ones around it, which
+drew a greyish stripe (committente: «si vedono delle bande»). A four-by-two card weighs about
+1.8 MB where it weighed 110 KB. Glance sends every size of a card in one update, and Android
+crashes the app whose update weighs more than a screen and a half, so the grounds of an update
+share 3 MB: the upright size first at its own pixels, the others at a half or a third
+(`groundScale`); the thread, one pixel sharp, at full size in a strip as tall
 as the corner. A card carries the strip's two ends and a sliver of its run, stretched between
 them, three bitmaps in a row: the whole strip weighed more than the ground under it (about
 275 KB against 110 KB on a four-by-two card, at 2.6 density and a 28 dp corner), and a sixth
@@ -580,8 +587,8 @@ for the inks as a card's finish keeps it:
   lighter (+0.12), and the horizon's deepened (−0.13, a warm one turned 12° toward red) in the
   lower-right. A card's Glow deepens across the whole card with a gradient of its own, which on a
   sky would paint over the sky, so the depth stays in its corner.
-- **Glass** («Vetro»): the pane's light from above (+0.09 at the top, +0.02 at a third) and its foot
-  (−0.10), laid on the sky's own stops, and the thread along the top edge, the fainter one only on
+- **Glass** («Vetro»): the pane's light from above (+0.09 at the top) and its foot (−0.10), in one
+  curve through the sky's own middle (`smoothThrough`), and the thread along the top edge, the fainter one only on
   an overcast's grey, as on the dark surface.
 - **No aurora.** Its two corners are hues turned 45 and 50 degrees away from the ground's: on a
   sky, a violet or a green the sky does not have, which on a card that says «the sky now» reads as
@@ -590,9 +597,8 @@ for the inks as a card's finish keeps it:
 
 On the painted card each of the three stands **0.03 or more from the other two** on average,
 pixel by pixel, at dawn, morning, noon, overcast, rain, golden and blue hour, moonlit and dark night,
-both tables, the bar every finish clears (`GroundPainterTest`). The plain sky is painted by the same
-painter as the finished one (`GroundPainter`, at a quarter of a 320-pixel side, stretched by the
-launcher), and the settings show the three as tiles of the sky of this moment.
+both tables, the bar every finish clears (`GroundPainterTest`). The plain sky is a ground like
+the finished ones, painted by the same painter at the card's own size, and the settings show the three as tiles of the sky of this moment.
 
 ### 2.4 Rules for using color
 
