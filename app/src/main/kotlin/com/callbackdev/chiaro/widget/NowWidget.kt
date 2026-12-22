@@ -1,7 +1,6 @@
 package com.callbackdev.chiaro.widget
 
 import android.content.Context
-import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -77,7 +76,7 @@ class NowWidget : GlanceAppWidget() {
             val schemes = rememberWidgetSchemes(
                 context, model.settings.dynamicColor, model.settings.palette
             )
-            NowWidgetContent(model, schemes, rememberSkyBitmap(model))
+            NowWidgetContent(model, schemes)
         }
     }
 }
@@ -548,7 +547,7 @@ internal fun fontScale(context: Context): Float = context.resources.configuratio
  * draw the SAME composition the launcher does rather than a lookalike.
  */
 @Composable
-internal fun NowWidgetContent(model: WidgetModel, schemes: WidgetSchemes, skyBitmap: Bitmap?) {
+internal fun NowWidgetContent(model: WidgetModel, schemes: WidgetSchemes) {
     val context = LocalContext.current
     val content = model.content
     val size = LocalSize.current
@@ -557,7 +556,7 @@ internal fun NowWidgetContent(model: WidgetModel, schemes: WidgetSchemes, skyBit
     // the next hours and, taller, the next days. The tall form this card drew there had a
     // glyph in one corner, three lines in the other and the middle empty.
     if (nowShowsHours(size)) {
-        TodayWidgetContent(model, schemes, skyBitmap)
+        TodayWidgetContent(model, schemes)
         return
     }
     val layout = if (content == null) null else nowLayout(size)
@@ -584,7 +583,7 @@ internal fun NowWidgetContent(model: WidgetModel, schemes: WidgetSchemes, skyBit
     }
     val paddingBottom = if (oneRow) 0.dp else WidgetCardPadding
     WidgetCard(
-        model, schemes, skyBitmap,
+        model, schemes,
         contentPaddingStart = paddingStart,
         contentPaddingEnd = paddingEnd,
         contentPaddingTop = paddingTop,

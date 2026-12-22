@@ -43,7 +43,7 @@ class WindowWeatherTest {
     private fun texts(model: WidgetModel, size: DpSize = DpSize(340.dp, 189.dp)): List<String> {
         val composed = runBlocking {
             GlanceRemoteViews().compose(app, size) {
-                WindowWidgetContent(model, widgetSchemes(app, model.settings.dynamicColor, model.settings.palette), null)
+                WindowWidgetContent(model, widgetSchemes(app, model.settings.dynamicColor, model.settings.palette))
             }
         }
         val view = composed.remoteViews.apply(app, FrameLayout(app))

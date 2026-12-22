@@ -24,7 +24,6 @@ import com.callbackdev.chiaro.widget.NowWidgetContent
 import com.callbackdev.chiaro.widget.TextWidgetContent
 import com.callbackdev.chiaro.widget.WidgetKind
 import com.callbackdev.chiaro.widget.window.WindowWidgetContent
-import com.callbackdev.chiaro.widget.rememberSkyBitmap
 import com.callbackdev.chiaro.widget.widgetSchemes
 import kotlinx.coroutines.runBlocking
 import androidx.activity.ComponentActivity
@@ -429,10 +428,10 @@ class ReadmeScreenshots {
         val window = widget(WidgetKind.WINDOW)
         val schemes = schemes()
         val board = listOf(
-            WidgetOne(OneRow) { NowWidgetContent(now, schemes, rememberSkyBitmap(now)) },
-            WidgetOne(OneRow) { TextWidgetContent(words, schemes, rememberSkyBitmap(words)) },
-            WidgetOne(TwoRows) { WindowWidgetContent(window, schemes, rememberSkyBitmap(window)) },
-            WidgetOne(TwoRows) { NowWidgetContent(now, schemes, rememberSkyBitmap(now)) }
+            WidgetOne(OneRow) { NowWidgetContent(now, schemes) },
+            WidgetOne(OneRow) { TextWidgetContent(words, schemes) },
+            WidgetOne(TwoRows) { WindowWidgetContent(window, schemes) },
+            WidgetOne(TwoRows) { NowWidgetContent(now, schemes) }
         )
         saveBitmap("widgets", drawBoard(board))
     }
@@ -449,8 +448,8 @@ class ReadmeScreenshots {
         val day = widget(WidgetKind.WINDOW)
         val schemes = schemes()
         val board = listOf(
-            WidgetOne(TwoRows, MilanRecording.night) { WindowWidgetContent(night, schemes, rememberSkyBitmap(night)) },
-            WidgetOne(ThreeRows) { WindowWidgetContent(day, schemes, rememberSkyBitmap(day)) }
+            WidgetOne(TwoRows, MilanRecording.night) { WindowWidgetContent(night, schemes) },
+            WidgetOne(ThreeRows) { WindowWidgetContent(day, schemes) }
         )
         saveBitmap("widget-window", drawBoard(board))
     }

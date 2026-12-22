@@ -20,6 +20,9 @@ sections are a normal size and live here alone.
   day in December 2026 Open-Meteo served zeros for the whole of Europe, and Today, the morning
   summary and the alerts on the air read them as clean air. Chiaro now tells an empty feed from
   a true zero: with an empty one the air and the pollen are not shown, and a true zero still is.
+- **The widgets' finishes, and their sky, without bands.** Glass had a greyish stripe a third of the way down, and
+  every finish and the sky showed faint steps in its shading. The light now runs in one smooth curve and is
+  painted at the card's own pixels.
 
 ## [2.1.0] - 2026-12-15
 

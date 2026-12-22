@@ -1,7 +1,6 @@
 package com.callbackdev.chiaro.widget
 
 import android.content.Context
-import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -156,13 +155,13 @@ private fun TodayContent(
  * draw the SAME composition the launcher does rather than a lookalike.
  */
 @Composable
-internal fun TodayWidgetContent(model: WidgetModel, schemes: WidgetSchemes, skyBitmap: Bitmap?) {
+internal fun TodayWidgetContent(model: WidgetModel, schemes: WidgetSchemes) {
     val content = model.content
     // The Now widget's edge rule: the glyph leads the hero row and owns the top,
     // so those two edges take the glyph's insets; the far edge carries words and
     // the bottom the strip's, so those take the words'. Empty states: words only.
     WidgetCard(
-        model, schemes, skyBitmap,
+        model, schemes,
         contentPaddingStart =
             if (content != null) WidgetCardPaddingLeading else WidgetCardPadding,
         contentPaddingEnd = WidgetCardPaddingTrailing,
