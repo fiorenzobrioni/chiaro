@@ -30,6 +30,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -200,11 +201,7 @@ fun PlacesSheet(
                             val before = recents
                             viewModel.removeRecent(term)
                             scope.launch {
-                                val result = snackbar.showSnackbar(
-                                    message = recentRemovedMessage,
-                                    actionLabel = undoLabel
-                                )
-                                if (result == SnackbarResult.ActionPerformed) {
+                                if (snackbar.offerUndo(recentRemovedMessage, undoLabel)) {
                                     viewModel.restoreRecents(before)
                                 }
                             }
@@ -213,11 +210,7 @@ fun PlacesSheet(
                             val before = recents
                             viewModel.clearRecents()
                             scope.launch {
-                                val result = snackbar.showSnackbar(
-                                    message = recentsClearedMessage,
-                                    actionLabel = undoLabel
-                                )
-                                if (result == SnackbarResult.ActionPerformed) {
+                                if (snackbar.offerUndo(recentsClearedMessage, undoLabel)) {
                                     viewModel.restoreRecents(before)
                                 }
                             }
@@ -227,11 +220,7 @@ fun PlacesSheet(
                         onRemove = { memo ->
                             viewModel.remove(memo)
                             scope.launch {
-                                val result = snackbar.showSnackbar(
-                                    message = removedMessage.format(memo.city.name),
-                                    actionLabel = undoLabel
-                                )
-                                if (result == SnackbarResult.ActionPerformed) {
+                                if (snackbar.offerUndo(removedMessage.format(memo.city.name), undoLabel)) {
                                     viewModel.undoRemove(memo)
                                 } else {
                                     // The window has closed: the alerts bound to the place
@@ -266,6 +255,20 @@ fun PlacesSheet(
             )
         }
     }
+}
+
+/**
+ * Says [message] with an [undo] beside it, and answers whether the reader took it.
+ *
+ * The offer is always about the last thing done: the one on screen gives way to it, and
+ * leaves by itself. A snackbar with an action and no duration of its own never does
+ * (Material's `Indefinite`), so until 23 dic 2026 a second removal waited behind the first
+ * and «Annulla» put back the first place, and the window that settles a removal
+ * ([PlacesViewModel.settleRemoval]) never closed.
+ */
+internal suspend fun SnackbarHostState.offerUndo(message: String, undo: String): Boolean {
+    currentSnackbarData?.dismiss()
+    return showSnackbar(message, actionLabel = undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed
 }
 
 // -----------------------------------------------------------------------------------
@@ -502,7 +505,7 @@ private fun SavedRow(
                     Text(
                         text = Formats.temperature(
                             it,
-                            com.callbackdev.chiaro.domain.settings.TemperatureUnit.CELSIUS,
+                            place.unit,
                             currentLocale()
                         ),
                         style = MaterialTheme.typography.titleMedium.tabular()

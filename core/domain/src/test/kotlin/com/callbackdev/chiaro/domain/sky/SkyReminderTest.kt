@@ -246,4 +246,41 @@ class SkyReminderTest {
         // A window whose end is unknown is never too late to be told.
         assertFalse(SkyReminderPlanner.late(null, at("2026-12-08T03:00")))
     }
+
+    // ------------------------------------------------ one alarm, every reminder due with it
+
+    private fun due(after: Instant, until: Instant, vararg jobs: Pair<SkyJob, SkyLead>) =
+        SkyReminderPlanner.due(jobs.toList(), after, until, rome, milan)
+
+    /** The sun comes up and the morning's golden hour begins: one instant, two bells. */
+    @Test
+    fun `two reminders of the same instant are both due`() {
+        val jobs = arrayOf(SkyJobCatalog.SunRise to SkyLead.THIRTY, SkyJobCatalog.GoldenAm to SkyLead.THIRTY)
+        val first = plan("2026-12-23T00:00", *jobs)!!
+        val due = due(first.fireAt.minusMillis(1), first.fireAt.plusSeconds(60), *jobs)
+        assertEquals(setOf("sun.rise", "golden_hour.am"), due.map { it.jobId }.toSet())
+        assertEquals(1, due.map { it.occurrenceAt }.distinct().size)
+    }
+
+    @Test
+    fun `what comes due while the alarm is held back is due with it, and nothing else`() {
+        // Sunset at half an hour, the civil dusk an hour before it: three minutes apart.
+        val jobs = arrayOf(SkyJobCatalog.SunSet to SkyLead.THIRTY, SkyJobCatalog.CivilPm to SkyLead.ONE_HOUR)
+        val first = plan("2026-12-23T12:00", *jobs)!!
+        val from = first.fireAt.minusMillis(1)
+        assertEquals(1, due(from, first.fireAt, *jobs).size)
+        assertEquals(2, due(from, first.fireAt.plus(Duration.ofMinutes(10)), *jobs).size)
+        assertEquals(emptyList<SkyReminder>(), due(first.fireAt.plus(Duration.ofMinutes(10)), first.fireAt.plus(Duration.ofMinutes(20)), *jobs))
+    }
+
+    @Test
+    fun `an armed reminder past its time is read again, an armed one ahead is not`() {
+        val now = at("2026-12-23T16:20")
+        assertEquals(now, SkyReminderPlanner.readFrom(null, now))
+        assertEquals(now, SkyReminderPlanner.readFrom(now.plusSeconds(600), now))
+        val held = now.minusSeconds(300)
+        assertTrue(SkyReminderPlanner.readFrom(held, now).isBefore(held))
+        // A phone off for a week does not walk the week again.
+        assertEquals(now.minus(Duration.ofDays(1)), SkyReminderPlanner.readFrom(now.minus(Duration.ofDays(7)), now))
+    }
 }

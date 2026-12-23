@@ -23,6 +23,20 @@ sections are a normal size and live here alone.
 - **The widgets' finishes, and their sky, without bands.** Glass had a greyish stripe a third of the way down, and
   every finish and the sky showed faint steps in its shading. The light now runs in one smooth curve and is
   painted at the card's own pixels.
+- **Sky reminders no longer get lost.** Two moments that begin together, like the sunrise and the
+  morning's golden hour, or a reminder due while the phone was holding another back, left only one
+  notification. Each now has its own, and one that came due while the phone was off arrives when it is
+  back on, if its moment is still ahead.
+- **The dark of the night where it begins after midnight.** In late spring and summer, from Aosta to
+  Amsterdam, the Sky could show a dark window in broad daylight and offer stars at noon. The night is now
+  the one between two noons.
+- **Undo puts back the last place you removed**, and the message leaves by itself. With two removals in
+  a row it could put back the first.
+- **Alerts opens at once on a slow connection**, instead of staying empty until the bulletins answered.
+- **The list of places speaks your unit**: it was in Celsius for everybody.
+- **A clock set back no longer stops the updates**, and a full storage no longer hides a forecast that
+  has arrived.
+- **Under the midnight sun TalkBack says the sun never sets**, where it said it never rises.
 
 ## [2.1.0] - 2026-12-15
 

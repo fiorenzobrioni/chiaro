@@ -2,6 +2,8 @@ package com.callbackdev.chiaro.ui.places
 
 import android.app.Application
 import android.content.Context
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -21,6 +23,7 @@ import com.callbackdev.chiaro.domain.WeatherException
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.Coordinates
 import com.callbackdev.chiaro.domain.model.GeoFix
+import com.callbackdev.chiaro.domain.settings.TemperatureUnit
 import com.callbackdev.chiaro.ui.endWork
 import java.io.IOException
 import java.time.Clock
@@ -32,9 +35,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -139,7 +146,7 @@ class PlacesViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel(): PlacesViewModel {
+    private fun viewModel(unit: Flow<TemperatureUnit> = flowOf(TemperatureUnit.CELSIUS)): PlacesViewModel {
         val clock = Clock.fixed(now, ZoneOffset.UTC)
         val repository = WeatherRepository(
             forecastApi = NoForecast,
@@ -148,7 +155,9 @@ class PlacesViewModelTest {
             historyDao = database.weatherHistoryDao(),
             clock = clock
         )
-        return PlacesViewModel(repository, cityStore, searchHistory, provider, clock).also { viewModels += it }
+        return PlacesViewModel(
+            repository, cityStore, searchHistory, provider, clock, temperatureUnit = unit
+        ).also { viewModels += it }
     }
 
     /** Completes when the view model tells the sheet to close. Subscribed before the tap:
@@ -259,5 +268,34 @@ class PlacesViewModelTest {
         assertEquals(listOf(LocationProvider.Now), provider.maxAges)
         assertEquals(cavenago.coordinates, cityStore.locationSettings.first().gpsCity?.coordinates)
         assertEquals(GpsState.Idle, viewModel.gpsState.value)
+    }
+
+    // ------------------------------------------------ the list (23 dic 2026)
+
+    @Test
+    fun `the rows carry the unit the reader chose, and follow it`() = runBlocking {
+        val unit = MutableStateFlow(TemperatureUnit.FAHRENHEIT)
+        cityStore.add(turin)
+        val viewModel = viewModel(unit)
+        val first = withTimeout(10_000) { viewModel.places.first { it.isNotEmpty() } }
+        assertEquals(listOf(TemperatureUnit.FAHRENHEIT), first.map { it.unit })
+
+        unit.value = TemperatureUnit.CELSIUS
+        await { viewModel.places.first { it.isNotEmpty() }.single().unit == TemperatureUnit.CELSIUS }
+    }
+
+    @Test
+    fun `the undo on screen is always the last thing removed`() = runBlocking {
+        val host = SnackbarHostState()
+        val first = scope.async { host.offerUndo("Torino", "Annulla") }
+        await { host.currentSnackbarData?.visuals?.message == "Torino" }
+        assertEquals("leaves by itself", SnackbarDuration.Long, host.currentSnackbarData?.visuals?.duration)
+
+        val second = scope.async { host.offerUndo("Milano", "Annulla") }
+        await { host.currentSnackbarData?.visuals?.message == "Milano" }
+        assertFalse("the first window has closed", withTimeout(10_000) { first.await() })
+
+        host.currentSnackbarData?.performAction()
+        assertTrue(withTimeout(10_000) { second.await() })
     }
 }

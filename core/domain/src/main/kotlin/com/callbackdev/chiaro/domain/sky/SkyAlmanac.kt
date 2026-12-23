@@ -31,6 +31,11 @@ object SkyAlmanac {
     fun lunarDay(date: LocalDate, zone: ZoneId, coords: Coordinates): LunarDay =
         lunar.get(Key(date, zone, coords)) { AstronomyEngine.lunarDay(date, zone, coords) }
 
+    /** The night that begins on the evening of [date], under [altitudeDeg]. */
+    fun sunNight(date: LocalDate, zone: ZoneId, coords: Coordinates, altitudeDeg: Double): SunNight =
+        nights.getOrPut(altitudeDeg) { Memo(MAX_ENTRIES) }
+            .get(Key(date, zone, coords)) { AstronomyEngine.sunNight(date, zone, coords, altitudeDeg) }
+
     /**
      * The next lunar eclipse visible from here, as asked from the local day [date] —
      * memoized because the search walks full moons over three years and the screen,
@@ -98,6 +103,7 @@ object SkyAlmanac {
     fun clear() {
         solar.clear()
         lunar.clear()
+        nights.clear()
         lunarEclipse.clear()
         solarEclipse.clear()
         yearly.clear()
@@ -182,6 +188,9 @@ object SkyAlmanac {
 
     private val solar = Memo<SolarDay>(MAX_ENTRIES)
     private val lunar = Memo<LunarDay>(MAX_ENTRIES)
+
+    /** One box per threshold asked for: the four the app has a word for. */
+    private val nights = java.util.concurrent.ConcurrentHashMap<Double, Memo<SunNight>>()
 
     /**
      * Smaller by design: an eclipse search is dear but there is only ever one date in

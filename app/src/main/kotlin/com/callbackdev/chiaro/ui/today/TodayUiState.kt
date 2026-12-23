@@ -641,7 +641,9 @@ object TodayStateBuilder {
     ): TimelineItem {
         val job = item.kind.skyJob?.takeIf { it.observable } ?: return item
         val coords = report.location.coordinates
-        val at = when (val occurrence = SkyScheduler.resolve(job, item.at.toLocalDate(), zone, coords)) {
+        // The dark is dated by its evening, and its dusk can come after midnight.
+        val date = if (item.kind == TimelineKind.DARK) item.at.minusHours(12).toLocalDate() else item.at.toLocalDate()
+        val at = when (val occurrence = SkyScheduler.resolve(job, date, zone, coords)) {
             is SkyOccurrence.At -> occurrence
             is SkyOccurrence.None -> return item.copy(skipped = occurrence.reason)
         }

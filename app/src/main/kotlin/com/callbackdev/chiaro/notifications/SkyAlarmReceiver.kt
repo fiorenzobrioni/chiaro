@@ -12,6 +12,7 @@ import com.callbackdev.chiaro.domain.sky.SkyReminderPolicy
 import com.callbackdev.chiaro.domain.sky.SkyVerdictEngine
 import java.time.Duration
 import java.time.Instant
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -47,27 +48,42 @@ class SkyAlarmReceiver : BroadcastReceiver() {
      * The whole of [onReceive] minus the dispatch, so a test can await it instead of
      * racing a fire-and-forget coroutine. [context] is already the application one.
      */
-    internal suspend fun handle(context: Context, intent: Intent) {
-        try {
-            // A reboot only needs the alarm back; the `finally` below is that.
-            if (intent.action == Intent.ACTION_BOOT_COMPLETED) return
-            deliver(context, intent)
-        } finally {
-            // Always re-armed, whatever happened above: an exception that left no
-            // alarm behind would end the reminders silently and forever.
-            runCatching { SkyAlarmScheduler.reschedule(context) }
+    internal suspend fun handle(context: Context, intent: Intent, now: Instant = Instant.now()) {
+        // A reboot only needs the alarm back. One that came due while the phone was off is
+        // armed in the past, rings at once and is delivered, or dropped if its moment is over.
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+            runCatching { SkyAlarmScheduler.reschedule(context, now) }
+            return
+        }
+        SkyAlarmScheduler.fired(context, now) { due ->
+            val carried = carriedBy(intent, now)
+            // The one the alarm names, as it was planned, and whatever else is due with it.
+            // Each on its own: one that throws must not take the others with it.
+            (listOfNotNull(carried) + due.filter { it.jobId != carried?.jobId }).forEach { reminder ->
+                try {
+                    deliver(context, reminder, now)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Not posted, and its fingerprint not burnt.
+                }
+            }
         }
     }
 
-    private suspend fun deliver(context: Context, intent: Intent) {
-        val jobId = intent.getStringExtra(SkyAlarmScheduler.EXTRA_JOB_ID) ?: return
+    private fun carriedBy(intent: Intent, now: Instant): SkyReminder? {
+        val jobId = intent.getStringExtra(SkyAlarmScheduler.EXTRA_JOB_ID) ?: return null
         val occurrenceSeconds = intent.getLongExtra(SkyAlarmScheduler.EXTRA_OCCURRENCE, 0L)
-        if (occurrenceSeconds == 0L) return
+        if (occurrenceSeconds == 0L) return null
+        return SkyReminder(jobId, now, Instant.ofEpochSecond(occurrenceSeconds))
+    }
+
+    private suspend fun deliver(context: Context, reminder: SkyReminder, now: Instant) {
+        val jobId = reminder.jobId
+        val occurrenceAt = reminder.occurrenceAt
         val job = SkyJobCatalog.byId(jobId) ?: return
         val settings = ServiceLocator.settingsStore(context).settings.first()
 
-        val occurrenceAt = Instant.ofEpochSecond(occurrenceSeconds)
-        val reminder = SkyReminder(jobId, Instant.now(), occurrenceAt)
         val state = ServiceLocator.skyAlertStateStore(context)
         // One notification per job per occurrence. The alarm can fire twice — a
         // reboot re-arms one that already went out — and the fingerprint is what
@@ -77,7 +93,6 @@ class SkyAlarmReceiver : BroadcastReceiver() {
         val city = SkyAlarmScheduler.activeCity(context) ?: return
         val report = ServiceLocator.weatherRepository(context).cachedReport(city)
         val zone = placeZone(report, city)
-        val now = Instant.now()
         // The whole window, as the row of the Sky tab judges it (10 nov 2026): the alarm
         // carries the start alone, and judged on that hour a reminder could say «Great» of a
         // night the row called «So-so». An instant has no far end. Its far end is also when

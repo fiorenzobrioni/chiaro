@@ -45,4 +45,13 @@ class WeatherFreshnessTest {
         assertFalse(WeatherFreshness.isStale(now.minus(Duration.ofMinutes(120)), 60, now))
         assertTrue(WeatherFreshness.isStale(now.minus(Duration.ofMinutes(121)), 60, now))
     }
+
+    @Test
+    fun `fresh is from now back to the bound, and never from the future`() {
+        val now = Instant.parse("2026-12-23T10:00:00Z")
+        assertTrue(WeatherFreshness.isFresh(now, now))
+        assertTrue(WeatherFreshness.isFresh(now.minusSeconds(899), now))
+        assertFalse(WeatherFreshness.isFresh(now.minusSeconds(900), now))
+        assertFalse(WeatherFreshness.isFresh(now.plusSeconds(1), now))
+    }
 }

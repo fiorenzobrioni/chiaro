@@ -62,4 +62,10 @@ class WarningFetchPolicyTest {
         val early = bulletin(sept9.atTime(9, 0))
         assertFalse(WarningFetchPolicy.shouldFetch(at(11, 0), early, lastAttempt = null))
     }
+
+    /** The phone's clock was set back (23 dic 2026): the attempt is in the future, and is no look. */
+    @Test
+    fun `an attempt from the future does not stop the looks`() {
+        assertTrue(WarningFetchPolicy.shouldFetch(at(16, 40), todays, lastAttempt = at(16, 40).plusDays(2)))
+    }
 }

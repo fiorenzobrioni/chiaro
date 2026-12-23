@@ -546,4 +546,10 @@ class AwarenessEngineTest {
     fun `no words written, no words to show`() {
         assertTrue(AwarenessEngine.forPlace(lombardia, "Lombardia", noon)!!.issuerTexts.isEmpty())
     }
+
+    /** The phone's clock was set back (23 dic 2026): the attempt is in the future, and is no look. */
+    @Test
+    fun `an attempt from the future does not stop the looks`() {
+        assertTrue(AwarenessFetchPolicy.shouldFetch(noon, lombardia, setOf("IT003"), noon.plus(Duration.ofDays(2))))
+    }
 }

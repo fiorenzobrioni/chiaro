@@ -45,6 +45,8 @@ object WarningFetchPolicy {
         if (current.issuedAt.toLocalDate() < now.toLocalDate()) return true
         // Today's bulletin held: an hourly look for an update, until the evening.
         if (time > RecheckUntil) return false
-        return lastAttempt == null || Duration.between(lastAttempt, now) >= RecheckEvery
+        // An attempt from the future is a clock set back, not a recent look.
+        val since = lastAttempt?.let { Duration.between(it, now) } ?: return true
+        return since.isNegative || since >= RecheckEvery
     }
 }

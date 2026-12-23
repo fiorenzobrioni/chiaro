@@ -1,9 +1,12 @@
 package com.callbackdev.chiaro.data
 
 import android.content.Context
+import android.database.sqlite.SQLiteFullException
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.data.local.ChiaroDatabase
+import com.callbackdev.chiaro.data.local.ReportDiskCache
+import com.callbackdev.chiaro.data.local.WeatherHistoryDao
 import com.callbackdev.chiaro.data.local.WeatherHistoryEntry
 import com.callbackdev.chiaro.data.remote.OpenMeteoAirQualityApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoForecastApi
@@ -27,7 +30,9 @@ import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
@@ -39,6 +44,9 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class HistoryRetentionTest {
+
+    @get:Rule
+    val tmp = TemporaryFolder()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val json = Json { ignoreUnknownKeys = true }
@@ -95,13 +103,20 @@ class HistoryRetentionTest {
     private val api = CountingForecastApi()
     private var housekept: Set<String>? = null
 
-    private fun repository(liveKeys: Set<String>? = null) = WeatherRepository(
+    private fun repository(
+        liveKeys: Set<String>? = null,
+        disk: ReportDiskCache? = null,
+        dao: WeatherHistoryDao = database.weatherHistoryDao(),
+        onCommitted: () -> Unit = {}
+    ) = WeatherRepository(
         forecastApi = api,
         airQualityApi = NoAirQuality,
         geocodingApi = NoGeocoding,
-        historyDao = database.weatherHistoryDao(),
+        historyDao = dao,
+        diskCache = disk,
         json = json,
         clock = clock,
+        onHistoryCommitted = { onCommitted() },
         liveKeys = liveKeys?.let { keys -> suspend { keys } },
         onHousekeeping = { housekept = it }
     )
@@ -215,5 +230,41 @@ class HistoryRetentionTest {
         assertEquals("Milan is still a hit", 2, api.calls)
         repository.getWeather(turin)
         assertEquals(3, api.calls)
+    }
+
+    /**
+     * The clock set back two days (23 dic 2026): the report in hand is from the future, and
+     * until then it was «fresh» until the clock caught up. In memory and on disk.
+     */
+    @Test
+    fun `a report from the future is asked again, and the new one is a hit`() = runBlocking {
+        val disk = ReportDiskCache(tmp.newFolder(), json)
+        repository(disk = disk).getWeather(milan)
+        clock.now = start.minus(Duration.ofDays(2))
+        val reopened = repository(disk = disk)
+        assertEquals(clock.now, reopened.getWeather(milan).systemInfo.lastSync)
+        assertEquals(2, api.calls)
+        reopened.getWeather(milan)
+        assertEquals("the new one holds", 2, api.calls)
+
+        clock.now = clock.now.minus(Duration.ofDays(1))
+        assertEquals(clock.now, reopened.getWeather(milan).systemInfo.lastSync)
+        assertEquals(3, api.calls)
+    }
+
+    /** A full disk costs the history a line, not the reader the forecast (23 dic 2026). */
+    @Test
+    fun `a history that cannot be written leaves the forecast, and the widgets their repaint`() = runBlocking {
+        val real = database.weatherHistoryDao()
+        val full = object : WeatherHistoryDao by real {
+            override suspend fun insert(entry: WeatherHistoryEntry): Long = throw SQLiteFullException("disk full")
+        }
+        var repaints = 0
+        val report = repository(liveKeys = setOf(milan.cacheKey), dao = full, onCommitted = { repaints++ })
+            .getWeather(milan)
+        assertEquals("Milano", report.location.city)
+        assertEquals(1, repaints)
+        assertEquals("the housekeeping still runs", setOf(milan.cacheKey), housekept)
+        assertEquals(0, rows().size)
     }
 }

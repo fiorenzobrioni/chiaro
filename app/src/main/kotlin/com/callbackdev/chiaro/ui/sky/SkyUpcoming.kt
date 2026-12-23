@@ -79,10 +79,14 @@ object SkyUpcoming {
         // midnight too (a shower's night, dusk to dawn, since 10 nov 2026), but it is
         // resolved by its year and not by its day: today's own resolution below finds it
         // still running.
+        // Nor does yesterday's have to have opened: a window dated by its evening can begin
+        // after midnight (the dark of a June night at Paris), and between midnight and then
+        // it is the one ahead, today's being a whole day further on (23 dic 2026).
         if (job.kind == SkyJobKind.DAILY && job.shape == SkyJobShape.RANGE) {
             val yesterday = SkyScheduler.resolve(job, today.minusDays(1), zone, coords)
-            if (yesterday is SkyOccurrence.At && yesterday.covers(now)) {
-                return Resolved(yesterday, today.minusDays(1), inProgress = true)
+            if (yesterday is SkyOccurrence.At && (yesterday.end ?: yesterday.start).isAfter(now)) {
+                val open = yesterday.covers(now)
+                return Resolved(yesterday, if (open) today.minusDays(1) else today, inProgress = open)
             }
         }
 

@@ -230,9 +230,14 @@ class AlertsViewModel(
      * saver once a reading is in hand; the steps' own paces decide whether the network is
      * touched. Emits once per ask, so the page re-reads its answer after it; with nobody to
      * ask (a test), once, and no clock running behind it.
+     *
+     * And once **before** the first ask (23 dic 2026): the page is a `combine`, which draws
+     * nothing until every flow has spoken, so on a slow line it stayed empty, everything it
+     * had to say already on disk, until the documents answered or gave up.
      */
     private val asking = refreshWarnings?.let { ask ->
         flow {
+            emit(Unit)
             while (true) {
                 if (!powerSave.isOn() || awarenessReader?.feed?.first() == null) {
                     runCatching { ask() }
@@ -539,8 +544,7 @@ class AlertsViewModel(
      */
     private suspend fun boundReport(place: City, now: Instant): WeatherReport? {
         val cached = runCatching { repository.cachedReport(place) }.getOrNull()
-        val age = cached?.let { Duration.between(it.systemInfo.lastSync, now) }
-        if (age != null && age < WeatherFreshness.ProviderResolution) return cached
+        if (cached != null && WeatherFreshness.isFresh(cached.systemInfo.lastSync, now)) return cached
         if (cached != null && powerSave.isOn()) return cached
         val backoff = boundBackoffs.getOrPut(place.id) { RefreshBackoff() }
         if (!backoff.isDue(now)) return cached

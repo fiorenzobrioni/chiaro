@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -43,11 +45,25 @@ class SkyAlertStateStore(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    /**
+     * When the alarm now with the system was due to ring, or null with none armed. The app
+     * cannot ask the system, and it has to know that an alarm past its time is still on its
+     * way before replacing it (`SkyReminderPlanner.readFrom`).
+     */
+    suspend fun armedFor(): Instant? = dataStore.data.first()[ArmedFor]?.let(Instant::ofEpochMilli)
+
+    suspend fun setArmedFor(at: Instant?) {
+        dataStore.edit { prefs ->
+            if (at == null) prefs.remove(ArmedFor) else prefs[ArmedFor] = at.toEpochMilli()
+        }
+    }
+
     private fun String?.toFingerprints(): Set<String> =
         this?.split(SEPARATOR)?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
 
     companion object {
         private val Posted = stringPreferencesKey("posted_fingerprints")
+        private val ArmedFor = longPreferencesKey("armed_for")
         private const val SEPARATOR = "|"
         private const val MAX_FINGERPRINTS = 40
 

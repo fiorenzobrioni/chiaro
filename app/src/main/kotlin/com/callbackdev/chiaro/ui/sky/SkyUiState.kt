@@ -472,8 +472,9 @@ object SkyStateBuilder {
         val tonight = night(city, report, settings, date, now)
         if (tonight.night != null || tonight.reason != SkyNotScheduled.NO_DARKNESS) return tonight
         val zone = placeZone(report, city)
-        val sunset = SkyAlmanac.solarDay(date, zone, city.coordinates).sunset ?: return tonight
-        val sunrise = SkyAlmanac.solarDay(date.plusDays(1), zone, city.coordinates).sunrise ?: return tonight
+        val sun = SkyAlmanac.sunNight(date, zone, city.coordinates, AstronomyEngine.SUNRISE_ALTITUDE)
+        val sunset = sun.dusk ?: return tonight
+        val sunrise = sun.dawn ?: return tonight
         if (!sunrise.isAfter(sunset)) return tonight
         val span = SkyOccurrence.At(SkyJobCatalog.DarknessWindow, sunset, sunrise)
         val hourly = report?.hourly.orEmpty()
@@ -518,7 +519,9 @@ object SkyStateBuilder {
         // A night with no dusk in it (a white night, the polar night) covers nothing, and
         // today's answer is then the one in front of the reader, with its reason.
         val lastNight = SkyScheduler.darkNight(yesterday, zone, city.coordinates).night as? SkyOccurrence.At
-        val underWay = lastNight?.end?.let { end -> !lastNight.start.isAfter(now) && end.isAfter(now) } == true
+        // Under way until its dawn, the minutes before its dusk included: where the sky gets
+        // dark after midnight, at ten past twelve the night outside is still last evening's.
+        val underWay = lastNight?.end?.isAfter(now) == true
         val date = if (underWay) yesterday else today
         val window = SkyScheduler.darkNight(date, zone, city.coordinates).moonless
         return nightOf(date, window, city, zone, now, hourly, soFar) { judge(job, it) }

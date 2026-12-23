@@ -44,6 +44,15 @@ object WeatherFreshness {
      */
     val ProviderResolution: Duration = Duration.ofMinutes(15)
 
+    /**
+     * Whether something read at [at] still counts as just read at [now]. A reading from the
+     * future does not (23 dic 2026): it was stamped before the phone's clock was set back,
+     * nobody knows how old it is, and an age below zero is below every threshold, so until
+     * the clock caught up, days later if need be, nothing was fetched again by itself.
+     */
+    fun isFresh(at: Instant, now: Instant, within: Duration = ProviderResolution): Boolean =
+        Duration.between(at, now).let { !it.isNegative && it < within }
+
     fun staleAfter(updateFrequencyMin: Int): Duration =
         Duration.ofMinutes(2L * updateFrequencyMin)
 
