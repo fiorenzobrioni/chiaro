@@ -16,10 +16,12 @@ import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.data.WeatherRepository
 import com.callbackdev.chiaro.domain.WeatherException
 import com.callbackdev.chiaro.domain.model.City
+import com.callbackdev.chiaro.domain.settings.TemperatureUnit
 import com.callbackdev.chiaro.sync.SyncScheduler
 import java.time.Clock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -27,8 +29,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -63,8 +69,10 @@ fun WeatherException.asGpsError(): GpsError = when (this) {
 }
 
 /** One saved row: the city plus the cached temperature beside it (VISION §5.6) —
- * cached only, already formatted°-less; a place list must never spend network. */
-data class SavedPlace(val city: City, val temperatureC: Double?)
+ * cached only, already formatted°-less; a place list must never spend network. The reader's
+ * [unit] travels with it, so a row never shows a number before the unit it is said in: the
+ * list printed Celsius to everybody until 23 dic 2026. */
+data class SavedPlace(val city: City, val temperatureC: Double?, val unit: TemperatureUnit = TemperatureUnit.CELSIUS)
 
 /** What swipe-to-remove needs to offer its undo: the row and where it was. */
 data class RemovedPlace(val city: City, val index: Int, val wasActive: Boolean)
@@ -89,15 +97,19 @@ class PlacesViewModel(
      * that page: the app's single instance in the factory (30 ott 2026). */
     private val gpsRefix: GpsRefix = GpsRefix(
         cityStore, locationProvider, GpsArrival(cityStore, repository, locationProvider), clock
-    )
+    ),
+    /** The unit the reader chose in the settings. */
+    temperatureUnit: Flow<TemperatureUnit> = flowOf(TemperatureUnit.CELSIUS)
 ) : ViewModel() {
 
     /** Whether a fix moves the position page, decided with its weather (20 ott 2026). */
     private val arrival = GpsArrival(cityStore, repository, locationProvider)
 
-    val places: StateFlow<List<SavedPlace>> = cityStore.cities
-        .mapLatest { cities ->
-            cities.map { SavedPlace(it, repository.cachedReport(it)?.current?.tempC) }
+    val places: StateFlow<List<SavedPlace>> = combine(
+        cityStore.cities, temperatureUnit.distinctUntilChanged(), ::Pair
+    )
+        .mapLatest { (cities, unit) ->
+            cities.map { SavedPlace(it, repository.cachedReport(it)?.current?.tempC, unit) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -314,7 +326,8 @@ class PlacesViewModel(
                     searchHistory = ServiceLocator.searchHistoryStore(app),
                     locationProvider = ServiceLocator.locationProvider(app),
                     reconcileSync = { SyncScheduler.reconcile(app) },
-                    gpsRefix = ServiceLocator.gpsRefix(app)
+                    gpsRefix = ServiceLocator.gpsRefix(app),
+                    temperatureUnit = ServiceLocator.settingsStore(app).settings.map { it.units.temperature }
                 )
             }
         }

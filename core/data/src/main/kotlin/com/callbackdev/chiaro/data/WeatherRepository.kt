@@ -117,7 +117,7 @@ class WeatherRepository(
         val now = clock.instant()
         if (!forceRefresh) {
             cache[city.cacheKey]
-                ?.takeIf { Duration.between(it.fetchedAt, now) < ttl }
+                ?.takeIf { WeatherFreshness.isFresh(it.fetchedAt, now, ttl) }
                 ?.let {
                     return it.report.copy(
                         systemInfo = it.report.systemInfo.copy(cacheStatus = CacheStatus.HIT)
@@ -128,7 +128,10 @@ class WeatherRepository(
             // two GETs. No history commit: its fetch already committed one. An entry an
             // older app fetched with a shorter request is not one: it lacks the new fields.
             diskCache?.read(city.cacheKey)
-                ?.takeIf { it.isCurrentRequest && Duration.between(Instant.ofEpochMilli(it.fetchedAtEpochMs), now) < ttl }
+                ?.takeIf {
+                    it.isCurrentRequest &&
+                        WeatherFreshness.isFresh(Instant.ofEpochMilli(it.fetchedAtEpochMs), now, ttl)
+                }
                 ?.let { entry ->
                     val fetchedAt = Instant.ofEpochMilli(entry.fetchedAtEpochMs)
                     runCatching {
@@ -274,6 +277,19 @@ class WeatherRepository(
      * [HISTORY_MIN_ROWS] a place, under a global ceiling that is only a backstop.
      */
     private suspend fun recordHistory(city: City, report: WeatherReport) {
+        // Best effort like the two below (23 dic 2026): the history feeds yesterday's high
+        // and «last fired», and a full disk or a damaged database turned a forecast that
+        // had arrived into an error on screen.
+        bestEffort { commit(city, report) }
+        // Its own best-effort call, not folded into the block below: housekeeping that
+        // fails must still leave the widget its repaint.
+        bestEffort { housekeeping() }
+        // A failing observer must never sink a successful fetch: the report is already
+        // cached and committed, and at worst the widget misses a repaint.
+        bestEffort { onHistoryCommitted() }
+    }
+
+    private suspend fun commit(city: City, report: WeatherReport) {
         val forecast = json.encodeToString(WeatherSnapshots.flattenForecast(report))
         val timestamp = report.systemInfo.lastSync.epochSecond
         val latest = historyDao.latestFor(city.cacheKey)
@@ -294,12 +310,6 @@ class WeatherRepository(
             keepAtLeast = HISTORY_MIN_ROWS
         )
         historyDao.prune(HISTORY_MAX_ROWS)
-        // Its own best-effort call, not folded into the block below: housekeeping that
-        // fails must still leave the widget its repaint.
-        bestEffort { housekeeping() }
-        // A failing observer must never sink a successful fetch: the report is already
-        // cached and committed, and at worst the widget misses a repaint.
-        bestEffort { onHistoryCommitted() }
     }
 
     /** What belongs to places the app no longer follows leaves, on disk and in memory. */

@@ -56,6 +56,11 @@ data class SkyReminder(
  * it fires, arms the following one. A queue of twenty alarms would buy nothing — the
  * schedule is recomputed on every fetch anyway — and would cost twenty wakeups to
  * cancel every time the user edited a line.
+ *
+ * What one alarm must not do is stand for one reminder only (23 dic 2026): two moments can
+ * begin at the same instant (the sunrise and the morning's golden hour, the civil dawn and
+ * the blue hour), and an inexact alarm fires late enough for a second one to come due
+ * meanwhile. So the alarm that fires answers for everything [due] by then.
  */
 object SkyReminderPlanner {
 
@@ -93,6 +98,38 @@ object SkyReminderPlanner {
         .filter { (_, lead) -> lead.minutes != null }
         .mapNotNull { (job, lead) -> reminderFor(job, lead, now, zone, coordinates) }
         .minByOrNull { it.fireAt }
+
+    /**
+     * Every reminder that came due after [after] and by [until], the earliest first: what a
+     * single alarm armed for the first of them has to deliver when it fires.
+     */
+    fun due(
+        subscriptions: List<Pair<SkyJob, SkyLead>>,
+        after: Instant,
+        until: Instant,
+        zone: java.time.ZoneId,
+        coordinates: com.callbackdev.chiaro.domain.model.Coordinates
+    ): List<SkyReminder> = subscriptions
+        .flatMap { (job, lead) ->
+            generateSequence(reminderFor(job, lead, after, zone, coordinates)) {
+                reminderFor(job, lead, it.fireAt, zone, coordinates)
+            }.takeWhile { !it.fireAt.isAfter(until) }.toList()
+        }
+        .sortedBy { it.fireAt }
+
+    /**
+     * Where the next plan starts reading: after [now], or just before a reminder that was
+     * [armed] and whose alarm has not fired yet though its time is past. The device holds
+     * an inexact alarm back, and in those minutes the app can start or the periodic job
+     * run: re-arming from [now] replaced the held alarm with the next one, and the reminder
+     * was gone. Never further back than [CatchUp], for a phone that was off for a week.
+     */
+    fun readFrom(armed: Instant?, now: Instant): Instant =
+        if (armed == null || armed.isAfter(now)) now
+        else maxOf(armed.minusMillis(1), now.minus(CatchUp))
+
+    /** The longest lead: past it, the moment a reminder announces has begun. */
+    private val CatchUp: Duration = Duration.ofDays(1)
 
     /**
      * The next occurrence of [job] whose reminder is still ahead of [now].

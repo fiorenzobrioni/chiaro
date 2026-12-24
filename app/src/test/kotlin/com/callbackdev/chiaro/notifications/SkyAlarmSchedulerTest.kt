@@ -2,6 +2,8 @@ package com.callbackdev.chiaro.notifications
 
 import android.app.AlarmManager
 import android.app.Application
+import android.app.Notification
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -10,9 +12,15 @@ import com.callbackdev.chiaro.data.ActiveSource
 import com.callbackdev.chiaro.data.CityStore
 import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.data.SettingsStore
+import com.callbackdev.chiaro.data.SkyAlertStateStore
 import com.callbackdev.chiaro.data.SkySubscriptionStore
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.Coordinates
+import com.callbackdev.chiaro.ui.sky.SkyText
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -88,12 +96,14 @@ class SkyAlarmSchedulerTest {
     private val settingsStore = SettingsStore(store("settings.preferences_pb"))
     private val cityStore = CityStore(store("cities.preferences_pb"), Json)
     private val skyStore = SkySubscriptionStore(store("sky.preferences_pb"), Json)
+    private val alertStore = SkyAlertStateStore(store("sky_alerts.preferences_pb"))
 
     private fun setUpStores(withCity: Boolean = true) {
         ServiceLocator.overrideForTests(
             cityStore = cityStore,
             settingsStore = settingsStore,
-            skySubscriptionStore = skyStore
+            skySubscriptionStore = skyStore,
+            skyAlertStateStore = alertStore
         )
         if (withCity) runBlocking {
             cityStore.add(milan)
@@ -231,5 +241,121 @@ class SkyAlarmSchedulerTest {
         val plan = requireNotNull(SkyAlarmScheduler.plan(context))
         assertEquals("sun.set", plan.jobId)
         assertTrue(plan.occurrenceAt.isAfter(plan.fireAt))
+    }
+
+    // ------------------------------------------------ no reminder lost (23 dic 2026)
+
+    private val rome: ZoneId = ZoneId.of("Europe/Rome")
+    private val noon: Instant = LocalDateTime.of(2026, 12, 23, 12, 0).atZone(rome).toInstant()
+
+    private fun Instant.plusMinutes(minutes: Long): Instant = plus(Duration.ofMinutes(minutes))
+
+    /** The alarm now with the system, as the receiver will get it. */
+    private fun armed() = requireNotNull(shadow.peekNextScheduledAlarm())
+    private fun armedIntent(): Intent = Shadows.shadowOf(requireNotNull(armed().operation)).savedIntent
+
+    private fun shown(): List<String> =
+        Shadows.shadowOf(context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+            .allNotifications.map { it.extras.getString(Notification.EXTRA_TITLE).orEmpty() }
+
+    private fun name(jobId: String) = context.getString(SkyText.nameRes(jobId))
+
+    /** Sunset at half an hour, the civil dusk an hour before it: three minutes apart. */
+    private suspend fun twoBells() {
+        skyStore.add("twilight.civil.pm")
+        skyStore.setNotifyLead("sun.set", 30)
+        skyStore.setNotifyLead("twilight.civil.pm", 60)
+    }
+
+    @Test
+    fun `two moments that begin together are both decided by the one alarm`() = runBlocking {
+        setUpStores()
+        skyStore.add("golden_hour.am")
+        skyStore.setNotifyLead("sun.rise", 30)
+        skyStore.setNotifyLead("golden_hour.am", 30)
+        SkyAlarmScheduler.reschedule(context, noon)
+        val fireAt = Instant.ofEpochMilli(armed().triggerAtMs)
+
+        SkyAlarmReceiver().handle(context, armedIntent(), fireAt.plusSeconds(20))
+
+        // The golden hour is suppressed with no forecast to judge it on: decided, not lost.
+        assertEquals(
+            setOf("sun.rise", "golden_hour.am"),
+            alertStore.posted.first().map { it.substringBefore('@') }.toSet()
+        )
+        assertTrue("the next day's is armed", armed().triggerAtMs > fireAt.plusMinutes(60).toEpochMilli())
+    }
+
+    @Test
+    fun `an alarm the device held back delivers what came due meanwhile`() = runBlocking {
+        setUpStores()
+        twoBells()
+        SkyAlarmScheduler.reschedule(context, noon)
+        val fireAt = Instant.ofEpochMilli(armed().triggerAtMs)
+
+        SkyAlarmReceiver().handle(context, armedIntent(), fireAt.plusMinutes(9))
+
+        assertEquals(setOf(name("sun.set"), name("twilight.civil.pm")), shown().toSet())
+    }
+
+    /** The app opened, or the periodic job run, while the alarm is past its time. */
+    @Test
+    fun `a re-arm does not replace an alarm still on its way`() = runBlocking {
+        setUpStores()
+        skyStore.setNotifyLead("sun.set", 30)
+        SkyAlarmScheduler.reschedule(context, noon)
+        val fireAt = armed().triggerAtMs
+        val later = Instant.ofEpochMilli(fireAt).plusMinutes(4)
+
+        SkyAlarmScheduler.reschedule(context, later)
+        assertEquals("the same one, and it rings at once", fireAt, armed().triggerAtMs)
+
+        SkyAlarmReceiver().handle(context, armedIntent(), later)
+        assertEquals(listOf(name("sun.set")), shown())
+        assertTrue(armed().triggerAtMs > later.toEpochMilli())
+    }
+
+    @Test
+    fun `a reboot past the hour of a reminder still brings it`() = runBlocking {
+        setUpStores()
+        skyStore.setNotifyLead("sun.set", 30)
+        SkyAlarmScheduler.reschedule(context, noon)
+        val back = Instant.ofEpochMilli(armed().triggerAtMs).plusMinutes(10)
+        alarms.cancel(armed().operation!!)
+
+        SkyAlarmReceiver().handle(context, Intent(Intent.ACTION_BOOT_COMPLETED), back)
+        assertTrue("today's, and it rings at once", armed().triggerAtMs < back.toEpochMilli())
+        SkyAlarmReceiver().handle(context, armedIntent(), back)
+
+        assertEquals(listOf(name("sun.set")), shown())
+    }
+
+    @Test
+    fun `a bell switched off while its alarm is held back stays silent`() = runBlocking {
+        setUpStores()
+        skyStore.setNotifyLead("sun.set", 30)
+        SkyAlarmScheduler.reschedule(context, noon)
+        val later = Instant.ofEpochMilli(armed().triggerAtMs).plusMinutes(4)
+        skyStore.setNotifyLead("sun.set", 0)
+
+        SkyAlarmScheduler.reschedule(context, later)
+        assertNull(shadow.peekNextScheduledAlarm())
+        assertNull(alertStore.armedFor())
+    }
+
+    /** One try each: an alarm in the past that could not be posted must not ring for ever. */
+    @Test
+    fun `a reminder that cannot be posted does not hold the next one`() = runBlocking {
+        setUpStores()
+        skyStore.setNotifyLead("sun.set", 30)
+        val shade = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        Shadows.shadowOf(shade).setNotificationsEnabled(false)
+        SkyAlarmScheduler.reschedule(context, noon)
+        val fired = Instant.ofEpochMilli(armed().triggerAtMs).plusMinutes(1)
+
+        SkyAlarmReceiver().handle(context, armedIntent(), fired)
+        assertEquals(emptyList<String>(), shown())
+        SkyAlarmScheduler.reschedule(context, fired.plusMinutes(1))
+        assertTrue(armed().triggerAtMs > fired.plusMinutes(60).toEpochMilli())
     }
 }

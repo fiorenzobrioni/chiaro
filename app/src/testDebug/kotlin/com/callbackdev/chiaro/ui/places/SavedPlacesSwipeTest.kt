@@ -11,6 +11,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.Coordinates
+import com.callbackdev.chiaro.domain.settings.TemperatureUnit
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -95,5 +96,14 @@ class SavedPlacesSwipeTest {
         compose.waitForIdle()
         assertEquals(1, removed.size)
         assertEquals(0f, rowLeft("Milano"), 0f)
+    }
+
+    /** Celsius to everybody, until 23 dic 2026. */
+    @Test
+    fun `the temperature beside a place is in the reader's unit`() {
+        places = listOf(milan.copy(temperatureC = 20.0, unit = TemperatureUnit.FAHRENHEIT), rome)
+        show()
+        compose.onNodeWithText("68°", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("12°", useUnmergedTree = true).assertExists()
     }
 }

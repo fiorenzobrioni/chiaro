@@ -84,8 +84,7 @@ class ReportKeeper(
         suspend fun refresh(): Boolean {
             if (report != null && powerSave.isOn()) return false
             val now = clock.instant()
-            val age = report?.let { Duration.between(it.systemInfo.lastSync, now) }
-            if (age != null && age < WeatherFreshness.ProviderResolution) return false
+            if (report?.let { WeatherFreshness.isFresh(it.systemInfo.lastSync, now) } == true) return false
             if (!backoff.isDue(now)) return false
             backoff.attempting(now)
             return try {

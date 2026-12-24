@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.domain.warnings
 
+import com.callbackdev.chiaro.domain.WeatherFreshness
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -580,6 +581,6 @@ object AwarenessFetchPolicy {
         // A place in a region the reading in hand never covered: nothing true can be said
         // of it until it is read, and the hour's pace is not a reason to wait.
         if (held == null || !held.areas.containsAll(wanted)) return true
-        return lastAttempt == null || Duration.between(lastAttempt, now) >= every
+        return lastAttempt == null || !WeatherFreshness.isFresh(lastAttempt, now, every)
     }
 }

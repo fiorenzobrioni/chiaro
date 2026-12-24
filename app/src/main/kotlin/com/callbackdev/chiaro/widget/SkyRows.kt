@@ -65,7 +65,7 @@ internal fun CompactRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = GlanceModifier
             .fillMaxWidth()
-            .height(SkyRowHeight + topGap)
+            .height(skyRowHeight(fontScale(context)) + topGap)
             .padding(top = topGap, start = SkyRowIndent)
     ) {
         MomentGlyph(model, moment, palette, SkyRowGlyph)
@@ -136,9 +136,14 @@ private fun dayMark(context: Context, model: WidgetModel, moment: NextMoment, to
         moment.inProgress -> context.getString(R.string.sky_moment_now)
         date == today -> null
         date == today.plusDays(1) -> context.getString(R.string.sky_day_tomorrow)
-        else -> date.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
+        else -> dayOfMoment(date, today)
     }
 }
+
+/** A day further on than tomorrow, with its year when it is not this one's: «3 Oct», «2 Aug 2027». */
+internal fun dayOfMoment(date: LocalDate, today: LocalDate): String = date.format(
+    DateTimeFormatter.ofPattern(if (date.year == today.year) "d MMM" else "d MMM yyyy", Locale.getDefault())
+)
 
 private fun timeFormatter(context: Context): DateTimeFormatter = Formats.timeFormatter(
     android.text.format.DateFormat.is24HourFormat(context), Locale.getDefault()
@@ -167,6 +172,10 @@ internal val SkyRowGlyph = 22.dp
 
 /** A row is its 22 dp mark and a dp of air either side; the 13 sp texts are shorter. */
 internal val SkyRowHeight = 24.dp
+
+/** The row at the reader's text size: past ~1.4 it is the words that set it. The card's plan
+ * counts this same height (23 dic 2026: it did, and the row was drawn 24 dp tall all the same). */
+internal fun skyRowHeight(fontScale: Float): Dp = maxOf(SkyRowHeight, textLineHeight(SkyCompactSp, fontScale))
 internal val SkyRowGap = 6.dp
 
 /**

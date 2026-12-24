@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.ui.today
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -43,6 +44,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.settings.UnitSettings
+import com.callbackdev.chiaro.domain.sky.SkyAlmanac
+import com.callbackdev.chiaro.domain.sky.SolarDay
 import com.callbackdev.chiaro.ui.components.DaylightRibbon
 import com.callbackdev.chiaro.ui.components.SkyBand
 import com.callbackdev.chiaro.ui.components.SkyCanvas
@@ -645,11 +648,22 @@ internal fun ribbonDescription(
         astro.sunrise != null && astro.sunset != null -> stringResource(
             R.string.ribbon_desc, astro.sunrise!!.format(timeFmt), astro.sunset!!.format(timeFmt)
         )
-        astro.daylightDuration == null && astro.sunrise == null && astro.sunset == null ->
-            stringResource(R.string.ribbon_desc_all_night)
-        else -> stringResource(R.string.ribbon_desc_all_day)
+        else -> stringResource(
+            noSunTimesRes(
+                SkyAlmanac.solarDay(content.now.toLocalDate(), content.zone, content.report.location.coordinates)
+            )
+        )
     }
 }
+
+/**
+ * What a day without both its times is: one the sun never climbs into, or one it never
+ * leaves. Two missing times say neither (both skies miss both), and until 23 dic 2026 they
+ * were read as the night, so under the midnight sun TalkBack said the sun does not rise.
+ */
+@StringRes
+internal fun noSunTimesRes(day: SolarDay): Int =
+    if (day.sunDownAllDay) R.string.ribbon_desc_all_night else R.string.ribbon_desc_all_day
 
 /**
  * The ribbon's two clock times (review of 12 ott 2026): sunrise and sunset, each under the

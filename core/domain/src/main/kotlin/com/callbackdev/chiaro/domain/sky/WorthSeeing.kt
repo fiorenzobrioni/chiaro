@@ -173,8 +173,8 @@ object WorthSeeing {
         coords: Coordinates,
         followed: Set<String> = emptySet()
     ): List<Sight> {
-        val bright = span(date, zone, coords, AstronomyEngine.CIVIL_TWILIGHT, { it.civilDusk }, { it.civilDawn })
-        val starry = span(date, zone, coords, AstronomyEngine.NAUTICAL_TWILIGHT, { it.nauticalDusk }, { it.nauticalDawn })
+        val bright = span(date, zone, coords, AstronomyEngine.CIVIL_TWILIGHT)
+        val starry = span(date, zone, coords, AstronomyEngine.NAUTICAL_TWILIGHT)
 
         val sights = buildList {
             bright?.let { moon(date, zone, coords, it) }?.let(::add)
@@ -224,9 +224,9 @@ object WorthSeeing {
     /** [planet] on the night that begins on the evening of [date]. */
     fun planetNight(planet: Planet, date: LocalDate, zone: ZoneId, coords: Coordinates): PlanetNight {
         val dark = if (planet in Brilliant) {
-            span(date, zone, coords, AstronomyEngine.CIVIL_TWILIGHT, { it.civilDusk }, { it.civilDawn })
+            span(date, zone, coords, AstronomyEngine.CIVIL_TWILIGHT)
         } else {
-            span(date, zone, coords, AstronomyEngine.NAUTICAL_TWILIGHT, { it.nauticalDusk }, { it.nauticalDawn })
+            span(date, zone, coords, AstronomyEngine.NAUTICAL_TWILIGHT)
         }
         return planetNight(planet, dark, coords)
     }
@@ -332,15 +332,14 @@ object WorthSeeing {
         date: LocalDate,
         zone: ZoneId,
         coords: Coordinates,
-        altitudeDeg: Double,
-        dusk: (SolarDay) -> Instant?,
-        dawn: (SolarDay) -> Instant?
+        altitudeDeg: Double
     ): ClosedRange<Instant>? {
+        val night = SkyAlmanac.sunNight(date, zone, coords, altitudeDeg)
         val today = SkyAlmanac.solarDay(date, zone, coords)
         val tomorrow = SkyAlmanac.solarDay(date.plusDays(1), zone, coords)
         fun darkAtNoon(day: SolarDay) = AstronomyEngine.sunAltitude(day.solarNoon, coords) < altitudeDeg
-        val start = dusk(today) ?: today.solarNoon.takeIf { darkAtNoon(today) } ?: return null
-        val end = dawn(tomorrow) ?: tomorrow.solarNoon.takeIf { darkAtNoon(tomorrow) } ?: return null
+        val start = night.dusk ?: today.solarNoon.takeIf { darkAtNoon(today) } ?: return null
+        val end = night.dawn ?: tomorrow.solarNoon.takeIf { darkAtNoon(tomorrow) } ?: return null
         return if (start.isBefore(end)) start..end else null
     }
 }

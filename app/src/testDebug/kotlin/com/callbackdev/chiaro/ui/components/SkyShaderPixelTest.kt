@@ -903,4 +903,36 @@ class SkyShaderPixelTest {
                 .sameAs(render(cloudyGradient, cloudy, canvasW, canvasH, bandTop, bandHeight, time = 7.3f))
         )
     }
+
+    /** How far along the rows [later] stands from [now], in px: the shift the two agree best at. */
+    private fun shiftOf(now: Bitmap, later: Bitmap, reach: Int): Int = (-reach..reach step 3).minBy { shift ->
+        var off = 0.0
+        for (y in canvasH * 4 / 10 until canvasH * 6 / 10 step 24) for (x in reach until canvasW - reach step 6) {
+            off += abs(colorAt(now, x, y).luminance() - colorAt(later, x + shift, y).luminance())
+        }
+        off
+    }
+
+    /** The clouds go where the wind goes on the canvas, the way the snow is carried and the rain
+     * leans (23 dic 2026): until then the deck and the veil went against it. */
+    @Test
+    fun `the deck and the veil drift the way the wind blows`() {
+        val gradient = SkyPalette.Paper.gradient(50.0, 50)
+        val still = scene(gradient, 50.0, cloudPct = 50, layers = CloudLayers(50, 0, 0)).copy(sun = null, glow = 0f, rays = 0f)
+        val deck = still.copy(deck = 0.5f, veil = 0f)
+        val veil = still.copy(deck = 0f, veil = 0.5f)
+        listOf(8f, -8f).forEach { wind ->
+            fun moved(sky: SkyScene, seconds: Float): Int {
+                val blown = sky.copy(drift = wind)
+                return shiftOf(
+                    render(gradient, blown, canvasW, canvasH, bandTop, bandHeight),
+                    render(gradient, blown, canvasW, canvasH, bandTop, bandHeight, time = seconds), reach = 150
+                )
+            }
+            val deckMoved = moved(deck, 4f)
+            val veilMoved = moved(veil, 6f)
+            assertTrue("a wind of $wind dp a second moved the deck by $deckMoved px", deckMoved * wind > 0f && abs(deckMoved) > 40)
+            assertTrue("and the veil by $veilMoved px", veilMoved * wind > 0f && abs(veilMoved) > 30)
+        }
+    }
 }

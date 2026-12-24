@@ -144,9 +144,13 @@ object SkyScheduler {
             SkyJobCatalog.AstronomicalAm.id -> solar(job, date, zone, coords) { it.astronomicalDawn }
             SkyJobCatalog.AstronomicalPm.id -> solar(job, date, zone, coords) { it.astronomicalDusk }
             SkyJobCatalog.GoldenAm.id -> solarRange(job, date, zone, coords) { it.goldenHourMorning }
-            SkyJobCatalog.GoldenPm.id -> solarRange(job, date, zone, coords) { it.goldenHourEvening }
+            SkyJobCatalog.GoldenPm.id -> solarRange(job, date, zone, coords) {
+                SkyAlmanac.goldenEvening(date, zone, coords)
+            }
             SkyJobCatalog.BlueAm.id -> solarRange(job, date, zone, coords) { it.blueHourMorning }
-            SkyJobCatalog.BluePm.id -> solarRange(job, date, zone, coords) { it.blueHourEvening }
+            SkyJobCatalog.BluePm.id -> solarRange(job, date, zone, coords) {
+                SkyAlmanac.blueEvening(date, zone, coords)
+            }
             SkyJobCatalog.DarknessWindow.id -> darkness(job, date, zone, coords)
             SkyJobCatalog.MilkyWayCore.id -> milkyWayCore(job, date, zone, coords)
             SkyJobCatalog.ZodiacalPm.id -> zodiacal(job, date, zone, coords, evening = true)
@@ -245,8 +249,15 @@ object SkyScheduler {
         // sunrise of the winter of 2026 is a morning in January 2027 — so the walk
         // starts a year back and lets the "after `from`" filter below do the work.
         // Anything already past is dropped there; nothing else moves.
-        var date = from.atZone(zone).toLocalDate()
-            .let { if (job.kind == SkyJobKind.ANNUAL) it.minusYears(1) else it }
+        val today = from.atZone(zone).toLocalDate()
+        var date = if (job.kind == SkyJobKind.ANNUAL) today.minusYears(1) else today
+        // A daily window is dated the evening it belongs to and can open after midnight
+        // (the dark of a June night at Paris, the core of the Milky Way in spring): last
+        // evening's may still be ahead. Only when it is: its `∅` is yesterday's news.
+        if (job.kind == SkyJobKind.DAILY) {
+            val lastEvening = resolve(job, today.minusDays(1), zone, coords)
+            if (lastEvening is SkyOccurrence.At && lastEvening.start.isAfter(from)) results += lastEvening
+        }
         var guard = 0
         while (results.size < limit && guard++ < MAX_STEPS) {
             val occurrence = resolve(job, date, zone, coords)
@@ -390,6 +401,10 @@ object SkyScheduler {
      * dusk-to-dawn pair inside one calendar day: those are the two ends of two
      * different nights, and a window that ran from tonight's dusk back to this
      * morning's dawn would be a negative-length night rendered as a fact.
+     *
+     * Nor the dusk inside [date] and the dawn inside the next day, which is what it was
+     * until 23 dic 2026: see [AstronomyEngine.sunNight] on the dusk that comes after
+     * midnight.
      */
     private fun astronomicalNight(
         job: SkyJob,
@@ -398,9 +413,7 @@ object SkyScheduler {
         coords: Coordinates
     ): SkyOccurrence {
         val tonight = SkyAlmanac.solarDay(date, zone, coords)
-        val tomorrow = SkyAlmanac.solarDay(date.plusDays(1), zone, coords)
-        val dusk = tonight.astronomicalDusk
-        val dawn = tomorrow.astronomicalDawn
+        val (dusk, dawn) = SkyAlmanac.sunNight(date, zone, coords, AstronomyEngine.ASTRONOMICAL_TWILIGHT)
         if (dusk == null || dawn == null) {
             // Two opposite skies have no window, and until 8 set 2026 both were called
             // NO_DARKNESS: the sun that never sinks 18° under the horizon (a white
@@ -564,8 +577,7 @@ object SkyScheduler {
         // The peak can fall in the small hours, which belong to the PREVIOUS evening's
         // night: dusk then lies on the day before.
         val eveningOf = if (peak.atZone(zone).hour < NIGHT_ENDS_HOUR) night.minusDays(1) else night
-        val dusk = SkyAlmanac.solarDay(eveningOf, zone, coords).astronomicalDusk
-        val dawn = SkyAlmanac.solarDay(eveningOf.plusDays(1), zone, coords).astronomicalDawn
+        val (dusk, dawn) = SkyAlmanac.sunNight(eveningOf, zone, coords, AstronomyEngine.ASTRONOMICAL_TWILIGHT)
         if (dusk == null || dawn == null) return SkyOccurrence.None(job, SkyNotScheduled.NO_DARKNESS)
         // The night whole, wherever in it (or outside it) the peak falls: a peak at
         // breakfast time is watched on the dark hours before it, and one at two in the

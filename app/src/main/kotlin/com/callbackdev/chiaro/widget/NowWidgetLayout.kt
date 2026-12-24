@@ -476,7 +476,7 @@ internal val HeroIconFloor = 52.dp
  * six.
  */
 internal fun nowTallHourRows(size: DpSize, fontScale: Float, available: Int): Int {
-    val row = maxOf(HourListRowHeight, textLineHeight(StripHourSp, fontScale))
+    val row = hourListRowHeight(fontScale)
     val room = size.height - NowTallHeroCard - HourListGap
     val rows = (room / row).toInt().coerceIn(0, minOf(HourListMax, available))
     return if (rows < 2) 0 else rows
@@ -489,12 +489,18 @@ internal val NowTallHeroCard = 189.dp
 internal val HourListGap = 8.dp
 internal val HourListRowHeight = 30.dp
 
+/** An hour's row as it is counted and as it is drawn (23 dic 2026: counted at the reader's text
+ * size and drawn 30 dp tall, its words were cut top and bottom at the largest one). */
+internal fun hourListRowHeight(fontScale: Float): Dp =
+    maxOf(HourListRowHeight, textLineHeight(StripHourSp, fontScale))
+
 /** An hour's drawing on the list: 28 dp of the row's 30 since 11 Dec 2026 (24 until then),
  * the step the strip's took ([StripIconSize]). The row is as tall as it was; a drawing's
  * ink is 25 dp at the most, and two rows' never meet. */
 internal val HourListIconSize = 28.dp
 
-/** Wide enough for «-10°», measured at 13 sp Medium with the family's slack. */
+/** Wide enough for «-10°», measured at 13 sp Medium with the family's slack: at the default
+ * text size, and times the reader's where it is drawn. */
 internal val HourListTempWidth = 40.dp
 internal const val HourListMax = 8
 

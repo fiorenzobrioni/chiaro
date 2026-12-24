@@ -18,6 +18,7 @@ import com.callbackdev.chiaro.domain.rules.RuleEngine
 import com.callbackdev.chiaro.domain.rules.RulePlaces
 import com.callbackdev.chiaro.domain.rules.RuleWindows
 import com.callbackdev.chiaro.domain.sky.AstronomyEngine
+import com.callbackdev.chiaro.domain.sky.SkyAlmanac
 import com.callbackdev.chiaro.domain.sky.SkyJob
 import com.callbackdev.chiaro.domain.sky.SkyJobCatalog
 import com.callbackdev.chiaro.domain.sky.SkyOccurrence
@@ -641,7 +642,13 @@ object TodayStateBuilder {
     ): TimelineItem {
         val job = item.kind.skyJob?.takeIf { it.observable } ?: return item
         val coords = report.location.coordinates
-        val at = when (val occurrence = SkyScheduler.resolve(job, item.at.toLocalDate(), zone, coords)) {
+        // An evening's light and its dark are dated by the evening, and can come after midnight.
+        val date = when (item.kind) {
+            TimelineKind.GOLDEN_EVENING, TimelineKind.BLUE_EVENING, TimelineKind.DARK ->
+                item.at.minusHours(12).toLocalDate()
+            else -> item.at.toLocalDate()
+        }
+        val at = when (val occurrence = SkyScheduler.resolve(job, date, zone, coords)) {
             is SkyOccurrence.At -> occurrence
             is SkyOccurrence.None -> return item.copy(skipped = occurrence.reason)
         }
@@ -737,18 +744,30 @@ object TodayStateBuilder {
             }
             sun(solar.sunrise, TimelineKind.SUNRISE)
             sun(solar.goldenHourMorningEnd, TimelineKind.GOLDEN_MORNING_END)
-            // The two evening hours are spans, and the agenda printed them as moments
-            // (review of 12 ott 2026): «Ora d'oro 18:36» left the reader to find out
-            // that it lasts until sunset.
-            sun(solar.goldenHourEveningStart, TimelineKind.GOLDEN_EVENING, until = solar.sunset)
             sun(solar.sunset, TimelineKind.SUNSET)
-            sun(solar.blueHourEveningStart, TimelineKind.BLUE_EVENING, until = solar.blueHourEveningEnd)
-            sun(solar.astronomicalDusk, TimelineKind.DARK)
 
             val lunar = AstronomyEngine.lunarDay(date, zone, coords)
             sun(lunar.moonrise, TimelineKind.MOONRISE)
             sun(lunar.moonset, TimelineKind.MOONSET)
             date = date.plusDays(1)
+        }
+
+        // What belongs to an evening, asked of the evening and not of the date: after midnight
+        // the last of yesterday's light can still be ahead (23 dic 2026).
+        // The two evening hours are spans, and the agenda printed them as moments
+        // (review of 12 ott 2026): «Ora d'oro 18:36» left the reader to find out
+        // that it lasts until sunset.
+        var evening = firstDate.minusDays(1)
+        while (!evening.isAfter(lastDate)) {
+            SkyAlmanac.goldenEvening(evening, zone, coords)
+                ?.let { sun(it.start, TimelineKind.GOLDEN_EVENING, until = it.endInclusive) }
+            SkyAlmanac.blueEvening(evening, zone, coords)
+                ?.let { sun(it.start, TimelineKind.BLUE_EVENING, until = it.endInclusive) }
+            sun(
+                SkyAlmanac.sunNight(evening, zone, coords, AstronomyEngine.ASTRONOMICAL_TWILIGHT).dusk,
+                TimelineKind.DARK
+            )
+            evening = evening.plusDays(1)
         }
 
         // The rainbow windows of the window: geometry (the sun under 42°) and weather

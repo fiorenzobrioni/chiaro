@@ -1224,7 +1224,11 @@ with the parts of it a gradient could not say.
   in, which on Today's canvas faces the noon sun, §8.1c), or as seen from where a window looks when it says so (`WindowScene`, 25 ott 2026): a
   window turned by a finger gives the bearing it looked at **before** the finger, the frame
   its clouds were laid in, and the turn carries the wind with the clouds. A wind along the
-  line of sight still breathes at the floor.
+  line of sight still breathes at the floor. **Everything goes one way since 23 dic 2026**: the
+  deck and the veil had the sign turned round and went against the wind, while the snow and the
+  rain went with it (`SkyShaderPixelTest` measures the shift on the drawn pixels). And the way
+  gone is **added up** at each frame (`carried`, `uTravel`), not time by speed, so an hour with
+  another wind carries the clouds on from where they are and does not throw them across.
 - **Turn** (25 ott 2026, `SkyScene.turn`, `uTurn`): where a window has been turned by a
   finger (the Sky's hero, VISION §5.3), the picture turns as one — a camera turning has no
   parallax, near or far, and the deck's own parallax stays the wind's. The veil, the rain and

@@ -52,7 +52,8 @@ class RefreshBackoff(private val cap: Duration = WeatherFreshness.ProviderResolu
     /** Whether the tick may fetch at [now]: at once after a success, else once the wait is over. */
     fun isDue(now: Instant): Boolean {
         val last = lastAttempt ?: return true
-        return Duration.between(last, now) >= waitAfter(failures)
+        // An attempt from the future is a clock set back, and no wait is owed to it.
+        return Duration.between(last, now).let { it.isNegative || it >= waitAfter(failures) }
     }
 
     private companion object {

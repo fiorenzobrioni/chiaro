@@ -28,7 +28,6 @@ import com.callbackdev.chiaro.domain.warnings.AwarenessFetchPolicy
 import com.callbackdev.chiaro.ui.places.GpsError
 import com.callbackdev.chiaro.ui.places.asGpsError
 import java.time.Clock
-import java.time.Duration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
@@ -556,7 +555,7 @@ class TodayViewModel(
                 while (true) {
                     delay(60_000)
                     val now = clock.instant()
-                    val age = report?.let { Duration.between(it.systemInfo.lastSync, now) }
+                    val old = report?.let { !WeatherFreshness.isFresh(it.systemInfo.lastSync, now) } == true
                     if (elsewhereKm != null) {
                         // The reader is elsewhere: what the tick asks for is the weather of
                         // where they are, on the same backoff, and once it lands the page
@@ -566,10 +565,10 @@ class TodayViewModel(
                             backoff.attempting(now)
                             if (arrival.retry()) backoff.succeeded() else backoff.failed()
                         }
-                    } else if (age != null && age >= WeatherFreshness.ProviderResolution && backoff.isDue(now)) {
+                    } else if (old && backoff.isDue(now)) {
                         fetch(userAsked = false)
                     }
-                    if (Duration.between(warningsAskedAt, now) >= AwarenessFetchPolicy.OnScreen) {
+                    if (!WeatherFreshness.isFresh(warningsAskedAt, now, AwarenessFetchPolicy.OnScreen)) {
                         warningsAskedAt = now
                         refreshWarnings(userAsked = false)
                     }

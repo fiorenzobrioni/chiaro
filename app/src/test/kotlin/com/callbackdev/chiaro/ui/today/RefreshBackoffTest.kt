@@ -87,4 +87,12 @@ class RefreshBackoffTest {
         assertEquals(minutes(3), backoff.waitAfter(3))
         assertEquals(minutes(3), backoff.waitAfter(8))
     }
+
+    @Test
+    fun `a clock set back owes no wait`() {
+        val backoff = RefreshBackoff()
+        backoff.attempting(at(60))
+        backoff.failed()
+        assertTrue(backoff.isDue(t0))
+    }
 }

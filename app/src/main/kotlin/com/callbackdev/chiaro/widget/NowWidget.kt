@@ -329,11 +329,12 @@ private fun HourListRow(
 ) {
     val context = LocalContext.current
     val locale = glanceLocale()
+    val scale = fontScale(context)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = GlanceModifier
             .fillMaxWidth()
-            .height(HourListRowHeight)
+            .height(hourListRowHeight(scale))
             .padding(end = WidgetCardPadding - WidgetCardPaddingLeading)
     ) {
         Text(
@@ -362,7 +363,7 @@ private fun HourListRow(
                 textAlign = TextAlign.End
             ),
             maxLines = 1,
-            modifier = GlanceModifier.width(HourListTempWidth)
+            modifier = GlanceModifier.width(HourListTempWidth * scale)
         )
     }
 }

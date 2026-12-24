@@ -114,6 +114,36 @@ object AstronomyEngine {
     fun sunMinAltitude(date: LocalDate, zone: ZoneId, coords: Coordinates): Double =
         extremes(DayWindow(date, zone), coords, Body.Sun).min
 
+    /**
+     * The night that begins on the evening of [date]: the sun going under [altitudeDeg]
+     * and coming back over it, looked for **between that day's solar noon and the next
+     * one**, and never inside a calendar day (23 dic 2026).
+     *
+     * [solarDay]'s dusk is the one its *date* holds, and where the clock runs ahead of
+     * the sun that can be the end of the evening before: at Aosta in late June the
+     * astronomical dusk is a few minutes past midnight, at Paris for two months. Paired
+     * with the next day's dawn, it made a night of twenty-seven hours with a noon in the
+     * middle. And in the week the dusk crosses midnight a date holds two of them, or none.
+     *
+     * The search walks the calendar day's own ten-minute grid, so an evening that ends
+     * before midnight gives to the millisecond the instant [solarDay] gives.
+     */
+    fun sunNight(date: LocalDate, zone: ZoneId, coords: Coordinates, altitudeDeg: Double): SunNight {
+        val from = noonOnGrid(date, zone, coords)
+        val to = noonOnGrid(date.plusDays(1), zone, coords)
+        return SunNight(
+            dusk = crossing(from, to, coords, altitudeDeg, rising = false, body = Body.Sun),
+            dawn = crossing(from, to, coords, altitudeDeg, rising = true, body = Body.Sun)
+        )
+    }
+
+    /** The last point of [date]'s own grid at or before its solar noon. */
+    private fun noonOnGrid(date: LocalDate, zone: ZoneId, coords: Coordinates): Instant {
+        val window = DayWindow(date, zone)
+        val steps = Duration.between(window.start, transit(window, coords, Body.Sun)).dividedBy(GRID)
+        return window.start.plus(GRID.multipliedBy(steps))
+    }
+
     /** Altitude of the sun above the horizon at [at], degrees, refraction excluded. */
     fun sunAltitude(at: Instant, coords: Coordinates): Double =
         // Position from TT, hour angle from UT — see AstronomyMath's KDoc on why the
@@ -738,14 +768,23 @@ object AstronomyEngine {
         altitude: Double?,
         rising: Boolean,
         body: Body
+    ): Instant? = crossing(window.start, window.end, coords, altitude, rising, body)
+
+    private fun crossing(
+        from: Instant,
+        to: Instant,
+        coords: Coordinates,
+        altitude: Double?,
+        rising: Boolean,
+        body: Body
     ): Instant? {
         val sign = if (rising) 1.0 else -1.0
         fun offset(at: Instant) =
             sign * (altitudeOf(body, at, coords) - riseThreshold(body, altitude, at))
-        var previousAt = window.start
+        var previousAt = from
         var previous = offset(previousAt)
         var at = previousAt.plus(GRID)
-        while (at <= window.end) {
+        while (at <= to) {
             val current = offset(at)
             if (previous < 0 && current >= 0) return bisect(previousAt, at) { offset(it) }
             previousAt = at
@@ -954,6 +993,13 @@ object AstronomyEngine {
 }
 
 /**
+ * One night of the sun under an altitude ([AstronomyEngine.sunNight]): the evening's
+ * [dusk] and the [dawn] that follows it. Null for the end that does not come: a sun that
+ * never goes that low, or that is already under it at noon.
+ */
+data class SunNight(val dusk: Instant?, val dawn: Instant?)
+
+/**
  * How much of the moon is lit and where it is in its cycle.
  *
  * Its own type rather than [AstronomyMath]'s, which is internal: the arithmetic is
@@ -1073,15 +1119,8 @@ data class SolarDay(
     val goldenHourMorning: ClosedRange<Instant>?
         get() = range(sunrise, goldenHourMorningEnd)
 
-    /** Evening golden hour: from +6° down to sunset. */
-    val goldenHourEvening: ClosedRange<Instant>?
-        get() = range(goldenHourEveningStart, sunset)
-
     val blueHourMorning: ClosedRange<Instant>?
         get() = range(blueHourMorningStart, blueHourMorningEnd)
-
-    val blueHourEvening: ClosedRange<Instant>?
-        get() = range(blueHourEveningStart, blueHourEveningEnd)
 
     /** Astronomical darkness: dusk to the next dawn is the stargazer's window. */
     val darkness: ClosedRange<Instant>?

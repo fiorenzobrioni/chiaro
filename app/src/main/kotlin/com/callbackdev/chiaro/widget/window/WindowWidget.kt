@@ -17,6 +17,7 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.LocalAppWidgetOptions
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
@@ -42,12 +43,10 @@ import com.callbackdev.chiaro.ui.shell.ShellDestination
 import com.callbackdev.chiaro.widget.ChiaroWidgetReceiver
 import com.callbackdev.chiaro.widget.CompactRow
 import com.callbackdev.chiaro.widget.LaterTable
-import com.callbackdev.chiaro.widget.TextLaterMinRows
-import com.callbackdev.chiaro.widget.laterHours
-import com.callbackdev.chiaro.widget.textLaterHeight
 import com.callbackdev.chiaro.widget.NoDataContent
 import com.callbackdev.chiaro.widget.NoPlaceContent
 import com.callbackdev.chiaro.widget.SkyRowGap
+import com.callbackdev.chiaro.widget.TextLaterMinRows
 import com.callbackdev.chiaro.widget.WarningChipRow
 import com.callbackdev.chiaro.widget.WidgetBackground
 import com.callbackdev.chiaro.widget.WidgetCard
@@ -56,17 +55,22 @@ import com.callbackdev.chiaro.widget.WidgetData
 import com.callbackdev.chiaro.widget.WidgetModel
 import com.callbackdev.chiaro.widget.WidgetRefresh
 import com.callbackdev.chiaro.widget.WidgetSchemes
+import com.callbackdev.chiaro.widget.cardSizesPx
 import com.callbackdev.chiaro.widget.fontScale
 import com.callbackdev.chiaro.widget.isNight
+import com.callbackdev.chiaro.widget.laterHours
+import com.callbackdev.chiaro.widget.marked
+import com.callbackdev.chiaro.widget.markerText
 import com.callbackdev.chiaro.widget.rememberWidgetModel
 import com.callbackdev.chiaro.widget.rememberWidgetSchemes
 import com.callbackdev.chiaro.widget.resolveWidgetPalette
 import com.callbackdev.chiaro.widget.secondaryStyle
-import com.callbackdev.chiaro.widget.marked
-import com.callbackdev.chiaro.widget.markerText
+import com.callbackdev.chiaro.widget.textLaterHeight
 import com.callbackdev.chiaro.widget.widgetCardFill
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 class WindowWidgetReceiver : ChiaroWidgetReceiver() {
     override val glanceAppWidget = WindowWidget()
@@ -132,7 +136,15 @@ internal fun WindowWidgetContent(model: WidgetModel, schemes: WidgetSchemes) {
     val plan = windowPlan(size, scale, model.moments.size, warning != null, weather = model.look.windowWeather)
     val clock = LocalClock.current
     val at = Instant.now(clock)
-    val picture = remember(model, size, plan) { WindowPainter.paint(context, model, size, plan, at) }
+    val screen = context.resources.displayMetrics
+    val sizes = cardSizesPx(LocalAppWidgetOptions.current, screen.density)
+    val share = remember(size, sizes) {
+        windowPictureScale(
+            (size.width.value * screen.density).roundToInt() to (size.height.value * screen.density).roundToInt(),
+            sizes, windowPictureBytes(screen.widthPixels, screen.heightPixels)
+        )
+    }
+    val picture = remember(model, size, plan, share) { WindowPainter.paint(context, model, size, plan, at, share = share) }
     // The ink of a card whose ground is the sky, at full opacity: the scrim in the picture
     // is what keeps the words legible, and the family's own resolution picks the ink.
     val palette = resolveWidgetPalette(
@@ -287,6 +299,30 @@ internal fun WindowWidgetContent(model: WidgetModel, schemes: WidgetSchemes) {
         }
     }
 }
+
+/**
+ * How finely the picture of a card [own] px large is painted, as a share of the card's pixels on
+ * each side, when one update carries a picture for each of [sizes] (23 dic 2026). Android refuses
+ * an update whose bitmaps weigh more than a screen and a half, all its sizes together, by throwing
+ * in the app that sent it: two sizes of a tall window stay under it on a phone, the four a
+ * foldable asks for (its two screens, upright and on their side) may not. All of them give up
+ * the same share, so the card is as sharp on one screen as on the other.
+ */
+internal fun windowPictureScale(own: Pair<Int, Int>, sizes: Collection<Pair<Int, Int>>, bytes: Long): Float {
+    val asked = (sizes + own).distinct().sumOf { (w, h) -> w.toLong() * h * BytesPerPixel }
+    return if (asked <= bytes) 1f else sqrt(bytes.toDouble() / asked).toFloat()
+}
+
+/**
+ * What the pictures of one update may weigh: a screen of pixels, of the screen and a half Android
+ * allows, and never over [WindowBytesMost], because the screen the system reckons its limit on may
+ * be the foldable's outer one (15.7 MB at 1080 × 2424) while the app is on the inner.
+ */
+internal fun windowPictureBytes(screenWidthPx: Int, screenHeightPx: Int): Long =
+    minOf(screenWidthPx.toLong() * screenHeightPx * BytesPerPixel, WindowBytesMost)
+
+private const val BytesPerPixel = 4L
+internal const val WindowBytesMost = 14_000_000L
 
 /** Whether the place keeps a different time from the phone at [at]: by offset, not by zone id,
  * so Paris does not get a clock on a phone in Rome. */

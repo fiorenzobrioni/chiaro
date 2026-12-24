@@ -928,6 +928,14 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   Vetro su una 4×2, su un colore e sullo scuro, al 100% e al 60%, senza striscia e senza gradini;
   Luce e Aurora; la card con il cielo, di giorno e di notte; la card ancora al suo posto dopo un
   ridisegno e dopo aver girato il telefono.
+- [ ] **Gli otto difetti corretti, sul telefono** («La review dell'app: otto difetti, corretti con i loro
+  test», 23 dic 2026): alba e ora d'oro del mattino con lo stesso anticipo, due notifiche; due luoghi
+  tolti di fila e «Annulla», che rimette il secondo; Avvisi aperta con la rete lenta; e, d'estate, la
+  finestra buia di un luogo come Parigi, dopo mezzanotte e a mezzogiorno.
+- [ ] **Le nuvole nel verso del vento, sul telefono** («La review del cielo disegnato, dei widget e della
+  guida», 23 dic 2026): con la neve o la pioggia, che vanno dalla stessa parte; il dito sul nastro di
+  Oggi, senza che le nuvole saltino; la Finestra 4×4, nitida, su un pieghevole aperto e chiuso; gli
+  elenchi delle card con il testo al massimo.
 
 ### Da decidere: se e quando
 
@@ -1245,5 +1253,116 @@ cielo a nove ore del giorno. `GroundPainterTest` ha tre misure nuove: nessuna st
 Vetro, ogni riga della card dipinta al suo colore nei tre canali al 100% e al 60%, e il peso che le
 misure di un aggiornamento si dividono. Le immagini del README, ridisegnate, non cambiano. La suite
 intera, il lint e la build minificata sono quelli della CI sul ramo.
+
+**Non visto qui**: un telefono. La casella è in «Aperto».
+
+## La review dell'app: otto difetti, corretti con i loro test (committente, 23 dic 2026)
+
+**La richiesta.** «Fai una review completa dell'app per verificare che non ci siano bug o errori nel
+codice», poi «correggi tutti e otto i difetti con i test». La suite era verde: nessuno degli otto era
+coperto.
+
+**I promemoria del cielo che si perdevano.** L'allarme è uno solo, e quello dopo si cercava «dopo
+adesso»: due momenti che cominciano insieme (l'alba e l'ora d'oro del mattino, il crepuscolo civile e
+l'ora blu) diventavano un promemoria solo, e un allarme trattenuto dal telefono era sostituito dal
+successivo se nel frattempo l'app partiva o passava la sincronizzazione. L'allarme resta uno, ma ora
+risponde di **tutto** quel che è scaduto quando suona (`SkyReminderPlanner.due`), e l'app ricorda per
+quando era armato (`SkyAlertStateStore.armedFor`): uno passato e non ancora arrivato si riarma, non si
+salta. Vale anche dopo un riavvio, fino a un giorno indietro, e solo se il momento non è finito. Un
+tentativo per promemoria: con le notifiche spente non si riprova all'infinito.
+
+**La notte di ventisette ore.** Dove l'orologio corre avanti sul sole il crepuscolo di una sera arriva
+dopo mezzanotte, cioè nella data dopo. La notte prendeva il crepuscolo *della data*, quello della sera
+prima: ad Aosta 19 notti fra metà aprile e metà agosto 2027, a Parigi 57, a Santiago 68, con una
+finestra buia in pieno giorno, e ad Amsterdam Orione alle 14. Ora una notte sta **fra due mezzogiorni
+solari** (`AstronomyEngine.sunNight`), sulla stessa griglia del giorno di calendario: dove il
+crepuscolo cade prima di mezzanotte l'istante è lo stesso al millisecondo. La usano la finestra buia,
+le meteore, «cosa vedere», la luce cinerea, la luna piena al crepuscolo, le congiunzioni e la notte
+bianca dell'esploratore. Con lei cambiano le domande fatte fra mezzanotte e quel crepuscolo: «stanotte»
+è ancora la sera appena passata, e la prossima finestra è quella che sta per aprirsi.
+
+**Gli altri sei.**
+
+- «Annulla» nell'elenco dei luoghi: il messaggio non aveva una durata, quindi non scadeva mai, e con due
+  rimozioni di fila rimetteva la prima. Ora l'offerta è sempre sull'ultima cosa fatta e se ne va da sola
+  (`offerUndo`), come già in Avvisi e in Cielo; e gli avvisi del luogo tolto si spengono, come il 15.13
+  voleva (archivio 10).
+- Avvisi vuota con la rete lenta: la pagina aspettava i documenti prima di dire quel che ha su disco.
+- L'elenco dei luoghi in Celsius per tutti: l'unità viaggia con la riga.
+- «Oggi il sole non sorge», detto da TalkBack sotto il sole di mezzanotte: due orari che mancano non
+  dicono quale dei due cieli sia, ora lo dice il giorno solare.
+- L'orologio riportato indietro: una lettura dal futuro ha un'età negativa, sotto ogni soglia, ed era
+  «fresca» finché l'ora non recuperava. Ora non lo è mai (`WeatherFreshness.isFresh`), per il meteo, per
+  i due feed degli avvisi e per le attese dopo un errore.
+- Lo storico che non si scrive (memoria piena) non fa più fallire una previsione arrivata.
+
+**Lasciato com'è**: sopra i 60 gradi circa l'ora blu della sera, quando finisce dopo mezzanotte, manca
+ancora; e il nastro di Oggi, nei minuti fra mezzanotte e quel crepuscolo, è già del colore della notte.
+Sono luce del giorno di calendario, non la notte, e nessuno dei due è fra gli otto.
+
+**Nessuna misura** e nessuna richiesta in più: il peso resta 9.1 chiamate a fetch.
+
+**Verificato**: 32 test nuovi. In una copia del codice le correzioni sono state annullate, e i test di
+ognuna falliscono. Le immagini del README non cambiano: Milano, a dicembre, in Celsius.
+
+**Non visto qui**: un telefono. La casella è in «Aperto».
+
+## La review del cielo disegnato, dei widget e della guida (committente, 23 dic 2026)
+
+**La richiesta.** «Sistema le due imprecisioni minori che hai trovato, se pensi vadano sistemate», e la
+review di quel che la prima aveva visto solo in parte: «il disegno del cielo, i layout dei widget e la
+guida».
+
+**Le due imprecisioni** (cambia il «Lasciato com'è» della sezione qui sopra). L'ora d'oro e l'ora blu
+della sera prendono i due estremi dalla stessa discesa del sole (`SkyAlmanac.goldenEvening` e
+`blueEvening`, su `sunNight`) e non dalla stessa data: a Trondheim in maggio l'ora blu passa la
+mezzanotte e non si perde più, in Cielo e nell'agenda di Oggi. Il nastro di Oggi apre la giornata sulla
+luce che il suo primo confine *lascia*: fra mezzanotte e il crepuscolo della sera prima è crepuscolo.
+
+**Il cielo disegnato.**
+
+- **Le nuvole andavano contro il vento.** Il banco e il velo erano letti con il segno opposto a quello
+  della neve e della pioggia. Misurato sui pixel: con il vento a destra il banco andava a sinistra.
+- **Le nuvole saltavano a ogni cambio di vento.** Lo spostamento era tempo per velocità, quindi il vento
+  nuovo valeva anche per i minuti già passati: con la pagina aperta da dieci minuti e 10 km/h di
+  differenza, 1 800 dp. Ora si somma fotogramma per fotogramma (`carried`).
+
+**I widget.**
+
+- **«Domani» per qualunque giorno** nella Finestra: una luna piena fra dieci giorni, o una finestra
+  aperta la sera prima. Ora la data (con l'anno, se è un altro) o «adesso».
+- **Il testo al massimo**: le righe delle ore e dei momenti erano contate alla misura del testo e
+  disegnate alte 30 e 24 dp, e la temperatura aveva 40 dp a qualunque misura.
+- **La Finestra e il limite di memoria** (archivio 22, «il limite di memoria delle bitmap dei widget»):
+  il conto era su due taglie, e un pieghevole ne chiede quattro. Le immagini di un aggiornamento stanno
+  ora in uno schermo di pixel e mai oltre 14 MB, e se non ci stanno cedono tutte la stessa parte. Su un
+  telefono non cambia niente. Dal conto, non da un crash visto.
+- **L'anteprima di «In parole»** nel selettore era ferma alle misure di settembre.
+
+**La guida.**
+
+- Il capitolo dei widget prometteva la card girata al contrario (tolta il 15 nov 2026), «nessun
+  segnaposto» su una card che ce l'ha dal 19 set, un ridisegno allo scoccare dell'ora che non c'è; il
+  ripristino parlava di uno storico che è uscito con il Diario.
+- «La richiesta del meteo è l'unica cosa che Chiaro manda» non era vero: manda anche le parole cercate,
+  e scarica i due feed italiani. Ora lo dice.
+- Le pagine degli eventi, ricontate: l'ora blu dura 10–20 minuti fra 40° e 50° (diceva 20–40) e finisce
+  con il crepuscolo civile (diceva che comincia lì); il crepuscolo civile a 45° dura 29 minuti agli
+  equinozi e 37 a giugno; l'alba di fine marzo si sposta di 1,9 minuti al giorno; l'ora d'oro a 60° in
+  giugno dura 80 minuti, non «ore»; il tramonto più tardo cade dopo il solstizio (26 giugno a 45°);
+  l'alba più tarda due settimane dopo, non una; Vienna (48,2°) non ha notti bianche, Praga sì.
+- Un trattino rovinato («â») nella pagina inglese della luna piena al crepuscolo.
+
+**Le Tauridi meridionali** al 5–6 novembre (longitudine solare 223°, radiante 52° +15°) e non al 10
+ottobre: la lista dell'IMO nei calendari 2026 e 2027. La loro pagina diceva già novembre. Gli altri
+dodici sciami sono entro un grado dalla lista del 2027 (Delta Aquaridi e Alfa Capricornidi 128° contro
+127°), e restano.
+
+**Nessuna richiesta in più**: 9.1 chiamate a fetch.
+
+**Verificato**: la suite intera e il lint. Le immagini del README, ridisegnate, non cambiano: il vento non
+si vede in una figura ferma. Il test del verso delle nuvole falliva prima della correzione. Letti senza
+trovare difetti: l'esploratore a tutto schermo, l'hero di Stanotte, la bussola, le impostazioni dei
+widget.
 
 **Non visto qui**: un telefono. La casella è in «Aperto».

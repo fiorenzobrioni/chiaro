@@ -66,7 +66,7 @@ object SkySights {
         repeat(within) {
             val moonrise = SkyAlmanac.lunarDay(date, zone, coords).moonrise
             val sunset = SkyAlmanac.solarDay(date, zone, coords).sunset
-            val civilDusk = SkyAlmanac.solarDay(date, zone, coords).civilDusk
+            val civilDusk = SkyAlmanac.sunNight(date, zone, coords, AstronomyEngine.CIVIL_TWILIGHT).dusk
             if (moonrise != null && sunset != null && civilDusk != null) {
                 val illumination =
                     AstronomyEngine.moonIllumination(moonrise).illuminatedFraction
@@ -108,7 +108,10 @@ object SkySights {
         val lunar = SkyAlmanac.lunarDay(date, zone, coords)
         val edge = (if (evening) day.sunset else day.sunrise)
             ?: return SightResult.None(polarReasonOf(day))
-        val dark = (if (evening) day.nauticalDusk else day.nauticalDawn)
+        // The evening's own dusk, which in June can come after midnight; the date's dawn is
+        // always the morning's.
+        val dark = (if (evening) SkyAlmanac.sunNight(date, zone, coords, AstronomyEngine.NAUTICAL_TWILIGHT).dusk
+        else day.nauticalDawn)
             ?: return SightResult.None(SkyNotScheduled.NO_DARKNESS)
 
         val illumination = AstronomyEngine.moonIllumination(edge).illuminatedFraction
@@ -272,9 +275,9 @@ object SkySights {
     ): ClosedRange<Instant>? {
         val date = at.atZone(zone).toLocalDate()
         listOf(date.minusDays(1), date).forEach { day ->
-            val evening = SkyAlmanac.solarDay(day, zone, coords).sunset ?: return@forEach
-            val morning = SkyAlmanac.solarDay(day.plusDays(1), zone, coords).sunrise
-                ?: return@forEach
+            val night = SkyAlmanac.sunNight(day, zone, coords, AstronomyEngine.SUNRISE_ALTITUDE)
+            val evening = night.dusk ?: return@forEach
+            val morning = night.dawn ?: return@forEach
             var start: Instant? = null
             var end: Instant? = null
             var cursor = evening

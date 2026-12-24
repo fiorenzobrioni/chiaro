@@ -28,6 +28,9 @@ object DaylightPhases {
     private const val GOLDEN = 2.0
     private const val DAY = 30.0
 
+    /** The sun crossing a threshold at a fraction of the day: the light it [leaves] and the one it [starts]. */
+    private data class Boundary(val at: Float, val leaves: Double, val starts: Double)
+
     fun phases(day: SolarDay, zone: ZoneId): List<LightPhase> {
         if (day.sunUpAllDay) return listOf(LightPhase(0f, 1f, DAY))
 
@@ -35,34 +38,27 @@ object DaylightPhases {
         // phase that day does not have (mid-summer mid-latitudes lose astronomical
         // darkness first), and simply drops out of the walk.
         val boundaries = listOf(
-            day.astronomicalDawn to ASTRONOMICAL,
-            day.nauticalDawn to NAUTICAL,
-            day.civilDawn to CIVIL,
-            day.sunrise to GOLDEN,
-            day.goldenHourMorningEnd to DAY,
-            day.goldenHourEveningStart to GOLDEN,
-            day.sunset to CIVIL,
-            day.civilDusk to NAUTICAL,
-            day.nauticalDusk to ASTRONOMICAL,
-            day.astronomicalDusk to NIGHT
-        ).mapNotNull { (at, altitude) -> at?.let { fraction(it, zone) to altitude } }
-            .sortedBy { it.first }
+            Triple(day.astronomicalDawn, NIGHT, ASTRONOMICAL),
+            Triple(day.nauticalDawn, ASTRONOMICAL, NAUTICAL),
+            Triple(day.civilDawn, NAUTICAL, CIVIL),
+            Triple(day.sunrise, CIVIL, GOLDEN),
+            Triple(day.goldenHourMorningEnd, GOLDEN, DAY),
+            Triple(day.goldenHourEveningStart, DAY, GOLDEN),
+            Triple(day.sunset, GOLDEN, CIVIL),
+            Triple(day.civilDusk, CIVIL, NAUTICAL),
+            Triple(day.nauticalDusk, NAUTICAL, ASTRONOMICAL),
+            Triple(day.astronomicalDusk, ASTRONOMICAL, NIGHT)
+        ).mapNotNull { (at, leaves, starts) -> at?.let { Boundary(fraction(it, zone), leaves, starts) } }
+            .sortedBy { it.at }
 
-        // Before the first boundary the sky is one step darker than what that
-        // boundary starts — which on a night with no astronomical darkness is
-        // astronomical twilight, not black.
-        val initial = when {
-            day.astronomicalDawn != null -> NIGHT
-            day.nauticalDawn != null -> ASTRONOMICAL
-            day.civilDawn != null -> NAUTICAL
-            day.sunrise != null -> CIVIL
-            else -> NIGHT
-        }
-
+        // What the day opens on is what its first boundary leaves: one step darker than what a
+        // dawn starts, which on a night with no astronomical darkness is astronomical twilight
+        // and not black, and one step lighter than what a dusk starts, where the evening before
+        // ends after midnight (23 dic 2026: those minutes were already painted as night).
         val phases = mutableListOf<LightPhase>()
         var from = 0f
-        var altitude = initial
-        for ((at, next) in boundaries) {
+        var altitude = boundaries.firstOrNull()?.leaves ?: NIGHT
+        for ((at, _, next) in boundaries) {
             if (at > from) {
                 phases += LightPhase(from, at, altitude)
                 from = at

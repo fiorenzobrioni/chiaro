@@ -42,10 +42,12 @@ import java.io.IOException
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -171,7 +173,8 @@ class AlertsViewModelTest {
         forecast: OpenMeteoForecastApi = NoForecast,
         at: Instant = now,
         repository: WeatherRepository = repository(forecast, at),
-        awarenessReader: AwarenessReader? = null
+        awarenessReader: AwarenessReader? = null,
+        refreshWarnings: (suspend () -> Unit)? = null
     ) = AlertsViewModel(
         appContext = context,
         settingsStore = settingsStore,
@@ -181,7 +184,8 @@ class AlertsViewModelTest {
         repository = repository,
         warningReader = null,
         clock = Clock.fixed(at, ZoneOffset.UTC),
-        awarenessReader = awarenessReader
+        awarenessReader = awarenessReader,
+        refreshWarnings = refreshWarnings
     ).also { viewModels += it }
 
     private suspend fun rule(name: String) = checkNotNull(ruleStore.add(name, warm, "m"))
@@ -492,5 +496,23 @@ class AlertsViewModelTest {
         await { !latched(turinLatch) }
         assertNull(ruleStore.rules.first().first { it.id == orphan.id }.place)
         assertTrue(ruleStore.rules.first().first { it.id == orphan.id }.enabled)
+    }
+
+    // ------------------------------------------------------------------ a slow line
+
+    /** What is on disk is drawn at once; the documents land when they land (23 dic 2026). */
+    @Test
+    fun `the page does not wait for the documents it asks for`() = runBlocking {
+        cityStore.add(milan)
+        val asked = CompletableDeferred<Unit>()
+        val viewModel = viewModel(refreshWarnings = {
+            asked.complete(Unit)
+            awaitCancellation()
+        })
+        withTimeout(10_000) {
+            val content = viewModel.state.first { it is AlertsUiState.Content } as AlertsUiState.Content
+            assertEquals("Milano", content.placeName)
+            asked.await()
+        }
     }
 }

@@ -23,6 +23,32 @@ sections are a normal size and live here alone.
 - **The widgets' finishes, and their sky, without bands.** Glass had a greyish stripe a third of the way down, and
   every finish and the sky showed faint steps in its shading. The light now runs in one smooth curve and is
   painted at the card's own pixels.
+- **Sky reminders no longer get lost.** Two moments that begin together, like the sunrise and the
+  morning's golden hour, or a reminder due while the phone was holding another back, left only one
+  notification. Each now has its own, and one that came due while the phone was off arrives when it is
+  back on, if its moment is still ahead.
+- **The dark of the night where it begins after midnight.** In late spring and summer, from Aosta to
+  Amsterdam, the Sky could show a dark window in broad daylight and offer stars at noon. The night is now
+  the one between two noons.
+- **Undo puts back the last place you removed**, and the message leaves by itself. With two removals in
+  a row it could put back the first.
+- **Alerts opens at once on a slow connection**, instead of staying empty until the bulletins answered.
+- **The list of places speaks your unit**: it was in Celsius for everybody.
+- **A clock set back no longer stops the updates**, and a full storage no longer hides a forecast that
+  has arrived.
+- **Under the midnight sun TalkBack says the sun never sets**, where it said it never rises.
+- **The clouds go where the wind blows.** On Today and on the Sky they drifted the other way, against
+  the snow falling in front of them, and jumped when the hour's wind changed.
+- **The evening's light where it runs past midnight.** Far north the summer's blue hour was missing, and
+  the ribbon of the day was already painted as night before the evening's dusk.
+- **The window widget names the right day.** A full moon ten days away read «tomorrow»; it now says its
+  date, and a moment already under way says «now».
+- **The widgets' lists at the largest text sizes** are no longer cut, and a tall window on a foldable
+  stays within what Android accepts.
+- **The Southern Taurids peak in early November**, as the International Meteor Organization's calendar
+  has them, not on 10 October.
+- **The guide says what the app does today**: the widgets' chapter, what Chiaro sends, and seven facts
+  about twilight, the blue and golden hours, the solstice and the white nights.
 
 ## [2.1.0] - 2026-12-15
 

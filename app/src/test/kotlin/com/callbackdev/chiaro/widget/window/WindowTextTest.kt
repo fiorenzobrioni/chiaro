@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.data.AppSettings
 import com.callbackdev.chiaro.domain.sky.Planet
+import com.callbackdev.chiaro.domain.sky.SkyJob
 import com.callbackdev.chiaro.domain.sky.SkyJobCatalog
 import com.callbackdev.chiaro.domain.sky.SkyVerdict
 import com.callbackdev.chiaro.domain.sky.SkyVerdictKind
@@ -115,5 +116,18 @@ class WindowTextTest {
         assertEquals("Saturn", WindowText.planetLabel(context, Planet.SATURN))
         assertEquals("Perseids, from here", WindowText.radiantLabel(context, "meteor.perseids.peak"))
         assertTrue(context.getString(R.string.star_sirius).isNotEmpty())
+    }
+
+    /** Every day but today was «tomorrow» until 23 dic 2026. */
+    @Test
+    fun `a moment further on says its day, and one under way says now`() {
+        val at = Instant.parse("2026-12-14T22:15:00Z")
+        val name = { job: SkyJob -> context.getString(SkyText.shortNameRes(job.id)) }
+        fun line(job: SkyJob, start: String, inProgress: Boolean = false) = WindowText.nextMoment(
+            context, model(moments = listOf(NextMoment(job, Instant.parse(start), null, null, inProgress))), at
+        )
+        assertEquals("${name(SkyJobCatalog.MoonFull)}, 24 Dec at 02:28", line(SkyJobCatalog.MoonFull, "2026-12-24T01:28:00Z"))
+        assertEquals("${name(SkyJobCatalog.SolarEclipse)}, 2 Aug 2027 at 11:07", line(SkyJobCatalog.SolarEclipse, "2027-08-02T09:07:00Z"))
+        assertEquals("${name(SkyJobCatalog.DarknessWindow)} now", line(SkyJobCatalog.DarknessWindow, "2026-12-13T17:30:00Z", inProgress = true))
     }
 }

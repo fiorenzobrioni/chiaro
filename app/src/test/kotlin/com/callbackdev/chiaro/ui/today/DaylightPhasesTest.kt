@@ -70,4 +70,45 @@ class DaylightPhasesTest {
             assertEquals(-15.0, phases.first().sunAltitudeDeg, 0.0)
         }
     }
+
+    /** 23 dic 2026: the evening of the 4th ends at Paris a little before one, on the 5th. */
+    @Test
+    fun `a day that opens before the evening's dusk opens in twilight`() {
+        val zone = ZoneId.of("Europe/Paris")
+        val day = AstronomyEngine.solarDay(LocalDate.of(2027, 6, 5), zone, Coordinates(48.8566, 2.3522))
+        val phases = DaylightPhases.phases(day, zone)
+        assertCoversTheDay(phases)
+        // twilight, the short dark, twilight again
+        assertEquals(listOf(-15.0, -30.0, -15.0), phases.take(3).map { it.sunAltitudeDeg })
+        assertEquals(DaylightPhases.fraction(day.astronomicalDusk!!, zone), phases[1].start, 1e-6f)
+    }
+
+    /** Every stretch wears the light the sun has in the middle of it, wherever the day opens. */
+    @Test
+    fun `the ribbon's light is the sun's, all year, from Milan to the Arctic`() {
+        val places = listOf(
+            milan to milanZone, svalbard to svalbardZone,
+            Coordinates(48.8566, 2.3522) to ZoneId.of("Europe/Paris"),
+            Coordinates(63.4305, 10.3951) to ZoneId.of("Europe/Oslo")
+        )
+        val bands = mapOf(
+            -30.0 to -90.0..-18.0, -15.0 to -18.0..-12.0, -9.0 to -12.0..-6.0,
+            -4.0 to -6.0..-0.833, 2.0 to -0.833..6.0, 30.0 to -0.833..90.0
+        )
+        places.forEach { (coords, zone) ->
+            (0L until 365L step 5L).map(LocalDate.of(2027, 1, 1)::plusDays).forEach { date ->
+                DaylightPhases.phases(AstronomyEngine.solarDay(date, zone, coords), zone)
+                    .filter { it.end - it.start > 0.02f }
+                    .forEach { phase ->
+                        val middle = date.atStartOfDay(zone).plusSeconds(((phase.start + phase.end) / 2 * 86_400).toLong())
+                        val sun = AstronomyEngine.sunAltitude(middle.toInstant(), coords)
+                        val band = bands.getValue(phase.sunAltitudeDeg)
+                        assertTrue(
+                            "$coords $date ${phase.start}..${phase.end}: ${phase.sunAltitudeDeg} painted, sun at $sun",
+                            sun > band.start - 0.6 && sun < band.endInclusive + 0.6
+                        )
+                    }
+            }
+        }
+    }
 }
