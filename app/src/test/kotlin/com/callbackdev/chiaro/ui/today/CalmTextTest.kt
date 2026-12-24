@@ -40,6 +40,29 @@ class CalmTextTest {
         assertEquals("Prossima pioggia domenica, massima 23° verso le 16:00", text(calm))
     }
 
+    /** The hero prints the high right above the sentence (24 dic 2026): the peak is its hour. The
+     * difference from yesterday keeps the figure it is a difference of. */
+    @Test
+    fun `under a printed high the peak is its hour alone`() {
+        fun hero(calm: Headline.Calm) = HeadlineText.of(context, calm, timeFmt, UnitSettings(), highShown = true)
+        assertEquals(
+            "Prossima pioggia domenica, più caldo verso le 16:00",
+            hero(Headline.Calm(Headline.Calm.Dry.Until(sunday, 2, Headline.Falling.RAIN), peak))
+        )
+        assertEquals("Più caldo verso le 16:00", hero(Headline.Calm(null, peak)))
+        assertEquals("Massima 23°, 3° meno di ieri", hero(Headline.Calm(null, peak.copy(vsYesterdayC = -3.0))))
+    }
+
+    /** One countdown for Today and the Sky (24 dic 2026): minutes while they matter, then hours. */
+    @Test
+    fun `how soon is in minutes under three hours and in whole hours past them`() {
+        val said = listOf(0L, 18, 60, 80, 179, 180, 209, 210, 379).map { soonText(context.resources, it) }
+        assertEquals(
+            listOf(null, "tra 18 min", "tra 1 ora", "tra 1 h 20 min", "tra 2 h 59 min", "tra 3 ore", "tra 3 ore", "tra 4 ore", "tra 6 ore"),
+            said
+        )
+    }
+
     @Test
     fun `tomorrow is tomorrow and snow is snow`() {
         val calm = Headline.Calm(Headline.Calm.Dry.Until(sunday, 1, Headline.Falling.SNOW), null)

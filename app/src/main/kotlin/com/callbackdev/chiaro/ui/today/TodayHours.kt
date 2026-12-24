@@ -23,12 +23,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.ui.components.HourCell
 import com.callbackdev.chiaro.ui.components.HourStrip
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.icons.ConditionGlyph
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -73,7 +75,11 @@ internal fun NextHours(
         if (peakPct != null && peakPct >= ChanceFloorPct) {
             Text(
                 text = stringResource(
-                    R.string.rain_lane_caption,
+                    if (peakIsTomorrows(content.now, peak.hour.time)) {
+                        R.string.rain_lane_caption_tomorrow
+                    } else {
+                        R.string.rain_lane_caption
+                    },
                     stringResource(chanceCaption(content.strip.map { it.hour.condition.wmoCode })),
                     Formats.percent(peakPct, locale),
                     peak.hour.time.format(timeFmt)
@@ -85,6 +91,16 @@ internal fun NextHours(
         }
     }
 }
+
+/**
+ * Whether the caption says «domani» of the peak at [at] (24 dic 2026, pure, `PeakIsTomorrowsTest`):
+ * the strip runs a day on, so at 19:00 «massima 23% verso le 19:00» was tomorrow's and read as
+ * now. The small hours read before they begin stay bare: at 21:00, «verso le 02:00» is the night
+ * ahead and nobody's tomorrow.
+ */
+internal fun peakIsTomorrows(now: LocalDateTime, at: LocalDateTime): Boolean =
+    at.toLocalDate() != now.toLocalDate() &&
+        !(DayPart.of(at) == DayPart.NIGHT && DayPart.of(now) != DayPart.NIGHT)
 
 /** The strip's first cell: the hour we are in, with the hero's figures. */
 @Composable

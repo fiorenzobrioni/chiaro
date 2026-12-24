@@ -160,6 +160,7 @@
     <string name="headline_next_mixed">Next rain and snow %1$s</string>
     <string name="headline_next_tomorrow">tomorrow</string>
     <string name="headline_peak">High of %1$s around %2$s</string>
+    <string name="headline_peak_hour">Warmest around %1$s</string>
     <string name="headline_peak_warmer">High of %1$s, %2$s warmer than yesterday</string>
     <string name="headline_peak_cooler">High of %1$s, %2$s cooler than yesterday</string>
     <string name="headline_tomorrow_range">Tomorrow %1$s to %2$s</string>
@@ -205,7 +206,10 @@
     <!-- The merged timeline -->
     <!-- How soon the next moment of the day is, under it (design review, 23 set 2026). -->
     <string name="tl_in_minutes">in %d min</string>
-    <string name="tl_in_hours">in %d h</string>
+    <plurals name="tl_in_hours">
+        <item quantity="one">in %d hour</item>
+        <item quantity="other">in %d hours</item>
+    </plurals>
     <string name="tl_in_hours_minutes">in %1$d h %2$d min</string>
     <string name="tl_golden_morning_end">Golden hour ends</string>
     <string name="tl_rain_start">Rain gets likely (%1$d%%)</string>
@@ -230,6 +234,7 @@
     <string name="rain_chart_caption_mixed">Chance of rain or snow</string>
     <string name="strip_now">Now</string>
     <string name="rain_lane_caption">%1$s, peaking at %2$s around %3$s</string>
+    <string name="rain_lane_caption_tomorrow">%1$s, peaking at %2$s tomorrow around %3$s</string>
 
     <!-- The next two hours, a quarter at a time (17 ott 2026): the sentence at the top. -->
     <string name="nowcast_noun_rain_light">Light rain</string>
@@ -342,6 +347,10 @@
     <string name="heat_meaning_strong">Water and shade in the middle of the day</string>
     <string name="heat_meaning_extreme">Out only in the morning and the evening, water often</string>
     <string name="dew_meaning_dry">Dry, crisp air</string>
+    <string name="dew_meaning_dry_warm">Dry air</string>
+    <string name="dew_meaning_neither">Neither dry nor damp</string>
+    <string name="dew_meaning_cold_damp">Cold, damp air</string>
+    <string name="dew_meaning_damp">Damp air</string>
     <string name="dew_meaning_pleasant">Pleasant</string>
     <string name="dew_meaning_sticky">Slightly sticky</string>
     <string name="dew_meaning_muggy">Muggy</string>
@@ -839,7 +848,6 @@
         <item quantity="one">%d of your alerts holds now</item>
         <item quantity="other">%d of your alerts hold now</item>
     </plurals>
-    <string name="sky_next_label">Next, %1$s</string>
     <string name="sky_day_today">Today</string>
     <string name="sky_day_tomorrow">Tomorrow</string>
     <string name="sky_day_yesterday">Yesterday</string>

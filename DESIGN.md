@@ -2288,7 +2288,11 @@ that prints it, a degree over now), else tomorrow's range — «Prossima pioggia
 massima 23° verso le 16:00». When today's high is three degrees or more from yesterday's, the
 hour gives way to the difference — «massima 26°, 4° più di ieri» (13 ott 2026) — yesterday's
 high read off the history, the newest commit of yesterday's date and the `high_c` it wrote for
-it: no fetch, no new field, and silence on a phone that did not fetch yesterday. Facts the forecast holds, never a filler; the widgets' brief
+it: no fetch, no new field, and silence on a phone that did not fetch yesterday. **On the canvas
+the peak is its hour alone** (24 Dec 2026, `HeadlineText`'s `highShown`): «più caldo verso le
+16:00», because the high stands two lines above it; the difference from yesterday keeps the
+figure it is a difference of, and so does the morning summary, which folded prints the high
+nowhere else. The sentence's lines are balanced, so an hour never stands alone on the second. Facts the forecast holds, never a filler; the widgets' brief
 register leaves a quiet day to their own fallback, the sky right now, but for its turn (9 Dec 2026) and its ground frost (10 Dec 2026), said after that word. **The day's peak divides the
 sentence** (committente, 9 Dec 2026): until it, today's news; past it, and past midday (a day that
 cools from midnight or never warms has its peak behind from the start), the night's and tomorrow's
@@ -2755,10 +2759,12 @@ with the bare rows.
   and the sunset is a row again. The blue hour runs to the sun at −6°, with a mark of its
   own since 25 ott 2026 (§13.1, `blue-hour`: since 9 nov 2026 the sun dashed under the line,
   the first stars).
-- **The next moment** is marked as Alerts' next card marks its own: «Il
-  prossimo, oggi · tra 6 h 20 min» at `labelLarge` in `primary` over its name (on the Sky,
-  under its day's heading, the same line says only how soon, §8.8). How soon rides
-  on the label, not on the line under the name, where at 384dp it ran the row to three lines.
+- **The next moment** says how soon it comes, «Tra 6 ore» at `labelLarge` in `primary` over its
+  name, the same line on the Sky (§8.8). Alone since 24 Dec 2026: «Il prossimo, oggi · tra 6 h
+  19 min» said again what the section's title and the row's place say, and at 360dp left «min»
+  on a line of its own. **Minutes under three hours, whole hours past them** (`soonText`, one
+  for the two tabs): the exact time stands beside it. How much is left of a moment under way
+  keeps its minutes.
 - **The verdict**: every sight carries the Sky's verdict (§8.7) on its own line under the row,
   **starting at the row's start**, under the clock: under the name the chip would have about
   194dp at a 360dp screen and the widest pair the app prints wants 236; from the row's start it
@@ -2821,7 +2827,9 @@ Now they share both ends and read as one day, the temperature over the light. Th
 moved under the icon to give the block its width (a line held by all seven rows when any day
 prints one, as the wet lane is), and the chevron went: the block is about 122dp at 360dp, the
 ribbon's day 5dp an hour, enough to tell a clear afternoon from a grey one and to see the wet
-marks.
+marks. **Where the week keeps that line and a day has no chance to print**, the line is air, half
+over the icon and half under it (24 Dec 2026): all of it under, a dry day's icon stood 8dp higher
+than its own day and its own bar. The row's height does not change (`RowAlignmentTest`).
 
 **A row that opens is said once** (same review): the section's title carries a quiet note at
 its end, «Tocca un giorno per le sue ore» at `bodySmall` in `onSurfaceVariant`, where seven 18dp
@@ -3049,6 +3057,25 @@ reordered** for it: a tile that moved would cost the reader where to look. The e
 not a fact said by colour alone (§10): the meaning line already says, in words, why the tile
 matters, and the emphasis only points at it.
 
+**The values stand on one baseline** (24 Dec 2026, `ValueLine`). In Google Sans a value with
+letters («1015 hPa») is a taller line than one of digits («94%»), so two values side by side stood
+2dp apart and their tracks with them. The value is placed by its baseline, 32sp under the eyebrow,
+in a line that ends 8sp under it, with an intrinsic height of its own because the grid sizes its
+rows by it (`RowAlignmentTest`).
+
+**How the air feels reads the dew point and the humidity** (24 Dec 2026,
+`WeatherText.dewPointMeaning`, `NewQuantitiesTextTest`). Under 10° of dew point the line was
+always «Aria asciutta e frizzante»: over 94% on a Milan morning at 6°, and in every fog of the
+winter. Now, under 10°: from 80% «Aria fredda e umida» (where ISO 9223 starts counting a surface as
+wet; the air is then at 13° or less), from 60% «Aria né secca né umida» (the top of the 40–60% of a
+comfortable room), under it «Aria asciutta e frizzante», or «Aria asciutta» alone from 18°, because
+a hot wind is dry and not crisp. Between 10° and 16° «Gradevole», but «Aria umida» from 90%. From
+16° up the dew point says it by itself, as before.
+
+**A nothing lights nothing** (24 Dec 2026). A day with no rain prints «0 mm», without a tenth, and
+its steps are all at rest with the disc at their start, as the UV's at 0; so are the pollens at
+«Assenti», which is no level: their steps are the **four** that are.
+
 **The tiles of 24 set 2026.** **Pioggia oggi**: the day's millimetres, a note with the hours
 it lasts and — while the report is fresh — what fell in the hour just closed; its track is
 **five steps** in water's ramp (0,2 / 2 / 10 / 30 mm), steps because millimetres are not
@@ -3061,7 +3088,7 @@ adds the day's strongest gust to its note when it is strong (≥ 39 km/h) and ab
 tile already shows. **Qualità aria** reads the **European index** (EEA, 2024 bands 20/40/
 60/80, track 0–100) for places in Europe by country code, the US one elsewhere, with the
 same six meaning lines matched on the EEA's advice. **Pollini** has **five** levels, MeteoSwiss'
-per-species classes, the fifth «molto alti».
+per-species classes, the fifth «molto alti» (the first, «assenti», lights no step since 24 Dec 2026).
 
 **8.7 VerdictChip** — glyph + word + evidence, in that order: `✓ Great · 12% cloud`. Since
 24 set 2026 the evidence names the cloud's layer when one makes the window's sky
@@ -4078,6 +4105,12 @@ tab, Today's stack always under the selected one so back from a tab's root lands
 and the bar drawn over the pages rather than beside them, so it can slide away under
 Settings, the guide and the sky's explorer (§8.8d) without re-laying out the page under it.
 The motion is §7. From 600dp of window the bar becomes a rail (§8.12c).
+
+**The bar and the rail stand on the paper** (`surface`, 24 Dec 2026), not on Material's
+`surfaceContainer`: that is the cards' own ground, and a card scrolling under the bar melted into
+it. The page now has one edge above, the pinned place row's, and the same one below. **The gear
+stands on the page's margin**: the row ends 4dp from the screen's edge (`HeaderEndPadding`), and
+the 12dp of air in the gear's 48dp box make the 16 the cards end on.
 
 **8.12c Wide windows** (second review of Today, point 8, 15 ott 2026). Measured on a Pixel Fold's
 open screen (841 × 701dp), a foldable held upright (701 × 841) and a 1280 × 800 tablet.

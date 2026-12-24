@@ -70,14 +70,14 @@ class TodayAgendaTest {
     }
 
     @Test
-    fun `the day's next moment wears the Sky's label and the Sky's name`() {
+    fun `the day's next moment says how soon, once, and wears the Sky's name`() {
         show()
         val name = app.getString(R.string.sky_name_golden_pm)
         scrollTo(name)
 
-        val next = app.getString(R.string.sky_next_label, app.getString(R.string.sky_day_today).lowercase())
-        // «Next, today · in 6 h 19 min»: how soon rides on the label (15 ott 2026).
-        compose.onAllNodesWithText(next, substring = true).assertCountEquals(1)
+        // «In 6 hours», the Sky's own label (24 dic 2026), and only on the first moment ahead.
+        val soon = app.resources.getQuantityString(R.plurals.tl_in_hours, 6, 6).replaceFirstChar { it.uppercase() }
+        compose.onAllNodesWithText(soon).assertCountEquals(1)
         compose.onAllNodesWithText(name).assertCountEquals(1)
     }
 

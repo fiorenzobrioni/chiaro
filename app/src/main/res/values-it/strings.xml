@@ -152,6 +152,7 @@
     <string name="headline_next_mixed">Prossima pioggia e neve %1$s</string>
     <string name="headline_next_tomorrow">domani</string>
     <string name="headline_peak">Massima %1$s verso le %2$s</string>
+    <string name="headline_peak_hour">Più caldo verso le %1$s</string>
     <string name="headline_peak_warmer">Massima %1$s, %2$s più di ieri</string>
     <string name="headline_peak_cooler">Massima %1$s, %2$s meno di ieri</string>
     <string name="headline_tomorrow_range">Domani tra %1$s e %2$s</string>
@@ -197,7 +198,10 @@
     <!-- La timeline unificata -->
     <!-- How soon the next moment of the day is, under it (design review, 23 set 2026). -->
     <string name="tl_in_minutes">tra %d min</string>
-    <string name="tl_in_hours">tra %d h</string>
+    <plurals name="tl_in_hours">
+        <item quantity="one">tra %d ora</item>
+        <item quantity="other">tra %d ore</item>
+    </plurals>
     <string name="tl_in_hours_minutes">tra %1$d h %2$d min</string>
     <string name="tl_golden_morning_end">Finisce l\'ora d\'oro</string>
     <string name="tl_rain_start">La pioggia diventa probabile (%1$d%%)</string>
@@ -220,6 +224,7 @@
     <string name="rain_chart_caption_mixed">Probabilità di pioggia o neve</string>
     <string name="strip_now">Ora</string>
     <string name="rain_lane_caption">%1$s, massima %2$s verso le %3$s</string>
+    <string name="rain_lane_caption_tomorrow">%1$s, massima %2$s domani verso le %3$s</string>
 
     <!-- Le prossime due ore, un quarto d'ora alla volta (17 ott 2026): la frase in alto. -->
     <string name="nowcast_noun_rain_light">Pioggia debole</string>
@@ -328,6 +333,10 @@
     <string name="heat_meaning_strong">Acqua e ombra nelle ore centrali</string>
     <string name="heat_meaning_extreme">Fuori solo la mattina e la sera, acqua spesso</string>
     <string name="dew_meaning_dry">Aria asciutta e frizzante</string>
+    <string name="dew_meaning_dry_warm">Aria asciutta</string>
+    <string name="dew_meaning_neither">Aria né secca né umida</string>
+    <string name="dew_meaning_cold_damp">Aria fredda e umida</string>
+    <string name="dew_meaning_damp">Aria umida</string>
     <string name="dew_meaning_pleasant">Gradevole</string>
     <string name="dew_meaning_sticky">Leggermente appiccicosa</string>
     <string name="dew_meaning_muggy">Afosa</string>
@@ -811,7 +820,6 @@
         <item quantity="one">%d tuo avviso vale adesso</item>
         <item quantity="other">%d tuoi avvisi valgono adesso</item>
     </plurals>
-    <string name="sky_next_label">Il prossimo, %1$s</string>
     <string name="sky_day_today">Oggi</string>
     <string name="sky_day_tomorrow">Domani</string>
     <string name="sky_day_yesterday">Ieri</string>

@@ -20,6 +20,7 @@ import com.callbackdev.chiaro.ui.shell.pageColumns
 import com.callbackdev.chiaro.ui.shell.LocalPageFoot
 import com.callbackdev.chiaro.ui.shell.paneItems
 import com.callbackdev.chiaro.ui.today.HeaderPadding
+import com.callbackdev.chiaro.ui.today.soonText
 import com.callbackdev.chiaro.ui.today.HeroFigure
 import com.callbackdev.chiaro.ui.today.HeroReach
 import com.callbackdev.chiaro.ui.today.ItemGap
@@ -1092,17 +1093,12 @@ private fun leftLine(end: java.time.Instant): String? {
     }
 }
 
-/** «tra 20 min», «tra 2 h», «tra 1 h 20 min» — the same words Today's agenda uses — for
- * the next moment of the list, and only within half a day. */
+/** How soon, in the words of Today's agenda ([soonText]), for the next moment of the list, and
+ * only within half a day. */
 @Composable
 private fun soonLine(at: java.time.Instant): String? {
     val minutes = java.time.Duration.between(java.time.Instant.now(LocalClock.current), at).toMinutes()
-    return when {
-        minutes < 1 || minutes > 12 * 60 -> null
-        minutes < 60 -> stringResource(R.string.tl_in_minutes, minutes.toInt())
-        minutes % 60 == 0L -> stringResource(R.string.tl_in_hours, (minutes / 60).toInt())
-        else -> stringResource(R.string.tl_in_hours_minutes, (minutes / 60).toInt(), (minutes % 60).toInt())
-    }
+    return if (minutes > 12 * 60) null else soonText(LocalContext.current.resources, minutes)
 }
 
 /** The contact window of an eclipse row, or null for every other kind of event. */

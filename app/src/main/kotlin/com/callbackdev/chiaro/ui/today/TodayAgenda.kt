@@ -27,7 +27,7 @@ import java.time.format.DateTimeFormatter
 /**
  * The rest of the day (VISION §5.2.4), as a group of the Sky's segments (15 ott 2026): the
  * Sky's names for its moments («Ora d'oro, sera»), until when a span lasts on the line under
- * the name, the first moment ahead marked «Il prossimo, oggi» with how soon, and — the
+ * the name, the first moment ahead marked with how soon («Tra 6 ore»), and — the
  * product's first promise, which until this day only the Sky tab kept — **will the sky allow
  * it**, the Sky's verdict with the number that decided it. The reader's own rules that hold
  * today stand among the moments, in their own words.
@@ -54,10 +54,6 @@ internal fun RestOfDay(
 ) {
     val locale = currentLocale()
     val res = LocalContext.current.resources
-    val next = stringResource(
-        R.string.sky_next_label,
-        stringResource(R.string.sky_day_today).lowercase(locale)
-    )
     val nowWord = stringResource(R.string.sky_moment_now)
     val writer = ruleWriter(units)
     // «The next» is the first moment of the day still ahead, in the Sky's sense: a rule is the
@@ -108,9 +104,10 @@ internal fun RestOfDay(
                         time = item.at.format(timeFmt),
                         icon = timelineIcon(item.kind),
                         text = timelineText(item),
-                        // How soon rides on the label, as the Sky's next card says it beside «the
-                        // next»: on the line under the name it ran to three lines at 384dp.
-                        label = if (index == firstAhead) listOfNotNull(next, soon).joinToString(" · ") else null,
+                        // How soon, alone, as on the Sky's rows (24 dic 2026): «Il prossimo, oggi»
+                        // said what the section's title and the row's place already say, and in
+                        // Italian ran the label to two lines at 360dp.
+                        label = soon?.replaceFirstChar { it.titlecase(locale) },
                         supporting = listOfNotNull(until, skipped).joinToString(" · ").ifEmpty { null },
                         until = item.until?.format(timeFmt),
                         untilDescription = item.until?.let { stringResource(R.string.sky_until, it.format(timeFmt)) },
@@ -175,17 +172,29 @@ private fun ruleWriter(units: UnitSettings): RuleMessages.Writer {
     )
 }
 
-/** «tra 18 min», «tra 2 h», «tra 1 h 20 min» — or nothing for a moment already here. */
 @Composable
-private fun soonText(now: LocalDateTime, at: LocalDateTime): String? {
-    val minutes = Duration.between(now, at).toMinutes()
+private fun soonText(now: LocalDateTime, at: LocalDateTime): String? =
+    soonText(LocalContext.current.resources, Duration.between(now, at).toMinutes())
+
+/**
+ * «tra 18 min», «tra 1 h 20 min», «tra 6 ore», or nothing for a moment already here: the one
+ * countdown of Today's agenda and the Sky's moments. The minutes up to [MinutesUnder], where
+ * they decide whether to put the shoes on; past it the nearest hour, because the row prints
+ * the exact time beside it and «tra 6 h 19 min» is a figure nobody uses (24 dic 2026).
+ */
+internal fun soonText(res: android.content.res.Resources, minutes: Long): String? {
+    val hours = (minutes / 60).toInt()
     return when {
         minutes < 1 -> null
-        minutes < 60 -> stringResource(R.string.tl_in_minutes, minutes.toInt())
-        minutes % 60 == 0L -> stringResource(R.string.tl_in_hours, (minutes / 60).toInt())
-        else -> stringResource(R.string.tl_in_hours_minutes, (minutes / 60).toInt(), (minutes % 60).toInt())
+        minutes < 60 -> res.getString(R.string.tl_in_minutes, minutes.toInt())
+        minutes >= MinutesUnder -> ((minutes + 30) / 60).toInt().let { res.getQuantityString(R.plurals.tl_in_hours, it, it) }
+        minutes % 60 == 0L -> res.getQuantityString(R.plurals.tl_in_hours, hours, hours)
+        else -> res.getString(R.string.tl_in_hours_minutes, hours, (minutes % 60).toInt())
     }
 }
+
+/** Three hours: from here a countdown is in whole hours. */
+private const val MinutesUnder = 180L
 
 /** The Sky's moments take the Sky's drawing, from the one table ([ChiaroIcons.skyJobDrawing],
  * 21 set 2026): this list carried a copy of it, and the blue hour's own mark (25 ott 2026)

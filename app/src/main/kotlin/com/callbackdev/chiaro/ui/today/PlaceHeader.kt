@@ -62,11 +62,11 @@ internal val HeaderVerticalPadding = 8.dp
 /** The air the place target's ripple has around its text, taken from [HeaderPadding]. */
 internal val PlaceTargetInset = 8.dp
 
-/** The bar's end padding. */
-internal val HeaderEndPadding = 16.dp
+/** The bar's end padding: the page's 16 less the 12dp of air in the gear's own 48dp box, so the
+ * drawing stands on the margin the cards end on (24 dic 2026; at 16 it stood 12dp inside it). */
+internal val HeaderEndPadding = 4.dp
 
-/** The place row's padding: the page's 16 at the end, where the gear's own 48dp box carries
- * its air, and 16 less the place target's inset at the start, so the name stands on the
+/** The place row's padding: [HeaderEndPadding] at the end, and 16 less the place target's inset at the start, so the name stands on the
  * page margin and the target's ripple reaches past it. */
 internal val HeaderPadding = PaddingValues(
     start = 16.dp - PlaceTargetInset,

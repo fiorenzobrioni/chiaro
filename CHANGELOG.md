@@ -50,6 +50,18 @@ sections are a normal size and live here alone.
 - **The guide says what the app does today**: the widgets' chapter, what Chiaro sends, and seven facts
   about twilight, the blue and golden hours, the solstice and the white nights.
 
+- **The humidity tile no longer calls damp air dry.** On a cold day it read «Dry, crisp air» under a
+  humidity of 94%, in fog too. It now reads the humidity with the dew point.
+- **The peak of the chance of rain says when it is tomorrow's.** At 19:00, «peaking at 23% around
+  19:00» was the next day's hour and read as now.
+
+### Changed
+
+- **Today, tidied.** The navigation bar takes the page's colour, so the cards no longer melt into it;
+  in the week every icon stands level with its day; in the details the values of a row share one
+  line. The day's next moment says «In 6 hours» and nothing more, as on the Sky; no rain is «0 mm»; the
+  sentence no longer repeats the high printed above it.
+
 ## [2.1.0] - 2026-12-15
 
 **The whole night sky to explore, the Aeronautica Militare's levels in Italy, ground frost, and

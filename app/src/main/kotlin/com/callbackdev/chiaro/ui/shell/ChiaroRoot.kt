@@ -365,10 +365,14 @@ private fun backwardTransition(reduced: Boolean): ContentTransform {
 /**
  * The bottom bar of VISION §5.1: Today, Sky and Alerts. Three since 14 ott 2026, when the
  * Journal left the app; every tab arrived with its screen, none ever shipped dead.
+ *
+ * On the paper and not on `surfaceContainer`, Material's default (24 dic 2026): that is the cards'
+ * own ground, and a card scrolling under the bar melted into it. The page's two edges are now one
+ * colour, the pinned place row's and this one's.
  */
 @Composable
 internal fun ChiaroBottomBar(selected: ShellTab, onSelect: (ShellTab) -> Unit) {
-    NavigationBar {
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
         TabItem(ShellTab.TODAY, selected, onSelect, ChiaroIcons.tabToday, R.string.tab_today)
         TabItem(ShellTab.SKY, selected, onSelect, ChiaroIcons.tabSky, R.string.tab_sky)
         TabItem(ShellTab.ALERTS, selected, onSelect, Icons.Outlined.Notifications, R.string.tab_alerts)

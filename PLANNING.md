@@ -937,6 +937,14 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   Oggi, senza che le nuvole saltino; la Finestra 4×4, nitida, su un pieghevole aperto e chiuso; gli
   elenchi delle card con il testo al massimo.
 
+- [ ] **La review grafica di Oggi, sul telefono** (qui sotto, «La review grafica di Oggi: il primo
+  passaggio», 24 dic 2026): la barra in basso sul colore della pagina, nei due temi; i valori dei
+  dettagli su una linea sola (lo scarto di 2dp era misurato qui, non visto su un telefono); la frase
+  dell'hero su due righe.
+- [ ] **La review grafica di Oggi, il secondo passaggio** (stessa sezione): la gerarchia dei riquadri, il
+  verdetto dell'agenda sotto il nome, il velo dell'ora d'oro. Si comincia dalle immagini prima e dopo,
+  da approvare.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -1366,3 +1374,41 @@ trovare difetti: l'esploratore a tutto schermo, l'hero di Stanotte, la bussola, 
 widget.
 
 **Non visto qui**: un telefono. La casella è in «Aperto».
+
+## La review grafica di Oggi: il primo passaggio (committente, 24 dic 2026)
+
+**La richiesta.** Una review del design e dell'uso di Oggi: se va modernizzata, che cosa è sbagliato o
+migliorabile, «non aggiungere inutile rumore, solo valore aggiunto». La risposta: l'impianto resta, niente
+ridisegno; due testi che dicevano il falso, quattro difetti di impaginazione, tre scelte da cambiare e tre
+ritocchi. Il committente ha chiesto il primo passaggio: i sei difetti e i ritocchi.
+
+**Quel che era falso.**
+
+- **«Umidità 94% · Aria asciutta e frizzante»**: la frase leggeva solo il punto di rugiada. Ora legge anche
+  l'umidità, e la temperatura per «frizzante» (le soglie e i motivi in DESIGN §8.6). È la frase di un
+  riquadro, non uno stato: nessuna misura.
+- **«Massima 23% verso le 19:00», letta alle 19:00**, era l'ora di domani: ora dice «domani». Le ore piccole
+  lette prima che comincino restano senza: alle 21:00 «verso le 02:00» è la notte che viene.
+
+**L'impaginazione.** La barra in basso e quella laterale sul colore della pagina (erano sul colore delle
+card, che ci si fondevano dentro); l'icona di un giorno asciutto all'altezza del suo giorno, a parità di
+riga; i valori di due riquadri vicini sulla stessa linea di base; «Tra 6 ore» al posto di «Il prossimo, oggi ·
+tra 6 h 19 min». Quest'ultima **cambia** «Il prossimo, oggi» e il conto alla rovescia dell'etichetta
+(archivio 05, `05-ottobre-1-19.md`, 15 ott 2026) e vale anche per Cielo: una funzione sola, minuti sotto le
+tre ore e ore intere oltre.
+
+**I ritocchi.** «0 mm»; l'ingranaggio sul margine delle card, nelle tre schede; nell'hero «più caldo verso le
+14:00» senza ripetere la massima.
+
+**Deviazioni da quel che la review diceva.**
+
+- La massima resta nella frase del riepilogo del mattino, che chiuso non la stampa altrove, e nella
+  differenza da ieri («massima 26°, 4° più di ieri»), che senza la sua cifra non si legge.
+- Anche i pollini «Assenti» non accendono più un gradino: accanto a uno «0 mm» che non ne accende era la
+  stessa imprecisione. I gradini sono i quattro livelli che ci sono.
+- La frase dell'hero su due righe è bilanciata: lasciava «14:00» da solo.
+
+**Nessuna richiesta in più**: 9.1 chiamate a fetch.
+
+**Resta il secondo passaggio** («Aperto»): la gerarchia dei riquadri, il verdetto dell'agenda, il velo
+dell'ora d'oro.

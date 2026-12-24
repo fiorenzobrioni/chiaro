@@ -102,7 +102,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
                     value = Formats.millimetres(mm, locale),
                     // The day's reading, as the open day's facts (5 dic 2026, [DayAmounts]).
                     meaning = WeatherText.rainMeaning(mm, DayAmounts.rain(today)),
-                    track = rainTrack(WeatherText.rainBand(mm), WeatherText.RAIN_BANDS),
+                    track = rainTrack(WeatherText.rainBand(mm), WeatherText.RAIN_BANDS, none = Formats.printsZero(mm)),
                     note = listOfNotNull(
                         hours?.let {
                             pluralStringResource(
@@ -235,7 +235,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
                 icon = { ChiaroIcons.humidity },
                 label = R.string.metric_humidity,
                 value = Formats.percent(current.humidityPct, locale),
-                meaning = WeatherText.dewPointMeaning(current.dewPointC),
+                meaning = WeatherText.dewPointMeaning(current.dewPointC, current.humidityPct, current.tempC),
                 track = humidityTrack(current.humidityPct),
                 note = stringResource(
                     R.string.humidity_dew_note,

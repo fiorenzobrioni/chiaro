@@ -80,7 +80,7 @@ fun TimelineRow(
     icon: ImageVector,
     text: String,
     modifier: Modifier = Modifier,
-    /** The accent label over the name: «Il prossimo, oggi» on the day's first moment. */
+    /** The accent label over the name: how soon, «Tra 6 ore», on the day's first moment. */
     label: String? = null,
     /** The line under the name: until when the span lasts, how soon it comes. */
     supporting: String? = null,

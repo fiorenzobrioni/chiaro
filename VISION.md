@@ -140,7 +140,7 @@ accounts and tracking, that works offline with the last data it managed to fetch
    around 17:00, clear after that" — built from the alert engine and the next hours. Numbers follow
    for the people who want them. On a day with nothing to warn about (since 12 ott 2026) the line says
    what a quiet day is still planned by: when the next rain is due and when it will be warmest —
-   "Next rain Sunday, high of 23° around 16:00", or "4° warmer than yesterday" when the history
+   "Next rain Sunday, warmest around 16:00" (the high is printed right above), or "4° warmer than yesterday" when the history
    has yesterday — never a filler. **The day's peak divides it** (committente, 9 Dec 2026): until
    the warmest hour, and never before midday, the line is about today, past both about tonight
    and tomorrow. A frost of the
@@ -148,7 +148,7 @@ accounts and tracking, that works offline with the last data it managed to fetch
    2026 without the low's hour, which a day ahead is right within one hour a time in four in the
    Po valley), never at breakfast 21 hours early; tomorrow's umbrella and heat wait for the peak as
    well. A quiet morning whose sky still turns says how, without the stretch the hero already
-   shows: "Mostly clear from the afternoon, high of 8° around 13:00"; a widget, which prints no
+   shows: "Mostly clear from the afternoon, warmest around 13:00"; a widget, which prints no
    word for the sky, says it first: "Cloudy, mostly clear from the afternoon". A morning whose
    ground is frozen under an air above zero opens with that (10 Dec 2026): "Ground frost this
    morning, mostly clear from the afternoon", and a morning whose air freezes too with "Frost this
