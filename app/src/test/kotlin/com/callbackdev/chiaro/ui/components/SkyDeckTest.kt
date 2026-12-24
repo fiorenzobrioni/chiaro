@@ -26,7 +26,7 @@ class SkyDeckTest {
             // uTurn (25 ott 2026) turns the deck's camera, which the port reads at zero (deckC 1,
             // deckS 0): a rotation moves the field whole and changes no share.
             "float2 cam = float2((q.x - 0.5 * uSize.x / uPx) * dist / focal, dist);",
-            "float2 ground = float2(cam.x * deckC + cam.y * deckS + drift * 1.732 / focal, cam.y * deckC - cam.x * deckS);",
+            "float2 ground = float2(cam.x * deckC + cam.y * deckS - drift * 1.732 / focal, cam.y * deckC - cam.x * deckS);",
             "float2 p = ground * (focal / (1.732 * 95.0));",
             // The warp walks in time (9 nov 2026); the port reads it at time zero, where ev is nothing.
             "float2 ev = float2(uTime * 0.010, -uTime * 0.007);",

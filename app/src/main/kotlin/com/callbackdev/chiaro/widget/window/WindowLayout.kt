@@ -3,12 +3,11 @@ package com.callbackdev.chiaro.widget.window
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import com.callbackdev.chiaro.widget.SkyCompactSp
 import com.callbackdev.chiaro.widget.SkyRowGap
-import com.callbackdev.chiaro.widget.SkyRowHeight
 import com.callbackdev.chiaro.widget.WidgetType
 import com.callbackdev.chiaro.widget.textLaterHeight
 import com.callbackdev.chiaro.widget.textLaterRows
+import com.callbackdev.chiaro.widget.skyRowHeight
 import com.callbackdev.chiaro.widget.textLineHeight
 
 /**
@@ -129,7 +128,7 @@ internal fun windowPlan(size: DpSize, fontScale: Float, momentsAvailable: Int, w
 
 /** A row of the moments and the air above it: the Sky card's own row, so the two lists agree. */
 internal fun windowRowHeight(fontScale: Float): Dp =
-    maxOf(SkyRowHeight, textLineHeight(SkyCompactSp, fontScale)) + SkyRowGap
+    skyRowHeight(fontScale) + SkyRowGap
 
 /** The picture never shorter than two rows of launcher: under that the stars are a strip. */
 internal val WindowSkyMin = 189.dp

@@ -549,4 +549,14 @@ class SkySceneTest {
         assertTrue("rain", scene(cloud = 0, fall = SkyFall.RAIN, precip = 90).moves())
         assertTrue("snow", scene(cloud = 0, fall = SkyFall.SNOW, precip = 90).moves())
     }
+
+    /** The wind that changes moves the clouds from where they are (23 dic 2026): ten minutes at
+     * one wind and a step at another are not ten minutes at the other. */
+    @Test
+    fun `a new wind carries the sky on from where it was`() {
+        val ten = carried(0f, 0f, 600f, 4f)
+        assertEquals(2_400f, ten, 1e-3f)
+        assertEquals(2_400f - 0.5f, carried(ten, 600f, 600.1f, -5f), 1e-2f)
+        assertEquals("a clock at its wrap starts again", 0f, carried(ten, 3_599.9f, 0f, 4f), 0f)
+    }
 }

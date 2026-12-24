@@ -1119,15 +1119,8 @@ data class SolarDay(
     val goldenHourMorning: ClosedRange<Instant>?
         get() = range(sunrise, goldenHourMorningEnd)
 
-    /** Evening golden hour: from +6° down to sunset. */
-    val goldenHourEvening: ClosedRange<Instant>?
-        get() = range(goldenHourEveningStart, sunset)
-
     val blueHourMorning: ClosedRange<Instant>?
         get() = range(blueHourMorningStart, blueHourMorningEnd)
-
-    val blueHourEvening: ClosedRange<Instant>?
-        get() = range(blueHourEveningStart, blueHourEveningEnd)
 
     /** Astronomical darkness: dusk to the next dawn is the stargazer's window. */
     val darkness: ClosedRange<Instant>?

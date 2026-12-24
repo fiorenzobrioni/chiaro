@@ -212,11 +212,13 @@ internal object WindowPainter {
         size: DpSize,
         plan: WindowPlan,
         at: Instant,
-        gpu: Boolean = true
+        gpu: Boolean = true,
+        /** The share of the card's pixels the picture is painted at ([windowPictureScale]). */
+        share: Float = 1f
     ): WindowPicture? {
         val sky = WindowSky.of(model) ?: return null
         val content = model.content ?: return null
-        val density = context.resources.displayMetrics.density
+        val density = context.resources.displayMetrics.density * share
         val w = (size.width.value * density).roundToInt().coerceAtLeast(1)
         val h = (size.height.value * density).roundToInt().coerceAtLeast(1)
         val skyH = (plan.skyHeight.value * density).roundToInt().coerceIn(1, h)
@@ -336,7 +338,8 @@ internal object WindowPainter {
             // The glass of the window (committente, 5 dic 2026): the thread the cards' Glass draws
             // along their top edge, over everything, with the card's own corner, which clips the
             // picture where the launcher shows it. Nothing under it is repainted.
-            val radius = context.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
+            val radius = context.resources.getDimension(android.R.dimen.system_app_widget_background_radius) *
+                density / context.resources.displayMetrics.density
             val strip = GroundPainter.paintEdge(skyGlassEdge(gradient), w, radius, WidgetEdgeStroke.value * density, 1f)
             canvas.drawBitmap(strip, 0f, 0f, null)
             strip.recycle()

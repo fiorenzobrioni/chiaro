@@ -34,6 +34,10 @@ object MeteorShowerTable {
      * delta Aquariids, and the two **Taurids**, the autumn fireball streams. The delta
      * Aquariids moved with them, from 125.0° to the 127.0° the working list now gives
      * — two days, and the file cites that list rather than a memory of it.
+     *
+     * The Southern Taurids moved on 23 dic 2026, from 197° (10 October) to the 223° (5 or 6
+     * November) the working list gives in the IMO calendars of 2026 and 2027, with the radiant
+     * of that date: their page in the guide already said late October and early November.
      */
     data class MeteorShower(
         val id: String,
@@ -66,8 +70,8 @@ object MeteorShowerTable {
         MeteorShower("alpha_capricornids", 127.0, 307.0, -10.0, strong = false),
         MeteorShower("perseids", 140.0, 48.0, 58.0, strong = true),
         MeteorShower("draconids", 195.4, 262.0, 54.0, strong = false),
-        MeteorShower("southern_taurids", 197.0, 32.0, 9.0, strong = false),
         MeteorShower("orionids", 208.0, 95.0, 16.0, strong = true),
+        MeteorShower("southern_taurids", 223.0, 52.0, 15.0, strong = false),
         MeteorShower("northern_taurids", 230.0, 58.0, 22.0, strong = false),
         MeteorShower("leonids", 235.3, 152.0, 22.0, strong = true),
         MeteorShower("geminids", 262.2, 112.0, 33.0, strong = true),

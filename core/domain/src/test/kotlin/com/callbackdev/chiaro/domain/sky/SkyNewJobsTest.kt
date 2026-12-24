@@ -293,4 +293,14 @@ class SkyNewJobsTest {
             assertTrue(job.expression.isNotBlank())
         }
     }
+
+    /** The IMO working list, calendars of 2026 and 2027: 5 and 6 November (23 dic 2026). */
+    @Test
+    fun `the southern taurids peak in early November`() {
+        val taurids = requireNotNull(MeteorShowerTable.byId("southern_taurids"))
+        listOf(2026 to 5, 2027 to 6).forEach { (year, day) ->
+            val peak = AstronomyEngine.solarLongitudeInstant(year, taurids.solarLongitudeDeg).atZone(rome).toLocalDate()
+            assertTrue("$peak", Duration.between(LocalDate.of(year, 11, day).atStartOfDay(), peak.atStartOfDay()).abs() <= Duration.ofDays(1))
+        }
+    }
 }

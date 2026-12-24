@@ -128,4 +128,44 @@ class NightAfterMidnightTest {
         assertTrue("one after the other", (next[1] as SkyOccurrence.At).start.isAfter(first.end))
         assertNotNull(SkyScheduler.occurrenceAt(SkyJobCatalog.DarknessWindow, first.start, paris.zone, paris.coords))
     }
+
+    // ------------------------------------------------------- the evening's light
+
+    /** Trondheim, 63 degrees north: in May the blue hour begins before midnight and ends after. */
+    private val trondheim = Place("Trondheim", 63.4305, 10.3951, "Europe/Oslo")
+
+    @Test
+    fun `an evening's blue hour is whole when it runs past midnight`() {
+        var crossing = 0
+        (places + trondheim).forEach { place ->
+            dates.forEach { date ->
+                val blue = SkyScheduler.resolve(SkyJobCatalog.BluePm, date, place.zone, place.coords)
+                val label = "${place.name}, $date"
+                if (blue !is SkyOccurrence.At) {
+                    // None only where that night the sun does not get to six degrees under.
+                    val low = SkyAlmanac.sunNight(date, place.zone, place.coords, AstronomyEngine.CIVIL_TWILIGHT)
+                    assertEquals(label, null, low.dusk)
+                    return@forEach
+                }
+                assertEquals(label, -4.0, place.sun(blue.start), 0.02)
+                assertEquals(label, -6.0, place.sun(blue.end!!), 0.02)
+                assertTrue(label, Duration.between(blue.start, blue.end) < Duration.ofHours(3))
+                if (blue.start.atZone(place.zone).toLocalDate() != blue.end.atZone(place.zone).toLocalDate()) crossing++
+            }
+        }
+        assertTrue("the fixture holds the case", crossing > 0)
+    }
+
+    @Test
+    fun `an evening's golden hour ends at its own sunset`() {
+        (places + trondheim).forEach { place ->
+            dates.forEach { date ->
+                val golden = SkyScheduler.resolve(SkyJobCatalog.GoldenPm, date, place.zone, place.coords)
+                if (golden !is SkyOccurrence.At) return@forEach
+                assertEquals(6.0, place.sun(golden.start), 0.02)
+                assertEquals(AstronomyEngine.SUNRISE_ALTITUDE, place.sun(golden.end!!), 0.02)
+                assertTrue(golden.end.isAfter(golden.start))
+            }
+        }
+    }
 }

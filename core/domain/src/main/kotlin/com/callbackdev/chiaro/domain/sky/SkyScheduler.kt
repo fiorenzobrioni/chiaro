@@ -144,9 +144,13 @@ object SkyScheduler {
             SkyJobCatalog.AstronomicalAm.id -> solar(job, date, zone, coords) { it.astronomicalDawn }
             SkyJobCatalog.AstronomicalPm.id -> solar(job, date, zone, coords) { it.astronomicalDusk }
             SkyJobCatalog.GoldenAm.id -> solarRange(job, date, zone, coords) { it.goldenHourMorning }
-            SkyJobCatalog.GoldenPm.id -> solarRange(job, date, zone, coords) { it.goldenHourEvening }
+            SkyJobCatalog.GoldenPm.id -> solarRange(job, date, zone, coords) {
+                SkyAlmanac.goldenEvening(date, zone, coords)
+            }
             SkyJobCatalog.BlueAm.id -> solarRange(job, date, zone, coords) { it.blueHourMorning }
-            SkyJobCatalog.BluePm.id -> solarRange(job, date, zone, coords) { it.blueHourEvening }
+            SkyJobCatalog.BluePm.id -> solarRange(job, date, zone, coords) {
+                SkyAlmanac.blueEvening(date, zone, coords)
+            }
             SkyJobCatalog.DarknessWindow.id -> darkness(job, date, zone, coords)
             SkyJobCatalog.MilkyWayCore.id -> milkyWayCore(job, date, zone, coords)
             SkyJobCatalog.ZodiacalPm.id -> zodiacal(job, date, zone, coords, evening = true)

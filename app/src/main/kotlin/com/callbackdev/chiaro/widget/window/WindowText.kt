@@ -10,6 +10,7 @@ import com.callbackdev.chiaro.ui.sky.meanCloud
 import com.callbackdev.chiaro.ui.today.TodayUiState
 import com.callbackdev.chiaro.ui.today.WeatherText
 import com.callbackdev.chiaro.widget.WidgetModel
+import com.callbackdev.chiaro.widget.dayOfMoment
 import com.callbackdev.chiaro.widget.headline
 import com.callbackdev.chiaro.widget.sentence
 import java.time.Instant
@@ -92,7 +93,12 @@ internal object WindowText {
         return null
     }
 
-    /** «Golden hour at 18:36 · Great», or «Sunrise tomorrow at 07:14» past midnight. */
+    /**
+     * «Golden hour at 18:36 · Great», «Sunrise tomorrow at 07:14» past midnight, «Dark window now»
+     * of one already open, «Full moon, 24 Dec at 02:28» of one further on. Until 23 dic 2026 every
+     * day that was not today read «tomorrow»: a full moon ten days away, and a window opened
+     * the evening before.
+     */
     fun nextMoment(context: Context, model: WidgetModel, at: Instant): String? {
         val next = model.moments.firstOrNull() ?: return null
         val zone = model.zone
@@ -100,10 +106,14 @@ internal object WindowText {
         val clock = next.start.atZone(zone).format(
             Formats.timeFormatter(DateFormat.is24HourFormat(context), Locale.getDefault())
         )
-        val tomorrow = next.start.atZone(zone).toLocalDate() != at.atZone(zone).toLocalDate()
-        val line = context.getString(
-            if (tomorrow) R.string.window_next_tomorrow_at else R.string.window_next_at, name, clock
-        )
+        val today = at.atZone(zone).toLocalDate()
+        val date = next.start.atZone(zone).toLocalDate()
+        val line = when {
+            next.inProgress -> context.getString(R.string.window_next_now, name)
+            date == today -> context.getString(R.string.window_next_at, name, clock)
+            date == today.plusDays(1) -> context.getString(R.string.window_next_tomorrow_at, name, clock)
+            else -> context.getString(R.string.window_next_day_at, name, dayOfMoment(date, today), clock)
+        }
         val verdict = next.verdict?.let { context.getString(SkyText.verdictWordRes(it.kind)) }
         return if (verdict != null) context.getString(R.string.window_next_verdict, line, verdict) else line
     }

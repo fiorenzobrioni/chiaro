@@ -37,6 +37,18 @@ sections are a normal size and live here alone.
 - **A clock set back no longer stops the updates**, and a full storage no longer hides a forecast that
   has arrived.
 - **Under the midnight sun TalkBack says the sun never sets**, where it said it never rises.
+- **The clouds go where the wind blows.** On Today and on the Sky they drifted the other way, against
+  the snow falling in front of them, and jumped when the hour's wind changed.
+- **The evening's light where it runs past midnight.** Far north the summer's blue hour was missing, and
+  the ribbon of the day was already painted as night before the evening's dusk.
+- **The window widget names the right day.** A full moon ten days away read «tomorrow»; it now says its
+  date, and a moment already under way says «now».
+- **The widgets' lists at the largest text sizes** are no longer cut, and a tall window on a foldable
+  stays within what Android accepts.
+- **The Southern Taurids peak in early November**, as the International Meteor Organization's calendar
+  has them, not on 10 October.
+- **The guide says what the app does today**: the widgets' chapter, what Chiaro sends, and seven facts
+  about twilight, the blue and golden hours, the solstice and the white nights.
 
 ## [2.1.0] - 2026-12-15
 

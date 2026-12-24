@@ -652,6 +652,7 @@ uniform float uPlanets;
 uniform float uRain;
 uniform float uSnow;
 uniform float uDrift;
+uniform float uTravel;
 uniform float uTurn;
 uniform float uMaxLum;
 uniform float2 uBand;
@@ -774,7 +775,7 @@ float deckCoarse(float2 f) {
     float focal = (uSize.y / uPx) / (0.7854 - 0.2618);
     float theta = uTurn / focal;
     float2 cam = float2((f.x / uPx - 0.5 * uSize.x / uPx) * dist / focal, dist);
-    float2 ground = float2(cam.x * cos(theta) + cam.y * sin(theta) + uTime * uDrift * 1.732 / focal, cam.y * cos(theta) - cam.x * sin(theta));
+    float2 ground = float2(cam.x * cos(theta) + cam.y * sin(theta) - uTravel * 1.732 / focal, cam.y * cos(theta) - cam.x * sin(theta));
     return smoothstep(uDeckTh, uDeckTh + 0.22, fbm2(ground * (focal / (1.732 * 95.0))));
 }
 
@@ -810,7 +811,10 @@ half4 main(float2 fc) {
         : mix(uMid.rgb, uBottom.rgb, half(uv.y * 2.0 - 1.0));
     float2 q = fc / uPx;
     float persp = mix(1.0, 1.5, uv.y);
-    float drift = uTime * uDrift;
+    // How far the wind has carried the sky, in dp to the right. A thing carried right by that
+    // much is read that much further left, hence the minus on every field below (23 dic 2026:
+    // the deck and the veil had a plus, and went against the snow and against the wind).
+    float drift = uTravel;
 
     // The low sun's side of the sky (9 nov 2026). A gradient of three stops down the canvas
     // is the same from east to west, and a sky at sunset is not: toward the sun the horizon
@@ -939,7 +943,7 @@ half4 main(float2 fc) {
         deckC = cos(theta);
         deckS = sin(theta);
         float2 cam = float2((q.x - 0.5 * uSize.x / uPx) * dist / focal, dist);
-        float2 ground = float2(cam.x * deckC + cam.y * deckS + drift * 1.732 / focal, cam.y * deckC - cam.x * deckS);
+        float2 ground = float2(cam.x * deckC + cam.y * deckS - drift * 1.732 / focal, cam.y * deckC - cam.x * deckS);
         float2 p = ground * (focal / (1.732 * 95.0));
         // The clouds evolve, they do not only drift (9 nov 2026): the field that bends them
         // walks in time, a hundredth of its cell a second, the two axes opposite ways, so a
@@ -1098,7 +1102,7 @@ half4 main(float2 fc) {
     // slower, not faster. At 1.8 the far layer overtook the near one, a parallax inside out.
     if (uVeil > 0.01) {
         float closed = smoothstep(0.6, 1.0, uVeil);
-        float2 p = float2((q.x + uTurn + drift * 0.5) * mix(0.0045, 0.009, closed), q.y * mix(0.034, 0.012, closed) * persp);
+        float2 p = float2((q.x + uTurn - drift * 0.5) * mix(0.0045, 0.009, closed), q.y * mix(0.034, 0.012, closed) * persp);
         float n = fbm(p + float2(0.0, vnoise(p * float2(2.0, 0.6)) * 0.8));
         float streak = smoothstep(mix(0.82, 0.38, uVeil), 1.0, n);
         float sheet = clamp(0.75 + (n - 0.5) * 0.6, 0.0, 1.0);
@@ -1244,7 +1248,7 @@ half4 main(float2 fc) {
             float cellSize = mix(14.0, 34.0, near);
             float fall = mix(8.0, 22.0, near);
             float size = mix(1.1, 2.6, near);
-            float2 sq = float2(q.x + uTurn - uTime * uDrift * mix(0.3, 0.8, near) + float(k) * 7.0, q.y - uTime * fall);
+            float2 sq = float2(q.x + uTurn - uTravel * mix(0.3, 0.8, near) + float(k) * 7.0, q.y - uTime * fall);
             float2 cell = floor(sq / cellSize);
             float h = hash12(cell + float(k) * 13.1);
             float2 pos = (cell + float2(0.2 + 0.6 * hash12(cell + 2.7), 0.2 + 0.6 * hash12(cell + 9.1))) * cellSize;
@@ -1256,7 +1260,7 @@ half4 main(float2 fc) {
         // A fourth plane, right in front of the glass (9 nov 2026): cells of 90 dp with a flake
         // in about half of them, 5 to 9 dp wide and out of focus, falling at 46 dp a second.
         // Few, faint and big, they put the three planes behind them at a distance.
-        float2 nq = float2(q.x + uTurn - uTime * uDrift * 1.2 + 31.0, q.y - uTime * 46.0);
+        float2 nq = float2(q.x + uTurn - uTravel * 1.2 + 31.0, q.y - uTime * 46.0);
         float2 ncell = floor(nq / 90.0);
         float nh = hash12(ncell + 53.7);
         float2 npos = (ncell + float2(0.25 + 0.5 * hash12(ncell + 2.7), 0.25 + 0.5 * hash12(ncell + 9.1))) * 90.0;
@@ -1312,6 +1316,7 @@ fun SkyShaderLayer(
     val brush = remember(shader) { ShaderBrush(shader) }
     val starMap = remember { StarMap() }
     var time by remember { mutableFloatStateOf(0f) }
+    var travel by remember { mutableFloatStateOf(0f) }
     // A flash lasts a tenth of a second: a storm draws at the falling rate, rain or not.
     val falling = scene.rain > 0f || scene.snow > 0f || scene.storm > 0f
     val stepMillis = if (falling) 1_000L / FallingFps else 1_000L / DriftFps
@@ -1333,7 +1338,9 @@ fun SkyShaderLayer(
                 if (origin == 0L) origin = now - (time * 1e9).toLong()
                 // Wrapped, so the floats the shader receives keep their precision on a page
                 // left open for hours; the wrap is longer than any drift a reader watches.
-                time = (((now - origin) / 1e9) % TimeWrapSeconds).toFloat()
+                val next = (((now - origin) / 1e9) % TimeWrapSeconds).toFloat()
+                travel = carried(travel, time, next, latestScene.drift)
+                time = next
             }
             // One frame asked for per step, not one per vsync: between steps the screen is
             // not woken for the sky at all.
@@ -1362,7 +1369,7 @@ fun SkyShaderLayer(
             val openBottom = clear?.let { (it.top + it.height).toPx() } ?: (top + height)
             shader.bindSky(
                 size.width, size.height, density, time, gradientNow, drawn, top, height, stars,
-                openTop = openTop, openBottom = openBottom.coerceAtMost(size.height)
+                openTop = openTop, openBottom = openBottom.coerceAtMost(size.height), travel = travel
             )
             drawRect(brush)
         }
@@ -1389,7 +1396,10 @@ internal fun RuntimeShader.bindSky(
     /** The open sky a meteor's trail is drawn in, px from the canvas' top ([MeteorTrail]);
      * the bodies' band where nobody says. */
     openTop: Float = bandTop,
-    openBottom: Float = bandTop + bandHeight
+    openBottom: Float = bandTop + bandHeight,
+    /** How far the wind has carried the sky by [time], in dp ([carried]): the scene's own drift
+     * for the whole of it, unless the canvas has kept count of a wind that changed. */
+    travel: Float = time * scene.drift
 ) {
     setFloatUniform("uSize", width, height)
     setFloatUniform("uPx", density)
@@ -1410,6 +1420,7 @@ internal fun RuntimeShader.bindSky(
     setFloatUniform("uRain", scene.rain)
     setFloatUniform("uSnow", scene.snow)
     setFloatUniform("uDrift", scene.drift)
+    setFloatUniform("uTravel", travel)
     // The turn in dp: through the stars' camera's focal length (`starPlace`), so a turned sheet
     // moves by the pixels the stars move, and the deck's camera by the angle worth them.
     val focal = height / Math.toRadians((StarCameraTopDeg - StarCameraBottomDeg).toDouble())
@@ -1483,6 +1494,16 @@ internal fun RuntimeShader.bindSky(
 internal fun SkyScene.moves(): Boolean =
     deck > 0.01f || veil > 0.01f || stars > 0.003f || meteors > 0.003f ||
         storm > 0.01f || fog > 0.01f || rain > 0.01f || snow > 0.01f
+
+/**
+ * How far the wind has carried the sky once the clock has gone [from] one instant [to] the next,
+ * in dp: what it had carried it, and this step at the wind of now. Added up and not multiplied
+ * (23 dic 2026): time by speed counted every second since the page opened at the wind of this
+ * one, so a new hour's wind, or a finger on the ribbon, threw the clouds across the canvas.
+ * From nothing again where the clock wraps.
+ */
+internal fun carried(travel: Float, from: Float, to: Float, drift: Float): Float =
+    if (to < from) 0f else travel + (to - from) * drift
 
 /** The night's sequence of meteors, from [SkyScene.meteorSeed] in whole degrees: the radiant
  * moves a quarter of a degree a minute, and a seed read to the last decimal would draw another

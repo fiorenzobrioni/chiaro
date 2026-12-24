@@ -113,4 +113,34 @@ class WindowLayoutTest {
         assertEquals(0, windowPlan(DpSize(159.dp, 397.dp), 1f, momentsAvailable = 6, warning = false, weather = true).hourRows)
         assertTrue(windowPlan(DpSize(340.dp, 293.dp), 1.6f, momentsAvailable = 6, warning = false, weather = true).hourRows <= rows)
     }
+
+    /** Android refuses an update of more than 6 bytes a pixel of the screen (23 dic 2026). */
+    @Test
+    fun `the pictures of one update stay under what Android takes`() {
+        val phone = listOf(1020 to 1191, 1911 to 700)
+        val phoneBytes = windowPictureBytes(1080, 2400)
+        phone.forEach { assertEquals(1f, windowPictureScale(it, phone, phoneBytes), 0f) }
+
+        // A foldable at 2.44 px a dp: each screen, upright and on its side, four cells by four.
+        val foldable = listOf(880 to 1050, 1700 to 640, 980 to 1150, 1180 to 960)
+        val outerLimit = 6L * 1080 * 2424
+        listOf(windowPictureBytes(1080, 2424), windowPictureBytes(2076, 2152)).forEach { bytes ->
+            val sent = foldable.sumOf { (w, h) ->
+                val share = windowPictureScale(w to h, foldable, bytes)
+                (4.0 * w * share * h * share).toLong()
+            }
+            assertTrue("$sent of $outerLimit", sent <= outerLimit)
+        }
+        assertTrue(windowPictureScale(980 to 1150, foldable, windowPictureBytes(1080, 2424)) in 0.5f..0.99f)
+    }
+
+    /** The rows are drawn as tall as the plan counts them, at any text size. */
+    @Test
+    fun `a row holds its words at the largest text`() {
+        listOf(1f, 1.3f, 1.5f, 2f).forEach { scale ->
+            assertTrue(com.callbackdev.chiaro.widget.skyRowHeight(scale) >= com.callbackdev.chiaro.widget.textLineHeight(13f, scale))
+            assertTrue(com.callbackdev.chiaro.widget.hourListRowHeight(scale) >= com.callbackdev.chiaro.widget.textLineHeight(13f, scale))
+            assertEquals(com.callbackdev.chiaro.widget.skyRowHeight(scale) + com.callbackdev.chiaro.widget.SkyRowGap, windowRowHeight(scale))
+        }
+    }
 }
