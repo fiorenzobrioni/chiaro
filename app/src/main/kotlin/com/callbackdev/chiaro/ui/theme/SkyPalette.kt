@@ -305,6 +305,28 @@ class SkyPalette internal constructor(
         }
 
         /**
+         * The bottom band's scrim (24 dic 2026): [scrimFor], and [Ember] as far as the sky under
+         * the text is warm. The zenith's blue over the golden hour's amber is its complement, and
+         * the two made an olive mud of the canvas' foot at the one hour the sky is there to be
+         * looked at. How warm is read on the middle stop, red over blue: none of it by day, at
+         * dusk and at night, a part of it under a sunset's clouds.
+         */
+        fun footScrimFor(gradient: SkyGradient): Color {
+            val veil = scrimFor(gradient)
+            val warmth = ((gradient.mid.red - gradient.mid.blue) / FullWarmth).coerceIn(0f, 1f)
+            fun mix(cold: Float, ember: Float) = cold + (ember - cold) * warmth
+            return Color(mix(veil.red, Ember.red), mix(veil.green, Ember.green), mix(veil.blue, Ember.blue))
+        }
+
+        /** A sunset's last red, dark enough that white over it keeps the contract (5.2:1 at the
+         * worst, `ScrimContractTest`); a brighter one (`#460E0A`) looked the same and gave 4.9. */
+        internal val Ember = Color(0xFF2C0808)
+
+        /** The middle stop's red over its blue from which the foot is all [Ember]; the two
+         * anchors of the golden hour stand at 0.94 and 0.90. */
+        private const val FullWarmth = 0.5f
+
+        /**
          * 0.55, and the number has a reason: against the brightest stop either palette
          * can produce, white lands at 5.27:1 (paper) and 5.28:1 (vivid). 0.50 gives
          * 4.57:1 and leaves no headroom for a band added later; 0.45 gives 3.97:1 and

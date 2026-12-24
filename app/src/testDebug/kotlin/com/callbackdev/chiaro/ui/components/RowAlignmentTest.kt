@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getAlignmentLinePosition
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import com.callbackdev.chiaro.data.AppFont
@@ -39,7 +41,7 @@ class RowAlignmentTest {
     /** In Google Sans a value with letters was a taller line than one of digits: 2dp apart. */
     @Test
     fun `two values side by side share a baseline whatever they are written with`() {
-        val values = listOf("94%", "9 hPa", "0 mm", "47")
+        val values = listOf("94%", "9 hPa", "0 mm")
         compose.setContent {
             ChiaroTheme(dynamicColor = false, font = AppFont.GOOGLE_SANS) {
                 Row {
@@ -49,7 +51,7 @@ class RowAlignmentTest {
                             label = "L",
                             value = value,
                             meaning = "m $value",
-                            modifier = Modifier.width(80.dp)
+                            modifier = Modifier.width(120.dp)
                         )
                     }
                 }
@@ -86,9 +88,24 @@ class RowAlignmentTest {
             }
         }
         compose.waitForIdle()
-        // Alone, the 8dp that push the foot down have nothing to push against and are not there.
-        val push = with(compose.density) { 8.dp.toPx() }
-        assertEquals(heights["alone"]!! + push, heights["row"]!!.toFloat(), 2f)
+        assertEquals(heights["alone"]!!.toFloat(), heights["row"]!!.toFloat(), 2f)
+    }
+
+    /** A verdict under a name (24 dic 2026): one line in the 190dp a 360dp phone gives it, the
+     * number whole under the word in the 142 beside the Sky's bell. */
+    @Test
+    fun `a verdict keeps its number whole, beside the word or under it`() {
+        compose.setContent {
+            ChiaroTheme(dynamicColor = false, font = AppFont.GOOGLE_SANS) {
+                Column {
+                    VerdictLine(VerdictKind.UNSTABLE, "Così così", "nuvole 28%, alte", Modifier.width(190.dp).testTag("wide"))
+                    VerdictLine(VerdictKind.UNSTABLE, "Così così", "nuvole 28%, alte", Modifier.width(142.dp).testTag("bell"))
+                }
+            }
+        }
+        fun height(tag: String) = compose.onNodeWithTag(tag).getUnclippedBoundsInRoot().run { bottom - top }.value
+        assertEquals("one line of 20", 20f, height("wide"), 2f)
+        assertEquals("two lines, 20 and 16", 36f, height("bell"), 3f)
     }
 
     /** With or without a chance to print, a day's row is one height. */

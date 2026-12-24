@@ -133,13 +133,14 @@ fun SkyCanvas(
                     val strength = SkyPalette.ScrimAlpha * scrimNeed(now, sky?.second ?: scene)
                     if (strength > 0f) {
                         val veil = SkyPalette.scrimFor(now).copy(alpha = strength)
+                        val foot = SkyPalette.footScrimFor(now).copy(alpha = strength)
                         drawRect(
                             Brush.verticalGradient(
                                 0.00f to veil,
                                 SkyCanvasTopScrimEnd to Color.Transparent,
                                 BottomScrimStart to Color.Transparent,
-                                full to veil,
-                                1.00f to veil
+                                full to foot,
+                                1.00f to foot
                             )
                         )
                     }

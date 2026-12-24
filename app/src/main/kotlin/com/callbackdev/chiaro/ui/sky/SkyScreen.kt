@@ -141,7 +141,7 @@ import com.callbackdev.chiaro.domain.sky.SkyOccurrence
 import com.callbackdev.chiaro.domain.sky.SkyVerdictKind
 import com.callbackdev.chiaro.domain.sky.SkyVerdictNote
 import com.callbackdev.chiaro.ui.today.freshnessAge
-import com.callbackdev.chiaro.ui.components.VerdictChip
+import com.callbackdev.chiaro.ui.components.VerdictLine
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.format.LocalClock
 import com.callbackdev.chiaro.ui.format.currentLocale
@@ -885,7 +885,7 @@ private fun MomentRow(
             // «?» alone blamed the hour, and the line under the section says the real reason.
             verdict = moment.verdict?.takeUnless { it.isRefusedForData }?.let { verdict ->
                 {
-                    VerdictChip(
+                    VerdictLine(
                         kind = SkyText.chipKind(verdict.kind),
                         label = stringResource(SkyText.verdictWordRes(verdict.kind)),
                         evidence = SkyText.chipEvidence(res, verdict)
@@ -1010,7 +1010,7 @@ private fun EventRow(
             } else null,
             verdict = event.verdict?.takeIf { it.kind != SkyVerdictKind.UNKNOWN }?.let { verdict ->
                 {
-                    VerdictChip(
+                    VerdictLine(
                         kind = SkyText.chipKind(verdict.kind),
                         label = stringResource(SkyText.verdictWordRes(verdict.kind)),
                         evidence = SkyText.chipEvidence(res, verdict)

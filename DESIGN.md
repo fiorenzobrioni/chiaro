@@ -842,6 +842,15 @@ hold, and each change is measured against it.
   dry and wet, with and without a moon, and on the brightest sky it stands over 5.2 to 1,
   where the neutral scrim's own figure is; at an alpha of 0.45 it still fails. The halo keeps
   the neutral scrim's colour.
+- **Under a warm sky the foot is warm** (24 Dec 2026, committente; `SkyPalette.footScrimFor`). At
+  the golden hour the zenith's blue lay over amber, its complement, and the canvas' foot was olive
+  mud at the one hour the sky is there to be looked at. The bottom band now goes from the zenith's
+  veil to **Ember**, `#2C0808`, as far as the middle stop's red stands over its blue: all of it at
+  4° and 0° of sun, a part under a sunset's clouds, none by day, at dusk and at night, where nothing
+  changed. The top band keeps the zenith's. Measured as the rest: white over the full band clears
+  **5.27:1** at the worst, over every table, altitude, cover and moon (`ScrimContractTest`); a
+  brighter ember (`#460E0A`) looked the same and gave 4.90. On the band's ramp the lines lose 2 to
+  3% of their contrast against the blue veil.
 - **Its shape is the one it had: two bands across the whole width.** A third change was made
   the same day and taken back the same day (committente, from the README's screenshot: «la
   parte dove c'è il testo è più scura»). The hero told the canvas where its text stood, and
@@ -1518,7 +1527,7 @@ there is no exception.
 | `titleMedium` | 16 / 24 | 600 | section titles, metric values |
 | `bodyLarge` | 16 / 24 | 400 | the canvas' sentence of the day; a row's name (Today's day, the Sky's moments, Alerts' rows); prose in the guide |
 | `bodyMedium` | 14 / 20 | 400 | card body |
-| `bodySmall` | 12 / 16 | 400 | the meaning line under a number, timestamps |
+| `bodySmall` | 12 / 16 | 400 | the fact under a tile's meaning, a verdict's number in a row, timestamps |
 | `labelLarge` | 14 / 20 | 500 | buttons, chips, the hour strip's temperature |
 | `labelSmall` | 11 / 16 | 500 | axis labels, ribbon legends |
 
@@ -2747,7 +2756,7 @@ with the bare rows.
   first moment, and the list opened on a screen of the reader's own alerts. One alone keeps
   its row and its message, as it would arrive; a rule that will hold at an hour of its own is
   a moment of the day and keeps its row there (`agendaRows`, `AgendaRowsTest`). The verdict
-  chip stays on its own line from the row's start, for the width measured above.
+  chip stayed on its own line from the row's start until 24 Dec 2026 (below).
 - **Names**: a moment of the sky is named as the Sky names it («Ora d'oro, sera», «Tramonto»,
   «Buio pieno», `SkyText.nameRes`); the morning's golden hour, which ends rather than starts
   here, keeps its own words. **The moon is not on Today's agenda** (committente, 13 ott 2026):
@@ -2765,10 +2774,14 @@ with the bare rows.
   on a line of its own. **Minutes under three hours, whole hours past them** (`soonText`, one
   for the two tabs): the exact time stands beside it. How much is left of a moment under way
   keeps its minutes.
-- **The verdict**: every sight carries the Sky's verdict (§8.7) on its own line under the row,
-  **starting at the row's start**, under the clock: under the name the chip would have about
-  194dp at a 360dp screen and the widest pair the app prints wants 236; from the row's start it
-  has 300, and the word is never parted from its number. It is the **same verdict** as the Sky
+- **The verdict**: every sight carries the Sky's verdict (§8.7), **last under its name and without
+  a container** (`VerdictLine`, 24 Dec 2026, committente): the mark and the word in the verdict's
+  ink, the number after them at `bodySmall`, quiet. As a chip it wanted 236dp where the name's
+  column has 190, so it stood under the clock on a line of its own, 42dp of every row in no column
+  with what it judged; the day's list is some 50dp shorter and the week as much nearer. Where the
+  pair is wider than the column (beside the Sky's bell, 142dp; «Niente da fare» with «nuvole 86%,
+  basse») the number stands whole under the word. What it costs is a mark one sees from afar: the
+  answer is the glyph's, the word's and the ink's. It is the **same verdict** as the Sky
   tab's: `SkyVerdictEngine` on the job's own occurrence that day, over the same hours, stale
   data included (no opinion). An `UNKNOWN` is not drawn here — the moment's page says why — and
   a sight the sky has no occurrence of today says the Sky's reason in its line («La luna è su
@@ -3072,6 +3085,14 @@ comfortable room), under it «Aria asciutta e frizzante», or «Aria asciutta» 
 a hot wind is dry and not crisp. Between 10° and 16° «Gradevole», but «Aria umida» from 90%. From
 16° up the dew point says it by itself, as before.
 
+**The meaning comes first** (24 Dec 2026, committente; it changes «Two groups, one grid» above).
+The meaning was the smallest and palest line of the tile, under the fact it explains: «Rugiada 5°»
+at 14sp in the ink, «Aria fredda e umida» at 12 in the quiet one, on a grid whose rule is that every
+number says what to do with it. Now the meaning is `bodyMedium` in the ink, and the fact under it
+`bodySmall` in the quiet one. Both stand right under the scale and no longer at the tile's foot: the
+sentences of a row start on one line, and a shorter tile's air is under its words, where between its
+number and its meaning it read as a hole. The notable tile differs by its ground alone.
+
 **A nothing lights nothing** (24 Dec 2026). A day with no rain prints «0 mm», without a tenth, and
 its steps are all at rest with the disc at their start, as the UV's at 0; so are the pollens at
 «Assenti», which is no level: their steps are the **four** that are.
@@ -3090,7 +3111,7 @@ tile already shows. **Qualità aria** reads the **European index** (EEA, 2024 ba
 same six meaning lines matched on the EEA's advice. **Pollini** has **five** levels, MeteoSwiss'
 per-species classes, the fifth «molto alti» (the first, «assenti», lights no step since 24 Dec 2026).
 
-**8.7 VerdictChip** — glyph + word + evidence, in that order: `✓ Great · 12% cloud`. Since
+**8.7 VerdictChip and VerdictLine** — glyph + word + evidence, in that order: `✓ Great · 12% cloud`. Since
 24 set 2026 the evidence names the cloud's layer when one makes the window's sky
 («nuvole 60%, alte»), on the Sky screen and in its notification. The layer is evidence only — it does not move the
 verdict, whose thresholds were set on the total cover. The
@@ -3100,6 +3121,13 @@ alone** (§2.3), never a bare dot, never a number without the word. The glyph is
 `✓ ✗` characters: Roboto has neither, and a phone's symbol fallback font draws them in a
 hand of its own (calligraphic on One UI, seen 9 set 2026). The same four marks serve the
 chip and the window widget's rows.
+
+**The chip where the verdict stands by itself, the line in a row of a list** (24 Dec 2026). The chip
+is the Sky's bar, the explorer's panel and Settings' preview; Today's agenda, the Sky's moments and
+its calendar, and the guide that explains them, wear `VerdictLine`: no container, the same glyph,
+word and number. It is the choice the widgets' lists made on 9 set 2026 (a pill in a list was «a
+punch in the eye»). The inks were picked for the surface and read on a row's `surfaceContainer` at
+4.5:1 and over in every dress (`PaletteContrastTest`).
 
 **On a widget the verdict has two dresses, by role** (widget review, 13 ott 2026; it had
 three). The **hero** — the moment the Sky card is about — wears this chip: the mark, then
@@ -3118,7 +3146,7 @@ dirlo» with its mark is 124 dp, «Not sure yet» 102.
 verdict chip, the number behind it, a bell for a reminder. The dotted job id never appears.
 **Since Fase 16.2 (10 nov 2026) it is the agenda's row** (§8.4): the hour in the clock column
 at the row's start, a span's end under its start, the glyph, the name, the bell at the row's
-end and the verdict on its own line. Until then the Sky had two drawings of its own for a
+end and the verdict under the name (on its own line until 24 Dec 2026, §8.4). Until then the Sky had two drawings of its own for a
 moment (the time at the row's end, and the next one large in a card), and the golden hour a
 reader had just seen on Today was a third. The leading glyph is the weather family in its
 own colors (review, 8 set 2026: it was a 26dp silhouette in `onSurfaceVariant`, the last
@@ -3131,7 +3159,8 @@ the guide's index, which has neither a clock nor a bell.
 The catalog's check marks come from the subscription store, not from the rows on screen,
 so a subscribed job with no row today still shows as subscribed.
 
-**The chip gets a line of its own, under the whole row** (12 set 2026). Inside the list
+**The chip had a line of its own, under the whole row** (12 set 2026; **until 24 Dec 2026**, when
+the verdict in a row stopped being a chip, §8.7, and the measures below stopped deciding). Inside the list
 item's text column it had `screen − 163` — the row's insets and fixed slots, `16 + 51
 (the glyph) + 16 + 16 + 48 (the bell) + 16` — which is 221dp on a 384dp screen and 197 at
 360. "✗ Niente da fare  nuvole 66%" measures 223, so it missed by **two dp** and what

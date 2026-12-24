@@ -5,8 +5,6 @@ import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import com.callbackdev.chiaro.ui.theme.forText
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,10 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
@@ -63,14 +63,13 @@ import com.callbackdev.chiaro.ui.theme.LocalChiaroType
  * the quantity's mark, the family's drawing in its own colours ([ChiaroIcons], 11 dic 2026),
  * and its label in the quiet ink — the value as a
  * **reading** (`ChiaroType.readingValue`, 24sp light tabular, the hero's voice at a tile's
- * scale) and its [track], the quantity's own scale anchored to the world; at the **foot** the
- * facts behind the value ([detail], [note]) and the [meaning], the consequence, quiet and
- * last. The foot is pushed to the tile's bottom, so the two tiles of a row, which share a
- * height, put their values on one line and their meanings on another, whatever each holds.
+ * scale) and its [track], the quantity's own scale anchored to the world; under it
+ * the **words**, since 24 dic 2026 the [meaning] first, the consequence, in the ink, then the
+ * facts behind the value ([detail], [note]), smaller and quiet. The two tiles of a row put
+ * their values on one line and start their meanings on another.
  *
  * [notable] is the one tile of the grid that says something today (`DetailsNotable`): it
- * stands on `secondaryContainer` and its meaning is set a step up, `bodyMedium` in the
- * container's ink. The emphasis carries no fact of its own — the meaning line already says,
+ * stands on `secondaryContainer` with the container's ink. The emphasis carries no fact of its own — the meaning line already says,
  * in words, why the tile matters — so nothing is said by colour alone (§10); TalkBack hears
  * «worth noting» with it.
  */
@@ -148,15 +147,20 @@ fun MetricTile(
             track?.let {
                 QuantityTrack(scale = it, ground = ground, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
             }
-            Spacer(modifier = Modifier.weight(1f).heightIn(min = 8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                detail?.invoke()
-                note?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
-                Text(
-                    text = meaning,
-                    style = if (notable) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
-                    color = quiet
-                )
+            // What the number means for the reader first, in the ink, and the fact behind it under
+            // it, small and quiet (24 dic 2026): the other way round «Rugiada 5°» was louder than
+            // «Aria fredda e umida». Right under the scale and not at the tile's foot: the two
+            // tiles of a row start their sentences on one line, and the air a shorter one leaves
+            // is under its words, not between its number and what the number means.
+            Column(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.padding(top = 8.dp)
+            ) {
+                Text(text = meaning, style = MaterialTheme.typography.bodyMedium)
+                CompositionLocalProvider(LocalContentColor provides quiet) {
+                    detail?.invoke()
+                    note?.let { Text(text = it, style = MaterialTheme.typography.bodySmall) }
+                }
             }
         }
     }

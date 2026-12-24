@@ -446,7 +446,7 @@ internal fun WindDirection(fromDegrees: Int) {
             R.string.wind_from,
             stringResource(SkyText.bearingRes(fromDegrees.toDouble()))
         ),
-        style = MaterialTheme.typography.bodyMedium
+        style = MaterialTheme.typography.bodySmall
     )
 }
 

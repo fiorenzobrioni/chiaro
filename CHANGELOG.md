@@ -61,6 +61,11 @@ sections are a normal size and live here alone.
   in the week every icon stands level with its day; in the details the values of a row share one
   line. The day's next moment says «In 6 hours» and nothing more, as on the Sky; no rain is «0 mm»; the
   sentence no longer repeats the high printed above it.
+- **In the details, what a number means comes before the number behind it.** «Cold, damp air» is now
+  the line you read, with the dew point small under it.
+- **The verdict stands under its moment's name**, on Today and on the Sky, without a pill around it:
+  the lists are shorter and the week is nearer.
+- **The golden hour keeps its colour to the foot of the sky**, where it used to turn olive.
 
 ## [2.1.0] - 2026-12-15
 

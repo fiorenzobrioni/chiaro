@@ -496,8 +496,7 @@ The differentiator with the most engineering already behind it.
 - **The moments ahead**: a list of the reader's subscribed events (sunrise, golden hour, sunset,
   dark window, moon by default — four to five, never the full catalog), each **a row of Today's
   agenda** (Fase 16.2, 10 nov 2026): the hour at the row's start, a moment's end under its start,
-  the name, a bell for a reminder at the row's end, the verdict chip with its evidence on a line
-  below. Until then the next moment had a card of its own and the others a row with the hour at its
+  the name with the verdict and its evidence under it, a bell for a reminder at the row's end. Until then the next moment had a card of its own and the others a row with the hour at its
   end: two drawings here of what Today drew a third way. The list is an agenda, not a log: a moment
   that is over is replaced by its next occurrence under the day it falls on ("Tomorrow"), a window
   in progress says "Now" and how much of it is left, the first one says how soon it comes, and the

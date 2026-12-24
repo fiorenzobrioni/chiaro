@@ -345,8 +345,8 @@
     <string name="pressure_meaning_normal">Nella norma</string>
     <string name="pressure_meaning_high">Alta: tempo stabile</string>
     <string name="pressure_trend_falling_fast">In rapido calo: peggioramento probabile</string>
-    <string name="pressure_trend_falling">In calo: il tempo tende a peggiorare</string>
-    <string name="pressure_trend_rising">In aumento: il tempo tende a migliorare</string>
+    <string name="pressure_trend_falling">In calo: tempo in peggioramento</string>
+    <string name="pressure_trend_rising">In aumento: tempo in miglioramento</string>
     <string name="pressure_trend_note">%1$s nelle prossime 3 ore</string>
     <string name="visibility_meaning_fog">Nebbia: prudenza in strada</string>
     <string name="visibility_meaning_freezing_fog">Nebbia gelata: prudenza, ghiaccio in strada</string>

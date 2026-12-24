@@ -941,9 +941,9 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   passaggio», 24 dic 2026): la barra in basso sul colore della pagina, nei due temi; i valori dei
   dettagli su una linea sola (lo scarto di 2dp era misurato qui, non visto su un telefono); la frase
   dell'hero su due righe.
-- [ ] **La review grafica di Oggi, il secondo passaggio** (stessa sezione): la gerarchia dei riquadri, il
-  verdetto dell'agenda sotto il nome, il velo dell'ora d'oro. Si comincia dalle immagini prima e dopo,
-  da approvare.
+- [ ] **Il secondo passaggio, sul telefono** (qui sotto, «La review grafica di Oggi: il secondo passaggio»,
+  24 dic 2026): il fondo del cielo a un'ora d'oro vera, serena e con le nuvole, e il passaggio dal
+  giorno; il verdetto senza pillola letto di fretta, nei due temi, su Oggi e su Cielo.
 
 ### Da decidere: se e quando
 
@@ -1410,5 +1410,25 @@ tre ore e ore intere oltre.
 
 **Nessuna richiesta in più**: 9.1 chiamate a fetch.
 
-**Resta il secondo passaggio** («Aperto»): la gerarchia dei riquadri, il verdetto dell'agenda, il velo
-dell'ora d'oro.
+**Il secondo passaggio** è nella sezione che segue.
+
+## La review grafica di Oggi: il secondo passaggio (committente, 24 dic 2026)
+
+**La richiesta.** Le tre scelte della review, viste prima in tre tavole prima e dopo disegnate dall'app
+(chiaro e scuro, Oggi e Cielo): «porta nell'app tutti e tre i punti, con la frase della pressione
+accorciata».
+
+- **I riquadri dei dettagli**: prima che cosa vuol dire il numero, poi il fatto che ci sta dietro, piccolo; e
+  subito sotto la scala, non in fondo. **Cambia** «Punto 4: i dettagli uniformi» (archivio 05,
+  `05-ottobre-1-19.md`, 15 ott 2026), che ancorava la conseguenza in fondo, in piccolo. «In aumento: tempo
+  in miglioramento» e, per simmetria, «In calo: tempo in peggioramento».
+- **Il verdetto nelle righe**: sotto il nome e senza pillola (`VerdictLine`), su Oggi, nei momenti e nel
+  calendario di Cielo, e nella guida che lo spiega. **Cambia** la riga sua sotto l'orologio, tenuta il 9 nov
+  2026 (archivio 11, «Oggi: il foglio») per la larghezza della pillola: senza, ci sta. La pillola resta dove il
+  verdetto è da solo (la barra di Cielo, l'esploratore, l'anteprima delle impostazioni).
+- **Il fondo del cielo all'ora d'oro**: il velo sotto il testo prende il rosso del tramonto quanto il cielo
+  basso è caldo (`footScrimFor`). Il contratto di DESIGN §3.6 tiene: 5,27:1 nel caso peggiore. Sulla rampa,
+  più in alto, le righe perdono il 2-3% di contrasto: detto al committente con le tavole.
+
+**Verificato** su immagini a 360dp, al 160% di testo, sul pieghevole, e con la suite intera e il lint. Nessuna
+richiesta in più: 9.1 chiamate a fetch.

@@ -51,6 +51,21 @@ class PaletteContrastTest {
      * levels are the same shape and must clear the same floors. */
     private fun ChiaroColors.pairs() = verdicts() + levels()
 
+    /** A verdict in a list's row stands on the row's own ground (24 dic 2026, `VerdictLine`): its
+     * ink and the quiet one of its number, over `surfaceContainer`. */
+    @Test
+    fun `a verdict reads on a row without its container`() {
+        dresses.forEach { (name, dress) ->
+            listOf(false, true).forEach { dark ->
+                val scheme = dress.scheme(dark)
+                dress.colors(dark).verdicts().forEach { (word, colors) ->
+                    assertAtLeast(4.5, colors.ink, scheme.surfaceContainer, "$name dark=$dark $word")
+                }
+                assertAtLeast(4.5, scheme.onSurfaceVariant, scheme.surfaceContainer, "$name dark=$dark the number")
+            }
+        }
+    }
+
     /** `paletteFor` looks a dress up by enum value and throws if there is not one. A
      * palette added to the store without one is a crash on the first frame, so the map
      * is checked against the enum rather than against the two entries it happens to

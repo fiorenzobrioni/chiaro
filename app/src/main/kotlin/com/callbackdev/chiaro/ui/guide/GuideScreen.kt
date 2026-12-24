@@ -47,7 +47,7 @@ import com.callbackdev.chiaro.ui.components.gridSegmentShape
 import com.callbackdev.chiaro.ui.components.RibbonHour
 import com.callbackdev.chiaro.ui.components.humidityTrack
 import com.callbackdev.chiaro.ui.components.uvTrack
-import com.callbackdev.chiaro.ui.components.VerdictChip
+import com.callbackdev.chiaro.ui.components.VerdictLine
 import com.callbackdev.chiaro.ui.components.VerdictKind
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.format.LocalClock
@@ -410,7 +410,7 @@ private fun TabRow(icon: ImageVector, nameRes: Int, bodyRes: Int) {
 }
 
 /**
- * The four answers, shown as themselves: real [VerdictChip]s, introduced by the
+ * The four answers, shown as themselves: real [VerdictLine]s, introduced by the
  * sentence above as an example — teaching by showing the actual thing, with the
  * caption saying what the sample numbers stand for.
  */
@@ -418,27 +418,28 @@ private fun TabRow(icon: ImageVector, nameRes: Int, bodyRes: Int) {
 @Composable
 private fun VerdictSampler() {
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        // Wide enough that each number stays with its own word: nothing encloses the pair.
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        VerdictChip(
+        VerdictLine(
             kind = VerdictKind.PASS,
             label = stringResource(R.string.verdict_pass),
             evidence = stringResource(R.string.guide_verdict_evidence_pass)
         )
-        VerdictChip(
+        VerdictLine(
             kind = VerdictKind.UNSTABLE,
             label = stringResource(R.string.verdict_unstable),
             evidence = stringResource(R.string.guide_verdict_evidence_unstable)
         )
-        VerdictChip(
+        VerdictLine(
             kind = VerdictKind.FAIL,
             label = stringResource(R.string.verdict_fail),
             evidence = stringResource(R.string.guide_verdict_evidence_fail)
         )
         // The one chip with no number, exactly as in the app: not knowing has no
         // arithmetic to show.
-        VerdictChip(
+        VerdictLine(
             kind = VerdictKind.UNKNOWN,
             label = stringResource(R.string.verdict_unknown),
             evidence = null
@@ -462,7 +463,7 @@ private fun MomentSample() {
             icon = ChiaroIcons.skyJob("sun.rise"),
             text = stringResource(SkyText.nameRes("sun.rise")),
             verdict = {
-                VerdictChip(
+                VerdictLine(
                     kind = VerdictKind.PASS,
                     label = stringResource(R.string.verdict_pass),
                     evidence = stringResource(R.string.guide_verdict_evidence_pass)

@@ -15,7 +15,7 @@ import com.callbackdev.chiaro.domain.sky.SkyVerdictKind
 import com.callbackdev.chiaro.ui.alerts.RuleText
 import com.callbackdev.chiaro.ui.components.SegmentedGroup
 import com.callbackdev.chiaro.ui.components.TimelineRow
-import com.callbackdev.chiaro.ui.components.VerdictChip
+import com.callbackdev.chiaro.ui.components.VerdictLine
 import com.callbackdev.chiaro.ui.format.currentLocale
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
@@ -123,7 +123,7 @@ internal fun RestOfDay(
                             ?.takeIf { it.kind != SkyVerdictKind.UNKNOWN }
                             ?.let { verdict ->
                                 {
-                                    VerdictChip(
+                                    VerdictLine(
                                         kind = SkyText.chipKind(verdict.kind),
                                         label = stringResource(SkyText.verdictWordRes(verdict.kind)),
                                         evidence = SkyText.chipEvidence(res, verdict)
