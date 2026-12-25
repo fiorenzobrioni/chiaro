@@ -952,8 +952,8 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   schermate: il secondo passaggio», 25 dic 2026): il primo avvio su un'installazione nuova, con il cielo
   che passa da una pagina all'altra, le icone della barra di stato e il testo al massimo; «Guarda il cielo»
   dalla pagina di un evento, e il ritorno.
-- [ ] **I testi lunghi** (stessa sezione): la guida, circa 5 400 parole con un paragrafo di oltre 300, e le
-  note della configurazione dei widget. Da proporre al committente prima di tagliare.
+- [ ] **La guida, da rileggere sul telefono** (ultima sezione, 25 dic 2026): dimezzata, il committente la
+  legge una volta per intero e dice se manca qualcosa che cercava.
 
 ### Da decidere: se e quando
 
@@ -1484,3 +1484,20 @@ più: 9.1 chiamate a fetch.
 
 **Verificato** a 360dp nelle due lingue e nei due temi, al 180% di testo, su un pieghevole e su un telefono
 di traverso; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch.
+
+## I testi lunghi e i quattro fogli mai visti (committente, 25 dic 2026)
+
+**La richiesta**: «Prima completa i testi lunghi e i fogli sullo stesso ramo».
+
+- **La guida**: da circa 5 400 parole a 2 600 in italiano (2 700 in inglese), il paragrafo più lungo da 522 a
+  118. È uscito quello che le schermate dicono da sole e le istruzioni dei comandi, che VISION §5.7 le
+  vietava già; il nastro del giorno ha un titolo suo. Sono rimaste intere le cose che nessuna schermata
+  dice: su cosa è un verdetto, cosa un modello non può sapere, le tre nuvole, le due voci sui pericoli
+  (con «non sono l'allerta ufficiale») e le fonti. La card di Oggi prometteva «due minuti»: non lo dice più.
+- **Le note dei widget**: una riga o due ciascuna, erano fino a quattro.
+- **I quattro fogli** (allerta, Aeronautica Militare, pioggia, arcobaleno), disegnati e guardati: pioggia e
+  arcobaleno restano com'erano. I due dei pericoli prendono il titolo degli altri (`headlineSmall`), e
+  quello della Protezione Civile dice chi e quando sotto il titolo, come l'altro dal 5 dic. La data intera
+  e la licenza restano in fondo (decisione dell'11 set 2026).
+
+Nessuna richiesta in più: 9.1 chiamate a fetch.

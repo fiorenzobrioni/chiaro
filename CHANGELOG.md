@@ -68,6 +68,8 @@ sections are a normal size and live here alone.
   which was a link under every row.
 - **Alerts and Settings say it shorter.** The switches in two lines (the guide keeps the rest), privacy in a
   row that opens, the credits on a page of their own.
+- **The guide is half as long**, and a widget's settings say it in a line. The official warning's page says
+  who issued it and when under its title.
 - **One ground for every list.** The places and the Sky's catalog stood on patches of another colour, the
   places with square corners; Settings' bar and the widgets' settings had colours of their own.
 - **Alerts says who answers.** The card opens with «Protezione Civile», with the zone small under the

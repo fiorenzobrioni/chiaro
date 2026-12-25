@@ -215,7 +215,7 @@ internal fun AwarenessSheetBody(
     ) {
         Text(
             text = stringResource(R.string.awareness_sheet_title),
-            style = MaterialTheme.typography.titleLarge
+            style = MaterialTheme.typography.headlineSmall
         )
         // Where, who and when, under the title (committente, 5 dic 2026): the time of issue
         // was the sheet's last line but one, in the small type of the credits, and how old a

@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -135,6 +138,10 @@ private fun GuideContent(onOpenSkyGuide: () -> Unit, modifier: Modifier = Modifi
 
         Chapter(ChiaroIcons.tabToday, stringResource(R.string.guide_today_title))
         Paragraph(stringResource(R.string.guide_today_p1))
+        Feature(
+            stringResource(R.string.guide_today_ribbon_title),
+            stringResource(R.string.guide_today_ribbon_body)
+        )
         Feature(
             stringResource(R.string.guide_today_headline_title),
             stringResource(R.string.guide_today_headline_body)
@@ -551,8 +558,8 @@ private fun WeekSample() {
 /** Two tiles of the details grid: the value, and the line that says what to do. */
 @Composable
 private fun MetricSample() {
-    // Two segments of the details grid, as Today draws them (15 ott 2026).
-    Row(horizontalArrangement = Arrangement.spacedBy(SegmentGap)) {
+    // Two segments of the details grid, as Today draws them (15 ott 2026), of one height as there.
+    Row(modifier = Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(SegmentGap)) {
         MetricTile(
             icon = ChiaroIcons.uv,
             label = stringResource(R.string.metric_uv),
@@ -560,7 +567,7 @@ private fun MetricSample() {
             meaning = stringResource(R.string.uv_meaning_high),
             track = uvTrack(7),
             shape = gridSegmentShape(0, 1, 0, 2),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).fillMaxHeight()
         )
         MetricTile(
             icon = ChiaroIcons.humidity,
@@ -569,7 +576,7 @@ private fun MetricSample() {
             meaning = stringResource(R.string.dew_meaning_pleasant),
             track = humidityTrack(62),
             shape = gridSegmentShape(0, 1, 1, 2),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).fillMaxHeight()
         )
     }
 }

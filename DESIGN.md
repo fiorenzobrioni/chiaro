@@ -4285,7 +4285,7 @@ Dipartimento publishes in the afternoon for today **and tomorrow**, so a reader 
 the app in the morning is looking at yesterday's bulletin — and a banner read at 12:33
 saying "delle 15:07" named an hour that had not happened yet that day. One phrase, three
 surfaces: the banner, Avvisi's quiet card, the notification. **The sheet is the
-exception and always carries the full date**, because it is the provenance surface and
+exception and always carries the full date** at its foot, because it is the provenance surface and
 the attribution the licence asks for should not depend on when it is read.
 
 `ic_warning` is **a drawing, never the character ⚠**, at the verdict marks' own 2.4 stroke
@@ -4294,7 +4294,9 @@ phone draws it from whatever fallback it has. It is the mark of one category eve
 appears — banner, sheet, card, widget chip — and it is tinted, never recoloured.
 
 The **sheet** (`ModalBottomSheet`) is the arithmetic behind the banner. Title "Allerta per
-*Nodo Idraulico di Milano*" with the region under it; then a grid, one row per hazard and
+*Nodo Idraulico di Milano*" at `headlineSmall`, as the rain's and the rainbow's sheets; under it the
+region with the issuer and when the bulletin came out (25 dic 2026: they were only at the foot, which
+keeps the full date and the licence); then a grid, one row per hazard and
 one column per day, each cell the **word** of its level inside that level's container —
 "nessuna" in `unknown` grey, never an empty cell and never a colour on its own. Then "Cosa
 vuol dire" for the highest level, in the issuer's own terms; then the bulletin's note, only
