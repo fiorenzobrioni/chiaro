@@ -695,9 +695,12 @@ How the screens say it is §7's.
   - **1095 in its own word.** A storm hour with no measurable rain is «Maltempo» (rule 1), and the
     sentence says it as the hour's icon and the notification do: «Temporali possibili verso le
     15:00», never «Temporale», which is a certainty.
-  - **Freezing drizzle in its own word** (25 Dec 2026). 56 and 57 are «Maltempo» as 66 and 67 are,
-    and the sentence says them as the hour's icon and the notification do: «Pioviggine gelata verso
-    le 08:00», not «Pioggia gelata»; under way, freezing rain anywhere in the run makes it one.
+  - **One name for a danger, the page's and the notification's** (25 Dec 2026, the committente;
+    `WeatherText.severe`). The hour's own word where it tells more than the danger's general name:
+    «Temporali possibili» (1095), «Temporale forte» (96, 99), «Pioviggine gelata» (56, 57), «Rovesci
+    forti» (82). Heavy snow showers (86) are «Neve fitta» in both, because their word, «Rovesci di
+    neve», leaves out the heavy. Under way, a run that changes word takes the general name, which is
+    true of all of it.
   - **The hazard under way says when it ends.** When the hero's now (the `current` block's state,
     with its chance, or its gust at the place's bar) is a severe bucket already, the sentence names
     the first hour after the one under way that is not that bucket: «Temporale fino alle 16:00

@@ -1549,3 +1549,20 @@ sezione sopra.
 
 **Verificato**: quattro test nuovi (il motore, le due frasi, il grafico) e le due righe della frase più lunga
 sul widget 4×1; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch.
+
+## Un pericolo, un nome (committente, 25 dic 2026)
+
+**La richiesta**: «Si, allineali come proposto da te», sui tre nomi che la pagina e la notifica davano ancora
+diversi alla stessa ora.
+
+- **Dalla notifica alla pagina**: «Temporale forte» (era «Temporale») e «Rovesci forti» (era «Pioggia forte»).
+- **Dalla pagina alla notifica**: «Neve fitta» per i rovesci di neve forti, perché «Rovesci di neve» non dice
+  che è forte. L'icona e la striscia delle ore tengono la parola dell'ora, «Rovesci di neve».
+- **Una tabella sola** (`WeatherText.severe`), letta da tutte e due: `Headline.Severe.word` prende il posto di
+  `possible` e di `drizzle`, e le dodici stringhe della frase, copie delle parole delle condizioni, escono.
+  **Cambia** la regola della sezione sopra per un pericolo in corso: se nella durata la parola cambia si dice il
+  nome generale, che è vero per tutta («Pioggia gelata», «Temporale»). Per la pioviggine non cambia niente.
+
+**Verificato**: due test nuovi (la notifica e la pagina danno lo stesso nome a ogni codice di «Maltempo»; le
+parole della frase), le frasi più lunghe in due righe sul widget 4×1; la suite intera e il lint. Nessuna
+richiesta in più: 9.1 chiamate a fetch.

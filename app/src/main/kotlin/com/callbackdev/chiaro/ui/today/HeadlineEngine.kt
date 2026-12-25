@@ -61,11 +61,11 @@ sealed interface Headline {
      * hazard is the wind (14.7, 27 Oct 2026), the number «raffiche fino a» says; null for
      * every other bucket.
      *
-     * [possible] (13 dic 2026, the review of the sentence) is a storm hour with no measurable
-     * rain, the engine's 1095: said in the hour's own word, «Temporali possibili verso le
-     * 15:00», as the strip's icon and the notification say it. Until then the sentence said
-     * «Temporale verso le 15:00», a certainty, over an hour every other surface calls a
-     * possibility.
+     * [word] is the hour's own, and [WeatherText.severe] says it where it tells more than the
+     * hazard's general name, in the notification too (25 dic 2026; the storm hour with no
+     * measurable rain, «Temporali possibili verso le 15:00», since 13 dic: «Temporale» was a
+     * certainty over an hour every other surface calls a possibility). Under way it is the run's
+     * one word, and null where the run changes it: the general name is then true of all of it.
      *
      * [ongoing] (13 dic 2026) is the hazard the hero shows already, the `current` block's state
      * or gust: [at] is then when it ends, the first hour after the one under way that is not it,
@@ -81,17 +81,12 @@ sealed interface Headline {
      * peak. Only the gale carries it: the hero has no wind on it, so the gusts under way are
      * still the sentence's to say. Under any other hazard the hero's word says what is under
      * way, and the one that takes its place is said as the arrival it is ([ongoing] false).
-     *
-     * [drizzle] (25 dic 2026) is an ice hour whose own word is freezing drizzle (56, 57), said
-     * «Pioviggine gelata verso le 08:00» as its icon and the notification say it: until then the
-     * page read «Pioggia gelata» under a notification of the same hour that said «Pioviggine».
      */
     data class Severe(
         val bucket: AlertEngine.SevereBucket,
         val at: LocalDateTime,
         val gustKph: Double? = null,
-        val possible: Boolean = false,
-        val drizzle: Boolean = false,
+        val word: ConditionWord? = null,
         val ongoing: Boolean = false,
         val lasting: Boolean = false,
         val then: Severe? = null
@@ -937,16 +932,13 @@ object HeadlineEngine {
      * [Headline.Severe.then]).
      *
      * **Ahead**, the first severe hour inside [AlertEngine.SEVERE_LOOKAHEAD_HOURS], as before;
-     * a storm hour with no rain is said as the possibility it is ([Headline.Severe.possible]),
-     * and freezing drizzle as the drizzle it is ([Headline.Severe.drizzle]).
+     * said in its own word ([Headline.Severe.word]).
      */
     private fun severe(report: WeatherReport, now: LocalDateTime, ahead: List<HourlyForecast>): Headline.Severe? {
         val hours = report.hourly
         // The place's own gust bar (14.7): the elevation the report carries, or the lowland's.
         val elevation = report.location.elevationM
         val severeEnd = now.plusHours(AlertEngine.SEVERE_LOOKAHEAD_HOURS)
-        val possibleCode = WmoCode.THUNDERSTORM_POSSIBLE.code
-        fun drizzles(code: Int) = WmoCode.of(code)?.word == ConditionWord.FREEZING_DRIZZLE
         val block = report.current
         val nowBucket = AlertEngine.severeBucket(block.condition.wmoCode, block.precipitation.chancePct)
             ?: AlertEngine.SevereBucket.WIND.takeIf { block.wind.gustKph >= AlertEngine.windGustBar(elevation) }
@@ -959,8 +951,7 @@ object HeadlineEngine {
             } else {
                 null
             },
-            possible = hour.condition.wmoCode == possibleCode,
-            drizzle = drizzles(hour.condition.wmoCode)
+            word = ConditionWord.of(hour.condition.wmoCode)
         )
         if (nowBucket != null) {
             val window = afterBlock(report).filter { !it.time.isAfter(severeEnd) }
@@ -985,11 +976,8 @@ object HeadlineEngine {
                 bucket = nowBucket,
                 at = end?.time ?: (run.lastOrNull() ?: hours.first()).time.plusHours(1),
                 gustKph = if (wind) (run.mapNotNull { it.gustKph } + block.wind.gustKph).max() else null,
-                possible = nowBucket == AlertEngine.SevereBucket.THUNDER &&
-                    block.condition.wmoCode == possibleCode && run.all { it.condition.wmoCode == possibleCode },
-                // Freezing rain anywhere in the run makes it one, as a real storm does above.
-                drizzle = nowBucket == AlertEngine.SevereBucket.ICE &&
-                    drizzles(block.condition.wmoCode) && run.all { drizzles(it.condition.wmoCode) },
+                word = ConditionWord.of(block.condition.wmoCode)
+                    .takeIf { word -> run.all { ConditionWord.of(it.condition.wmoCode) == word } },
                 ongoing = true,
                 lasting = end == null,
                 then = next

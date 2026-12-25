@@ -3,6 +3,7 @@ package com.callbackdev.chiaro.ui.today
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.domain.AlertEngine
+import com.callbackdev.chiaro.domain.ConditionWord
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.domain.settings.WindSpeedUnit
 import java.time.LocalDateTime
@@ -65,7 +66,7 @@ class SevereTextTest {
     /** 13 dic 2026: a storm hour with no rain in the word its icon and the notification use. */
     @Test
     fun `a storm hour with no rain is said as possible`() {
-        val possible = Headline.Severe(AlertEngine.SevereBucket.THUNDER, midnight, possible = true)
+        val possible = Headline.Severe(AlertEngine.SevereBucket.THUNDER, midnight, word = ConditionWord.THUNDERSTORM_POSSIBLE)
         assertEquals("Temporali possibili verso le 00:00", text(possible))
         assertEquals("Temporali possibili verso le 00:00", text(possible, brief = true))
     }
@@ -77,7 +78,7 @@ class SevereTextTest {
         assertEquals("Temporale fino alle 00:00 circa", text(storm))
         assertEquals("Temporale fino alle 00:00 circa", text(storm, brief = true))
         assertEquals("Temporale almeno fino alle 00:00", text(storm.copy(lasting = true)))
-        assertEquals("Temporali possibili fino alle 00:00 circa", text(storm.copy(possible = true)))
+        assertEquals("Temporali possibili fino alle 00:00 circa", text(storm.copy(word = ConditionWord.THUNDERSTORM_POSSIBLE)))
         assertEquals(
             "Pioggia forte fino alle 00:00 circa",
             text(Headline.Severe(AlertEngine.SevereBucket.RAIN, midnight, ongoing = true))
@@ -99,13 +100,23 @@ class SevereTextTest {
      * way and taking over a gale. */
     @Test
     fun `freezing drizzle is said as drizzle`() {
-        val ice = Headline.Severe(AlertEngine.SevereBucket.ICE, midnight, drizzle = true)
+        val ice = Headline.Severe(AlertEngine.SevereBucket.ICE, midnight, word = ConditionWord.FREEZING_DRIZZLE)
         assertEquals("Pioviggine gelata verso le 00:00", text(ice))
         assertEquals("Pioviggine gelata verso le 00:00", text(ice, brief = true))
-        assertEquals("Pioggia gelata verso le 00:00", text(ice.copy(drizzle = false)))
+        assertEquals("Pioggia gelata verso le 00:00", text(ice.copy(word = ConditionWord.FREEZING_RAIN)))
         assertEquals("Pioviggine gelata fino alle 00:00 circa", text(ice.copy(ongoing = true)))
         val gale = Headline.Severe(AlertEngine.SevereBucket.WIND, midnight, gustKph = 95.0, ongoing = true, then = ice)
         assertEquals("Raffiche fino a 95 km/h, pioviggine gelata verso le 00:00", text(gale))
+    }
+
+    /** 25 dic 2026: the names the notification uses too; heavy snow showers are the heavy snow. */
+    @Test
+    fun `a strong storm and heavy showers are said as such, heavy snow showers as heavy snow`() {
+        fun said(bucket: AlertEngine.SevereBucket, word: ConditionWord) = text(Headline.Severe(bucket, midnight, word = word))
+        assertEquals("Temporale forte verso le 00:00", said(AlertEngine.SevereBucket.THUNDER, ConditionWord.THUNDERSTORM_STRONG))
+        assertEquals("Rovesci forti verso le 00:00", said(AlertEngine.SevereBucket.RAIN, ConditionWord.SHOWERS_HEAVY))
+        assertEquals("Pioggia forte verso le 00:00", said(AlertEngine.SevereBucket.RAIN, ConditionWord.RAIN_HEAVY))
+        assertEquals("Neve fitta verso le 00:00", said(AlertEngine.SevereBucket.SNOW, ConditionWord.SNOW_SHOWERS))
     }
 
     /** 14 dic 2026: a gale another hazard takes over says that arrival, never «in calo». */
@@ -119,7 +130,7 @@ class SevereTextTest {
         assertEquals("Raffiche fino a 95 km/h, temporale verso le 02:00", text(gale, brief = true))
         assertEquals(
             "Raffiche fino a 95 km/h, temporali possibili verso le 02:00",
-            text(gale.copy(then = storm.copy(possible = true)))
+            text(gale.copy(then = storm.copy(word = ConditionWord.THUNDERSTORM_POSSIBLE)))
         )
         assertEquals(
             "Raffiche fino a 95 km/h, neve fitta verso le 02:00",

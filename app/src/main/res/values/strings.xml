@@ -24,26 +24,13 @@
     <string name="ribbon_wet_at">at %1$s</string>
 
     <!-- The headline sentence. When there is nothing to say, no string is used at all. -->
-    <string name="headline_severe_thunder">Thunderstorm around %1$s</string>
-    <string name="headline_severe_ice">Freezing rain around %1$s</string>
-    <!-- Freezing drizzle, the hour's own word (25 Dec 2026). -->
-    <string name="headline_severe_ice_drizzle">Freezing drizzle around %1$s</string>
-    <string name="headline_severe_rain">Heavy rain around %1$s</string>
-    <string name="headline_severe_snow">Heavy snow around %1$s</string>
+    <!-- The danger's name (WeatherText.severe, the notification's too), then its hour. -->
+    <string name="headline_severe_at">%1$s around %2$s</string>
     <string name="headline_severe_wind">Gusts up to %1$s around %2$s</string>
     <string name="headline_severe_wind_bare">Strong gusts around %1$s</string>
-    <!-- A storm hour with no measurable rain (1095, 13 Dec 2026): the hour's own word, as its icon
-         and the notification say it, never «Thunderstorm», which is a certainty. -->
-    <string name="headline_severe_thunder_possible">Thunderstorms possible around %1$s</string>
     <!-- The hazard already under way, the one the hero shows (13 Dec 2026): when it ends, not when
          it arrives. The hazard's name, then the end («until about …») or, when the twelve-hour
          window does not see one, where the window ends («until at least …»). -->
-    <string name="headline_severe_now_thunder">Thunderstorm</string>
-    <string name="headline_severe_now_thunder_possible">Thunderstorms possible</string>
-    <string name="headline_severe_now_ice">Freezing rain</string>
-    <string name="headline_severe_now_ice_drizzle">Freezing drizzle</string>
-    <string name="headline_severe_now_rain">Heavy rain</string>
-    <string name="headline_severe_now_snow">Heavy snow</string>
     <string name="headline_severe_until">%1$s until about %2$s</string>
     <string name="headline_severe_until_at_least">%1$s until at least %2$s</string>
     <string name="headline_severe_wind_until">Gusts up to %1$s, easing around %2$s</string>

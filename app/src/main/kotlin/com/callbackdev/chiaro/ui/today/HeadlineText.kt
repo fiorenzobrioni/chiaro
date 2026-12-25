@@ -259,18 +259,6 @@ object HeadlineText {
         units: UnitSettings,
         locale: Locale
     ): String = when (headline.bucket) {
-        // A storm hour with no rain (1095, 13 dic 2026) in the hour's own word.
-        AlertEngine.SevereBucket.THUNDER -> context.getString(
-            if (headline.possible) R.string.headline_severe_thunder_possible else R.string.headline_severe_thunder,
-            t(headline.at)
-        )
-        // Freezing drizzle in the hour's own word (25 dic 2026).
-        AlertEngine.SevereBucket.ICE -> context.getString(
-            if (headline.drizzle) R.string.headline_severe_ice_drizzle else R.string.headline_severe_ice,
-            t(headline.at)
-        )
-        AlertEngine.SevereBucket.RAIN -> context.getString(R.string.headline_severe_rain, t(headline.at))
-        AlertEngine.SevereBucket.SNOW -> context.getString(R.string.headline_severe_snow, t(headline.at))
         // The gale (14.7): the run's strongest gust in the reader's unit, and the hour
         // it starts; without a number (a run whose rows lost their gust between the
         // engine and the text, unreachable today) the hour alone.
@@ -279,6 +267,10 @@ object HeadlineText {
                 R.string.headline_severe_wind, Formats.wind(gust, units.windSpeed, locale), t(headline.at)
             )
         } ?: context.getString(R.string.headline_severe_wind_bare, t(headline.at))
+        else -> context.getString(
+            R.string.headline_severe_at,
+            context.getString(WeatherText.severe(headline.bucket, headline.word)), t(headline.at)
+        )
     }
 
     /**
@@ -310,16 +302,7 @@ object HeadlineText {
                 gust, t(headline.at)
             )
         }
-        val what = context.getString(
-            when (headline.bucket) {
-                AlertEngine.SevereBucket.THUNDER ->
-                    if (headline.possible) R.string.headline_severe_now_thunder_possible else R.string.headline_severe_now_thunder
-                AlertEngine.SevereBucket.ICE ->
-                    if (headline.drizzle) R.string.headline_severe_now_ice_drizzle else R.string.headline_severe_now_ice
-                AlertEngine.SevereBucket.RAIN -> R.string.headline_severe_now_rain
-                else -> R.string.headline_severe_now_snow
-            }
-        )
+        val what = context.getString(WeatherText.severe(headline.bucket, headline.word))
         return context.getString(
             if (headline.lasting) R.string.headline_severe_until_at_least else R.string.headline_severe_until,
             what, t(headline.at)

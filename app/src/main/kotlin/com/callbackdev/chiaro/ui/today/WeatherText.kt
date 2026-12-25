@@ -3,6 +3,7 @@ package com.callbackdev.chiaro.ui.today
 import kotlin.math.roundToInt
 import androidx.annotation.StringRes
 import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.AmountBacking
 import com.callbackdev.chiaro.domain.ConditionWord
 import com.callbackdev.chiaro.domain.SnowLine
@@ -75,6 +76,32 @@ object WeatherText {
         ConditionWord.VEILED -> R.string.cond_veiled
         ConditionWord.SHOWERS_POSSIBLE -> R.string.cond_showers_possible
     }
+
+    /**
+     * The name of a danger, for Today's sentence and for «Maltempo in arrivo» alike (25 dic 2026,
+     * the committente): one table, because each had its own and one hour was «Pioggia gelata» on
+     * the page and «Pioviggine gelata» in the shade, «Temporale» and «Temporale forte».
+     *
+     * [word] is the hour's own, said where it tells more than the danger's general name: a storm
+     * that is only possible or is a strong one, freezing drizzle, heavy showers. Heavy snow showers
+     * (86) are not among them: their word is «Rovesci di neve», which leaves out the «heavy» the
+     * alert is about, so they are «Neve fitta» in both. Null, or a run that changes word, is the
+     * general name. Not for the gale, which is said by its gusts.
+     */
+    @StringRes
+    fun severe(bucket: AlertEngine.SevereBucket, word: ConditionWord?): Int = condition(
+        when (bucket) {
+            AlertEngine.SevereBucket.THUNDER -> word?.takeIf {
+                it == ConditionWord.THUNDERSTORM_POSSIBLE || it == ConditionWord.THUNDERSTORM_STRONG
+            } ?: ConditionWord.THUNDERSTORM
+            AlertEngine.SevereBucket.ICE ->
+                word?.takeIf { it == ConditionWord.FREEZING_DRIZZLE } ?: ConditionWord.FREEZING_RAIN
+            AlertEngine.SevereBucket.RAIN ->
+                word?.takeIf { it == ConditionWord.SHOWERS_HEAVY } ?: ConditionWord.RAIN_HEAVY
+            AlertEngine.SevereBucket.SNOW -> ConditionWord.SNOW_HEAVY
+            AlertEngine.SevereBucket.WIND -> error("a gale is said by its gusts")
+        }
+    )
 
     /** Burn-time bands for unprotected fair skin — estimates, and worded as such. */
     @StringRes

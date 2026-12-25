@@ -11,6 +11,7 @@ import com.callbackdev.chiaro.ui.shell.ShellTab
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.Alert
 import com.callbackdev.chiaro.domain.AlertKind
+import com.callbackdev.chiaro.domain.ConditionWord
 import com.callbackdev.chiaro.domain.CurrentEstimate
 import com.callbackdev.chiaro.domain.MorningFrost
 import com.callbackdev.chiaro.domain.PossibleStorm
@@ -311,7 +312,10 @@ object AlertNotifier {
                     else -> context.getString(R.string.notif_severe_body_wind_soon)
                 }
             } else {
-                val sky = condition ?: context.getString(R.string.cond_unknown)
+                // The danger's name, from the table Today's sentence reads (25 dic 2026).
+                val sky = alert.bucket
+                    ?.let { context.getString(WeatherText.severe(it, alert.condition?.wmoCode?.let(ConditionWord::of))) }
+                    ?: condition ?: context.getString(R.string.cond_unknown)
                 // The chance is of rain, and is said only where the hazard is the rain (17.1,
                 // 19 nov 2026): since 17 nov a storm rings at any chance, and «Temporale verso
                 // le 16:00, pioggia 8%» was the notification contradicting itself; over ice

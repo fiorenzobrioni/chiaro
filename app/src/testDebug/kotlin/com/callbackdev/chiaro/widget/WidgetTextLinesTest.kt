@@ -31,6 +31,8 @@ class WidgetTextLinesTest {
         assertEquals(2, lines("Domani ombrello dalle 21:00"))
         assertEquals(2, lines("Pioggia gelata verso le 15:00"))
         assertEquals(2, lines("Pioviggine gelata verso le 15:00"))
+        assertEquals(2, lines("Temporale forte verso le 15:00"))
+        assertEquals(2, lines("Rovesci forti verso le 15:00"))
     }
 
     @Test

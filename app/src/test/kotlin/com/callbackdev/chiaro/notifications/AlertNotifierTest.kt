@@ -8,6 +8,7 @@ import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.Alert
 import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.AlertKind
+import com.callbackdev.chiaro.domain.ConditionWord
 import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.model.AirQuality
 import com.callbackdev.chiaro.domain.model.AqiScale
@@ -20,6 +21,8 @@ import com.callbackdev.chiaro.domain.sample.sampleWeatherReport
 import com.callbackdev.chiaro.domain.settings.TemperatureUnit
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.ui.format.Formats
+import com.callbackdev.chiaro.ui.today.Headline
+import com.callbackdev.chiaro.ui.today.HeadlineText
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -246,6 +249,27 @@ class AlertNotifierTest {
         assertTrue(collapsed(), !collapsed().contains("%"))
         post(severe(65, AlertEngine.SevereBucket.RAIN, 70))
         assertTrue(collapsed(), collapsed().endsWith("rain at 70%."))
+    }
+
+    /** 25 dic 2026: one table of names for the page and the shade, over every severe code: the
+     * notification of an hour and Today's sentence about it call it the same. */
+    @Test
+    fun `the notification and the page give a danger one name`() {
+        val at = tomorrow.atTime(14, 0)
+        val clock = java.time.format.DateTimeFormatter.ofPattern(
+            if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a", Locale.getDefault()
+        )
+        for ((code, bucket) in AlertEngine.SevereCodes) {
+            post(Alert(AlertKind.SEVERE, "f", "Milano", WeatherCondition(code), at = at, bucket = bucket))
+            val page = HeadlineText.of(
+                context, Headline.Severe(bucket, at, word = ConditionWord.of(code)), clock, UnitSettings()
+            )
+            assertEquals("$code", "$page.", collapsed())
+        }
+        post(Alert(AlertKind.SEVERE, "f", "Milano", WeatherCondition(86), at = at, bucket = AlertEngine.SevereBucket.SNOW))
+        assertTrue(collapsed(), collapsed().startsWith("Heavy snow around "))
+        post(Alert(AlertKind.SEVERE, "f", "Milano", WeatherCondition(96), at = at, bucket = AlertEngine.SevereBucket.THUNDER))
+        assertTrue(collapsed(), collapsed().startsWith("Strong thunderstorm around "))
     }
 
     /** 20 nov 2026, the review of PR #185: under a storm, freezing rain or heavy snow the picture

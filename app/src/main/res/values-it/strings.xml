@@ -21,26 +21,13 @@
     <string name="ribbon_wet_at">alle %1$s</string>
 
     <!-- La frase in cima. Quando non c\'è niente da dire, nessuna stringa viene usata. -->
-    <string name="headline_severe_thunder">Temporale verso le %1$s</string>
-    <string name="headline_severe_ice">Pioggia gelata verso le %1$s</string>
-    <!-- La pioviggine gelata, la parola dell'ora (25 dic 2026). -->
-    <string name="headline_severe_ice_drizzle">Pioviggine gelata verso le %1$s</string>
-    <string name="headline_severe_rain">Pioggia forte verso le %1$s</string>
-    <string name="headline_severe_snow">Neve fitta verso le %1$s</string>
+    <!-- Il nome del pericolo (WeatherText.severe, lo stesso della notifica), poi la sua ora. -->
+    <string name="headline_severe_at">%1$s verso le %2$s</string>
     <string name="headline_severe_wind">Raffiche fino a %1$s verso le %2$s</string>
     <string name="headline_severe_wind_bare">Raffiche forti verso le %1$s</string>
-    <!-- Un'ora di temporale senza pioggia misurabile (1095, 13 dic 2026): la parola dell'ora,
-         come la dicono la sua icona e la notifica, mai «Temporale», che è una certezza. -->
-    <string name="headline_severe_thunder_possible">Temporali possibili verso le %1$s</string>
     <!-- Il pericolo già in corso, quello che l'hero mostra (13 dic 2026): quando finisce, non quando
          arriva. Il nome del pericolo, poi la fine («fino alle … circa») o, se la finestra di dodici
          ore non la vede, dove finisce la finestra («almeno fino alle …»). -->
-    <string name="headline_severe_now_thunder">Temporale</string>
-    <string name="headline_severe_now_thunder_possible">Temporali possibili</string>
-    <string name="headline_severe_now_ice">Pioggia gelata</string>
-    <string name="headline_severe_now_ice_drizzle">Pioviggine gelata</string>
-    <string name="headline_severe_now_rain">Pioggia forte</string>
-    <string name="headline_severe_now_snow">Neve fitta</string>
     <string name="headline_severe_until">%1$s fino alle %2$s circa</string>
     <string name="headline_severe_until_at_least">%1$s almeno fino alle %2$s</string>
     <string name="headline_severe_wind_until">Raffiche fino a %1$s, in calo verso le %2$s</string>
