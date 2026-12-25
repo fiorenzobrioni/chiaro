@@ -55,6 +55,11 @@ sections are a normal size and live here alone.
 - **The peak of the chance of rain says when it is tomorrow's.** At 19:00, «peaking at 23% around
   19:00» was the next day's hour and read as now.
 
+- **A danger of one hour is said once.** Its notification repeated the hour under the sentence and gave the
+  temperature as «-1° to -1°»; it is now one line, «Temperature -1°».
+- **A danger has one name.** Today said freezing rain, a thunderstorm or heavy rain where the notification of
+  the same hour said freezing drizzle, a strong thunderstorm or heavy showers. Heavy snow showers are heavy
+  snow in both.
 - **The rules read as sentences.** «When the temperature now is at least 12°» had no verb in Italian, and
   the gusts «is» in English.
 - **A moonlit night no longer contradicts itself** on the Sky, where one line called the sky dark for

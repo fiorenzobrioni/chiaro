@@ -8,6 +8,7 @@ import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.Alert
 import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.AlertKind
+import com.callbackdev.chiaro.domain.ConditionWord
 import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.model.AirQuality
 import com.callbackdev.chiaro.domain.model.AqiScale
@@ -17,8 +18,11 @@ import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.WeatherCondition
 import com.callbackdev.chiaro.domain.model.WeatherReport
 import com.callbackdev.chiaro.domain.sample.sampleWeatherReport
+import com.callbackdev.chiaro.domain.settings.TemperatureUnit
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.ui.format.Formats
+import com.callbackdev.chiaro.ui.today.Headline
+import com.callbackdev.chiaro.ui.today.HeadlineText
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -245,6 +249,27 @@ class AlertNotifierTest {
         assertTrue(collapsed(), !collapsed().contains("%"))
         post(severe(65, AlertEngine.SevereBucket.RAIN, 70))
         assertTrue(collapsed(), collapsed().endsWith("rain at 70%."))
+    }
+
+    /** 25 dic 2026: one table of names for the page and the shade, over every severe code: the
+     * notification of an hour and Today's sentence about it call it the same. */
+    @Test
+    fun `the notification and the page give a danger one name`() {
+        val at = tomorrow.atTime(14, 0)
+        val clock = java.time.format.DateTimeFormatter.ofPattern(
+            if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a", Locale.getDefault()
+        )
+        for ((code, bucket) in AlertEngine.SevereCodes) {
+            post(Alert(AlertKind.SEVERE, "f", "Milano", WeatherCondition(code), at = at, bucket = bucket))
+            val page = HeadlineText.of(
+                context, Headline.Severe(bucket, at, word = ConditionWord.of(code)), clock, UnitSettings()
+            )
+            assertEquals("$code", "$page.", collapsed())
+        }
+        post(Alert(AlertKind.SEVERE, "f", "Milano", WeatherCondition(86), at = at, bucket = AlertEngine.SevereBucket.SNOW))
+        assertTrue(collapsed(), collapsed().startsWith("Heavy snow around "))
+        post(Alert(AlertKind.SEVERE, "f", "Milano", WeatherCondition(96), at = at, bucket = AlertEngine.SevereBucket.THUNDER))
+        assertTrue(collapsed(), collapsed().startsWith("Strong thunderstorm around "))
     }
 
     /** 20 nov 2026, the review of PR #185: under a storm, freezing rain or heavy snow the picture
@@ -708,6 +733,92 @@ class AlertNotifierTest {
         val pictured = picturedDetails()
         assertTrue(pictured.toString(), pictured.isNotEmpty())
         assertEquals(story.filter { it in pictured }, pictured)
+    }
+
+    // --- one hour, one temperature (25 dic 2026) ---
+
+    /** Freezing drizzle over [temps], an hour each from 08:00 tomorrow, and over no other hour. */
+    private fun icy(vararg temps: Double) = report().let { base ->
+        base.copy(hourly = base.hourly.map { hour ->
+            val i = java.time.Duration.between(tomorrow.atTime(8, 0), hour.time).toHours().toInt()
+            if (i in temps.indices) hour.copy(tempC = temps[i], condition = WeatherCondition(56)) else hour.copy(condition = cloudy)
+        })
+    }
+
+    private val ice = Alert(
+        AlertKind.SEVERE, "f", "Milano", WeatherCondition(56), at = tomorrow.atTime(8, 0),
+        precipPct = 40, bucket = AlertEngine.SevereBucket.ICE
+    )
+
+    /** The committente's tablet: «Pioviggine gelata verso le 08:00.», «Verso le 08:00»,
+     * «Temperatura da -1° a -1°». The hour is said once and the temperature is one. */
+    @Test
+    fun `a danger of one hour says its hour once and one temperature`() {
+        post(ice, icy(-1.0))
+        assertTrue(collapsed(), collapsed().startsWith("Freezing drizzle around "))
+        val story = expanded().lines().drop(2)
+        assertEquals("Temperature -1°", story.first())
+        assertTrue(expanded(), story.none { it.startsWith("Around ") || it.startsWith("From ") })
+    }
+
+    @Test
+    @Config(qualifiers = "it")
+    fun `and so in Italian`() {
+        post(ice, icy(-1.0))
+        val story = expanded().lines().drop(2)
+        assertEquals("Temperatura -1°", story.first())
+        assertTrue(expanded(), story.none { it.startsWith("Verso le ") })
+    }
+
+    /** Over more hours it is the printed degrees that decide, in the reader's unit: -1.3° and
+     * -0.8° are both «-1°», and 30° and 31° in Fahrenheit. */
+    @Test
+    fun `over more hours the range stays, unless its ends read the same`() {
+        fun story() = expanded().lines().drop(2)
+        post(ice, icy(-1.3, -0.8))
+        assertTrue(expanded(), story()[0].startsWith("From "))
+        assertEquals("Temperature -1°", story()[1])
+        AlertNotifier.notify(context, ice, icy(-1.3, -0.8), UnitSettings(temperature = TemperatureUnit.FAHRENHEIT))
+        assertEquals("Temperature 30° to 31°", story()[1])
+        post(ice, icy(-3.0, -1.0))
+        assertEquals("Temperature -3° to -1°", story()[1])
+    }
+
+    /** The gale and the umbrella read the same two lines. */
+    @Test
+    fun `a gust or a shower of one hour too`() {
+        val at = tomorrow.atTime(8, 0)
+        val gusty = report().let { base ->
+            base.copy(hourly = base.hourly.map { it.copy(gustKph = if (it.time == at) 110.0 else 20.0) })
+        }
+        val wet = report().let { base ->
+            base.copy(hourly = base.hourly.map {
+                if (it.time == at) it.copy(condition = WeatherCondition(63), precipChancePct = 80)
+                else it.copy(condition = cloudy, precipChancePct = 10)
+            })
+        }
+        val degrees = Formats.temperature(report().hourly.first { it.time == at }.tempC, UnitSettings().temperature, Locale.getDefault())
+        val gale = Alert(AlertKind.SEVERE, "f", "Milano", cloudy, at = at, gustKph = 110.0, bucket = AlertEngine.SevereBucket.WIND)
+        val umbrella = Alert(AlertKind.PRECIPITATION, "f", "Milano", WeatherCondition(63), at = at, precipPct = 80)
+        for ((alert, hours) in listOf(gale to gusty, umbrella to wet)) {
+            post(alert, hours)
+            val story = expanded().lines().drop(2)
+            assertTrue(expanded(), story.contains("Temperature $degrees"))
+            assertTrue(expanded(), story.none { it.startsWith("Around ") || it.startsWith("From ") })
+        }
+    }
+
+    /** What TalkBack hears of the day's picture: a day that prints one degree has no range. */
+    @Test
+    fun `the day's picture says a flat temperature as one`() {
+        fun heard(temp: Double?, pct: Int) = AlertNotifier.chart(
+            context, evening(),
+            report().let { base -> base.copy(hourly = base.hourly.map { it.copy(tempC = temp ?: it.tempC, precipChancePct = pct) }) },
+            UnitSettings()
+        )!!.second
+        assertEquals("Chart of the day: temperature around 3°, no rain.", heard(3.0, 0))
+        assertEquals("Chart of the day: temperature around 3°, rain up to 40%.", heard(3.0, 40))
+        assertEquals("Chart of the day: temperature from -1° to 9°, no rain.", heard(null, 0))
     }
 
     // --- the day's possible storm (17.5, 19 nov 2026) ---

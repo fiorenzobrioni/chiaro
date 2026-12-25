@@ -1,6 +1,7 @@
 package com.callbackdev.chiaro.ui.today
 
 import com.callbackdev.chiaro.domain.AlertEngine
+import com.callbackdev.chiaro.domain.ConditionWord
 import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.model.HourlyForecast
@@ -1193,10 +1194,29 @@ class HeadlineEngineTest {
         val dryStorm = WeatherCondition(WmoCode.THUNDERSTORM_POSSIBLE.code)
         val possible = HeadlineEngine.headline(report(clear at 5, dryStorm at 30, clear at 10), now) as Headline.Severe
         assertEquals(AlertEngine.SevereBucket.THUNDER, possible.bucket)
-        assertTrue(possible.possible)
+        assertEquals(ConditionWord.THUNDERSTORM_POSSIBLE, possible.word)
         assertEquals(now.plusHours(1), possible.at)
         val certain = HeadlineEngine.headline(report(clear at 5, storm at 90, clear at 10), now) as Headline.Severe
-        assertFalse(certain.possible)
+        assertEquals(ConditionWord.THUNDERSTORM, certain.word)
+    }
+
+    /** 25 dic 2026, from the committente's tablet: «Pioggia gelata verso le 08:00» on the page over
+     * a notification that said «Pioviggine gelata» of the same hour. The hour ahead gives its own
+     * word; under way, a run that changes word takes the general name. */
+    @Test
+    fun `freezing drizzle is told from freezing rain`() {
+        val drizzle = WeatherCondition(56)
+        val rain = WeatherCondition(66)
+        fun ahead(first: WeatherCondition) =
+            HeadlineEngine.headline(report(clear at 5, first at 40, rain at 40, clear at 10), now) as Headline.Severe
+        assertEquals(AlertEngine.SevereBucket.ICE, ahead(drizzle).bucket)
+        assertEquals(ConditionWord.FREEZING_DRIZZLE, ahead(drizzle).word)
+        assertEquals(ConditionWord.FREEZING_RAIN, ahead(rain).word)
+        fun underWay(then: WeatherCondition) =
+            HeadlineEngine.headline(report(drizzle at 40, then at 40, clear at 10), now) as Headline.Severe
+        assertTrue(underWay(drizzle).ongoing)
+        assertEquals(ConditionWord.FREEZING_DRIZZLE, underWay(drizzle).word)
+        assertNull(underWay(rain).word)
     }
 
     /** 13 dic 2026: the hour under way was skipped, and a storm in progress read as one
@@ -1226,10 +1246,10 @@ class HeadlineEngineTest {
         val dryStorm = WeatherCondition(WmoCode.THUNDERSTORM_POSSIBLE.code)
         val possible = HeadlineEngine.headline(report(dryStorm at 30, dryStorm at 30, clear at 10), now) as Headline.Severe
         assertTrue(possible.ongoing)
-        assertTrue(possible.possible)
+        assertEquals(ConditionWord.THUNDERSTORM_POSSIBLE, possible.word)
         val real = HeadlineEngine.headline(report(dryStorm at 30, storm at 80, clear at 10), now) as Headline.Severe
         assertTrue(real.ongoing)
-        assertFalse(real.possible)
+        assertNull(real.word)
     }
 
     @Test

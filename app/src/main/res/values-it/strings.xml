@@ -21,23 +21,13 @@
     <string name="ribbon_wet_at">alle %1$s</string>
 
     <!-- La frase in cima. Quando non c\'è niente da dire, nessuna stringa viene usata. -->
-    <string name="headline_severe_thunder">Temporale verso le %1$s</string>
-    <string name="headline_severe_ice">Pioggia gelata verso le %1$s</string>
-    <string name="headline_severe_rain">Pioggia forte verso le %1$s</string>
-    <string name="headline_severe_snow">Neve fitta verso le %1$s</string>
+    <!-- Il nome del pericolo (WeatherText.severe, lo stesso della notifica), poi la sua ora. -->
+    <string name="headline_severe_at">%1$s verso le %2$s</string>
     <string name="headline_severe_wind">Raffiche fino a %1$s verso le %2$s</string>
     <string name="headline_severe_wind_bare">Raffiche forti verso le %1$s</string>
-    <!-- Un'ora di temporale senza pioggia misurabile (1095, 13 dic 2026): la parola dell'ora,
-         come la dicono la sua icona e la notifica, mai «Temporale», che è una certezza. -->
-    <string name="headline_severe_thunder_possible">Temporali possibili verso le %1$s</string>
     <!-- Il pericolo già in corso, quello che l'hero mostra (13 dic 2026): quando finisce, non quando
          arriva. Il nome del pericolo, poi la fine («fino alle … circa») o, se la finestra di dodici
          ore non la vede, dove finisce la finestra («almeno fino alle …»). -->
-    <string name="headline_severe_now_thunder">Temporale</string>
-    <string name="headline_severe_now_thunder_possible">Temporali possibili</string>
-    <string name="headline_severe_now_ice">Pioggia gelata</string>
-    <string name="headline_severe_now_rain">Pioggia forte</string>
-    <string name="headline_severe_now_snow">Neve fitta</string>
     <string name="headline_severe_until">%1$s fino alle %2$s circa</string>
     <string name="headline_severe_until_at_least">%1$s almeno fino alle %2$s</string>
     <string name="headline_severe_wind_until">Raffiche fino a %1$s, in calo verso le %2$s</string>
@@ -156,6 +146,8 @@
     <string name="headline_peak_warmer">Massima %1$s, %2$s più di ieri</string>
     <string name="headline_peak_cooler">Massima %1$s, %2$s meno di ieri</string>
     <string name="headline_tomorrow_range">Domani tra %1$s e %2$s</string>
+    <!-- Minima e massima si scrivono con lo stesso grado (25 dic 2026). -->
+    <string name="headline_tomorrow_flat">Domani intorno a %1$s</string>
     <!-- La brina (Fase 19.3, 2 dic 2026): la seconda metà della frase tranquilla la sera, al posto dell'escursione di domani. Senza ora e mai «sui vetri»: la regola è misurata sulla notte e sul suolo. Mai «brina adesso» (10 dic 2026): ora per ora reggeva due volte su tre. -->
     <string name="headline_calm_frost_tonight">Brina stanotte</string>
     <!-- La brina del mattino in cui si è (10 dic 2026): la prima metà della frase tranquilla, da mezzanotte all'ultima ora di brina; dopo, come cambia il cielo; se non cambia la prossima pioggia, o la massima se non ce n'è (12 dic 2026). «Stamattina» e mai «adesso»: la regola è misurata sul mattino, e ora per ora regge tre volte su quattro. -->
@@ -1790,12 +1782,12 @@
          posto in cui si legge prima di aprire l'app. Una riga senza dato non si disegna. -->
     <string name="notif_detail_window">Dalle %1$s alle %2$s</string>
     <string name="notif_detail_from">Dalle %1$s in poi</string>
-    <string name="notif_detail_hour">Verso le %1$s</string>
     <string name="notif_detail_rain_peak">Pioggia fino a %1$d%%, il peggio verso le %2$s</string>
     <string name="notif_detail_temp_range">Temperatura da %1$s a %2$s</string>
+    <!-- Un'ora sola, o due estremi che si arrotondano allo stesso grado. -->
+    <string name="notif_detail_temp">Temperatura %1$s</string>
     <string name="notif_detail_heat_window">Dalle %1$s alle %2$s · %3$s</string>
     <string name="notif_detail_heat_from">Dalle %1$s in poi · %2$s</string>
-    <string name="notif_detail_heat_hour">Verso le %1$s · %2$s</string>
     <string name="notif_detail_today_heat">Percepiti fino a %1$s verso le %2$s · %3$s</string>
     <string name="notif_detail_today_heat_short">Percepiti fino a %1$s verso le %2$s</string>
     <string name="notif_detail_tomorrow_heat">Domani percepiti fino a %1$s verso le %2$s · %3$s</string>
@@ -1863,6 +1855,9 @@
     <string name="notif_chart_snow_desc_plain">Grafico della neve nelle prossime %1$d ore.</string>
     <string name="notif_chart_day_desc">Grafico della giornata: temperatura da %1$s a %2$s, pioggia fino a %3$d%%.</string>
     <string name="notif_chart_day_desc_dry">Grafico della giornata: temperatura da %1$s a %2$s, niente pioggia.</string>
+    <!-- Minima e massima si scrivono con lo stesso grado (25 dic 2026). -->
+    <string name="notif_chart_day_desc_flat">Grafico della giornata: temperatura intorno a %1$s, pioggia fino a %2$d%%.</string>
+    <string name="notif_chart_day_desc_flat_dry">Grafico della giornata: temperatura intorno a %1$s, niente pioggia.</string>
     <string name="notif_chart_levels_desc">Tabella dei livelli di allerta, per rischio e per giorno.</string>
     <string name="notif_sky_picture_desc">Il cielo verso le %1$s, come lo prevede l\'app.</string>
     <string name="notif_chart_tomorrow">Domani</string>

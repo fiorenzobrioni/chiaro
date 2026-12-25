@@ -75,6 +75,13 @@ class CalmTextTest {
         assertEquals("Asciutto per i prossimi 7 giorni, domani tra 14° e 26°", text(calm))
     }
 
+    /** 25 dic 2026: «domani tra 3° e 3°» is no range; the printed degree decides. */
+    @Test
+    fun `a tomorrow of one degree is not a range`() {
+        val calm = Headline.Calm(Headline.Calm.Dry.Days(7), Headline.Calm.Warmth.Tomorrow(2.6, 3.4))
+        assertEquals("Asciutto per i prossimi 7 giorni, domani intorno a 3°", text(calm))
+    }
+
     /** The ground frost (Fase 19.3, 2 dic 2026): the evening's second half, in tomorrow's range's
      * place, with no hour and never «sui vetri». */
     @Test

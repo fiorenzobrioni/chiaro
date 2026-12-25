@@ -24,23 +24,13 @@
     <string name="ribbon_wet_at">at %1$s</string>
 
     <!-- The headline sentence. When there is nothing to say, no string is used at all. -->
-    <string name="headline_severe_thunder">Thunderstorm around %1$s</string>
-    <string name="headline_severe_ice">Freezing rain around %1$s</string>
-    <string name="headline_severe_rain">Heavy rain around %1$s</string>
-    <string name="headline_severe_snow">Heavy snow around %1$s</string>
+    <!-- The danger's name (WeatherText.severe, the notification's too), then its hour. -->
+    <string name="headline_severe_at">%1$s around %2$s</string>
     <string name="headline_severe_wind">Gusts up to %1$s around %2$s</string>
     <string name="headline_severe_wind_bare">Strong gusts around %1$s</string>
-    <!-- A storm hour with no measurable rain (1095, 13 Dec 2026): the hour's own word, as its icon
-         and the notification say it, never «Thunderstorm», which is a certainty. -->
-    <string name="headline_severe_thunder_possible">Thunderstorms possible around %1$s</string>
     <!-- The hazard already under way, the one the hero shows (13 Dec 2026): when it ends, not when
          it arrives. The hazard's name, then the end («until about …») or, when the twelve-hour
          window does not see one, where the window ends («until at least …»). -->
-    <string name="headline_severe_now_thunder">Thunderstorm</string>
-    <string name="headline_severe_now_thunder_possible">Thunderstorms possible</string>
-    <string name="headline_severe_now_ice">Freezing rain</string>
-    <string name="headline_severe_now_rain">Heavy rain</string>
-    <string name="headline_severe_now_snow">Heavy snow</string>
     <string name="headline_severe_until">%1$s until about %2$s</string>
     <string name="headline_severe_until_at_least">%1$s until at least %2$s</string>
     <string name="headline_severe_wind_until">Gusts up to %1$s, easing around %2$s</string>
@@ -164,6 +154,8 @@
     <string name="headline_peak_warmer">High of %1$s, %2$s warmer than yesterday</string>
     <string name="headline_peak_cooler">High of %1$s, %2$s cooler than yesterday</string>
     <string name="headline_tomorrow_range">Tomorrow %1$s to %2$s</string>
+    <!-- The low and the high print the same degree (25 Dec 2026). -->
+    <string name="headline_tomorrow_flat">Tomorrow around %1$s</string>
     <!-- The ground frost (Fase 19.3, 2 Dec 2026): the quiet sentence's second half in the evening, in tomorrow's range's place. No hour, never «on the glass»: the rule is measured on the night and on the ground. «Frost» alone is the air's. Never «ground frost now» (10 Dec 2026): hour by hour it held twice in three. -->
     <string name="headline_calm_frost_tonight">Ground frost tonight</string>
     <!-- The ground frost of the morning the reader is in (10 Dec 2026): the quiet sentence's first half, from midnight to the last frosty hour; after it how the sky turns; when it does not, the next rain, or the high when there is none (12 Dec 2026). «This morning», never «now»: the rule is measured on the morning, and hour by hour it holds three times in four. -->
@@ -1840,14 +1832,14 @@
          app. A line whose data is missing is not drawn. -->
     <string name="notif_detail_window">From %1$s to %2$s</string>
     <string name="notif_detail_from">From %1$s on</string>
-    <string name="notif_detail_hour">Around %1$s</string>
     <string name="notif_detail_rain_peak">Rain up to %1$d%%, worst around %2$s</string>
     <string name="notif_detail_temp_range">Temperature %1$s to %2$s</string>
+    <!-- One hour, or two ends that round to the same degree. -->
+    <string name="notif_detail_temp">Temperature %1$s</string>
     <!-- The heat's hours with what to do in them (14.6), and the summaries' heat lines when
          the day's sentence did not take it. -->
     <string name="notif_detail_heat_window">From %1$s to %2$s · %3$s</string>
     <string name="notif_detail_heat_from">From %1$s on · %2$s</string>
-    <string name="notif_detail_heat_hour">Around %1$s · %2$s</string>
     <string name="notif_detail_today_heat">Feels like up to %1$s around %2$s · %3$s</string>
     <string name="notif_detail_today_heat_short">Feels like up to %1$s around %2$s</string>
     <string name="notif_detail_tomorrow_heat">Tomorrow feels like up to %1$s around %2$s · %3$s</string>
@@ -1920,6 +1912,9 @@
     <string name="notif_chart_snow_desc_plain">Chart of the snow over the next %1$d hours.</string>
     <string name="notif_chart_day_desc">Chart of the day: temperature from %1$s to %2$s, rain up to %3$d%%.</string>
     <string name="notif_chart_day_desc_dry">Chart of the day: temperature from %1$s to %2$s, no rain.</string>
+    <!-- The low and the high print the same degree (25 Dec 2026). -->
+    <string name="notif_chart_day_desc_flat">Chart of the day: temperature around %1$s, rain up to %2$d%%.</string>
+    <string name="notif_chart_day_desc_flat_dry">Chart of the day: temperature around %1$s, no rain.</string>
     <string name="notif_chart_levels_desc">Table of the warning levels, by hazard and by day.</string>
     <!-- The sky reminder's picture (21 ott 2026): the scene of its moment, as the window
          widget draws it. -->

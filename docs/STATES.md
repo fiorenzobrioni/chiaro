@@ -691,10 +691,16 @@ How the screens say it is §7's.
   snow, a quarter of the winter's umbrella hours outside Italy (454 of 1 720).
 - **Today's sentence reads the states of the whole spell, and says the one under way** (13 Dec
   2026, the committente, after the review of the day's sentence; `HeadlineEngine`, `PLANNING.md`,
-  «La frase del giorno dopo la review»). Four rules, no new threshold:
+  «La frase del giorno dopo la review»). These rules, no new threshold:
   - **1095 in its own word.** A storm hour with no measurable rain is «Maltempo» (rule 1), and the
     sentence says it as the hour's icon and the notification do: «Temporali possibili verso le
     15:00», never «Temporale», which is a certainty.
+  - **One name for a danger, the page's and the notification's** (25 Dec 2026, the committente;
+    `WeatherText.severe`). The hour's own word where it tells more than the danger's general name:
+    «Temporali possibili» (1095), «Temporale forte» (96, 99), «Pioviggine gelata» (56, 57), «Rovesci
+    forti» (82). Heavy snow showers (86) are «Neve fitta» in both, because their word, «Rovesci di
+    neve», leaves out the heavy. Under way, a run that changes word takes the general name, which is
+    true of all of it.
   - **The hazard under way says when it ends.** When the hero's now (the `current` block's state,
     with its chance, or its gust at the place's bar) is a severe bucket already, the sentence names
     the first hour after the one under way that is not that bucket: «Temporale fino alle 16:00
