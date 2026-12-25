@@ -1533,4 +1533,4 @@ richiesta in più: 9.1 chiamate a fetch.
   `08-ottobre-27-28.md`) e i loro gemelli; `notif_detail_hour` e `notif_detail_heat_hour` escono.
 
 **Verificato**: quattro test nuovi in `AlertNotifierTest` (un'ora sola nelle due lingue; più ore, in °C e in
-°F; vento e pioggia). Nessuna richiesta in più: 9.1 chiamate a fetch.
+°F; vento e pioggia); la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch.
