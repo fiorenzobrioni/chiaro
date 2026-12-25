@@ -30,6 +30,7 @@ import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
 import com.callbackdev.chiaro.domain.warnings.WarningHazard
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.ui.format.currentLocale
+import com.callbackdev.chiaro.ui.theme.balanced
 import com.callbackdev.chiaro.ui.warnings.WarningText.colors
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -68,17 +69,28 @@ fun WarningSheet(
                     R.string.warning_sheet_title,
                     WarningText.zoneLabel(context, warnings.zone)
                 ),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.headlineSmall.balanced()
             )
             // The region under the title, unless the title already had to name it: an
             // unnamed zone reads "una zona della regione Marche" and repeating it would
             // be the screen saying one thing twice.
-            if (warnings.zone.named) {
-                Text(
-                    text = warnings.zone.region,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            // Who and when stand with it (25 dic 2026), as on the Aeronautica Militare's sheet:
+            // they were only in the small type at the foot, which keeps the full date and the license.
+            val issuer = stringResource(R.string.warning_card_issuer)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                listOf(
+                    if (warnings.zone.named) "${warnings.zone.region} · $issuer" else issuer,
+                    stringResource(
+                        R.string.warning_card_none_detail,
+                        WarningText.issued(context, warnings.issuedAt, today, timeFmt)
+                    )
+                ).forEach { line ->
+                    Text(
+                        text = line,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
             LevelGrid(warnings, today)

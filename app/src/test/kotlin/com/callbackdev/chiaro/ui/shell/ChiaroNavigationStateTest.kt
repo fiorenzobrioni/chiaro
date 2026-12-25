@@ -166,7 +166,7 @@ class ChiaroNavigationStateTest {
         // rememberNavBackStack saves the stacks through kotlinx.serialization: a key
         // without its serializer would crash on the first rotation, not at compile time.
         val keys: List<NavKey> = listOf(
-            TodayKey, SkyKey, AlertsKey, SettingsKey, GuideKey,
+            TodayKey, SkyKey, AlertsKey, SettingsKey, CreditsKey, GuideKey,
             SkyGuideKey(inTab = true), SkyEventKey("golden_hour.pm", inTab = false),
             SkyExploreKey(), SkyExploreKey(atEpochSecond = 1_789_000_000L, facingDeg = 212.5f),
             // The door from the calendar ahead (16.9): a night and the thing the event is about.

@@ -149,13 +149,36 @@ object WeatherText {
      * stays on the tile as a printed note.
      */
     @StringRes
-    fun dewPointMeaning(celsius: Double): Int = when {
-        celsius < 10 -> R.string.dew_meaning_dry
+    fun dewPointMeaning(celsius: Double, humidityPct: Int, airC: Double): Int = when {
+        // Under 10° of dew point the vapour is little, and until 24 dic 2026 that alone was
+        // read as «dry, crisp air»: at 6° and 94% too, and in every fog of the winter, under
+        // the very percentage that denied it. How dry the air is, is the humidity's to say.
+        celsius < 10 -> when {
+            humidityPct >= DAMP_PCT -> R.string.dew_meaning_cold_damp
+            humidityPct >= DRY_BELOW_PCT -> R.string.dew_meaning_neither
+            airC < CRISP_BELOW_C -> R.string.dew_meaning_dry
+            else -> R.string.dew_meaning_dry_warm
+        }
+        // Mild air next to saturation (a summer dawn, an October fog) is damp before it is pleasant.
+        celsius < 16 && humidityPct >= SOAKED_PCT -> R.string.dew_meaning_damp
         celsius < 16 -> R.string.dew_meaning_pleasant
         celsius < 21 -> R.string.dew_meaning_sticky
         celsius < 24 -> R.string.dew_meaning_muggy
         else -> R.string.dew_meaning_oppressive
     }
+
+    /** From here surfaces stay wet: ISO 9223 counts a metal's «time of wetness» over 80%. Under a
+     * dew point of 10° this is air at 13° or less, hence «cold». */
+    private const val DAMP_PCT = 80
+
+    /** The upper end of the 40–60% an indoor air is kept at: under it, «dry» is what it is. */
+    private const val DRY_BELOW_PCT = 60
+
+    /** Within reach of the fog's own humidity (93%, STATES §3): a milder air is damp only here. */
+    private const val SOAKED_PCT = 90
+
+    /** Dry air is crisp while it is cool; at 28° it is only dry. */
+    private const val CRISP_BELOW_C = 18.0
 
     /**
      * What a night's lowest hour asks of the reader, for the evening summary — the one

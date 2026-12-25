@@ -65,11 +65,12 @@ import com.callbackdev.chiaro.ui.theme.tabular
  * its line stood eight lines tall, three or four letters to a line. Above the row the span
  * is «18:36 – 19:15» with the bell at its end, and the name has the row's width.
  *
- * **The verdict line starts at the row's start**, under the clock, not under the name: under
- * the name the chip has `360 − 32 − 12 − 52 − 12 − 34 − 12 − 16` = 190dp at a 360dp screen
- * (142 beside a bell), and the widest pair the app prints («Niente da fare», «nuvole 86%,
- * basse») wants about 262. From the row's start it has 300, the bell's column included,
- * and the word is never parted from its number.
+ * **The verdict stands under the name**, in the name's own column ([VerdictLine], 24 dic 2026).
+ * It has `360 − 32 − 12 − 52 − 12 − 34 − 12 − 16` = 190dp at a 360dp screen (142 beside a bell),
+ * where a verdict and its cloud fit on one line without a container's padding; the widest pair
+ * («Niente da fare», «nuvole 86%, basse»), and every pair beside a bell, puts its number on the
+ * line under the word. As a chip it had to start at the row's start, under the clock, on a line of
+ * its own.
  */
 @Composable
 fun TimelineRow(
@@ -80,7 +81,7 @@ fun TimelineRow(
     icon: ImageVector,
     text: String,
     modifier: Modifier = Modifier,
-    /** The accent label over the name: «Il prossimo, oggi» on the day's first moment. */
+    /** The accent label over the name: how soon, «Tra 6 ore», on the day's first moment. */
     label: String? = null,
     /** The line under the name: until when the span lasts, how soon it comes. */
     supporting: String? = null,
@@ -91,7 +92,7 @@ fun TimelineRow(
     /** The glyph's tint: [Color.Unspecified] keeps a weather drawing's own colours; a
      * Material symbol (the reader's rule) takes one. */
     iconTint: Color = Color.Unspecified,
-    /** The verdict chip, on its own line under the row. */
+    /** The verdict ([VerdictLine]), last under the name. */
     verdict: (@Composable () -> Unit)? = null,
     /** Where a span ends, under the time it starts at (9 nov 2026), and how that is said to
      * a screen reader («until 19:44»): two clock times in a column are a span to the eye, and
@@ -185,11 +186,9 @@ fun TimelineRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                verdict?.let { Box(modifier = Modifier.padding(top = 2.dp)) { it() } }
             }
             if (!clockAbove) trailing?.invoke()
-        }
-        verdict?.let {
-            Box(modifier = Modifier.padding(start = ListRow.Start, end = RowEnd)) { it() }
         }
     }
 }
@@ -282,7 +281,7 @@ private fun TimelineRowPreview() {
                         text = "Ora d'oro, sera",
                         until = "19:41",
                         supporting = "fino al tramonto",
-                        verdict = { VerdictChip(VerdictKind.PASS, "Ottimo", "nuvole 12%") }
+                        verdict = { VerdictLine(VerdictKind.PASS, "Ottimo", "nuvole 12%") }
                     )
                 }
             ),

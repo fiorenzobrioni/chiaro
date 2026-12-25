@@ -37,6 +37,10 @@ import java.util.Locale
  * else. [numbers] false is the same sentence without its number, for a card that prints that
  * number already or has no room for it with its noun: «Gelo stanotte», «Domani caldo», «Caldo
  * verso le 15:00». The noun is what goes last.
+ *
+ * [highShown] is the hero, which prints the day's high right above (24 dic 2026): the quiet day's
+ * peak is then its hour alone, «più caldo verso le 16:00». The summary folded in the shade prints
+ * the high nowhere else and keeps it in the sentence.
  */
 object HeadlineText {
 
@@ -46,7 +50,8 @@ object HeadlineText {
         timeFmt: DateTimeFormatter,
         units: UnitSettings,
         brief: Boolean = false,
-        numbers: Boolean = true
+        numbers: Boolean = true,
+        highShown: Boolean = false
     ): String? {
         val locale = Locale.getDefault()
         fun t(at: LocalDateTime): String = at.format(timeFmt)
@@ -239,7 +244,7 @@ object HeadlineText {
             // A card has room for one clause after the word: the morning's frost, unless the
             // day's turn brings something falling, which keeps the card as it does on the ladder.
             is Headline.Calm -> when {
-                !brief -> calm(context, headline, ::t, units, locale)
+                !brief -> calm(context, headline, ::t, units, locale, highShown)
                 headline.morningFrost && headline.turn?.dry != false -> frostBrief(context, headline, locale)
                 else -> headline.turn?.let { OpenDaySentenceText.brief(context, it) } ?: frostBrief(context, headline, locale)
             }
@@ -553,7 +558,7 @@ object HeadlineText {
     }
 
     /** «Prossima pioggia domenica, massima 23° verso le 16:00»: the dry spell, then the
-     * warmth, either alone when the other is missing. On a morning that still changes the
+     * warmth ([highShown]: «più caldo verso le 16:00», where the high is printed beside it), either alone when the other is missing. On a morning that still changes the
      * turn in the spell's place (9 dic 2026): «Quasi sereno dal pomeriggio, massima 8° verso
      * le 13:00», in today's row's own words. On a frosty morning the frost first (10 and 12 dic
      * 2026), then the one half the engine kept: «Gelo stamattina, quasi sereno dal pomeriggio»,
@@ -563,7 +568,8 @@ object HeadlineText {
         headline: Headline.Calm,
         t: (LocalDateTime) -> String,
         units: UnitSettings,
-        locale: Locale
+        locale: Locale,
+        highShown: Boolean
     ): String? {
         val dry = when (val d = headline.dry) {
             // Else the turn, in the spell's place (9 dic 2026).
@@ -583,7 +589,11 @@ object HeadlineText {
         val warmth = when (val w = headline.warmth) {
             null -> null
             is Headline.Calm.Warmth.Peak -> when {
-                w.vsYesterdayC == null -> context.getString(R.string.headline_peak, deg(w.tempC), t(w.at))
+                w.vsYesterdayC == null -> if (highShown) {
+                    context.getString(R.string.headline_peak_hour, t(w.at))
+                } else {
+                    context.getString(R.string.headline_peak, deg(w.tempC), t(w.at))
+                }
                 else -> context.getString(
                     if (w.vsYesterdayC > 0) R.string.headline_peak_warmer else R.string.headline_peak_cooler,
                     deg(w.tempC),

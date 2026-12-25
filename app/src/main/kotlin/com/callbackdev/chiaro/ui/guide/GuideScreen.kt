@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,7 +50,7 @@ import com.callbackdev.chiaro.ui.components.gridSegmentShape
 import com.callbackdev.chiaro.ui.components.RibbonHour
 import com.callbackdev.chiaro.ui.components.humidityTrack
 import com.callbackdev.chiaro.ui.components.uvTrack
-import com.callbackdev.chiaro.ui.components.VerdictChip
+import com.callbackdev.chiaro.ui.components.VerdictLine
 import com.callbackdev.chiaro.ui.components.VerdictKind
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.format.LocalClock
@@ -135,6 +138,10 @@ private fun GuideContent(onOpenSkyGuide: () -> Unit, modifier: Modifier = Modifi
 
         Chapter(ChiaroIcons.tabToday, stringResource(R.string.guide_today_title))
         Paragraph(stringResource(R.string.guide_today_p1))
+        Feature(
+            stringResource(R.string.guide_today_ribbon_title),
+            stringResource(R.string.guide_today_ribbon_body)
+        )
         Feature(
             stringResource(R.string.guide_today_headline_title),
             stringResource(R.string.guide_today_headline_body)
@@ -410,7 +417,7 @@ private fun TabRow(icon: ImageVector, nameRes: Int, bodyRes: Int) {
 }
 
 /**
- * The four answers, shown as themselves: real [VerdictChip]s, introduced by the
+ * The four answers, shown as themselves: real [VerdictLine]s, introduced by the
  * sentence above as an example — teaching by showing the actual thing, with the
  * caption saying what the sample numbers stand for.
  */
@@ -418,27 +425,28 @@ private fun TabRow(icon: ImageVector, nameRes: Int, bodyRes: Int) {
 @Composable
 private fun VerdictSampler() {
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        // Wide enough that each number stays with its own word: nothing encloses the pair.
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        VerdictChip(
+        VerdictLine(
             kind = VerdictKind.PASS,
             label = stringResource(R.string.verdict_pass),
             evidence = stringResource(R.string.guide_verdict_evidence_pass)
         )
-        VerdictChip(
+        VerdictLine(
             kind = VerdictKind.UNSTABLE,
             label = stringResource(R.string.verdict_unstable),
             evidence = stringResource(R.string.guide_verdict_evidence_unstable)
         )
-        VerdictChip(
+        VerdictLine(
             kind = VerdictKind.FAIL,
             label = stringResource(R.string.verdict_fail),
             evidence = stringResource(R.string.guide_verdict_evidence_fail)
         )
         // The one chip with no number, exactly as in the app: not knowing has no
         // arithmetic to show.
-        VerdictChip(
+        VerdictLine(
             kind = VerdictKind.UNKNOWN,
             label = stringResource(R.string.verdict_unknown),
             evidence = null
@@ -462,7 +470,7 @@ private fun MomentSample() {
             icon = ChiaroIcons.skyJob("sun.rise"),
             text = stringResource(SkyText.nameRes("sun.rise")),
             verdict = {
-                VerdictChip(
+                VerdictLine(
                     kind = VerdictKind.PASS,
                     label = stringResource(R.string.verdict_pass),
                     evidence = stringResource(R.string.guide_verdict_evidence_pass)
@@ -550,8 +558,8 @@ private fun WeekSample() {
 /** Two tiles of the details grid: the value, and the line that says what to do. */
 @Composable
 private fun MetricSample() {
-    // Two segments of the details grid, as Today draws them (15 ott 2026).
-    Row(horizontalArrangement = Arrangement.spacedBy(SegmentGap)) {
+    // Two segments of the details grid, as Today draws them (15 ott 2026), of one height as there.
+    Row(modifier = Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(SegmentGap)) {
         MetricTile(
             icon = ChiaroIcons.uv,
             label = stringResource(R.string.metric_uv),
@@ -559,7 +567,7 @@ private fun MetricSample() {
             meaning = stringResource(R.string.uv_meaning_high),
             track = uvTrack(7),
             shape = gridSegmentShape(0, 1, 0, 2),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).fillMaxHeight()
         )
         MetricTile(
             icon = ChiaroIcons.humidity,
@@ -568,7 +576,7 @@ private fun MetricSample() {
             meaning = stringResource(R.string.dew_meaning_pleasant),
             track = humidityTrack(62),
             shape = gridSegmentShape(0, 1, 1, 2),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).fillMaxHeight()
         )
     }
 }

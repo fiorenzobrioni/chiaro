@@ -937,6 +937,24 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   Oggi, senza che le nuvole saltino; la Finestra 4×4, nitida, su un pieghevole aperto e chiuso; gli
   elenchi delle card con il testo al massimo.
 
+- [ ] **La review grafica di Oggi, sul telefono** (qui sotto, «La review grafica di Oggi: il primo
+  passaggio», 24 dic 2026): la barra in basso sul colore della pagina, nei due temi; i valori dei
+  dettagli su una linea sola (lo scarto di 2dp era misurato qui, non visto su un telefono); la frase
+  dell'hero su due righe.
+- [ ] **Il secondo passaggio, sul telefono** (qui sotto, «La review grafica di Oggi: il secondo passaggio»,
+  24 dic 2026): il fondo del cielo a un'ora d'oro vera, serena e con le nuvole, e il passaggio dal
+  giorno; il verdetto senza pillola letto di fretta, nei due temi, su Oggi e su Cielo.
+
+- [ ] **La review grafica delle altre schermate, sul telefono** (qui sotto, «La review grafica delle altre
+  schermate: le correzioni», 25 dic 2026): Luoghi, con una riga trascinata via (il rosso dietro) e una
+  spostata con il dito; Avvisi con un'allerta vera in testa.
+- [ ] **Il secondo passaggio sulle altre schermate, sul telefono** (qui sotto, «La review grafica delle altre
+  schermate: il secondo passaggio», 25 dic 2026): il primo avvio su un'installazione nuova, con il cielo
+  che passa da una pagina all'altra, le icone della barra di stato e il testo al massimo; «Guarda il cielo»
+  dalla pagina di un evento, e il ritorno.
+- [ ] **La guida, da rileggere sul telefono** (ultima sezione, 25 dic 2026): dimezzata, il committente la
+  legge una volta per intero e dice se manca qualcosa che cercava.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -1366,3 +1384,120 @@ trovare difetti: l'esploratore a tutto schermo, l'hero di Stanotte, la bussola, 
 widget.
 
 **Non visto qui**: un telefono. La casella è in «Aperto».
+
+## La review grafica di Oggi: il primo passaggio (committente, 24 dic 2026)
+
+**La richiesta.** Una review del design e dell'uso di Oggi: se va modernizzata, che cosa è sbagliato o
+migliorabile, «non aggiungere inutile rumore, solo valore aggiunto». La risposta: l'impianto resta, niente
+ridisegno; due testi che dicevano il falso, quattro difetti di impaginazione, tre scelte da cambiare e tre
+ritocchi. Il committente ha chiesto il primo passaggio: i sei difetti e i ritocchi.
+
+**Quel che era falso.**
+
+- **«Umidità 94% · Aria asciutta e frizzante»**: la frase leggeva solo il punto di rugiada. Ora legge anche
+  l'umidità, e la temperatura per «frizzante» (le soglie e i motivi in DESIGN §8.6). È la frase di un
+  riquadro, non uno stato: nessuna misura.
+- **«Massima 23% verso le 19:00», letta alle 19:00**, era l'ora di domani: ora dice «domani». Le ore piccole
+  lette prima che comincino restano senza: alle 21:00 «verso le 02:00» è la notte che viene.
+
+**L'impaginazione.** La barra in basso e quella laterale sul colore della pagina (erano sul colore delle
+card, che ci si fondevano dentro); l'icona di un giorno asciutto all'altezza del suo giorno, a parità di
+riga; i valori di due riquadri vicini sulla stessa linea di base; «Tra 6 ore» al posto di «Il prossimo, oggi ·
+tra 6 h 19 min». Quest'ultima **cambia** «Il prossimo, oggi» e il conto alla rovescia dell'etichetta
+(archivio 05, `05-ottobre-1-19.md`, 15 ott 2026) e vale anche per Cielo: una funzione sola, minuti sotto le
+tre ore e ore intere oltre.
+
+**I ritocchi.** «0 mm»; l'ingranaggio sul margine delle card, nelle tre schede; nell'hero «più caldo verso le
+14:00» senza ripetere la massima.
+
+**Deviazioni da quel che la review diceva.**
+
+- La massima resta nella frase del riepilogo del mattino, che chiuso non la stampa altrove, e nella
+  differenza da ieri («massima 26°, 4° più di ieri»), che senza la sua cifra non si legge.
+- Anche i pollini «Assenti» non accendono più un gradino: accanto a uno «0 mm» che non ne accende era la
+  stessa imprecisione. I gradini sono i quattro livelli che ci sono.
+- La frase dell'hero su due righe è bilanciata: lasciava «14:00» da solo.
+
+**Nessuna richiesta in più**: 9.1 chiamate a fetch.
+
+**Il secondo passaggio** è nella sezione che segue.
+
+## La review grafica di Oggi: il secondo passaggio (committente, 24 dic 2026)
+
+**La richiesta.** Le tre scelte della review, viste prima in tre tavole prima e dopo disegnate dall'app
+(chiaro e scuro, Oggi e Cielo): «porta nell'app tutti e tre i punti, con la frase della pressione
+accorciata».
+
+- **I riquadri dei dettagli**: prima che cosa vuol dire il numero, poi il fatto che ci sta dietro, piccolo; e
+  subito sotto la scala, non in fondo. **Cambia** «Punto 4: i dettagli uniformi» (archivio 05,
+  `05-ottobre-1-19.md`, 15 ott 2026), che ancorava la conseguenza in fondo, in piccolo. «In aumento: tempo
+  in miglioramento» e, per simmetria, «In calo: tempo in peggioramento».
+- **Il verdetto nelle righe**: sotto il nome e senza pillola (`VerdictLine`), su Oggi, nei momenti e nel
+  calendario di Cielo, e nella guida che lo spiega. **Cambia** la riga sua sotto l'orologio, tenuta il 9 nov
+  2026 (archivio 11, «Oggi: il foglio») per la larghezza della pillola: senza, ci sta. La pillola resta dove il
+  verdetto è da solo (la barra di Cielo, l'esploratore, l'anteprima delle impostazioni).
+- **Il fondo del cielo all'ora d'oro**: il velo sotto il testo prende il rosso del tramonto quanto il cielo
+  basso è caldo (`footScrimFor`). Il contratto di DESIGN §3.6 tiene: 5,27:1 nel caso peggiore. Sulla rampa,
+  più in alto, le righe perdono il 2-3% di contrasto: detto al committente con le tavole.
+
+**Verificato** su immagini a 360dp, al 160% di testo, sul pieghevole, e con la suite intera e il lint. Nessuna
+richiesta in più: 9.1 chiamate a fetch.
+
+## La review grafica delle altre schermate: le correzioni (committente, 25 dic 2026)
+
+**La richiesta.** «Prima fai review di Cielo e Avvisi. Poi mancano anche Impostazioni e altre schermate», e
+poi il via al primo passaggio. Viste in italiano a 360dp: Cielo con il catalogo e la pagina di un evento,
+Avvisi con le idee e l'editor, Impostazioni, Luoghi, la guida, il primo avvio, la configurazione dei widget.
+
+- **Cielo**: le due righe della notte di luna non si smentiscono più.
+- **Avvisi**: il verbo nelle frasi delle regole (**cambia** la scelta del 25 set 2026, «l'italiano si legge
+  bene senza»), «sono» per le raffiche e i millimetri, in inglese anche; la card dice «Protezione Civile» e
+  la zona sta in fondo, piccola; la fascia del bollettino ha il cielo delle sue ore e non il giallo
+  dell'allerta; i disegni accanto al titolo, gli interruttori in una colonna sola.
+- **Impostazioni**: «la card Stanotte», che non c'è più dal 16.1; la barra non si tinge scorrendo (**cambia**
+  la review del 30 ott 2026); l'anteprima sul colore delle righe.
+- **Luoghi e il catalogo di Cielo**: un fondo solo, e i luoghi a segmenti.
+- **La configurazione dei widget**: le card del colore di Impostazioni, il nome del colore allineato.
+
+**Da quel che la review diceva cambia una cosa**: la notte di luna tiene due righe, scritte come quelle delle
+altre notti, e non una sola: in una la percentuale della luna non ci stava.
+
+**Non visto**: i fogli dell'allerta, dell'Aeronautica, della pioggia e dell'arcobaleno. Nessuna richiesta in
+più: 9.1 chiamate a fetch.
+
+**Il secondo passaggio** è nella sezione che segue.
+
+## La review grafica delle altre schermate: il secondo passaggio (committente, 25 dic 2026)
+
+**La richiesta.** Quattro tavole prima e dopo, disegnate dall'app, e «porta nell'app tutte e quattro».
+
+- **Cielo**: «Esplora» è una pillola chiara con il segno della scheda; il cielo della notte di un evento si
+  apre dalla sua pagina. **Cambia** il link sotto le righe di «In arrivo» (16.9, archivio 13,
+  `13-novembre-12.md`): costa un tocco in più, detto al committente con la tavola.
+- **Avvisi**: due righe a interruttore, orari e ultimo scatto di una regola su una riga sola. I dettagli
+  tolti erano già tutti nel capitolo Avvisi della guida; la proposta di tenerli «a un tocco» non si è fatta,
+  perché la riga è un interruttore e avrebbe voluto un'icona in più.
+- **Impostazioni**: la privacy è una riga che si apre, Informazioni sono tre righe, i crediti hanno una
+  pagina (`CreditsKey`), con tutte le fonti e i loro link. **Cambia** la card della privacy del 23 set 2026.
+- **Il primo avvio**: il cielo dell'app in testa alle tre pagine, d'esempio come quello di Impostazioni, e
+  meno parole. **Cambia** «nessuna immagine» (archivio 14, 12 nov 2026).
+
+**Verificato** a 360dp nelle due lingue e nei due temi, al 180% di testo, su un pieghevole e su un telefono
+di traverso; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch.
+
+## I testi lunghi e i quattro fogli mai visti (committente, 25 dic 2026)
+
+**La richiesta**: «Prima completa i testi lunghi e i fogli sullo stesso ramo».
+
+- **La guida**: da circa 5 400 parole a 2 600 in italiano (2 700 in inglese), il paragrafo più lungo da 522 a
+  118. È uscito quello che le schermate dicono da sole e le istruzioni dei comandi, che VISION §5.7 le
+  vietava già; il nastro del giorno ha un titolo suo. Sono rimaste intere le cose che nessuna schermata
+  dice: su cosa è un verdetto, cosa un modello non può sapere, le tre nuvole, le due voci sui pericoli
+  (con «non sono l'allerta ufficiale») e le fonti. La card di Oggi prometteva «due minuti»: non lo dice più.
+- **Le note dei widget**: una riga o due ciascuna, erano fino a quattro.
+- **I quattro fogli** (allerta, Aeronautica Militare, pioggia, arcobaleno), disegnati e guardati: pioggia e
+  arcobaleno restano com'erano. I due dei pericoli prendono il titolo degli altri (`headlineSmall`), e
+  quello della Protezione Civile dice chi e quando sotto il titolo, come l'altro dal 5 dic. La data intera
+  e la licenza restano in fondo (decisione dell'11 set 2026).
+
+Nessuna richiesta in più: 9.1 chiamate a fetch.

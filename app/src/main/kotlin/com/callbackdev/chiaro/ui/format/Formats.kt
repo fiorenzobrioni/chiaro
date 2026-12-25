@@ -123,13 +123,16 @@ object Formats {
         }
     }
 
-    /** Rain, one decimal below ten millimetres and whole above, like distances (§5). */
+    /** Whether an amount below prints as nothing, «0» with no decimal: a zero has no tenths. */
+    fun printsZero(amount: Double): Boolean = amount < 0.05
+
+    /** Rain, one decimal below ten millimetres and whole above, like distances (§5); none is «0 mm». */
     fun millimetres(mm: Double, locale: Locale): String =
-        if (mm < 10) String.format(locale, "%.1f mm", mm) else String.format(locale, "%.0f mm", mm)
+        if (mm < 10 && !printsZero(mm)) String.format(locale, "%.1f mm", mm) else String.format(locale, "%.0f mm", mm)
 
     /** Snow depth, by the same rule. */
     fun centimetres(cm: Double, locale: Locale): String =
-        if (cm < 10) String.format(locale, "%.1f cm", cm) else String.format(locale, "%.0f cm", cm)
+        if (cm < 10 && !printsZero(cm)) String.format(locale, "%.1f cm", cm) else String.format(locale, "%.0f cm", cm)
 
     /** A count of hours, in the locale's digits. */
     fun hours(hours: Int, locale: Locale): String = String.format(locale, "%d", hours)

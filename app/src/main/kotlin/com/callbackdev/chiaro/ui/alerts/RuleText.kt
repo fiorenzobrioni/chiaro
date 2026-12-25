@@ -92,6 +92,20 @@ object RuleText {
         }
     }
 
+    /** «è» or «sono», by the number of the quantity's name in the reader's language (25 dic 2026):
+     * the gusts and the millimetres are plural, and which others are is each language's own. */
+    fun verb(res: Resources, variableId: String): String = res.getString(
+        if (variableId in res.getStringArray(R.array.rule_plural_variables)) R.string.rule_verb_many else R.string.rule_verb_one
+    )
+
+    /** The operator with its verb, as the sentence and the editor's chip say it: «è almeno»,
+     * «sono sopra». A yes or no is the verb alone, and says it already. */
+    fun operator(res: Resources, variableId: String, op: RuleOp): String {
+        val boolean = RuleVariables.byId(variableId)?.kind == RuleVariableKind.BOOLEAN
+        val word = res.getString(opRes(op, boolean))
+        return if (boolean) word else verb(res, variableId) + " " + word
+    }
+
     /** The threshold with its unit, in the reader's units: "20%", "12°", "40 km/h". */
     fun value(res: Resources, condition: RuleCondition, units: UnitSettings): String {
         val kind = RuleVariables.byId(condition.variable)?.kind ?: RuleVariableKind.NUMBER
@@ -202,11 +216,10 @@ object RuleText {
 
     /** One condition as its three words: "pioggia nelle prossime 6 ore · almeno · 20%". */
     fun sentence(res: Resources, condition: RuleCondition, units: UnitSettings): String {
-        val boolean = RuleVariables.byId(condition.variable)?.kind == RuleVariableKind.BOOLEAN
         return res.getString(
             R.string.rule_sentence_fragment,
             res.getString(nameRes(condition.variable)),
-            res.getString(opRes(condition.op, boolean)),
+            operator(res, condition.variable, condition.op),
             value(res, condition, units)
         )
     }
@@ -245,11 +258,12 @@ object RuleText {
             val upper = pair.firstOrNull { it.op == RuleOp.LTE }
             phrases += if (lower != null && upper != null && lower.threshold <= upper.threshold) {
                 withValues(
-                    res.getString(R.string.rule_sentence_range, res.getString(nameRes(condition.variable)), marker(0), marker(1)),
+                    res.getString(R.string.rule_sentence_range, res.getString(nameRes(condition.variable)), marker(0), marker(1), verb(res, condition.variable)),
                     listOf(value(res, lower, units), value(res, upper, units))
                 )
             } else {
                 val boolean = RuleVariables.byId(other.variable)?.kind == RuleVariableKind.BOOLEAN
+                // The verb once: «è sopra 0° e sotto 5°».
                 fragmentParts(res, condition, units) +
                     Part(and + res.getString(opRes(other.op, boolean)) + " ", value = false) +
                     Part(value(res, other, units), value = true)
@@ -261,12 +275,11 @@ object RuleText {
     }
 
     private fun fragmentParts(res: Resources, condition: RuleCondition, units: UnitSettings): List<Part> {
-        val boolean = RuleVariables.byId(condition.variable)?.kind == RuleVariableKind.BOOLEAN
         return withValues(
             res.getString(
                 R.string.rule_sentence_fragment,
                 res.getString(nameRes(condition.variable)),
-                res.getString(opRes(condition.op, boolean)),
+                operator(res, condition.variable, condition.op),
                 marker(0)
             ),
             listOf(value(res, condition, units))

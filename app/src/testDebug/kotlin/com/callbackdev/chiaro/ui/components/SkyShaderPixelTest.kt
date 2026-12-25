@@ -507,7 +507,7 @@ class SkyShaderPixelTest {
         skies.forEachIndexed { i, (name, scene) ->
             val gradient = gradients[i]
             val need = scrimNeed(gradient, scene)
-            val veil = SkyPalette.scrimFor(gradient)
+            val veil = SkyPalette.footScrimFor(gradient)
             val bitmap = render(gradient, scene, canvasW, canvasH, bandTop, bandHeight, "need-${name.replace(' ', '-')}")
             var worst = Double.MAX_VALUE
             for (y in (bandTop + bandHeight).toInt() + 30 until canvasH step 7) for (x in 0 until canvasW step 11) {

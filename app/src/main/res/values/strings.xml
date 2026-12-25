@@ -160,6 +160,7 @@
     <string name="headline_next_mixed">Next rain and snow %1$s</string>
     <string name="headline_next_tomorrow">tomorrow</string>
     <string name="headline_peak">High of %1$s around %2$s</string>
+    <string name="headline_peak_hour">Warmest around %1$s</string>
     <string name="headline_peak_warmer">High of %1$s, %2$s warmer than yesterday</string>
     <string name="headline_peak_cooler">High of %1$s, %2$s cooler than yesterday</string>
     <string name="headline_tomorrow_range">Tomorrow %1$s to %2$s</string>
@@ -205,7 +206,10 @@
     <!-- The merged timeline -->
     <!-- How soon the next moment of the day is, under it (design review, 23 set 2026). -->
     <string name="tl_in_minutes">in %d min</string>
-    <string name="tl_in_hours">in %d h</string>
+    <plurals name="tl_in_hours">
+        <item quantity="one">in %d hour</item>
+        <item quantity="other">in %d hours</item>
+    </plurals>
     <string name="tl_in_hours_minutes">in %1$d h %2$d min</string>
     <string name="tl_golden_morning_end">Golden hour ends</string>
     <string name="tl_rain_start">Rain gets likely (%1$d%%)</string>
@@ -230,6 +234,7 @@
     <string name="rain_chart_caption_mixed">Chance of rain or snow</string>
     <string name="strip_now">Now</string>
     <string name="rain_lane_caption">%1$s, peaking at %2$s around %3$s</string>
+    <string name="rain_lane_caption_tomorrow">%1$s, peaking at %2$s tomorrow around %3$s</string>
 
     <!-- The next two hours, a quarter at a time (17 ott 2026): the sentence at the top. -->
     <string name="nowcast_noun_rain_light">Light rain</string>
@@ -342,6 +347,10 @@
     <string name="heat_meaning_strong">Water and shade in the middle of the day</string>
     <string name="heat_meaning_extreme">Out only in the morning and the evening, water often</string>
     <string name="dew_meaning_dry">Dry, crisp air</string>
+    <string name="dew_meaning_dry_warm">Dry air</string>
+    <string name="dew_meaning_neither">Neither dry nor damp</string>
+    <string name="dew_meaning_cold_damp">Cold, damp air</string>
+    <string name="dew_meaning_damp">Damp air</string>
     <string name="dew_meaning_pleasant">Pleasant</string>
     <string name="dew_meaning_sticky">Slightly sticky</string>
     <string name="dew_meaning_muggy">Muggy</string>
@@ -350,8 +359,8 @@
     <string name="pressure_meaning_normal">In the normal range</string>
     <string name="pressure_meaning_high">High: settled weather</string>
     <string name="pressure_trend_falling_fast">Falling fast: worse weather likely</string>
-    <string name="pressure_trend_falling">Falling: the weather tends to worsen</string>
-    <string name="pressure_trend_rising">Rising: the weather tends to improve</string>
+    <string name="pressure_trend_falling">Falling: worsening weather</string>
+    <string name="pressure_trend_rising">Rising: improving weather</string>
     <string name="pressure_trend_note">%1$s in the next 3 hours</string>
     <string name="visibility_meaning_fog">Fog: take care on the road</string>
     <string name="visibility_meaning_freezing_fog">Freezing fog: take care, ice on the road</string>
@@ -534,11 +543,11 @@
     <string name="first_run_title" translatable="false">Chiaro</string>
     <string name="first_run_tagline">Weather that tells you whether it is worth going out, and when.</string>
     <string name="first_run_reading_title">A sentence, then the numbers</string>
-    <string name="first_run_reading_body">At the top, the sky as it is now and a sentence on how the day will go; below, every number with what to do about it.</string>
+    <string name="first_run_reading_body">The sky as it is now, how the day will go, and every number with what to do about it.</string>
     <string name="first_run_sky_title">The moments of the sky</string>
-    <string name="first_run_sky_body">The golden hour, the moon, the planets, the meteor showers: each with a verdict on whether you will see it. And the night sky, to explore with a finger.</string>
+    <string name="first_run_sky_body">Golden hour, moon, planets, meteor showers: each with a verdict on whether you will see it.</string>
     <string name="first_run_free_title">Free, with no account</string>
-    <string name="first_run_free_body">No ads, no tracking. The weather comes from Open-Meteo, an open service; the sky is computed on the phone, even offline.</string>
+    <string name="first_run_free_body">No ads, no tracking.</string>
     <string name="first_run_start">Get started</string>
 
     <!-- First run, the place: two answers, and skipping is allowed. -->
@@ -553,8 +562,8 @@
 
     <!-- First run, the notifications: the question in words before the system puts it
          in a dialog. What it names is what a fresh install has switched on. -->
-    <string name="first_run_notify_title">Let the alerts through</string>
-    <string name="first_run_notify_body">The morning and evening summaries, severe weather, rain or snow on the way and, in Italy, the official warnings are already switched on. Android asks for your permission before an app can show a notification: without it, they stay silent.</string>
+    <string name="first_run_notify_title">Turn on the alerts</string>
+    <string name="first_run_notify_body">The morning and evening summaries, severe weather, rain on the way and, in Italy, the official warnings are already switched on. Android asks for your permission to show them.</string>
     <string name="first_run_notify_where">You can change your mind at any time, from Alerts.</string>
 
     <!-- The standing repair (DESIGN 8.14): drawn on Alerts and on Sky whenever
@@ -616,7 +625,7 @@
     <string name="settings_font_system">System</string>
     <string name="settings_font_note">Google Sans and Inter come with the app, so they look the same on every phone. System takes the font your phone is set in: closest to the home-screen widgets, though not always identical, because a widget is drawn by the launcher and not by the app.</string>
     <string name="settings_animated_sky">Animated sky</string>
-    <string name="settings_animated_sky_note">The sky on Today and on tonight\'s card moves: the clouds drift, the rain falls, the stars twinkle. Held still, it asks less of an older phone.</string>
+    <string name="settings_animated_sky_note">The sky at the top of Today and of Sky moves: the clouds drift, the rain falls, the stars twinkle. Held still, it asks less of an older phone.</string>
     <string name="settings_dynamic_color">Wallpaper colors</string>
     <string name="settings_dynamic_color_note">The interface takes its colors from your wallpaper; the sky and the scales keep the palette above.</string>
     <string name="settings_group_updates">Updates</string>
@@ -637,13 +646,9 @@
     <string name="settings_language_system">Same as the phone</string>
     <string name="settings_group_about">About</string>
     <string name="settings_group_credits">Data and credits</string>
-    <string name="settings_version">Version</string>
-    <string name="settings_developer">Developer</string>
-    <string name="settings_developer_note" translatable="false">Callback Dev</string>
-    <string name="settings_copyright">Copyright</string>
-    <string name="settings_copyright_note" translatable="false">© 2026 Fiorenzo Brioni</string>
-    <string name="settings_license">License</string>
-    <string name="settings_license_note">GPL-3.0: free to use, study, change and share, with no warranty</string>
+    <string name="settings_credits_note">Open-Meteo, Protezione Civile, Aeronautica Militare, constellations, typefaces and icons</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_copyright_note" translatable="false">© 2026 Fiorenzo Brioni · Callback Dev</string>
     <string name="settings_data_source">Weather data</string>
     <string name="settings_data_source_note">Forecasts, air quality and place search by Open-Meteo, CC BY 4.0</string>
     <string name="settings_credit_font">Typefaces</string>
@@ -652,11 +657,12 @@
     <string name="settings_credit_font_inuse_system">in use: the font your phone is set in</string>
     <string name="settings_credit_ui_icons">Interface icons</string>
     <string name="settings_credit_ui_icons_note">Material Icons by Google, Apache 2.0</string>
-    <string name="settings_source_code">Source code</string>
+    <string name="settings_source_code">Source code and license</string>
     <string name="settings_source_code_note">Free software, GPL-3.0, on GitHub</string>
     <string name="settings_privacy">Privacy</string>
-    <string name="settings_privacy_headline">No account, no ads, no tracking.</string>
-    <string name="settings_privacy_body">Chiaro has no server of its own: your places, your alerts and your settings stay on your phone. Open-Meteo only gets the place you ask the weather for, or search for, rounded to about a kilometre when it is your position; the official warnings bulletin comes from the Protezione Civile\'s GitHub repository, with no place attached; the Aeronautica Militare\'s levels come from MeteoAlarm, which sees at most the region of your places in Italy. No identifier.</string>
+    <string name="settings_privacy_headline">No account, no ads, no tracking</string>
+    <string name="settings_privacy_summary">Your places, alerts and settings stay on your phone.</string>
+    <string name="settings_privacy_body">Chiaro has no server of its own. Open-Meteo only gets the place you ask the weather for, or search for, rounded to about a kilometre when it is your position; the official warnings bulletin comes from the Protezione Civile\'s GitHub repository, with no place attached; the Aeronautica Militare\'s levels come from MeteoAlarm, which sees at most the region of your places in Italy. No identifier.</string>
     <string name="settings_reset">Restore default settings</string>
     <string name="settings_reset_dialog_title">Restore default settings?</string>
     <string name="settings_reset_dialog_body">Everything goes back to how it was at first launch: units, appearance, update frequency, sky reminders and the alerts\' switches, official warnings included. Alerts you had turned off come back on. Your places, the alerts you wrote and the moments you follow are not affected.</string>
@@ -676,7 +682,7 @@
     <string name="guide_entry_title">How to read Chiaro</string>
     <string name="guide_entry_subtitle">The three screens, what the verdicts say, where the numbers come from</string>
     <string name="guide_title">The guide</string>
-    <string name="guide_intro">Chiaro tells you what the sky over your places is doing, and what to do about it: a sentence first, then the numbers that decided it. This guide walks through the three screens, says what each one answers, and points out the things worth knowing that a screen cannot say out loud.</string>
+    <string name="guide_intro">A sentence first, then the numbers that decided it: that is how Chiaro works. Here is what each screen answers, and the things a screen cannot say out loud.</string>
 
     <string name="guide_map_title">The three screens</string>
     <string name="guide_map_today">The sky right now, and how the day will go.</string>
@@ -685,78 +691,80 @@
     <string name="guide_map_note">Your places are one tap away, behind the name at the top of the screen; the settings are behind the gear beside it.</string>
 
     <string name="guide_today_title">Today</string>
-    <string name="guide_today_p1">The sky at the top is not a photograph: it is computed for this minute from the height of the sun, the clouds, the rain and the moon, so at three in the morning under a clear sky it is the same deep blue you would see outside. The clouds are as many as this hour has, veils when they are high, their edge toward the sun the brighter one, and the sun and the moon show through a high veil but not behind a thick low deck; the stars come out only when the sky is dark and open, and they are the real ones: the sky in front of you facing south (north, where the noon sun stands in the north), each where it stands, with the Milky Way where it crosses on a dark, moonless night. The sun and the moon are drawn as they really look, but keep a strip of their own between the place name and the big number, so the distance between the moon and a star on the screen is not the one in the sky. Rain and snow fall only when they are really falling, fog is drawn when the hour is in fog, a thunderstorm flashes inside its clouds, and all of it moves with the wind blowing now; on the peak night of a strong meteor shower a trail crosses the dark every so often. The thin ribbon under it is the day from midnight to midnight, with the sky hour by hour: the part already gone is paler, the dot is the hour you are in, and sunrise and sunset are written underneath. Drag the dot along the ribbon, forward or back, and the sky above becomes that hour\'s, with its rain or snow and its temperature: the forecast for the hours to come, and for the hours already gone the models\' estimate, which is not a measurement and says so. Let go and it is now again.</string>
+    <string name="guide_today_p1">The sky at the top is not a photograph: it is computed for this minute, with the sun, the clouds, the rain and the moon of now. The stars are the real ones, facing south (north, where the noon sun stands in the north), and come out only when it is dark and clear. The sun and the moon keep a strip of their own under the place name, so their distance from the stars is not the one in the sky.</string>
+    <string name="guide_today_ribbon_title">The day\'s ribbon</string>
+    <string name="guide_today_ribbon_body">Under the sky is the day from midnight to midnight, and the dot is the hour you are in. Drag it and the sky becomes that hour\'s, with its rain and its temperature. For the hours already gone it is the models\' estimate, not a measurement, and it says so.</string>
     <string name="guide_today_headline_title">The sentence</string>
-    <string name="guide_today_headline_body">When there is something worth saying — an umbrella around five, a thunderstorm at three, a chance of thunderstorms in the afternoon, frost tonight, heat in the afternoon, fog on the way, strong wind later, or tomorrow\'s umbrella — it is written under the big number. The sentence looks ahead: what is happening now, the big number already says, except the morning\'s ground frost and frost, which matter before you leave the house. Until the warmest hour it is about the day, after it about the night and tomorrow: tonight\'s frost and tomorrow\'s umbrella come from the afternoon. On a quiet day it says when the next rain is due and when it will be warmest (in the morning, if the sky is going to change, how: «Mostly clear from the afternoon»), or, if the night freezes the ground, the ground frost, the evening before and in the morning (the frost, if the air already freezes too): two facts from the forecast, never a filler. Above the sentence, under the word for the sky, are the day\'s high and low; from sunset, tonight\'s low and tomorrow\'s high, the numbers an evening needs.</string>
+    <string name="guide_today_headline_body">Under the big number is what is worth knowing before it happens: an umbrella around five, a thunderstorm, frost tonight. Until the warmest hour it is about the day, after it about the night and tomorrow. On a quiet day it says when the next rain is due and when it will be warmest. Above the sentence are the day\'s high and low; from sunset, tonight\'s low and tomorrow\'s high.</string>
     <string name="guide_today_rain_title">Is it about to rain?</string>
-    <string name="guide_today_rain_body">Three places answer that: the sentence at the top, right below it the chances hour by hour, each with its bar, as tall as it is likely, and a line saying when the chance peaks, and in the details how many millimetres are expected today and over how many hours. Chiaro describes rain the way its data arrives — how likely, how much, from when to when.</string>
+    <string name="guide_today_rain_body">Three places answer that: the sentence at the top, the chances hour by hour with their bars, and in the details how many millimetres are expected today and over how many hours.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>
-    <string name="guide_today_nowcast_body">In northern Italy (down to Florence and Ancona), Switzerland, Austria, Germany, Slovenia, the Czech Republic and the United States, the forecast is also computed every quarter of an hour. When something is going to fall in the next two hours, a card appears above the hours: a bar per quarter, as tall as the rain is heavy, on the words light, moderate and heavy, and under it from when to when and the heaviest moment. The sentence at the top then says whether it may start within the hour or around what time, «Light rain possible within the hour», or whether the rain you see may stop: to the hour, not the minute, because the quarter it names is right within an hour seven times in ten and within a quarter of an hour less than one time in two. Tap the card for every quarter in words. It is a model, not a radar: a start or an end can move by as much as an hour, and sometimes nothing falls. Elsewhere, and on a dry afternoon, the card is not there.</string>
+    <string name="guide_today_nowcast_body">In northern Italy (down to Florence and Ancona), Switzerland, Austria, Germany, Slovenia, the Czech Republic and the United States, the forecast is also computed every quarter of an hour. When something is about to fall, a card with a bar per quarter appears above the hours: tap it to read them in words. It is a model, not a radar: a start or an end can move by as much as an hour, and sometimes nothing falls. That is why the sentence at the top says «within the hour» and not the minutes.</string>
     <string name="guide_today_fresh_title">How fresh the numbers are</string>
-    <string name="guide_today_fresh_body">When what you are reading is no longer fresh, Chiaro says its real age instead of hiding it, and an update that failed says why. If the data is over an hour old, the top of the screen shows the forecast for this hour instead of the old reading, and says «Estimated from the forecast» under the temperature. Pull the screen down to ask for a new one, or tap the age itself to try again.</string>
+    <string name="guide_today_fresh_body">When the data is no longer fresh Chiaro says its age, and an update that failed says why. If it is over an hour old, the top of the screen shows the forecast for this hour, and says «Estimated from the forecast». To try again, pull the screen down or tap the age.</string>
     <string name="guide_today_fresh_caption">An example: the age of what you are reading — tap it to try again.</string>
     <string name="guide_today_hours_title">The next hours</string>
-    <string name="guide_today_hours_body" formatted="false">The hour you are in, «Now», then the twenty-four that follow: temperature, sky and rain chance. Each column is the hour that starts there: «3 PM · 60%» means a 60% chance of rain between 3 and 4, and the temperature is the one at 3. The chance shows from 20% up, with its bar above it: below 20% the cell stays empty, because there is nothing to plan around, and on a dry day the row of bars is not there at all.</string>
+    <string name="guide_today_hours_body" formatted="false">Each column is the hour that starts there: «3 PM · 60%» means a 60% chance of rain between 3 and 4, and the temperature at 3. Below 20% the cell stays empty, because there is nothing to plan around.</string>
     <string name="guide_today_rest_title">The rest of the day</string>
-    <string name="guide_today_rest_body">One timeline for everything still ahead: sunrise or sunset, the golden hour until sunset and the blue hour with the time it ends, the moment the sky goes fully dark, the hours rain is expected to start and ease off, and — when the sun is low and rain is likely — the window a rainbow could stand in, with the direction to turn and look: your back to the sun. Each moment of the sky carries the same verdict the Sky tab gives it, with the number that decided it. Your own alerts that hold today stand among the moments, in your own words, at the hour they point to: the same answer their card on the Alerts tab gives, not a promise that the phone will ring. Moonrise and moonset are on the Sky tab. Tap a moment of the sky to open its page, the one the Sky tab opens: what it is, and where to look. The rainbow\'s row opens one of its own: how high the arc will stand, and the compass.</string>
+    <string name="guide_today_rest_body">One list for everything still ahead: sunrise or sunset, the golden hour, the dark, the rain that starts and stops and, when the sun is low and rain is likely, the window for a rainbow. The moments of the sky carry the same verdict as on the Sky tab: tap one for what it is and where to look. Your own alerts that hold today stand at the hour they point to, with no promise that the phone will ring.</string>
     <string name="guide_today_week_title">The week</string>
-    <string name="guide_today_week_body">Seven days on one shared temperature scale, so the same bar length means the same thing on every row; the chance of rain is under the icon. Today\'s row says the rest of the day: its icon, its chance and what it opens on are the hours still ahead, while its bar keeps the whole day\'s high and low with where you are now. Each day opens, and the mark at the end of its row says so: tap it and it opens inside its own row. There, under the bar and on the same width, is the day\'s ribbon, which says when it is clear, when it clouds over and when it rains; and above its hours you find a sentence saying its shape, the sky and what falls by the part of the day (today\'s for the hours still ahead only), then how much rain and over how many hours, the snow, the strongest gusts and the highest UV, each with what it means, and only those that say something that day. When the air is unstable in an hour that rains but the model writes no thunderstorm, the day says «A chance of thunderstorms» with the part of the day: one comes about one day in two, and it is never an hour\'s icon or an alert.</string>
-    <string name="guide_today_week_caption">An example: today closed, tomorrow open. The bar runs from the day\'s low to its high, from the blue of cold to the orange of warm, and the dot is the temperature now. The ribbon of the open day is the day from midnight to midnight: light blue where it is clear, grey where it clouds over, pale at both ends, which are the night; the dashes under it are the hours of rain or snow.</string>
+    <string name="guide_today_week_body">Seven days on one shared temperature scale: the same bar length means the same thing on every row. Today\'s icon and rain are for the hours still ahead, its bar for the whole day. Tap a day and it opens: its shape, its hours, and only the numbers that say something that day. «A chance of thunderstorms» means unstable air in an hour that rains: the storm comes about one day in two, and those words never ring the phone.</string>
+    <string name="guide_today_week_caption">An example: today closed, tomorrow open. The bar runs from the low to the high, and the dot is the temperature now. On the ribbon light blue is clear, grey is cloud and the pale ends are the night; the dashes under it are the hours of rain or snow.</string>
     <string name="guide_today_details_title">The details</string>
-    <string name="guide_today_details_body">Today\'s rain in millimetres, the snow when there is some, UV, wind with its gusts, the clouds with the kind that makes them (high and thin, a veiled sun; low, a grey day), humidity and dew point, pressure and which way it is heading, the visibility when there is fog, air quality — on the European index for places in Europe — and pollen, on each species\' own thresholds. Each number carries the line that says what to do about it, which is the only reason it is on the screen. On a day one of them matters, its tile stands out, and only that one: the rain of a wet day, snow, strong wind, poor air, a high UV, high pollen, fog or muggy air. Most days none does.</string>
+    <string name="guide_today_details_body">Rain, wind, clouds, humidity, pressure, UV, air quality and pollen, each with the line that says what to do about it; snow and visibility only with snow and with fog. The air follows the European index for places in Europe, the pollen each species\' own thresholds. On a day a number really matters its tile stands out; most days none does.</string>
     <string name="guide_today_details_caption">An example: two details, each with the line that says what to do about it.</string>
     <string name="guide_today_places_title">More than one place</string>
-    <string name="guide_today_places_body">Swipe sideways to move between your places; the dots under the sky say where you are. For a place that is not the one you are standing in, the header says what day and what hour it is there.</string>
+    <string name="guide_today_places_body">Swipe sideways to move between your places. For one you are not standing in, the header says what day and what hour it is there.</string>
 
     <string name="guide_sky_title">Sky</string>
-    <string name="guide_sky_p1">This is the screen no other weather app ships. It takes the moments worth waiting for — a sunrise, a golden hour, a night of stars, a meteor peak, the bright planet standing in the west after sunset — and says whether tonight is one of the good ones. Everything on it is computed on your phone, so it works with no connection at all.</string>
+    <string name="guide_sky_p1">The moments worth waiting for, a sunrise, a golden hour, a night of stars, a meteor peak, and whether tonight is one of the good ones. The sky and the hours are computed on your phone, with no connection too.</string>
     <string name="guide_sky_tonight_title">Tonight</string>
-    <string name="guide_sky_tonight_body">The sky the page opens on is tonight\'s, with the place and the night\'s date written on it. Under it is the verdict on the dark window: the hours when the sky is genuinely dark AND the moon is out of the way. It is an intersection rather than a timetable, so some nights it is the whole night, some nights it is ninety minutes, and some nights there is none at all. When there is one, the page says the verdict, the number that decided it, the dark hours, what the moon took if it took anything, and, when the night is not all alike, the stretch where it is clearest. When there is none, a word in the verdict\'s place says what night it is — “A moonlit night” when the moon is up from dusk to dawn, “Never fully dark” on the white nights — with the night\'s cloud and the hours when the sky is dark all the same. The page stays on the night outside until its dawn: on the evenings after a full moon the moon rises early and the dark window is over by dinner, and then, instead of tomorrow\'s verdict, it says “The dark is over”, with when the moon came up and the cloud of the hours still to come. The ribbon under the words is the night from dusk to dawn: paler where the moon is up, grey where cloud is forecast, with a line under the clearest stretch and a disc on the hour the sky above is drawn for. Drag a finger along it, or hold it, and the sky becomes that hour\'s, with its cloud, the rain if it is likely, and whether the moon is up: the forecast for the hours to come, and for the ones already gone the models\' estimate, which is not a measurement and says so. Past midnight the forecast no longer has the evening\'s hours, and there the sky is drawn without clouds and says so. The picture is that sky, drawn as the window widget draws it: the stars that are there, the moon as it looks where it really stands among them, Venus, Jupiter, Mars and Saturn, the Milky Way on a dark night, the clouds of the hour, with the names of the brightest things and, at its foot, where it looks and the hour it is drawn for. Left alone it shows now while the night is on, or the middle of the night ahead. Drag it sideways to turn and look another way; the finger on the ribbon moves the hour, and the sky moves while the view stays. The hour you stop on stays when you lift the finger, so you can set it and then look around: the × beside it brings the whole night back. “Behind the clouds”, at the foot of the picture, takes this hour\'s clouds, veil and rain off it and shows the sky as it really is behind them; the words keep the forecast. It is a look and not a setting: the next night, or the next time the app is opened, the picture is the forecast\'s again. Scroll down and the place stays at the top, with the verdict beside it.</string>
+    <string name="guide_sky_tonight_body">The verdict is on the dark window: the hours when the sky is genuinely dark and the moon is out of the way. It can be the whole night, ninety minutes, or nothing: then a word in its place says what night it is, like “A moonlit night” or “Never fully dark”. The ribbon runs from dusk to dawn: paler where the moon is up, grey where cloud is forecast, with a line under the clearest stretch. Drag a finger along it and the sky becomes that hour\'s. “Behind the clouds” takes the clouds and the rain off the picture: the words keep the forecast.</string>
     <string name="guide_verdicts_p1">A verdict is a word, a small sign and the number behind it — never a colour alone:</string>
     <string name="guide_verdicts_caption">An example: a night of stars, judged by its clouds.</string>
-    <string name="guide_verdicts_p2">The number next to the word is the evidence that decided it, so you can weigh the answer yourself; when the clouds are nearly all of one kind, the evidence also says which: high, mid-level or low. When the forecast does not reach that far, or the last one that arrived is too old to trust, the answer is the honest one: a grey “not sure yet”, never a guess dressed up as a verdict.</string>
+    <string name="guide_verdicts_p2">The number beside it is the evidence that decided it, so you can weigh the answer yourself. When the forecast does not reach that far, or is too old to trust, the answer is a grey “not sure yet”.</string>
     <string name="guide_verdict_evidence_pass" formatted="false">10% cloud</string>
     <string name="guide_verdict_evidence_unstable" formatted="false">45% cloud</string>
     <string name="guide_verdict_evidence_fail" formatted="false">90% cloud</string>
     <string name="guide_sky_explore_title">Explore the sky</string>
-    <string name="guide_sky_explore_body">“Explore”, under the place, opens that sky on the whole screen, from the horizon to straight overhead, with the directions written along the horizon: drag it any way to look around, pinch it or use the two buttons to come closer, and the line at the top says where you are looking. It opens on the hour and the direction the picture had. At its foot are the hour, with the cloud forecast for that hour, the night\'s ribbon to drag a finger along and change it, and the night: the two arrows step to the one before and the one after, and tapping its name picks one from a calendar. “Now”, beside the two buttons while the night is on and you have moved the hour or the night, goes back to the sky of this moment; before dusk, from another night, it reads “Tonight”. The hour\'s cloud dims the stars as one even veil, because the forecast says how much of the sky is covered and not which part; “Behind the clouds” takes it off here too, for this page alone (it opens as the picture was). Past the end of the forecast the sky is drawn without clouds and says so; for an hour already gone the cloud is the models\' estimate, and it says that too. “Constellations”, at the top, traces the lines between the stars and writes the figures\' names. “Point the phone”, beside it on a phone that has a compass, hands the sky to the phone: hold it up and the page shows the sky behind it, turn and it turns with you, and the screen stays lit while it does. Drag the sky with a finger and it is yours again; pinching and the two buttons only come closer. If the compass wants calibrating, or something nearby is pulling it, a box says so. The stars are the ones a dark place sees: how many the lights around you take away, Chiaro cannot know.</string>
+    <string name="guide_sky_explore_body">“Explore” opens the sky on the whole screen, from the horizon to straight overhead, at the hour and on the night you choose. “Constellations” traces the figures; “Point the phone”, if it has a compass, shows the sky behind it as you turn. The cloud is one even veil, because the forecast says how much of the sky is covered and not which part; past the forecast the sky is drawn without it, and says so. The stars are the ones a dark place sees: how many the lights around you take away, Chiaro cannot know.</string>
     <string name="guide_sky_thing_title">What you are looking at</string>
-    <string name="guide_sky_thing_body">On the full-screen sky, tap the moon, a planet, a star with a name, a constellation\'s name or a shower\'s radiant (the point its meteors seem to come from) and the sky comes closer round it: a sheet says what it is and where it stands, in words, the sky of that hour, when it rises, when it stands highest and when it sets, each with the direction to face, and until when it is worth looking. A planet has a bell, “Tell me the evenings it is worth looking” (the mornings, for Venus before dawn), and a shower has “Tell me on the night of the peak”: either adds it to your moments with a reminder. Both have a link to their page, and so has the moon; a star and a constellation have neither a bell nor a page, because the app has no moment about them. A tap on empty sky, or the ×, brings the hour\'s panel back. While the phone is pointed, the sheet opens and the sky keeps following the phone.</string>
+    <string name="guide_sky_thing_body">On the full-screen sky tap the moon, a planet, a star with a name, a constellation or the point a shower\'s meteors come from: a sheet says what it is, where to look, when it rises, when it stands highest and until when it is worth it. Planets and showers have a bell, which adds them to your moments with a reminder.</string>
     <string name="guide_sky_sights_title">Worth seeing</string>
-    <string name="guide_sky_sights_body">“Worth seeing”, at the top of the full-screen sky, is the list of what that night holds: the moon, the planets that are up, the figures of stars anybody can find, the Milky Way when the sky is dark enough, a shower\'s radiant on its peak night, each with the hour it stands highest, where it stands then and the hours it is worth looking in. At the head of the list is the night, to change it: tonight, the night after, the night of an event ahead, or any other from the calendar, and the sky behind the list goes to that night. Tap a row and the sky goes to that hour and turns to the thing, with the sheet about it.</string>
+    <string name="guide_sky_sights_body">There too, the list of what the night holds: the moon, the planets, the figures anybody can find, the Milky Way, the showers, each with the hours it is worth looking in. Tap a row and the sky goes to that hour and turns to the thing.</string>
     <string name="guide_sky_moments_title">The moments ahead</string>
-    <string name="guide_sky_moments_body">The moments you follow, in the order they happen, under “Today” and “Tomorrow”, in the rows of Today\'s agenda: the time on the left, and under it the time it ends when the moment lasts. The first one says how soon it comes. One that is over is replaced by its next occurrence; one that is happening right now says so, with how much of it is left. It is the same moment “The window” widget shows on your home screen, resolved the same way. “Today\'s moon” is tonight\'s moon, the one in the sky at the top of the page, and when it is full, new or at a quarter it also says the exact day and hour. Every row leads to its event\'s page, which says what it is and is also where you take it off the list; if you take one off by mistake, “Undo” puts it back as it was, reminder included. With an old forecast the rows keep the moment and its time, which the phone computes on its own, and a line under the list says how old it is: the verdicts wait for a fresh one.</string>
+    <string name="guide_sky_moments_body">The ones you follow, in the order they happen: one happening now says how much of it is left, one that is over gives way to its next occurrence. Each one\'s page says what it is, and is also where you take it off the list. With an old forecast the moment and its time stay; the verdicts wait for a fresh one.</string>
     <string name="guide_sky_moment_caption">An example: tomorrow\'s sunrise, judged by its clouds.</string>
     <string name="guide_sky_camera_title">The camera mark</string>
-    <string name="guide_sky_camera_body">A few events carry a small camera beside their name: the nine genuinely worth carrying one for — the golden and blue hours, the full moon at dusk, earthshine morning and evening, the heart of the Milky Way, and the eclipse of the moon. It is not a matter of taste, and that is why those rows also say which way to look: a time of day is half an answer without a direction. The eclipse of the sun deliberately does not carry it — that one is only ever watched through a proper filter, and a lens needs one just as much as an eye does. Every row that says which way to look, these and the planets, opens a page with “Where to look”: “Open the compass” turns you the right way, and tells you when the phone\'s compass needs calibrating and with which gesture.</string>
+    <string name="guide_sky_camera_body">It marks the nine events worth carrying one for: the golden and blue hours, the full moon at dusk, earthshine morning and evening, the heart of the Milky Way and the eclipse of the moon. They also say which way to look, and on their page “Open the compass” turns you there. The eclipse of the sun deliberately does not carry it: it is only ever watched through a proper filter, and a lens needs one just as much as an eye does.</string>
     <string name="guide_sky_bell_title">The bell</string>
-    <string name="guide_sky_bell_body">Each moment can remind you, with its own lead time or the usual one. Reminders are deliberately loose — they can arrive a few minutes early or late — and that looseness is exactly what keeps them off your battery. A reminder for something the clouds are going to hide stays quiet, unless you ask for it anyway. The usual one, and whether to ring under a covered sky too, is chosen in Settings, under “Sky reminders”. If the phone has silenced the reminders, the Sky says so, with the button that opens their settings.</string>
+    <string name="guide_sky_bell_body">Each moment can remind you, with its own lead time or the one chosen in Settings. A reminder can arrive a few minutes early or late: that is what keeps it off your battery. When the clouds are going to hide it all it stays quiet, unless you ask for it anyway.</string>
     <string name="guide_sky_events_title">Coming up</string>
-    <string name="guide_sky_events_body">The calendar ahead, in two tiers. On top, everything you follow: an eclipse two years out still has its row, with its year and its hours, and a line the sky skips — a shower peaking on a night that never gets dark here — keeps its row and says why. Under it, the nearest events for everybody: meteor peaks, the next full moon, solstices and equinoxes. A verdict where the forecast reaches that far; where it does not, a line under the list says when it will come. One instant, one row: two showers that peak on the same night share one, and both are named. An event that has a night of its own (a shower, an eclipse of the moon, a full moon, two bodies close together) carries “See that night\'s sky”, which opens the full-screen sky on that night, turned to it.</string>
+    <string name="guide_sky_events_body">On top, what you follow, even an eclipse two years out; under it, the nearest events for everybody: showers, the full moon, solstices and equinoxes. The verdict comes a few days before, when the forecast reaches that night. An event with a night of its own has “See the sky” on its page, which opens the full-screen sky on that night.</string>
     <string name="guide_sky_catalog_title">Add a moment</string>
-    <string name="guide_sky_catalog_body">Sixty-two moments, grouped by sun, night, moon, planets, eclipses, seasons and meteor showers, each with the one line that says what it is and a page that explains it properly. The field at the top searches the names and those lines, which is the short way to the Perseids — and “photo” brings up the nine that carry the camera. This is the place to find out what a blue hour actually is, or earthshine: by adding one, or by reading about it first. It opens from “Add”, beside the title “The moments ahead”.</string>
+    <string name="guide_sky_catalog_body">Sixty-two moments, from the sun to the meteor showers, each with a page that explains it: the place to find out what a blue hour is, or earthshine. Search “photo” for the nine that carry the camera.</string>
 
     <string name="guide_alerts_title">Alerts</string>
-    <string name="guide_alerts_p1">At the top, one card answers first: the official warnings for your place, then, when an alert with set hours is on, the hours the phone may ring in next, and the whole day drawn as a strip. Below it, the alerts already written and the ones you write, with “Add” beside their title. Nothing arrives that you did not switch on.</string>
+    <string name="guide_alerts_p1">At the top, the official warnings for your place and the hours the phone may ring in. Below, the alerts already written and the ones you write. One that is off never arrives.</string>
     <string name="guide_alerts_ready_title">Ready-made</string>
-    <string name="guide_alerts_ready_body">Four switches, each saying exactly what it sends and when: severe weather or intense heat in the next 12 hours (at most one per storm or hot day), an hour of rain or snow at least 70%% likely within 6 hours (at most twice a day), the morning summary, once between %1$s and %2$s, and the evening one, once between %3$s and %4$s, which is about tomorrow.</string>
+    <string name="guide_alerts_ready_body">Four switches: severe weather or intense heat in the next 12 hours (at most one per storm or hot day), an hour of rain or snow at least 70%% likely within 6 hours (at most twice a day), the morning summary, once between %1$s and %2$s, and the evening one, once between %3$s and %4$s, which is about tomorrow.</string>
     <string name="guide_alerts_yours_title">Yours</string>
-    <string name="guide_alerts_yours_body">“Add”, beside the title, opens the ideas — a window to run, ice tomorrow morning, snow tomorrow, serious heat — and “From scratch”, to build the sentence yourself: what to watch, how to compare it, the threshold, and up to two more conditions if you want them. Then choose when it may ring: at any time, only in daylight, or in one or two bands of hours, and where: the place you have open, which it follows, or one of your saved places, which it holds for whatever place you are looking at. Remove that place and the alert switches off, and its card says so until you choose where it holds. You can also watch the millimetres of rain and the snow of today and of the next hours, the gusts, the European air index and tomorrow\'s numbers: an alert about tomorrow rings once, from noon the day before. Values are picked, never typed, so an alert cannot be written wrong. Deleting one closes the sheet with “Undo” at the foot of the screen, which puts it back as it was.</string>
+    <string name="guide_alerts_yours_body">“Add” opens the ideas, or “From scratch” to build the sentence yourself: what to watch, the threshold, up to two more conditions, the hours it may ring in and for which place, the one open or one of your saved ones. Remove that place and the alert switches off, and its card says so. An alert about tomorrow rings once, from noon the day before.</string>
     <string name="guide_alerts_preview_title">Is it true now?</string>
-    <string name="guide_alerts_preview_body">Every alert says on its card whether it is true right now: if it is but its hours are closed, until when; if not, which condition does not hold, what it reads and what it needs. An alert about today, true before six in the morning, says from what time it may ring, as one about tomorrow does from noon. In the editor the answer stands at the top and changes with every choice, with the message that would arrive. It sends nothing and leaves no trace.</string>
+    <string name="guide_alerts_preview_body">Every alert says on its card whether it is true right now and, if not, which condition is missing. In the editor the answer changes with every choice, with the message that would arrive. An alert about today may ring from six in the morning.</string>
     <string name="guide_alerts_message_title">The message is yours</string>
-    <string name="guide_alerts_message_body">Chiaro never rewrites it and never translates it. A value added from the list under the message sits in it as words on a chip and becomes a number when it fires: what set the alert off, the hour it went off, or anything an alert can watch.</string>
+    <string name="guide_alerts_message_body">Chiaro never rewrites it and never translates it. A value added from the list becomes a number when the alert fires: what set it off, the hour, or anything an alert can watch.</string>
     <string name="guide_alerts_battery_title">What it costs</string>
-    <string name="guide_alerts_battery_body">Nothing extra: the checks ride the weather update you already asked for, at the rhythm you chose in the settings. An alert switched on for another of your places adds that place\'s update to the same round. Android asks for notification permission once, on the first run, and again the first time you turn an alert on. Alerts says so in plain words whenever something is switched on that the phone is not letting through.</string>
+    <string name="guide_alerts_battery_body">Nothing extra: the checks ride the weather update, at the rhythm you chose in the settings. An alert on another of your places adds that place\'s update to the same round.</string>
     <string name="guide_alerts_official_title">Official warnings</string>
-    <string name="guide_alerts_official_body">In Italy the authority is the Dipartimento della Protezione Civile. Every afternoon, usually by %1$s, it grades each of its warning zones for the day and the next: hydraulic risk, hydrogeological risk and thunderstorms, on four levels — none, yellow, orange, red. Chiaro finds the zone your place falls in, reads the bulletin and shows it: the banner on Today when there is something to say, the card at the top of Alerts, in the level\'s color while a warning is in force and saying “No warnings” when there is none, and the grid and the Dipartimento\'s own words in the sheet behind it. The switch under the card, “Notify me of warnings”, tells you when the bulletin grades your zone at the level you chose or higher, yellow or orange, never more than once per bulletin. The words of the authority are quoted, never translated. Nothing is shown for places outside Italy, because nobody has graded them.</string>
+    <string name="guide_alerts_official_body">In Italy the authority is the Dipartimento della Protezione Civile. Every afternoon, usually by %1$s, it grades each of its warning zones for the day and the next: hydraulic risk, hydrogeological risk and thunderstorms, on four levels, none, yellow, orange and red. Chiaro reads the bulletin for the zone your place falls in, and quotes its words untranslated. “Notify me of warnings” rings from the level you choose, yellow or orange, never more than once per bulletin. Nothing is shown outside Italy, because nobody has graded those places.</string>
     <string name="guide_alerts_official_credit">Source: Dipartimento della Protezione Civile, CC BY 4.0.</string>
     <string name="settings_credit_warnings">Official warnings</string>
     <string name="settings_credit_warnings_note">Dipartimento della Protezione Civile, CC BY 4.0</string>
     <string name="settings_credit_awareness">Intense weather</string>
     <string name="settings_credit_awareness_note">Aeronautica Militare, via MeteoAlarm</string>
     <string name="guide_alerts_awareness_title">The Aeronautica Militare\'s levels</string>
-    <string name="guide_alerts_awareness_body">For places in Italy Chiaro also reads the levels the Italian Air Force\'s Meteorological Service publishes on MeteoAlarm: wind, snow and ice, thunderstorms, fog, extreme heat and cold, in yellow, orange or red. They cover a whole region and say how intense the phenomenon will be, not what it will do to the ground: they are not the official alert, which stays the Protezione Civile\'s. They appear on Today under the warning, with the region and the hour they hold until. Each level takes its colour, as the warning does, and the row always says «level» and «Aeronautica Militare» where the warning says «warning» and «Protezione Civile»; tapping the row opens every phenomenon with its hours. On Alerts the card at the top always says them, under the warning: «No intense weather reported» too, with the hour of the last reading, and «Levels not up to date» when that reading is too old to answer about now. If there are notices Chiaro cannot read, it says so instead of staying silent. Alerts also has their switch, «Tell me about intense weather»: one notification per phenomenon and day, for the place\'s region, from yellow or from orange. The title says the level and the region; a yellow arrives without a sound, and at night none of these rings. An orange or a red also becomes the day\'s sentence, on Today and on the widgets, when the place\'s own forecast has no worse hour to tell.</string>
+    <string name="guide_alerts_awareness_body">For places in Italy Chiaro also reads the levels the Italian Air Force\'s Meteorological Service publishes on MeteoAlarm: wind, snow and ice, thunderstorms, fog, extreme heat and cold. They cover a whole region and say how intense the phenomenon will be, not what it will do to the ground: they are not the official alert, which stays the Protezione Civile\'s. If Chiaro cannot read a notice, it says so instead of staying silent. “Tell me about intense weather” sends one notification per phenomenon and day, from yellow or from orange; a yellow arrives without a sound, and at night none rings. An orange or a red also becomes the day\'s sentence, if the place\'s own forecast has no worse hour to tell.</string>
     <string name="guide_alerts_awareness_credit">Source: Italian Air Force Meteorological Service (Aeronautica Militare), via MeteoAlarm (EUMETNET). Time delays between this app and the www.meteoalarm.org website are possible: for the most up-to-date awareness information, please refer to www.meteoalarm.org.</string>
     <!-- The lines of the constellations (Fase 16.5): BSD asks for the notice, which is in licenses/. -->
     <string name="settings_credit_constellations">Constellation lines</string>
@@ -768,29 +776,29 @@
     <string name="guide_places_search_title">Adding one</string>
     <string name="guide_places_search_body">Type a couple of letters and the results arrive as you go; the searches you have already made stay within reach. Search needs a connection, everything else does not.</string>
     <string name="guide_places_gps_title">My position</string>
-    <string name="guide_places_gps_body">Optional, and only ever asked for when you turn it on. Chiaro takes the approximate position Android provides, rounds it to about a kilometre and sends that to Open-Meteo, which is the only way to ask for the forecast where you are; the name of the place comes from Android\'s own geocoder. Nothing is kept anywhere else, there is no account and no tracking, and the position is never read while the app is closed.</string>
+    <string name="guide_places_gps_body">Optional, and only ever asked for when you turn it on. Chiaro takes Android\'s approximate position, rounds it to about a kilometre and sends that to Open-Meteo, for the forecast where you are; the name of the place comes from Android\'s own geocoder. It is kept nowhere else, and never read while the app is closed.</string>
     <string name="guide_places_order_title">Order and removal</string>
     <string name="guide_places_order_body">Move a place up or down and the swipe on Today follows that order. Swipe a place away to remove it, with a moment to undo if it was a mistake.</string>
 
     <string name="guide_widgets_title">The home widgets</string>
     <string name="guide_widgets_all_title">Three of them</string>
-    <string name="guide_widgets_all_body">At a glance: icon, temperature, place and the day\'s sentence, or the sky\'s state when there is nothing to warn about. Make it taller and wider, from three cells by two, and it adds the next hours, and on three rows the next days; resize it and it shows what fits. In words: the same facts set in type, with no weather icon unless you turn it on in its settings, where the temperature is the drawing and a long place name has the most room. The window: the sky of this hour over your place as the Today screen draws it, the moon as it looks and the stars that are there with the names of the brightest, where the window looks and the hour its sky is drawn for (the card repaints at every update, and the sky moves on in between), and under it tonight\'s verdict or the next moment of light; taller, the moments you follow with their verdicts. Its settings can add the hour\'s temperature and word at the top left, with the next hours under the picture on the tall card, and can draw the sky behind the clouds, the stars and the moon where they stand whatever the weather: then the picture says “Behind the clouds”, and the words keep the forecast.</string>
+    <string name="guide_widgets_all_body">At a glance: the icon, the temperature and the day\'s sentence; made larger, the next hours and the next days.\n\nIn words: the same facts set in type, with more room for a long place name.\n\nThe window: the sky of this hour over your place, the moon as it looks and the stars that are there, and under it tonight\'s verdict or the next moment of light; made larger, the moments you follow.</string>
     <string name="guide_widgets_config_title">Setting one up</string>
-    <string name="guide_widgets_config_body">Press and hold a widget to open its own settings: which place it watches (the active one, or a fixed place of its own), its background — including the same computed sky the app draws — and how solid that background is.</string>
+    <string name="guide_widgets_config_body">Press and hold a widget to open its own settings: the place, which can be a fixed one of its own, the background, how solid it is, and what it shows.</string>
     <string name="guide_widgets_honest_title">They never invent</string>
-    <string name="guide_widgets_honest_body">Old data says how old it is, a widget with no place says so, and none of them shows a number it does not have. They repaint when an update lands, and when what they say stops being true: with no request to the network and without waking the phone.</string>
+    <string name="guide_widgets_honest_body">Old data says how old it is, and none of them shows a number it does not have. They repaint when an update lands and when what they say stops being true, without waking the phone.</string>
 
     <string name="guide_settings_title">Settings</string>
-    <string name="guide_settings_body">Units for temperature, wind and pressure. How often to look for a new forecast. Sky reminders: how early they ring when a moment has no lead of its own, and whether they ring even when the clouds will hide what they announce. Widgets: how to add one, and that each one keeps its own settings. Appearance, where the theme, the palette, the typeface, whether the sky moves, and the wallpaper colors live. The app language, on Android\'s own picker. Restoring the defaults puts everything back as at first launch, the alerts\' switches included: those you had turned off come back on. Your places, the alerts you wrote and the moments you follow stay exactly where they are.</string>
+    <string name="guide_settings_body">The units, how often to look for a new forecast, the sky reminders, the appearance and the language. Restoring the defaults puts everything back as at first launch, the alerts\' switches included: those you had turned off come back on. Your places, the alerts you wrote and the moments you follow stay where they are.</string>
 
     <string name="guide_data_title">Where the numbers come from</string>
-    <string name="guide_data_p1">Forecasts, air quality and place search come from Open-Meteo, an open weather service: free, no account, no API key. What Chiaro sends is what they need to answer: the coordinates of your places and the words you search for. For places in Italy it also downloads the Protezione Civile\'s bulletin and the Aeronautica Militare\'s levels, and sends nothing of yours to get them. The numbers are those of the model Open-Meteo picks for your place, except the clouds: they are the average of three models, that one, the European centre\'s and the British Met Office\'s, because measured against satellites the average is closer to the sky you see than any one of them.</string>
-    <string name="guide_data_p2">Sunrise, sunset, the moon and the whole sky module are computed right on your phone. That is why they are correct even with no connection at all.</string>
-    <string name="guide_data_p3">When an update cannot get through, nothing goes blank: Chiaro keeps the last forecast that arrived, tells you how old it is, and quietly sets aside the hours that have already passed. What you see is always something the data really said.</string>
+    <string name="guide_data_p1">Forecasts, air quality and place search come from Open-Meteo, an open and free weather service, which gets only the coordinates of your places and the words you search for. For places in Italy Chiaro also downloads the Protezione Civile\'s bulletin and the Aeronautica Militare\'s levels. The numbers are those of the model Open-Meteo picks for your place, except the clouds: they are the average of three models, that one, the European centre\'s and the British Met Office\'s, because measured against satellites it is closer to the sky you see than any one of them.</string>
+    <string name="guide_data_p2">The sun, the moon and every moment of the sky are computed on your phone: they are right with no connection too.</string>
+    <string name="guide_data_p3">When an update cannot get through nothing goes blank: the last forecast that arrived stays, with its age and without the hours already gone.</string>
 
     <!-- The one-time card on Today that points at the guide -->
     <string name="guide_card_title">New around here?</string>
-    <string name="guide_card_body">Two minutes on where the numbers are born and how to read them.</string>
+    <string name="guide_card_body">What each screen answers, and where the numbers come from.</string>
     <string name="guide_card_open">Open the guide</string>
     <string name="guide_card_dismiss">Dismiss</string>
 
@@ -839,7 +847,6 @@
         <item quantity="one">%d of your alerts holds now</item>
         <item quantity="other">%d of your alerts hold now</item>
     </plurals>
-    <string name="sky_next_label">Next, %1$s</string>
     <string name="sky_day_today">Today</string>
     <string name="sky_day_tomorrow">Tomorrow</string>
     <string name="sky_day_yesterday">Yesterday</string>
@@ -864,7 +871,7 @@
     <string name="sky_tonight_moon_sets">The moon is up until %1$s, %2$d%% lit</string>
     <string name="sky_tonight_moon_rises">The moon comes back up at %1$s, %2$d%% lit</string>
     <string name="sky_tonight_moon_rose">The moon came up at %1$s, %2$d%% lit</string>
-    <string name="sky_tonight_moon_all_night">The moon is up from dusk to dawn, %1$d%% lit: no genuinely dark window tonight.</string>
+    <string name="sky_tonight_moon_all_night">The moon is up all night, %1$d%% lit</string>
     <string name="sky_tonight_clear_between">Clearest between %1$s and %2$s</string>
     <!-- The hero always answers (review, point 1, 14 Oct 2026): a word in the verdict's
          place when there is no window to judge. -->
@@ -872,7 +879,7 @@
     <string name="sky_tonight_headline_passed">The dark is over</string>
     <string name="sky_tonight_headline_no_darkness">Never fully dark</string>
     <string name="sky_tonight_headline_dark_all_day">Dark all day</string>
-    <string name="sky_tonight_dark_between">The sky is dark from %1$s to %2$s</string>
+    <string name="sky_tonight_dark_between">Night from %1$s to %2$s</string>
     <!-- The night's ribbon is explored with a finger (14 Oct 2026): the line under the
          verdict is the hour under the finger. -->
     <string name="sky_scrub_moon_up">moon up</string>
@@ -985,7 +992,8 @@
     <string name="figure_summer_triangle">Summer Triangle</string>
     <string name="figure_pleiades">Pleiades</string>
     <string name="figure_hyades">Hyades</string>
-    <string name="sky_event_night">See that night\'s sky</string>
+    <string name="sky_event_night">That night\'s sky</string>
+    <string name="sky_event_night_open">See the sky</string>
 
     <!-- Where to look (14 Oct 2026): the compass behind a row's direction. Never degrees:
          the row says "towards west", the dial is the picture of the number. -->
@@ -1360,19 +1368,14 @@
     <!-- The same window on a twelve-hour clock: its two ends as the clock says them, «3» and «5 PM». -->
     <string name="alerts_hours_span">%1$s–%2$s</string>
     <!-- What an alert sends, then how often (two sentences of the strings above). -->
-    <string name="alerts_row_supporting">%1$s %2$s.</string>
     <string name="alert_severe_title">Severe weather ahead</string>
-    <string name="alert_severe_desc">A thunderstorm, freezing rain, heavy rain, heavy snow, gale-force gusts or intense heat in the next 12 hours.</string>
-    <string name="alert_severe_when">At most one per storm, one per hot day</string>
+    <string name="alert_severe_desc">Within 12 hours, from storms to heat.</string>
     <string name="alert_precip_title">Rain or snow in the next hours</string>
-    <string name="alert_precip_desc" formatted="false">An hour of rain or snow within 6 hours, at least 70% likely.</string>
-    <string name="alert_precip_when">At most twice a day</string>
+    <string name="alert_precip_desc" formatted="false">Within 6 hours, at least 70% likely.</string>
     <string name="alert_summary_title">The morning summary</string>
     <string name="alert_summary_desc">Today\'s sky, low, high and rain.</string>
-    <string name="alert_summary_when">Once a day</string>
     <string name="alert_evening_title">The evening summary</string>
-    <string name="alert_evening_desc">Tomorrow\'s sky, low, high and rain. Open it for the night in between.</string>
-    <string name="alert_evening_when">Once a day</string>
+    <string name="alert_evening_desc">Tomorrow\'s sky, and the night in between.</string>
     <string name="alerts_new_rule">New alert</string>
     <!-- The button in the title of «Yours»: the Sky's word for the same gesture. -->
     <string name="alerts_add">Add</string>
@@ -1394,14 +1397,14 @@
     <string name="rule_sentence_prefix">When</string>
     <string name="rule_sentence_fragment">%1$s %2$s %3$s</string>
     <!-- Two bounds on one quantity, said once: «la temperatura adesso fra 5° e 26°». -->
-    <string name="rule_sentence_range">%1$s is between %2$s and %3$s</string>
+    <string name="rule_sentence_range">%1$s %4$s between %2$s and %3$s</string>
     <string name="rule_and">and</string>
     <string name="rule_last_fired">Last fired %1$s</string>
     <!-- When it fired, in the bulletin's grammar (15.7): the day only when it is not today. -->
     <string name="rule_fired_today">today at %1$s</string>
     <string name="rule_fired_yesterday">yesterday at %1$s</string>
     <string name="rule_fired_dated">on %1$s at %2$s</string>
-    <string name="rule_never_fired">Never fired so far</string>
+    <string name="rule_never_fired">Never fired</string>
     <string name="rule_name_label">Name</string>
     <!-- Under the name field while a name another alert already has is typed (15.4): the
          name is the card's title and the notification's, so no two alerts share one. -->
@@ -1453,7 +1456,7 @@
     <string name="rule_now_closed">%1$s, but outside its hours</string>
     <!-- A fact about a day said from a set hour (15.9): a rule on tomorrow from noon. -->
     <string name="rule_now_from">%1$s, it may ring from %2$s</string>
-    <string name="rule_now_failed">%1$s · %2$s is %3$s, it needs %4$s</string>
+    <string name="rule_now_failed">%1$s · %2$s %5$s %3$s, it needs %4$s</string>
     <string name="rule_now_failed_short">%1$s · it is %2$s, it needs %3$s</string>
     <string name="rule_need_above">above %1$s</string>
     <string name="rule_need_at_least">at least %1$s</string>
@@ -1478,16 +1481,28 @@
     <string name="rule_placeholder_intro">Tap one: it lands at the cursor, and when the alert fires it becomes the value with its unit.</string>
     <string name="action_done">Done</string>
 
-    <!-- The operators, as the sentence needs them. English carries the verb here
-         (25 Sep 2026): "When the temperature now is at least 12°"; without it the
-         sentence read "When the temperature now at least 12°". Italian reads well
-         without one and keeps its own. -->
-    <string name="op_above">is above</string>
-    <string name="op_at_least">is at least</string>
-    <string name="op_below">is below</string>
-    <string name="op_at_most">is at most</string>
-    <string name="op_equal">is exactly</string>
-    <string name="op_not_equal">is anything but</string>
+    <!-- The verb before the operator: "When the temperature now is at least 12°". Apart from the
+         operators since 25 Dec 2026, because it follows the quantity: "the gusts now are above
+         40 km/h". The array holds the quantities whose name is plural in this language. -->
+    <string name="rule_verb_one">is</string>
+    <string name="rule_verb_many">are</string>
+    <string-array name="rule_plural_variables">
+        <item>current.wind.gust_kph</item>
+        <item>next_6h.gust_max_kph</item>
+        <item>next_12h.gust_max_kph</item>
+        <item>today.gust_max_kph</item>
+        <item>tomorrow.gust_max_kph</item>
+        <item>next_6h.precip_mm</item>
+        <item>next_12h.precip_mm</item>
+    </string-array>
+
+    <!-- The operators, without the verb, which is above. -->
+    <string name="op_above">above</string>
+    <string name="op_at_least">at least</string>
+    <string name="op_below">below</string>
+    <string name="op_at_most">at most</string>
+    <string name="op_equal">exactly</string>
+    <string name="op_not_equal">anything but</string>
     <string name="op_is">is</string>
     <string name="op_is_not">is not</string>
     <string name="value_yes">yes</string>
@@ -1758,8 +1773,7 @@
     <string name="notif_awareness_issued">issued %1$s, %2$s</string>
     <string name="alerts_group_awareness">Aeronautica Militare</string>
     <string name="awareness_switch_title">Tell me about intense weather</string>
-    <string name="awareness_switch_desc">When the Aeronautica Militare reports a level for the place\'s region: fog, wind, snow, thunderstorms, heat and cold.</string>
-    <string name="awareness_switch_when">Once per phenomenon and day; a yellow without a sound</string>
+    <string name="awareness_switch_desc">Fog, wind, snow, storms, heat and cold.</string>
     <string name="awareness_from_yellow">Yellow</string>
     <string name="awareness_from_orange">Orange</string>
 
@@ -1767,6 +1781,8 @@
          absence IS the answer somebody came for, so all three quiet states are drawn —
          which is exactly what Today must never do (DESIGN §1.1). -->
     <string name="alerts_group_warnings">Official warnings</string>
+    <string name="warning_card_issuer">Protezione Civile</string>
+    <string name="warning_card_zone">Warning zone: %1$s</string>
     <string name="warning_card_none_detail">Bulletin %1$s</string>
     <string name="warning_card_all_clear">No warnings</string>
     <string name="warning_card_stale">No bulletin for today</string>
@@ -1776,8 +1792,7 @@
     <string name="warning_card_unavailable">Official warnings are available for places in Italy</string>
     <string name="warning_card_unavailable_detail">They are issued by the Dipartimento della Protezione Civile, which grades Italian territory only.</string>
     <string name="warning_switch_title">Notify me of warnings</string>
-    <string name="warning_switch_desc">When the Protezione Civile issues a warning for this zone, as soon as the bulletin is out.</string>
-    <string name="warning_switch_when">Usually between %1$s and %2$s, never more than one per bulletin</string>
+    <string name="warning_switch_desc">As soon as the bulletin is out, for your zone.</string>
     <string name="warning_from_title">Notify me from</string>
     <string name="warning_from_yellow">Yellow</string>
     <string name="warning_from_orange">Orange</string>
@@ -1927,7 +1942,7 @@
     <string name="widget_text_label">In words</string>
     <string name="widget_text_desc">Words and figures: the temperature large, the place, the day\'s sentence and, on a tall card, the next hours</string>
     <string name="widget_config_show_icon">The weather icon</string>
-    <string name="widget_config_show_icon_note">A drawing of the sky right now, only in space the card already leaves empty: it never takes a line from the words, and where there is no room it is not drawn.</string>
+    <string name="widget_config_show_icon_note">The sky right now, only where the card already has empty space.</string>
     <!-- The two range marks say what they are, for a screen reader: a number with no
          subject is not a forecast. -->
     <string name="widget_range_high">Today\'s high</string>
@@ -1976,12 +1991,12 @@
     <string name="widget_config_opacity">Background opacity</string>
     <string name="widget_config_content">Content</string>
     <string name="widget_config_show_range">High and low</string>
-    <string name="widget_config_show_range_note">At the far edge, under the day\'s sentence. By day today\'s, from sunset tonight\'s low and tomorrow\'s high, as on Today.</string>
-    <string name="widget_config_show_range_note_glance">At the far edge, under the day\'s sentence: on the one-row card from four cells up and on the card three cells wide and two rows tall. By day today\'s, from sunset tonight\'s low and tomorrow\'s high, as on Today.</string>
+    <string name="widget_config_show_range_note">Today\'s; from sunset, tonight\'s low and tomorrow\'s high.</string>
+    <string name="widget_config_show_range_note_glance">Today\'s; from sunset, tonight\'s low and tomorrow\'s high. One row needs four cells, two rows only three.</string>
     <string name="widget_config_show_sentence">The day\'s sentence</string>
-    <string name="widget_config_show_sentence_note">An umbrella around five, a thunderstorm at three — or, when there is nothing to warn about, what the sky is doing now. Shown where the card has room for it.</string>
+    <string name="widget_config_show_sentence_note">An umbrella around five, a thunderstorm at three; with nothing to warn about, the sky right now. Where there is room.</string>
     <string name="widget_config_show_warning">Official warnings</string>
-    <string name="widget_config_show_warning_note">The Protezione Civile\'s level for this place, as a chip. Orange and red are already in the day\'s sentence; yellow takes a line of its own where there is room.</string>
+    <string name="widget_config_show_warning_note">The Protezione Civile\'s level for this place. Orange and red are already in the day\'s sentence.</string>
     <string name="widget_config_preview_desc">Widget preview</string>
     <string name="widget_config_size_placed">As placed</string>
     <string name="widget_config_resize_hint">On the home screen, long-press the widget and drag its edges: it lays itself out again.</string>
@@ -1990,16 +2005,16 @@
     <string name="text_form_stack">Narrow and tall: the place on top, the temperature large and the sentence under it. From three rows the next hours join in.</string>
     <string name="text_form_panel">Wide and tall: the temperature large beside the day\'s sentence. From three rows the next hours join in.</string>
     <string name="widget_config_show_later">Later</string>
-    <string name="widget_config_show_later_note">The next hours in words, three hours apart: the time, the temperature, the sky, and the rain when it is likely. Only where the card is tall enough.</string>
-    <string name="widget_config_show_range_note_text">With its two arrows, under the day\'s sentence. By day today\'s, from sunset tonight\'s low and tomorrow\'s high, as on Today.</string>
-    <string name="widget_config_show_warning_note_text">The Protezione Civile\'s level for this place, written as words. Orange and red are already in the day\'s sentence.</string>
+    <string name="widget_config_show_later_note">Three hours apart: temperature, sky, and rain when it is likely. Only on the tall card.</string>
+    <string name="widget_config_show_range_note_text">Today\'s; from sunset, tonight\'s low and tomorrow\'s high.</string>
+    <string name="widget_config_show_warning_note_text">The Protezione Civile\'s level for this place. Orange and red are already in the day\'s sentence.</string>
     <string name="now_form_narrow">A narrow row: the icon, and beside it the temperature over the place.</string>
     <string name="now_form_wide">A wide row: the day\'s sentence and range too, at the far edge.</string>
     <string name="now_form_tall">Two cells wide, two rows and up: the icon at the top, then the temperature, the sentence and the place. From three rows, the next hours under them, one per line.</string>
     <string name="today_form_two">Two rows: now at the top, the next hours with their rain under it.</string>
     <string name="today_form_tall">From three rows: now, the next hours and, under them, the next days. At four rows, twice the hours.</string>
     <string name="widget_config_show_days">The next days</string>
-    <string name="widget_config_show_days_note">Under the hours: the day, the sky, the high and the low. Only where the card is at least three rows tall.</string>
+    <string name="widget_config_show_days_note">The sky, the high and the low. Only on a card at least three rows tall.</string>
 
     <!-- The picker preview (Fase 8c): sample values for a card the launcher draws
          without ever running the widget. -->
@@ -2039,9 +2054,9 @@
     <string name="window_weather_line">%1$s · %2$s</string>
     <string name="window_bare_note">Behind the clouds</string>
     <string name="widget_config_window_weather">The hour\'s weather</string>
-    <string name="widget_config_window_weather_note">The temperature and the sky\'s word at the top left of the picture, and nothing else; on the tall card, the next hours under the picture in place of the moments. The rest stays the sky\'s: the names and the sentence.</string>
+    <string name="widget_config_window_weather_note">Temperature and the sky\'s word on the picture; on the tall card, the next hours in place of the moments.</string>
     <string name="widget_config_window_bare">Behind the clouds</string>
-    <string name="widget_config_window_bare_note">The sky as it really is, without this hour\'s clouds, veil, rain or snow: the stars, the moon and the sun where they stand. The picture says so, and the words keep the weather.</string>
+    <string name="widget_config_window_bare_note">The sky as it really is, without this hour\'s clouds and rain. The picture says so, and the words keep the weather.</string>
     <string name="window_form_strip">One row: the sky as a strip, the place and the sentence over it.</string>
     <string name="window_form_narrow">Two cells wide: the window with the place and the sentence, the names of the brightest things on it.</string>
     <string name="window_form_window">Two rows: the window, the place, tonight\'s verdict or the next moment of light, where it looks, and the names of the brightest things in it.</string>

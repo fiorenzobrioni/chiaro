@@ -371,7 +371,8 @@ internal val ConfigPageMaxWidth: Dp = 640.dp
 @Composable
 internal fun ConfigGroup(content: @Composable () -> Unit) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        // The rows' ground on every other screen, since 25 dic 2026 (a step paler until then).
+        color = MaterialTheme.colorScheme.surfaceContainer,
         shape = ConfigGroupShape,
         modifier = Modifier
             .fillMaxWidth()

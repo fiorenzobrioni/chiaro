@@ -288,6 +288,10 @@ internal val TracksMin = 72.dp
 /** The ripple's shape where the caller hands none: the row's own. */
 private val TargetShape = RoundedCornerShape(12.dp)
 
+/** The chance's own line at the reader's type size, whether or not there is a chance on it. */
+@Composable
+private fun chanceLineHeight(): Dp = with(LocalDensity.current) { MaterialTheme.typography.labelSmall.lineHeight.toDp() }
+
 /** Which day, and what kind of day: the weekday, and the sky's icon with the chance under it. */
 @Composable
 private fun RowScope.DayAndSky(
@@ -302,17 +306,23 @@ private fun RowScope.DayAndSky(
         style = MaterialTheme.typography.labelLarge,
         modifier = Modifier.width(DayColumn.forText())
     )
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    // The line for the chance holds its height in every row, so the week stays one rhythm. With no
+    // chance to print it is air, half over the icon and half under it (24 dic 2026): all of it
+    // under, the icon of a dry day stood higher than its own day and its own bar.
+    val airy = rainLine && rainLabel == null
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = if (airy) Modifier.padding(vertical = chanceLineHeight() / 2) else Modifier
+    ) {
         ConditionIcon(
             glyph = condition,
             // Sized to the row it sits in: the row is as tall as the icon and its chance.
             modifier = Modifier.size(WeatherIconSize.Week)
         )
-        if (rainLine) {
+        if (rainLine && rainLabel != null) {
             Text(
-                // Empty, not a dash: the line holds its height so the week stays one rhythm,
-                // and an absent probability leaves no mark that looks like a reading.
-                text = rainLabel.orEmpty(),
+                text = rainLabel,
+                maxLines = 1,
                 style = MaterialTheme.typography.labelSmall.tabular(),
                 // The ink ramp, zero included: 0% is the quiet end of the same scale, not the
                 // secondary text role (DESIGN.md §2.3).

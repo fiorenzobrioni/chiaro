@@ -405,7 +405,8 @@ class ReadmeScreenshots {
                 settings = settings,
                 actions = SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
                 onBack = {},
-                onOpenGuide = {}
+                onOpenGuide = {},
+                onOpenCredits = {}
             )
         }
         scrollUnderBar(R.string.settings_group_appearance)

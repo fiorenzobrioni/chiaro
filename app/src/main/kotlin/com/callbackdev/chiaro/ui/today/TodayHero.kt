@@ -55,6 +55,7 @@ import com.callbackdev.chiaro.ui.shell.PageColumns
 import com.callbackdev.chiaro.ui.theme.SkyGradient
 import com.callbackdev.chiaro.ui.theme.SkyPalette
 import com.callbackdev.chiaro.ui.theme.skyInkShadow
+import com.callbackdev.chiaro.ui.theme.balanced
 import com.callbackdev.chiaro.ui.theme.tabular
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -347,10 +348,13 @@ internal fun CanvasHeader(
                 // outweighed the one word about now; set as a sentence it reads as one, and
                 // the order the eye takes is the order of the screen — the number, the word,
                 // the day.
-                headlineText(content.headline, timeFmt, units)?.let { sentence ->
+                // The day's high is two lines up, so the peak is its hour alone (24 dic 2026):
+                // «Massima 10° · minima 5°» over «massima 10° verso le 14:00» said one figure twice.
+                headlineText(content.headline, timeFmt, units, highShown = tonight == null && day != null)?.let { sentence ->
                     Text(
                         text = sentence,
-                        style = MaterialTheme.typography.bodyLarge.copy(shadow = halo),
+                        // Balanced: on two lines it broke before the hour and left «14:00» alone.
+                        style = MaterialTheme.typography.bodyLarge.copy(shadow = halo).balanced(),
                         color = SkyPalette.Ink,
                         modifier = Modifier.padding(top = HeroGroupGap)
                     )
@@ -635,8 +639,9 @@ private const val FeelsSeparator = " · "
 internal fun headlineText(
     headline: Headline?,
     timeFmt: DateTimeFormatter,
-    units: UnitSettings
-): String? = HeadlineText.of(LocalContext.current, headline, timeFmt, units)
+    units: UnitSettings,
+    highShown: Boolean = false
+): String? = HeadlineText.of(LocalContext.current, headline, timeFmt, units, highShown = highShown)
 
 @Composable
 internal fun ribbonDescription(

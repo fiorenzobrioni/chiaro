@@ -6,6 +6,7 @@ import com.callbackdev.chiaro.domain.model.AirQuality
 import com.callbackdev.chiaro.domain.model.AqiScale
 import com.callbackdev.chiaro.domain.model.CloudLayers
 import com.callbackdev.chiaro.ui.format.Formats
+import java.time.LocalDateTime
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -20,6 +21,47 @@ class NewQuantitiesTextTest {
         assertEquals(R.string.rain_meaning_none, WeatherText.rainMeaning(0.0))
         assertEquals(R.string.rain_meaning_umbrella, WeatherText.rainMeaning(5.0))
         assertEquals(R.string.rain_meaning_heavy, WeatherText.rainMeaning(45.0))
+    }
+
+    /** A zero has no tenths (24 dic 2026); a tenth that prints keeps its decimal. */
+    @Test
+    fun `no rain is zero millimetres and not zero point zero`() {
+        assertEquals(listOf("0 mm", "0 mm", "0,1 mm", "9,9 mm", "10 mm"), listOf(0.0, 0.04, 0.05, 9.9, 10.0).map { Formats.millimetres(it, Locale.ITALY) })
+        assertEquals("0 cm", Formats.centimetres(0.0, Locale.ITALY))
+    }
+
+    /** The humidity tile's line never denies its own percentage (24 dic 2026): Milan's 94% at 6°
+     * read «Aria asciutta e frizzante». */
+    @Test
+    fun `cold air is dry only when it is dry`() {
+        assertEquals(R.string.dew_meaning_cold_damp, WeatherText.dewPointMeaning(5.0, 94, 5.9))
+        assertEquals(R.string.dew_meaning_cold_damp, WeatherText.dewPointMeaning(-3.0, 80, 0.0))
+        assertEquals(R.string.dew_meaning_neither, WeatherText.dewPointMeaning(3.0, 79, 6.3))
+        assertEquals(R.string.dew_meaning_neither, WeatherText.dewPointMeaning(0.0, 60, 7.2))
+        assertEquals(R.string.dew_meaning_dry, WeatherText.dewPointMeaning(0.0, 54, 9.0))
+        // A hot wind is dry and not crisp.
+        assertEquals(R.string.dew_meaning_dry_warm, WeatherText.dewPointMeaning(8.0, 28, 29.0))
+    }
+
+    @Test
+    fun `mild air is pleasant until it is soaked, and a warm dew point speaks first`() {
+        assertEquals(R.string.dew_meaning_pleasant, WeatherText.dewPointMeaning(12.0, 60, 20.0))
+        assertEquals(R.string.dew_meaning_pleasant, WeatherText.dewPointMeaning(15.0, 89, 16.8))
+        assertEquals(R.string.dew_meaning_damp, WeatherText.dewPointMeaning(12.0, 98, 12.3))
+        assertEquals(R.string.dew_meaning_sticky, WeatherText.dewPointMeaning(17.0, 95, 17.8))
+        assertEquals(R.string.dew_meaning_oppressive, WeatherText.dewPointMeaning(25.0, 70, 31.0))
+    }
+
+    /** At 19:00 «verso le 19:00» was tomorrow's and read as now (24 dic 2026). */
+    @Test
+    fun `the rain's peak says tomorrow when it is tomorrow's`() {
+        fun at(day: Int, hour: Int) = LocalDateTime.of(2026, 11, day, hour, 0)
+        assertEquals(true, peakIsTomorrows(at(23, 19), at(24, 19)))
+        assertEquals(true, peakIsTomorrows(at(23, 19), at(24, 6)))
+        assertEquals(false, peakIsTomorrows(at(23, 9), at(23, 21)))
+        // The night ahead is nobody's tomorrow, but read inside a night the next one is.
+        assertEquals(false, peakIsTomorrows(at(23, 21), at(24, 2)))
+        assertEquals(true, peakIsTomorrows(at(24, 1), at(25, 1)))
     }
 
     @Test

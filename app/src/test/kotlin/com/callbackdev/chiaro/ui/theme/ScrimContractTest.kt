@@ -155,9 +155,10 @@ class ScrimContractTest {
 
     // ------------------------------------------- the scrim in the sky's colour, 9 nov 2026
 
-    /** [SkyPalette.scrimFor] over a stop, as the framebuffer composites it. */
+    /** The scrim under the text, [SkyPalette.footScrimFor], over a stop, as the framebuffer
+     * composites it. */
     private fun tinted(gradient: SkyGradient, stop: Color, a: Float = alpha): Color {
-        val veil = SkyPalette.scrimFor(gradient)
+        val veil = SkyPalette.footScrimFor(gradient)
         fun mix(f: Float, b: Float) = f * a + b * (1 - a)
         return Color(mix(veil.red, stop.red), mix(veil.green, stop.green), mix(veil.blue, stop.blue))
     }
@@ -213,6 +214,45 @@ class ScrimContractTest {
             // Under an overcast most of the hue is gone from the zenith, and from the scrim with it.
             val grey = SkyPalette.scrimFor(sky.gradient(50.0, 100))
             assertTrue(grey.blue - grey.red < (noon.blue - noon.red) * 0.6f)
+        }
+    }
+
+    /** The top band stands on the zenith and keeps [SkyPalette.scrimFor]: white over it there. */
+    @Test
+    fun `white survives the top band over the zenith too`() {
+        SkyPalette.entries.forEach { sky ->
+            var altitude = -90.0
+            while (altitude <= 90.0) {
+                val gradient = sky.gradient(altitude)
+                val veil = SkyPalette.scrimFor(gradient)
+                fun mix(f: Float, b: Float) = f * alpha + b * (1 - alpha)
+                val top = gradient.top
+                val c = contrast(Color.White, Color(mix(veil.red, top.red), mix(veil.green, top.green), mix(veil.blue, top.blue)))
+                assertTrue("at $altitude°: %.2f:1".format(c), c >= 4.5)
+                altitude += 0.5
+            }
+        }
+    }
+
+    /** Warm only where the low sky is (24 dic 2026): at the golden hour the foot is the sunset's
+     * red and not the zenith's blue over amber; by day, at dusk and at night it is [scrimFor]. */
+    @Test
+    fun `the foot of a sunset is warm, and no other hour's changes`() {
+        SkyPalette.entries.forEach { sky ->
+            listOf(4.0, 0.0).forEach { altitude ->
+                val foot = SkyPalette.footScrimFor(sky.gradient(altitude))
+                assertTrue("at $altitude°: $foot", foot.red > foot.blue && foot.red > foot.green)
+                // On the pixel under the clock times: redder than green by more than it was.
+                val gradient = sky.gradient(altitude)
+                val pixel = tinted(gradient, gradient.bottom)
+                val old = SkyPalette.scrimFor(gradient)
+                val before = (old.red - old.green) * alpha + (gradient.bottom.red - gradient.bottom.green) * (1 - alpha)
+                assertTrue("no olive at $altitude°: $pixel", pixel.red - pixel.green > before + 0.05f)
+            }
+            listOf(50.0, 12.0, 8.0, -6.0, -12.0, -40.0).forEach { altitude ->
+                val gradient = sky.gradient(altitude)
+                assertEquals("at $altitude°", SkyPalette.scrimFor(gradient), SkyPalette.footScrimFor(gradient))
+            }
         }
     }
 

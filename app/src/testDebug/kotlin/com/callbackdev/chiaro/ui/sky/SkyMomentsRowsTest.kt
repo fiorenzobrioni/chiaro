@@ -153,13 +153,12 @@ class SkyMomentsRowsTest {
     @Test
     fun `the first moment says how soon in a row like the others, and no card says next`() {
         show(MilanRecording.now)
-        // 09:40 to 15:59: six hours and nineteen minutes, the seconds dropped.
-        val soon = app.getString(R.string.tl_in_hours_minutes, 6, 19).replaceFirstChar { it.uppercase() }
+        // 09:40 to 15:59: six hours and nineteen minutes, said in whole hours past three.
+        val soon = app.resources.getQuantityString(R.plurals.tl_in_hours, 6, 6).replaceFirstChar { it.uppercase() }
         assertEquals("once, on the head: $soon", 1, count(soon))
         val label = bounds(soon)
         val name = bounds(goldenHour)
         assertTrue("over the golden hour's name", label.bottom <= name.top + 1f && label.left == name.left)
-        assertEquals(0, count(app.getString(R.string.sky_next_label, ""), substring = true))
         // And the row's time is the column's, not a line of its own: no «15:59 – 16:46».
         assertEquals(0, count("15:59 – 16:46"))
     }

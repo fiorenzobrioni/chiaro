@@ -59,6 +59,7 @@ import com.callbackdev.chiaro.ui.alerts.AlertsRoute
 import com.callbackdev.chiaro.ui.firstrun.FirstRunRoute
 import com.callbackdev.chiaro.ui.guide.GuideRoute
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
+import com.callbackdev.chiaro.ui.settings.CreditsRoute
 import com.callbackdev.chiaro.ui.settings.SettingsRoute
 import com.callbackdev.chiaro.ui.sky.SkyEventRoute
 import com.callbackdev.chiaro.ui.sky.SkyGuideIndexRoute
@@ -251,9 +252,11 @@ private fun MainScreens(requestedTab: ShellTab?, onRequestedTabHandled: () -> Un
         entry<SettingsKey> {
             SettingsRoute(
                 onBack = { nav.goBack() },
-                onOpenGuide = { nav.navigate(GuideKey) }
+                onOpenGuide = { nav.navigate(GuideKey) },
+                onOpenCredits = { nav.navigate(CreditsKey) }
             )
         }
+        entry<CreditsKey> { CreditsRoute(onBack = { nav.goBack() }) }
         // The guide has two doors (VISION §5.7); back returns through the one it entered,
         // because the door is simply the page under it on the stack.
         entry<GuideKey> {
@@ -365,10 +368,14 @@ private fun backwardTransition(reduced: Boolean): ContentTransform {
 /**
  * The bottom bar of VISION §5.1: Today, Sky and Alerts. Three since 14 ott 2026, when the
  * Journal left the app; every tab arrived with its screen, none ever shipped dead.
+ *
+ * On the paper and not on `surfaceContainer`, Material's default (24 dic 2026): that is the cards'
+ * own ground, and a card scrolling under the bar melted into it. The page's two edges are now one
+ * colour, the pinned place row's and this one's.
  */
 @Composable
 internal fun ChiaroBottomBar(selected: ShellTab, onSelect: (ShellTab) -> Unit) {
-    NavigationBar {
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
         TabItem(ShellTab.TODAY, selected, onSelect, ChiaroIcons.tabToday, R.string.tab_today)
         TabItem(ShellTab.SKY, selected, onSelect, ChiaroIcons.tabSky, R.string.tab_sky)
         TabItem(ShellTab.ALERTS, selected, onSelect, Icons.Outlined.Notifications, R.string.tab_alerts)

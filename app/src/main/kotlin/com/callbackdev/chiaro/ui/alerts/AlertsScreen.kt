@@ -56,7 +56,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -565,11 +564,6 @@ private fun AlertsContent(
                         hours = hoursRange(BulletinFrom, BulletinTo)
                             .takeIf { bulletinPossible(content.warnings) },
                         description = stringResource(R.string.warning_switch_desc),
-                        cadence = stringResource(
-                            R.string.warning_switch_when,
-                            AlertHours.clock(BulletinFrom, is24h, locale),
-                            AlertHours.clock(BulletinTo, is24h, locale)
-                        ),
                         checked = content.notifications.officialWarnings,
                         // Silenced when every channel it can post on is: the orange-and-red
                         // one, and the yellow one while the switch starts from yellow.
@@ -605,7 +599,6 @@ private fun AlertsContent(
                         iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
                         title = stringResource(R.string.awareness_switch_title),
                         description = stringResource(R.string.awareness_switch_desc),
-                        cadence = stringResource(R.string.awareness_switch_when),
                         checked = content.notifications.awarenessNotices,
                         muted = awarenessRowMuted(channels, muted),
                         onChange = { actions.setAwarenessNotices(it); if (it) somethingTurnedOn() }
@@ -644,7 +637,6 @@ private fun AlertsContent(
                         icon = ChiaroIcons.condition(ThunderstormCode),
                         title = stringResource(R.string.alert_severe_title),
                         description = stringResource(R.string.alert_severe_desc),
-                        cadence = stringResource(R.string.alert_severe_when),
                         checked = content.notifications.severeWeatherAlerts,
                         muted = rowMuted(muted, AlertKind.SEVERE, AlertKind.HEAT),
                         onChange = { actions.setSevereWeather(it); if (it) somethingTurnedOn() }
@@ -655,7 +647,6 @@ private fun AlertsContent(
                         icon = ChiaroIcons.precipitation,
                         title = stringResource(R.string.alert_precip_title),
                         description = stringResource(R.string.alert_precip_desc),
-                        cadence = stringResource(R.string.alert_precip_when),
                         checked = content.notifications.precipitationWarning,
                         muted = rowMuted(muted, AlertKind.PRECIPITATION),
                         onChange = { actions.setPrecipitationWarning(it); if (it) somethingTurnedOn() }
@@ -667,7 +658,6 @@ private fun AlertsContent(
                         title = stringResource(R.string.alert_summary_title),
                         hours = hoursRange(6, 12),
                         description = stringResource(R.string.alert_summary_desc),
-                        cadence = stringResource(R.string.alert_summary_when),
                         checked = content.notifications.dailySummary,
                         muted = rowMuted(muted, AlertKind.DAILY_SUMMARY),
                         onChange = { actions.setDailySummary(it); if (it) somethingTurnedOn() }
@@ -682,7 +672,6 @@ private fun AlertsContent(
                         title = stringResource(R.string.alert_evening_title),
                         hours = hoursRange(18, 23),
                         description = stringResource(R.string.alert_evening_desc),
-                        cadence = stringResource(R.string.alert_evening_when),
                         checked = content.notifications.eveningSummary,
                         muted = rowMuted(muted, AlertKind.EVENING_SUMMARY),
                         onChange = { actions.setEveningSummary(it); if (it) somethingTurnedOn() }
@@ -1015,18 +1004,23 @@ private fun WarningAnswer(
         is PlaceWarningState.Current -> {
             val warnings = state.warnings
             val issued = WarningText.issued(context, warnings.issuedAt, today, timeFmt)
-            val zone = WarningText.zoneLabel(context, warnings.zone)
+            // Who answers first, as the second voice under it says who it is (25 dic 2026). The zone is
+            // the issuer's own name for a piece of territory («Nodo Idraulico di Milano»), which at
+            // the head of the card was a title nobody outside the Protezione Civile could read.
+            val issuer = stringResource(R.string.warning_card_issuer)
+            val zone = stringResource(R.string.warning_card_zone, WarningText.zoneLabel(context, warnings.zone))
             if (warnings.maxLevel != WarningLevel.NONE) {
                 val palette = warnings.maxLevel.colors
                 val days = WarningText.days(context, warnings.peakDays.map { it.date }, today)
                     .replaceFirstChar { it.titlecase(locale) }
                 AnswerBlock(
                     mark = { Icon(painterResource(ChiaroIcons.warningMarkRes()), null, tint = palette.ink, modifier = Modifier.size(24.dp)) },
-                    label = zone,
+                    label = issuer,
                     answer = WarningText.sentence(context, warnings),
                     lines = listOf(
                         AnswerLine(days, MaterialTheme.typography.titleMedium),
-                        AnswerLine(stringResource(R.string.warning_banner_source, issued), MaterialTheme.typography.bodyMedium)
+                        AnswerLine(stringResource(R.string.warning_card_none_detail, issued), MaterialTheme.typography.bodyMedium),
+                        AnswerLine(zone, MaterialTheme.typography.bodySmall)
                     ),
                     ink = palette.ink,
                     labelInk = palette.ink,
@@ -1036,10 +1030,11 @@ private fun WarningAnswer(
             } else {
                 AnswerBlock(
                     mark = { Icon(Icons.Outlined.CheckCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp)) },
-                    label = zone,
+                    label = issuer,
                     answer = stringResource(R.string.warning_card_all_clear),
                     lines = listOf(
-                        AnswerLine(stringResource(R.string.warning_card_none_detail, issued), MaterialTheme.typography.bodyMedium)
+                        AnswerLine(stringResource(R.string.warning_card_none_detail, issued), MaterialTheme.typography.bodyMedium),
+                        AnswerLine(zone, MaterialTheme.typography.bodySmall)
                     ),
                     ink = MaterialTheme.colorScheme.onSurface,
                     labelInk = quiet,
@@ -1374,7 +1369,6 @@ private fun AlertRow(
     icon: ImageVector,
     title: String,
     description: String,
-    cadence: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
     hours: String? = null,
@@ -1402,13 +1396,16 @@ private fun AlertRow(
             contentDescription = null, // the title beside it says the word
             tint = iconTint,
             modifier = Modifier
+                // Beside the title it draws (25 dic 2026): centred on the row, it stood beside the
+                // fourth line of a description.
+                .align(Alignment.Top)
                 .size(RowIcon)
                 .alpha(if (checked && !muted) 1f else OffAlpha)
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(
-                text = stringResource(R.string.alerts_row_supporting, description, cadence),
+                text = description,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1446,8 +1443,6 @@ private fun alertWindows(
     bulletinPossible: Boolean
 ): List<AlertWindow> {
     val sky = com.callbackdev.chiaro.ui.theme.ChiaroTheme.sky
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val yellow = com.callbackdev.chiaro.ui.theme.ChiaroTheme.colors.warningYellow
     val quietTint = MaterialTheme.colorScheme.onSurfaceVariant
     val morning = stringResource(R.string.alert_summary_title)
     val bulletin = stringResource(R.string.alerts_window_bulletin)
@@ -1457,11 +1452,12 @@ private fun alertWindows(
             add(AlertWindow(6, 12, sky.gradient(35.0).mid, ChiaroIcons.sunrise, morning))
         }
         if (notifications.officialWarnings && bulletinPossible) {
-            // The yellow level's container on paper, its ink on a dark ground, where the
-            // container is an olive the track swallows (rendered).
+            // The afternoon's sky, as the other two are their hours' (25 dic 2026). It was the
+            // yellow level's own colour: a yellow bar under «Nessuna allerta», on the one page
+            // where that yellow is a grade.
             add(
                 AlertWindow(
-                    BulletinFrom, BulletinTo, if (dark) yellow.ink else yellow.container,
+                    BulletinFrom, BulletinTo, sky.gradient(8.0).mid,
                     ChiaroIcons.warning, bulletin, tint = quietTint, isBulletin = true
                 )
             )
@@ -1790,7 +1786,9 @@ private fun RuleCard(
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .clickable(onClick = onOpen)
             .heightIn(min = ListRow.MinHeight)
-            .padding(start = ListRow.Start, top = ListRow.Vertical, end = 12.dp, bottom = ListRow.Vertical)
+            // 16 at the end, as the ready-made rows above (25 dic 2026): at 12 the two groups'
+            // switches stood in two columns.
+            .padding(start = ListRow.Start, top = ListRow.Vertical, end = 16.dp, bottom = ListRow.Vertical)
     ) {
         // The drawing of what it watches, faded while it is off — as the ready-made
         // rows above do (design review, 23 set 2026) — and while the phone has silenced
@@ -1800,6 +1798,7 @@ private fun RuleCard(
             contentDescription = null, // the name beside it says what the rule is
             tint = Color.Unspecified,
             modifier = Modifier
+                .align(Alignment.Top)
                 .size(RowIcon)
                 .alpha(if (card.canRing && !muted) 1f else OffAlpha)
         )
@@ -1814,13 +1813,6 @@ private fun RuleCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             card.place?.let { RulePlaceLine(it) }
-            hours?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
             // Whether it holds now, with the number that decides (the Alerts review, point
             // 11, 14 ott 2026): until then the card said only «Non è ancora mai scattato», and
             // whether a rule was true meant opening it and pressing «Prova adesso».
@@ -1828,9 +1820,11 @@ private fun RuleCard(
                 ruleNow(res, preview, units, clock, currentLocale(), watchesSeveral(card.rule))
                     ?.let { RuleNowLine(it) }
             }
+            // Its hours and its last ring on one small line (25 dic 2026): two lines of the card said
+            // what is only looked up.
             Text(
-                text = fired,
-                style = MaterialTheme.typography.bodyMedium,
+                text = hours?.let { "$it · ${fired.replaceFirstChar { c -> c.lowercase(currentLocale()) }}" } ?: fired,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -1927,7 +1921,7 @@ internal fun ruleNow(
             } else {
                 val need = res.getString(needRes(failed.op), RuleText.value(res, failed, units))
                 if (named) {
-                    res.getString(R.string.rule_now_failed, word, name, reading, need)
+                    res.getString(R.string.rule_now_failed, word, name, reading, need, RuleText.verb(res, failed.variable))
                 } else {
                     res.getString(R.string.rule_now_failed_short, word, reading, need)
                 }
@@ -1942,8 +1936,8 @@ internal fun ruleNow(
     RulePreview.NoData -> null
 }
 
-/** What a threshold asks, as the words after «serve»: the pickers' «is at least» carries a
- * verb English cannot put after «it needs». */
+/** What a threshold asks, as the words after «serve»: the pickers' words, but «diverso da»
+ * where the sentence says «tutto tranne». */
 private fun needRes(op: RuleOp): Int = when (op) {
     RuleOp.GT -> R.string.rule_need_above
     RuleOp.GTE -> R.string.rule_need_at_least
@@ -2756,7 +2750,7 @@ private fun ConditionChips(
         )
         AssistChip(
             onClick = onOperator,
-            label = { Text(stringResource(RuleText.opRes(condition.op, boolean))) }
+            label = { Text(RuleText.operator(LocalContext.current.resources, condition.variable, condition.op)) }
         )
         AssistChip(
             onClick = onValue,

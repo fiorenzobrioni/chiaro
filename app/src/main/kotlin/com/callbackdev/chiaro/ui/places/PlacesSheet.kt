@@ -52,6 +52,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -63,7 +64,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.callbackdev.chiaro.ui.components.ChiaroSheet
+import com.callbackdev.chiaro.ui.components.SegmentGap
 import com.callbackdev.chiaro.ui.components.rowShapes
+import com.callbackdev.chiaro.ui.components.segmentShape
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.data.ActiveSource
 import com.callbackdev.chiaro.data.LocationSettings
@@ -236,7 +239,7 @@ fun PlacesSheet(
                     is SearchState.Results -> LazyColumn {
                         items(s.cities.size, key = { s.cities[it].id }) { i ->
                             val city = s.cities[i]
-                            ResultRow(city) {
+                            ResultRow(city, index = i, count = s.cities.size) {
                                 viewModel.choose(city)
                                 onDismiss()
                             }
@@ -318,10 +321,9 @@ private fun GpsRow(
                     onCheckedChange = { wanted -> if (wanted) onEnable() else onDisable() }
                 )
             },
-            colors = ListItemDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer
-            ),
+            colors = placeRowColors(),
             modifier = Modifier
+                .clip(segmentShape(0, 1))
                 .clickable(enabled = enabled, onClick = onSelect)
         )
         if (gpsState == GpsState.Acquiring) {
@@ -393,10 +395,11 @@ internal fun SavedAndRecents(
                     }
                 }
             }
-            recents.forEach { term ->
+            recents.forEachIndexed { index, term ->
                 item(key = "recent:$term") {
                     ListItem(
                         shapes = rowShapes(),
+                        colors = placeRowColors(),
                         leadingContent = {
                             Icon(Icons.Outlined.Search, contentDescription = null)
                         },
@@ -415,7 +418,7 @@ internal fun SavedAndRecents(
                                 )
                             }
                         },
-                        modifier = Modifier.clickable { onRecent(term) }
+                        modifier = Modifier.placeRow(index, recents.size).clickable { onRecent(term) }
                     )
                 }
             }
@@ -468,10 +471,11 @@ private fun SavedRow(
     val dismissState = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
     SwipeToDismissBox(
         state = dismissState,
-        modifier = modifier,
+        modifier = modifier.placeRow(index, lastIndex + 1),
         onDismiss = { onRemove() },
         backgroundContent = {
-            Box(
+            // Nothing behind a row at rest: the red would show as a hair round its corners.
+            if (dismissState.dismissDirection != SwipeToDismissBoxValue.Settled) Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.errorContainer),
@@ -488,6 +492,7 @@ private fun SavedRow(
     ) {
         ListItem(
             shapes = rowShapes(),
+            colors = placeRowColors(),
             content = { Text(place.city.name) },
             supportingContent = {
                 val where = listOfNotNull(place.city.region, place.city.country)
@@ -534,18 +539,33 @@ private fun SavedRow(
 }
 
 @Composable
-private fun ResultRow(city: City, onClick: () -> Unit) {
+private fun ResultRow(city: City, index: Int, count: Int, onClick: () -> Unit) {
     ListItem(
         shapes = rowShapes(),
+        colors = placeRowColors(),
         content = { Text(city.name) },
         supportingContent = {
             Text(listOfNotNull(city.region, city.country).joinToString(", "))
         },
         modifier = Modifier
             .fillMaxWidth()
+            .placeRow(index, count)
             .clickable(onClick = onClick)
     )
 }
+
+/**
+ * The sheet's rows are the segments of every other list (25 dic 2026): the group's corners, 2dp
+ * apart, on one ground. Until then they were square bands on Material's own ground for a row,
+ * `surface`, a white block on a tinted sheet, and the position's row was a third colour. One step
+ * over the pages' `surfaceContainer`, because the sheet under them is a step over the page.
+ */
+private fun Modifier.placeRow(index: Int, count: Int): Modifier =
+    padding(vertical = SegmentGap / 2).clip(segmentShape(index, count))
+
+@Composable
+private fun placeRowColors() =
+    ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
 
 @Composable
 private fun SectionLabel(text: String) {

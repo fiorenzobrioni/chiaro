@@ -86,7 +86,7 @@ internal fun ChiaroNavRail(selected: ShellTab, onSelect: (ShellTab) -> Unit, mod
     NavigationRail(
         modifier = modifier.statusBarsPadding().fillMaxHeight(),
         // The bottom bar's container, so the two dresses of the same control are one color.
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = MaterialTheme.colorScheme.surface,
         windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Bottom)
     ) {
         Spacer(Modifier.weight(1f))

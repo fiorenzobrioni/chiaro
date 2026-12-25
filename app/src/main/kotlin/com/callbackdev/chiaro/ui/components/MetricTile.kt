@@ -5,8 +5,6 @@ import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import com.callbackdev.chiaro.ui.theme.forText
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,10 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
@@ -35,8 +35,19 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.callbackdev.chiaro.ui.theme.GroupCorner
 import com.callbackdev.chiaro.ui.theme.LocalChiaroType
 
@@ -52,14 +63,13 @@ import com.callbackdev.chiaro.ui.theme.LocalChiaroType
  * the quantity's mark, the family's drawing in its own colours ([ChiaroIcons], 11 dic 2026),
  * and its label in the quiet ink — the value as a
  * **reading** (`ChiaroType.readingValue`, 24sp light tabular, the hero's voice at a tile's
- * scale) and its [track], the quantity's own scale anchored to the world; at the **foot** the
- * facts behind the value ([detail], [note]) and the [meaning], the consequence, quiet and
- * last. The foot is pushed to the tile's bottom, so the two tiles of a row, which share a
- * height, put their values on one line and their meanings on another, whatever each holds.
+ * scale) and its [track], the quantity's own scale anchored to the world; under it
+ * the **words**, since 24 dic 2026 the [meaning] first, the consequence, in the ink, then the
+ * facts behind the value ([detail], [note]), smaller and quiet. The two tiles of a row put
+ * their values on one line and start their meanings on another.
  *
  * [notable] is the one tile of the grid that says something today (`DetailsNotable`): it
- * stands on `secondaryContainer` and its meaning is set a step up, `bodyMedium` in the
- * container's ink. The emphasis carries no fact of its own — the meaning line already says,
+ * stands on `secondaryContainer` with the container's ink. The emphasis carries no fact of its own — the meaning line already says,
  * in words, why the tile matters — so nothing is said by colour alone (§10); TalkBack hears
  * «worth noting» with it.
  */
@@ -127,10 +137,9 @@ fun MetricTile(
                     color = quiet
                 )
             }
-            Text(
-                text = value,
-                style = LocalChiaroType.current.readingValue,
-                modifier = Modifier.padding(top = 8.dp)
+            Layout(
+                content = { Text(text = value, style = LocalChiaroType.current.readingValue) },
+                measurePolicy = ValueLine
             )
             }
             mark?.invoke()
@@ -138,15 +147,20 @@ fun MetricTile(
             track?.let {
                 QuantityTrack(scale = it, ground = ground, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
             }
-            Spacer(modifier = Modifier.weight(1f).heightIn(min = 8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                detail?.invoke()
-                note?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
-                Text(
-                    text = meaning,
-                    style = if (notable) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
-                    color = quiet
-                )
+            // What the number means for the reader first, in the ink, and the fact behind it under
+            // it, small and quiet (24 dic 2026): the other way round «Rugiada 5°» was louder than
+            // «Aria fredda e umida». Right under the scale and not at the tile's foot: the two
+            // tiles of a row start their sentences on one line, and the air a shorter one leaves
+            // is under its words, not between its number and what the number means.
+            Column(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.padding(top = 8.dp)
+            ) {
+                Text(text = meaning, style = MaterialTheme.typography.bodyMedium)
+                CompositionLocalProvider(LocalContentColor provides quiet) {
+                    detail?.invoke()
+                    note?.let { Text(text = it, style = MaterialTheme.typography.bodySmall) }
+                }
             }
         }
     }
@@ -162,6 +176,35 @@ fun MetricTile(
  * griglia dei dettagli»).
  */
 private val EyebrowIcon = 24.dp
+
+/**
+ * The value's line, placed by its baseline and not by its box (24 dic 2026): in Google Sans a value
+ * with letters («1015 hPa») came out a taller line than one of digits («94%»), and two values side
+ * by side stood 2dp apart, their tracks with them. The baseline stands 32sp under the eyebrow and
+ * the line ends 8sp under it: 8 of air and the 32sp line of `readingValue`.
+ *
+ * A policy of its own and not `paddingFromBaseline`: the grid asks for the row's intrinsic height,
+ * where a text has no baseline yet, and that modifier answers with the text's height on top of its
+ * own (24dp of air in every tile).
+ */
+private object ValueLine : MeasurePolicy {
+    private val Baseline = 32.sp
+    private val Foot = 8.sp
+
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        val text = measurables.single().measure(constraints.copy(minHeight = 0))
+        val first = text[FirstBaseline]
+        val top = (Baseline.roundToPx() - first).coerceAtLeast(0)
+        val height = top + text[LastBaseline] + Foot.roundToPx()
+        return layout(text.width, height) { text.place(0, top) }
+    }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+        measurables.single().maxIntrinsicHeight(width).coerceAtLeast(Baseline.roundToPx()) + Foot.roundToPx()
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+        maxIntrinsicHeight(measurables, width)
+}
 
 /**
  * A world scale for [QuantityTrack]: where the value sits on it, the ramp that paints
@@ -228,7 +271,8 @@ fun QuantityTrack(
             // color at rest. The gap is §9.2's surface gap between adjacent fills.
             val gapPx = TickGap.toPx()
             val step = (size.width - gapPx * (segments - 1)) / segments
-            val lit = (scale.fraction * segments).toInt().coerceIn(0, segments - 1)
+            // None lit at zero: the disc at the scale's start, as the UV's at 0.
+            val lit = if (scale.fraction <= 0f) -1 else (scale.fraction * segments).toInt().coerceIn(0, segments - 1)
             repeat(segments) { i ->
                 val left = i * (step + gapPx)
                 drawRoundRect(
@@ -238,7 +282,7 @@ fun QuantityTrack(
                     cornerRadius = radius
                 )
             }
-            val center = Offset(lit * (step + gapPx) + step / 2f, size.height / 2f)
+            val center = Offset(if (lit < 0) markerRadius else lit * (step + gapPx) + step / 2f, size.height / 2f)
             marker(center, markerRadius, at, gap, ring)
             return@Canvas
         }
@@ -335,23 +379,25 @@ fun euAirTrack(aqi: Int): TrackScale = TrackScale(
  * The day's rain (24 set 2026) as its five bands, in water's ramp: steps and not a line,
  * because millimetres are not linear to a reader — 2 and 10 are further apart in what
  * they ask of a day than 30 and 50 — and a linear track would put nine days out of ten
- * in its first twentieth. The bands are `WeatherText.rainBand`'s.
+ * in its first twentieth. The bands are `WeatherText.rainBand`'s; a day with [none] of it
+ * lights no step.
  */
 @Composable
 @ReadOnlyComposable
-fun rainTrack(band: Int, bands: Int): TrackScale = TrackScale(
-    fraction = (band + 0.5f) / bands,
+fun rainTrack(band: Int, bands: Int, none: Boolean = false): TrackScale = TrackScale(
+    fraction = if (none) 0f else (band + 0.5f) / bands,
     ramp = com.callbackdev.chiaro.ui.theme.ChiaroTheme.colors.rainRamp,
     segments = bands
 )
 
-/** Pollen's levels as steps, the level and those under it lit. */
+/** Pollen's levels as steps, the level and those under it lit; «none», the level 0, is no step and
+ * lights none (24 dic 2026), as a day with no rain. */
 @Composable
 @ReadOnlyComposable
 fun pollenTrack(level: Int, levels: Int): TrackScale = TrackScale(
-    fraction = (level + 0.5f) / levels,
+    fraction = if (level == 0) 0f else (level - 0.5f) / (levels - 1),
     ramp = com.callbackdev.chiaro.ui.theme.ChiaroTheme.colors.pollenRamp,
-    segments = levels
+    segments = levels - 1
 )
 
 /** Sea-level pressure on 980–1046 hPa, diverging from 1013 — the standard atmosphere,

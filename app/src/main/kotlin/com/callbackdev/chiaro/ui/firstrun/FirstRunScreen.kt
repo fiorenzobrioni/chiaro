@@ -19,16 +19,21 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -57,6 +62,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
@@ -66,13 +72,26 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.data.FirstRun
+import com.callbackdev.chiaro.data.PowerSaveState
 import com.callbackdev.chiaro.notifications.NotificationPermission
+import com.callbackdev.chiaro.ui.components.LocalAnimatedSky
+import com.callbackdev.chiaro.ui.components.Sky
+import com.callbackdev.chiaro.ui.components.SkyBand
+import com.callbackdev.chiaro.ui.components.SkyCanvas
+import com.callbackdev.chiaro.ui.components.SkyFall
+import com.callbackdev.chiaro.ui.components.SkySheet
 import com.callbackdev.chiaro.ui.components.rememberNotificationRequest
+import com.callbackdev.chiaro.ui.components.rememberSkyTransition
+import com.callbackdev.chiaro.ui.components.skyScene
 import com.callbackdev.chiaro.ui.places.GpsError
 import com.callbackdev.chiaro.ui.places.GpsState
 import com.callbackdev.chiaro.ui.places.PlacesSheet
 import com.callbackdev.chiaro.ui.places.PlacesViewModel
 import com.callbackdev.chiaro.ui.theme.ChiaroMotion
+import com.callbackdev.chiaro.ui.theme.ChiaroTheme
+import com.callbackdev.chiaro.ui.theme.SkyPalette
+import com.callbackdev.chiaro.ui.theme.skyInkShadow
+import com.callbackdev.chiaro.ui.today.StatusBarIcons
 import com.callbackdev.chiaro.ui.theme.balanced
 import com.callbackdev.chiaro.ui.theme.reducedMotion
 
@@ -173,6 +192,8 @@ fun FirstRunRoute(
         if (page == FirstRunPage.NOTIFICATIONS && NotificationPermission.allowed(context)) onNotificationsDone()
     }
 
+    // White icons in the status bar, over the run's sky.
+    StatusBarIcons(overCanvas = true)
     FirstRunScreen(
         page = page,
         place = PlaceAnswer(
@@ -198,14 +219,22 @@ fun FirstRunRoute(
 }
 
 /**
- * The frame every page shares (18 ott 2026; the welcome since 12 nov 2026): the page's words
- * centred in the room above the buttons, and the buttons at the bottom, where a thumb reaches
- * them. Only the words move: a page slides a sixth of the width and fades, as the app's pages
- * do, the other way when it goes back, and a fade alone under reduced motion; the buttons
- * change in place. No picture and no progress bar: the run is three pages, and a screen reader
- * hears where it stands on each heading. The way back is the system's, from the place to the
- * welcome; the notifications have none, because the place they follow is already answered and
- * its road back is the places sheet. On an open foldable the column keeps a phone's width.
+ * The frame every page shares (18 ott 2026; the welcome since 12 nov 2026): **the app's own sky**,
+ * with the page's heading on it, the words on the paper under it, and the buttons at the bottom,
+ * where a thumb reaches them.
+ *
+ * The sky since 25 dic 2026 (committente, who had chosen «no picture» on 12 nov): the first thing
+ * Chiaro shows is what it is. It is the canvas of Today with an example's sky, as in Settings'
+ * preview, because there is no place yet to have a sky of: the day for the welcome, the golden hour
+ * for the place, the evening for the alerts ([exampleSky]), each gliding into the next.
+ *
+ * Only the words move: a page slides a sixth of the width and fades, as the app's pages do, the
+ * other way when it goes back, and a fade alone under reduced motion; the buttons change in
+ * place. No progress bar: the run is three pages, and a screen reader hears where it stands on
+ * each heading. The way back is the system's, from the place to the welcome; the notifications
+ * have none, because the place they follow is already answered and its road back is the places
+ * sheet. Sky and words scroll together when the window or the type leaves them no room, and on
+ * an open foldable the words keep a phone's width under a sky as wide as the page.
  */
 @Composable
 fun FirstRunScreen(
@@ -218,27 +247,139 @@ fun FirstRunScreen(
     val reduced = reducedMotion()
     BackHandler(enabled = page == FirstRunPage.PLACE, onBack = actions.back)
     Surface(modifier = modifier.fillMaxSize().testTag(FirstRunTags.ROOT)) {
+        BoxWithConstraints {
+        val window = maxHeight
         Column(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+            modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            AnimatedContent(
-                targetState = page,
-                transitionSpec = { pageTransition(forward = targetState.ordinal > initialState.ordinal, reduced) },
-                label = "firstRun",
-                modifier = Modifier.weight(1f).fillMaxWidth()
-            ) { shown ->
-                PageColumn {
-                    when (shown) {
-                        FirstRunPage.WELCOME -> WelcomePage()
-                        FirstRunPage.PLACE -> PlacePage(place)
-                        FirstRunPage.NOTIFICATIONS -> NotificationsPage()
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                // A share of the window and not of this room, which each page's buttons leave
+                // different: the sky must not change height from a page to the next. Less only
+                // where large type gives the buttons most of the page.
+                val sky = minOf(window * SkyShare, maxHeight * SkyRoomShare).coerceIn(SkyMin, SkyMax)
+                Column(
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    RunSky(page, sky, reduced)
+                    AnimatedContent(
+                        targetState = page,
+                        transitionSpec = { pageTransition(forward = targetState.ordinal > initialState.ordinal, reduced) },
+                        label = "firstRun",
+                        modifier = Modifier.fillMaxWidth()
+                    ) { shown ->
+                        PageColumn {
+                            when (shown) {
+                                FirstRunPage.WELCOME -> WelcomePage()
+                                FirstRunPage.PLACE -> PlacePage(place)
+                                FirstRunPage.NOTIFICATIONS -> PageBody(R.string.first_run_notify_body)
+                            }
+                        }
                     }
                 }
             }
             BottomBar(page, place, notificationsSettingsOnly, actions)
         }
+        }
     }
+}
+
+/** The canvas at the head of the run, [height] tall or as tall as its heading needs. */
+@Composable
+private fun RunSky(page: FirstRunPage, height: Dp, reduced: Boolean) {
+    val palette = ChiaroTheme.sky
+    val (gradient, scene) = remember(page, palette) { exampleSky(page, palette) }
+    val context = LocalContext.current
+    val saving = remember(context) { PowerSaveState.of(context) }
+    val moving = LocalAnimatedSky.current && !reduced && !saving.isOn()
+    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val halo = skyInkShadow()
+    val sheet = SkySheet(MaterialTheme.colorScheme.surface)
+    SkyCanvas(
+        gradient = gradient,
+        minHeight = height,
+        sheet = sheet,
+        scene = scene,
+        moving = moving,
+        band = SkyBand(top = top + 8.dp, height = height * BodiesShare),
+        transition = rememberSkyTransition(gradient, scene, moving)
+    ) {
+        Column(
+            modifier = Modifier
+                .heightIn(min = height - sheet.lip)
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+            verticalArrangement = Arrangement.Bottom,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            AnimatedContent(
+                targetState = page,
+                transitionSpec = { pageTransition(forward = targetState.ordinal > initialState.ordinal, reduced) },
+                label = "firstRunHeading",
+                modifier = Modifier.widthIn(max = PageMaxWidth).fillMaxWidth()
+            ) { shown ->
+                // The words stand under the sun and the moon, whatever the type's size makes of them.
+                Column(modifier = Modifier.padding(start = PageMargin, end = PageMargin, top = height * BodiesShare, bottom = 20.dp)) {
+                    Text(
+                        text = stringResource(
+                            when (shown) {
+                                FirstRunPage.WELCOME -> R.string.first_run_title
+                                FirstRunPage.PLACE -> R.string.first_run_place_title
+                                FirstRunPage.NOTIFICATIONS -> R.string.first_run_notify_title
+                            }
+                        ),
+                        style = (if (shown == FirstRunPage.WELCOME) MaterialTheme.typography.displayMedium else MaterialTheme.typography.headlineLarge)
+                            .balanced().copy(shadow = halo),
+                        color = SkyPalette.Ink,
+                        modifier = Modifier.stepHeading(shown)
+                    )
+                    if (shown == FirstRunPage.WELCOME) {
+                        Text(
+                            text = stringResource(R.string.first_run_tagline),
+                            style = MaterialTheme.typography.titleMedium.balanced().copy(shadow = halo),
+                            color = SkyPalette.Ink,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** An example's sky for each page: a fair day, the golden hour, the evening with a young moon. */
+private fun exampleSky(page: FirstRunPage, palette: SkyPalette): Sky {
+    val sun = when (page) {
+        FirstRunPage.WELCOME -> 30.0
+        FirstRunPage.PLACE -> 3.0
+        FirstRunPage.NOTIFICATIONS -> -10.0
+    }
+    val cloud = when (page) {
+        FirstRunPage.WELCOME -> 30
+        FirstRunPage.PLACE -> 20
+        FirstRunPage.NOTIFICATIONS -> 10
+    }
+    val evening = page == FirstRunPage.NOTIFICATIONS
+    val gradient = palette.gradient(sunAltitudeDeg = sun, cloudPct = cloud)
+    return gradient to skyScene(
+        palette = palette,
+        gradient = gradient,
+        sunAltitudeDeg = sun,
+        sunAzimuthDeg = 215.0,
+        moonAltitudeDeg = if (evening) 28.0 else -30.0,
+        moonAzimuthDeg = 165.0,
+        moonIllumination = if (evening) 0.35 else 0.0,
+        moonLimbAngleDeg = 250.0,
+        southern = false,
+        cloudPct = cloud,
+        layers = null,
+        precipPct = 0,
+        fall = SkyFall.NONE,
+        fallMmPerHour = 0.0,
+        windKph = 8.0,
+        windFromDeg = 270
+    )
 }
 
 private fun pageTransition(forward: Boolean, reduced: Boolean): ContentTransform {
@@ -249,27 +390,23 @@ private fun pageTransition(forward: Boolean, reduced: Boolean): ContentTransform
         (fadeOut(tween(PageMillis)) + slideOutHorizontally(slide) { -it / shift })
 }
 
-/** The page's words, centred in the room above the buttons; a page taller than the room scrolls from its top. */
+/** The page's words, on the paper under the sky, as wide as a phone's at most. */
 @Composable
 private fun PageColumn(content: @Composable ColumnScope.() -> Unit) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val room = maxHeight
+    Box(
+        contentAlignment = Alignment.TopCenter,
+        modifier = Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+    ) {
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Column(
-                modifier = Modifier
-                    .heightIn(min = room)
-                    .widthIn(max = PageMaxWidth)
-                    .fillMaxWidth()
-                    .padding(horizontal = PageMargin, vertical = 24.dp)
-                    .testTag(FirstRunTags.PAGE),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-                content = content
-            )
-        }
+            modifier = Modifier
+                .widthIn(max = PageMaxWidth)
+                .fillMaxWidth()
+                .padding(horizontal = PageMargin, vertical = 12.dp)
+                .testTag(FirstRunTags.PAGE),
+            content = content
+        )
     }
 }
 
@@ -286,6 +423,7 @@ private fun BottomBar(
 ) {
     Column(
         modifier = Modifier
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
             .widthIn(max = PageMaxWidth)
             .fillMaxWidth()
             .padding(start = PageMargin, end = PageMargin, top = 8.dp, bottom = 16.dp),
@@ -338,24 +476,10 @@ private fun BottomBar(
     }
 }
 
-/** The name and its sentence, then three promises in words only: no picture (the reader has just touched the icon) and no badges. */
+/** Three promises, in words: the name and its sentence are on the sky over them. */
 @Composable
 private fun WelcomePage() {
-    Text(
-        text = stringResource(R.string.first_run_title),
-        style = MaterialTheme.typography.displaySmall.balanced(),
-        textAlign = TextAlign.Center,
-        modifier = Modifier.stepHeading(FirstRunPage.WELCOME)
-    )
-    Spacer(modifier = Modifier.height(8.dp))
-    Text(
-        text = stringResource(R.string.first_run_tagline),
-        style = MaterialTheme.typography.titleMedium.balanced(),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center
-    )
-    Spacer(modifier = Modifier.height(36.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Promise(R.string.first_run_reading_title, R.string.first_run_reading_body)
         Promise(R.string.first_run_sky_title, R.string.first_run_sky_body)
         Promise(R.string.first_run_free_title, R.string.first_run_free_body)
@@ -364,60 +488,31 @@ private fun WelcomePage() {
 
 @Composable
 private fun Promise(@StringRes title: Int, @StringRes body: Int) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(
-            text = stringResource(title),
-            style = MaterialTheme.typography.titleMedium.balanced(),
-            textAlign = TextAlign.Center
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.fillMaxWidth()) {
+        Text(text = stringResource(title), style = MaterialTheme.typography.titleMedium.balanced())
         Text(
             text = stringResource(body),
             style = MaterialTheme.typography.bodyMedium.balanced(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
 @Composable
 private fun PlacePage(place: PlaceAnswer) {
-    PageTitle(R.string.first_run_place_title, FirstRunPage.PLACE)
     PageBody(R.string.first_run_place_body)
     place.error?.let { error ->
         // A refusal is the reader's answer, not a failure: it is said in the page's quiet
         // ink, with the way on. A switched-off location or a fix that never came is a
         // fault, and keeps the error's.
         val refused = error == GpsError.PERMISSION
-        Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = stringResource(if (refused) R.string.first_run_location_refused else gpsErrorText(error)),
             style = MaterialTheme.typography.bodyMedium.balanced(),
             color = if (refused) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.testTag(FirstRunTags.LOCATION_ERROR)
+            modifier = Modifier.padding(top = 20.dp).testTag(FirstRunTags.LOCATION_ERROR)
         )
     }
-}
-
-@Composable
-private fun NotificationsPage() {
-    PageTitle(R.string.first_run_notify_title, FirstRunPage.NOTIFICATIONS)
-    PageBody(R.string.first_run_notify_body)
-}
-
-@Composable
-private fun PageTitle(@StringRes text: Int, page: FirstRunPage) {
-    Text(
-        text = stringResource(text),
-        style = MaterialTheme.typography.headlineMedium.balanced(),
-        textAlign = TextAlign.Center,
-        modifier = Modifier.stepHeading(page)
-    )
-    Spacer(modifier = Modifier.height(12.dp))
 }
 
 @Composable
@@ -425,8 +520,7 @@ private fun PageBody(@StringRes text: Int) {
     Text(
         text = stringResource(text),
         style = MaterialTheme.typography.bodyLarge.balanced(),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
 
@@ -437,6 +531,16 @@ private const val LOCATION = Manifest.permission.ACCESS_COARSE_LOCATION
 private val PageMargin = 24.dp
 private val PageMaxWidth = 640.dp
 private val ActionHeight = 52.dp
+
+/** The sky's share of the window, the most it takes of the room over the buttons, and its bounds:
+ * a phone on its side keeps some paper, a tablet is not all sky. */
+private const val SkyShare = 0.39f
+private const val SkyRoomShare = 0.6f
+private val SkyMin = 180.dp
+private val SkyMax = 340.dp
+
+/** How much of the sky, from its top, is the sun's and the moon's. */
+private const val BodiesShare = 0.4f
 
 /** The page transition's length, the app's own pages' (`ChiaroRoot`). */
 private const val PageMillis = 300

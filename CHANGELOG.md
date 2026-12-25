@@ -50,6 +50,40 @@ sections are a normal size and live here alone.
 - **The guide says what the app does today**: the widgets' chapter, what Chiaro sends, and seven facts
   about twilight, the blue and golden hours, the solstice and the white nights.
 
+- **The humidity tile no longer calls damp air dry.** On a cold day it read «Dry, crisp air» under a
+  humidity of 94%, in fog too. It now reads the humidity with the dew point.
+- **The peak of the chance of rain says when it is tomorrow's.** At 19:00, «peaking at 23% around
+  19:00» was the next day's hour and read as now.
+
+- **The rules read as sentences.** «When the temperature now is at least 12°» had no verb in Italian, and
+  the gusts «is» in English.
+- **A moonlit night no longer contradicts itself** on the Sky, where one line called the sky dark for
+  hours and the next said it never was.
+
+### Changed
+
+- **The first run opens on the sky.** The name and the first questions stand on Chiaro's own sky, from day
+  to evening, with fewer words under it.
+- **«Explore» can be seen**, a light pill on the night; and an event's page has the way to its night's sky,
+  which was a link under every row.
+- **Alerts and Settings say it shorter.** The switches in two lines (the guide keeps the rest), privacy in a
+  row that opens, the credits on a page of their own.
+- **The guide is half as long**, and a widget's settings say it in a line. The official warning's page says
+  who issued it and when under its title.
+- **One ground for every list.** The places and the Sky's catalog stood on patches of another colour, the
+  places with square corners; Settings' bar and the widgets' settings had colours of their own.
+- **Alerts says who answers.** The card opens with «Protezione Civile», with the zone small under the
+  answer; the bulletin's hours are no longer painted in the yellow of a yellow warning.
+- **Today, tidied.** The navigation bar takes the page's colour, so the cards no longer melt into it;
+  in the week every icon stands level with its day; in the details the values of a row share one
+  line. The day's next moment says «In 6 hours» and nothing more, as on the Sky; no rain is «0 mm»; the
+  sentence no longer repeats the high printed above it.
+- **In the details, what a number means comes before the number behind it.** «Cold, damp air» is now
+  the line you read, with the dew point small under it.
+- **The verdict stands under its moment's name**, on Today and on the Sky, without a pill around it:
+  the lists are shorter and the week is nearer.
+- **The golden hour keeps its colour to the foot of the sky**, where it used to turn olive.
+
 ## [2.1.0] - 2026-12-15
 
 **The whole night sky to explore, the Aeronautica Militare's levels in Italy, ground frost, and

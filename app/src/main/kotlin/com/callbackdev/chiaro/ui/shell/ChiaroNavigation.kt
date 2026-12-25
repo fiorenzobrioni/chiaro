@@ -36,6 +36,10 @@ data object AlertsKey : NavKey
 @Serializable
 data object SettingsKey : NavKey
 
+/** The credits, from the foot of Settings, over it. */
+@Serializable
+data object CreditsKey : NavKey
+
 /** The guide, from Settings or from Today's one-time card. It covers the bottom bar. */
 @Serializable
 data object GuideKey : NavKey

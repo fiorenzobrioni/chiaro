@@ -140,7 +140,7 @@ accounts and tracking, that works offline with the last data it managed to fetch
    around 17:00, clear after that" — built from the alert engine and the next hours. Numbers follow
    for the people who want them. On a day with nothing to warn about (since 12 ott 2026) the line says
    what a quiet day is still planned by: when the next rain is due and when it will be warmest —
-   "Next rain Sunday, high of 23° around 16:00", or "4° warmer than yesterday" when the history
+   "Next rain Sunday, warmest around 16:00" (the high is printed right above), or "4° warmer than yesterday" when the history
    has yesterday — never a filler. **The day's peak divides it** (committente, 9 Dec 2026): until
    the warmest hour, and never before midday, the line is about today, past both about tonight
    and tomorrow. A frost of the
@@ -148,7 +148,7 @@ accounts and tracking, that works offline with the last data it managed to fetch
    2026 without the low's hour, which a day ahead is right within one hour a time in four in the
    Po valley), never at breakfast 21 hours early; tomorrow's umbrella and heat wait for the peak as
    well. A quiet morning whose sky still turns says how, without the stretch the hero already
-   shows: "Mostly clear from the afternoon, high of 8° around 13:00"; a widget, which prints no
+   shows: "Mostly clear from the afternoon, warmest around 13:00"; a widget, which prints no
    word for the sky, says it first: "Cloudy, mostly clear from the afternoon". A morning whose
    ground is frozen under an air above zero opens with that (10 Dec 2026): "Ground frost this
    morning, mostly clear from the afternoon", and a morning whose air freezes too with "Frost this
@@ -496,8 +496,7 @@ The differentiator with the most engineering already behind it.
 - **The moments ahead**: a list of the reader's subscribed events (sunrise, golden hour, sunset,
   dark window, moon by default — four to five, never the full catalog), each **a row of Today's
   agenda** (Fase 16.2, 10 nov 2026): the hour at the row's start, a moment's end under its start,
-  the name, a bell for a reminder at the row's end, the verdict chip with its evidence on a line
-  below. Until then the next moment had a card of its own and the others a row with the hour at its
+  the name with the verdict and its evidence under it, a bell for a reminder at the row's end. Until then the next moment had a card of its own and the others a row with the hour at its
   end: two drawings here of what Today drew a third way. The list is an agenda, not a log: a moment
   that is over is replaced by its next occurrence under the day it falls on ("Tomorrow"), a window
   in progress says "Now" and how much of it is left, the first one says how soon it comes, and the
@@ -752,15 +751,19 @@ justifies an absence** — the chapter on why there is no radar map was cut on t
 (4th device pass): a guide is where a product says what it does, and the useful half of that chapter,
 where the answer to "is it about to rain?" actually lives, belongs in the tour of Today.
 
+**Since 25 dic 2026 it is half as long** (committente): 5 400 words became 2 600, and no paragraph is
+over 120 (the Sky's «Stanotte» was 522). What left is what the screens say by themselves, and every
+how-to the first rule had let in. What stays is what no screen can say: what a verdict is about, what
+a model cannot know, where a number comes from, what each voice on the dangers is and is not.
+
 ### 5.8 First run
 
 **Three pages since 12 nov 2026: what Chiaro is, the place, the notifications.** The run used to
 open on the question, the name and its sentence over «Usa la mia posizione», with nothing between
 the icon and a permission to say what the app does. The welcome says it, and asks nothing: the
-name, its sentence, and three promises in words, each true of the app as it is: a sentence before
-the numbers (Today), the moments of the sky with a verdict on whether you will see them, and the
-night sky to explore (Sky), free with no account (no ads, no tracking, the weather from
-Open-Meteo, the sky computed on the phone). The alerts are not a promise of the welcome because
+name and its sentence on the app's own sky, and three promises in words, each true of the app as it
+is: a sentence before the numbers (Today), the moments of the sky with a verdict on whether you will
+see them (Sky), free with no account (no ads, no tracking). The alerts are not a promise of the welcome because
 they have a page of their own, two pages on. «Iniziamo» moves on. It is not stored: a run
 reopened after the process died starts from it again, and costs a tap.
 
@@ -794,14 +797,19 @@ the phone has silenced the same way (Avvisi since 15.3, the Sky's reminders sinc
 2026): the card's second voice names the channel and opens its page.
 
 **The frame** (18 ott 2026, the family's onboarding review; the welcome and the motion, 12 nov
-2026). Every page is one frame: the words centered in the room above the buttons, and the
-buttons at the bottom, where a thumb reaches them (they sat under the words, so they moved with
+2026). **Since 25 dic 2026 the frame opens on the sky** (committente, who had asked for no picture on 12 nov):
+Today's canvas with the page's heading on it, the day for the welcome, the golden hour for the place,
+the evening for the alerts, each gliding into the next. It is an example's sky, as Settings' preview
+is, because there is no place yet to have one of; and the first thing the app shows is what it is.
+The words stand on the paper under it, at the start of the line, and are fewer. Until then every
+page was words centered in the room above the buttons on an empty ground. The
+buttons are at the bottom, where a thumb reaches them (they sat under the words, so they moved with
 the length of the text, and were 40 dp tall; they are 52): the wide one that moves on, the line
 under it in `bodySmall` saying what it does with what it asks for, a real alternative outlined,
-and «Più tardi» in text alone. The type is the family's: the name `displaySmall` over its
+and «Più tardi» in text alone. The type is the family's: the name `displayMedium` over its
 sentence in `titleMedium`, a promise `titleMedium` over `bodyMedium`, a step's title
-`headlineMedium` over `bodyLarge`; every line of it balanced (`LineBreak.Heading`), so a short
-centred text never ends on a word alone. No picture, no progress bar: the run is three pages,
+`headlineLarge` over `bodyLarge`; every line of it balanced (`LineBreak.Heading`), so a short
+text never ends on a word alone. No progress bar: the run is three pages,
 and a screen reader hears «Passaggio 1 di 3» on the heading. The heading is the name alone, not
 the launcher's label (a debug build read «Chiaro (dev)»). A location refused for good turns «Usa
 la mia posizione» into «Apri le impostazioni», where the request would otherwise come back
