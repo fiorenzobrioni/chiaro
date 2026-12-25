@@ -4619,7 +4619,9 @@ headers, with the privacy note as a paragraph among eleven credits. Now:
   grouping of the Sky and of Alerts, so the screens of switches and values look like one app.
   Until then each group sat on one `surfaceContainerLow` ground with hairlines, the Alerts
   screen's grouping of 23 set. The guide card and the appearance preview stand
-  alone, at the Sky's card corner, 28 dp. A credit whose tap leaves the app carries a chevron; a fact with nothing to
+  alone, at the Sky's card corner, 28 dp. A row whose tap leaves the app (a credit, the code, the
+  system's language page) carries an arrow up and out, `ic_outward`, and one that opens a page of Chiaro's a
+  chevron (25 dic 2026; both were the chevron); a fact with nothing to
   change (version, developer, copyright) carries none.
 - **Privacy is a row, the credits a page, and about three rows** (25 dic 2026, committente). The
   privacy note stood open on the amber container, thirteen lines on the loudest ground of the page, and
@@ -4627,6 +4629,9 @@ headers, with the privacy note as a paragraph among eleven credits. Now:
   account. «Informazioni» is the version with who wrote it, the code with its license, and «Dati e
   riconoscimenti», which opens a page of its own (`CreditsScreen`) with the six credits, each still
   the way to its source, as their licenses ask. They were eleven rows, with the GPL named twice.
+- **The guide's chapters** (25 dic 2026) are cards on `surfaceContainerLow` at the card corner, 28 dp, 8 dp
+  apart: the glyph at 24 dp in `primary`, the title at `titleMedium`, a chevron that turns, 60 dp at least.
+  The ground is one step under the segments', so the samples inside (tiles, a moment's row) keep theirs.
 - **The appearance previews itself**: above the appearance group, a slice of the canvas in the
   reader's palette at the golden hour (3°, where the two palettes differ most) with a
   temperature in their typeface and a condition in their icon set, and under it a verdict chip,
@@ -4647,7 +4652,7 @@ headers, with the privacy note as a paragraph among eleven credits. Now:
 - **The order is the family's** (review of 30 ott 2026, against Passo's and Tempo's pages): what
   the app does first (units, updates, the sky's reminders, a «Widget» group of two facts), then
   the appearance, then language, privacy, about, credits. A row that leaves the app
-  (the language row included) carries the chevron; the top bar keeps the
+  (the language row included) carries the arrow up and out (25 dic 2026; the chevron until then); the top bar keeps the
   page's colour as the list scrolls (25 dic 2026: it tinted, as on the sisters' pages, and the tint
   was the rows' own ground, which melted into it as they did into the bottom bar). What the family does not share is the
   grouping itself: Chiaro's segments against their one ground with hairlines (DESIGN §8.8). Kept

@@ -952,8 +952,9 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   schermate: il secondo passaggio», 25 dic 2026): il primo avvio su un'installazione nuova, con il cielo
   che passa da una pagina all'altra, le icone della barra di stato e il testo al massimo; «Guarda il cielo»
   dalla pagina di un evento, e il ritorno.
-- [ ] **La guida, da rileggere sul telefono** (ultima sezione, 25 dic 2026): dimezzata, il committente la
-  legge una volta per intero e dice se manca qualcosa che cercava.
+- [ ] **La guida, da rileggere sul telefono** («I testi lunghi e i quattro fogli mai visti» e «La guida a
+  capitoli», 25 dic 2026): dimezzata e a capitoli, il committente la legge una volta per intero e dice se manca
+  qualcosa che cercava; con TalkBack, un capitolo si apre e si chiude.
 
 ### Da decidere: se e quando
 
@@ -1501,3 +1502,20 @@ di traverso; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate 
   e la licenza restano in fondo (decisione dell'11 set 2026).
 
 Nessuna richiesta in più: 9.1 chiamate a fetch.
+
+## La guida a capitoli e la freccia verso l'esterno (committente, 25 dic 2026)
+
+**La richiesta**: allineare Chiaro a quello che si è fatto lo stesso giorno in Passo, Saldo e Tempo, dove i
+capitoli chiusi e la freccia esistevano già (in Tempo dal 24 dic).
+
+- **La guida si apre sulla mappa delle tre schermate e su sette titoli chiusi**; un tocco apre un capitolo e
+  lascia gli altri come sono. TalkBack sente un titolo, se è aperto, e l'azione per cambiarlo. I testi non
+  cambiano. È uno stato della pagina (`rememberSaveable`): tornando dalla guida agli eventi il capitolo è
+  ancora aperto.
+- **In Impostazioni una freccia in alto a destra** (`ic_outward`, disegnata qui: l'app non porta
+  `material-icons-extended`) segna le righe che escono da Chiaro: la lingua, il codice, i crediti. La freccia
+  semplice resta a «Dati e riconoscimenti», che apre una pagina dell'app.
+
+**Verificato**: `GuideScreenTest`, nuovo (i titoli chiusi, un capitolo che si apre e si chiude, le due fonti
+del capitolo Avvisi); le pagine guardate nei due temi e al 180% di testo; la suite intera e il lint. Nessuna
+richiesta in più: 9.1 chiamate a fetch.

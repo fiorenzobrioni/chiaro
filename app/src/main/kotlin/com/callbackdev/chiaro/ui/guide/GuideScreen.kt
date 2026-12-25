@@ -30,6 +30,28 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.callbackdev.chiaro.ui.theme.CardCorner
+import com.callbackdev.chiaro.ui.theme.ChiaroMotion
+import com.callbackdev.chiaro.ui.theme.reducedMotion
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -126,200 +148,208 @@ private fun GuideContent(onOpenSkyGuide: () -> Unit, modifier: Modifier = Modifi
         modifier = modifier
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Paragraph(stringResource(R.string.guide_intro))
 
         // The map first: three glyphs a reader can recognize at the bottom of the app,
         // so every chapter below is already placed before it starts.
-        Chapter(icon = null, text = stringResource(R.string.guide_map_title))
+        MapTitle(R.string.guide_map_title)
         TabMap()
         Paragraph(stringResource(R.string.guide_map_note))
 
-        Chapter(ChiaroIcons.tabToday, stringResource(R.string.guide_today_title))
-        Paragraph(stringResource(R.string.guide_today_p1))
-        Feature(
-            stringResource(R.string.guide_today_ribbon_title),
-            stringResource(R.string.guide_today_ribbon_body)
-        )
-        Feature(
-            stringResource(R.string.guide_today_headline_title),
-            stringResource(R.string.guide_today_headline_body)
-        )
-        Feature(
-            stringResource(R.string.guide_today_rain_title),
-            stringResource(R.string.guide_today_rain_body)
-        )
-        // The quarters (17 ott 2026): where they are read and what the card says.
-        Feature(
-            stringResource(R.string.guide_today_nowcast_title),
-            stringResource(R.string.guide_today_nowcast_body)
-        )
-        Feature(
-            stringResource(R.string.guide_today_fresh_title),
-            stringResource(R.string.guide_today_fresh_body)
-        )
-        FreshnessSample()
-        Caption(stringResource(R.string.guide_today_fresh_caption))
-        Feature(
-            stringResource(R.string.guide_today_hours_title),
-            stringResource(R.string.guide_today_hours_body)
-        )
-        Feature(
-            stringResource(R.string.guide_today_rest_title),
-            stringResource(R.string.guide_today_rest_body)
-        )
-        Feature(
-            stringResource(R.string.guide_today_week_title),
-            stringResource(R.string.guide_today_week_body)
-        )
-        WeekSample()
-        Caption(stringResource(R.string.guide_today_week_caption))
-        Feature(
-            stringResource(R.string.guide_today_details_title),
-            stringResource(R.string.guide_today_details_body)
-        )
-        MetricSample()
-        Caption(stringResource(R.string.guide_today_details_caption))
-        Feature(
-            stringResource(R.string.guide_today_places_title),
-            stringResource(R.string.guide_today_places_body)
-        )
-
-        Chapter(ChiaroIcons.tabSky, stringResource(R.string.guide_sky_title))
-        Paragraph(stringResource(R.string.guide_sky_p1))
-        Feature(
-            stringResource(R.string.guide_sky_tonight_title),
-            stringResource(R.string.guide_sky_tonight_body)
-        )
-        Paragraph(stringResource(R.string.guide_verdicts_p1))
-        VerdictSampler()
-        Caption(stringResource(R.string.guide_verdicts_caption))
-        Paragraph(stringResource(R.string.guide_verdicts_p2))
-        // The whole sky is three things a reader does, each under its own name (Fase 16.11):
-        // as one paragraph under «Tonight» they were nine hundred words nobody could find
-        // a switch in.
-        Feature(
-            stringResource(R.string.guide_sky_explore_title),
-            stringResource(R.string.guide_sky_explore_body)
-        )
-        Feature(
-            stringResource(R.string.guide_sky_thing_title),
-            stringResource(R.string.guide_sky_thing_body)
-        )
-        Feature(
-            stringResource(R.string.guide_sky_sights_title),
-            stringResource(R.string.guide_sky_sights_body)
-        )
-        Feature(
-            stringResource(R.string.guide_sky_moments_title),
-            stringResource(R.string.guide_sky_moments_body)
-        )
-        MomentSample()
-        Caption(stringResource(R.string.guide_sky_moment_caption))
-        // Fase 28 put a glyph on nine rows and a bearing under them, and a reader meets
-        // the camera on a fresh install — the evening golden hour is a default line.
-        // A mark nobody explained is a mark nobody trusts.
-        Feature(
-            stringResource(R.string.guide_sky_camera_title),
-            stringResource(R.string.guide_sky_camera_body)
-        )
-        Feature(
-            stringResource(R.string.guide_sky_bell_title),
-            stringResource(R.string.guide_sky_bell_body)
-        )
-        Feature(
-            stringResource(R.string.guide_sky_events_title),
-            stringResource(R.string.guide_sky_events_body)
-        )
-        Feature(
-            stringResource(R.string.guide_sky_catalog_title),
-            stringResource(R.string.guide_sky_catalog_body)
-        )
-        TextButton(onClick = onOpenSkyGuide) {
-            Text(stringResource(R.string.guide_sky_events_action))
+        Spacer(Modifier.height(8.dp))
+        Chapter(ChiaroIcons.tabToday, R.string.guide_today_title) {
+            Paragraph(stringResource(R.string.guide_today_p1))
+            Feature(
+                stringResource(R.string.guide_today_ribbon_title),
+                stringResource(R.string.guide_today_ribbon_body)
+            )
+            Feature(
+                stringResource(R.string.guide_today_headline_title),
+                stringResource(R.string.guide_today_headline_body)
+            )
+            Feature(
+                stringResource(R.string.guide_today_rain_title),
+                stringResource(R.string.guide_today_rain_body)
+            )
+            // The quarters (17 ott 2026): where they are read and what the card says.
+            Feature(
+                stringResource(R.string.guide_today_nowcast_title),
+                stringResource(R.string.guide_today_nowcast_body)
+            )
+            Feature(
+                stringResource(R.string.guide_today_fresh_title),
+                stringResource(R.string.guide_today_fresh_body)
+            )
+            FreshnessSample()
+            Caption(stringResource(R.string.guide_today_fresh_caption))
+            Feature(
+                stringResource(R.string.guide_today_hours_title),
+                stringResource(R.string.guide_today_hours_body)
+            )
+            Feature(
+                stringResource(R.string.guide_today_rest_title),
+                stringResource(R.string.guide_today_rest_body)
+            )
+            Feature(
+                stringResource(R.string.guide_today_week_title),
+                stringResource(R.string.guide_today_week_body)
+            )
+            WeekSample()
+            Caption(stringResource(R.string.guide_today_week_caption))
+            Feature(
+                stringResource(R.string.guide_today_details_title),
+                stringResource(R.string.guide_today_details_body)
+            )
+            MetricSample()
+            Caption(stringResource(R.string.guide_today_details_caption))
+            Feature(
+                stringResource(R.string.guide_today_places_title),
+                stringResource(R.string.guide_today_places_body)
+            )
         }
 
-        Chapter(Icons.Outlined.Notifications, stringResource(R.string.guide_alerts_title))
-        Paragraph(stringResource(R.string.guide_alerts_p1))
-        Feature(
-            stringResource(R.string.guide_alerts_ready_title),
-            // The summaries' hours and the bulletin's, as the phone's clock says them (12 nov
-            // 2026): the page of Alerts follows the clock, and its chapter said «between 18
-            // and 23» to a reader whose phone says 6 PM.
-            stringResource(
-                R.string.guide_alerts_ready_body,
-                AlertHours.label(6, is24h, locale), AlertHours.label(12, is24h, locale),
-                AlertHours.label(18, is24h, locale), AlertHours.label(23, is24h, locale)
+        Chapter(ChiaroIcons.tabSky, R.string.guide_sky_title) {
+            Paragraph(stringResource(R.string.guide_sky_p1))
+            Feature(
+                stringResource(R.string.guide_sky_tonight_title),
+                stringResource(R.string.guide_sky_tonight_body)
             )
-        )
-        Feature(
-            stringResource(R.string.guide_alerts_yours_title),
-            stringResource(R.string.guide_alerts_yours_body)
-        )
-        Feature(
-            stringResource(R.string.guide_alerts_preview_title),
-            stringResource(R.string.guide_alerts_preview_body)
-        )
-        Feature(
-            stringResource(R.string.guide_alerts_message_title),
-            stringResource(R.string.guide_alerts_message_body)
-        )
-        Feature(
-            stringResource(R.string.guide_alerts_battery_title),
-            stringResource(R.string.guide_alerts_battery_body)
-        )
-        // Fase 11: what an official warning is, who issues it and when it arrives. The
-        // attribution is not decoration — CC BY 4.0 requires it, and it is also the only
-        // place a reader learns where the warning came from.
-        Feature(
-            stringResource(R.string.guide_alerts_official_title),
-            stringResource(R.string.guide_alerts_official_body, AlertHours.clock(16, is24h, locale))
-        )
-        Caption(stringResource(R.string.guide_alerts_official_credit))
-        // The second voice (Fase 20): what it is, what it is not, and its own attribution.
-        Feature(
-            stringResource(R.string.guide_alerts_awareness_title),
-            stringResource(R.string.guide_alerts_awareness_body)
-        )
-        Caption(stringResource(R.string.guide_alerts_awareness_credit))
+            Paragraph(stringResource(R.string.guide_verdicts_p1))
+            VerdictSampler()
+            Caption(stringResource(R.string.guide_verdicts_caption))
+            Paragraph(stringResource(R.string.guide_verdicts_p2))
+            // The whole sky is three things a reader does, each under its own name (Fase 16.11):
+            // as one paragraph under «Tonight» they were nine hundred words nobody could find
+            // a switch in.
+            Feature(
+                stringResource(R.string.guide_sky_explore_title),
+                stringResource(R.string.guide_sky_explore_body)
+            )
+            Feature(
+                stringResource(R.string.guide_sky_thing_title),
+                stringResource(R.string.guide_sky_thing_body)
+            )
+            Feature(
+                stringResource(R.string.guide_sky_sights_title),
+                stringResource(R.string.guide_sky_sights_body)
+            )
+            Feature(
+                stringResource(R.string.guide_sky_moments_title),
+                stringResource(R.string.guide_sky_moments_body)
+            )
+            MomentSample()
+            Caption(stringResource(R.string.guide_sky_moment_caption))
+            // Fase 28 put a glyph on nine rows and a bearing under them, and a reader meets
+            // the camera on a fresh install — the evening golden hour is a default line.
+            // A mark nobody explained is a mark nobody trusts.
+            Feature(
+                stringResource(R.string.guide_sky_camera_title),
+                stringResource(R.string.guide_sky_camera_body)
+            )
+            Feature(
+                stringResource(R.string.guide_sky_bell_title),
+                stringResource(R.string.guide_sky_bell_body)
+            )
+            Feature(
+                stringResource(R.string.guide_sky_events_title),
+                stringResource(R.string.guide_sky_events_body)
+            )
+            Feature(
+                stringResource(R.string.guide_sky_catalog_title),
+                stringResource(R.string.guide_sky_catalog_body)
+            )
+            TextButton(onClick = onOpenSkyGuide) {
+                Text(stringResource(R.string.guide_sky_events_action))
+            }
+        }
 
-        Chapter(Icons.Outlined.LocationOn, stringResource(R.string.guide_places_title))
-        Paragraph(stringResource(R.string.guide_places_p1))
-        Feature(
-            stringResource(R.string.guide_places_search_title),
-            stringResource(R.string.guide_places_search_body)
-        )
-        Feature(
-            stringResource(R.string.guide_places_gps_title),
-            stringResource(R.string.guide_places_gps_body)
-        )
-        Feature(
-            stringResource(R.string.guide_places_order_title),
-            stringResource(R.string.guide_places_order_body)
-        )
+        Chapter(Icons.Outlined.Notifications, R.string.guide_alerts_title) {
+            Paragraph(stringResource(R.string.guide_alerts_p1))
+            Feature(
+                stringResource(R.string.guide_alerts_ready_title),
+                // The summaries' hours and the bulletin's, as the phone's clock says them (12 nov
+                // 2026): the page of Alerts follows the clock, and its chapter said «between 18
+                // and 23» to a reader whose phone says 6 PM.
+                stringResource(
+                    R.string.guide_alerts_ready_body,
+                    AlertHours.label(6, is24h, locale), AlertHours.label(12, is24h, locale),
+                    AlertHours.label(18, is24h, locale), AlertHours.label(23, is24h, locale)
+                )
+            )
+            Feature(
+                stringResource(R.string.guide_alerts_yours_title),
+                stringResource(R.string.guide_alerts_yours_body)
+            )
+            Feature(
+                stringResource(R.string.guide_alerts_preview_title),
+                stringResource(R.string.guide_alerts_preview_body)
+            )
+            Feature(
+                stringResource(R.string.guide_alerts_message_title),
+                stringResource(R.string.guide_alerts_message_body)
+            )
+            Feature(
+                stringResource(R.string.guide_alerts_battery_title),
+                stringResource(R.string.guide_alerts_battery_body)
+            )
+            // Fase 11: what an official warning is, who issues it and when it arrives. The
+            // attribution is not decoration — CC BY 4.0 requires it, and it is also the only
+            // place a reader learns where the warning came from.
+            Feature(
+                stringResource(R.string.guide_alerts_official_title),
+                stringResource(R.string.guide_alerts_official_body, AlertHours.clock(16, is24h, locale))
+            )
+            Caption(stringResource(R.string.guide_alerts_official_credit))
+            // The second voice (Fase 20): what it is, what it is not, and its own attribution.
+            Feature(
+                stringResource(R.string.guide_alerts_awareness_title),
+                stringResource(R.string.guide_alerts_awareness_body)
+            )
+            Caption(stringResource(R.string.guide_alerts_awareness_credit))
+        }
 
-        Chapter(Icons.Outlined.Home, stringResource(R.string.guide_widgets_title))
-        Feature(
-            stringResource(R.string.guide_widgets_all_title),
-            stringResource(R.string.guide_widgets_all_body)
-        )
-        Feature(
-            stringResource(R.string.guide_widgets_config_title),
-            stringResource(R.string.guide_widgets_config_body)
-        )
-        Feature(
-            stringResource(R.string.guide_widgets_honest_title),
-            stringResource(R.string.guide_widgets_honest_body)
-        )
+        Chapter(Icons.Outlined.LocationOn, R.string.guide_places_title) {
+            Paragraph(stringResource(R.string.guide_places_p1))
+            Feature(
+                stringResource(R.string.guide_places_search_title),
+                stringResource(R.string.guide_places_search_body)
+            )
+            Feature(
+                stringResource(R.string.guide_places_gps_title),
+                stringResource(R.string.guide_places_gps_body)
+            )
+            Feature(
+                stringResource(R.string.guide_places_order_title),
+                stringResource(R.string.guide_places_order_body)
+            )
+        }
 
-        Chapter(Icons.Outlined.Settings, stringResource(R.string.guide_settings_title))
-        Paragraph(stringResource(R.string.guide_settings_body))
+        Chapter(Icons.Outlined.Home, R.string.guide_widgets_title) {
+            Feature(
+                stringResource(R.string.guide_widgets_all_title),
+                stringResource(R.string.guide_widgets_all_body)
+            )
+            Feature(
+                stringResource(R.string.guide_widgets_config_title),
+                stringResource(R.string.guide_widgets_config_body)
+            )
+            Feature(
+                stringResource(R.string.guide_widgets_honest_title),
+                stringResource(R.string.guide_widgets_honest_body)
+            )
+        }
 
-        Chapter(ChiaroIcons.cloud, stringResource(R.string.guide_data_title))
-        Paragraph(stringResource(R.string.guide_data_p1))
-        Paragraph(stringResource(R.string.guide_data_p2))
-        Paragraph(stringResource(R.string.guide_data_p3))
+        Chapter(Icons.Outlined.Settings, R.string.guide_settings_title) {
+            Paragraph(stringResource(R.string.guide_settings_body))
+        }
+
+        Chapter(ChiaroIcons.cloud, R.string.guide_data_title) {
+            Paragraph(stringResource(R.string.guide_data_p1))
+            Paragraph(stringResource(R.string.guide_data_p2))
+            Paragraph(stringResource(R.string.guide_data_p3))
+        }
     }
 }
 
@@ -327,22 +357,65 @@ private fun GuideContent(onOpenSkyGuide: () -> Unit, modifier: Modifier = Modifi
 // The prose kit
 // ---------------------------------------------------------------------------------
 
+/** The map's title: always open, it places the chapters under it. */
 @Composable
-private fun Chapter(icon: ImageVector?, text: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.padding(top = 20.dp)
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null, // decoration: the title right here says it all
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(28.dp)
-            )
+private fun MapTitle(@StringRes text: Int) {
+    Text(stringResource(text), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
+}
+
+/**
+ * A chapter: its title, which a tap opens and closes, and under it, while open, what it says
+ * (25 dic 2026, the committente). The guide was one scroll of thirty screens, and an answer was
+ * found by scrolling past the others. Several may be open at a time, so opening one never moves
+ * the page under another. TalkBack hears a heading, whether it is open, and the way to change it.
+ *
+ * On the quieter ground under the segments', so that the samples inside keep theirs.
+ */
+@Composable
+private fun Chapter(icon: ImageVector, @StringRes title: Int, content: @Composable () -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val reduced = reducedMotion()
+    val turn by animateFloatAsState(if (open) 180f else 0f, ChiaroMotion.spatialFast(reduced), label = "chapter chevron")
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(CardCorner)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button) { open = !open }
+                    .semantics {
+                        heading()
+                        if (open) {
+                            collapse { open = false; true }
+                        } else {
+                            expand { open = true; true }
+                        }
+                    }
+                    .heightIn(min = 60.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null, // decoration: the title right here says it all
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
+                )
+                Text(stringResource(title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Icon(
+                    imageVector = Icons.Outlined.KeyboardArrowDown,
+                    contentDescription = null, // the row says open or closed
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.rotate(turn)
+                )
+            }
+            AnimatedVisibility(visible = open, enter = ChiaroMotion.enter(reduced), exit = ChiaroMotion.exit(reduced)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 20.dp)
+                ) { content() }
+            }
         }
-        Text(text, style = MaterialTheme.typography.titleLarge)
     }
 }
 

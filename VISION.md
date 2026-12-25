@@ -751,7 +751,8 @@ justifies an absence** — the chapter on why there is no radar map was cut on t
 (4th device pass): a guide is where a product says what it does, and the useful half of that chapter,
 where the answer to "is it about to rain?" actually lives, belongs in the tour of Today.
 
-**Since 25 dic 2026 it is half as long** (committente): 5 400 words became 2 600, and no paragraph is
+**Since 25 dic 2026 it opens on its chapters** (committente): the map of the three screens, then seven
+titles, each closed and a tap from what it says; several may be open. And it is half as long: 5 400 words became 2 600, and no paragraph is
 over 120 (the Sky's «Stanotte» was 522). What left is what the screens say by themselves, and every
 how-to the first rule had let in. What stays is what no screen can say: what a verdict is about, what
 a model cannot know, where a number comes from, what each voice on the dangers is and is not.
