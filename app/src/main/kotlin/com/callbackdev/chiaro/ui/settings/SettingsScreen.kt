@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -60,6 +60,15 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.callbackdev.chiaro.ui.theme.ChiaroMotion
+import com.callbackdev.chiaro.ui.theme.reducedMotion
 import androidx.compose.runtime.Composable
 import com.callbackdev.chiaro.ui.icons.WeatherIconSize
 import androidx.compose.runtime.getValue
@@ -101,6 +110,7 @@ import com.callbackdev.chiaro.domain.settings.WindSpeedUnit
 fun SettingsRoute(
     onBack: () -> Unit,
     onOpenGuide: () -> Unit,
+    onOpenCredits: () -> Unit,
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -122,7 +132,8 @@ fun SettingsRoute(
             resetToDefaults = { viewModel.resetToDefaults() }
         ),
         onBack = onBack,
-        onOpenGuide = onOpenGuide
+        onOpenGuide = onOpenGuide,
+        onOpenCredits = onOpenCredits
     )
 }
 
@@ -136,7 +147,8 @@ internal fun SettingsScreen(
     settings: AppSettings?,
     actions: SettingsActions,
     onBack: () -> Unit,
-    onOpenGuide: () -> Unit
+    onOpenGuide: () -> Unit,
+    onOpenCredits: () -> Unit
 ) {
     // The bar stays the page's (25 dic 2026), as the guide's and the three tabs' headers do. From 30
     // ott 2026 it tinted once the list scrolled, and the tint was the rows' own ground: they melted
@@ -163,12 +175,117 @@ internal fun SettingsScreen(
                 settings = current,
                 actions = actions,
                 onOpenGuide = onOpenGuide,
+                onOpenCredits = onOpenCredits,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
             )
         }
     }
+}
+
+/**
+ * What the app is built out of (its own page since 25 dic 2026, from «Data and credits»; six rows
+ * at the foot of Settings until then). The credits are exactly what `licenses/README.md` says
+ * travels inside the APK, and whose data the screens show: a bundled font is somebody's work, and
+ * CC BY asks for the name and the way to it, so every row still opens its source.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun CreditsScreen(font: AppFont, onBack: () -> Unit) {
+    val context = LocalContext.current
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.settings_group_credits)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back)
+                        )
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 8.dp)
+        ) {
+            SettingsGroup(
+                {
+                    ValueRow(
+                        label = stringResource(R.string.settings_data_source),
+                        value = stringResource(R.string.settings_data_source_note),
+                        onClick = { openUrl(context, "https://open-meteo.com") },
+                        external = true
+                    )
+                },
+                {
+                    // The official warnings' attribution (Fase 11): CC BY 4.0 asks for it, and
+                    // the sheet that shows a warning carries the same line where it is met.
+                    ValueRow(
+                        label = stringResource(R.string.settings_credit_warnings),
+                        value = stringResource(R.string.settings_credit_warnings_note),
+                        onClick = {
+                            openUrl(
+                                context,
+                                "https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/"
+                            )
+                        },
+                        external = true
+                    )
+                },
+                {
+                    // The Aeronautica Militare's levels (Fase 20): MeteoAlarm's terms ask for
+                    // the issuer and the network to be named, here and where one is met.
+                    ValueRow(
+                        label = stringResource(R.string.settings_credit_awareness),
+                        value = stringResource(R.string.settings_credit_awareness_note),
+                        onClick = { openUrl(context, "https://meteoalarm.org/it/live/region/IT") },
+                        external = true
+                    )
+                },
+                {
+                    // The lines of the constellations (Fase 16.5): the file ships from the
+                    // step that wrote it, so the credit is here before the lines are drawn.
+                    ValueRow(
+                        label = stringResource(R.string.settings_credit_constellations),
+                        value = stringResource(R.string.settings_credit_constellations_note),
+                        onClick = { openUrl(context, "https://github.com/ofrohn/d3-celestial") },
+                        external = true
+                    )
+                },
+                {
+                    ValueRow(
+                        label = stringResource(R.string.settings_credit_font),
+                        value = fontCreditNote(font),
+                        onClick = { openUrl(context, fontCreditUrl(font)) },
+                        external = true
+                    )
+                },
+                {
+                    ValueRow(
+                        label = stringResource(R.string.settings_credit_ui_icons),
+                        value = stringResource(R.string.settings_credit_ui_icons_note),
+                        onClick = { openUrl(context, "https://github.com/google/material-design-icons") },
+                        external = true
+                    )
+                }
+            )
+        }
+    }
+}
+
+/** The credits' page as the shell opens it. */
+@Composable
+fun CreditsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    settings?.let { CreditsScreen(it.font, onBack) }
 }
 
 /** What the list can ask of the store, as functions: the list is then a plain composable
@@ -204,6 +321,7 @@ private fun SettingsList(
     settings: AppSettings,
     actions: SettingsActions,
     onOpenGuide: () -> Unit,
+    onOpenCredits: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -390,32 +508,17 @@ private fun SettingsList(
         // The privacy note, before the credits and on its own (committente, 23 set 2026:
         // «eccessivamente verbosa, vorrei una nota semplice e veritiera»).
         item { GroupHeader(stringResource(R.string.settings_privacy)) }
-        item { PrivacyCard() }
+        item { SettingsGroup({ PrivacyRow() }) }
 
-        // The About block completed against the earlier app's own (committente, 8 set): who
-        // wrote it, what it is licensed as, and what it is built out of. The series
-        // ships the same facts on both apps, and the credits are exactly what
-        // `licenses/README.md` says travels inside the APK — a bundled font is
-        // somebody's work, and a screen that names the weather provider and stops there
-        // is only half honest.
+        // Three rows (25 dic 2026), which were eleven: who wrote it is with the version, the
+        // license with the code it is the license of, and the credits have a page of their own.
         item { GroupHeader(stringResource(R.string.settings_group_about)) }
         item {
             SettingsGroup(
                 {
-                    InfoRow(stringResource(R.string.settings_version), BuildConfig.VERSION_NAME)
-                },
-                {
-                    InfoRow(stringResource(R.string.settings_developer), stringResource(R.string.settings_developer_note))
-                },
-                {
-                    InfoRow(stringResource(R.string.settings_copyright), stringResource(R.string.settings_copyright_note))
-                },
-                {
-                    ValueRow(
-                        label = stringResource(R.string.settings_license),
-                        value = stringResource(R.string.settings_license_note),
-                        onClick = { openUrl(context, "https://www.gnu.org/licenses/gpl-3.0.html") },
-                        external = true
+                    InfoRow(
+                        stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+                        stringResource(R.string.settings_copyright_note)
                     )
                 },
                 {
@@ -425,69 +528,12 @@ private fun SettingsList(
                         onClick = { openUrl(context, "https://github.com/fiorenzobrioni/chiaro") },
                         external = true
                     )
-                }
-            )
-        }
-
-        item { GroupHeader(stringResource(R.string.settings_group_credits)) }
-        item {
-            SettingsGroup(
-                {
-                    ValueRow(
-                        label = stringResource(R.string.settings_data_source),
-                        value = stringResource(R.string.settings_data_source_note),
-                        onClick = { openUrl(context, "https://open-meteo.com") },
-                        external = true
-                    )
-                },
-                {
-                    // The official warnings' attribution (Fase 11): CC BY 4.0 asks for it, and
-                    // the sheet that shows a warning carries the same line where it is met.
-                    ValueRow(
-                        label = stringResource(R.string.settings_credit_warnings),
-                        value = stringResource(R.string.settings_credit_warnings_note),
-                        onClick = {
-                            openUrl(
-                                context,
-                                "https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/"
-                            )
-                        },
-                        external = true
-                    )
-                },
-                {
-                    // The Aeronautica Militare's levels (Fase 20): MeteoAlarm's terms ask for
-                    // the issuer and the network to be named, here and where one is met.
-                    ValueRow(
-                        label = stringResource(R.string.settings_credit_awareness),
-                        value = stringResource(R.string.settings_credit_awareness_note),
-                        onClick = { openUrl(context, "https://meteoalarm.org/it/live/region/IT") },
-                        external = true
-                    )
-                },
-                {
-                    // The lines of the constellations (Fase 16.5): the file ships from the
-                    // step that wrote it, so the credit is here before the lines are drawn.
-                    ValueRow(
-                        label = stringResource(R.string.settings_credit_constellations),
-                        value = stringResource(R.string.settings_credit_constellations_note),
-                        onClick = { openUrl(context, "https://github.com/ofrohn/d3-celestial") },
-                        external = true
-                    )
                 },
                 {
                     ValueRow(
-                        label = stringResource(R.string.settings_credit_font),
-                        value = fontCreditNote(settings.font),
-                        onClick = { openUrl(context, fontCreditUrl(settings.font)) },
-                        external = true
-                    )
-                },
-                {
-                    ValueRow(
-                        label = stringResource(R.string.settings_credit_ui_icons),
-                        value = stringResource(R.string.settings_credit_ui_icons_note),
-                        onClick = { openUrl(context, "https://github.com/google/material-design-icons") },
+                        label = stringResource(R.string.settings_group_credits),
+                        value = stringResource(R.string.settings_credits_note),
+                        onClick = onOpenCredits,
                         external = true
                     )
                 }
@@ -766,24 +812,43 @@ private fun AppearancePreview(settings: AppSettings) {
  * location provider has already rounded to two decimals (~1 km), and no identifier.
  */
 @Composable
-private fun PrivacyCard() {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = CardShape,
+private fun PrivacyRow() {
+    // The promise and one line on it, and the whole account a tap away (25 dic 2026). It stood open
+    // on the amber container, thirteen lines on the loudest ground of the page: it read as a warning.
+    var open by rememberSaveable { mutableStateOf(false) }
+    val reduced = reducedMotion()
+    val turn by animateFloatAsState(if (open) 180f else 0f, ChiaroMotion.spatialFast(reduced), label = "privacy chevron")
+    val state = stringResource(if (open) R.string.week_day_state_open else R.string.week_day_state_closed)
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .clickable { open = !open }
+            .semantics(mergeDescendants = true) { stateDescription = state }
+            .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(24.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.settings_privacy_headline), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(R.string.settings_privacy_body), style = MaterialTheme.typography.bodyMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.settings_privacy_headline), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = stringResource(R.string.settings_privacy_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
+            Icon(
+                imageVector = Icons.Outlined.KeyboardArrowDown,
+                contentDescription = null, // the row says open or closed
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 8.dp).rotate(turn)
+            )
+        }
+        AnimatedVisibility(visible = open, enter = ChiaroMotion.enter(reduced), exit = ChiaroMotion.exit(reduced)) {
+            Text(
+                text = stringResource(R.string.settings_privacy_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 12.dp)
+            )
         }
     }
 }
@@ -817,7 +882,7 @@ private fun SettingsGroup(vararg rows: @Composable () -> Unit) {
 }
 
 /** A preference row: what it is, what it currently says, tap to change — or, with
- * [external], a credit whose tap leaves the app, which the trailing mark says. */
+ * [external], one whose tap leaves the page (for another, or the app), which the trailing mark says. */
 @Composable
 private fun ValueRow(label: String, value: String, onClick: () -> Unit, external: Boolean = false) {
     Row(

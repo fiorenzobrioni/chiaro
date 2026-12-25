@@ -1522,7 +1522,7 @@ there is no exception.
 |---|---|---|---|
 | `heroTemperature` (extended) | 88 / 88, −0.02em | 400 | the canvas' current temperature; grows with the reader's type to 130% and no further (§8.1a) |
 | `heroVerdict` (extended) | 40 / 48 | 400 | the night's verdict on the Sky's canvas, where Today has the temperature (§8.8b); the largest size at which the longest word the app prints there («Presto per dirlo», «Niente da fare») keeps one line beside its mark on a 360dp phone; grows with the reader's type to 130%, as the figure does |
-| `displaySmall` | 36 / 44 | 400 | the app's name on the first run's welcome (its sentence `titleMedium`, a promise `titleMedium` over `bodyMedium`; a step's title `headlineMedium`, its text `bodyLarge`, the line under a button `bodySmall`; every line of it balanced, `LineBreak.Heading`: VISION §5.8) |
+| `displayMedium` | Material | 400 | the app's name on the first run's sky (25 dic 2026; `displaySmall`, 36 / 44, until then) (its sentence `titleMedium`, a promise `titleMedium` over `bodyMedium`; a step's title `headlineLarge`, its text `bodyLarge`, the line under a button `bodySmall`; every line of it balanced, `LineBreak.Heading`: VISION §5.8) |
 | `titleLarge` | 22 / 28 | 500 | the sky's word under the hero; a header's name |
 | `titleMedium` | 16 / 24 | 600 | section titles, metric values |
 | `bodyLarge` | 16 / 24 | 400 | the canvas' sentence of the day; a row's name (Today's day, the Sky's moments, Alerts' rows); prose in the guide |
@@ -3423,8 +3423,9 @@ months out — and «too far out to say» is said **once**, as a footnote under 
 instead of once a row: five consecutive rows ending «La previsione non arriva ancora così
 lontano» were one sentence five times, each wrapped onto a second line. A verdict refused
 for the data (none yet, or too old) is said once under the section too, with the data's real
-age (22 ott 2026). Under a row whose
-event has a night of its own stands «Guarda il cielo di quella notte» (Fase 16.9, §8.8d).
+age (22 ott 2026). The page of an
+event that has a night of its own offers that night's sky (§8.8d; under its row from Fase 16.9 to
+25 dic 2026).
 **A shower's row lasts its night** (Fase 16.11): the night of the peak is the event, dusk to
 dawn, and the row is the one in front of the reader until that dawn (`SkyUpcoming`, the
 moments' own rule); asked for a start still ahead, the calendar had next year's from dusk.
@@ -3450,7 +3451,9 @@ lontano»); the data's age or absence stays the section's to say, once.
 one hour of one night on the whole screen, from the horizon to straight up, turned in every
 direction by a finger and brought closer by two, with the hour, the night, the hour's cloud
 and the constellations in the reader's hand. Opened by **«Explore»**, a pill under the place row at the
-end of the hero's stage (§8.8b), on the canvas' scrim like the chip at the stage's foot; no
+end of the hero's stage (§8.8b), with the tab's own mark, in the canvas' ink at 92% with the
+scrim's dark on it (25 dic 2026: it wore the dark chip of «Dietro le nuvole», which only changes
+what one looks at, and the page's best door was its least visible thing); no
 name is written under it, and it is drawn only where there is a real sky to open, a place
 with coordinates. It hands over the hour held on the ribbon and where the stage looks, so the
 whole sky opens on the piece of it the reader was looking at. The page covers the tabs' bar
@@ -3702,10 +3705,12 @@ and the rail (§8.12) and is the night's in both themes, as the hero is.
   Milky Way**, with no ring (the band is the mark), the bell and the page of its own moment.
   Their «until when» is the row's own stretch, so the sheet and the row say one hour. A
   night with nothing on the list says so in a sentence, never an empty sheet.
-- **From the calendar ahead** (16.9, board 2): under a row of «In arrivo» whose event has a
+- **From the calendar ahead** (16.9, board 2): on the page of an event of «In arrivo» that has a
   night of its own (a shower, an eclipse of the moon, a full moon, two bodies together;
-  `SkyEventNights`), **«Guarda il cielo di quella notte»**, a text button in the row's
-  segment under its words. It opens this page on that night, at the event's hour where the
+  `SkyEventNights`), **«Il cielo di quella notte»**, a block in the form of «Dove guardare» with the
+  row's own date and the button «Guarda il cielo» (25 dic 2026, committente). It was a text button
+  under the row: the same words three times in six rows, and a list at two heights. The page closes
+  as the sky opens. It opens this page on that night, at the event's hour where the
   hour is the sight (an eclipse's middle, the instant of a pair) and otherwise at the hour
   the list has for the thing, turned to the thing with its sheet open, with no glide: the
   page is simply there. A date (a solstice), a day's event (an eclipse of the sun) and a sky
@@ -4021,6 +4026,11 @@ stayed where they left it. Measured on the README's pictures at 384 dp before to
 - **The drawing stands beside its title, and the switches in one column** (25 dic 2026): centred on
   the row it stood beside the fourth line of a description; and a rule's row ended at 12dp where
   the ready-made ones end at 16.
+- **A switch says what it watches in two lines** (25 dic 2026, committente): «Entro 12 ore: dal
+  temporale al caldo intenso.», «Entro 6 ore, probabile almeno al 70%.». The kinds in full, how often
+  at most and which arrive without a sound were three to eight lines in a 180dp column, and they are
+  in the guide's chapter on Alerts, which had them already. A rule's hours and its last ring are one
+  small line at the foot of its card, «Solo con la luce · mai scattato».
 - **A rule's sentence has its verb** (25 dic 2026, `RuleText.operator`): «Quando la temperatura adesso
   **è** almeno 12°», «le raffiche adesso **sono** sopra 40 km/h». English had one since 25 set 2026 and
   Italian did without; the verb follows the quantity's number, a list a language
@@ -4606,9 +4616,15 @@ headers, with the privacy note as a paragraph among eleven credits. Now:
   2026: one `surfaceContainer` segment a row, 2 dp apart, 20 dp outside and 4 inside), the
   grouping of the Sky and of Alerts, so the screens of switches and values look like one app.
   Until then each group sat on one `surfaceContainerLow` ground with hairlines, the Alerts
-  screen's grouping of 23 set. The guide card, the appearance preview and the privacy card stand
+  screen's grouping of 23 set. The guide card and the appearance preview stand
   alone, at the Sky's card corner, 28 dp. A credit whose tap leaves the app carries a chevron; a fact with nothing to
   change (version, developer, copyright) carries none.
+- **Privacy is a row, the credits a page, and about three rows** (25 dic 2026, committente). The
+  privacy note stood open on the amber container, thirteen lines on the loudest ground of the page, and
+  read as a warning: it is a segment that says the promise and one line on it, and opens on the whole
+  account. «Informazioni» is the version with who wrote it, the code with its license, and «Dati e
+  riconoscimenti», which opens a page of its own (`CreditsScreen`) with the six credits, each still
+  the way to its source, as their licenses ask. They were eleven rows, with the GPL named twice.
 - **The appearance previews itself**: above the appearance group, a slice of the canvas in the
   reader's palette at the golden hour (3°, where the two palettes differ most) with a
   temperature in their typeface and a condition in their icon set, and under it a verdict chip,
@@ -4628,8 +4644,7 @@ headers, with the privacy note as a paragraph among eleven credits. Now:
   thing on the screen that undoes the others.
 - **The order is the family's** (review of 30 ott 2026, against Passo's and Tempo's pages): what
   the app does first (units, updates, the sky's reminders, a «Widget» group of two facts), then
-  the appearance, then language, privacy, about, credits. The guide's card wears the privacy
-  card's `titleSmall` and 24 dp mark, so the page's two cards agree; a row that leaves the app
+  the appearance, then language, privacy, about, credits. A row that leaves the app
   (the language row included) carries the chevron; the top bar keeps the
   page's colour as the list scrolls (25 dic 2026: it tinted, as on the sisters' pages, and the tint
   was the rows' own ground, which melted into it as they did into the bottom bar). What the family does not share is the

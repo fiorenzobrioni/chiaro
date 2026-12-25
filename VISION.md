@@ -756,10 +756,9 @@ where the answer to "is it about to rain?" actually lives, belongs in the tour o
 **Three pages since 12 nov 2026: what Chiaro is, the place, the notifications.** The run used to
 open on the question, the name and its sentence over «Usa la mia posizione», with nothing between
 the icon and a permission to say what the app does. The welcome says it, and asks nothing: the
-name, its sentence, and three promises in words, each true of the app as it is: a sentence before
-the numbers (Today), the moments of the sky with a verdict on whether you will see them, and the
-night sky to explore (Sky), free with no account (no ads, no tracking, the weather from
-Open-Meteo, the sky computed on the phone). The alerts are not a promise of the welcome because
+name and its sentence on the app's own sky, and three promises in words, each true of the app as it
+is: a sentence before the numbers (Today), the moments of the sky with a verdict on whether you will
+see them (Sky), free with no account (no ads, no tracking). The alerts are not a promise of the welcome because
 they have a page of their own, two pages on. «Iniziamo» moves on. It is not stored: a run
 reopened after the process died starts from it again, and costs a tap.
 
@@ -793,14 +792,19 @@ the phone has silenced the same way (Avvisi since 15.3, the Sky's reminders sinc
 2026): the card's second voice names the channel and opens its page.
 
 **The frame** (18 ott 2026, the family's onboarding review; the welcome and the motion, 12 nov
-2026). Every page is one frame: the words centered in the room above the buttons, and the
-buttons at the bottom, where a thumb reaches them (they sat under the words, so they moved with
+2026). **Since 25 dic 2026 the frame opens on the sky** (committente, who had asked for no picture on 12 nov):
+Today's canvas with the page's heading on it, the day for the welcome, the golden hour for the place,
+the evening for the alerts, each gliding into the next. It is an example's sky, as Settings' preview
+is, because there is no place yet to have one of; and the first thing the app shows is what it is.
+The words stand on the paper under it, at the start of the line, and are fewer. Until then every
+page was words centered in the room above the buttons on an empty ground. The
+buttons are at the bottom, where a thumb reaches them (they sat under the words, so they moved with
 the length of the text, and were 40 dp tall; they are 52): the wide one that moves on, the line
 under it in `bodySmall` saying what it does with what it asks for, a real alternative outlined,
-and «Più tardi» in text alone. The type is the family's: the name `displaySmall` over its
+and «Più tardi» in text alone. The type is the family's: the name `displayMedium` over its
 sentence in `titleMedium`, a promise `titleMedium` over `bodyMedium`, a step's title
-`headlineMedium` over `bodyLarge`; every line of it balanced (`LineBreak.Heading`), so a short
-centred text never ends on a word alone. No picture, no progress bar: the run is three pages,
+`headlineLarge` over `bodyLarge`; every line of it balanced (`LineBreak.Heading`), so a short
+text never ends on a word alone. No progress bar: the run is three pages,
 and a screen reader hears «Passaggio 1 di 3» on the heading. The heading is the name alone, not
 the launcher's label (a debug build read «Chiaro (dev)»). A location refused for good turns «Usa
 la mia posizione» into «Apri le impostazioni», where the request would otherwise come back

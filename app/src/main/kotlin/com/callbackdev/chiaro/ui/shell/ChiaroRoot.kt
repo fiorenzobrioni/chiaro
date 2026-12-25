@@ -59,6 +59,7 @@ import com.callbackdev.chiaro.ui.alerts.AlertsRoute
 import com.callbackdev.chiaro.ui.firstrun.FirstRunRoute
 import com.callbackdev.chiaro.ui.guide.GuideRoute
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
+import com.callbackdev.chiaro.ui.settings.CreditsRoute
 import com.callbackdev.chiaro.ui.settings.SettingsRoute
 import com.callbackdev.chiaro.ui.sky.SkyEventRoute
 import com.callbackdev.chiaro.ui.sky.SkyGuideIndexRoute
@@ -251,9 +252,11 @@ private fun MainScreens(requestedTab: ShellTab?, onRequestedTabHandled: () -> Un
         entry<SettingsKey> {
             SettingsRoute(
                 onBack = { nav.goBack() },
-                onOpenGuide = { nav.navigate(GuideKey) }
+                onOpenGuide = { nav.navigate(GuideKey) },
+                onOpenCredits = { nav.navigate(CreditsKey) }
             )
         }
+        entry<CreditsKey> { CreditsRoute(onBack = { nav.goBack() }) }
         // The guide has two doors (VISION §5.7); back returns through the one it entered,
         // because the door is simply the page under it on the stack.
         entry<GuideKey> {

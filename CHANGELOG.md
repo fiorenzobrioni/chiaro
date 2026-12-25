@@ -62,6 +62,12 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **The first run opens on the sky.** The name and the first questions stand on Chiaro's own sky, from day
+  to evening, with fewer words under it.
+- **«Explore» can be seen**, a light pill on the night; and an event's page has the way to its night's sky,
+  which was a link under every row.
+- **Alerts and Settings say it shorter.** The switches in two lines (the guide keeps the rest), privacy in a
+  row that opens, the credits on a page of their own.
 - **One ground for every list.** The places and the Sky's catalog stood on patches of another colour, the
   places with square corners; Settings' bar and the widgets' settings had colours of their own.
 - **Alerts says who answers.** The card opens with «Protezione Civile», with the zone small under the

@@ -543,11 +543,11 @@
     <string name="first_run_title" translatable="false">Chiaro</string>
     <string name="first_run_tagline">Weather that tells you whether it is worth going out, and when.</string>
     <string name="first_run_reading_title">A sentence, then the numbers</string>
-    <string name="first_run_reading_body">At the top, the sky as it is now and a sentence on how the day will go; below, every number with what to do about it.</string>
+    <string name="first_run_reading_body">The sky as it is now, how the day will go, and every number with what to do about it.</string>
     <string name="first_run_sky_title">The moments of the sky</string>
-    <string name="first_run_sky_body">The golden hour, the moon, the planets, the meteor showers: each with a verdict on whether you will see it. And the night sky, to explore with a finger.</string>
+    <string name="first_run_sky_body">Golden hour, moon, planets, meteor showers: each with a verdict on whether you will see it.</string>
     <string name="first_run_free_title">Free, with no account</string>
-    <string name="first_run_free_body">No ads, no tracking. The weather comes from Open-Meteo, an open service; the sky is computed on the phone, even offline.</string>
+    <string name="first_run_free_body">No ads, no tracking.</string>
     <string name="first_run_start">Get started</string>
 
     <!-- First run, the place: two answers, and skipping is allowed. -->
@@ -562,8 +562,8 @@
 
     <!-- First run, the notifications: the question in words before the system puts it
          in a dialog. What it names is what a fresh install has switched on. -->
-    <string name="first_run_notify_title">Let the alerts through</string>
-    <string name="first_run_notify_body">The morning and evening summaries, severe weather, rain or snow on the way and, in Italy, the official warnings are already switched on. Android asks for your permission before an app can show a notification: without it, they stay silent.</string>
+    <string name="first_run_notify_title">Turn on the alerts</string>
+    <string name="first_run_notify_body">The morning and evening summaries, severe weather, rain on the way and, in Italy, the official warnings are already switched on. Android asks for your permission to show them.</string>
     <string name="first_run_notify_where">You can change your mind at any time, from Alerts.</string>
 
     <!-- The standing repair (DESIGN 8.14): drawn on Alerts and on Sky whenever
@@ -646,13 +646,9 @@
     <string name="settings_language_system">Same as the phone</string>
     <string name="settings_group_about">About</string>
     <string name="settings_group_credits">Data and credits</string>
-    <string name="settings_version">Version</string>
-    <string name="settings_developer">Developer</string>
-    <string name="settings_developer_note" translatable="false">Callback Dev</string>
-    <string name="settings_copyright">Copyright</string>
-    <string name="settings_copyright_note" translatable="false">© 2026 Fiorenzo Brioni</string>
-    <string name="settings_license">License</string>
-    <string name="settings_license_note">GPL-3.0: free to use, study, change and share, with no warranty</string>
+    <string name="settings_credits_note">Open-Meteo, Protezione Civile, Aeronautica Militare, constellations, typefaces and icons</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_copyright_note" translatable="false">© 2026 Fiorenzo Brioni · Callback Dev</string>
     <string name="settings_data_source">Weather data</string>
     <string name="settings_data_source_note">Forecasts, air quality and place search by Open-Meteo, CC BY 4.0</string>
     <string name="settings_credit_font">Typefaces</string>
@@ -661,11 +657,12 @@
     <string name="settings_credit_font_inuse_system">in use: the font your phone is set in</string>
     <string name="settings_credit_ui_icons">Interface icons</string>
     <string name="settings_credit_ui_icons_note">Material Icons by Google, Apache 2.0</string>
-    <string name="settings_source_code">Source code</string>
+    <string name="settings_source_code">Source code and license</string>
     <string name="settings_source_code_note">Free software, GPL-3.0, on GitHub</string>
     <string name="settings_privacy">Privacy</string>
-    <string name="settings_privacy_headline">No account, no ads, no tracking.</string>
-    <string name="settings_privacy_body">Chiaro has no server of its own: your places, your alerts and your settings stay on your phone. Open-Meteo only gets the place you ask the weather for, or search for, rounded to about a kilometre when it is your position; the official warnings bulletin comes from the Protezione Civile\'s GitHub repository, with no place attached; the Aeronautica Militare\'s levels come from MeteoAlarm, which sees at most the region of your places in Italy. No identifier.</string>
+    <string name="settings_privacy_headline">No account, no ads, no tracking</string>
+    <string name="settings_privacy_summary">Your places, alerts and settings stay on your phone.</string>
+    <string name="settings_privacy_body">Chiaro has no server of its own. Open-Meteo only gets the place you ask the weather for, or search for, rounded to about a kilometre when it is your position; the official warnings bulletin comes from the Protezione Civile\'s GitHub repository, with no place attached; the Aeronautica Militare\'s levels come from MeteoAlarm, which sees at most the region of your places in Italy. No identifier.</string>
     <string name="settings_reset">Restore default settings</string>
     <string name="settings_reset_dialog_title">Restore default settings?</string>
     <string name="settings_reset_dialog_body">Everything goes back to how it was at first launch: units, appearance, update frequency, sky reminders and the alerts\' switches, official warnings included. Alerts you had turned off come back on. Your places, the alerts you wrote and the moments you follow are not affected.</string>
@@ -741,14 +738,14 @@
     <string name="guide_sky_bell_title">The bell</string>
     <string name="guide_sky_bell_body">Each moment can remind you, with its own lead time or the usual one. Reminders are deliberately loose — they can arrive a few minutes early or late — and that looseness is exactly what keeps them off your battery. A reminder for something the clouds are going to hide stays quiet, unless you ask for it anyway. The usual one, and whether to ring under a covered sky too, is chosen in Settings, under “Sky reminders”. If the phone has silenced the reminders, the Sky says so, with the button that opens their settings.</string>
     <string name="guide_sky_events_title">Coming up</string>
-    <string name="guide_sky_events_body">The calendar ahead, in two tiers. On top, everything you follow: an eclipse two years out still has its row, with its year and its hours, and a line the sky skips — a shower peaking on a night that never gets dark here — keeps its row and says why. Under it, the nearest events for everybody: meteor peaks, the next full moon, solstices and equinoxes. A verdict where the forecast reaches that far; where it does not, a line under the list says when it will come. One instant, one row: two showers that peak on the same night share one, and both are named. An event that has a night of its own (a shower, an eclipse of the moon, a full moon, two bodies close together) carries “See that night\'s sky”, which opens the full-screen sky on that night, turned to it.</string>
+    <string name="guide_sky_events_body">The calendar ahead, in two tiers. On top, everything you follow: an eclipse two years out still has its row, with its year and its hours, and a line the sky skips — a shower peaking on a night that never gets dark here — keeps its row and says why. Under it, the nearest events for everybody: meteor peaks, the next full moon, solstices and equinoxes. A verdict where the forecast reaches that far; where it does not, a line under the list says when it will come. One instant, one row: two showers that peak on the same night share one, and both are named. An event that has a night of its own (a shower, an eclipse of the moon, a full moon, two bodies close together) has “See the sky” on its page, which opens the full-screen sky on that night, turned to it.</string>
     <string name="guide_sky_catalog_title">Add a moment</string>
     <string name="guide_sky_catalog_body">Sixty-two moments, grouped by sun, night, moon, planets, eclipses, seasons and meteor showers, each with the one line that says what it is and a page that explains it properly. The field at the top searches the names and those lines, which is the short way to the Perseids — and “photo” brings up the nine that carry the camera. This is the place to find out what a blue hour actually is, or earthshine: by adding one, or by reading about it first. It opens from “Add”, beside the title “The moments ahead”.</string>
 
     <string name="guide_alerts_title">Alerts</string>
     <string name="guide_alerts_p1">At the top, one card answers first: the official warnings for your place, then, when an alert with set hours is on, the hours the phone may ring in next, and the whole day drawn as a strip. Below it, the alerts already written and the ones you write, with “Add” beside their title. Nothing arrives that you did not switch on.</string>
     <string name="guide_alerts_ready_title">Ready-made</string>
-    <string name="guide_alerts_ready_body">Four switches, each saying exactly what it sends and when: severe weather or intense heat in the next 12 hours (at most one per storm or hot day), an hour of rain or snow at least 70%% likely within 6 hours (at most twice a day), the morning summary, once between %1$s and %2$s, and the evening one, once between %3$s and %4$s, which is about tomorrow.</string>
+    <string name="guide_alerts_ready_body">Four switches: severe weather or intense heat in the next 12 hours (at most one per storm or hot day), an hour of rain or snow at least 70%% likely within 6 hours (at most twice a day), the morning summary, once between %1$s and %2$s, and the evening one, once between %3$s and %4$s, which is about tomorrow.</string>
     <string name="guide_alerts_yours_title">Yours</string>
     <string name="guide_alerts_yours_body">“Add”, beside the title, opens the ideas — a window to run, ice tomorrow morning, snow tomorrow, serious heat — and “From scratch”, to build the sentence yourself: what to watch, how to compare it, the threshold, and up to two more conditions if you want them. Then choose when it may ring: at any time, only in daylight, or in one or two bands of hours, and where: the place you have open, which it follows, or one of your saved places, which it holds for whatever place you are looking at. Remove that place and the alert switches off, and its card says so until you choose where it holds. You can also watch the millimetres of rain and the snow of today and of the next hours, the gusts, the European air index and tomorrow\'s numbers: an alert about tomorrow rings once, from noon the day before. Values are picked, never typed, so an alert cannot be written wrong. Deleting one closes the sheet with “Undo” at the foot of the screen, which puts it back as it was.</string>
     <string name="guide_alerts_preview_title">Is it true now?</string>
@@ -993,7 +990,8 @@
     <string name="figure_summer_triangle">Summer Triangle</string>
     <string name="figure_pleiades">Pleiades</string>
     <string name="figure_hyades">Hyades</string>
-    <string name="sky_event_night">See that night\'s sky</string>
+    <string name="sky_event_night">That night\'s sky</string>
+    <string name="sky_event_night_open">See the sky</string>
 
     <!-- Where to look (14 Oct 2026): the compass behind a row's direction. Never degrees:
          the row says "towards west", the dial is the picture of the number. -->
@@ -1368,19 +1366,14 @@
     <!-- The same window on a twelve-hour clock: its two ends as the clock says them, «3» and «5 PM». -->
     <string name="alerts_hours_span">%1$s–%2$s</string>
     <!-- What an alert sends, then how often (two sentences of the strings above). -->
-    <string name="alerts_row_supporting">%1$s %2$s.</string>
     <string name="alert_severe_title">Severe weather ahead</string>
-    <string name="alert_severe_desc">A thunderstorm, freezing rain, heavy rain, heavy snow, gale-force gusts or intense heat in the next 12 hours.</string>
-    <string name="alert_severe_when">At most one per storm, one per hot day</string>
+    <string name="alert_severe_desc">Within 12 hours, from storms to heat.</string>
     <string name="alert_precip_title">Rain or snow in the next hours</string>
-    <string name="alert_precip_desc" formatted="false">An hour of rain or snow within 6 hours, at least 70% likely.</string>
-    <string name="alert_precip_when">At most twice a day</string>
+    <string name="alert_precip_desc" formatted="false">Within 6 hours, at least 70% likely.</string>
     <string name="alert_summary_title">The morning summary</string>
     <string name="alert_summary_desc">Today\'s sky, low, high and rain.</string>
-    <string name="alert_summary_when">Once a day</string>
     <string name="alert_evening_title">The evening summary</string>
-    <string name="alert_evening_desc">Tomorrow\'s sky, low, high and rain. Open it for the night in between.</string>
-    <string name="alert_evening_when">Once a day</string>
+    <string name="alert_evening_desc">Tomorrow\'s sky, and the night in between.</string>
     <string name="alerts_new_rule">New alert</string>
     <!-- The button in the title of «Yours»: the Sky's word for the same gesture. -->
     <string name="alerts_add">Add</string>
@@ -1409,7 +1402,7 @@
     <string name="rule_fired_today">today at %1$s</string>
     <string name="rule_fired_yesterday">yesterday at %1$s</string>
     <string name="rule_fired_dated">on %1$s at %2$s</string>
-    <string name="rule_never_fired">Never fired so far</string>
+    <string name="rule_never_fired">Never fired</string>
     <string name="rule_name_label">Name</string>
     <!-- Under the name field while a name another alert already has is typed (15.4): the
          name is the card's title and the notification's, so no two alerts share one. -->
@@ -1778,8 +1771,7 @@
     <string name="notif_awareness_issued">issued %1$s, %2$s</string>
     <string name="alerts_group_awareness">Aeronautica Militare</string>
     <string name="awareness_switch_title">Tell me about intense weather</string>
-    <string name="awareness_switch_desc">When the Aeronautica Militare reports a level for the place\'s region: fog, wind, snow, thunderstorms, heat and cold.</string>
-    <string name="awareness_switch_when">Once per phenomenon and day; a yellow without a sound</string>
+    <string name="awareness_switch_desc">Fog, wind, snow, storms, heat and cold.</string>
     <string name="awareness_from_yellow">Yellow</string>
     <string name="awareness_from_orange">Orange</string>
 
@@ -1798,8 +1790,7 @@
     <string name="warning_card_unavailable">Official warnings are available for places in Italy</string>
     <string name="warning_card_unavailable_detail">They are issued by the Dipartimento della Protezione Civile, which grades Italian territory only.</string>
     <string name="warning_switch_title">Notify me of warnings</string>
-    <string name="warning_switch_desc">When the Protezione Civile issues a warning for this zone, as soon as the bulletin is out.</string>
-    <string name="warning_switch_when">Usually between %1$s and %2$s, never more than one per bulletin</string>
+    <string name="warning_switch_desc">As soon as the bulletin is out, for your zone.</string>
     <string name="warning_from_title">Notify me from</string>
     <string name="warning_from_yellow">Yellow</string>
     <string name="warning_from_orange">Orange</string>

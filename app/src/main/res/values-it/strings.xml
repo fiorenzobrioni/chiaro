@@ -526,11 +526,11 @@
          dell'app com'è (12 nov 2026). -->
     <string name="first_run_tagline">Il meteo che ti dice se conviene uscire, e quando.</string>
     <string name="first_run_reading_title">Prima una frase, poi i numeri</string>
-    <string name="first_run_reading_body">In cima il cielo di adesso e una frase su come andrà la giornata; sotto, ogni numero con cosa farne.</string>
+    <string name="first_run_reading_body">Il cielo di adesso, come andrà la giornata e ogni numero con cosa farne.</string>
     <string name="first_run_sky_title">I momenti del cielo</string>
-    <string name="first_run_sky_body">L\'ora d\'oro, la luna, i pianeti, le stelle cadenti: ognuno con un verdetto che dice se si vedrà. E il cielo della notte, da esplorare con un dito.</string>
+    <string name="first_run_sky_body">Ora d\'oro, luna, pianeti, stelle cadenti: ognuno con un verdetto che dice se si vedrà.</string>
     <string name="first_run_free_title">Gratis, senza account</string>
-    <string name="first_run_free_body">Niente pubblicità, nessun tracciamento. Il meteo arriva da Open-Meteo, un servizio aperto; il cielo lo calcola il telefono, anche senza connessione.</string>
+    <string name="first_run_free_body">Niente pubblicità, nessun tracciamento.</string>
     <string name="first_run_start">Iniziamo</string>
 
     <!-- Primo avvio, il luogo: due risposte, e saltare è concesso. -->
@@ -545,8 +545,8 @@
 
     <!-- Primo avvio, le notifiche: la domanda in parole prima che la chieda il sistema.
          Quel che nomina è quel che un'installazione nuova ha acceso. -->
-    <string name="first_run_notify_title">Fai passare gli avvisi</string>
-    <string name="first_run_notify_body">Il riepilogo del mattino e quello della sera, il maltempo, la pioggia o la neve in arrivo e, in Italia, le allerte ufficiali sono già accesi. Android chiede il tuo permesso prima che un\'app possa mostrare una notifica: senza, restano in silenzio.</string>
+    <string name="first_run_notify_title">Attiva gli avvisi</string>
+    <string name="first_run_notify_body">Il riepilogo del mattino e della sera, il maltempo, la pioggia in arrivo e, in Italia, le allerte ufficiali sono già accesi. Android chiede il tuo permesso per mostrarli.</string>
     <string name="first_run_notify_where">Puoi cambiare idea quando vuoi, dalla schermata Avvisi.</string>
 
     <!-- La riparazione che resta (DESIGN 8.14): disegnata su Avvisi e su Cielo ogni
@@ -622,11 +622,8 @@
     <string name="settings_language_system">Come il telefono</string>
     <string name="settings_group_about">Informazioni</string>
     <string name="settings_group_credits">Dati e riconoscimenti</string>
-    <string name="settings_version">Versione</string>
-    <string name="settings_developer">Sviluppo</string>
-    <string name="settings_copyright">Copyright</string>
-    <string name="settings_license">Licenza</string>
-    <string name="settings_license_note">GPL-3.0: libera di usare, studiare, modificare e condividere, senza garanzia</string>
+    <string name="settings_credits_note">Open-Meteo, Protezione Civile, Aeronautica Militare, costellazioni, caratteri e icone</string>
+    <string name="settings_version">Versione %1$s</string>
     <string name="settings_data_source">I dati del meteo</string>
     <string name="settings_data_source_note">Previsioni, qualità dell\'aria e ricerca dei luoghi di Open-Meteo, CC BY 4.0</string>
     <string name="settings_credit_font">Caratteri</string>
@@ -635,11 +632,12 @@
     <string name="settings_credit_font_inuse_system">in uso: il carattere impostato sul telefono</string>
     <string name="settings_credit_ui_icons">Icone dell\'interfaccia</string>
     <string name="settings_credit_ui_icons_note">Material Icons di Google, Apache 2.0</string>
-    <string name="settings_source_code">Codice sorgente</string>
+    <string name="settings_source_code">Codice sorgente e licenza</string>
     <string name="settings_source_code_note">Software libero, GPL-3.0, su GitHub</string>
     <string name="settings_privacy">Privacy</string>
-    <string name="settings_privacy_headline">Niente account, niente pubblicità, niente tracciamento.</string>
-    <string name="settings_privacy_body">Chiaro non ha un server suo: luoghi, avvisi e impostazioni restano sul telefono. A Open-Meteo va solo il luogo di cui chiedi il meteo, o che cerchi, arrotondato a circa un chilometro se è la tua posizione; il bollettino delle allerte ufficiali arriva dal repository GitHub della Protezione Civile, senza alcun luogo; i livelli dell\'Aeronautica Militare da MeteoAlarm, che vede al più la regione dei tuoi luoghi in Italia. Nessun identificativo.</string>
+    <string name="settings_privacy_headline">Niente account, pubblicità o tracciamento</string>
+    <string name="settings_privacy_summary">Luoghi, avvisi e impostazioni restano sul telefono.</string>
+    <string name="settings_privacy_body">Chiaro non ha un server suo. A Open-Meteo va solo il luogo di cui chiedi il meteo, o che cerchi, arrotondato a circa un chilometro se è la tua posizione; il bollettino delle allerte ufficiali arriva dal repository GitHub della Protezione Civile, senza alcun luogo; i livelli dell\'Aeronautica Militare da MeteoAlarm, che vede al più la regione dei tuoi luoghi in Italia. Nessun identificativo.</string>
     <string name="settings_reset">Ripristina le impostazioni predefinite</string>
     <string name="settings_reset_dialog_title">Ripristinare le impostazioni predefinite?</string>
     <string name="settings_reset_dialog_body">Tutto torna come al primo avvio: unità, aspetto, frequenza di aggiornamento, promemoria del cielo e gli interruttori degli avvisi, comprese le allerte ufficiali. Gli avvisi che avevi spento si riaccendono. I tuoi luoghi, gli avvisi che hai scritto e i momenti che segui non vengono toccati.</string>
@@ -715,14 +713,14 @@
     <string name="guide_sky_bell_title">La campanella</string>
     <string name="guide_sky_bell_body">Ogni momento può ricordarsi di te, con il suo anticipo o con quello abituale. I promemoria sono volutamente larghi — possono arrivare qualche minuto prima o dopo — ed è proprio quella larghezza a tenerli fuori dalla batteria. Il promemoria di qualcosa che le nuvole nasconderanno resta zitto, a meno che tu non lo voglia lo stesso. Quello abituale, e se suonare anche a cielo coperto, si sceglie in Impostazioni, sotto «Promemoria del cielo». Se il telefono ha silenziato i promemoria, il Cielo lo dice, con il tasto che apre le loro impostazioni.</string>
     <string name="guide_sky_events_title">In arrivo</string>
-    <string name="guide_sky_events_body">Il calendario davanti, in due strati. Sopra, tutto quello che segui: anche un\'eclissi fra due anni ha la sua riga, con l\'anno e le ore, e una riga che il cielo salta — uno sciame che culmina in una notte che qui non diventa mai buia — resta lì e dice perché. Sotto, i prossimi eventi per tutti: picchi degli sciami, la prossima luna piena, solstizi ed equinozi. Il verdetto dove la previsione arriva; dove non arriva, una riga sotto la lista dice quando arriverà. Un istante, una riga: due sciami che culminano la stessa notte ne condividono una, e tutti e due sono nominati. Un evento che ha una notte sua (uno sciame, un\'eclissi di luna, una luna piena, due astri vicini) porta «Guarda il cielo di quella notte», che apre il cielo a tutto schermo su quella notte, girato lì.</string>
+    <string name="guide_sky_events_body">Il calendario davanti, in due strati. Sopra, tutto quello che segui: anche un\'eclissi fra due anni ha la sua riga, con l\'anno e le ore, e una riga che il cielo salta — uno sciame che culmina in una notte che qui non diventa mai buia — resta lì e dice perché. Sotto, i prossimi eventi per tutti: picchi degli sciami, la prossima luna piena, solstizi ed equinozi. Il verdetto dove la previsione arriva; dove non arriva, una riga sotto la lista dice quando arriverà. Un istante, una riga: due sciami che culminano la stessa notte ne condividono una, e tutti e due sono nominati. Un evento che ha una notte sua (uno sciame, un\'eclissi di luna, una luna piena, due astri vicini) ha nella sua pagina «Guarda il cielo», che apre il cielo a tutto schermo su quella notte, girato lì.</string>
     <string name="guide_sky_catalog_title">Aggiungi un momento</string>
     <string name="guide_sky_catalog_body">Sessantadue momenti, raggruppati in sole, notte, luna, pianeti, eclissi, stagioni e sciami meteorici, ognuno con la riga che dice cos\'è e una pagina che lo spiega per bene. Il campo in cima cerca fra i nomi e quelle righe, che è la strada corta per arrivare alle Perseidi — e «foto» tira fuori i nove che portano la macchina fotografica. È il posto dove si scopre cos\'è davvero un\'ora blu, o la luce cinerea: aggiungendola, o leggendone prima. Ci si arriva da «Aggiungi», accanto al titolo «I prossimi momenti».</string>
 
     <string name="guide_alerts_title">Avvisi</string>
     <string name="guide_alerts_p1">In cima una card risponde per prima: le allerte ufficiali per il tuo luogo, poi, quando è acceso un avviso con le sue ore, la fascia in cui il telefono può suonare per prima, e tutta la giornata disegnata in una striscia. Sotto, gli avvisi già scritti e quelli che scrivi tu, con «Aggiungi» accanto al loro titolo. Non arriva niente che non abbia acceso tu.</string>
     <string name="guide_alerts_ready_title">Pronti all\'uso</string>
-    <string name="guide_alerts_ready_body">Quattro interruttori, ognuno con scritto esattamente cosa manda e quando: maltempo o caldo intenso nelle prossime 12 ore (al massimo uno per perturbazione o giornata di caldo), un\'ora di pioggia o di neve probabile almeno al 70%% entro 6 ore (al massimo due volte al giorno), il riepilogo del mattino, una volta tra le %1$s e le %2$s, e quello della sera, una volta tra le %3$s e le %4$s, che parla di domani.</string>
+    <string name="guide_alerts_ready_body">Quattro interruttori: maltempo o caldo intenso nelle prossime 12 ore (al massimo uno per perturbazione o giornata di caldo), un\'ora di pioggia o di neve probabile almeno al 70%% entro 6 ore (al massimo due volte al giorno), il riepilogo del mattino, una volta tra le %1$s e le %2$s, e quello della sera, una volta tra le %3$s e le %4$s, che parla di domani.</string>
     <string name="guide_alerts_yours_title">I tuoi</string>
     <string name="guide_alerts_yours_body">«Aggiungi», accanto al titolo, apre le idee — una finestra per correre, ghiaccio domattina, neve domani, caldo forte — e «Da zero», per costruire la frase da te: cosa guardare, come confrontarlo, la soglia, e fino a due condizioni in più se servono. Poi scegli quando può suonare: sempre, solo con la luce o in una o due fasce orarie, e dove: il luogo che hai aperto, che lo segue, o uno dei tuoi luoghi salvati, che vale qualunque luogo tu stia guardando. Se togli quel luogo, l\'avviso si spegne e la sua card lo dice, finché non scegli dove vale. Si possono guardare anche i millimetri di pioggia e la neve di oggi e delle prossime ore, le raffiche, l\'indice europeo dell\'aria e i numeri di domani: un avviso su domani suona una volta sola, da mezzogiorno del giorno prima. I valori si scelgono, non si scrivono: un avviso sbagliato non è scrivibile. Se ne elimini uno, il foglio si chiude con «Annulla» in fondo allo schermo, che lo rimette com\'era.</string>
     <string name="guide_alerts_preview_title">È vero adesso?</string>
@@ -958,7 +956,8 @@
     <string name="figure_summer_triangle">Triangolo estivo</string>
     <string name="figure_pleiades">Pleiadi</string>
     <string name="figure_hyades">Iadi</string>
-    <string name="sky_event_night">Guarda il cielo di quella notte</string>
+    <string name="sky_event_night">Il cielo di quella notte</string>
+    <string name="sky_event_night_open">Guarda il cielo</string>
 
     <!-- Dove guardare (14 ott 2026): la bussola dietro la direzione di una riga. Mai i
          gradi: la riga dice «verso ovest», il quadrante è il disegno del numero. -->
@@ -1333,19 +1332,14 @@
     <!-- La stessa fascia con l’orologio a dodici ore: i due capi come li dice l’orologio, «3» e «5 PM». -->
     <string name="alerts_hours_span">%1$s–%2$s</string>
     <!-- What an alert sends, then how often (two sentences of the strings above). -->
-    <string name="alerts_row_supporting">%1$s %2$s.</string>
     <string name="alert_severe_title">Maltempo in arrivo</string>
-    <string name="alert_severe_desc">Temporale, pioggia gelata, pioggia o neve forte, raffiche di burrasca, caldo intenso nelle prossime 12 ore.</string>
-    <string name="alert_severe_when">Al massimo uno per perturbazione, uno per giornata di caldo</string>
+    <string name="alert_severe_desc">Entro 12 ore: dal temporale al caldo intenso.</string>
     <string name="alert_precip_title">Pioggia o neve nelle prossime ore</string>
-    <string name="alert_precip_desc" formatted="false">Un\'ora di pioggia o di neve entro 6 ore, probabile almeno al 70%.</string>
-    <string name="alert_precip_when">Al massimo due volte al giorno</string>
+    <string name="alert_precip_desc" formatted="false">Entro 6 ore, probabile almeno al 70%.</string>
     <string name="alert_summary_title">Il riepilogo del mattino</string>
     <string name="alert_summary_desc">Il cielo di oggi, minima, massima e pioggia.</string>
-    <string name="alert_summary_when">Una volta al giorno</string>
     <string name="alert_evening_title">Il riepilogo della sera</string>
-    <string name="alert_evening_desc">Il cielo di domani, minima, massima e pioggia. Aprendolo, anche la notte che c\'è in mezzo.</string>
-    <string name="alert_evening_when">Una volta al giorno</string>
+    <string name="alert_evening_desc">Il cielo di domani e la notte che c\'è in mezzo.</string>
     <string name="alerts_new_rule">Nuovo avviso</string>
     <!-- Il pulsante nel titolo di «I tuoi»: la parola del Cielo per lo stesso gesto. -->
     <string name="alerts_add">Aggiungi</string>
@@ -1374,7 +1368,7 @@
     <string name="rule_fired_today">oggi alle %1$s</string>
     <string name="rule_fired_yesterday">ieri alle %1$s</string>
     <string name="rule_fired_dated">il giorno %1$s alle %2$s</string>
-    <string name="rule_never_fired">Non è ancora mai scattato</string>
+    <string name="rule_never_fired">Mai scattato</string>
     <string name="rule_name_label">Nome</string>
     <!-- Sotto il campo del nome mentre si scrive un nome che un altro avviso ha già (15.4): il
          nome è il titolo della card e della notifica, e due avvisi non lo condividono. -->
@@ -1735,8 +1729,7 @@
     <string name="notif_awareness_issued">emesso il %1$s, %2$s</string>
     <string name="alerts_group_awareness">Aeronautica Militare</string>
     <string name="awareness_switch_title">Avvisami dei fenomeni intensi</string>
-    <string name="awareness_switch_desc">Quando l\'Aeronautica Militare segnala un livello per la regione del luogo: nebbia, vento, neve, temporali, caldo e freddo.</string>
-    <string name="awareness_switch_when">Una volta per fenomeno e per giorno; il giallo senza suono</string>
+    <string name="awareness_switch_desc">Nebbia, vento, neve, temporali, caldo e freddo.</string>
     <string name="awareness_from_yellow">Giallo</string>
     <string name="awareness_from_orange">Arancione</string>
 
@@ -1752,8 +1745,7 @@
     <string name="warning_card_unavailable">Le allerte ufficiali sono disponibili per i luoghi in Italia</string>
     <string name="warning_card_unavailable_detail">Le emette il Dipartimento della Protezione Civile, che valuta il solo territorio italiano.</string>
     <string name="warning_switch_title">Avvisami delle allerte</string>
-    <string name="warning_switch_desc">Quando la Protezione Civile emette un\'allerta per questa zona, appena esce il bollettino.</string>
-    <string name="warning_switch_when">Di solito tra le %1$s e le %2$s, mai più di una per bollettino</string>
+    <string name="warning_switch_desc">Appena esce il bollettino, per la tua zona.</string>
     <string name="warning_from_title">Avvisami da</string>
     <string name="warning_from_yellow">Gialla</string>
     <string name="warning_from_orange">Arancione</string>

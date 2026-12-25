@@ -252,7 +252,6 @@ class AwarenessTextTest {
             com.callbackdev.chiaro.R.string.alerts_group_awareness,
             com.callbackdev.chiaro.R.string.awareness_switch_title,
             com.callbackdev.chiaro.R.string.awareness_switch_desc,
-            com.callbackdev.chiaro.R.string.awareness_switch_when,
             com.callbackdev.chiaro.R.string.awareness_from_yellow,
             com.callbackdev.chiaro.R.string.awareness_from_orange,
             com.callbackdev.chiaro.R.string.notif_channel_awareness_high,

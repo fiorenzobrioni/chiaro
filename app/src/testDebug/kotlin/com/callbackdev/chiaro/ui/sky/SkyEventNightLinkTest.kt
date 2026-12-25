@@ -2,12 +2,10 @@ package com.callbackdev.chiaro.ui.sky
 
 import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.data.SkySubscription
@@ -19,6 +17,12 @@ import java.time.Clock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -65,25 +69,45 @@ class SkyEventNightLinkTest {
         return state
     }
 
+    /** Opens the page of the row at [index] of the calendar ahead. */
+    private fun openPage(name: String) {
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(name))
+        compose.onAllNodes(hasText(name) and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+    }
+
+    private fun name(event: UpcomingEvent) = app.getString(SkyText.nameRes(event.job.id))
+
+    /** On the event's page since 25 dic 2026: under its row until then, the same words three times in
+     * six. */
     @Test
-    fun `the link stands under the events that have a night, and under no other`() {
+    fun `no row of the calendar carries the night, and the page of an event that has one does`() {
         val state = show()
-        val withNight = state.events.filter { SkyEventNights.dateOf(it, state.zone) != null }
-        assertTrue("the recorded calendar has both kinds: ${state.events.map { it.job.id }}", withNight.isNotEmpty() && withNight.size < state.events.size)
-        val links = compose.onAllNodes(hasTestTag(EventNightTag))
-        assertEquals(withNight.size, links.fetchSemanticsNodes().size)
-        compose.onAllNodes(hasText(app.getString(R.string.sky_event_night))).onFirst().assertHasClickAction()
+        val first = state.events.first { SkyEventNights.dateOf(it, state.zone) != null && it.sharesNightWith.isEmpty() && it.quarter == null }
+        compose.onAllNodes(hasTestTag(EventNightTag)).assertCountEquals(0)
+        openPage(name(first))
+        compose.onAllNodes(hasTestTag(EventNightTag)).assertCountEquals(1)
+        compose.onAllNodes(hasText(app.getString(R.string.sky_event_night))).assertCountEquals(1)
     }
 
     @Test
-    fun `the link asks for the explorer on that event's night, on its thing`() {
+    fun `the page of an event that is a date offers no night`() {
         val state = show()
-        val first = state.events.first { SkyEventNights.dateOf(it, state.zone) != null }
-        compose.onAllNodes(hasTestTag(EventNightTag)).onFirst().performClick()
+        openPage(name(state.events.first { SkyEventNights.dateOf(it, state.zone) == null && it.quarter == null }))
+        compose.onAllNodes(hasTestTag(EventNightTag)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `the button asks for the explorer on that event's night, on its thing, and closes the page`() {
+        val state = show()
+        val first = state.events.first { SkyEventNights.dateOf(it, state.zone) != null && it.sharesNightWith.isEmpty() && it.quarter == null }
+        openPage(name(first))
+        compose.onNode(hasTestTag(EventNightTag)).performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
         val expected = SkyEventNights.of(first, state.zone, state.coordinates!!, state.subscribedIds)!!
         assertEquals(listOf(expected), asked)
         assertEquals(SkyEventNights.dateOf(first, state.zone), expected.date)
         assertTrue("a thing to turn to: ${expected.pick}", expected.pick != null && expected.facingDeg != null)
+        compose.onAllNodes(hasTestTag(EventNightTag)).assertCountEquals(0)
     }
 }

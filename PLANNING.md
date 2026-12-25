@@ -948,10 +948,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **La review grafica delle altre schermate, sul telefono** (qui sotto, «La review grafica delle altre
   schermate: le correzioni», 25 dic 2026): Luoghi, con una riga trascinata via (il rosso dietro) e una
   spostata con il dito; Avvisi con un'allerta vera in testa.
-- [ ] **Le altre schermate, il secondo passaggio** (stessa sezione): dalle immagini prima e dopo, da
-  approvare. Il link «Guarda il cielo di quella notte» e il pulsante «Esplora» di Cielo, le descrizioni di
-  Avvisi, la privacy e i crediti di Impostazioni, il cielo nel primo avvio. Per ultimi i testi lunghi: la
-  guida e le note dei widget.
+- [ ] **Il secondo passaggio sulle altre schermate, sul telefono** (qui sotto, «La review grafica delle altre
+  schermate: il secondo passaggio», 25 dic 2026): il primo avvio su un'installazione nuova, con il cielo
+  che passa da una pagina all'altra, le icone della barra di stato e il testo al massimo; «Guarda il cielo»
+  dalla pagina di un evento, e il ritorno.
+- [ ] **I testi lunghi** (stessa sezione): la guida, circa 5 400 parole con un paragrafo di oltre 300, e le
+  note della configurazione dei widget. Da proporre al committente prima di tagliare.
 
 ### Da decidere: se e quando
 
@@ -1463,4 +1465,22 @@ altre notti, e non una sola: in una la percentuale della luna non ci stava.
 **Non visto**: i fogli dell'allerta, dell'Aeronautica, della pioggia e dell'arcobaleno. Nessuna richiesta in
 più: 9.1 chiamate a fetch.
 
-**Resta il secondo passaggio** («Aperto»).
+**Il secondo passaggio** è nella sezione che segue.
+
+## La review grafica delle altre schermate: il secondo passaggio (committente, 25 dic 2026)
+
+**La richiesta.** Quattro tavole prima e dopo, disegnate dall'app, e «porta nell'app tutte e quattro».
+
+- **Cielo**: «Esplora» è una pillola chiara con il segno della scheda; il cielo della notte di un evento si
+  apre dalla sua pagina. **Cambia** il link sotto le righe di «In arrivo» (16.9, archivio 13,
+  `13-novembre-12.md`): costa un tocco in più, detto al committente con la tavola.
+- **Avvisi**: due righe a interruttore, orari e ultimo scatto di una regola su una riga sola. I dettagli
+  tolti erano già tutti nel capitolo Avvisi della guida; la proposta di tenerli «a un tocco» non si è fatta,
+  perché la riga è un interruttore e avrebbe voluto un'icona in più.
+- **Impostazioni**: la privacy è una riga che si apre, Informazioni sono tre righe, i crediti hanno una
+  pagina (`CreditsKey`), con tutte le fonti e i loro link. **Cambia** la card della privacy del 23 set 2026.
+- **Il primo avvio**: il cielo dell'app in testa alle tre pagine, d'esempio come quello di Impostazioni, e
+  meno parole. **Cambia** «nessuna immagine» (archivio 14, 12 nov 2026).
+
+**Verificato** a 360dp nelle due lingue e nei due temi, al 180% di testo, su un pieghevole e su un telefono
+di traverso; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch.

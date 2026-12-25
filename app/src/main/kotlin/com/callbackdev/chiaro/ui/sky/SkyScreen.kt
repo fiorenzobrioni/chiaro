@@ -323,6 +323,9 @@ private fun SkyContent(
     // (14 ott 2026): a direction belongs to an occurrence, not to the job the page is for.
     var pageBearing by rememberSaveable { mutableStateOf<Double?>(null) }
     var pageWhen by rememberSaveable { mutableStateOf("") }
+    // Whether the page was opened from the calendar ahead, whose rows are about one night each:
+    // only then does it offer that night's sky (25 dic 2026).
+    var pageOfEvent by rememberSaveable { mutableStateOf(false) }
 
     // POST_NOTIFICATIONS is asked the first time a reminder is switched on (VISION
     // §5.8), never at startup: the tap that needs it is the sentence that explains it.
@@ -491,6 +494,7 @@ private fun SkyContent(
     val head = momentsHead(content.moments)
     fun open(moment: Moment, line: String) {
         pageId = moment.job.id
+        pageOfEvent = false
         pageBearing = moment.bearingDeg
         pageWhen = line
     }
@@ -532,15 +536,7 @@ private fun SkyContent(
         )
     }
     val today = java.time.LocalDate.now(clock.withZone(content.zone))
-    // The furthest night the explorer's calendar holds: a row past it has no sky to open.
-    val lastNight = today.plusYears(ExploreYearsAhead).minusDays(2)
     content.events.forEachIndexed { index, event ->
-        // «See that night's sky» (Fase 16.9), under a row whose event has a night of its own
-        // ([SkyEventNights]) at a place the explorer can draw a sky for.
-        val coordinates = content.coordinates
-        val night = coordinates
-            ?.let { SkyEventNights.dateOf(event, content.zone) }
-            ?.takeIf { !it.isAfter(lastNight) }
         blocks.right {
             EventRow(
                 shape = segmentShape(index, content.events.size),
@@ -554,19 +550,12 @@ private fun SkyContent(
                 // and the page's «see also» is one tap from the rest.
                 onOpen = { line ->
                     pageId = event.job.id
+                    pageOfEvent = true
                     pageBearing = event.bearingDeg
                     pageWhen = line
                 },
                 onBell = event.lead?.let { lead ->
                     { leadDialog = LeadDialog.ForMoment(event.job.id, lead, event.followsDefault) }
-                },
-                onNight = if (night != null) {
-                    {
-                        // The night's list is worked out here, at the tap, and not for every row.
-                        SkyEventNights.of(event, content.zone, coordinates, content.subscribedIds)?.let(onExploreNight)
-                    }
-                } else {
-                    null
                 }
             )
         }
@@ -696,6 +685,7 @@ private fun SkyContent(
             onOpenRelated = {
                 pageId = it
                 pageBearing = null
+                pageOfEvent = false
             },
             onDismiss = { pageId = null },
             subscription = AgendaSubscription(
@@ -710,6 +700,19 @@ private fun SkyContent(
                 }
             ),
             look = pageBearing?.let { LookTarget(it, pageWhen) },
+            night = content.events.firstOrNull { pageOfEvent && it.job.id == id }?.let { event ->
+                val coordinates = content.coordinates ?: return@let null
+                val date = SkyEventNights.dateOf(event, content.zone) ?: return@let null
+                // The furthest night the explorer's calendar holds.
+                val last = java.time.LocalDate.now(LocalClock.current.withZone(content.zone)).plusYears(ExploreYearsAhead).minusDays(2)
+                if (date.isAfter(last)) return@let null
+                NightTarget(pageWhen) {
+                    // The night's list is worked out here, at the tap. The sheet is a window over the
+                    // app's: it closes, or it would stand over the sky it opens.
+                    pageId = null
+                    SkyEventNights.of(event, content.zone, coordinates, content.subscribedIds)?.let(onExploreNight)
+                }
+            },
             coordinates = content.coordinates
         )
     }
@@ -945,9 +948,9 @@ private fun AddMomentButton(onClick: () -> Unit) {
  * A row of the calendar ahead, in the moments' row without its clock column (Fase 16.2):
  * its «when» is a date, days out, and stays in the line under the name.
  *
- * Under an event that has a night of its own, «See that night's sky» ([onNight], Fase
- * 16.9): a target of its own in the row's segment, under the words, where the row is about
- * what the event is and the link about going to look.
+ * The sky of an event's night is on its page ([NightBlock]), not under its row (25 dic 2026; a link
+ * of its own there from Fase 16.9): three rows in six carried the same words, and the calendar
+ * stood at two heights.
  */
 @Composable
 private fun EventRow(
@@ -959,8 +962,7 @@ private fun EventRow(
     today: java.time.LocalDate,
     shape: Shape,
     onOpen: (String) -> Unit,
-    onBell: (() -> Unit)?,
-    onNight: (() -> Unit)? = null
+    onBell: (() -> Unit)?
 ) {
     val res = LocalContext.current.resources
     // The name, and the names of anything sharing this instant: the delta Aquariids
@@ -993,9 +995,6 @@ private fun EventRow(
     val supporting = listOfNotNull(whenLine, conjunctionLine(event), bearingLine(event.bearingDeg), verdictLine)
         .joinToString(" · ")
     Segment(shape = shape, modifier = Modifier.padding(horizontal = 16.dp, vertical = SegmentGap / 2)) {
-      // The link stands close under the row's words: lifted into the row's own foot, or the
-      // row's air and the button's would add up to a gap that parts the two.
-      Column(verticalArrangement = Arrangement.spacedBy(-EventNightLift)) {
         TimelineRow(
             time = null,
             icon = eventIcon(event),
@@ -1019,29 +1018,13 @@ private fun EventRow(
                 }
             }
         )
-        if (onNight != null) {
-            // Under the name: the row's start, its drawing and the gap, less the button's
-            // own 12dp of padding.
-            TextButton(
-                onClick = onNight,
-                modifier = Modifier
-                    .padding(start = ListRow.Start + WeatherIconSize.Timeline + ListRow.Gap - 12.dp)
-                    .testTag(EventNightTag)
-            ) {
-                Text(stringResource(R.string.sky_event_night))
-            }
-        }
-      }
     }
 }
 
-/** «See that night's sky», for a test to find. */
+/** «See the sky» of an event's night, on its page, for a test to find. */
 internal const val EventNightTag = "sky-event-night"
 
-/** How far the link is lifted into the row over it: the row's own 12dp of foot. */
-private val EventNightLift = 12.dp
-
-/** The explorer's calendar ends five years ahead (`SkyExploreScreen`): a night past it has no link. */
+/** The explorer's calendar ends five years ahead (`SkyExploreScreen`): a night past it is not offered. */
 private const val ExploreYearsAhead = 5L
 
 /**
@@ -1583,6 +1566,10 @@ private fun CatalogAction(subscribed: Boolean, onClick: () -> Unit) {
  * compass's header. */
 internal data class LookTarget(val bearingDeg: Double, val whenLine: String)
 
+/** The night of the event a page was opened for: the row's own line for when it is, and the way
+ * to its sky. */
+internal class NightTarget(val whenLine: String, val onOpen: () -> Unit)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AgendaPageSheet(
@@ -1602,6 +1589,8 @@ internal fun AgendaPageSheet(
      * bearing — most of them, by design ([SkySights.bearing]) — has no compass to offer.
      */
     look: LookTarget? = null,
+    /** The night's sky, for an event of the calendar ahead that has one ([SkyEventNights]). */
+    night: NightTarget? = null,
     coordinates: Coordinates? = null
 ) {
     // An id the catalog no longer carries (restored across an update) has no true
@@ -1633,7 +1622,14 @@ internal fun AgendaPageSheet(
         SkyEventPage(
             job = job,
             onOpenRelated = onOpenRelated,
-            header = direction?.let { { LookBlock(direction = it, onOpen = { compassOpen = true }) } },
+            header = if (direction != null || night != null) {
+                {
+                    direction?.let { LookBlock(direction = it, onOpen = { compassOpen = true }) }
+                    night?.let { NightBlock(it) }
+                }
+            } else {
+                null
+            },
             action = subscription?.let { sub ->
                 {
                     CatalogAction(
@@ -1665,7 +1661,36 @@ internal class AgendaSubscription(
  * battery spent on nothing.
  */
 @Composable
-internal fun LookBlock(direction: String, onOpen: () -> Unit) {
+internal fun LookBlock(direction: String, onOpen: () -> Unit) = PageBlock(
+    icon = painterResource(R.drawable.ic_compass),
+    title = stringResource(R.string.sky_look_title),
+    line = stringResource(R.string.sky_look_towards, direction),
+    button = stringResource(R.string.sky_look_open),
+    onOpen = onOpen
+)
+
+/** «That night's sky» in the same place, on the page of an event with a night of its own: when it
+ * is, as its row says it, and the button that opens the explorer there. */
+@Composable
+private fun NightBlock(night: NightTarget) = PageBlock(
+    icon = painterResource(R.drawable.ic_tab_sky),
+    title = stringResource(R.string.sky_event_night),
+    line = night.whenLine,
+    button = stringResource(R.string.sky_event_night_open),
+    onOpen = night.onOpen,
+    buttonModifier = Modifier.testTag(EventNightTag)
+)
+
+/** What a page offers to do, under its name and before its prose: a fact and its one button. */
+@Composable
+private fun PageBlock(
+    icon: androidx.compose.ui.graphics.painter.Painter,
+    title: String,
+    line: String,
+    button: String,
+    onOpen: () -> Unit,
+    buttonModifier: Modifier = Modifier
+) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = MaterialTheme.shapes.large,
@@ -1674,22 +1699,22 @@ internal fun LookBlock(direction: String, onOpen: () -> Unit) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_compass),
+                    painter = icon,
                     contentDescription = null, // the title beside it says it
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
                 )
                 Column {
-                    Text(stringResource(R.string.sky_look_title), style = MaterialTheme.typography.titleSmall)
+                    Text(title, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = stringResource(R.string.sky_look_towards, direction),
+                        text = line,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-            FilledTonalButton(onClick = onOpen, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.sky_look_open))
+            FilledTonalButton(onClick = onOpen, modifier = buttonModifier.align(Alignment.End)) {
+                Text(button)
             }
         }
     }

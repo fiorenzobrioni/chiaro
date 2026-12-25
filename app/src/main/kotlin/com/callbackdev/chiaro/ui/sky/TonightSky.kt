@@ -2,6 +2,7 @@ package com.callbackdev.chiaro.ui.sky
 
 import android.graphics.RectF
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -564,14 +565,25 @@ private fun TonightStage(
             AssistChip(
                 onClick = onExplore,
                 label = { Text(stringResource(R.string.sky_explore), style = MaterialTheme.typography.labelLarge) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = ChiaroIcons.tabSky,
+                        contentDescription = null, // the word beside it says it
+                        modifier = Modifier.size(AssistChipDefaults.IconSize)
+                    )
+                },
+                // The one light thing on the stage (25 dic 2026): the page's best feature wore the
+                // same dark chip as «Behind the clouds», which only changes what one looks at.
+                shape = CircleShape,
                 colors = AssistChipDefaults.assistChipColors(
-                    containerColor = SkyPalette.ScrimColor.copy(alpha = ChipScrim),
-                    labelColor = SkyPalette.Ink
+                    containerColor = SkyPalette.Ink.copy(alpha = ExploreFill),
+                    labelColor = SkyPalette.ScrimColor,
+                    leadingIconContentColor = SkyPalette.ScrimColor
                 ),
                 border = null,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = seat, end = 12.dp)
+                    .padding(top = seat, end = 16.dp)
                     .onGloballyPositioned { pillBox = boxOf(it) }
                     .semantics { contentDescription = description }
             )
@@ -1374,6 +1386,9 @@ private val WordsTop = 4.dp
 private val FootHeight = 48.dp
 /** No name in the last of the stage, where the picture fades into the horizon's colour. */
 private val StageLabelFloor = 24.dp
+/** «Explore» on the sky: the canvas' ink as a ground, a little of the sky in it. */
+private const val ExploreFill = 0.92f
+
 /** Under the place row, the meteors leave «Explore» its 32 dp and air: no trail behind the pill. */
 private val MeteorClearTop = 40.dp
 /** Over the stage's foot, the meteors leave the line and the chip their [FootHeight], its 4 dp

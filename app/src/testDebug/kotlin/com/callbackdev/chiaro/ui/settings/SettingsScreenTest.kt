@@ -1,6 +1,7 @@
 package com.callbackdev.chiaro.ui.settings
 
 import android.content.Context
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
@@ -38,6 +39,7 @@ class SettingsScreenTest {
     private var palette: AppPalette? = null
     private var sky: Boolean? = null
     private var resets = 0
+    private var credits = 0
 
     private fun show(settings: AppSettings = AppSettings()) {
         compose.setContent {
@@ -59,7 +61,8 @@ class SettingsScreenTest {
                         resetToDefaults = { resets++ }
                     ),
                     onBack = {},
-                    onOpenGuide = {}
+                    onOpenGuide = {},
+                    onOpenCredits = { credits++ }
                 )
             }
         }
@@ -140,12 +143,35 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `the credits name what ships, and the language row leaves the app`() {
+    fun `the credits open from the foot of the page`() {
         show()
-        // The lines of the constellations ship in the APK from step 16.5: so does their credit.
-        scrollTo(string(R.string.settings_credit_constellations_note))
-        compose.onNodeWithText(string(R.string.settings_credit_constellations_note)).assertExists()
         scrollTo(string(R.string.settings_language))
         compose.onNodeWithText(string(R.string.settings_language)).assertExists()
+        scrollTo(string(R.string.settings_group_credits))
+        compose.onNodeWithText(string(R.string.settings_group_credits)).performClick()
+        assertEquals(1, credits)
+    }
+
+    /** The credits have a page of their own (25 dic 2026), and every one of them is still on it: the
+     * licenses ask for the names, and the row for the way to the source. */
+    @Test
+    fun `the credits' page names everything that ships and every source`() {
+        compose.setContent { ChiaroTheme(dynamicColor = false) { CreditsScreen(font = AppSettings().font, onBack = {}) } }
+        listOf(
+            R.string.settings_data_source_note, R.string.settings_credit_warnings_note, R.string.settings_credit_awareness_note,
+            R.string.settings_credit_constellations_note, R.string.settings_credit_font, R.string.settings_credit_ui_icons_note
+        ).forEach { compose.onNodeWithText(string(it)).assertExists().assertHasClickAction() }
+    }
+
+    /** The promise stands closed, and the whole account is one tap away (25 dic 2026). */
+    @Test
+    fun `the privacy row opens on what the app sends and to whom`() {
+        show()
+        scrollTo(string(R.string.settings_privacy_headline))
+        compose.onNodeWithText(string(R.string.settings_privacy_summary)).assertExists()
+        compose.onNodeWithText(string(R.string.settings_privacy_body)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.settings_privacy_headline)).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(string(R.string.settings_privacy_body)).assertExists()
     }
 }
