@@ -601,7 +601,7 @@
     <string name="settings_font_system">Di sistema</string>
     <string name="settings_font_note">Google Sans e Inter vengono con l\'app, quindi si vedono uguali su ogni telefono. Di sistema prende il carattere impostato sul telefono: è quello che più si avvicina ai widget, ma non sempre coincide, perché i widget li disegna la schermata principale e non l\'app.</string>
     <string name="settings_animated_sky">Cielo animato</string>
-    <string name="settings_animated_sky_note">Il cielo di Oggi e della card Stanotte si muove: le nuvole scorrono, la pioggia scende, le stelle tremolano. Fermo, chiede meno a un telefono non recente.</string>
+    <string name="settings_animated_sky_note">Il cielo in cima a Oggi e a Cielo si muove: le nuvole scorrono, la pioggia scende, le stelle tremolano. Fermo, chiede meno a un telefono non recente.</string>
     <string name="settings_dynamic_color">Colori dallo sfondo</string>
     <string name="settings_dynamic_color_note">L\'interfaccia prende i colori dallo sfondo del telefono; il cielo e le scale tengono la palette qui sopra.</string>
     <string name="settings_group_updates">Aggiornamenti</string>
@@ -844,7 +844,7 @@
     <string name="sky_tonight_moon_sets">La luna resta su fino alle %1$s, %2$d%% illuminata</string>
     <string name="sky_tonight_moon_rises">La luna torna su alle %1$s, %2$d%% illuminata</string>
     <string name="sky_tonight_moon_rose">La luna è sorta alle %1$s, %2$d%% illuminata</string>
-    <string name="sky_tonight_moon_all_night">La luna è su dal crepuscolo all\'alba, %1$d%% illuminata: stanotte non c\'è una finestra davvero buia.</string>
+    <string name="sky_tonight_moon_all_night">La luna è sempre su, %1$d%% illuminata</string>
     <string name="sky_tonight_clear_between">Più sereno tra le %1$s e le %2$s</string>
     <!-- L'hero risponde sempre (revisione, punto 1, 14 ott 2026): una parola al posto del
          verdetto quando non c'è una finestra da giudicare. -->
@@ -852,7 +852,7 @@
     <string name="sky_tonight_headline_passed">Il buio è finito</string>
     <string name="sky_tonight_headline_no_darkness">Mai del tutto buio</string>
     <string name="sky_tonight_headline_dark_all_day">Buio tutto il giorno</string>
-    <string name="sky_tonight_dark_between">Il cielo è scuro dalle %1$s alle %2$s</string>
+    <string name="sky_tonight_dark_between">Notte dalle %1$s alle %2$s</string>
     <!-- Il nastro della notte si esplora col dito (14 ott 2026): la riga sotto il verdetto
          è l'ora sotto il dito. -->
     <string name="sky_scrub_moon_up">luna su</string>
@@ -1366,8 +1366,8 @@
     <string name="tpl_blank_message" formatted="false">Il tuo avviso è scattato: {trigger.value}.</string>
     <string name="rule_sentence_prefix">Quando</string>
     <string name="rule_sentence_fragment">%1$s %2$s %3$s</string>
-    <!-- Two bounds on one quantity, said once: «la temperatura adesso fra 5° e 26°». -->
-    <string name="rule_sentence_range">%1$s fra %2$s e %3$s</string>
+    <!-- Two bounds on one quantity, said once: «la temperatura adesso è fra 5° e 26°». -->
+    <string name="rule_sentence_range">%1$s %4$s fra %2$s e %3$s</string>
     <string name="rule_and">e</string>
     <string name="rule_last_fired">Scattato l\'ultima volta %1$s</string>
     <!-- «Il giorno», non «il»: l'articolo non tocca mai la cifra (ItalianArticleTest). -->
@@ -1426,7 +1426,7 @@
     <string name="rule_now_closed">%1$s, ma fuori dai suoi orari</string>
     <!-- Un fatto di un giorno detto da un'ora fissa (15.9): una regola su domani da mezzogiorno. -->
     <string name="rule_now_from">%1$s, può suonare dalle %2$s</string>
-    <string name="rule_now_failed">%1$s · %2$s è %3$s, serve %4$s</string>
+    <string name="rule_now_failed">%1$s · %2$s %5$s %3$s, serve %4$s</string>
     <string name="rule_now_failed_short">%1$s · è %2$s, serve %3$s</string>
     <string name="rule_need_above">sopra %1$s</string>
     <string name="rule_need_at_least">almeno %1$s</string>
@@ -1450,7 +1450,23 @@
     <string name="rule_placeholder_intro">Toccane uno: finisce dove sei col cursore e, quando l\'avviso scatta, diventa il valore con la sua unità.</string>
     <string name="action_done">Fatto</string>
 
-    <!-- Gli operatori, come li vuole la frase -->
+    <!-- Il verbo prima dell'operatore (25 dic 2026): «Quando la temperatura adesso è almeno 12°». Fino a
+         quel giorno la frase ne faceva a meno. «Sono» per le grandezze il cui nome qui è plurale. -->
+    <string name="rule_verb_one">è</string>
+    <string name="rule_verb_many">sono</string>
+    <string-array name="rule_plural_variables">
+        <item>current.wind.gust_kph</item>
+        <item>next_6h.gust_max_kph</item>
+        <item>next_12h.gust_max_kph</item>
+        <item>today.gust_max_kph</item>
+        <item>tomorrow.gust_max_kph</item>
+        <item>next_6h.precip_mm</item>
+        <item>next_12h.precip_mm</item>
+        <item>today.precip_mm</item>
+        <item>tomorrow.precip_mm</item>
+    </string-array>
+
+    <!-- Gli operatori, come li vuole la frase: senza il verbo, che è qui sopra. -->
     <string name="op_above">sopra</string>
     <string name="op_at_least">almeno</string>
     <string name="op_below">sotto</string>
@@ -1725,6 +1741,8 @@
     <string name="awareness_from_orange">Arancione</string>
 
     <string name="alerts_group_warnings">Allerte ufficiali</string>
+    <string name="warning_card_issuer">Protezione Civile</string>
+    <string name="warning_card_zone">Zona di allerta: %1$s</string>
     <string name="warning_card_none_detail">Bollettino %1$s</string>
     <string name="warning_card_all_clear">Nessuna allerta</string>
     <string name="warning_card_stale">Nessun bollettino per oggi</string>

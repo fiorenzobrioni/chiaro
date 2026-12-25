@@ -625,7 +625,7 @@
     <string name="settings_font_system">System</string>
     <string name="settings_font_note">Google Sans and Inter come with the app, so they look the same on every phone. System takes the font your phone is set in: closest to the home-screen widgets, though not always identical, because a widget is drawn by the launcher and not by the app.</string>
     <string name="settings_animated_sky">Animated sky</string>
-    <string name="settings_animated_sky_note">The sky on Today and on tonight\'s card moves: the clouds drift, the rain falls, the stars twinkle. Held still, it asks less of an older phone.</string>
+    <string name="settings_animated_sky_note">The sky at the top of Today and of Sky moves: the clouds drift, the rain falls, the stars twinkle. Held still, it asks less of an older phone.</string>
     <string name="settings_dynamic_color">Wallpaper colors</string>
     <string name="settings_dynamic_color_note">The interface takes its colors from your wallpaper; the sky and the scales keep the palette above.</string>
     <string name="settings_group_updates">Updates</string>
@@ -872,7 +872,7 @@
     <string name="sky_tonight_moon_sets">The moon is up until %1$s, %2$d%% lit</string>
     <string name="sky_tonight_moon_rises">The moon comes back up at %1$s, %2$d%% lit</string>
     <string name="sky_tonight_moon_rose">The moon came up at %1$s, %2$d%% lit</string>
-    <string name="sky_tonight_moon_all_night">The moon is up from dusk to dawn, %1$d%% lit: no genuinely dark window tonight.</string>
+    <string name="sky_tonight_moon_all_night">The moon is up all night, %1$d%% lit</string>
     <string name="sky_tonight_clear_between">Clearest between %1$s and %2$s</string>
     <!-- The hero always answers (review, point 1, 14 Oct 2026): a word in the verdict's
          place when there is no window to judge. -->
@@ -880,7 +880,7 @@
     <string name="sky_tonight_headline_passed">The dark is over</string>
     <string name="sky_tonight_headline_no_darkness">Never fully dark</string>
     <string name="sky_tonight_headline_dark_all_day">Dark all day</string>
-    <string name="sky_tonight_dark_between">The sky is dark from %1$s to %2$s</string>
+    <string name="sky_tonight_dark_between">Night from %1$s to %2$s</string>
     <!-- The night's ribbon is explored with a finger (14 Oct 2026): the line under the
          verdict is the hour under the finger. -->
     <string name="sky_scrub_moon_up">moon up</string>
@@ -1402,7 +1402,7 @@
     <string name="rule_sentence_prefix">When</string>
     <string name="rule_sentence_fragment">%1$s %2$s %3$s</string>
     <!-- Two bounds on one quantity, said once: «la temperatura adesso fra 5° e 26°». -->
-    <string name="rule_sentence_range">%1$s is between %2$s and %3$s</string>
+    <string name="rule_sentence_range">%1$s %4$s between %2$s and %3$s</string>
     <string name="rule_and">and</string>
     <string name="rule_last_fired">Last fired %1$s</string>
     <!-- When it fired, in the bulletin's grammar (15.7): the day only when it is not today. -->
@@ -1461,7 +1461,7 @@
     <string name="rule_now_closed">%1$s, but outside its hours</string>
     <!-- A fact about a day said from a set hour (15.9): a rule on tomorrow from noon. -->
     <string name="rule_now_from">%1$s, it may ring from %2$s</string>
-    <string name="rule_now_failed">%1$s · %2$s is %3$s, it needs %4$s</string>
+    <string name="rule_now_failed">%1$s · %2$s %5$s %3$s, it needs %4$s</string>
     <string name="rule_now_failed_short">%1$s · it is %2$s, it needs %3$s</string>
     <string name="rule_need_above">above %1$s</string>
     <string name="rule_need_at_least">at least %1$s</string>
@@ -1486,16 +1486,28 @@
     <string name="rule_placeholder_intro">Tap one: it lands at the cursor, and when the alert fires it becomes the value with its unit.</string>
     <string name="action_done">Done</string>
 
-    <!-- The operators, as the sentence needs them. English carries the verb here
-         (25 Sep 2026): "When the temperature now is at least 12°"; without it the
-         sentence read "When the temperature now at least 12°". Italian reads well
-         without one and keeps its own. -->
-    <string name="op_above">is above</string>
-    <string name="op_at_least">is at least</string>
-    <string name="op_below">is below</string>
-    <string name="op_at_most">is at most</string>
-    <string name="op_equal">is exactly</string>
-    <string name="op_not_equal">is anything but</string>
+    <!-- The verb before the operator: "When the temperature now is at least 12°". Apart from the
+         operators since 25 Dec 2026, because it follows the quantity: "the gusts now are above
+         40 km/h". The array holds the quantities whose name is plural in this language. -->
+    <string name="rule_verb_one">is</string>
+    <string name="rule_verb_many">are</string>
+    <string-array name="rule_plural_variables">
+        <item>current.wind.gust_kph</item>
+        <item>next_6h.gust_max_kph</item>
+        <item>next_12h.gust_max_kph</item>
+        <item>today.gust_max_kph</item>
+        <item>tomorrow.gust_max_kph</item>
+        <item>next_6h.precip_mm</item>
+        <item>next_12h.precip_mm</item>
+    </string-array>
+
+    <!-- The operators, without the verb, which is above. -->
+    <string name="op_above">above</string>
+    <string name="op_at_least">at least</string>
+    <string name="op_below">below</string>
+    <string name="op_at_most">at most</string>
+    <string name="op_equal">exactly</string>
+    <string name="op_not_equal">anything but</string>
     <string name="op_is">is</string>
     <string name="op_is_not">is not</string>
     <string name="value_yes">yes</string>
@@ -1775,6 +1787,8 @@
          absence IS the answer somebody came for, so all three quiet states are drawn —
          which is exactly what Today must never do (DESIGN §1.1). -->
     <string name="alerts_group_warnings">Official warnings</string>
+    <string name="warning_card_issuer">Protezione Civile</string>
+    <string name="warning_card_zone">Warning zone: %1$s</string>
     <string name="warning_card_none_detail">Bulletin %1$s</string>
     <string name="warning_card_all_clear">No warnings</string>
     <string name="warning_card_stale">No bulletin for today</string>

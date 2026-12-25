@@ -55,8 +55,17 @@ sections are a normal size and live here alone.
 - **The peak of the chance of rain says when it is tomorrow's.** At 19:00, «peaking at 23% around
   19:00» was the next day's hour and read as now.
 
+- **The rules read as sentences.** «When the temperature now is at least 12°» had no verb in Italian, and
+  the gusts «is» in English.
+- **A moonlit night no longer contradicts itself** on the Sky, where one line called the sky dark for
+  hours and the next said it never was.
+
 ### Changed
 
+- **One ground for every list.** The places and the Sky's catalog stood on patches of another colour, the
+  places with square corners; Settings' bar and the widgets' settings had colours of their own.
+- **Alerts says who answers.** The card opens with «Protezione Civile», with the zone small under the
+  answer; the bulletin's hours are no longer painted in the yellow of a yellow warning.
 - **Today, tidied.** The navigation bar takes the page's colour, so the cards no longer melt into it;
   in the week every icon stands level with its day; in the details the values of a row share one
   line. The day's next moment says «In 6 hours» and nothing more, as on the Sky; no rain is «0 mm»; the

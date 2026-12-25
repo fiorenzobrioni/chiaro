@@ -816,7 +816,8 @@ private fun ColorSwatches(
             text = stringResource(WidgetCardColorChoices.first { it.first == selected }.second),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 6.dp)
+            // On the swatches' drawn edge, 6dp inside the 48dp box that takes the finger.
+            modifier = Modifier.padding(start = 6.dp, top = 6.dp)
         )
     }
 }

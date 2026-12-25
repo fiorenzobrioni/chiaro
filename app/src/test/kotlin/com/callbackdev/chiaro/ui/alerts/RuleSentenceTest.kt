@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.rules.RuleCondition
 import com.callbackdev.chiaro.domain.rules.RuleOp
+import com.callbackdev.chiaro.domain.rules.RuleVariableKind
+import com.callbackdev.chiaro.domain.rules.RuleVariables
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -36,7 +38,7 @@ class RuleSentenceTest {
     fun `the run's two bounds are one range, said once`() {
         val run = idea(R.string.tpl_run_title)
         assertEquals(
-            "la pioggia nelle prossime 6 ore al massimo 20% e la temperatura adesso fra 5° e 26°",
+            "la pioggia nelle prossime 6 ore è al massimo 20% e la temperatura adesso è fra 5° e 26°",
             text(run)
         )
         assertEquals(listOf("20%", "5°", "26°"), values(run))
@@ -46,7 +48,7 @@ class RuleSentenceTest {
     fun `two strict bounds keep their words, with the quantity said once`() {
         val coldRun = idea(R.string.tpl_cold_run_title)
         assertEquals(
-            "la pioggia nelle prossime 6 ore al massimo 20% e la temperatura adesso sopra 0° e sotto 5°",
+            "la pioggia nelle prossime 6 ore è al massimo 20% e la temperatura adesso è sopra 0° e sotto 5°",
             text(coldRun)
         )
     }
@@ -57,7 +59,7 @@ class RuleSentenceTest {
             RuleCondition("current.temp_c", RuleOp.GTE, 26.0),
             RuleCondition("current.temp_c", RuleOp.LTE, 5.0)
         )
-        assertEquals("la temperatura adesso almeno 26° e al massimo 5°", text(never))
+        assertEquals("la temperatura adesso è almeno 26° e al massimo 5°", text(never))
     }
 
     @Test
@@ -66,5 +68,32 @@ class RuleSentenceTest {
         val before = bike.joinToString(" e ") { RuleText.sentence(res, it, units) }
         assertEquals(before, text(bike))
         assertEquals(listOf("12°", "20%"), values(bike))
+    }
+
+    /** «Quando la temperatura adesso almeno 12°» had no verb until 25 dic 2026, and the gusts are more
+     * than one. */
+    @Test
+    fun `the verb follows the quantity`() {
+        assertEquals("la temperatura adesso è almeno 12°", text(listOf(RuleCondition("current.temp_c", RuleOp.GTE, 12.0))))
+        assertEquals("le raffiche adesso sono sopra 40 km/h", text(listOf(RuleCondition("current.wind.gust_kph", RuleOp.GT, 40.0))))
+        val flag = RuleVariables.all.first { it.kind == RuleVariableKind.BOOLEAN }.id
+        assertEquals("a yes or no keeps its one verb", 1, text(listOf(RuleCondition(flag, RuleOp.EQ, 1.0))).split(" ").count { it == "è" })
+    }
+
+    /** The list of plurals is by hand, one a language: every name that is plural is on it, and no
+     * other. Read off the words themselves, so a new quantity cannot slip past. */
+    @Test
+    fun `every plural quantity is on its language's list`() {
+        val plural = RuleVariables.all.map { it.id }.filter { res.getString(RuleText.nameRes(it)).matches(Regex("(le|i|gli) .*")) }
+        assertEquals(plural.toSet(), res.getStringArray(R.array.rule_plural_variables).toSet())
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `in English too`() {
+        assertEquals("the temperature now is at least 12°", text(listOf(RuleCondition("current.temp_c", RuleOp.GTE, 12.0))))
+        assertEquals("the gusts now are above 40 km/h", text(listOf(RuleCondition("current.wind.gust_kph", RuleOp.GT, 40.0))))
+        val plural = RuleVariables.all.map { it.id }.filter { res.getString(RuleText.nameRes(it)).contains(Regex("gusts|^the millimetres")) }
+        assertEquals(plural.toSet(), res.getStringArray(R.array.rule_plural_variables).toSet())
     }
 }

@@ -945,6 +945,14 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   24 dic 2026): il fondo del cielo a un'ora d'oro vera, serena e con le nuvole, e il passaggio dal
   giorno; il verdetto senza pillola letto di fretta, nei due temi, su Oggi e su Cielo.
 
+- [ ] **La review grafica delle altre schermate, sul telefono** (qui sotto, «La review grafica delle altre
+  schermate: le correzioni», 25 dic 2026): Luoghi, con una riga trascinata via (il rosso dietro) e una
+  spostata con il dito; Avvisi con un'allerta vera in testa.
+- [ ] **Le altre schermate, il secondo passaggio** (stessa sezione): dalle immagini prima e dopo, da
+  approvare. Il link «Guarda il cielo di quella notte» e il pulsante «Esplora» di Cielo, le descrizioni di
+  Avvisi, la privacy e i crediti di Impostazioni, il cielo nel primo avvio. Per ultimi i testi lunghi: la
+  guida e le note dei widget.
+
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
@@ -1432,3 +1440,27 @@ accorciata».
 
 **Verificato** su immagini a 360dp, al 160% di testo, sul pieghevole, e con la suite intera e il lint. Nessuna
 richiesta in più: 9.1 chiamate a fetch.
+
+## La review grafica delle altre schermate: le correzioni (committente, 25 dic 2026)
+
+**La richiesta.** «Prima fai review di Cielo e Avvisi. Poi mancano anche Impostazioni e altre schermate», e
+poi il via al primo passaggio. Viste in italiano a 360dp: Cielo con il catalogo e la pagina di un evento,
+Avvisi con le idee e l'editor, Impostazioni, Luoghi, la guida, il primo avvio, la configurazione dei widget.
+
+- **Cielo**: le due righe della notte di luna non si smentiscono più.
+- **Avvisi**: il verbo nelle frasi delle regole (**cambia** la scelta del 25 set 2026, «l'italiano si legge
+  bene senza»), «sono» per le raffiche e i millimetri, in inglese anche; la card dice «Protezione Civile» e
+  la zona sta in fondo, piccola; la fascia del bollettino ha il cielo delle sue ore e non il giallo
+  dell'allerta; i disegni accanto al titolo, gli interruttori in una colonna sola.
+- **Impostazioni**: «la card Stanotte», che non c'è più dal 16.1; la barra non si tinge scorrendo (**cambia**
+  la review del 30 ott 2026); l'anteprima sul colore delle righe.
+- **Luoghi e il catalogo di Cielo**: un fondo solo, e i luoghi a segmenti.
+- **La configurazione dei widget**: le card del colore di Impostazioni, il nome del colore allineato.
+
+**Da quel che la review diceva cambia una cosa**: la notte di luna tiene due righe, scritte come quelle delle
+altre notti, e non una sola: in una la percentuale della luna non ci stava.
+
+**Non visto**: i fogli dell'allerta, dell'Aeronautica, della pioggia e dell'arcobaleno. Nessuna richiesta in
+più: 9.1 chiamate a fetch.
+
+**Resta il secondo passaggio** («Aperto»).

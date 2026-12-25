@@ -60,8 +60,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import com.callbackdev.chiaro.ui.icons.WeatherIconSize
 import androidx.compose.runtime.getValue
@@ -71,7 +69,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -141,11 +138,10 @@ internal fun SettingsScreen(
     onBack: () -> Unit,
     onOpenGuide: () -> Unit
 ) {
-    // The bar tints once the list scrolls under it, as the family's settings pages do
-    // (review of 30 ott 2026): a flat bar over a moving list read as two pages.
-    val scroll = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
+    // The bar stays the page's (25 dic 2026), as the guide's and the three tabs' headers do. From 30
+    // ott 2026 it tinted once the list scrolled, and the tint was the rows' own ground: they melted
+    // into it, as they did into the bottom bar until the same day.
     Scaffold(
-        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_title)) },
@@ -156,8 +152,7 @@ internal fun SettingsScreen(
                             contentDescription = stringResource(R.string.action_back)
                         )
                     }
-                },
-                scrollBehavior = scroll
+                }
             )
         }
     ) { padding ->
@@ -675,7 +670,7 @@ private fun AppearancePreview(settings: AppSettings) {
         )
     }
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         shape = CardShape,
         modifier = Modifier
             .fillMaxWidth()

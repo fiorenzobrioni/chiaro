@@ -2150,7 +2150,12 @@ corners are square** (`rowShapes()`). The item now rounds its container by the t
 extra-small corner, 4dp; this app's rows are bands as wide as what holds them, one against
 the next, and rounded they showed the ground behind in a notch at each end of every seam,
 and under a saved place the red that waits behind a swipe at the row's four corners (drawn
-before and after that day).
+before and after that day). **On a sheet a row is on the sheet's ground, or it is a segment** (25 dic
+2026): Material gives a list item `surface`, the page's colour, and the catalog of the Sky and the
+saved places stood as a white block on the tinted sheet, square, under a position row of a third
+colour. The catalog's rows have no ground of their own; the places, the recents and the search's
+answers are segments (§8.0's corners and 2dp) at `surfaceContainerHigh`, a step over the pages'
+because the sheet is a step over the page, and the red is drawn only while a row is moving.
 
 **Density**: on a 6.1" phone at default font size, the canvas, the headline sentence and
 the first hours of the strip are above the fold. That is the layout's acceptance test.
@@ -3228,7 +3233,10 @@ day it shows the night that is coming, at the night's middle, and says which hou
   canvas' halo: the secondary ones are told apart by their size, as on Today, where the card
   had them at 72%. A night with **no dark window** has a word in the verdict's place («Notte
   di luna», «Mai del tutto buio», «Buio tutto il giorno») in white and with no mark: it is a
-  statement of what the night is, not a verdict, with the night's mean cloud under it.
+  statement of what the night is, not a verdict, with the night's mean cloud under it. The moon's
+  night says its hours and its moon as the other nights say theirs, «Notte dalle 18:30 alle 05:49» and
+  «La luna è sempre su, 99% illuminata» (25 dic 2026; it said «Il cielo è scuro dalle…» and then «non
+  c'è una finestra davvero buia», two lines that read as one denying the other).
 - **The night's ribbon**, 20dp under the words (`NightRibbon`): dusk to dawn **in the form of
   Today's ribbon** (§4), an 8dp band with round ends and the 14dp disc, where the card had a
   34dp strip with marks of its own. One handle for the day and one for the night. The band's
@@ -3769,8 +3777,8 @@ that said which row was which before it was read. Now:
 - **When they arrive**, first and only while a timed alert is on: twenty-four hours as a 10dp
   track with the windows the timed alerts come in — the morning summary 6–12 and the evening one
   18–23 painted with the sky of their hour (§3.2 middle stops, a depiction as the ribbon is), the
-  bulletin 15–17 in the yellow level's container (its ink on a dark ground, where the container
-  is an olive the track swallows) — each with its drawing over it, "now" as the ribbon's disc, the
+  bulletin 15–17 too since 25 dic 2026 (the low sun's, 8°; until then it was the yellow level's own
+  colour, a yellow bar under «Nessuna allerta» on the page where that yellow is a grade) — each with its drawing over it, "now" as the ribbon's disc, the
   hours 0 · 6 · 12 · 18 · 24 under it, and on a line of words the alerts that come whenever the
   weather does. It answers what a list of switches cannot: when will this phone make a sound.
   One content description reads the windows.
@@ -3878,8 +3886,9 @@ Alerts' followed with its review of 12 nov 2026, «In Today's shape» below.)
 
 - **A hero that always answers** (point 7). One 28 dp card on `surfaceContainerHigh` leads the
   page, where «Quando arrivano» (a diagram to decipher) stood over a separate status card. On top,
-  the warnings' answer, one skeleton for every state: a mark and the zone at `labelLarge` (with
-  the chevron when it opens the bulletin), the answer, then what backs it. A warning in force
+  the warnings' answer, one skeleton for every state: a mark and the issuer at `labelLarge` (with
+  the chevron when it opens the bulletin), the answer, then what backs it, the zone last and small
+  (25 dic 2026; the zone led, and «Nodo Idraulico di Milano» is a title only the issuer reads). A warning in force
   paints that block across the card's width in the level's container and ink (point 2's card,
   now the head of this one); «Nessuna allerta» is `headlineSmall` on the card's ground; the three
   states that wait on something say their reason at `titleMedium` under «Allerte ufficiali». Under
@@ -4009,6 +4018,14 @@ stayed where they left it. Measured on the README's pictures at 384 dp before to
   row of the agenda), and the drawing at the agenda's rung, **34 dp**
   (`WeatherIconSize.Timeline`), where Alerts had a 36 of its own chosen against a Sky at 51
   that is gone. The text column starts at 74 dp at 384.
+- **The drawing stands beside its title, and the switches in one column** (25 dic 2026): centred on
+  the row it stood beside the fourth line of a description; and a rule's row ended at 12dp where
+  the ready-made ones end at 16.
+- **A rule's sentence has its verb** (25 dic 2026, `RuleText.operator`): «Quando la temperatura adesso
+  **è** almeno 12°», «le raffiche adesso **sono** sopra 40 km/h». English had one since 25 set 2026 and
+  Italian did without; the verb follows the quantity's number, a list a language
+  (`rule_plural_variables`, held against the words by `RuleSentenceTest`). A second bound on the same
+  quantity does not repeat it.
 - **An empty «I tuoi» is a segment**: the sentence that says what the section is for («Gli
   avvisi che scrivi tu, per quello che fai: «Aggiungi» parte da un'idea o da zero.») was the
   one content of a section standing bare on the paper under its title (§8.0), `bodyMedium` in
@@ -4613,8 +4630,9 @@ headers, with the privacy note as a paragraph among eleven credits. Now:
   the app does first (units, updates, the sky's reminders, a «Widget» group of two facts), then
   the appearance, then language, privacy, about, credits. The guide's card wears the privacy
   card's `titleSmall` and 24 dp mark, so the page's two cards agree; a row that leaves the app
-  (the language row included) carries the chevron; the top bar tints as the list scrolls under
-  it (`pinnedScrollBehavior`), as on the sisters' pages. What the family does not share is the
+  (the language row included) carries the chevron; the top bar keeps the
+  page's colour as the list scrolls (25 dic 2026: it tinted, as on the sisters' pages, and the tint
+  was the rows' own ground, which melted into it as they did into the bottom bar). What the family does not share is the
   grouping itself: Chiaro's segments against their one ground with hairlines (DESIGN §8.8). Kept
   on purpose, because here the segments are the Sky's and Alerts' too.
 
@@ -4628,7 +4646,8 @@ screens are now built from one kit (`WidgetConfigKit.kt`), so the five read as o
   show the widget») on a wallpaper of `primaryContainer`→`tertiaryContainer`, the sizes as
   chips under it («Com'è ora» first when the launcher has said the size), the form's one line in
   `bodyMedium` and the resize hint under it in `bodySmall`.
-- **The Settings screen's groups**: `surfaceContainerLow`, 24dp corners, hairlines between
+- **The Settings screen's groups**: `surfaceContainer` (since 25 dic 2026, the rows' ground
+  everywhere; a step paler until then), 24dp corners, hairlines between
   switches, the heading in `titleSmall` primary above each card — so the widget's settings read
   as part of the same app rather than as a system dialog.
 - **The background rows show their answer**: each carries a 44×30dp swatch of the ground it
