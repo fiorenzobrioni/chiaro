@@ -69,6 +69,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.callbackdev.chiaro.ui.theme.ChiaroMotion
 import com.callbackdev.chiaro.ui.theme.reducedMotion
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.runtime.Composable
 import com.callbackdev.chiaro.ui.icons.WeatherIconSize
 import androidx.compose.runtime.getValue
@@ -534,7 +536,7 @@ private fun SettingsList(
                         label = stringResource(R.string.settings_group_credits),
                         value = stringResource(R.string.settings_credits_note),
                         onClick = onOpenCredits,
-                        external = true
+                        opens = true
                     )
                 }
             )
@@ -882,9 +884,11 @@ private fun SettingsGroup(vararg rows: @Composable () -> Unit) {
 }
 
 /** A preference row: what it is, what it currently says, tap to change — or, with
- * [external], one whose tap leaves the page (for another, or the app), which the trailing mark says. */
+ * [opens], the way to another page of the app, or with [external] out of it (a system page, a web
+ * page): the chevron for the first, an arrow up and out for the second (25 dic 2026; both were the
+ * chevron, and nothing said which rows leave Chiaro). */
 @Composable
-private fun ValueRow(label: String, value: String, onClick: () -> Unit, external: Boolean = false) {
+private fun ValueRow(label: String, value: String, onClick: () -> Unit, external: Boolean = false, opens: Boolean = false) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -896,9 +900,13 @@ private fun ValueRow(label: String, value: String, onClick: () -> Unit, external
             Text(label, style = MaterialTheme.typography.bodyLarge)
             Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (external) {
+        if (external || opens) {
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                imageVector = if (external) {
+                    ImageVector.vectorResource(R.drawable.ic_outward)
+                } else {
+                    Icons.AutoMirrored.Outlined.KeyboardArrowRight
+                },
                 contentDescription = null, // the row's label says where it goes
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 8.dp)
