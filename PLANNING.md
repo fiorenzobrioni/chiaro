@@ -1519,3 +1519,18 @@ capitoli chiusi e la freccia esistevano già (in Tempo dal 24 dic).
 **Verificato**: `GuideScreenTest`, nuovo (i titoli chiusi, un capitolo che si apre e si chiude, le due fonti
 del capitolo Avvisi); le pagine guardate nei due temi e al 180% di testo; la suite intera e il lint. Nessuna
 richiesta in più: 9.1 chiamate a fetch.
+
+## Un'ora sola, una temperatura sola (committente, 25 dic 2026)
+
+**La richiesta.** Dal tablet, sotto «Pioviggine gelata verso le 08:00.»: «Verso le 08:00», «Temperatura da
+-1° a -1°»; «non c'è range tra -1 e -1». Proposte le due correzioni, il sì.
+
+- **La temperatura**: quando minima e massima si leggono uguali la riga è «Temperatura -1°». Su un'ora sola
+  succedeva sempre, su più ore quando i due estremi si arrotondano allo stesso grado: decide il grado
+  scritto, nell'unità del lettore. Una funzione sola per maltempo, pioggia, vento e caldo (`temperatureLine`).
+- **L'ora**: un pericolo di un'ora sola non ha più la riga delle ore, che la frase chiusa ha già detto
+  (`hoursLine`); nel caldo resta il cosa fare. **Cambia** le righe di 14.6 (archivio 08,
+  `08-ottobre-27-28.md`) e i loro gemelli; `notif_detail_hour` e `notif_detail_heat_hour` escono.
+
+**Verificato**: quattro test nuovi in `AlertNotifierTest` (un'ora sola nelle due lingue; più ore, in °C e in
+°F; vento e pioggia). Nessuna richiesta in più: 9.1 chiamate a fetch.

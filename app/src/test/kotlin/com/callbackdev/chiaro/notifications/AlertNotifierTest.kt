@@ -17,6 +17,7 @@ import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.WeatherCondition
 import com.callbackdev.chiaro.domain.model.WeatherReport
 import com.callbackdev.chiaro.domain.sample.sampleWeatherReport
+import com.callbackdev.chiaro.domain.settings.TemperatureUnit
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.ui.format.Formats
 import java.time.LocalDate
@@ -708,6 +709,79 @@ class AlertNotifierTest {
         val pictured = picturedDetails()
         assertTrue(pictured.toString(), pictured.isNotEmpty())
         assertEquals(story.filter { it in pictured }, pictured)
+    }
+
+    // --- one hour, one temperature (25 dic 2026) ---
+
+    /** Freezing drizzle over [temps], an hour each from 08:00 tomorrow, and over no other hour. */
+    private fun icy(vararg temps: Double) = report().let { base ->
+        base.copy(hourly = base.hourly.map { hour ->
+            val i = java.time.Duration.between(tomorrow.atTime(8, 0), hour.time).toHours().toInt()
+            if (i in temps.indices) hour.copy(tempC = temps[i], condition = WeatherCondition(56)) else hour.copy(condition = cloudy)
+        })
+    }
+
+    private val ice = Alert(
+        AlertKind.SEVERE, "f", "Milano", WeatherCondition(56), at = tomorrow.atTime(8, 0),
+        precipPct = 40, bucket = AlertEngine.SevereBucket.ICE
+    )
+
+    /** The committente's tablet: «Pioviggine gelata verso le 08:00.», «Verso le 08:00»,
+     * «Temperatura da -1° a -1°». The hour is said once and the temperature is one. */
+    @Test
+    fun `a danger of one hour says its hour once and one temperature`() {
+        post(ice, icy(-1.0))
+        assertTrue(collapsed(), collapsed().startsWith("Freezing drizzle around "))
+        val story = expanded().lines().drop(2)
+        assertEquals("Temperature -1°", story.first())
+        assertTrue(expanded(), story.none { it.startsWith("Around ") || it.startsWith("From ") })
+    }
+
+    @Test
+    @Config(qualifiers = "it")
+    fun `and so in Italian`() {
+        post(ice, icy(-1.0))
+        val story = expanded().lines().drop(2)
+        assertEquals("Temperatura -1°", story.first())
+        assertTrue(expanded(), story.none { it.startsWith("Verso le ") })
+    }
+
+    /** Over more hours it is the printed degrees that decide, in the reader's unit: -1.3° and
+     * -0.8° are both «-1°», and 30° and 31° in Fahrenheit. */
+    @Test
+    fun `over more hours the range stays, unless its ends read the same`() {
+        fun story() = expanded().lines().drop(2)
+        post(ice, icy(-1.3, -0.8))
+        assertTrue(expanded(), story()[0].startsWith("From "))
+        assertEquals("Temperature -1°", story()[1])
+        AlertNotifier.notify(context, ice, icy(-1.3, -0.8), UnitSettings(temperature = TemperatureUnit.FAHRENHEIT))
+        assertEquals("Temperature 30° to 31°", story()[1])
+        post(ice, icy(-3.0, -1.0))
+        assertEquals("Temperature -3° to -1°", story()[1])
+    }
+
+    /** The gale and the umbrella read the same two lines. */
+    @Test
+    fun `a gust or a shower of one hour too`() {
+        val at = tomorrow.atTime(8, 0)
+        val gusty = report().let { base ->
+            base.copy(hourly = base.hourly.map { it.copy(gustKph = if (it.time == at) 110.0 else 20.0) })
+        }
+        val wet = report().let { base ->
+            base.copy(hourly = base.hourly.map {
+                if (it.time == at) it.copy(condition = WeatherCondition(63), precipChancePct = 80)
+                else it.copy(condition = cloudy, precipChancePct = 10)
+            })
+        }
+        val degrees = Formats.temperature(report().hourly.first { it.time == at }.tempC, UnitSettings().temperature, Locale.getDefault())
+        val gale = Alert(AlertKind.SEVERE, "f", "Milano", cloudy, at = at, gustKph = 110.0, bucket = AlertEngine.SevereBucket.WIND)
+        val umbrella = Alert(AlertKind.PRECIPITATION, "f", "Milano", WeatherCondition(63), at = at, precipPct = 80)
+        for ((alert, hours) in listOf(gale to gusty, umbrella to wet)) {
+            post(alert, hours)
+            val story = expanded().lines().drop(2)
+            assertTrue(expanded(), story.contains("Temperature $degrees"))
+            assertTrue(expanded(), story.none { it.startsWith("Around ") || it.startsWith("From ") })
+        }
     }
 
     // --- the day's possible storm (17.5, 19 nov 2026) ---

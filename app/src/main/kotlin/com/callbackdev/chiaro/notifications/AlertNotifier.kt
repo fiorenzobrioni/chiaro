@@ -593,6 +593,41 @@ object AlertNotifier {
         }
     }
 
+    /**
+     * When the run starts and when it lets up. An open-ended one says "from 17:00" and stops
+     * there: the forecast ran out, and naming an end it never showed would be the one lie the
+     * reader cannot check (§1.1). A run of one hour has no line (25 dic 2026, the committente):
+     * that hour is the collapsed line's, and «Pioviggine gelata verso le 08:00.» was followed
+     * by «Verso le 08:00».
+     */
+    private fun hoursLine(
+        context: Context,
+        start: java.time.LocalDateTime,
+        end: java.time.LocalDateTime,
+        openEnded: Boolean
+    ): String? {
+        val clock = clockFormat(context)
+        return when {
+            openEnded -> context.getString(R.string.notif_detail_from, start.format(clock))
+            start == end -> null
+            else -> context.getString(R.string.notif_detail_window, start.format(clock), end.format(clock))
+        }
+    }
+
+    /**
+     * What the thermometer does over the run. Two ends that read the same are one temperature
+     * (25 dic 2026, the committente: «Temperatura da -1° a -1°»): always so over a single hour,
+     * and over more when both round to one degree, so the test is on the words the reader gets,
+     * in their unit, and not on the numbers behind them.
+     */
+    private fun temperatureLine(context: Context, units: UnitSettings, lowC: Double, highC: Double): String {
+        val locale = Locale.getDefault()
+        val low = Formats.temperature(lowC, units.temperature, locale)
+        val high = Formats.temperature(highC, units.temperature, locale)
+        return if (low == high) context.getString(R.string.notif_detail_temp, low)
+        else context.getString(R.string.notif_detail_temp_range, low, high)
+    }
+
     /** What an hour-anchored alert (storm, rain) can say beyond its first hour. */
     private fun forecastDetails(
         context: Context,
@@ -602,25 +637,9 @@ object AlertNotifier {
         /** Whether the window's chance is said as the rain's (17.1): only where rain is what the alert announces. */
         rainChance: Boolean
     ): List<Line> = story {
-        val locale = Locale.getDefault()
         val clock = clockFormat(context)
         window?.let { w ->
-            // An open-ended run says "from 17:00" and stops there: the forecast ran
-            // out, and naming an end it never showed would be the one lie the reader
-            // cannot check (§1.1).
-            line(
-                when {
-                    w.openEnded ->
-                        context.getString(R.string.notif_detail_from, w.start.format(clock))
-                    w.singleHour ->
-                        context.getString(R.string.notif_detail_hour, w.start.format(clock))
-                    else -> context.getString(
-                        R.string.notif_detail_window,
-                        w.start.format(clock),
-                        w.end.format(clock)
-                    )
-                }
-            )
+            hoursLine(context, w.start, w.end, w.openEnded)?.let { line(it) }
             // The peak and its hour are labelled on the chart: under it this line would say
             // the same thing twice and take a line from one that says something new (21 ott
             // 2026, the fit); it stays in the long text, which has no chart.
@@ -633,13 +652,7 @@ object AlertNotifier {
                     )
                 )
             }
-            line(
-                context.getString(
-                    R.string.notif_detail_temp_range,
-                    Formats.temperature(w.lowC, units.temperature, locale),
-                    Formats.temperature(w.highC, units.temperature, locale)
-                )
-            )
+            line(temperatureLine(context, units, w.lowC, w.highC))
         }
         line(nowLine(context, units, report))
         line(windLine(context, units, report), windLine(context, units, report, short = true))
@@ -657,20 +670,9 @@ object AlertNotifier {
         report: WeatherReport,
         window: WindWindow?
     ): List<Line> = story {
-        val locale = Locale.getDefault()
         val clock = clockFormat(context)
         window?.let { w ->
-            line(
-                when {
-                    w.openEnded ->
-                        context.getString(R.string.notif_detail_from, w.start.format(clock))
-                    w.singleHour ->
-                        context.getString(R.string.notif_detail_hour, w.start.format(clock))
-                    else -> context.getString(
-                        R.string.notif_detail_window, w.start.format(clock), w.end.format(clock)
-                    )
-                }
-            )
+            hoursLine(context, w.start, w.end, w.openEnded)?.let { line(it) }
             // The gale's notification silences the umbrella's for its run (one per
             // perturbation), so it carries the umbrella's fact: the rain's peak in the
             // window, from the floor at which the page calls rain possible.
@@ -681,13 +683,7 @@ object AlertNotifier {
                 ?.let { wet ->
                     aside(context.getString(R.string.notif_detail_rain_peak, wet.precipChancePct!!, wet.time.format(clock)))
                 }
-            line(
-                context.getString(
-                    R.string.notif_detail_temp_range,
-                    Formats.temperature(w.lowC, units.temperature, locale),
-                    Formats.temperature(w.highC, units.temperature, locale)
-                )
-            )
+            line(temperatureLine(context, units, w.lowC, w.highC))
         }
         line(nowLine(context, units, report))
         line(windLine(context, units, report), windLine(context, units, report, short = true))
@@ -705,7 +701,6 @@ object AlertNotifier {
         report: WeatherReport,
         window: HeatWindow?
     ): List<Line> = story {
-        val locale = Locale.getDefault()
         val clock = clockFormat(context)
         window?.let { w ->
             val meaning = context.getString(WeatherText.heatMeaning(w.peakC))
@@ -713,21 +708,15 @@ object AlertNotifier {
                 when {
                     w.openEnded ->
                         context.getString(R.string.notif_detail_heat_from, w.start.format(clock), meaning)
-                    w.singleHour ->
-                        context.getString(R.string.notif_detail_heat_hour, w.start.format(clock), meaning)
+                    // The one hour is the collapsed line's (see [hoursLine]): what to do stays.
+                    w.singleHour -> meaning
                     else -> context.getString(
                         R.string.notif_detail_heat_window, w.start.format(clock), w.end.format(clock), meaning
                     )
                 },
                 meaning
             )
-            line(
-                context.getString(
-                    R.string.notif_detail_temp_range,
-                    Formats.temperature(w.lowC, units.temperature, locale),
-                    Formats.temperature(w.highC, units.temperature, locale)
-                )
-            )
+            line(temperatureLine(context, units, w.lowC, w.highC))
         }
         line(nowLine(context, units, report))
         report.daily.firstOrNull()?.let { uvLine(context, it) }

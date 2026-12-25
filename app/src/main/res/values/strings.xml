@@ -1840,14 +1840,14 @@
          app. A line whose data is missing is not drawn. -->
     <string name="notif_detail_window">From %1$s to %2$s</string>
     <string name="notif_detail_from">From %1$s on</string>
-    <string name="notif_detail_hour">Around %1$s</string>
     <string name="notif_detail_rain_peak">Rain up to %1$d%%, worst around %2$s</string>
     <string name="notif_detail_temp_range">Temperature %1$s to %2$s</string>
+    <!-- One hour, or two ends that round to the same degree. -->
+    <string name="notif_detail_temp">Temperature %1$s</string>
     <!-- The heat's hours with what to do in them (14.6), and the summaries' heat lines when
          the day's sentence did not take it. -->
     <string name="notif_detail_heat_window">From %1$s to %2$s · %3$s</string>
     <string name="notif_detail_heat_from">From %1$s on · %2$s</string>
-    <string name="notif_detail_heat_hour">Around %1$s · %2$s</string>
     <string name="notif_detail_today_heat">Feels like up to %1$s around %2$s · %3$s</string>
     <string name="notif_detail_today_heat_short">Feels like up to %1$s around %2$s</string>
     <string name="notif_detail_tomorrow_heat">Tomorrow feels like up to %1$s around %2$s · %3$s</string>

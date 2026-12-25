@@ -4812,6 +4812,11 @@ What the review changed:
   one sky. The morning's daylight line is the evening's: once the sun is up, the sunset and
   today's light against yesterday's («Tramonto 19:15 · 3 minuti di luce in meno di ieri»);
   before sunrise, the pair.
+- **One hour, one temperature** (25 dic 2026). A danger of a single hour has no line for its
+  hours: the collapsed line has just said it («Pioviggine gelata verso le 08:00.»). And where
+  the run's low and high print the same degree, always so over one hour, the line is
+  «Temperatura -1°» and not «Temperatura da -1° a -1°»; what decides is the printed degree, in
+  the reader's unit.
 
 **8.17b Which notifications, and when** (review of the catalogue, 23 set 2026). The set stays
 the same — storm, rain, the two summaries, official warnings, sky reminders, the reader's

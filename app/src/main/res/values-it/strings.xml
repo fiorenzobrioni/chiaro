@@ -1790,12 +1790,12 @@
          posto in cui si legge prima di aprire l'app. Una riga senza dato non si disegna. -->
     <string name="notif_detail_window">Dalle %1$s alle %2$s</string>
     <string name="notif_detail_from">Dalle %1$s in poi</string>
-    <string name="notif_detail_hour">Verso le %1$s</string>
     <string name="notif_detail_rain_peak">Pioggia fino a %1$d%%, il peggio verso le %2$s</string>
     <string name="notif_detail_temp_range">Temperatura da %1$s a %2$s</string>
+    <!-- Un'ora sola, o due estremi che si arrotondano allo stesso grado. -->
+    <string name="notif_detail_temp">Temperatura %1$s</string>
     <string name="notif_detail_heat_window">Dalle %1$s alle %2$s · %3$s</string>
     <string name="notif_detail_heat_from">Dalle %1$s in poi · %2$s</string>
-    <string name="notif_detail_heat_hour">Verso le %1$s · %2$s</string>
     <string name="notif_detail_today_heat">Percepiti fino a %1$s verso le %2$s · %3$s</string>
     <string name="notif_detail_today_heat_short">Percepiti fino a %1$s verso le %2$s</string>
     <string name="notif_detail_tomorrow_heat">Domani percepiti fino a %1$s verso le %2$s · %3$s</string>
