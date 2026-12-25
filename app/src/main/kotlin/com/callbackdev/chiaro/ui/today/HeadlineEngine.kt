@@ -1,6 +1,7 @@
 package com.callbackdev.chiaro.ui.today
 
 import com.callbackdev.chiaro.domain.AlertEngine
+import com.callbackdev.chiaro.domain.ConditionWord
 import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.MorningFrost
 import com.callbackdev.chiaro.domain.NowcastEngine
@@ -80,12 +81,17 @@ sealed interface Headline {
      * peak. Only the gale carries it: the hero has no wind on it, so the gusts under way are
      * still the sentence's to say. Under any other hazard the hero's word says what is under
      * way, and the one that takes its place is said as the arrival it is ([ongoing] false).
+     *
+     * [drizzle] (25 dic 2026) is an ice hour whose own word is freezing drizzle (56, 57), said
+     * «Pioviggine gelata verso le 08:00» as its icon and the notification say it: until then the
+     * page read «Pioggia gelata» under a notification of the same hour that said «Pioviggine».
      */
     data class Severe(
         val bucket: AlertEngine.SevereBucket,
         val at: LocalDateTime,
         val gustKph: Double? = null,
         val possible: Boolean = false,
+        val drizzle: Boolean = false,
         val ongoing: Boolean = false,
         val lasting: Boolean = false,
         val then: Severe? = null
@@ -931,7 +937,8 @@ object HeadlineEngine {
      * [Headline.Severe.then]).
      *
      * **Ahead**, the first severe hour inside [AlertEngine.SEVERE_LOOKAHEAD_HOURS], as before;
-     * a storm hour with no rain is said as the possibility it is ([Headline.Severe.possible]).
+     * a storm hour with no rain is said as the possibility it is ([Headline.Severe.possible]),
+     * and freezing drizzle as the drizzle it is ([Headline.Severe.drizzle]).
      */
     private fun severe(report: WeatherReport, now: LocalDateTime, ahead: List<HourlyForecast>): Headline.Severe? {
         val hours = report.hourly
@@ -939,6 +946,7 @@ object HeadlineEngine {
         val elevation = report.location.elevationM
         val severeEnd = now.plusHours(AlertEngine.SEVERE_LOOKAHEAD_HOURS)
         val possibleCode = WmoCode.THUNDERSTORM_POSSIBLE.code
+        fun drizzles(code: Int) = WmoCode.of(code)?.word == ConditionWord.FREEZING_DRIZZLE
         val block = report.current
         val nowBucket = AlertEngine.severeBucket(block.condition.wmoCode, block.precipitation.chancePct)
             ?: AlertEngine.SevereBucket.WIND.takeIf { block.wind.gustKph >= AlertEngine.windGustBar(elevation) }
@@ -951,7 +959,8 @@ object HeadlineEngine {
             } else {
                 null
             },
-            possible = hour.condition.wmoCode == possibleCode
+            possible = hour.condition.wmoCode == possibleCode,
+            drizzle = drizzles(hour.condition.wmoCode)
         )
         if (nowBucket != null) {
             val window = afterBlock(report).filter { !it.time.isAfter(severeEnd) }
@@ -978,6 +987,9 @@ object HeadlineEngine {
                 gustKph = if (wind) (run.mapNotNull { it.gustKph } + block.wind.gustKph).max() else null,
                 possible = nowBucket == AlertEngine.SevereBucket.THUNDER &&
                     block.condition.wmoCode == possibleCode && run.all { it.condition.wmoCode == possibleCode },
+                // Freezing rain anywhere in the run makes it one, as a real storm does above.
+                drizzle = nowBucket == AlertEngine.SevereBucket.ICE &&
+                    drizzles(block.condition.wmoCode) && run.all { drizzles(it.condition.wmoCode) },
                 ongoing = true,
                 lasting = end == null,
                 then = next

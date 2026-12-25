@@ -264,7 +264,11 @@ object HeadlineText {
             if (headline.possible) R.string.headline_severe_thunder_possible else R.string.headline_severe_thunder,
             t(headline.at)
         )
-        AlertEngine.SevereBucket.ICE -> context.getString(R.string.headline_severe_ice, t(headline.at))
+        // Freezing drizzle in the hour's own word (25 dic 2026).
+        AlertEngine.SevereBucket.ICE -> context.getString(
+            if (headline.drizzle) R.string.headline_severe_ice_drizzle else R.string.headline_severe_ice,
+            t(headline.at)
+        )
         AlertEngine.SevereBucket.RAIN -> context.getString(R.string.headline_severe_rain, t(headline.at))
         AlertEngine.SevereBucket.SNOW -> context.getString(R.string.headline_severe_snow, t(headline.at))
         // The gale (14.7): the run's strongest gust in the reader's unit, and the hour
@@ -310,7 +314,8 @@ object HeadlineText {
             when (headline.bucket) {
                 AlertEngine.SevereBucket.THUNDER ->
                     if (headline.possible) R.string.headline_severe_now_thunder_possible else R.string.headline_severe_now_thunder
-                AlertEngine.SevereBucket.ICE -> R.string.headline_severe_now_ice
+                AlertEngine.SevereBucket.ICE ->
+                    if (headline.drizzle) R.string.headline_severe_now_ice_drizzle else R.string.headline_severe_now_ice
                 AlertEngine.SevereBucket.RAIN -> R.string.headline_severe_now_rain
                 else -> R.string.headline_severe_now_snow
             }
@@ -600,8 +605,13 @@ object HeadlineText {
                     Formats.temperatureDifference(kotlin.math.abs(w.vsYesterdayC), units.temperature, locale)
                 )
             }
-            is Headline.Calm.Warmth.Tomorrow ->
-                context.getString(R.string.headline_tomorrow_range, deg(w.lowC), deg(w.highC))
+            is Headline.Calm.Warmth.Tomorrow -> {
+                // Two ends that print the same degree are no range (25 dic 2026).
+                val low = deg(w.lowC)
+                val high = deg(w.highC)
+                if (low == high) context.getString(R.string.headline_tomorrow_flat, low)
+                else context.getString(R.string.headline_tomorrow_range, low, high)
+            }
             // The ground frost (19.3), in the evening's second half: «brina stanotte».
             is Headline.Calm.Warmth.Frost -> context.getString(R.string.headline_calm_frost_tonight)
             // An evening that already freezes (12 dic 2026): «gelo stanotte», in the same place.

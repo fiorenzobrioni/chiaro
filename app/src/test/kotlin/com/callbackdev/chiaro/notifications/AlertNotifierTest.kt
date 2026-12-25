@@ -784,6 +784,19 @@ class AlertNotifierTest {
         }
     }
 
+    /** What TalkBack hears of the day's picture: a day that prints one degree has no range. */
+    @Test
+    fun `the day's picture says a flat temperature as one`() {
+        fun heard(temp: Double?, pct: Int) = AlertNotifier.chart(
+            context, evening(),
+            report().let { base -> base.copy(hourly = base.hourly.map { it.copy(tempC = temp ?: it.tempC, precipChancePct = pct) }) },
+            UnitSettings()
+        )!!.second
+        assertEquals("Chart of the day: temperature around 3°, no rain.", heard(3.0, 0))
+        assertEquals("Chart of the day: temperature around 3°, rain up to 40%.", heard(3.0, 40))
+        assertEquals("Chart of the day: temperature from -1° to 9°, no rain.", heard(null, 0))
+    }
+
     // --- the day's possible storm (17.5, 19 nov 2026) ---
 
     /**

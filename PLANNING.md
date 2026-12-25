@@ -1534,3 +1534,18 @@ richiesta in più: 9.1 chiamate a fetch.
 
 **Verificato**: quattro test nuovi in `AlertNotifierTest` (un'ora sola nelle due lingue; più ore, in °C e in
 °F; vento e pioggia); la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch.
+
+## Un nome solo per la pioviggine gelata, e gli altri «da X a X» (committente, 25 dic 2026)
+
+**La richiesta**: «Puoi sistemare anche quelle due cose, così finiamo bene il lavoro?», le due lasciate dalla
+sezione sopra.
+
+- **La frase di Oggi dice la parola dell'ora**: «Pioviggine gelata verso le 08:00», come l'icona e la
+  notifica (`Headline.Severe.drizzle`, sul modello di `possible`), nella pagina, nei widget e nei riassunti.
+  In corso, un'ora di pioggia gelata nella stessa durata la fa «Pioggia gelata»: il nome più grave.
+- **Il grafico della giornata per TalkBack**: «temperatura intorno a 3°» quando i due estremi si leggono uguali.
+- **Trovato per strada**, lo stesso difetto nella frase tranquilla della sera: «domani tra 3° e 3°» è «domani
+  intorno a 3°».
+
+**Verificato**: quattro test nuovi (il motore, le due frasi, il grafico) e le due righe della frase più lunga
+sul widget 4×1; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch.

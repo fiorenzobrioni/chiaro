@@ -95,6 +95,19 @@ class SevereTextTest {
         assertEquals("Raffiche fino a 92 km/h, ancora alle 00:00", text(gale.copy(lasting = true)))
     }
 
+    /** 25 dic 2026: freezing drizzle in the word its icon and the notification use, ahead, under
+     * way and taking over a gale. */
+    @Test
+    fun `freezing drizzle is said as drizzle`() {
+        val ice = Headline.Severe(AlertEngine.SevereBucket.ICE, midnight, drizzle = true)
+        assertEquals("Pioviggine gelata verso le 00:00", text(ice))
+        assertEquals("Pioviggine gelata verso le 00:00", text(ice, brief = true))
+        assertEquals("Pioggia gelata verso le 00:00", text(ice.copy(drizzle = false)))
+        assertEquals("Pioviggine gelata fino alle 00:00 circa", text(ice.copy(ongoing = true)))
+        val gale = Headline.Severe(AlertEngine.SevereBucket.WIND, midnight, gustKph = 95.0, ongoing = true, then = ice)
+        assertEquals("Raffiche fino a 95 km/h, pioviggine gelata verso le 00:00", text(gale))
+    }
+
     /** 14 dic 2026: a gale another hazard takes over says that arrival, never «in calo». */
     @Test
     fun `a gale a storm takes over says the gusts and the storm's arrival`() {

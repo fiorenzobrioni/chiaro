@@ -57,6 +57,8 @@ sections are a normal size and live here alone.
 
 - **A danger of one hour is said once.** Its notification repeated the hour under the sentence and gave the
   temperature as «-1° to -1°»; it is now one line, «Temperature -1°».
+- **Freezing drizzle has one name.** Today called it freezing rain while its icon and the notification said
+  freezing drizzle.
 - **The rules read as sentences.** «When the temperature now is at least 12°» had no verb in Italian, and
   the gusts «is» in English.
 - **A moonlit night no longer contradicts itself** on the Sky, where one line called the sky dark for

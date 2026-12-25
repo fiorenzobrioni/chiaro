@@ -1199,6 +1199,24 @@ class HeadlineEngineTest {
         assertFalse(certain.possible)
     }
 
+    /** 25 dic 2026, from the committente's tablet: «Pioggia gelata verso le 08:00» on the page over
+     * a notification that said «Pioviggine gelata» of the same hour. The hour ahead gives its own
+     * word; under way, freezing rain anywhere in the run makes it one. */
+    @Test
+    fun `freezing drizzle is told from freezing rain`() {
+        val drizzle = WeatherCondition(56)
+        val rain = WeatherCondition(66)
+        fun ahead(first: WeatherCondition) =
+            HeadlineEngine.headline(report(clear at 5, first at 40, rain at 40, clear at 10), now) as Headline.Severe
+        assertEquals(AlertEngine.SevereBucket.ICE, ahead(drizzle).bucket)
+        assertTrue(ahead(drizzle).drizzle)
+        assertFalse(ahead(rain).drizzle)
+        fun underWay(then: WeatherCondition) =
+            HeadlineEngine.headline(report(drizzle at 40, then at 40, clear at 10), now) as Headline.Severe
+        assertTrue(underWay(drizzle).ongoing && underWay(drizzle).drizzle)
+        assertFalse(underWay(rain).drizzle)
+    }
+
     /** 13 dic 2026: the hour under way was skipped, and a storm in progress read as one
      * arriving at the next hour. */
     @Test

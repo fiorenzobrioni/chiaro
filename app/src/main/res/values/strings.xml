@@ -26,6 +26,8 @@
     <!-- The headline sentence. When there is nothing to say, no string is used at all. -->
     <string name="headline_severe_thunder">Thunderstorm around %1$s</string>
     <string name="headline_severe_ice">Freezing rain around %1$s</string>
+    <!-- Freezing drizzle, the hour's own word (25 Dec 2026). -->
+    <string name="headline_severe_ice_drizzle">Freezing drizzle around %1$s</string>
     <string name="headline_severe_rain">Heavy rain around %1$s</string>
     <string name="headline_severe_snow">Heavy snow around %1$s</string>
     <string name="headline_severe_wind">Gusts up to %1$s around %2$s</string>
@@ -39,6 +41,7 @@
     <string name="headline_severe_now_thunder">Thunderstorm</string>
     <string name="headline_severe_now_thunder_possible">Thunderstorms possible</string>
     <string name="headline_severe_now_ice">Freezing rain</string>
+    <string name="headline_severe_now_ice_drizzle">Freezing drizzle</string>
     <string name="headline_severe_now_rain">Heavy rain</string>
     <string name="headline_severe_now_snow">Heavy snow</string>
     <string name="headline_severe_until">%1$s until about %2$s</string>
@@ -164,6 +167,8 @@
     <string name="headline_peak_warmer">High of %1$s, %2$s warmer than yesterday</string>
     <string name="headline_peak_cooler">High of %1$s, %2$s cooler than yesterday</string>
     <string name="headline_tomorrow_range">Tomorrow %1$s to %2$s</string>
+    <!-- The low and the high print the same degree (25 Dec 2026). -->
+    <string name="headline_tomorrow_flat">Tomorrow around %1$s</string>
     <!-- The ground frost (Fase 19.3, 2 Dec 2026): the quiet sentence's second half in the evening, in tomorrow's range's place. No hour, never «on the glass»: the rule is measured on the night and on the ground. «Frost» alone is the air's. Never «ground frost now» (10 Dec 2026): hour by hour it held twice in three. -->
     <string name="headline_calm_frost_tonight">Ground frost tonight</string>
     <!-- The ground frost of the morning the reader is in (10 Dec 2026): the quiet sentence's first half, from midnight to the last frosty hour; after it how the sky turns; when it does not, the next rain, or the high when there is none (12 Dec 2026). «This morning», never «now»: the rule is measured on the morning, and hour by hour it holds three times in four. -->
@@ -1920,6 +1925,9 @@
     <string name="notif_chart_snow_desc_plain">Chart of the snow over the next %1$d hours.</string>
     <string name="notif_chart_day_desc">Chart of the day: temperature from %1$s to %2$s, rain up to %3$d%%.</string>
     <string name="notif_chart_day_desc_dry">Chart of the day: temperature from %1$s to %2$s, no rain.</string>
+    <!-- The low and the high print the same degree (25 Dec 2026). -->
+    <string name="notif_chart_day_desc_flat">Chart of the day: temperature around %1$s, rain up to %2$d%%.</string>
+    <string name="notif_chart_day_desc_flat_dry">Chart of the day: temperature around %1$s, no rain.</string>
     <string name="notif_chart_levels_desc">Table of the warning levels, by hazard and by day.</string>
     <!-- The sky reminder's picture (21 ott 2026): the scene of its moment, as the window
          widget draws it. -->

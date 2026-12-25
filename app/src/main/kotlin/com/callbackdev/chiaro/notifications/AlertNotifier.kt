@@ -583,10 +583,12 @@ object AlertNotifier {
                 val low = Formats.temperature(hours.minOf { it.tempC }, units.temperature, locale)
                 val high = Formats.temperature(hours.maxOf { it.tempC }, units.temperature, locale)
                 val rain = hours.mapNotNull { it.precipChancePct }.maxOrNull()?.takeIf { it > 0 }
-                val description = if (rain == null) {
-                    context.getString(R.string.notif_chart_day_desc_dry, low, high)
-                } else {
-                    context.getString(R.string.notif_chart_day_desc, low, high, rain)
+                // As the lines ([temperatureLine]): two ends that print the same are no range.
+                val description = when {
+                    low == high && rain == null -> context.getString(R.string.notif_chart_day_desc_flat_dry, low)
+                    low == high -> context.getString(R.string.notif_chart_day_desc_flat, low, rain)
+                    rain == null -> context.getString(R.string.notif_chart_day_desc_dry, low, high)
+                    else -> context.getString(R.string.notif_chart_day_desc, low, high, rain)
                 }
                 bitmap to description
             }

@@ -4816,7 +4816,8 @@ What the review changed:
   hours: the collapsed line has just said it («Pioviggine gelata verso le 08:00.»). And where
   the run's low and high print the same degree, always so over one hour, the line is
   «Temperatura -1°» and not «Temperatura da -1° a -1°»; what decides is the printed degree, in
-  the reader's unit.
+  the reader's unit. The day chart's text equivalent and the quiet evening's sentence follow the
+  same rule: «temperatura intorno a 3°», «domani intorno a 3°».
 
 **8.17b Which notifications, and when** (review of the catalogue, 23 set 2026). The set stays
 the same — storm, rain, the two summaries, official warnings, sky reminders, the reader's
