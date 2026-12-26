@@ -45,10 +45,7 @@ data class Alert(
      * a day off the city's own (a place east of the date line, a phone still on
      * holiday time): the numbers above were read off that day and no other.
      */
-    val forDate: LocalDate? = null,
-    /** An [AlertKind.PRECIPITATION] of a few drops ([AlertEngine.isFewDrops], 26 dic 2026): the
-     * notifier says so, and no umbrella. */
-    val fewDrops: Boolean = false
+    val forDate: LocalDate? = null
 )
 
 /**
@@ -424,16 +421,14 @@ object AlertEngine {
         now: LocalDateTime,
         cityKey: String
     ): Alert? {
-        // The umbrella first, and a few drops only when no umbrella comes (26 dic 2026).
-        val hours = report.hourly
-        val umbrella = firstArrival(report, now, PRECIP_LOOKAHEAD_HOURS) { isUmbrella(it) && !isFewDrops(hours, it) }
-        val hit = umbrella ?: firstArrival(report, now, PRECIP_LOOKAHEAD_HOURS, ::isUmbrella) ?: return null
-        val fewDrops = umbrella == null && isFewDrops(hours, hit)
+        // A few drops ring nothing (26 dic 2026, the committente): there is nothing to do about them,
+        // and told they would leave the umbrella of the same half day without its own ring.
+        val hit = firstArrival(report, now, PRECIP_LOOKAHEAD_HOURS) { isUmbrella(it) && !isFewDrops(report.hourly, it) }
+            ?: return null
         // Half-day bucket of the spell's START: at most two rain warnings per day per
         // city, and never two for one spell.
         val halfDay = if (hit.time.hour < 12) "AM" else "PM"
-        // A few drops have their own: told, they do not silence the umbrella of the same half day.
-        val fingerprint = "$cityKey:pre:${hit.time.toLocalDate()}:$halfDay" + if (fewDrops) ":DROPS" else ""
+        val fingerprint = "$cityKey:pre:${hit.time.toLocalDate()}:$halfDay"
         if (fingerprint in state.precipFingerprints) return null
         return Alert(
             kind = AlertKind.PRECIPITATION,
@@ -441,8 +436,7 @@ object AlertEngine {
             cityLabel = report.location.city,
             condition = hit.condition,
             at = hit.time,
-            precipPct = hit.precipChancePct,
-            fewDrops = fewDrops
+            precipPct = hit.precipChancePct
         )
     }
 

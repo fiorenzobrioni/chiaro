@@ -286,7 +286,7 @@ data class WeekDay(
     /** Whether the row draws [icon]'s night (26 dic 2026): today's, once the hours it reads are all
      * dark. A clear evening drew a sun on six evenings in ten that were already dark at 18:20. */
     val night: Boolean = false,
-    /** A day open enough to draw its storm with the sun (26 dic 2026,
+    /** A day open enough to draw its rain and its storm with the sun (26 dic 2026,
      * [com.callbackdev.chiaro.domain.RestOfDay.open]). */
     val open: Boolean = false,
     /** The day's strongest gust where it is a gale, which the closed row marks (26 dic 2026,

@@ -236,16 +236,11 @@ class AlertEngineTest {
     }
 
     @Test
-    fun `a few drops ring as such, and only where no umbrella comes`() {
+    fun `a few drops ring nothing, and the umbrella after them does`() {
         fun wet(at: Long, mm: Double) = rain(at, 80).copy(precipMm = mm)
-        val drops = evaluate(listOf(wet(1, 0.2))).single { it.kind == AlertKind.PRECIPITATION }
-        assertTrue(drops.fewDrops)
-        // The umbrella of the same half day still rings after them.
+        assertNull(evaluate(listOf(wet(1, 0.2))).find { it.kind == AlertKind.PRECIPITATION })
         val later = listOf(wet(1, 0.2)) + (2L..3L).map { hour(it) } + wet(4, 3.0)
-        val umbrella = evaluate(later, state = AlertState(precipFingerprints = setOf(drops.fingerprint)))
-            .single { it.kind == AlertKind.PRECIPITATION }
-        assertFalse(umbrella.fewDrops)
-        assertEquals(now.plusHours(4), umbrella.at)
+        assertEquals(now.plusHours(4), evaluate(later).single { it.kind == AlertKind.PRECIPITATION }.at)
     }
 
     @Test

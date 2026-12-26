@@ -2849,10 +2849,12 @@ marks. **Where the week keeps that line and a day has no chance to print**, the 
 over the icon and half under it (24 Dec 2026): all of it under, a dry day's icon stood 8dp higher
 than its own day and its own bar. The row's height does not change (`RowAlignmentTest`).
 
-**A storm of an open day has the sun behind it** (26 dic 2026, committente). Where at least half of the
+**Rain and a storm of an open day have the sun behind them** (26 dic 2026, committente). Where at least half of the
 hours of light from six on are neither closed, nor in fog, nor wet (`RestOfDay.open`), the row and the
 widgets' days draw the storm with the sun behind its cloud, as a shower: of 171 days ahead whose icon was a
-storm, 117 were so, a sunny day with an hour of storm in it. An hour's icon never: a storm is a closed sky.
+storm, 117 were so, a sunny day with an hour of storm in it. Rain and drizzle of such a day take the
+showers' drawing (83 of 434 days of rain), and the word stays the rain's. An hour's icon never: rain and a
+storm are a closed sky.
 
 **A gale is marked on the closed row** (the same day): the wind's own drawing (`ch_wind`) on the chance's
 line, after it, on a line's height, for a day whose gusts from six on reach the place's «Maltempo» bar (70

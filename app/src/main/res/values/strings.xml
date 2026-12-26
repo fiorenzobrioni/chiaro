@@ -774,7 +774,7 @@
     <string name="guide_alerts_title">Alerts</string>
     <string name="guide_alerts_p1">At the top, the official warnings for your place and the hours the phone may ring in. Below, the alerts already written and the ones you write. One that is off never arrives.</string>
     <string name="guide_alerts_ready_title">Ready-made</string>
-    <string name="guide_alerts_ready_body">Four switches: severe weather or intense heat in the next 12 hours (at most one per storm or hot day), an hour of rain or snow at least 70%% likely within 6 hours (at most twice a day), the morning summary, once between %1$s and %2$s, and the evening one, once between %3$s and %4$s, which is about tomorrow.</string>
+    <string name="guide_alerts_ready_body">Four switches: severe weather or intense heat in the next 12 hours (at most one per storm or hot day), an hour of rain or snow at least 70%% likely within 6 hours (at most twice a day, and not for a few drops), the morning summary, once between %1$s and %2$s, and the evening one, once between %3$s and %4$s, which is about tomorrow.</string>
     <string name="guide_alerts_yours_title">Yours</string>
     <string name="guide_alerts_yours_body">“Add” opens the ideas, or “From scratch” to build the sentence yourself: what to watch, the threshold, up to two more conditions, the hours it may ring in and for which place, the one open or one of your saved ones. Remove that place and the alert switches off, and its card says so. An alert about tomorrow rings once, from noon the day before.</string>
     <string name="guide_alerts_preview_title">Is it true now?</string>
@@ -1843,8 +1843,6 @@
     <string name="notif_heat_body_soon">Intense heat on the way.</string>
     <string name="notif_precip_title">Rain on the way · %1$s</string>
     <string name="notif_precip_body">Umbrella around %1$s: rain at %2$d%%.</string>
-    <string name="notif_few_drops_body">A few drops around %1$s, at %2$d%%.</string>
-    <string name="notif_few_flakes_body">A few flakes around %1$s, at %2$d%%.</string>
     <string name="notif_precip_body_plain">Rain likely in the next hours.</string>
     <string name="notif_snow_title">Snow on the way · %1$s</string>
     <string name="notif_snow_body">Snow around %1$s, at %2$d%%.</string>

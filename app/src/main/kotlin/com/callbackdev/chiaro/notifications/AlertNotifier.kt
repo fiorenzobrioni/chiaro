@@ -362,10 +362,9 @@ object AlertNotifier {
                 } else {
                     context.getString(
                         when (falling) {
-                            WmoCode.Phase.FROZEN ->
-                                if (alert.fewDrops) R.string.notif_few_flakes_body else R.string.notif_snow_body
+                            WmoCode.Phase.FROZEN -> R.string.notif_snow_body
                             WmoCode.Phase.MIXED -> R.string.notif_mixed_body
-                            else -> if (alert.fewDrops) R.string.notif_few_drops_body else R.string.notif_precip_body
+                            else -> R.string.notif_precip_body
                         },
                         time, pct
                     )

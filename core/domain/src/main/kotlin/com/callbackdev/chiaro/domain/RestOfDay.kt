@@ -59,7 +59,8 @@ object RestOfDay {
      * review): at least half of its hours of light have no closed sky, no fog and nothing falling. A
      * storm of such a day is drawn with the sun behind its cloud: on the days ahead of 26 airports
      * whose icon was a storm, 117 of 171 were open, and the closed cloud said a day of storm of a
-     * sunny one with an hour of it. False with no hour of light left.
+     * sunny one with an hour of it. Its rain is drawn as a shower for the same reason: 83 of 434 days
+     * of rain or drizzle were open. False with no hour of light left.
      */
     fun open(hours: List<HourlyForecast>, daylight: (HourlyForecast) -> Boolean): Boolean {
         val lit = fromSix(hours).filter(daylight)

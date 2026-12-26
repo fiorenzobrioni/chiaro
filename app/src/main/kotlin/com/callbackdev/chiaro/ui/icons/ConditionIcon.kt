@@ -19,7 +19,7 @@ import androidx.compose.ui.res.vectorResource
 data class ConditionGlyph(
     val wmoCode: Int,
     val night: Boolean = false,
-    /** A day of the week that is mostly open: its storm has the sun behind it (26 dic 2026). */
+    /** A day of the week that is mostly open: its rain and its storm have the sun behind them (26 dic 2026). */
     val open: Boolean = false
 )
 

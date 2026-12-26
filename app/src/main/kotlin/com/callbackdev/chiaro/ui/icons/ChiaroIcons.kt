@@ -91,7 +91,10 @@ object ChiaroIcons {
         // sky falls from that same one cloud (the icon review of 13 ott 2026).
         WmoCode.OVERCAST -> R.drawable.ch_overcast
         WmoCode.FOG, WmoCode.RIME_FOG -> if (night) R.drawable.ch_fog_night else R.drawable.ch_fog_day
-        WmoCode.DRIZZLE_LIGHT, WmoCode.DRIZZLE_MODERATE, WmoCode.DRIZZLE_DENSE -> R.drawable.ch_drizzle
+        // A day of the week that is mostly open (26 dic 2026) draws its rain as the showers do, with the
+        // sun behind the cloud; the word stays the rain's.
+        WmoCode.DRIZZLE_LIGHT, WmoCode.DRIZZLE_MODERATE, WmoCode.DRIZZLE_DENSE ->
+            if (open) R.drawable.ch_showers_day else R.drawable.ch_drizzle
         // Likely rain is a possibility, never drawn as a downpour, and not as a drizzle that
         // falls either: in the hour strip, where there are no words, a 60% chance and a rain
         // were one drawing (Fase 14.13). One drop fewer, and the two left lighter.
@@ -103,7 +106,8 @@ object ChiaroIcons {
         WmoCode.FREEZING_DRIZZLE_LIGHT, WmoCode.FREEZING_DRIZZLE_DENSE -> R.drawable.ch_freezing_drizzle
         WmoCode.FREEZING_RAIN_LIGHT, WmoCode.FREEZING_RAIN_HEAVY -> R.drawable.ch_freezing_rain
         WmoCode.RAIN_AND_SNOW_LIGHT, WmoCode.RAIN_AND_SNOW -> R.drawable.ch_sleet
-        WmoCode.RAIN_SLIGHT, WmoCode.RAIN_MODERATE, WmoCode.RAIN_HEAVY -> R.drawable.ch_rain
+        WmoCode.RAIN_SLIGHT, WmoCode.RAIN_MODERATE, WmoCode.RAIN_HEAVY ->
+            if (open) R.drawable.ch_showers_day else R.drawable.ch_rain
         WmoCode.SNOW_SLIGHT, WmoCode.SNOW_MODERATE, WmoCode.SNOW_HEAVY, WmoCode.SNOW_GRAINS ->
             R.drawable.ch_snow
         // Likely snow: its word says «probabile», and so does its drawing (Fase 14.13).
@@ -117,7 +121,7 @@ object ChiaroIcons {
             if (night) R.drawable.ch_showers_possible_night else R.drawable.ch_showers_possible_day
         // A violent shower closes the sky: the rain's drawing, its one cloud (13 ott 2026).
         // The word says how hard, as it does for heavy rain.
-        WmoCode.SHOWERS_HEAVY -> R.drawable.ch_rain
+        WmoCode.SHOWERS_HEAVY -> if (open) R.drawable.ch_showers_day else R.drawable.ch_rain
         WmoCode.SNOW_SHOWERS_SLIGHT, WmoCode.SNOW_SHOWERS_HEAVY ->
             if (night) R.drawable.ch_snow_showers_night else R.drawable.ch_snow_showers_day
         // A storm with its rain, and a storm over a dry hour without (25 set 2026). One cloud
@@ -133,7 +137,7 @@ object ChiaroIcons {
     /**
      * The icon for a WMO code. [night] picks the nocturnal variant where one exists — a
      * clear night is not a sunny day, and that is the only place in the mapping where
-     * the distinction changes anything. [open] is a day's, never an hour's: a storm of a day mostly
+     * the distinction changes anything. [open] is a day's, never an hour's: the rain or the storm of a day mostly
      * open ([com.callbackdev.chiaro.domain.RestOfDay.open]).
      */
     @DrawableRes

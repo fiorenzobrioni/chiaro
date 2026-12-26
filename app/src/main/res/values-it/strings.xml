@@ -751,7 +751,7 @@
     <string name="guide_alerts_title">Avvisi</string>
     <string name="guide_alerts_p1">In cima, le allerte ufficiali per il tuo luogo e le ore in cui il telefono può suonare. Sotto, gli avvisi già scritti e quelli che scrivi tu. Quelli spenti non arrivano mai.</string>
     <string name="guide_alerts_ready_title">Pronti all\'uso</string>
-    <string name="guide_alerts_ready_body">Quattro interruttori: maltempo o caldo intenso nelle prossime 12 ore (al massimo uno per perturbazione o giornata di caldo), un\'ora di pioggia o di neve probabile almeno al 70%% entro 6 ore (al massimo due volte al giorno), il riepilogo del mattino, una volta tra le %1$s e le %2$s, e quello della sera, una volta tra le %3$s e le %4$s, che parla di domani.</string>
+    <string name="guide_alerts_ready_body">Quattro interruttori: maltempo o caldo intenso nelle prossime 12 ore (al massimo uno per perturbazione o giornata di caldo), un\'ora di pioggia o di neve probabile almeno al 70%% entro 6 ore (al massimo due volte al giorno, e non per qualche goccia), il riepilogo del mattino, una volta tra le %1$s e le %2$s, e quello della sera, una volta tra le %3$s e le %4$s, che parla di domani.</string>
     <string name="guide_alerts_yours_title">I tuoi</string>
     <string name="guide_alerts_yours_body">«Aggiungi» apre le idee già pronte, o «Da zero» per costruire la frase da te: cosa guardare, la soglia, fino a due condizioni in più, in quali ore può suonare e per quale luogo, quello aperto o uno dei tuoi salvati. Se togli quel luogo, l\'avviso si spegne e la sua card lo dice. Un avviso su domani suona una volta sola, da mezzogiorno del giorno prima.</string>
     <string name="guide_alerts_preview_title">È vero adesso?</string>
@@ -1798,8 +1798,6 @@
     <string name="notif_heat_body_soon">Caldo intenso in arrivo.</string>
     <string name="notif_precip_title">Pioggia in arrivo · %1$s</string>
     <string name="notif_precip_body">Ombrello verso le %1$s: pioggia %2$d%%.</string>
-    <string name="notif_few_drops_body">Qualche goccia verso le %1$s: probabilità %2$d%%.</string>
-    <string name="notif_few_flakes_body">Qualche fiocco verso le %1$s: probabilità %2$d%%.</string>
     <string name="notif_precip_body_plain">Pioggia probabile nelle prossime ore.</string>
     <string name="notif_snow_title">Neve in arrivo · %1$s</string>
     <string name="notif_snow_body">Neve verso le %1$s: probabilità %2$d%%.</string>

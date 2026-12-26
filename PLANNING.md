@@ -959,8 +959,8 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   giorno («I minori della review»).
 - [ ] **Le frasi nuove sul telefono** (stessa sezione, 26 dic 2026): la card «Sereno, pioggia domani», la riga di oggi di
   notte, una sera prima di un temporale, una pioggia con la pausa; il temporale con il sole e il segno del vento sulla riga.
-- [ ] **«Qualche goccia» deve suonare?** («I minori della review», 26 dic 2026): la notifica «Pioggia in arrivo» suona anche
-  per loro, come prima, con le parole giuste. Se tacere, lo decide il committente.
+- [x] **«Qualche goccia» deve suonare?** («I minori della review», 26 dic 2026). No, deciso lo stesso giorno («Le poche gocce
+  tacciono, e la pioggia con il sole»).
 
 ### Da decidere: se e quando
 
@@ -1768,3 +1768,17 @@ Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: le card e la
 **Verificato**: test nuovi sulle gocce, sul registro, sul giorno aperto, sulla burrasca e sui disegni; le righe guardate a 360 dp in
 chiaro, in scuro e al 130% di carattere; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto
 qui**: un telefono; la burrasca non è misurata, gli archivi non hanno raffiche.
+
+## Le poche gocce tacciono, e la pioggia con il sole (committente, 26 dic 2026)
+
+**La richiesta**: «fai tacere la notifica per poche gocce e sistema l'icona della pioggia», le due cose lasciate aperte dalla
+sezione sopra.
+
+- **La notifica «Pioggia in arrivo» non suona per poche gocce** (`AlertEngine.isFewDrops`). **Cambia** la sezione sopra, dove
+  suonava con le parole giuste: quelle parole e la loro chiave escono. L'ombrello dello stesso mezzo giorno suona come prima.
+- **La pioggia di un giorno per lo più aperto ha il sole dietro la nuvola**: il disegno dei rovesci, che c'era, sulla riga e sui
+  widget (83 giorni su 434 di pioggia o pioviggine). La parola resta quella della pioggia, e l'ora resta a cielo chiuso.
+- **Lasciata com'è la neve**: 5 giorni su 53.
+
+**Verificato**: test aggiornati sulla notifica e sui disegni; le immagini del README rifatte e uguali; i test delle parti toccate e il lint.
+Nessuna richiesta in più: 9.1 chiamate a fetch.

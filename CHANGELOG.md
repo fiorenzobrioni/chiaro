@@ -90,9 +90,9 @@ sections are a normal size and live here alone.
 - **A wet day opens on its rain.** The sentence of a day of the week says what falls first and then the sky,
   «Rain in the evening, mostly clear before that», in three parts at the most.
 - **The widgets say the next rain.** On a quiet day «Clear, rain tomorrow» stands where «Clear» repeated the icon.
-- **A few drops are not an umbrella.** Under a millimetre and three hours, Today, the widgets and the rain's
-  notification say «A few drops around 19:00», and the umbrella is kept for a rain that needs one.
-- **A storm in a sunny day is drawn with its sun**, in the week and on the widgets, and a gale has its mark under
+- **A few drops are not an umbrella.** Under a millimetre and three hours, Today and the widgets say «A few drops
+  around 19:00», and the rain's notification stays silent: both keep the umbrella for a rain that needs one.
+- **Rain or a storm in a sunny day is drawn with its sun**, in the week and on the widgets, and a gale has its mark under
   the day's icon.
 - **A storm on the way is a possibility**, in the sentence and in its notification: it comes at the hour named less
   than one time in two.

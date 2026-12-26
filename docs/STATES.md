@@ -765,8 +765,8 @@ How the screens say it is §7's.
     qualche goccia nel pomeriggio», the week's own words, and stands low on the ladder, just above the rain
     that is only possible. The umbrella later the same day is said in its place. Around the hour named
     such drops brought something 81% of the time and more than a light rain 8%; the umbrellas left 94%
-    and 26%. The notification rings on them as before and says the same words, with a key of its own, so
-    that the umbrella of the same half day still rings.
+    and 26%. **The rain's notification does not ring on them** (the committente, the same day): there is
+    nothing to do about them, and the umbrella that comes after them in the same half day keeps its ring.
   - **A quiet card says the next rain after the sky's word** (26 Dec 2026, the committente): «Sereno,
     pioggia domani». Alone, the word repeated the icon beside it. The window, whose weather line has the
     word, keeps the sky's sentence at its foot.
@@ -866,7 +866,7 @@ take:
 - **A thunderstorm that rains** takes the storm cloud with the lightning between two drops;
   «Temporali possibili» keeps the lightning without drops. **On a day that is mostly open** (26 Dec 2026,
   `RestOfDay.open`: half of its hours of light from six on neither closed, foggy nor wet) both take the sun
-  behind the cloud, in the week and on the widgets' days: the drawing says the day, the state does not
+  behind the cloud, **and so do rain and drizzle**, which take the showers' drawing and keep their word, in the week and on the widgets' days: the drawing says the day, the state does not
   change, and an hour's storm keeps its closed cloud.
 - **Rain possible** takes the rain's cloud with one drop fewer and the two left lighter;
   **snow possible** the snow's cloud with one flake fewer, lighter (same step and date): a
