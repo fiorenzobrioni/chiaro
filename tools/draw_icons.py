@@ -492,7 +492,13 @@ def showers_sky(night):
 UNDER_SHOWERS = (2.5, 2.0)
 SNOW3 = [(22, 50), (32, 54), (42, 50)]
 SNOW2 = [(26, 51), (38, 51)]
-CRYSTAL = [(44, 52)]
+#: What falls freezes on the ground: the ground is a slab of ice under the drops (26 Dec 2026).
+#: Until then it was a crystal beside them, and drops with a crystal read as rain and snow.
+ICE_SLAB = "M14 54.8H51L48 59.6H11Z"
+
+
+def ice():
+    return [shape(parse(ICE_SLAB), ramp="drop", contour="snow", width=CONTOUR_WIDTH)]
 
 
 def conditions():
@@ -514,8 +520,8 @@ def conditions():
         "snow-possible": cloud_up() + flakes(SNOW2, alpha=POSSIBLE_ALPHA),
         "snow-showers-day": showers_sky(False) + flakes(SNOW3, tx=sx, ty=sy),
         "sleet": cloud_up() + rain("M23 46l-3.6 9M43 46l-3.6 9") + flakes([(32, 51)]),
-        "freezing-rain": cloud_up() + rain("M21 46l-3.6 9M31 46l-3.6 9") + flakes(CRYSTAL, 1.5),
-        "freezing-drizzle": cloud_up() + rain("M21 46l-1.2 3M30 46l-1.2 3M25.5 53l-1.2 3") + flakes(CRYSTAL, 1.5),
+        "freezing-rain": cloud_up() + rain("M21 44.6l-2.7 6.6M32 44.6l-2.7 6.6M43 44.6l-2.7 6.6") + ice(),
+        "freezing-drizzle": cloud_up() + rain("M20.8 46.2l-1.2 3M31.8 46.2l-1.2 3M42.8 46.2l-1.2 3") + ice(),
         "thunderstorm": cloud_up(storm=True) + rain("M20 46l-3.6 9M48 46l-3.6 9") + bolt(),
         "thunderstorm-dry": cloud_up(storm=True) + bolt(),
         "not-available": dots(place(parse(CLOUD), -1, -1)),

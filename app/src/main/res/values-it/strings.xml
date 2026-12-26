@@ -23,6 +23,14 @@
     <!-- La frase in cima. Quando non c\'è niente da dire, nessuna stringa viene usata. -->
     <!-- Il nome del pericolo (WeatherText.severe, lo stesso della notifica), poi la sua ora. -->
     <string name="headline_severe_at">%1$s verso le %2$s</string>
+    <!-- Una pioggia o una pioviggine che gela in arrivo (26 dic 2026): una possibilità, giusta una
+         volta su tre nell'ora e una su due entro un'ora (docs/STATES.md §11). %1$s è il nome, minuscolo. -->
+    <string name="freezing_possible">Possibile %1$s</string>
+    <!-- La stessa sulle card, dove «Possibile pioviggine che gela verso le 15:00» perdeva l'ora. -->
+    <string name="freezing_possible_brief">Forse %1$s</string>
+    <!-- Che cosa farne, dove c'è spazio: dopo la frase di Oggi, e una riga della notifica. -->
+    <string name="headline_icy">%1$s: strade e marciapiedi ghiacciati</string>
+    <string name="notif_detail_icy">Strade e marciapiedi possono ghiacciare: prudenza</string>
     <string name="headline_severe_wind">Raffiche fino a %1$s verso le %2$s</string>
     <string name="headline_severe_wind_bare">Raffiche forti verso le %1$s</string>
     <!-- Il pericolo già in corso, quello che l'hero mostra (13 dic 2026): quando finisce, non quando
@@ -400,6 +408,10 @@
     <string name="day_sentence_rest_of_day_of">%1$s per il resto della giornata</string>
     <string name="day_sentence_all_day">tutto il giorno</string>
     <string name="day_sentence_and">%1$s e %2$s</string>
+    <!-- Il cielo dopo quel che cade solo nella notte: «Pioggia nella notte, poi coperto» (26 dic 2026). -->
+    <string name="day_sentence_then">poi %1$s</string>
+    <!-- Il cielo del solo mattino e il suo gelo: «nebbia con gelo al mattino» (26 dic 2026). -->
+    <string name="day_sentence_with">%1$s con %2$s</string>
     <string name="day_sentence_range">%1$s %2$s</string>
     <string name="day_sentence_light_drops">qualche goccia</string>
     <string name="day_sentence_light_flakes">qualche fiocco</string>
@@ -419,7 +431,7 @@
     <string name="day_sentence_until_evening">fino alla sera</string>
     <!-- Il temporale possibile del giorno (Fase 17.5), come clausola: «possibile qualche temporale nel pomeriggio». -->
     <string name="storm_possible">possibile qualche temporale</string>
-    <!-- La brina del mattino (Fase 19.3): l'ultima parte della frase del giorno aperto, solo per domani, dove la regola è misurata. -->
+    <!-- La brina del mattino (Fase 19.3): nella frase del giorno aperto, accanto al cielo del mattino (26 dic 2026), solo per domani, dove la regola è misurata. -->
     <string name="open_day_frost">brina al mattino</string>
     <!-- La stessa clausola quando l'aria della notte gela anch'essa (12 dic 2026): la parola che l'hero («Gelo stanotte») e il riassunto della sera («Gelo: ghiaccio sui vetri») usano per quella notte. -->
     <string name="open_day_freeze">gelo al mattino</string>
@@ -446,11 +458,13 @@
     <string name="cond_overcast">Coperto</string>
     <string name="cond_fog">Nebbia</string>
     <string name="cond_drizzle">Pioviggine</string>
-    <string name="cond_freezing_drizzle">Pioviggine gelata</string>
+    <!-- «Che gela», non «gelata» (committente, 26 dic 2026): è acqua liquida che gela a terra, il
+         nome dell'Aeronautica Militare; la sua «pioggia gelata» sono i granuli di ghiaccio. -->
+    <string name="cond_freezing_drizzle">Pioviggine che gela</string>
     <string name="cond_rain_light">Pioggia leggera</string>
     <string name="cond_rain">Pioggia</string>
     <string name="cond_rain_heavy">Pioggia forte</string>
-    <string name="cond_freezing_rain">Pioggia gelata</string>
+    <string name="cond_freezing_rain">Pioggia che gela</string>
     <string name="cond_snow_light">Neve leggera</string>
     <string name="cond_snow">Neve</string>
     <string name="cond_snow_heavy">Neve fitta</string>
@@ -662,7 +676,7 @@
     <string name="guide_today_ribbon_title">Il nastro del giorno</string>
     <string name="guide_today_ribbon_body">Sotto il cielo c\'è la giornata da mezzanotte a mezzanotte, e il pallino è l\'ora in cui sei. Trascinalo e il cielo diventa quello di quell\'ora, con la sua pioggia e la sua temperatura. Per le ore già passate è la stima dei modelli, non una misura, e lo dice.</string>
     <string name="guide_today_headline_title">La frase</string>
-    <string name="guide_today_headline_body">Sotto il numero grande c\'è quello che conviene sapere prima che succeda: l\'ombrello verso le cinque, un temporale, il gelo di stanotte. Fino all\'ora più calda parla della giornata, dopo della notte e di domani. Nei giorni tranquilli dice quando è attesa la prossima pioggia e quando farà più caldo. Sopra la frase ci sono la massima e la minima; dal tramonto, la minima di stanotte e la massima di domani.</string>
+    <string name="guide_today_headline_body">Sotto il numero grande c\'è quello che conviene sapere prima che succeda: l\'ombrello verso le cinque, un temporale, il gelo di stanotte. Fino all\'ora più calda parla della giornata, dopo della notte e di domani. Nei giorni tranquilli dice quando è attesa la prossima pioggia e quando farà più caldo. Sopra la frase ci sono la massima e la minima; dal tramonto, la minima di stanotte e la massima di domani. «Pioggia che gela», il gelicidio, è acqua che diventa ghiaccio appena tocca terra: ne basta poca per scivolare.</string>
     <string name="guide_today_rain_title">Sta per piovere?</string>
     <string name="guide_today_rain_body">Lo dicono in tre: la frase in cima, le probabilità ora per ora con la loro barra, e nei dettagli quanti millimetri sono previsti oggi e per quante ore.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>

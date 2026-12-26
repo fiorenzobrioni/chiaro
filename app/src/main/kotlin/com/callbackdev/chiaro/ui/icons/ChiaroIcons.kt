@@ -97,8 +97,8 @@ object ChiaroIcons {
         // were one drawing (Fase 14.13). One drop fewer, and the two left lighter.
         WmoCode.RAIN_LIKELY -> R.drawable.ch_rain_possible
         // Freezing rain is rain: what falls is liquid, and it freezes on the ground. So it is
-        // that same rain or drizzle with the crystal under the cloud, bottom right, where the
-        // ice forms. The word and the «Maltempo» banner, which fires for ice at any chance,
+        // that same rain or drizzle over a slab of ice (26 dic 2026; until then a crystal beside
+        // the drops, which readers took for rain and snow). The word and the «Maltempo» banner, which fires for ice at any chance,
         // say the rest.
         WmoCode.FREEZING_DRIZZLE_LIGHT, WmoCode.FREEZING_DRIZZLE_DENSE -> R.drawable.ch_freezing_drizzle
         WmoCode.FREEZING_RAIN_LIGHT, WmoCode.FREEZING_RAIN_HEAVY -> R.drawable.ch_freezing_rain

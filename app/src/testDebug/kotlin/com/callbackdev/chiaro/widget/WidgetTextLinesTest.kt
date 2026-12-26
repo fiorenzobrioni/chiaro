@@ -29,8 +29,6 @@ class WidgetTextLinesTest {
     @Test
     fun `most sentences take two lines and keep the range under them`() {
         assertEquals(2, lines("Domani ombrello dalle 21:00"))
-        assertEquals(2, lines("Pioggia gelata verso le 15:00"))
-        assertEquals(2, lines("Pioviggine gelata verso le 15:00"))
         assertEquals(2, lines("Temporale forte verso le 15:00"))
         assertEquals(2, lines("Rovesci forti verso le 15:00"))
     }
@@ -40,6 +38,9 @@ class WidgetTextLinesTest {
         // The README's four-by-one printed «tomorrow from 2…».
         assertEquals(3, lines("Umbrella tomorrow from 21:00"))
         assertEquals(3, lines("Possibile temporale nel pomeriggio"))
+        // Freezing drizzle ahead is a possibility (26 dic 2026).
+        assertEquals(3, lines("Forse pioviggine che gela verso le 15:00"))
+        assertEquals(3, lines("Freezing drizzle possible around 3:00 PM"))
         assertEquals(3, lines("Raffiche fino a 70 km/h verso le 21:00"))
     }
 

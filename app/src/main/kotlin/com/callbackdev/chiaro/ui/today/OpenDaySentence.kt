@@ -33,7 +33,8 @@ import com.callbackdev.chiaro.domain.model.HourlyForecast
  * - **The day's possible storm is its last clause** (Fase 17.5, 19 nov 2026): «possibile qualche
  *   temporale nel pomeriggio», from the day's own field, never from an hour's state — no hour
  *   of such a day is a storm, or the code would have spoken and the field would be empty.
- * - **The morning's ground frost is its very last clause** (Fase 19.3, committente, 2 dic 2026):
+ * - **The morning's ground frost is said with the morning's sky** (Fase 19.3, committente, 2 dic
+ *   2026; the last clause until 26 dic 2026, when [OpenDaySentenceText] put the night first):
  *   «brina al mattino», on tomorrow's row only, where the rule is measured
  *   ([WeekDay.frost]); «gelo al mattino» when the night's air freezes too (12 dic 2026,
  *   [WeekDay.freeze]), the word the hero and the evening summary use for that night.

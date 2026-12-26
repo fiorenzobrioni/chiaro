@@ -88,7 +88,7 @@ class SevereTextTest {
             text(Headline.Severe(AlertEngine.SevereBucket.SNOW, midnight, ongoing = true, lasting = true))
         )
         assertEquals(
-            "Pioggia gelata fino alle 00:00 circa",
+            "Pioggia che gela fino alle 00:00 circa: strade e marciapiedi ghiacciati",
             text(Headline.Severe(AlertEngine.SevereBucket.ICE, midnight, ongoing = true))
         )
         val gale = Headline.Severe(AlertEngine.SevereBucket.WIND, midnight, gustKph = 92.0, ongoing = true)
@@ -97,16 +97,17 @@ class SevereTextTest {
     }
 
     /** 25 dic 2026: freezing drizzle in the word its icon and the notification use, ahead, under
-     * way and taking over a gale. */
+     * way and taking over a gale. 26 dic 2026: «che gela», a possibility while it is ahead, and on
+     * the page what to do with it. */
     @Test
     fun `freezing drizzle is said as drizzle`() {
         val ice = Headline.Severe(AlertEngine.SevereBucket.ICE, midnight, word = ConditionWord.FREEZING_DRIZZLE)
-        assertEquals("Pioviggine gelata verso le 00:00", text(ice))
-        assertEquals("Pioviggine gelata verso le 00:00", text(ice, brief = true))
-        assertEquals("Pioggia gelata verso le 00:00", text(ice.copy(word = ConditionWord.FREEZING_RAIN)))
-        assertEquals("Pioviggine gelata fino alle 00:00 circa", text(ice.copy(ongoing = true)))
+        assertEquals("Possibile pioviggine che gela verso le 00:00: strade e marciapiedi ghiacciati", text(ice))
+        assertEquals("Forse pioviggine che gela verso le 00:00", text(ice, brief = true))
+        assertEquals("Forse pioggia che gela verso le 00:00", text(ice.copy(word = ConditionWord.FREEZING_RAIN), brief = true))
+        assertEquals("Pioviggine che gela fino alle 00:00 circa", text(ice.copy(ongoing = true), brief = true))
         val gale = Headline.Severe(AlertEngine.SevereBucket.WIND, midnight, gustKph = 95.0, ongoing = true, then = ice)
-        assertEquals("Raffiche fino a 95 km/h, pioviggine gelata verso le 00:00", text(gale))
+        assertEquals("Raffiche fino a 95 km/h, possibile pioviggine che gela verso le 00:00", text(gale))
     }
 
     /** 25 dic 2026: the names the notification uses too; heavy snow showers are the heavy snow. */

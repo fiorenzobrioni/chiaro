@@ -112,9 +112,14 @@ object HeadlineText {
                 }
             }
             // Under way (13 dic 2026): when it ends, in both registers.
-            is Headline.Severe ->
-                if (headline.ongoing) severeUntil(context, headline, ::t, units, locale)
-                else severeArrival(context, headline, ::t, units, locale)
+            is Headline.Severe -> {
+                val said = if (headline.ongoing) severeUntil(context, headline, ::t, units, locale, brief)
+                else severeArrival(context, headline, ::t, units, locale, brief)
+                // What to do with it (26 dic 2026, the committente): the name of freezing rain left
+                // readers asking what it was. The cards have no room for it.
+                if (headline.bucket == AlertEngine.SevereBucket.ICE && !brief) context.getString(R.string.headline_icy, said)
+                else said
+            }
             // The quarters (17 ott 2026): the same sentence in both registers, though no card
             // asks for it — the widgets pass no reading — because a card that one day does
             // must not get a second wording of the same fact.
@@ -251,13 +256,15 @@ object HeadlineText {
         }
     }
 
-    /** A severe hour ahead, by the hour it arrives: «Temporale verso le 16:00». */
+    /** A severe hour ahead, by the hour it arrives: «Temporale verso le 16:00»; the ice as a
+     * possibility, «Possibile pioggia che gela verso le 16:00» ([WeatherText.severeAhead]). */
     private fun severeArrival(
         context: Context,
         headline: Headline.Severe,
         t: (LocalDateTime) -> String,
         units: UnitSettings,
-        locale: Locale
+        locale: Locale,
+        brief: Boolean
     ): String = when (headline.bucket) {
         // The gale (14.7): the run's strongest gust in the reader's unit, and the hour
         // it starts; without a number (a run whose rows lost their gust between the
@@ -269,7 +276,7 @@ object HeadlineText {
         } ?: context.getString(R.string.headline_severe_wind_bare, t(headline.at))
         else -> context.getString(
             R.string.headline_severe_at,
-            context.getString(WeatherText.severe(headline.bucket, headline.word)), t(headline.at)
+            WeatherText.severeAhead(context, headline.bucket, headline.word, brief), t(headline.at)
         )
     }
 
@@ -285,7 +292,8 @@ object HeadlineText {
         headline: Headline.Severe,
         t: (LocalDateTime) -> String,
         units: UnitSettings,
-        locale: Locale
+        locale: Locale,
+        brief: Boolean
     ): String {
         if (headline.bucket == AlertEngine.SevereBucket.WIND) {
             val gust = headline.gustKph?.let { Formats.wind(it, units.windSpeed, locale) }
@@ -294,7 +302,7 @@ object HeadlineText {
                 return context.getString(
                     R.string.headline_severe_wind_then,
                     gust,
-                    severeArrival(context, next, t, units, locale).replaceFirstChar { it.lowercase(locale) }
+                    severeArrival(context, next, t, units, locale, brief).replaceFirstChar { it.lowercase(locale) }
                 )
             }
             return context.getString(

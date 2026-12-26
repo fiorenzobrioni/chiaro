@@ -121,7 +121,10 @@ The rules, in order; **the first that answers decides**:
    storm (§10); since 19 Nov 2026 the CAPE says a storm is **possible on the day** where the
    code is silent (§6, «The day's possible storm»), never in an hour.
 2. **Freezing rain**: the provider's 56/57/66/67, **at any probability**, as `AlertEngine`
-   always had it: ice is dangerous in any amount.
+   always had it: ice is dangerous in any amount. In Italian it is «Pioggia che gela» and
+   «Pioviggine che gela» since 26 Dec 2026 (the Aeronautica Militare's name; its «pioggia gelata»
+   is ice pellets), and while it is ahead the sentences and the notification say it as a
+   possibility, on its 12 hours right of 34 (§7, §11).
 3. **Measurable and probable precipitation** (≥ 0.1 mm and ≥ 20% or unknown). The phase comes
    from the model's own split: snow's water = `snowfall / 0.7`, liquid = total − snow's water.
    - **Rain and snow** when both parts are measurable: **68** (under 2.5 mm/h in all) or **69**.
@@ -514,7 +517,8 @@ How the screens say it is §7's.
   without snow. A heavy-snow hour, drawn at any chance (rule 3), is «Maltempo»'s to say. The
   reader's own rules on `today/tomorrow.precip_mm` and `snow_cm` keep reading the model's sums:
   a number in a rule is the number the reader chose.
-- **The open day's sentence reads the same states** (31 Oct 2026, `OpenDaySentence`): the sky
+- **The open day's sentence reads the same states** (31 Oct 2026, `OpenDaySentence`; the night
+  first since 26 Dec 2026, DESIGN §8.5b): the sky
   of a part of the day is step 3 of §6 on that part's hours (the daylight's in the morning and
   the afternoon, all of them in the evening), the stretches by look (sun, with the veil; sun and
   cloud; grey; fog), and a sky that holds all day takes the label's word. **Two looks that tie go
@@ -647,8 +651,8 @@ How the screens say it is §7's.
   stamattina» (the frost alone where the card prints the word on a line of its own); until then
   their brief register left a quiet day to the sky's state, the frost with it. The summaries say
   the quiet sentence or its halves.
-  **Tomorrow's row** says it too, as the open day's last clause, «brina al mattino», and no other
-  row does: the rule is measured on the night ahead and said the day before (Heidke 0.57 in
+  **Tomorrow's row** says it too, with the morning's sky in the open day's sentence (its last
+  clause until 26 Dec 2026), «sereno con brina al mattino», and no other row does: the rule is measured on the night ahead and said the day before (Heidke 0.57 in
   Insubria), and from the day after the cloud and wind it reads are not measured. **«Gelo al
   mattino» when the night's air freezes too** (12 Dec 2026, committente; «frost in the
   morning»): until then the row said «brina» of a night at −4°, under a hero that said «Gelo
@@ -697,10 +701,17 @@ How the screens say it is §7's.
     15:00», never «Temporale», which is a certainty.
   - **One name for a danger, the page's and the notification's** (25 Dec 2026, the committente;
     `WeatherText.severe`). The hour's own word where it tells more than the danger's general name:
-    «Temporali possibili» (1095), «Temporale forte» (96, 99), «Pioviggine gelata» (56, 57), «Rovesci
+    «Temporali possibili» (1095), «Temporale forte» (96, 99), «Pioviggine che gela» (56, 57), «Rovesci
     forti» (82). Heavy snow showers (86) are «Neve fitta» in both, because their word, «Rovesci di
     neve», leaves out the heavy. Under way, a run that changes word takes the general name, which is
     true of all of it.
+  - **Freezing rain ahead is a possibility, and says what to do with it** (26 Dec 2026, the
+    committente, whose readers asked what «pioggia gelata» was; `WeatherText.severeAhead`):
+    «Possibile pioviggine che gela verso le 20:00: strade e marciapiedi ghiacciati», «Forse
+    pioviggine che gela verso le 20:00» on the cards. The code is right in its hour 35% of the
+    times it is said, 47% within an hour (§11): it is said, because a trace is enough to fall on,
+    and not as a certainty. The hour's cell and the icon keep the plain word, and the ice under way
+    has no «possibile»: the hero already names it.
   - **The hazard under way says when it ends.** When the hero's now (the `current` block's state,
     with its chance, or its gust at the place's bar) is a severe bucket already, the sentence names
     the first hour after the one under way that is not that bucket: «Temporale fino alle 16:00
@@ -789,9 +800,10 @@ take:
   veil (17 Nov 2026, chosen by the committente on a board of candidates). No cloud: what
   covers the sky is a sheet, and the sun is whole under it.
 - **Rain and snow** takes the closed cloud with two drops and a flake between them.
-- **Freezing rain** takes what falls (drizzle for 56/57, rain for 66/67) **with a crystal
-  under the cloud, bottom right, where the ice forms** (Fase 14.13, 27 Oct 2026): until then
-  the state drew plain rain, the one danger of the table without a glyph of its own. The
+- **Freezing rain** takes what falls (drizzle for 56/57, rain for 66/67) **over a slab
+  of ice** (26 Dec 2026): the crystal it had beside its drops since Fase 14.13 (27 Oct 2026) was
+  read as rain and snow, and what freezes is the ground. Before that the state drew plain rain, the
+  one danger of the table without a glyph of its own. The
   danger is still the word's and the «Maltempo» banner's.
 - **A thunderstorm that rains** takes the storm cloud with the lightning between two drops;
   «Temporali possibili» keeps the lightning without drops.

@@ -11,8 +11,8 @@ import com.callbackdev.chiaro.ui.today.OpenDaySentence.Sky
 import java.util.Locale
 
 /**
- * [OpenDaySentence] in words (31 ott 2026): the sky's stretches first, then what falls, one
- * clause each, joined by commas, with no full stop, like the hero's sentence. The words of the
+ * [OpenDaySentence] in words (31 ott 2026): the sky's stretches first, then what falls, except
+ * what falls from the night on, which opens the sentence (26 dic 2026, [of]), one clause each, joined by commas, with no full stop, like the hero's sentence. The words of the
  * sky and of what falls are the app's own condition words, the ones the row's icon and the
  * strip's cells speak, lowered after the first clause; the times are the parts of the day, and
  * a fall past the third day has none: «Coperto, pioggia». The day's possible storm (17.5) is the
@@ -21,25 +21,54 @@ import java.util.Locale
 object OpenDaySentenceText {
 
     /**
+     * **The night first** (26 dic 2026, the committente). A row's day starts at midnight, so its
+     * night is the one before the morning; said after the evening, «quasi sereno in serata,
+     * pioviggine gelata nella notte, gelo al mattino» was read as the night and the morning
+     * after. So what falls from the night on, or a storm that may, comes before a sky told by its
+     * parts, and what is the night's alone before any sky: «Pioggia nella notte, poi coperto».
+     * The morning's frost stands with the morning's sky ([skyWithFrost]). In front of a sky that
+     * holds, «Coperto, pioggia dalla notte al pomeriggio» names no later hour to be read after,
+     * and a clause with no when (past the third day) has none to be misread.
+     *
      * [rest] is today's row (7 dic 2026), read on its hours still ahead: a sky that holds is
      * «sereno per il resto della giornata», never «tutto il giorno» over a morning gone by.
      */
     fun of(context: Context, sentence: OpenDaySentence.Sentence?, rest: Boolean = false): String? {
         sentence ?: return null
         val locale = Locale.getDefault()
-        val clauses = listOfNotNull(nowToSay(context, sentence)) + skyToSay(context, sentence, rest) +
-            sentence.falls.map { fall(context, it) } +
-            listOfNotNull(sentence.storm?.let { storm(context, it.parts, it.timed) }) +
-            // The morning's ground frost (19.3), the very last clause: «brina al mattino», and
-            // «gelo al mattino» when the night's air freezes too (12 dic 2026).
-            listOfNotNull(
-                context.getString(if (sentence.freeze) R.string.open_day_freeze else R.string.open_day_frost)
-                    .takeIf { sentence.frost }
-            )
+        val holds = sentence.sky.size == 1
+        fun fromNight(parts: List<DayPart>, timed: Boolean) = timed && DayPart.NIGHT in parts &&
+            if (holds) parts.size == 1 else parts.size < DayPart.entries.size
+        val (nightFalls, falls) = sentence.falls.partition { fromNight(it.parts, it.timed) }
+        val (nightStorm, storm) = listOfNotNull(sentence.storm).partition { fromNight(it.parts, it.timed) }
+        fun storms(of: List<OpenDaySentence.Storm>) = of.map { storm(context, it.parts, it.timed) }
+        val night = nightFalls.map { fall(context, it) } + storms(nightStorm)
+        val sky = skyWithFrost(context, sentence, skyToSay(context, sentence, rest)).mapIndexed { i, clause ->
+            if (i == 0 && holds && night.isNotEmpty()) context.getString(R.string.day_sentence_then, clause) else clause
+        }
+        val clauses = listOfNotNull(nowToSay(context, sentence)) + night + sky + falls.map { fall(context, it) } + storms(storm)
         if (clauses.isEmpty()) return null
         return clauses.mapIndexed { i, clause ->
             if (i == 0) clause.replaceFirstChar { it.titlecase(locale) } else clause
         }.joinToString(", ")
+    }
+
+    /**
+     * The sky's clauses with the morning's frost among them (19.3; its place since 26 dic 2026,
+     * until then the last clause): «brina al mattino», «gelo al mattino» when the night's air
+     * freezes too. Inside the clause of a sky that is the morning's alone, «nebbia con gelo al
+     * mattino»; before one that goes past the morning; right after a sky that holds all day.
+     */
+    private fun skyWithFrost(context: Context, sentence: OpenDaySentence.Sentence, sky: List<String>): List<String> {
+        if (!sentence.frost) return sky
+        val frost = context.getString(if (sentence.freeze) R.string.open_day_freeze else R.string.open_day_frost)
+        val first = sentence.sky.getOrNull(sentence.skip)
+        return when {
+            sentence.sky.size < 2 || first == null -> sky + frost
+            first.parts == listOf(DayPart.MORNING) ->
+                listOf(context.getString(R.string.day_sentence_with, word(context, first.code), frost)) + sky.drop(1)
+            else -> listOf(frost) + sky
+        }
     }
 
     /**
@@ -140,7 +169,12 @@ object OpenDaySentenceText {
                 if (fall.phase == WmoCode.Phase.FROZEN) R.string.day_sentence_light_flakes
                 else R.string.day_sentence_light_drops
             )
-            else -> context.getString(WeatherText.condition(fall.word)).lowered()
+            else -> {
+                val name = context.getString(WeatherText.condition(fall.word))
+                // Freezing rain is a possibility here as in the hero's sentence (26 dic 2026).
+                val ice = WmoCode.entries.any { it.word == fall.word && it.phase == WmoCode.Phase.FREEZING }
+                (if (ice) WeatherText.possibleIce(context, name) else name).lowered()
+            }
         }
         if (!fall.timed) {
             return if (fall.scattered) context.getString(R.string.day_sentence_scattered_untimed, what) else what

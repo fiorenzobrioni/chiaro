@@ -1586,3 +1586,28 @@ dice quel che succede»).
 
 **Verificato**: `BackupRulesTest`, che tiene le regole a quel che il testo promette, e la riga aperta guardata in
 italiano a 360 dp. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: un backup su un telefono.
+
+## La pioggia che gela, e la notte per prima (committente, 26 dic 2026)
+
+**La richiesta.** Da Bellusco, la sera di una pioviggine gelata prevista: ad alcuni di quelli a cui il committente
+fa provare l'app «pioggia gelata» crea confusione. Se il termine è giusto, che alternative ci sono, se lo stato va
+tenuto. Poi: «Sì, procedi con tutte le modifiche proposte».
+
+- **Il nome**: «Pioggia che gela», «Pioviggine che gela». È il nome dell'Aeronautica Militare; la sua «pioggia
+  gelata» sono i granuli di ghiaccio, già solidi quando cadono. «Gelicidio» sta nella guida. «Nebbia gelata» resta.
+- **Una possibilità, finché è in arrivo**: il codice è giusto 12 ore su 34, 16 entro un'ora (STATES §11). Lo dicono la
+  frase di Oggi, la notifica e il giorno aperto; sulle card «Forse…», perché «Possibile…» spingeva l'ora alla quarta
+  riga. La casella dell'ora e il fenomeno in corso tengono il nome semplice. **Cambia** «Un pericolo, un nome» (25
+  dic 2026) solo in questo: la tabella resta una, `WeatherText.severeAhead`.
+- **Che cosa farne**: «: strade e marciapiedi ghiacciati» dopo la frase della pagina, e la prima riga della notifica
+  aperta, «Strade e marciapiedi possono ghiacciare: prudenza».
+- **L'icona**: le gocce sopra una lastra di ghiaccio. **Cambia** 14.13 (archivio 08): il cristallo accanto alle gocce
+  era quasi il disegno di «Pioggia e neve».
+- **La notte per prima** nella frase del giorno aperto: «quasi sereno in serata, pioviggine gelata nella notte, gelo
+  al mattino» parlava delle 00 e delle 01 di quel giorno e si leggeva come la notte dopo. **Cambia** l'ordine del 31
+  ott 2026 (archivio 10, «La frase del giorno aperto») e il gelo «ultima parte» della 19.3 (archivio 18): il gelo del
+  mattino aveva lo stesso difetto e sta con il cielo del mattino.
+
+Nessuna misura nuova: quella del codice c'era. **Verificato**: test nuovi sulle frasi nelle due lingue, le righe sulla card 4×1, le
+due pagine guardate in italiano a 360 dp, le immagini del README rifatte e uguali; la suite intera e il lint. Nessuna
+richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: l'icona e la notifica su un telefono.

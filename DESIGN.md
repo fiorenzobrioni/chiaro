@@ -2371,7 +2371,7 @@ on the now's own word in the reader's font) the feels-like takes a line of its o
 reader's default size the longest everyday word, «Temporali possibili», asks for about 330dp of
 line, so on a phone of 360dp or more (328dp of hero) everything but «Condizioni sconosciute» (375)
 stays on one line; at 1.3× text a 384dp phone sends the longest words down («Temporali
-possibili», «Pioviggine gelata», «Pioggia possibile», 360–385), and «Sereno», «Coperto», «Quasi
+possibili», «Pioviggine che gela», «Pioggia possibile», 360–385), and «Sereno», «Coperto», «Quasi
 sereno» (250–320) stay up everywhere. English runs longer: «Thunderstorms possible» is 388dp at
 1×. Under a dragged hour the word is that hour's and the feels-like, the now's, steps aside
 keeping its place, as the estimate's note does. A screen reader hears «Sereno, percepiti −1°».
@@ -2965,6 +2965,13 @@ first day (81%): the hours are the hero's, «Il resto della giornata»'s and the
 under it. Never on a closed row (§8.5: the week is read at a
 glance, and at 360dp there is no room). A label that says something falls with no wet hour on
 the row to say it of draws no sentence rather than one that contradicts the icon.
+**The night first** (committente, 26 dic 2026). A row's day starts at midnight, so its night is the
+one before its morning: said after the evening, «quasi sereno in serata, pioviggine gelata nella
+notte, gelo al mattino» was read as the night and the morning after. What falls from the night on,
+or a storm that may, comes before a sky told by its parts; what is the night's alone, before any
+sky («Pioggia nella notte, poi coperto»); and the morning's frost is said with the morning's sky.
+So that day reads «Possibile pioviggine che gela nella notte, nebbia con gelo al mattino, nuvoloso
+nel pomeriggio, quasi sereno in serata».
 
 **8.6 MetricTile** — on `surfaceContainer`, and in the details grid **a segment of it**
 (review of Today, 15 ott 2026, committente): the tiles 2dp apart, the grid's four outer corners
@@ -4813,7 +4820,7 @@ What the review changed:
   today's light against yesterday's («Tramonto 19:15 · 3 minuti di luce in meno di ieri»);
   before sunrise, the pair.
 - **One hour, one temperature** (25 dic 2026). A danger of a single hour has no line for its
-  hours: the collapsed line has just said it («Pioviggine gelata verso le 08:00.»). And where
+  hours: the collapsed line has just said it («Possibile pioviggine che gela verso le 08:00.»). And where
   the run's low and high print the same degree, always so over one hour, the line is
   «Temperatura -1°» and not «Temperatura da -1° a -1°»; what decides is the printed degree, in
   the reader's unit. The day chart's text equivalent and the quiet evening's sentence follow the
@@ -4953,8 +4960,8 @@ notification to remove. What changed is **when** they speak:
   where the row cannot hold it, so it stacks under the night instead of wrapping inside the
   phrase, 12 Dec 2026). Never a notification
   of its own: the reader's idea «Ghiaccio domattina» is the bell, and reads the same frost since
-  that day. **On the week, tomorrow's row only**: the open day's last clause, «Sereno tutto il
-  giorno, brina al mattino», where the rule is measured, «gelo al mattino» when the night's air
+  that day. **On the week, tomorrow's row only**: with the morning's sky in the open day's
+  sentence, «Sereno tutto il giorno, brina al mattino», «nebbia con gelo al mattino» (26 Dec 2026), where the rule is measured, «gelo al mattino» when the night's air
   freezes too (12 Dec 2026: the word the hero and the summary use); no other row says it. **Never a drawing**: the window widget's glass turned white on those nights for a day
   (19.4), and stopped (committente, 2 Dec 2026): the sentence says it, and the drawing cost more
   code and more of the sky than it told.
@@ -5271,7 +5278,8 @@ only a person can say a cloud looks like a cloud.
    (codes 1 and 2 shared one for three phases, and no test asked); overcast is one cloud, a
    second behind it read as a moon, and everything that falls from a closed sky falls from
    that cloud; a shower is the «poco nuvoloso» sky with what falls; a possible state has one
-   sign fewer and lighter; freezing rain is what falls with the crystal where the ice forms.
+   sign fewer and lighter; freezing rain is what falls over a slab of ice
+   (26 Dec 2026: a crystal beside the drops was read as rain and snow).
 
    **The sizes are one ladder, `ui/icons/WeatherIconSize`**: the hour strip 32dp, the week row
    38, the agenda's and the Sky's rows 34, a page's one glyph 42, the events guide's index 51,

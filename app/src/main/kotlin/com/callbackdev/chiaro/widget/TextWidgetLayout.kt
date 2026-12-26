@@ -1048,7 +1048,7 @@ internal const val TextHeroMax = 56f
  * household's 16 in the same pass and 17 over 16 is not a rank, it is a rounding error. Two
  * points, with Medium against Regular and the strong ink against the quiet one, is the
  * smallest gap that still sorts at arm's length. At 18 the reference four-cell card's
- * trailing column still holds «Pioggia gelata verso le 15:00» in two lines, which is the
+ * trailing column still holds «Temporale forte verso le 15:00» in two lines, which is the
  * measurement that stopped it going to 19.
  */
 internal const val TextSentenceSp = WidgetType.Body
