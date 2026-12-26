@@ -3,7 +3,7 @@ package com.callbackdev.chiaro.ui.icons
 import com.callbackdev.chiaro.R
 
 /**
- * Chiaro's own weather icons: the 89 drawings of the family, each drawn twice.
+ * Chiaro's own weather icons: the 91 drawings of the family, each drawn twice.
  *
  * **Written by `tools/draw_icons.py`, never edited by hand**: the head of the tool says what
  * the family is and why. A drawing is named by its `ch_*` file, the one for a light ground;
@@ -32,6 +32,8 @@ internal object ChiaroFamily {
         R.drawable.ch_freezing_drizzle to R.drawable.chn_freezing_drizzle,
         R.drawable.ch_thunderstorm to R.drawable.chn_thunderstorm,
         R.drawable.ch_thunderstorm_dry to R.drawable.chn_thunderstorm_dry,
+        R.drawable.ch_thunderstorm_day to R.drawable.chn_thunderstorm_day,
+        R.drawable.ch_thunderstorm_dry_day to R.drawable.chn_thunderstorm_dry_day,
         R.drawable.ch_not_available to R.drawable.chn_not_available,
         R.drawable.ch_clear_night to R.drawable.chn_clear_night,
         R.drawable.ch_mostly_clear_night to R.drawable.chn_mostly_clear_night,
@@ -125,6 +127,8 @@ internal object ChiaroFamily {
         "freezing-drizzle" to R.drawable.ch_freezing_drizzle,
         "thunderstorm" to R.drawable.ch_thunderstorm,
         "thunderstorm-dry" to R.drawable.ch_thunderstorm_dry,
+        "thunderstorm-day" to R.drawable.ch_thunderstorm_day,
+        "thunderstorm-dry-day" to R.drawable.ch_thunderstorm_dry_day,
         "not-available" to R.drawable.ch_not_available,
         "clear-night" to R.drawable.ch_clear_night,
         "mostly-clear-night" to R.drawable.ch_mostly_clear_night,
@@ -203,8 +207,9 @@ internal object ChiaroFamily {
         "veiled-day", "fog-day", "drizzle", "rain",
         "rain-possible", "showers-day", "showers-possible-day", "snow",
         "snow-possible", "snow-showers-day", "sleet", "freezing-rain",
-        "freezing-drizzle", "thunderstorm", "thunderstorm-dry", "not-available",
-        "clear-night", "mostly-clear-night", "partly-cloudy-night", "veiled-night",
-        "fog-night", "showers-night", "showers-possible-night", "snow-showers-night",
+        "freezing-drizzle", "thunderstorm", "thunderstorm-dry", "thunderstorm-day",
+        "thunderstorm-dry-day", "not-available", "clear-night", "mostly-clear-night",
+        "partly-cloudy-night", "veiled-night", "fog-night", "showers-night",
+        "showers-possible-night", "snow-showers-night",
     )
 }

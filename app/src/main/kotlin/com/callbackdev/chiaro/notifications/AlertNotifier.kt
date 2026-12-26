@@ -255,7 +255,7 @@ object AlertNotifier {
         }.distinct()
         if (forms.isEmpty()) return null
         val saysRain = ladder is Headline.WetNow || ladder is Headline.WetSoon ||
-            ladder is Headline.WetMaybe || ladder is Headline.NextRain
+            ladder is Headline.WetMaybe || ladder is Headline.NextRain || ladder is Headline.FewDrops
         val saysHeat = ladder is Headline.Heat || ladder is Headline.HeatTomorrow
         val collapsed = NotificationFit.firstThatFits(context, forms)
         // The storm is said when the line names its parts: the full sentence, or the brief one

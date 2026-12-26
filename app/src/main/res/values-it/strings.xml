@@ -49,6 +49,17 @@
     <string name="headline_snow_soon">Neve verso le %1$s</string>
     <string name="headline_snow_soon_clearing">Neve verso le %1$s, fino alle %2$s circa</string>
     <string name="headline_wet_now_stopping">La pioggia dovrebbe smettere verso le %1$s</string>
+    <!-- Smette e poi ricomincia (26 dic 2026): la pausa e il ritorno, mai solo la fine. %2$s è che cosa
+         cade, minuscolo; la seconda forma quando torna un'altra cosa, e sulle card. -->
+    <string name="headline_pause">Pausa verso le %1$s, poi ancora %2$s dalle %3$s</string>
+    <string name="headline_pause_turns">Pausa verso le %1$s, poi %2$s dalle %3$s</string>
+    <!-- «Ombrello verso le 08:00 e ancora verso le 19:00»: %1$s è la frase dell'ombrello. -->
+    <string name="headline_soon_again">%1$s e ancora verso le %2$s</string>
+    <!-- Un pericolo oltre le prossime dodici ore (26 dic 2026), per parte del giorno: %1$s il suo nome,
+         minuscolo, %2$s «nel pomeriggio». -->
+    <string name="headline_danger_tomorrow">Domani %1$s %2$s</string>
+    <string name="headline_storm_tomorrow_brief">Domani possibile temporale %1$s</string>
+    <string name="storm_strong_brief">Possibile temporale forte</string>
     <string name="headline_wet_now">Pioggia per il resto della giornata</string>
     <string name="headline_snow_now_stopping">La neve dovrebbe smettere verso le %1$s</string>
     <string name="headline_snow_now">Neve per il resto della giornata</string>
@@ -148,6 +159,10 @@
     <string name="headline_next_rain">Prossima pioggia %1$s</string>
     <string name="headline_next_snow">Prossima neve %1$s</string>
     <string name="headline_next_mixed">Prossima pioggia e neve %1$s</string>
+    <string name="headline_next_storm">Possibili temporali %1$s</string>
+    <!-- Sulle card, dopo la parola del cielo: «Sereno, pioggia domani». -->
+    <string name="headline_next_brief">%1$s %2$s</string>
+    <string name="headline_next_storm_brief">forse temporali %1$s</string>
     <string name="headline_next_tomorrow">domani</string>
     <string name="headline_peak">Massima %1$s verso le %2$s</string>
     <string name="headline_peak_hour">Più caldo verso le %1$s</string>
@@ -248,6 +263,7 @@
     <string name="nowcast_stops_snow">La neve potrebbe smettere %1$s</string>
     <string name="nowcast_stops_mixed">Pioggia e neve potrebbero smettere %1$s</string>
     <string name="nowcast_resumes">poi riprendere</string>
+    <string name="nowcast_resumes_at">poi riprendere verso le %1$s</string>
     <string name="nowcast_pair">%1$s, %2$s</string>
     <!-- La sezione. -->
     <string name="nowcast_title_rain">Pioggia nelle prossime 2 ore</string>
@@ -413,6 +429,12 @@
     <string name="day_sentence_then">poi %1$s</string>
     <!-- Il cielo del solo mattino e il suo gelo: «nebbia con gelo al mattino» (26 dic 2026). -->
     <string name="day_sentence_with">%1$s con %2$s</string>
+    <!-- Quel che cade per primo, poi il cielo delle parti in cui non cade (26 dic 2026): «Pioggia in
+         serata, prima quasi sereno»; la seconda forma quando prima ci sono due cieli, «prima sereno al
+         mattino, nuvoloso nel pomeriggio»; la terza quando è lo stesso prima e dopo. -->
+    <string name="day_sentence_before">prima %1$s</string>
+    <string name="day_sentence_before_first">prima %1$s</string>
+    <string name="day_sentence_otherwise">per il resto %1$s</string>
     <string name="day_sentence_range">%1$s %2$s</string>
     <string name="day_sentence_light_drops">qualche goccia</string>
     <string name="day_sentence_light_flakes">qualche fiocco</string>
@@ -690,7 +712,7 @@
     <string name="guide_today_rest_title">Il resto della giornata</string>
     <string name="guide_today_rest_body">Una sola lista per quello che manca: alba o tramonto, l\'ora d\'oro, il buio, la pioggia che inizia e smette e, con il sole basso e la pioggia probabile, la finestra per un arcobaleno. I momenti del cielo hanno lo stesso verdetto della scheda Cielo: toccane uno per sapere cos\'è e dove guardare. I tuoi avvisi che oggi valgono stanno all\'ora a cui puntano, senza promettere che il telefono suonerà.</string>
     <string name="guide_today_week_title">La settimana</string>
-    <string name="guide_today_week_body">Sette giorni su un\'unica scala di temperatura: la stessa lunghezza di barra vuol dire la stessa cosa su ogni riga. Oggi l\'icona e la pioggia sono delle ore che restano, la barra è di tutto il giorno. Tocca un giorno e si apre: com\'è fatto, le sue ore, e solo i numeri che quel giorno dicono qualcosa. «Possibile qualche temporale» vuol dire aria instabile in un\'ora di pioggia: il temporale arriva circa un giorno su due, e la scritta non fa suonare niente.</string>
+    <string name="guide_today_week_body">Sette giorni su un\'unica scala di temperatura: la stessa lunghezza di barra vuol dire la stessa cosa su ogni riga. L\'icona e la probabilità di pioggia vanno dalle 6 a mezzanotte, la notte è nella frase del giorno; il segno del vento sotto l\'icona è una burrasca; oggi sono delle ore che restano, la barra è di tutto il giorno. Tocca un giorno e si apre: com\'è fatto, le sue ore, e solo i numeri che quel giorno dicono qualcosa. «Possibile qualche temporale» vuol dire aria instabile in un\'ora di pioggia: il temporale arriva circa un giorno su due, e la scritta non fa suonare niente.</string>
     <string name="guide_today_week_caption">Un esempio: oggi chiuso, domani aperto. La barra va dalla minima alla massima, e il pallino è la temperatura di adesso. Nel nastro l\'azzurro è il sereno, il grigio le nuvole, le estremità tenui la notte; i trattini sotto sono le ore di pioggia o di neve.</string>
     <string name="guide_today_details_title">I dettagli</string>
     <string name="guide_today_details_body">Pioggia, vento, nuvole, umidità, pressione, UV, qualità dell\'aria e pollini, ognuno con la riga che dice cosa farne; la neve e la visibilità solo con la neve e con la nebbia. L\'aria segue l\'indice europeo per i luoghi in Europa, i pollini le soglie di ciascuna specie. Il giorno in cui un numero conta davvero il suo riquadro si distingue; quasi sempre nessuno.</string>
@@ -729,7 +751,7 @@
     <string name="guide_alerts_title">Avvisi</string>
     <string name="guide_alerts_p1">In cima, le allerte ufficiali per il tuo luogo e le ore in cui il telefono può suonare. Sotto, gli avvisi già scritti e quelli che scrivi tu. Quelli spenti non arrivano mai.</string>
     <string name="guide_alerts_ready_title">Pronti all\'uso</string>
-    <string name="guide_alerts_ready_body">Quattro interruttori: maltempo o caldo intenso nelle prossime 12 ore (al massimo uno per perturbazione o giornata di caldo), un\'ora di pioggia o di neve probabile almeno al 70%% entro 6 ore (al massimo due volte al giorno), il riepilogo del mattino, una volta tra le %1$s e le %2$s, e quello della sera, una volta tra le %3$s e le %4$s, che parla di domani.</string>
+    <string name="guide_alerts_ready_body">Quattro interruttori: maltempo o caldo intenso nelle prossime 12 ore (al massimo uno per perturbazione o giornata di caldo), un\'ora di pioggia o di neve probabile almeno al 70%% entro 6 ore (al massimo due volte al giorno, e non per qualche goccia), il riepilogo del mattino, una volta tra le %1$s e le %2$s, e quello della sera, una volta tra le %3$s e le %4$s, che parla di domani.</string>
     <string name="guide_alerts_yours_title">I tuoi</string>
     <string name="guide_alerts_yours_body">«Aggiungi» apre le idee già pronte, o «Da zero» per costruire la frase da te: cosa guardare, la soglia, fino a due condizioni in più, in quali ore può suonare e per quale luogo, quello aperto o uno dei tuoi salvati. Se togli quel luogo, l\'avviso si spegne e la sua card lo dice. Un avviso su domani suona una volta sola, da mezzogiorno del giorno prima.</string>
     <string name="guide_alerts_preview_title">È vero adesso?</string>

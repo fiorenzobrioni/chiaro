@@ -211,7 +211,7 @@ private fun DaysRow(
                 Image(
                     provider = ImageProvider(
                         ChiaroIcons.conditionRes(
-                            day.icon.wmoCode, false, palette.darkGround
+                            day.icon.wmoCode, day.night, palette.darkGround, day.open
                         )
                     ),
                     contentDescription = null,

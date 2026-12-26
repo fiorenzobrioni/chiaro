@@ -955,6 +955,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **La guida, da rileggere sul telefono** («I testi lunghi e i quattro fogli mai visti» e «La guida a
   capitoli», 25 dic 2026): dimezzata e a capitoli, il committente la legge una volta per intero e dice se manca
   qualcosa che cercava; con TalkBack, un capitolo si apre e si chiude.
+- [x] **I minori della review, in seconda passata** («La review delle icone e delle frasi», 26 dic 2026). Fatti lo stesso
+  giorno («I minori della review»).
+- [ ] **Le frasi nuove sul telefono** (stessa sezione, 26 dic 2026): la card «Sereno, pioggia domani», la riga di oggi di
+  notte, una sera prima di un temporale, una pioggia con la pausa; il temporale con il sole e il segno del vento sulla riga.
+- [x] **«Qualche goccia» deve suonare?** («I minori della review», 26 dic 2026). No, deciso lo stesso giorno («Le poche gocce
+  tacciono, e la pioggia con il sole»).
 
 ### Da decidere: se e quando
 
@@ -1696,3 +1702,83 @@ aveva ragione (STATES §11). **Resta**: una frase su dodici oltre i 90 caratteri
 **Verificato**: il confronto qui sopra; test nuovi sull'icona, sui pericoli e su «a tratti»; le
 immagini del README rifatte e uguali; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non
 visto qui**: la settimana su un telefono.
+
+## La review delle icone e delle frasi, contro le app premium (committente, 26 dic 2026)
+
+**La richiesta.** «Fai una review completa sulle regole di scelta dell'icona meteo del giorno e delle regole di
+creazioni delle frasi nel hero, nelle strisce delle giornate e nei widget. Valuta la correttezza delle scelte in base
+all'utilità per l'utente», prendendo spunto dalle app premium. Poi: «Vorrei fare tutti i punti da 1 a 8. Poi valutiamo
+bene anche i minori in seconda passata».
+
+**Come**: il motore vero sui tre archivi, letto alle 7:20, 13:20 e 18:20 con sette giorni davanti (4 216 giorni,
+12 648 letture), contro i METAR; e i documenti delle altre app. L'icona dalle 6 a mezzanotte ha retto: contro la
+finestra 7–19 di The Weather Company vince in ogni stagione. I difetti erano nelle frasi.
+
+1. **Il pericolo di domani ha il suo gradino** (`Headline.DangerAhead`): «Domani possibile temporale nel pomeriggio», e
+   quello di stasera letto a colazione. La sera prima di un'icona di pericolo la frase non lo nominava 151 volte su 199:
+   ora 22, tutte con qualcosa di più vicino da dire. AccuWeather mette in testa l'evento più notevole del periodo. La
+   «prossima pioggia» di un giorno di temporali è «Possibili temporali giovedì».
+2. **Il caldo da 35 °C e dopo ogni pericolo.** **Cambia** la 14.6 (archivio 07), che lo diceva da 32 e prima della nebbia: era
+   la frase del 57% delle mattine d'estate in Italia, ora del 27%. Anche le righe dei riassunti leggono 35.
+3. **La pioggia che torna**: «Pausa verso le 10:00, poi ancora pioggia dalle 15:00», e lo stesso per l'ombrello e per i quarti
+   d'ora. Un'ora asciutta sola non è una pausa; la pioggia dell'alba dopo non è un ritorno.
+4. **Il temporale in arrivo è una possibilità**, nella pagina, sulle card, nella notifica e nel giorno aperto: giusto entro
+   un'ora 161 volte su 370. **Cambia** «Un pericolo, un nome» (25 dic 2026) come la pioggia che gela.
+5. **Le card tranquille dicono la prossima pioggia**: «Sereno, pioggia domani». **Cambia** «I widget non cambiano» (archivio 05).
+   La finestra, che ha la parola del cielo su una riga sua, tiene la frase del Cielo.
+6. **La percentuale è delle ore dell'icona**, dalle 6. **Cambia** la sezione sopra, che la lasciava del giorno intero come
+   unico segno della notte sulla riga chiusa.
+7. **La riga di oggi ha un disegno notturno** quando restano solo ore di buio, anche sui widget.
+8. **Prima quel che cade, poi il cielo**, al massimo tre clausole: «Pioggia in serata, prima quasi sereno». **Cambia** l'ordine
+   della frase del giorno aperto (archivio 10); sotto un'icona di cielo resta com'era.
+
+**Deviazioni dal proposto**: «Pioggia possibile» non è un pericolo e non entra nel punto 1; sulle card il temporale di domani
+non dice «forte», che spingeva via la parte del giorno; le frasi di quattro clausole restano l'1%, dove due piogge e un
+temporale possibile stanno sotto un'icona di cielo.
+
+**Prima e dopo**, con gli stessi numeri: STATES §11, «The sentences after the review». La percepita è ricostruita senza il
+sole, e negli archivi non ci sono raffiche: la quota del caldo è un ordine di grandezza, e la burrasca di domani è provata
+solo dai test.
+
+**Verificato**: test nuovi sui gradini, sulle frasi nelle due lingue, sulla percentuale, sulla notte della riga di oggi e
+sulle righe che le card reggono; le immagini della settimana del README rifatte e guardate; la suite intera e il lint.
+Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: le card e la settimana su un telefono.
+
+## I minori della review (committente, 26 dic 2026)
+
+**La richiesta**: «procedi con i minori, partendo da «Ombrello» e «Rovesci»», i quattro lasciati dalla sezione sopra.
+
+- **«Qualche goccia», non «Ombrello»** (`AlertEngine.isFewDrops`): un episodio che non farebbe bagnato un giorno, sotto 1 mm e
+  tre ore, la soglia con cui la riga della settimana lo dice già. Sta in basso nella scala, prima della pioggia possibile, e se
+  più tardi serve l'ombrello si dice quello. Misurato intorno all'ora detta: cade qualcosa l'81% delle volte, più di una pioggia
+  debole l'8%; gli ombrelli rimasti 94% e 26%. **La notifica suona come prima**, con le stesse parole e una chiave sua: due
+  gocce alle dieci non zittiscono l'ombrello di mezzogiorno.
+- **«Qualche goccia nel pomeriggio» sotto un'icona di nuvola**: dalle 6 il registro è quello dell'icona, e la notte che ha fatto
+  bagnato il giorno tiene la sua parola. I 24 giorni sono zero. Dal quarto giorno, senza parti, resta com'era.
+- **Il temporale di un giorno aperto ha il sole dietro la nuvola** (`RestOfDay.open`, due disegni nuovi): almeno metà delle ore di
+  luce né chiuse, né di nebbia, né bagnate. Solo nel giorno, sulla riga e sui widget; un'ora di temporale resta un cielo chiuso.
+  AccuWeather e The Weather Company hanno un disegno a parte per lo stesso giorno. **Cambia** «una nuvola e niente sole» (25
+  set 2026) per il giorno.
+- **Il segno del vento sulla riga chiusa** (`RestOfDay.galeKph`): dalla soglia di «Maltempo» del luogo. **Un segno e non un'icona del
+  vento**, come fanno le altre app: il cielo del giorno vale ancora il suo disegno. **Cambia** «la riga del giorno non cambia
+  per il vento» (14.7, archivio 07). Non sui giorni dei widget, che sotto l'icona non hanno una riga.
+
+**Non fatto, visto per strada**: la pioggia di un giorno per lo più aperto ha ancora la nuvola chiusa (83 giorni su 844).
+
+**Verificato**: test nuovi sulle gocce, sul registro, sul giorno aperto, sulla burrasca e sui disegni; le righe guardate a 360 dp in
+chiaro, in scuro e al 130% di carattere; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto
+qui**: un telefono; la burrasca non è misurata, gli archivi non hanno raffiche.
+
+## Le poche gocce tacciono, e la pioggia con il sole (committente, 26 dic 2026)
+
+**La richiesta**: «fai tacere la notifica per poche gocce e sistema l'icona della pioggia», le due cose lasciate aperte dalla
+sezione sopra.
+
+- **La notifica «Pioggia in arrivo» non suona per poche gocce** (`AlertEngine.isFewDrops`). **Cambia** la sezione sopra, dove
+  suonava con le parole giuste: quelle parole e la loro chiave escono. L'ombrello dello stesso mezzo giorno suona come prima.
+- **La pioggia di un giorno per lo più aperto ha il sole dietro la nuvola**: il disegno dei rovesci, che c'era, sulla riga e sui
+  widget (83 giorni su 434 di pioggia o pioviggine). La parola resta quella della pioggia, e l'ora resta a cielo chiuso.
+- **Anche la neve** (committente, lo stesso giorno, «sistema anche la neve»): il disegno dei rovesci di neve, 5 giorni su 53.
+
+**Verificato**: test aggiornati sulla notifica e sui disegni; le immagini del README rifatte e uguali; la suite intera e il lint.
+Nessuna richiesta in più: 9.1 chiamate a fetch.

@@ -214,6 +214,37 @@ object AlertEngine {
     fun isUmbrella(hour: HourlyForecast): Boolean =
         WmoCode.isPrecipitation(hour.condition.wmoCode) && (hour.precipChancePct ?: 0) >= PRECIP_THRESHOLD_PCT
 
+    /**
+     * Whether the spell [hour] belongs to is a few drops, or a few flakes (26 dic 2026, the
+     * committente, the second pass of the review of the icon and the sentences): one that would not
+     * label a day, under [DayLabel.WET_DAY_MM] and [DayLabel.WET_DAY_HOURS]. The bar the week's rows
+     * already say «qualche goccia» by, so that the hero no longer says «Ombrello» over a row that does.
+     *
+     * Measured on Today's sentence over the three archives, around the hour it names (26 airports): a few
+     * drops brought something 81% of the time and more than a light rain 8%; the umbrellas left 94% and
+     * 26%. So they are said, and not as an umbrella.
+     *
+     * The spell is the run of wet hours around [hour] among [hours], over one dry hour at the most, as
+     * the notification's runs. Never one with a danger in it, nor rain and snow together, nor one with
+     * an hour whose amount the model does not give: what is not known is not called little.
+     */
+    fun isFewDrops(hours: List<HourlyForecast>, hour: HourlyForecast): Boolean {
+        val at = hours.indexOfFirst { it.at == hour.at }
+        if (at < 0) return false
+        fun wet(i: Int) = hours.getOrNull(i)?.let { WmoCode.isPrecipitation(it.condition.wmoCode) } == true
+        fun edge(step: Int): Int {
+            var i = at
+            while (true) i = (1..RunGapHours + 1).map { i + it * step }.firstOrNull(::wet) ?: return i
+        }
+        val spell = (edge(-1)..edge(1)).filter(::wet).map { hours[it] }
+        if (spell.isEmpty() || spell.size >= DayLabel.WET_DAY_HOURS) return false
+        val little = spell.sumOf { it.precipMm ?: return false } < DayLabel.WET_DAY_MM - 1e-9
+        return little && spell.none {
+            val code = WmoCode.of(it.condition.wmoCode)
+            code?.hazard != null || code?.phase == WmoCode.Phase.MIXED
+        }
+    }
+
     /** The 12:00 cap stops a "today's summary" from landing in the evening. */
     val SummaryWindowStart: LocalTime = LocalTime.of(6, 0)
     val SummaryWindowEnd: LocalTime = LocalTime.of(12, 0)
@@ -390,7 +421,10 @@ object AlertEngine {
         now: LocalDateTime,
         cityKey: String
     ): Alert? {
-        val hit = firstArrival(report, now, PRECIP_LOOKAHEAD_HOURS, ::isUmbrella) ?: return null
+        // A few drops ring nothing (26 dic 2026, the committente): there is nothing to do about them,
+        // and told they would leave the umbrella of the same half day without its own ring.
+        val hit = firstArrival(report, now, PRECIP_LOOKAHEAD_HOURS) { isUmbrella(it) && !isFewDrops(report.hourly, it) }
+            ?: return null
         // Half-day bucket of the spell's START: at most two rain warnings per day per
         // city, and never two for one spell.
         val halfDay = if (hit.time.hour < 12) "AM" else "PM"

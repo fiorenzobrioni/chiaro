@@ -267,7 +267,7 @@ it is the only dependency in this document that code cannot satisfy.
 
 **Decided twice.** The first option was taken in Fase 2: Meteocons (MIT), with the drawings it
 lacked composed from its own. On 11 Dec 2026 the third was (the committente, on a board of the
-whole set): **the family is the app's own**, 89 drawings in its three source colours, one
+whole set): **the family is the app's own**, 89 drawings (91 since 26 Dec 2026) in its three source colours, one
 variant, still, drawn by a script, and Meteocons left the repo the same day. DESIGN §13.1 has
 the family and its measurements.
 
@@ -1392,7 +1392,8 @@ The first is settled and recorded here with its reason, as the series does. The 
     carry) were nobody's. They join the headline and the notifications at thresholds taken
     from the national services (DWD's felt 32/38 °C; MeteoSwiss' gust bars by elevation),
     steps 14.6 and 14.7. The heat shipped with 14.6 (27 Oct 2026): the sentence from a
-    perceived 32 °C, the notification from 35 for two hours, on the severe-weather switch;
+    perceived 32 °C (35 since 26 Dec 2026), the notification from 35 for two hours, on the
+    severe-weather switch;
     the reader's rules read the feels-like high ahead. The wind shipped with 14.7 (27 Oct
     2026), and its ladder was corrected on the way: the «70/90/110 km/h by elevation» the
     step recalled is MeteoSwiss' levels 2–4 of one row; the table itself (May 2021) has two

@@ -85,6 +85,39 @@ class WetTextTest {
         assertEquals("Ombrello verso le 14:00", text(soon.copy(turnsTo = null, turnsAt = null), brief = true))
     }
 
+    /** 26 dic 2026: a rain that stops and comes back the same day says both. */
+    @Test
+    fun `a rain that comes back is a pause`() {
+        val rain = Headline.Falling.RAIN
+        val back = Headline.WetNow(at.minusHours(7), rain, returnsAt = at, returnsAs = rain)
+        assertEquals("Pausa verso le 10:00, poi ancora pioggia dalle 17:00", text(back))
+        assertEquals("Pausa verso le 10:00, poi pioggia dalle 17:00", text(back, brief = true))
+        assertEquals("Pausa verso le 10:00, poi neve dalle 17:00", text(back.copy(returnsAs = Headline.Falling.SNOW)))
+        val soon = Headline.WetSoon(at.minusHours(9), 80, rain, clearsAt = at.minusHours(7), returnsAt = at)
+        assertEquals("Ombrello verso le 08:00 e ancora verso le 17:00", text(soon))
+        assertEquals("Ombrello verso le 08:00 e ancora verso le 17:00", text(soon, brief = true))
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `a rain that comes back, in English`() {
+        val rain = Headline.Falling.RAIN
+        val back = Headline.WetNow(at.minusHours(7), rain, returnsAt = at, returnsAs = rain)
+        assertEquals("A break around 10:00, then more rain from 17:00", text(back))
+        assertEquals("A break around 10:00, then rain from 17:00", text(back, brief = true))
+    }
+
+    /** 26 dic 2026: a spell too small for a wet day, in the week's own words. */
+    @Test
+    fun `a few drops are no umbrella`() {
+        val drops = Headline.FewDrops(at, Headline.Falling.RAIN)
+        assertEquals("Qualche goccia verso le 17:00", text(drops))
+        assertEquals("Qualche goccia verso le 17:00", text(drops, brief = true))
+        assertEquals("Domani qualche goccia nel pomeriggio", text(drops.copy(tomorrow = true)))
+        assertEquals("Qualche goccia stanotte", text(drops.copy(at = at.plusDays(1).withHour(3), tomorrow = true)))
+        assertEquals("Qualche fiocco verso le 17:00", text(drops.copy(falling = Headline.Falling.SNOW)))
+    }
+
     /** 13 dic 2026: tomorrow by the part of the day, the night ahead by its hour. */
     @Test
     fun `tomorrow's umbrella says its part of the day, the night ahead its hour`() {

@@ -8,6 +8,8 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Test
 
@@ -142,6 +144,44 @@ class RestOfDayTest {
         assertEquals(WmoCode.THUNDERSTORM.code, icon(23 to WmoCode.THUNDERSTORM.code))
         // No hour from six on to read.
         assertNull(RestOfDay.icon((0..5).map { hour(it, ice) }, ::daylight))
+    }
+
+    /** 26 dic 2026: a storm of an afternoon of sun is not a day of storm. */
+    @Test
+    fun `an open day is half of its light with a sky that is not closed`() {
+        fun open(vararg codes: Pair<Int, Int>) = RestOfDay.open((0..23).map { hour(it, codes.toMap()[it] ?: 0) }, ::daylight)
+        fun span(hours: IntRange, code: Int) = hours.map { it to code }.toTypedArray()
+        assertTrue(open(15 to 95, 16 to 95))
+        // Nine hours of light, 8 to 16: four closed ones leave it open, five do not.
+        assertTrue(open(*span(8..11, 3)))
+        assertFalse(open(*span(8..12, 3)))
+        assertFalse(open(*span(8..12, 45)))
+        assertFalse(open(*span(8..12, 61)))
+        // The dark hours have no say, and a day with no light left is not open.
+        assertTrue(open(*span(17..23, 3)))
+        assertFalse(RestOfDay.open((18..23).map { hour(it, 0) }, ::daylight))
+    }
+
+    @Test
+    fun `the row marks a gale, by the place's own bar and from six on`() {
+        fun gale(at: Int, kph: Double?, elevation: Double? = 100.0) =
+            RestOfDay.galeKph((0..23).map { hour(it, 0, gust = if (it == at) kph else 20.0) }, elevation)
+        assertEquals(74.0, gale(14, 74.0)!!, 0.0)
+        assertNull(gale(14, 69.0))
+        assertNull(gale(3, 90.0))
+        assertNull(gale(14, 90.0, elevation = 2000.0))
+        assertNull(gale(14, null))
+    }
+
+    /** 26 dic 2026: the chance beside the icon is of the icon's hours. */
+    @Test
+    fun `the chance is the day from six on`() {
+        fun row(vararg chances: Pair<Int, Int?>) = (0..23).map { hour(it, 0, chance = chances.toMap().getOrDefault(it, 5)) }
+        assertEquals(5, RestOfDay.chancePct(paris, row(2 to 90)))
+        assertEquals(60, RestOfDay.chancePct(paris, row(2 to 90, 6 to 60)))
+        // The night's hours alone keep the day's number; a day with no chance at all has none.
+        assertEquals(90, RestOfDay.chancePct(paris, row(2 to 90).take(6)))
+        assertNull(RestOfDay.chancePct(paris, (0..23).map { hour(it, 0, chance = null) }))
     }
 
     @Test

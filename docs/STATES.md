@@ -414,8 +414,15 @@ the icon of a Sunday of fog and cloud. It holds for every state, the dangers too
 for the hours before six was heard from six on 6 times in 50, against 113 in 173. **The drawing
 alone**, in the week, on the widgets and to a screen reader: the day's state keeps its night, and with
 it what the sentence, the next rain, the amounts, the summaries and the reader's rules read. The
-night is the sentence's first clause; the closed row keeps its chance of rain. Measured in §11, «The
-icon from six on».
+night is the sentence's first clause. Measured in §11, «The icon from six on».
+
+**The chance beside it is of the same hours** (26 Dec 2026, the committente, `RestOfDay.chancePct`): the
+highest from six on. For a few hours that day it stayed the whole day's, the night's only mark on the
+closed row, and a sun wore «90%»: of 382 days ahead whose icon was a sky and whose chance was a half
+or more, 139 took it from the hours before six alone. The day's own chance keeps its night, for the
+summaries and the rules. **Today's row draws the icon's night** once every hour it reads is dark
+(`WeekDay.night`), in the week and on the widgets: until then a clear evening wore a sun, on 853 of the
+1 462 evenings already dark at 18:20.
 
 **The day's possible storm** (Fase 17.4, 19 Nov 2026, `PossibleStorm`): beside its state, a day
 carries the parts of it (night to 6, morning to 12, afternoon to 18, evening to midnight, on the
@@ -470,7 +477,8 @@ How the screens say it is §7's.
 ## 7. How the screens use the states
 
 - **The probability is printed from 20%** (`PROBABLE_PCT`), the floor under which the app never
-  calls an hour wet: in the hour strip, the open day's strip and the week. Under it the cell
+  calls an hour wet: in the hour strip, the open day's strip and the week (there, of the hours from six
+  on, as the icon: §6). Under it the cell
   stays empty; the spoken description still says the figure.
 - **Wet means the engine's state** wherever a surface asks whether an hour is wet (the
   daylight ribbon, the sky's rain and snow, the next-two-hours section): no surface keeps its
@@ -547,7 +555,15 @@ How the screens say it is §7's.
   a wet hour under a label that is a sky (it did not earn the day) is said lighter, «qualche
   goccia», so the sentence never names rain under an icon that does not. A label that says
   something falls with no wet hour on the row (the label reads the provider's slots, the row its
-  own hours) draws no sentence.
+  own hours) draws no sentence. **From six on the register is the icon's** (26 Dec 2026, the committente):
+  a day that only its night made wet says the night's rain in its word and the day's as «qualche goccia»,
+  where the night lent its register and a cloud stood over «rovesci nel pomeriggio» (24 of 4 216 days
+  ahead). **What the icon draws opens the sentence** (26 Dec 2026, the committente;
+  `OpenDaySentence.Sentence.lead`): under an icon that falls, what falls first and then the sky of the
+  parts it does not fall in, «Pioggia in serata, prima quasi sereno», «Pioggia al mattino, poi nuvoloso»,
+  «Pioggia nel pomeriggio, per il resto sereno»; under an icon that is a sky, the sky first as before.
+  Three clauses at the most, and the sky gives way: a stretch something falls all over, then the
+  shorter, a fog last (§11, «The sentences after the review»).
 - **The day's possible storm is said, never drawn** (Fase 17.5, 19 Nov 2026; §6): «Possibile
   qualche temporale nel pomeriggio» («A chance of thunderstorms in the afternoon»), its parts
   as the open day's sentence says a fall's. Where: a fact row of the open day with «Tieni
@@ -725,6 +741,35 @@ How the screens say it is §7's.
     times it is said, 47% within an hour (§11): it is said, because a trace is enough to fall on,
     and not as a certainty. The hour's cell and the icon keep the plain word, and the ice under way
     has no «possibile»: the hero already names it.
+  - **A storm ahead is a possibility too** (26 Dec 2026, the committente): «Possibile temporale verso le
+    16:00», on the page, the cards, the notification and in the open day's sentence. Said by its hour it
+    was heard within an hour either side 44% of the times (161 of 370), under the ice's 47%, at any
+    distance from now. Heavy rain and heavy snow keep their plain word.
+  - **A danger past the twelve hours has a step of its own** (26 Dec 2026, the committente;
+    `Headline.DangerAhead`): this evening's at breakfast, and, once the day is behind, tonight's or
+    tomorrow's, by the part of the day, «Domani possibile temporale nel pomeriggio», «Domani raffiche
+    fino a 84 km/h in serata». The table is «Maltempo»'s, the danger the heaviest from six on, the one the
+    icon draws. After a fog on tonight's way, before the frost, the heat and tomorrow's umbrella. Until
+    then a storm tomorrow was «Domani ombrello…», «Prossima pioggia domani», or nothing under a hot
+    evening. The quiet sentence's next rain says it as well, «Possibili temporali giovedì», and counts a
+    day of «Temporali possibili», which it skipped.
+  - **The heat speaks from 35 °C, the notification's bar, and after every danger** (26 Dec 2026, the
+    committente; 32 °C from 14.6): at 32 it was the sentence of 57 summer mornings in a hundred at the
+    Italian airports, 84 in a hundred of them for the second day running; at 35, 27.
+  - **A rain that stops and comes back the same day says both** (26 Dec 2026, the committente): «Pausa
+    verso le 10:00, poi ancora pioggia dalle 15:00», «Ombrello verso le 08:00 e ancora verso le 17:00»,
+    and with the quarters «… potrebbe smettere entro un'ora, poi riprendere verso le 15:00». What comes
+    back is an umbrella's hour, today or within six hours; one dry hour between two of them is no pause.
+  - **A few drops are no umbrella** (26 Dec 2026, the committente; `AlertEngine.isFewDrops`): a spell that
+    would not label a day, under 1 mm and three hours (§6), is «Qualche goccia verso le 19:00», «Domani
+    qualche goccia nel pomeriggio», the week's own words, and stands low on the ladder, just above the rain
+    that is only possible. The umbrella later the same day is said in its place. Around the hour named
+    such drops brought something 81% of the time and more than a light rain 8%; the umbrellas left 94%
+    and 26%. **The rain's notification does not ring on them** (the committente, the same day): there is
+    nothing to do about them, and the umbrella that comes after them in the same half day keeps its ring.
+  - **A quiet card says the next rain after the sky's word** (26 Dec 2026, the committente): «Sereno,
+    pioggia domani». Alone, the word repeated the icon beside it. The window, whose weather line has the
+    word, keeps the sky's sentence at its foot.
   - **The hazard under way says when it ends.** When the hero's now (the `current` block's state,
     with its chance, or its gust at the place's bar) is a severe bucket already, the sentence names
     the first hour after the one under way that is not that bucket: «Temporale fino alle 16:00
@@ -819,7 +864,10 @@ take:
   one danger of the table without a glyph of its own. The
   danger is still the word's and the «Maltempo» banner's.
 - **A thunderstorm that rains** takes the storm cloud with the lightning between two drops;
-  «Temporali possibili» keeps the lightning without drops.
+  «Temporali possibili» keeps the lightning without drops. **On a day that is mostly open** (26 Dec 2026,
+  `RestOfDay.open`: half of its hours of light from six on neither closed, foggy nor wet) both take the sun
+  behind the cloud, **and so do rain and drizzle**, which take the showers' drawing and keep their word, **and snow**, which takes the snow showers', in the week and on the widgets' days: the drawing says the day, the state does not
+  change, and an hour's storm keeps its closed cloud.
 - **Rain possible** takes the rain's cloud with one drop fewer and the two left lighter;
   **snow possible** the snow's cloud with one flake fewer, lighter (same step and date): a
   possibility drawn as such, where until then a 60% chance and a drizzle that falls were one
@@ -1332,6 +1380,26 @@ something falling from six on, in two reports or more:
 
 **The cost**: 73 days lose the icon of a rain or a storm that did come from six on; their sentence says the
 night's. 97 lose one that did not.
+
+**The sentences after the review** (26 Dec 2026, the committente). The app's own engine on the same
+archives read at 07:20, 13:20 and 18:20 with a week ahead of them (4 216 days, 12 648 readings, the day's own
+forecast; no quarters, no gusts, the feels-like rebuilt from air, humidity and wind), before and after the
+changes of that day:
+
+| | Before | After |
+|---|---:|---:|
+| Evenings before a day whose icon is a danger that do not name it | 151 of 199 | **22** |
+| Summer mornings at the Italian airports whose sentence is the heat | 57% | **27%** |
+| Mornings that begin wet and stop: another umbrella hour today, unsaid | 35 of 223 | **0** |
+| Cards that say the sky's word alone, morning / midday / evening | 31 / 41 / 39% | **20 / 23 / 24%** |
+| Days ahead with a sky for an icon and a chance of 50% or more | 382 | **254** |
+| Evenings already dark whose row draws a sun | 853 of 1 462 | **0** |
+| Wet days ahead whose sentence opens on the sky | 70% | **5%, a frost** |
+| Days ahead told in four clauses or more | 9% | **1%** |
+
+The 22 are evenings of rain now, an umbrella tonight or a nearer danger. A storm said for tomorrow was
+heard on 66 of 119 days (55%), the icon's own share: a possibility, and said as one. The pauses were true: on
+31 of the 34 it rained again.
 
 **Two rules measured that day and left out.** *The fog before sunrise*, for a winter's fog from six to
 eight that the hours of light vote out of «Sereno al mattino» (`--early-fog`): said for two foggy hours

@@ -240,7 +240,7 @@ class AlertNotifierTest {
         fun severe(code: Int, bucket: AlertEngine.SevereBucket, pct: Int) =
             Alert(AlertKind.SEVERE, "f", "Milano", WeatherCondition(code), at = hour, precipPct = pct, bucket = bucket)
         post(severe(95, AlertEngine.SevereBucket.THUNDER, 8))
-        assertTrue(collapsed(), collapsed().startsWith("Thunderstorm around ") && !collapsed().contains("%"))
+        assertTrue(collapsed(), collapsed().startsWith("Thunderstorm possible around ") && !collapsed().contains("%"))
         assertTrue(expanded(), expanded().lines().none { it.startsWith("Rain up to ") })
         post(severe(75, AlertEngine.SevereBucket.SNOW, 90))
         assertTrue(collapsed(), !collapsed().contains("rain") && !collapsed().contains("%"))
@@ -271,7 +271,7 @@ class AlertNotifierTest {
         post(Alert(AlertKind.SEVERE, "f", "Milano", WeatherCondition(86), at = at, bucket = AlertEngine.SevereBucket.SNOW))
         assertTrue(collapsed(), collapsed().startsWith("Heavy snow around "))
         post(Alert(AlertKind.SEVERE, "f", "Milano", WeatherCondition(96), at = at, bucket = AlertEngine.SevereBucket.THUNDER))
-        assertTrue(collapsed(), collapsed().startsWith("Strong thunderstorm around "))
+        assertTrue(collapsed(), collapsed().startsWith("Strong thunderstorm possible around "))
     }
 
     /** 20 nov 2026, the review of PR #185: under a storm, freezing rain or heavy snow the picture

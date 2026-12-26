@@ -42,6 +42,15 @@ class WidgetTextLinesTest {
         assertEquals(3, lines("Forse pioviggine che gela verso le 15:00"))
         assertEquals(3, lines("Freezing drizzle possible around 3:00 PM"))
         assertEquals(3, lines("Raffiche fino a 70 km/h verso le 21:00"))
+        // The sentences of 26 dic 2026: tomorrow's danger, the pause, the umbrella twice, the next rain.
+        val longest = listOf(
+            "Domani possibile temporale nel pomeriggio", "Domani forse pioviggine che gela al mattino",
+            "Possibile temporale forte verso le 15:00", "Pausa verso le 10:00, poi pioggia dalle 15:00",
+            "Ombrello verso le 14:00 e ancora verso le 18:00", "Quasi sereno, forse temporali mercoledì",
+            "Storms possible tomorrow in the afternoon", "A break around 10:00, then rain from 15:00",
+            "Umbrella around 14:00 and again around 18:00", "Partly cloudy, storms possible Wednesday", "Strong storm possible around 3:00 PM"
+        )
+        assertEquals(emptyList<String>(), longest.map { "${lines(it)} $it" }.filter { it.first() > '3' })
     }
 
     @Test

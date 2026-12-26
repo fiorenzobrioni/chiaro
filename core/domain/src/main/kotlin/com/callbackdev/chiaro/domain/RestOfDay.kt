@@ -39,7 +39,49 @@ object RestOfDay {
      * with no hour from six on, and the row draws the state.
      */
     fun icon(hours: List<HourlyForecast>, daylight: (HourlyForecast) -> Boolean): Int? =
-        label(hours.filter { DayPart.of(it.time) != DayPart.NIGHT }, daylight)
+        label(fromSix(hours), daylight)
+
+    /**
+     * The chance of rain the row prints beside [icon] (committente, 26 dic 2026, after the review of the
+     * icon and the sentences): the highest of the same hours, from six on. Until then it was the whole
+     * day's, the night's only mark on the closed row, and a sun wore «90%»: on the days ahead of 26
+     * airports whose icon was a sky and whose chance was a half or more, 139 of 382 took it from the
+     * hours before six alone. The day's own chance ([DailyForecast.precipPct]) keeps the night, for the
+     * summaries and the rules. [day]'s where no hour starts from six on; null where none of them has one.
+     */
+    fun chancePct(day: DailyForecast, hours: List<HourlyForecast>): Int? {
+        val awake = fromSix(hours)
+        return if (awake.isEmpty()) day.precipPct else awake.mapNotNull { it.precipChancePct }.maxOrNull()
+    }
+
+    /**
+     * Whether the day [icon] reads is an open one (committente, 26 dic 2026, the second pass of the
+     * review): at least half of its hours of light have no closed sky, no fog and nothing falling. A
+     * storm of such a day is drawn with the sun behind its cloud: on the days ahead of 26 airports
+     * whose icon was a storm, 117 of 171 were open, and the closed cloud said a day of storm of a
+     * sunny one with an hour of it. Its rain is drawn as a shower for the same reason: 83 of 434 days
+     * of rain or drizzle were open, and 5 of 53 of snow. False with no hour of light left.
+     */
+    fun open(hours: List<HourlyForecast>, daylight: (HourlyForecast) -> Boolean): Boolean {
+        val lit = fromSix(hours).filter(daylight)
+        val clear = lit.count { hour ->
+            WmoCode.of(hour.condition.wmoCode)?.let {
+                it.phase == WmoCode.Phase.NONE && it.hazard == null && !it.isFog && it != WmoCode.OVERCAST
+            } == true
+        }
+        return lit.isNotEmpty() && clear * 2 >= lit.size
+    }
+
+    /**
+     * The day's strongest gust from six on, where it is a gale at the place ([AlertEngine.windGustBar],
+     * the «Maltempo» of the wind): the closed row marks it, because no icon says it and a gale stood
+     * under a sun (committente, 26 dic 2026). Null under the bar, or with no gust forecast.
+     */
+    fun galeKph(hours: List<HourlyForecast>, elevationM: Double?): Double? =
+        fromSix(hours).filter { AlertEngine.isWind(it, elevationM) }.mapNotNull { it.gustKph }.maxOrNull()
+
+    private fun fromSix(hours: List<HourlyForecast>): List<HourlyForecast> =
+        hours.filter { DayPart.of(it.time) != DayPart.NIGHT }
 
     private fun label(hours: List<HourlyForecast>, daylight: (HourlyForecast) -> Boolean): Int? = DayLabel.of(
         hours.map {

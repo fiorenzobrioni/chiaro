@@ -2849,6 +2849,21 @@ marks. **Where the week keeps that line and a day has no chance to print**, the 
 over the icon and half under it (24 Dec 2026): all of it under, a dry day's icon stood 8dp higher
 than its own day and its own bar. The row's height does not change (`RowAlignmentTest`).
 
+**Rain, snow and a storm of an open day have the sun behind them** (26 dic 2026, committente). Where at least half of the
+hours of light from six on are neither closed, nor in fog, nor wet (`RestOfDay.open`), the row and the
+widgets' days draw the storm with the sun behind its cloud, as a shower: of 171 days ahead whose icon was a
+storm, 117 were so, a sunny day with an hour of storm in it. Rain and drizzle of such a day take the
+showers' drawing (83 of 434 days of rain), snow the snow showers' (5 of 53), and the word stays the state's. An hour's icon never: rain and a
+storm are a closed sky.
+
+**A gale is marked on the closed row** (the same day): the wind's own drawing (`ch_wind`) on the chance's
+line, after it, on a line's height, for a day whose gusts from six on reach the place's «Maltempo» bar (70
+km/h, 100 from 1 600 m; `RestOfDay.galeKph`). A mark and no number: the gust is the open day's. The icon
+does not turn into a wind: the day's sky is still worth its drawing. Until then a gale stood under a sun
+until the row was opened. The line keeps the icon's width and takes its excess from the gaps, so no bar
+moves; a week with a gale and no chance keeps the line too. TalkBack says «Raffiche fino a 84 km/h». Not on
+the widgets' days, which have no line under their icon.
+
 **A row that opens is said once** (same review): the section's title carries a quiet note at
 its end, «Tocca un giorno per le sue ore» at `bodySmall` in `onSurfaceVariant`, where seven 18dp
 chevrons said it seven times and took the block's width to do it. TalkBack still hears every
@@ -2972,9 +2987,16 @@ or a storm that may, comes before a sky told by its parts; what is the night's a
 sky («Pioggia nella notte, poi coperto»); and the morning's frost is said with the morning's sky,
 and left to the fog's name under a «nebbia gelata».
 So that day reads «Possibile pioviggine che gela nella notte, nebbia con gelo al mattino, nuvoloso
-nel pomeriggio, quasi sereno in serata».
+nel pomeriggio».
 **The row's icon is the day from six on** (committente, the same day; STATES §6): the night, a storm's
-too, is the sentence's to say, and the chance of rain stays on the closed row. **A danger is said of its
+too, is the sentence's to say. The chance beside it is of the same hours, and today's row draws the
+icon's night once only dark hours are left, on the widgets too.
+**What the icon draws comes first** (committente, the same day): under an icon that falls, «Pioggia in
+serata, prima quasi sereno», «Pioggia nel pomeriggio, prima sereno, poi coperto», «Pioggia, per il resto
+coperto» with no when; the sky is said of the parts nothing falls in, and «prima» and «poi» keep the
+order of the day the clauses have lost. Under an icon that is a sky the sky opens, as before: the
+examples above without a rain in their icon stand. **Three clauses at the most**, and the sky gives way.
+A storm is a possibility here as in the hero, «Possibile temporale nel pomeriggio, per il resto sereno». **A danger is said of its
 own parts of the day and no other**: «Neve fitta nella notte, pioggia e neve dal mattino al
 pomeriggio», where past two clauses the heaviest word took the whole day.
 
@@ -4910,13 +4932,13 @@ notification to remove. What changed is **when** they speak:
   snow keep their code alone (dangerous in small amounts), and so does an hour whose chance
   the model does not serve.
 - **The heat is a hazard of the app's own** (14.6, 27 Oct 2026): no code says it, the
-  feels-like the rows carry does. The Today sentence takes a perceived 32 °C (DWD's first
-  level of heat warning) after the umbrella and before the frost — ahead of it the day's peak
+  feels-like the rows carry does. The Today sentence takes a perceived 35 °C, the notification's bar
+  (since 26 dic 2026, committente; 32, DWD's first level, until then: it was the sentence of more than
+  half the summer's mornings in Italy), after every danger, the fog and the frost — ahead of it the day's peak
   and its hour, «Caldo: percepiti 41° verso le 13:00»; in it, when it lets up, «Caldo fino alle
   23:00», with the peak while it is still to come — and tomorrow's heat as its last rung. The
   notification «Caldo intenso» takes a perceived 35 °C for two of the next twelve hours,
-  between DWD's two levels (32 and 38): the page may say a hot afternoon, only a dangerous one
-  rings. Once per hot day and place, on the severe-weather switch and a channel of its own, with
+  between DWD's two levels (32 and 38). Once per hot day and place, on the severe-weather switch and a channel of its own, with
   the morning summary's picture (the rest of today's temperature over its light, the heat's own
   shape), then its hours with what to do in them — water and shade through the middle of the
   day; from 38, out only in the morning and the evening — the thermometer's own range, now,
@@ -4998,7 +5020,8 @@ notification to remove. What changed is **when** they speak:
   the gusts of the next twelve hours drawn (§8.17), the window's hours, the rain's peak when
   the window has an hour from 50% (the gale's alert covers the umbrella's run, so it carries
   its fact), the thermometer's range, now, the wind of now. The day's row never changes its
-  word for the wind: the gust line it carries is where a windy day shows. Measured on the
+  word for the wind: the mark on its closed row (26 dic 2026) and the gust line it opens on are where a
+  windy day shows. Measured on the
   winter of the fog (`PLANNING.md`, «14.7»): 35 notifications in two months over 26 cities,
   20 of them at Keflavik, Palermo and Catania, none in the Po valley.
 - **The ideas**: «Caldo forte» (today's high ≥ 33°) joins as the heat's twin of «Ghiaccio
@@ -5206,7 +5229,8 @@ only a person can say a cloud looks like a cloud.
 
 1. ~~The icon family~~ — **Chiaro's own since 11 Dec 2026**, drawn by `tools/draw_icons.py`
    (the committente, on a board of the whole set: the 28 conditions tried on a phone that day,
-   then the rest). 89 drawings: the conditions, the marks of the metrics with the graded UV
+   then the rest). 91 drawings: the conditions (and, since 26 Dec 2026, the storm of an open
+   day, with its rain and without: the showers' sky with the storm's cloud and lightning), the marks of the metrics with the graded UV
    and pollens, the Sky's events, the moon's phases. Each is drawn twice, for a light ground
    (`ch_*`) and a dark one (`chn_*`), in **one variant** (no line and filled styles) and
    **still**.

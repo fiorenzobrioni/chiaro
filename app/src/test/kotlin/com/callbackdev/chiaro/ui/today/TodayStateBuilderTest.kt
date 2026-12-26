@@ -232,6 +232,32 @@ class TodayStateBuilderTest {
 
     /** The evening's golden and blue hours are spans (review of 12 ott 2026): the golden
      * hour ends at the sunset the agenda lists, the blue hour after it begins. */
+    /** 26 dic 2026: once what is left of today is dark, today's row draws its night; no other row does. */
+    @Test
+    fun `today's row draws the night once only the night is left`() {
+        fun week(hour: Int): List<WeekDay> {
+            val at = date.atTime(hour, 10)
+            return (TodayStateBuilder.build(milan, report(at), at.atZone(zone).toInstant(), 60, false, null) as TodayUiState.Content).week
+        }
+        assertFalse(week(12).first().night)
+        val late = week(21)
+        assertTrue(late.first().night)
+        assertTrue(late.drop(1).none { it.night })
+        // After midnight the day is ahead: its morning is what the row reads.
+        assertFalse(week(2).first().night)
+    }
+
+    /** 26 dic 2026: a rain of the small hours is not the chance beside a sun. */
+    @Test
+    fun `a row's chance is of the hours its icon reads`() {
+        val at = date.atTime(12, 10)
+        val wetNight = report(at).let { r ->
+            r.copy(hourly = r.hourly.map { if (it.time.toLocalDate() == date.plusDays(1) && it.time.hour == 3) it.copy(precipChancePct = 90) else it })
+        }
+        val tomorrow = (TodayStateBuilder.build(milan, wetNight, at.atZone(zone).toInstant(), 60, false, null) as TodayUiState.Content).week[1]
+        assertEquals(10, tomorrow.chancePct)
+    }
+
     @Test
     fun `the evening hours carry where they end`() {
         val nowLocal = LocalDateTime.of(2026, 9, 2, 12, 30)

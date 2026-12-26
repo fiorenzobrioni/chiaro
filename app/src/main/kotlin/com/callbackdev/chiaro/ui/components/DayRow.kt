@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -41,6 +43,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import com.callbackdev.chiaro.ui.icons.ConditionGlyph
 import com.callbackdev.chiaro.ui.icons.ConditionIcon
 import com.callbackdev.chiaro.ui.icons.WeatherIconSize
@@ -118,6 +121,9 @@ fun DayRow(
     /** Whether the icon keeps a line for the chance under it: the caller decides it for the
      * whole week, as the lane, so a dry day's row is as tall as a wet one's. */
     rainLine: Boolean = rainLabel != null,
+    /** A gale on the day (26 dic 2026): the wind's mark on the chance's line, after it. The number is
+     * the open day's; the caller says it in [description]. */
+    gale: Boolean = false,
     /** Today's row: where now is in the day. What comes before it is spent, and the
      * ribbon fades it toward the track like the night (DESIGN §4, 12 ott 2026). */
     skyFrom: Float = 0f,
@@ -232,7 +238,7 @@ fun DayRow(
                     horizontalArrangement = Arrangement.spacedBy(RowGap),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    DayAndSky(dayLabel, condition, rainPct, rainLabel, rainLine)
+                    DayAndSky(dayLabel, condition, rainPct, rainLabel, rainLine, gale)
                     if (chevron) {
                         androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                         mark()
@@ -249,7 +255,7 @@ fun DayRow(
                 horizontalArrangement = Arrangement.spacedBy(RowGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                DayAndSky(dayLabel, condition, rainPct, rainLabel, rainLine)
+                DayAndSky(dayLabel, condition, rainPct, rainLabel, rainLine, gale)
                 tracks()
                 if (chevron) mark()
             }
@@ -282,6 +288,9 @@ private val TextColumns = DayColumn + TempColumn * 2
 private val RowGap = 8.dp
 private val TrackGap = 4.dp
 
+/** Between the chance and the wind's mark. */
+private val GaleGap = 2.dp
+
 /** Under this the two tracks are smudges, and the ribbon's day too short to read (§10). */
 internal val TracksMin = 72.dp
 
@@ -299,7 +308,8 @@ private fun RowScope.DayAndSky(
     condition: ConditionGlyph,
     rainPct: Int?,
     rainLabel: String?,
-    rainLine: Boolean
+    rainLine: Boolean,
+    gale: Boolean
 ) {
     Text(
         text = dayLabel,
@@ -309,7 +319,7 @@ private fun RowScope.DayAndSky(
     // The line for the chance holds its height in every row, so the week stays one rhythm. With no
     // chance to print it is air, half over the icon and half under it (24 dic 2026): all of it
     // under, the icon of a dry day stood higher than its own day and its own bar.
-    val airy = rainLine && rainLabel == null
+    val airy = rainLine && rainLabel == null && !gale
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = if (airy) Modifier.padding(vertical = chanceLineHeight() / 2) else Modifier
@@ -319,15 +329,36 @@ private fun RowScope.DayAndSky(
             // Sized to the row it sits in: the row is as tall as the icon and its chance.
             modifier = Modifier.size(WeatherIconSize.Week)
         )
-        if (rainLine && rainLabel != null) {
-            Text(
-                text = rainLabel,
-                maxLines = 1,
-                style = MaterialTheme.typography.labelSmall.tabular(),
-                // The ink ramp, zero included: 0% is the quiet end of the same scale, not the
-                // secondary text role (DESIGN.md §2.3).
-                color = ChiaroTheme.colors.rainInkAt(rainPct ?: 0)
-            )
+        if (rainLine && !airy) {
+            // The icon's width whatever stands on the line: «100%» and the wind are wider than it, and
+            // take the air of the gaps beside it rather than move the row's bar.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(GaleGap),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .width(WeatherIconSize.Week)
+                    .height(chanceLineHeight())
+                    .wrapContentWidth(unbounded = true)
+            ) {
+                if (rainLabel != null) {
+                    Text(
+                        text = rainLabel,
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelSmall.tabular(),
+                        // The ink ramp, zero included: 0% is the quiet end of the same scale, not the
+                        // secondary text role (DESIGN.md §2.3).
+                        color = ChiaroTheme.colors.rainInkAt(rainPct ?: 0)
+                    )
+                }
+                if (gale) {
+                    Icon(
+                        imageVector = ChiaroIcons.wind,
+                        contentDescription = null, // the row's description says the gusts
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(chanceLineHeight())
+                    )
+                }
+            }
         }
     }
 }
