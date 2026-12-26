@@ -24,9 +24,15 @@
   and how they set the app up. Everything not named here, the database included,
   is left behind by the fact of not being named.
 
+  One file of that folder is taken out by name: `search_history`, the last words typed in
+  the search (26 dic 2026). They are neither a place kept nor a choice made, and on a new
+  phone they are worth nothing.
+
   The same allowlist twice on purpose. `<cloud-backup>` is the copy that goes to
   Google Drive (end-to-end encrypted with the device's own PIN since Android 9,
-  so it is a blob Google cannot read); `<device-transfer>` is the direct
+  so it is a blob Google cannot read; with no screen lock there is nothing to encrypt
+  it with, and `disableIfNoEncryptionCapabilities` then has no cloud copy made at all,
+  so that what Settings says of it is always true); `<device-transfer>` is the direct
   phone-to-phone move. The two are configured independently, and there is no
   reason to grant one what the other is refused.
 
@@ -36,10 +42,12 @@
   depends on who made the phone is not a decision, and this file is one.
 -->
 <data-extraction-rules>
-    <cloud-backup>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
         <include domain="file" path="datastore" />
+        <exclude domain="file" path="datastore/search_history.preferences_pb" />
     </cloud-backup>
     <device-transfer>
         <include domain="file" path="datastore" />
+        <exclude domain="file" path="datastore/search_history.preferences_pb" />
     </device-transfer>
 </data-extraction-rules>

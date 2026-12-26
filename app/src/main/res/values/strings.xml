@@ -653,8 +653,8 @@
     <string name="settings_source_code_note">Free software, GPL-3.0, on GitHub</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_headline">No account, no ads, no tracking</string>
-    <string name="settings_privacy_summary">Your places, alerts and settings stay on your phone.</string>
-    <string name="settings_privacy_body">Chiaro has no server of its own. Open-Meteo only gets the place you ask the weather for, or search for, rounded to about a kilometre when it is your position; the official warnings bulletin comes from the Protezione Civile\'s GitHub repository, with no place attached; the Aeronautica Militare\'s levels come from MeteoAlarm, which sees at most the region of your places in Italy. No identifier.</string>
+    <string name="settings_privacy_summary">Chiaro has no server of its own: your places, alerts and settings are kept on your phone.</string>
+    <string name="settings_privacy_body">Open-Meteo only gets the place you ask the weather for, or search for, rounded to about a kilometre when it is your position; the official warnings bulletin comes from the Protezione Civile\'s GitHub repository, with no place attached; the Aeronautica Militare\'s levels come from MeteoAlarm, which sees at most the region of your places in Italy. No identifier.\n\nAndroid\'s backup, if it is on, keeps an encrypted copy of your places, alerts and settings in your Google account.</string>
     <string name="settings_reset">Restore default settings</string>
     <string name="settings_reset_dialog_title">Restore default settings?</string>
     <string name="settings_reset_dialog_body">Everything goes back to how it was at first launch: units, appearance, update frequency, sky reminders and the alerts\' switches, official warnings included. Alerts you had turned off come back on. Your places, the alerts you wrote and the moments you follow are not affected.</string>

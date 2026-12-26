@@ -628,8 +628,8 @@
     <string name="settings_source_code_note">Software libero, GPL-3.0, su GitHub</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_headline">Niente account, pubblicità o tracciamento</string>
-    <string name="settings_privacy_summary">Luoghi, avvisi e impostazioni restano sul telefono.</string>
-    <string name="settings_privacy_body">Chiaro non ha un server suo. A Open-Meteo va solo il luogo di cui chiedi il meteo, o che cerchi, arrotondato a circa un chilometro se è la tua posizione; il bollettino delle allerte ufficiali arriva dal repository GitHub della Protezione Civile, senza alcun luogo; i livelli dell\'Aeronautica Militare da MeteoAlarm, che vede al più la regione dei tuoi luoghi in Italia. Nessun identificativo.</string>
+    <string name="settings_privacy_summary">Chiaro non ha un server suo: luoghi, avvisi e impostazioni li tiene il telefono.</string>
+    <string name="settings_privacy_body">A Open-Meteo va solo il luogo di cui chiedi il meteo, o che cerchi, arrotondato a circa un chilometro se è la tua posizione; il bollettino delle allerte ufficiali arriva dal repository GitHub della Protezione Civile, senza alcun luogo; i livelli dell\'Aeronautica Militare da MeteoAlarm, che vede al più la regione dei tuoi luoghi in Italia. Nessun identificativo.\n\nIl backup di Android, se attivo, tiene nel tuo account Google una copia cifrata di luoghi, avvisi e impostazioni.</string>
     <string name="settings_reset">Ripristina le impostazioni predefinite</string>
     <string name="settings_reset_dialog_title">Ripristinare le impostazioni predefinite?</string>
     <string name="settings_reset_dialog_body">Tutto torna come al primo avvio: unità, aspetto, frequenza di aggiornamento, promemoria del cielo e gli interruttori degli avvisi, comprese le allerte ufficiali. Gli avvisi che avevi spento si riaccendono. I tuoi luoghi, gli avvisi che hai scritto e i momenti che segui non vengono toccati.</string>
