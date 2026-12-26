@@ -112,6 +112,7 @@ si puo' rifare per gli altri modelli; un aeroporto non e' un centro citta'.
     python tools/analyze_against_metar.py --sky-blend tools/measurements/metar-*.json.gz    # il cielo della media (18.3)
     python tools/analyze_against_metar.py --sky-ties tools/measurements/metar-*.json.gz     # il pareggio delle parti del giorno
     python tools/analyze_against_metar.py --frost-ladder tools/measurements/metar-2025-*.json.gz   # il gelo della sera e quel che copre
+    python tools/analyze_against_metar.py --early-fog tools/measurements/metar-*.json.gz    # la nebbia del primo mattino nella frase del giorno
 """
 
 import bisect
@@ -3772,6 +3773,82 @@ PLAN_NOWCAST_LEADS = ((0, 10, "sotto i 10 min («a momenti»)"), (10, 30, "10-30
                       (60, 121, "1-2 h"))
 
 
+# ------------------------------------------- la nebbia del primo mattino (26 dic 2026)
+
+EARLY_FOG_RULES = ("6-alba, 2 ore", "6-alba entro le 9, 2 ore", "prima delle 9, 2 ore", "prima delle 9, 1 ora", "prima delle 9, 3 ore")
+
+
+def early_fog(fog, night, rule):
+    """Whether the early morning is foggy by [rule]: [fog] and [night] are by local hour, 6-11.
+    «Prima delle 9» is a run of consecutive foggy hours that begins at 6, 7 or 8."""
+    if rule == "6-alba, 2 ore":
+        return sum(fog[h] for h in fog if night[h]) >= 2
+    if rule == "6-alba entro le 9, 2 ore":  # the app's
+        return not all(night.values()) and sum(fog[h] for h in (6, 7, 8) if night[h]) >= 2
+    need = {"1": 1, "2": 2, "3": 3}[rule.split(", ")[1][0]]
+    return any(all(fog.get(k, False) for k in range(start, start + need)) for start in (6, 7, 8))
+
+
+def early_fog_report(data):
+    """La nebbia del primo mattino nella frase del giorno aperto (PLANNING, «La nebbia del primo
+    mattino», il criterio scritto prima dei numeri). Il cielo del mattino (6-12) lo votano le ore di
+    luce: d'inverno una nebbia delle 6-8 che si alza resta fuori dalla frase. Per ogni mattina del
+    giorno 1 la cui parola non e' la nebbia, quante volte una regola direbbe la nebbia del primo
+    mattino, e se l'aeroporto l'ha vista fra le 6 e le 10. Il metro e' il «Nebbia al mattino» che la
+    frase dice gia', vista fra le 6 e le 12: la clausola entra se e' vera almeno quanto quello."""
+    tables = collections.defaultdict(collections.Counter)
+    layers = ("cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high")
+    for st in data["stations"]:
+        S = PlanStation(st)
+        if S.zone is None:
+            continue
+        three = [Series(S.h, IFS), Series(S.h, UKMO)]
+        mornings = collections.defaultdict(dict)
+        for i in range(1, len(S.times) - 1):
+            if 6 <= S.local[i].hour < 12:
+                mornings[S.local[i].date()][S.local[i].hour] = i
+        for rows in mornings.values():
+            if len(rows) != 6:
+                continue
+            fog = {h: S.fog(i) for h, i in rows.items()}
+            night = {h: cos_zenith(st["lat"], st["lon"], S.times[i]) < 0 for h, i in rows.items()}
+            seen = {h: S.seen_fog(i) for h, i in rows.items()}
+            early = [seen[h] for h in (6, 7, 8, 9)]
+            if sum(x is not None for x in early) < 3 or sum(x is not None for x in seen.values()) < 5:
+                continue
+            looks = {}
+            for h, i in rows.items():
+                sky = [model_mean(S.best, three, v, i, need=layers) for v in layers]
+                looks[h] = "fog" if fog[h] else None if None in sky else tie_look(sky_word(sky[0], light_taken(*sky)))
+            voters = [looks[h] for h in rows if not night[h]] or list(looks.values())
+            if None in voters:
+                continue
+            count = collections.Counter(voters)
+            says_fog = count["fog"] == max(count.values())
+            for key in (("tutti", "tutti i periodi"), ("tutti", st["period"]), (plan_group(st["icao"]), "tutti i periodi")):
+                t = tables[key]
+                t["mattine"] += 1
+                t["nebbia vista 6-10"] += any(early)
+                if says_fog:
+                    t["metro: dette"] += 1
+                    t["metro: viste"] += any(seen.values())
+                    continue
+                t["taciute"] += any(early)
+                for rule in EARLY_FOG_RULES:
+                    if early_fog(fog, night, rule):
+                        t[rule + ": dette"] += 1
+                        t[rule + ": viste"] += any(early)
+    for (group, period), t in sorted(tables.items(), key=lambda kv: (kv[0][0] != "tutti", kv[0][1] != "tutti i periodi", kv[0])):
+        def share(name):
+            a, b = t[name + ": viste"], t[name + ": dette"]
+            return f"{a}/{b}" + (f" ({a / b:.0%})" if b else "")
+        print(f"\n{group}, {period}: {t['mattine']} mattine, {t['nebbia vista 6-10']} con la nebbia vista fra le 6 e le 10, "
+              f"{t['taciute']} di queste senza la nebbia nella frase")
+        print(f"  {'«Nebbia al mattino», il metro':<34}{share('metro'):>16}")
+        for rule in EARLY_FOG_RULES:
+            print(f"  {rule:<34}{share(rule):>16}")
+
+
 def nowcast_timing_report(data):
     """«Pioggia debole tra circa 20 minuti» against the reports (13 dic 2026, PLANNING, «Il piano
     della review della frase: la sessione sul runner», step 4), on the quarters `--add-quarters`
@@ -3944,6 +4021,7 @@ def nowcast_timing_report(data):
 
 
 REPORTS = {
+    "--early-fog": early_fog_report,
     "--frost-ladder": frost_ladder_report,
     "--blend": blend_report,
     "--sky-blend": sky_blend_report,

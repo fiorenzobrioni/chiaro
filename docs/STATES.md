@@ -518,7 +518,8 @@ How the screens say it is §7's.
   reader's own rules on `today/tomorrow.precip_mm` and `snow_cm` keep reading the model's sums:
   a number in a rule is the number the reader chose.
 - **The open day's sentence reads the same states** (31 Oct 2026, `OpenDaySentence`; the night
-  first since 26 Dec 2026, DESIGN §8.5b): the sky
+  first since 26 Dec 2026, DESIGN §8.5b; and the fog before sunrise a possibility, «possibile nebbia
+  al primo mattino», §11 «The early morning's fog»): the sky
   of a part of the day is step 3 of §6 on that part's hours (the daylight's in the morning and
   the afternoon, all of them in the evening), the stretches by look (sun, with the veil; sun and
   cloud; grey; fog), and a sky that holds all day takes the label's word. **Two looks that tie go
@@ -1306,6 +1307,25 @@ airports the satellite sees:
 The light is chosen over max(low, middle), two points behind it, because it is the formula the
 canvas already lights its clouds with: the word and the picture come from one arithmetic. The
 ranking holds with the satellite's thresholds moved to 0.6/0.3 and 0.8/0.5.
+
+**The early morning's fog** (26 Dec 2026, the committente; `tools/analyze_against_metar.py
+--early-fog`, zero calls). The hours of light vote for the morning's sky (§6, step 3), so in winter a
+fog from six to eight was «Sereno al mattino» in the open day's sentence. 4 761 mornings of the three
+archives, 180 with a fog seen between 6 and 10, 109 of them under a sentence with no fog. Said as a
+certainty the clause had to be true at least as often as the «Nebbia al mattino» the sentence says
+already; it is not, so it is a possibility.
+
+| Said | True (fog seen) |
+|---|---:|
+| «Nebbia al mattino», the bar (seen 6–12) | 73 of 118 (62%) |
+| **Two foggy hours or more of 6, 7, 8 before sunrise (seen 6–10)** | **30 of 62 (48%)** |
+| The same with the sun up or down, a run begun before 9 | 34 of 74 (46%) |
+| From one hour on | 55 of 138 (40%) |
+| From three hours on | 17 of 37 (46%) |
+
+In the Po valley 13 of 24 (54%), in the winter 28 of 52 (54%), in October 2 of 10. Of the 109 fogs left
+unsaid it says 30. **The limits**: it is day one, the optimistic bound, and the clause is said up to the
+third day; the autumn's ten cases are few and poor.
 
 **Mist** (1–5 km, where the engine says no fog), 2 377 hours seen: the model's visibility says it
 3 400 times and is right 741 (CSI 0.15); with a humidity 0.15, with a witness 0.10. Left out (§10).

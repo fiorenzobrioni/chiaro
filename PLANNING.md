@@ -1611,3 +1611,28 @@ tenuto. Poi: «Sì, procedi con tutte le modifiche proposte».
 Nessuna misura nuova: quella del codice c'era. **Verificato**: test nuovi sulle frasi nelle due lingue, le righe sulla card 4×1, le
 due pagine guardate in italiano a 360 dp, le immagini del README rifatte e uguali; la suite intera e il lint. Nessuna
 richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: l'icona e la notifica su un telefono.
+
+## La nebbia del primo mattino (committente, 26 dic 2026)
+
+**La richiesta.** Dalla domanda su chi vince fra nebbia e pioggia che gela: d'inverno una nebbia fra le 6 e le 8 che
+poi si alza non entra nella frase del giorno aperto. «Procedi con la correzione della nebbia all'alba, ma prima
+rivalutala bene per essere sicuro della correttezza».
+
+**Perché mancava**: il cielo del mattino lo votano le ore di luce (archivio 10, «La frase del giorno aperto»), giusto
+per le nuvole e non per una nebbia, che conta anche al buio.
+
+**Il criterio, scritto prima dei numeri**: la clausola entra se è vera almeno quanto il «Nebbia al mattino» che la frase
+dice già. **La misura** (`--early-fog`, gli archivi che c'erano, zero chiamate; STATES §11): 48% contro 62%. Come
+certezza **non passa**, e il testo proposto («Nebbia all'alba») cambia in due punti:
+
+- **«Possibile»**: vera una volta su due, come il temporale possibile del giorno.
+- **«Al primo mattino», non «all'alba»**: una nebbia delle 6 e delle 7 con il sole alle 08:01 all'alba non c'è più.
+
+**La regola**: due ore o più di nebbia fra le 6, le 7 e le 8 con il sole ancora giù, in un mattino la cui parola non è
+la nebbia, fino al terzo giorno. «Possibile nebbia al primo mattino, poi sereno al mattino, coperto dal pomeriggio». La
+stessa regola senza guardare il sole dice 12 mattine in più e 4 giuste: non scelta. Una nebbia dalle 6 alle 12 resta
+«Nebbia al mattino». La frase in cima a Oggi non cambia: la nebbia in arrivo ha il suo gradino, e sotto un pericolo tace.
+
+**Verificato**: la misura; test nuovi sulla regola e sulle frasi nelle due lingue; le immagini del README
+rifatte e uguali; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: un
+mattino così sul telefono.

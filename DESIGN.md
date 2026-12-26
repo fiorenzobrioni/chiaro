@@ -2970,6 +2970,10 @@ one before its morning: said after the evening, «quasi sereno in serata, piovig
 notte, gelo al mattino» was read as the night and the morning after. What falls from the night on,
 or a storm that may, comes before a sky told by its parts; what is the night's alone, before any
 sky («Pioggia nella notte, poi coperto»); and the morning's frost is said with the morning's sky.
+**The fog before sunrise is a possibility** (committente, the same day): on a morning whose word is
+another sky, two foggy hours or more of 6, 7 and 8 with the sun still down open the sky's clauses,
+«Possibile nebbia al primo mattino, poi sereno al mattino, coperto dal pomeriggio»; possible because
+it is true one time in two (STATES §11). A fog that lasts the morning is «Nebbia al mattino», once.
 So that day reads «Possibile pioviggine che gela nella notte, nebbia con gelo al mattino, nuvoloso
 nel pomeriggio, quasi sereno in serata».
 

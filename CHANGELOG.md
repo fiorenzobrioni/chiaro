@@ -69,6 +69,8 @@ sections are a normal size and live here alone.
   copy is now made only when a screen lock can encrypt it, and your recent searches are left out.
 - **A day of the week tells its night first.** The rain of the small hours was said after the evening, with
   the morning's frost, and read as the night after.
+- **The fog of the early morning is no longer left out.** In winter a day could read «clear in the morning»
+  over fog from six to eight. It now says «fog possible in the early morning, then clear».
 
 ### Changed
 

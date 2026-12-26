@@ -106,6 +106,48 @@ class OpenDaySentenceTest {
         assertEquals(listOf(Sky(clear, listOf(DayPart.MORNING, DayPart.AFTERNOON, DayPart.EVENING))), s.sky)
     }
 
+    /** 26 dic 2026, a December day in the Po valley: the sun is up from nine. */
+    private fun winter(foggy: IntRange, sky: (Int) -> Int = { clear }, timed: Boolean = true) = OpenDaySentence.of(
+        clear, day(sky, foggy.associateWith { WmoCode.FOG.code }).map { StripHour(it, night = it.time.hour !in 9..16) }, timed
+    )!!
+
+    @Test
+    fun `fog before sunrise on a morning that opens is the early morning's`() {
+        val s = winter(6..8)
+        assertEquals(clear, s.sky.first().code)
+        assertEquals(WmoCode.FOG.code, s.earlyFog)
+        assertEquals(WmoCode.FOG.code, winter(3..7).earlyFog)
+        // One hour of the morning is not enough, nor the night's own.
+        assertNull(winter(6..6).earlyFog)
+        assertNull(winter(2..5).earlyFog)
+        // Past the third day the sentence says no hour, nor this one.
+        assertNull(winter(6..8, timed = false).earlyFog)
+    }
+
+    /** The committente's question of that day: fog from six to noon. */
+    @Test
+    fun `fog all morning is the morning's own word, said once`() {
+        for (fog in listOf(6..11, 6..12)) {
+            val s = winter(fog)
+            assertEquals(Sky(WmoCode.FOG.code, listOf(DayPart.MORNING)), s.sky.first())
+            assertEquals(Sky(clear, listOf(DayPart.AFTERNOON, DayPart.EVENING)), s.sky.last())
+            assertNull(s.earlyFog)
+        }
+    }
+
+    @Test
+    fun `where the sun does not come up every hour has voted`() {
+        val dark = day({ clear }, (6..7).associateWith { WmoCode.FOG.code }).map { StripHour(it, night = true) }
+        assertNull(OpenDaySentence.of(clear, dark)!!.earlyFog)
+    }
+
+    @Test
+    fun `the turn leaves the early fog to the hero`() {
+        val s = winter(6..8, sky = { h -> if (h < 12) clear else overcast })
+        assertEquals(WmoCode.FOG.code, s.earlyFog)
+        assertNull(OpenDaySentence.turn(s, at(7), WmoCode.FOG.code)!!.earlyFog)
+    }
+
     @Test
     fun `the hours before sunrise do not vote for the morning`() {
         // A winter morning: the sun up at 9, overcast until then and clear after. Counted

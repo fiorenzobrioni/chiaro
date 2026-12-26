@@ -38,6 +38,12 @@ import com.callbackdev.chiaro.domain.model.HourlyForecast
  *   «brina al mattino», on tomorrow's row only, where the rule is measured
  *   ([WeekDay.frost]); «gelo al mattino» when the night's air freezes too (12 dic 2026,
  *   [WeekDay.freeze]), the word the hero and the evening summary use for that night.
+ * - **The fog before sunrise is a possibility of the early morning** (committente, 26 dic 2026):
+ *   the hours of light vote for the morning's sky, so in winter a fog from six to eight was
+ *   «Sereno al mattino» at the hour people drive. Two foggy hours or more of 6, 7 and 8 with the
+ *   sun still down, on a morning whose word is not the fog, are «possibile nebbia al primo
+ *   mattino» ([Sentence.earlyFog]); up to the third day, as what falls. Possible, because the
+ *   airports saw it one time in two (STATES §11), where «Nebbia al mattino» holds at 62%.
  * - **Not a closed row**: the caller's to keep (TodayWeek). **Today's row says it too** since
  *   7 dic 2026 (committente; PLANNING, «La frase sulla riga di oggi e la riga della sera
  *   dell'hero»), changing rule 4 of 31 ott 2026: on the hours still ahead and the rest of the
@@ -62,6 +68,13 @@ object OpenDaySentence {
     /** Past this many clauses, what falls is one clause in the day's heaviest word: a sentence
      * never turns into a list. */
     private const val MAX_CLAUSES = 2
+
+    /** The early morning: the hours of the morning before this one ([earlyFog]). */
+    private const val EARLY_UNTIL_HOUR = 9
+
+    /** The foggy hours before sunrise that make the early morning's fog: from one on it is
+     * right 40% of the time (STATES §11). */
+    private const val EARLY_FOG_HOURS = 2
 
     /** One stretch of sky: [code]'s word over consecutive [parts] ([DayPart], on the place's
      * clock: the day's possible storm cuts the day in the same places). */
@@ -126,7 +139,10 @@ object OpenDaySentence {
         val nowCode: Int? = null,
         val sayNow: Boolean = false,
         /** The night's air freezes too (12 dic 2026): «gelo al mattino» for [frost]'s «brina». */
-        val freeze: Boolean = false
+        val freeze: Boolean = false,
+        /** The code of the fog that may stand before sunrise on a morning of another sky (26 dic
+         * 2026), «possibile nebbia al primo mattino»; null for none. */
+        val earlyFog: Int? = null
     )
 
     /** The sentence of a row of the week, as its open segment prints it. */
@@ -157,7 +173,8 @@ object OpenDaySentence {
         var skip = if (sentence.sky.firstOrNull()?.parts?.contains(part) == true) 1 else 0
         while (skip < sentence.sky.size && ConditionWord.of(sentence.sky[skip].code) == word) skip++
         if (skip == sentence.sky.size && sentence.falls.isEmpty() && sentence.storm == null) return null
-        return sentence.copy(skip = skip, nowCode = nowCode)
+        // The early morning's fog is the hero's own word or the ladder's rung, never the turn's.
+        return sentence.copy(skip = skip, nowCode = nowCode, earlyFog = null)
     }
 
     /**
@@ -196,7 +213,11 @@ object OpenDaySentence {
         val sky = if (falls.any { it.register == Register.FULL && it.allDay }) emptyList() else sky(dayCode, day)
         val possibleStorm = storm.takeIf { it.isNotEmpty() }?.let { Storm(it, timed) }
         if (sky.isEmpty() && falls.isEmpty() && possibleStorm == null && !frost) return null
-        return Sentence(sky, falls, possibleStorm, frost, freeze = frost && freeze)
+        return Sentence(
+            sky, falls, possibleStorm, frost,
+            freeze = frost && freeze,
+            earlyFog = if (timed) earlyFog(sky, day) else null
+        )
     }
 
     /** How many runs of consecutive hours [wet] makes, by the instant as the ribbon's marks
@@ -310,6 +331,20 @@ object OpenDaySentence {
             return listOf(Sky(code, stretches.single().parts))
         }
         return stretches.map { Sky(mostFrequent(it.skies), it.parts) }
+    }
+
+    /**
+     * The fog before sunrise that the morning's word leaves out, null when there is none, when the
+     * morning is foggy already, or when the sun does not come up in it (then every hour has voted).
+     */
+    private fun earlyFog(sky: List<Sky>, day: List<StripHour>): Int? {
+        val morning = sky.firstOrNull { DayPart.MORNING in it.parts } ?: return null
+        if (look(morning.code) == Look.FOG) return null
+        val hours = day.filter { DayPart.of(it.hour.time) == DayPart.MORNING }
+        if (hours.all { it.night }) return null
+        val fogs = hours.filter { it.night && it.hour.time.hour < EARLY_UNTIL_HOUR }
+            .map { it.hour.condition.wmoCode }.filter(WmoCode::isFog)
+        return if (fogs.size >= EARLY_FOG_HOURS) mostFrequent(fogs) else null
     }
 
     /** The sky an hour shows: its own state when that is a sky or a fog, otherwise the one

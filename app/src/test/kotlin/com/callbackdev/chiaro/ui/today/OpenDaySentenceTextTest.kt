@@ -97,6 +97,34 @@ class OpenDaySentenceTextTest {
         assertEquals("Brina al mattino, sereno fino al pomeriggio, coperto in serata", text(Sentence(later, emptyList(), frost = true)))
     }
 
+    /** 26 dic 2026: fog from six to eight, gone when the sun is up. */
+    @Test
+    fun `the early morning's fog, then the sky`() {
+        val fog = WmoCode.FOG.code
+        val clearing = listOf(Sky(WmoCode.CLEAR.code, listOf(DayPart.MORNING)), Sky(WmoCode.OVERCAST.code, listOf(DayPart.AFTERNOON, DayPart.EVENING)))
+        assertEquals("Possibile nebbia al primo mattino, poi sereno al mattino, coperto dal pomeriggio", text(Sentence(clearing, emptyList(), earlyFog = fog)))
+        // Never «poi sereno tutto il giorno».
+        assertEquals("Possibile nebbia al primo mattino, poi sereno", text(Sentence(listOf(Sky(WmoCode.CLEAR.code, allDay)), emptyList(), earlyFog = fog)))
+        assertEquals(
+            "Possibile pioviggine che gela nella notte, possibile nebbia gelata al primo mattino, poi sereno con gelo al mattino, coperto dal pomeriggio",
+            text(Sentence(clearing, listOf(ice), frost = true, freeze = true, earlyFog = WmoCode.RIME_FOG.code))
+        )
+        val later = listOf(Sky(WmoCode.CLEAR.code, listOf(DayPart.MORNING, DayPart.AFTERNOON)), Sky(WmoCode.OVERCAST.code, listOf(DayPart.EVENING)))
+        assertEquals(
+            "Brina al mattino, possibile nebbia al primo mattino, poi sereno fino al pomeriggio, coperto in serata",
+            text(Sentence(later, emptyList(), frost = true, earlyFog = fog))
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `the early morning's fog in English`() {
+        assertEquals(
+            "Fog possible in the early morning, then clear",
+            text(Sentence(listOf(Sky(WmoCode.CLEAR.code, allDay)), emptyList(), earlyFog = WmoCode.FOG.code))
+        )
+    }
+
     @Test
     fun `what is the night's alone comes before a sky that holds`() {
         assertEquals("Pioggia nella notte, poi coperto", text(Sentence(overcast, listOf(rain(DayPart.NIGHT)))))

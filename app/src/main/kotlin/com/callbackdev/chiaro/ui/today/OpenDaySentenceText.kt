@@ -43,10 +43,15 @@ object OpenDaySentenceText {
         val (nightStorm, storm) = listOfNotNull(sentence.storm).partition { fromNight(it.parts, it.timed) }
         fun storms(of: List<OpenDaySentence.Storm>) = of.map { storm(context, it.parts, it.timed) }
         val night = nightFalls.map { fall(context, it) } + storms(nightStorm)
-        val sky = skyWithFrost(context, sentence, skyToSay(context, sentence, rest)).mapIndexed { i, clause ->
-            if (i == 0 && holds && night.isNotEmpty()) context.getString(R.string.day_sentence_then, clause) else clause
+        // The fog before sunrise (26 dic 2026), then the sky that opens over it.
+        val earlyFog = sentence.earlyFog?.let { context.getString(R.string.day_sentence_early_fog, word(context, it)) }
+        val (frostFirst, skyClauses) = skyWithFrost(context, sentence, skyToSay(context, sentence, rest))
+        val then = earlyFog != null || (holds && night.isNotEmpty())
+        val sky = skyClauses.mapIndexed { i, clause ->
+            if (i == 0 && then) context.getString(R.string.day_sentence_then, clause) else clause
         }
-        val clauses = listOfNotNull(nowToSay(context, sentence)) + night + sky + falls.map { fall(context, it) } + storms(storm)
+        val clauses = listOfNotNull(nowToSay(context, sentence)) + night + listOfNotNull(frostFirst, earlyFog) + sky +
+            falls.map { fall(context, it) } + storms(storm)
         if (clauses.isEmpty()) return null
         return clauses.mapIndexed { i, clause ->
             if (i == 0) clause.replaceFirstChar { it.titlecase(locale) } else clause
@@ -57,17 +62,22 @@ object OpenDaySentenceText {
      * The sky's clauses with the morning's frost among them (19.3; its place since 26 dic 2026,
      * until then the last clause): «brina al mattino», «gelo al mattino» when the night's air
      * freezes too. Inside the clause of a sky that is the morning's alone, «nebbia con gelo al
-     * mattino»; before one that goes past the morning; right after a sky that holds all day.
+     * mattino»; before one that goes past the morning, as the first of the pair returned; right
+     * after a sky that holds all day.
      */
-    private fun skyWithFrost(context: Context, sentence: OpenDaySentence.Sentence, sky: List<String>): List<String> {
-        if (!sentence.frost) return sky
+    private fun skyWithFrost(
+        context: Context,
+        sentence: OpenDaySentence.Sentence,
+        sky: List<String>
+    ): Pair<String?, List<String>> {
+        if (!sentence.frost) return null to sky
         val frost = context.getString(if (sentence.freeze) R.string.open_day_freeze else R.string.open_day_frost)
         val first = sentence.sky.getOrNull(sentence.skip)
         return when {
-            sentence.sky.size < 2 || first == null -> sky + frost
+            sentence.sky.size < 2 || first == null -> null to sky + frost
             first.parts == listOf(DayPart.MORNING) ->
-                listOf(context.getString(R.string.day_sentence_with, word(context, first.code), frost)) + sky.drop(1)
-            else -> listOf(frost) + sky
+                null to listOf(context.getString(R.string.day_sentence_with, word(context, first.code), frost)) + sky.drop(1)
+            else -> frost to sky
         }
     }
 
@@ -90,7 +100,7 @@ object OpenDaySentenceText {
     /** The sky's clauses as the sentence says them: without the stretches the sky's word for now
      * says already ([OpenDaySentence.Sentence.skip], 9 dic 2026). */
     private fun skyToSay(context: Context, sentence: OpenDaySentence.Sentence, rest: Boolean): List<String> =
-        sky(context, sentence.sky, alone = sentence.falls.isEmpty() && sentence.storm == null, rest = rest)
+        sky(context, sentence.sky, alone = sentence.falls.isEmpty() && sentence.storm == null && sentence.earlyFog == null, rest = rest)
             .drop(sentence.skip)
 
     /** The sky's word for now, first, where the surface has none of its own (9 dic 2026): the

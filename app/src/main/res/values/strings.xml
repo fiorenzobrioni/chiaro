@@ -423,6 +423,8 @@
     <string name="day_sentence_all_day">all day</string>
     <string name="day_sentence_and">%1$s and %2$s</string>
     <!-- The sky after what falls in the night alone: «Rain overnight, then overcast» (26 dic 2026). -->
+    <!-- Fog before sunrise on a morning that then opens (26 dic 2026): right one time in two, so possible. -->
+    <string name="day_sentence_early_fog">%1$s possible in the early morning</string>
     <string name="day_sentence_then">then %1$s</string>
     <!-- The morning's own sky with its frost: «fog with frost in the morning» (26 dic 2026). -->
     <string name="day_sentence_with">%1$s with %2$s</string>
