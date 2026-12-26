@@ -82,7 +82,7 @@ object ChiaroIcons {
      * cannot fall through to a drawing by accident.
      */
     @DrawableRes
-    fun conditionDrawing(wmoCode: Int, night: Boolean = false): Int = when (WmoCode.of(wmoCode)) {
+    fun conditionDrawing(wmoCode: Int, night: Boolean = false, open: Boolean = false): Int = when (WmoCode.of(wmoCode)) {
         WmoCode.CLEAR -> if (night) R.drawable.ch_clear_night else R.drawable.ch_clear_day
         WmoCode.MAINLY_CLEAR -> if (night) R.drawable.ch_mostly_clear_night else R.drawable.ch_mostly_clear_day
         WmoCode.PARTLY_CLOUDY -> if (night) R.drawable.ch_partly_cloudy_night else R.drawable.ch_partly_cloudy_day
@@ -121,21 +121,24 @@ object ChiaroIcons {
         WmoCode.SNOW_SHOWERS_SLIGHT, WmoCode.SNOW_SHOWERS_HEAVY ->
             if (night) R.drawable.ch_snow_showers_night else R.drawable.ch_snow_showers_day
         // A storm with its rain, and a storm over a dry hour without (25 set 2026). One cloud
-        // and no sun: a storm is a closed sky.
+        // and no sun: a storm is a closed sky. Not on a day of the week that is mostly open (26 dic
+        // 2026): there the storm is an hour of it, and the sun stands behind its cloud, as the showers'.
         WmoCode.THUNDERSTORM, WmoCode.THUNDERSTORM_STRONG, WmoCode.THUNDERSTORM_SEVERE ->
-            R.drawable.ch_thunderstorm
-        WmoCode.THUNDERSTORM_POSSIBLE -> R.drawable.ch_thunderstorm_dry
+            if (open) R.drawable.ch_thunderstorm_day else R.drawable.ch_thunderstorm
+        WmoCode.THUNDERSTORM_POSSIBLE ->
+            if (open) R.drawable.ch_thunderstorm_dry_day else R.drawable.ch_thunderstorm_dry
         null -> R.drawable.ch_not_available
     }
 
     /**
      * The icon for a WMO code. [night] picks the nocturnal variant where one exists — a
      * clear night is not a sunny day, and that is the only place in the mapping where
-     * the distinction changes anything.
+     * the distinction changes anything. [open] is a day's, never an hour's: a storm of a day mostly
+     * open ([com.callbackdev.chiaro.domain.RestOfDay.open]).
      */
     @DrawableRes
-    fun conditionRes(wmoCode: Int, night: Boolean = false, darkGround: Boolean = false): Int =
-        onGround(conditionDrawing(wmoCode, night), darkGround)
+    fun conditionRes(wmoCode: Int, night: Boolean = false, darkGround: Boolean = false, open: Boolean = false): Int =
+        onGround(conditionDrawing(wmoCode, night, open), darkGround)
 
     @Composable
     fun condition(wmoCode: Int, night: Boolean = false): ImageVector = drawn(conditionDrawing(wmoCode, night))

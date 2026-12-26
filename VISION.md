@@ -267,7 +267,7 @@ it is the only dependency in this document that code cannot satisfy.
 
 **Decided twice.** The first option was taken in Fase 2: Meteocons (MIT), with the drawings it
 lacked composed from its own. On 11 Dec 2026 the third was (the committente, on a board of the
-whole set): **the family is the app's own**, 89 drawings in its three source colours, one
+whole set): **the family is the app's own**, 89 drawings (91 since 26 Dec 2026) in its three source colours, one
 variant, still, drawn by a script, and Meteocons left the repo the same day. DESIGN §13.1 has
 the family and its measurements.
 

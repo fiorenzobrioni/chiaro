@@ -144,7 +144,7 @@ The full system is `DESIGN.md`; these are the rules that get broken by accident.
   (`golden_hour.pm`, `current.temp_c`) stay in the code and never reach a screen.
 - **No emoji as iconography.** The weather icons are a vector family, and since 11 Dec 2026
   it is **Chiaro's own** (`DESIGN.md` §13.1; `PLANNING.md`, «Le icone di Chiaro»):
-  `tools/draw_icons.py` draws its 89 drawings (the 28 conditions, the marks of the metrics
+  `tools/draw_icons.py` draws its 91 drawings (the 28 conditions, the storm of an open day, the marks of the metrics
   with the graded UV and pollens, the Sky's events, the moon's phases), one variant, for a
   light and a dark ground, still. **Nothing under `res/drawable/ch_*`, `chn_*`,
   `ui/icons/ChiaroFamily.kt`, `ic_tab_today.xml` or `ic_tab_sky.xml` (the navigation bar's two

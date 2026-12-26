@@ -200,11 +200,19 @@ object OpenDaySentence {
         fun falls(code: Int) = WmoCode.of(code)?.let { it.isPrecipitation || it.hazard != null } == true
         // The day's state or its drawing: the two are read on hours that part by one at midnight.
         val drawnFalls = falls(icon)
-        val labelFalls = drawnFalls || falls(dayCode)
+        val stateFalls = drawnFalls || falls(dayCode)
 
         val wetHours = hours.filter { WmoCode.isPrecipitation(it.condition.wmoCode) }
         val broken = runs(wetHours) >= SCATTERED_RUNS
-        val wet = inParts(wetHours, wet = labelFalls, broken = broken, timed)
+        // A day whose night alone earned the label (26 dic 2026, the committente): the night's rain
+        // keeps its word, and from six on, under an icon that is a sky, it is «qualche goccia».
+        // Until then the night lent its register to the day, «Rovesci nel pomeriggio» under a cloud.
+        val (nightHours, dayHours) = wetHours.partition { DayPart.of(it.time) == DayPart.NIGHT }
+        val wet = if (stateFalls && !drawnFalls && timed && nightHours.isNotEmpty() && dayHours.isNotEmpty()) {
+            inParts(nightHours, wet = true, broken = broken, timed) + inParts(dayHours, wet = false, broken = broken, timed)
+        } else {
+            inParts(wetHours, wet = if (timed && dayHours.isNotEmpty()) drawnFalls else stateFalls, broken = broken, timed)
+        }
         val stormParts = wetHours.filter { danger(it)?.hazard == AlertEngine.SevereBucket.THUNDER }.map { DayPart.of(it.time) }
         val possible = hours.filter { WmoCode.of(it.condition.wmoCode)?.let { w -> w.likely || w == WmoCode.THUNDERSTORM_POSSIBLE } == true }
             // A possibility of rain beside rain that falls is the same rain said twice; a

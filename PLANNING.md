@@ -955,11 +955,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **La guida, da rileggere sul telefono** («I testi lunghi e i quattro fogli mai visti» e «La guida a
   capitoli», 25 dic 2026): dimezzata e a capitoli, il committente la legge una volta per intero e dice se manca
   qualcosa che cercava; con TalkBack, un capitolo si apre e si chiude.
-- [ ] **I minori della review, in seconda passata** («La review delle icone e delle frasi», 26 dic 2026): «Ombrello» per 0,3 mm o meno (il 23% delle volte); il
-  temporale sempre a cielo chiuso (110 giorni su 164 per metà asciutti e non coperti); il vento che non si vede sulla riga
-  chiusa; «Rovesci nel pomeriggio» sotto un'icona di nuvola quando il giorno è bagnato solo di notte (24 giorni).
+- [x] **I minori della review, in seconda passata** («La review delle icone e delle frasi», 26 dic 2026). Fatti lo stesso
+  giorno («I minori della review»).
 - [ ] **Le frasi nuove sul telefono** (stessa sezione, 26 dic 2026): la card «Sereno, pioggia domani», la riga di oggi di
-  notte, una sera prima di un temporale, una pioggia con la pausa.
+  notte, una sera prima di un temporale, una pioggia con la pausa; il temporale con il sole e il segno del vento sulla riga.
+- [ ] **«Qualche goccia» deve suonare?** («I minori della review», 26 dic 2026): la notifica «Pioggia in arrivo» suona anche
+  per loro, come prima, con le parole giuste. Se tacere, lo decide il committente.
 
 ### Da decidere: se e quando
 
@@ -1742,3 +1743,28 @@ solo dai test.
 **Verificato**: test nuovi sui gradini, sulle frasi nelle due lingue, sulla percentuale, sulla notte della riga di oggi e
 sulle righe che le card reggono; le immagini della settimana del README rifatte e guardate; la suite intera e il lint.
 Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: le card e la settimana su un telefono.
+
+## I minori della review (committente, 26 dic 2026)
+
+**La richiesta**: «procedi con i minori, partendo da «Ombrello» e «Rovesci»», i quattro lasciati dalla sezione sopra.
+
+- **«Qualche goccia», non «Ombrello»** (`AlertEngine.isFewDrops`): un episodio che non farebbe bagnato un giorno, sotto 1 mm e
+  tre ore, la soglia con cui la riga della settimana lo dice già. Sta in basso nella scala, prima della pioggia possibile, e se
+  più tardi serve l'ombrello si dice quello. Misurato intorno all'ora detta: cade qualcosa l'81% delle volte, più di una pioggia
+  debole l'8%; gli ombrelli rimasti 94% e 26%. **La notifica suona come prima**, con le stesse parole e una chiave sua: due
+  gocce alle dieci non zittiscono l'ombrello di mezzogiorno.
+- **«Qualche goccia nel pomeriggio» sotto un'icona di nuvola**: dalle 6 il registro è quello dell'icona, e la notte che ha fatto
+  bagnato il giorno tiene la sua parola. I 24 giorni sono zero. Dal quarto giorno, senza parti, resta com'era.
+- **Il temporale di un giorno aperto ha il sole dietro la nuvola** (`RestOfDay.open`, due disegni nuovi): almeno metà delle ore di
+  luce né chiuse, né di nebbia, né bagnate. Solo nel giorno, sulla riga e sui widget; un'ora di temporale resta un cielo chiuso.
+  AccuWeather e The Weather Company hanno un disegno a parte per lo stesso giorno. **Cambia** «una nuvola e niente sole» (25
+  set 2026) per il giorno.
+- **Il segno del vento sulla riga chiusa** (`RestOfDay.galeKph`): dalla soglia di «Maltempo» del luogo. **Un segno e non un'icona del
+  vento**, come fanno le altre app: il cielo del giorno vale ancora il suo disegno. **Cambia** «la riga del giorno non cambia
+  per il vento» (14.7, archivio 07). Non sui giorni dei widget, che sotto l'icona non hanno una riga.
+
+**Non fatto, visto per strada**: la pioggia di un giorno per lo più aperto ha ancora la nuvola chiusa (83 giorni su 844).
+
+**Verificato**: test nuovi sulle gocce, sul registro, sul giorno aperto, sulla burrasca e sui disegni; le righe guardate a 360 dp in
+chiaro, in scuro e al 130% di carattere; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto
+qui**: un telefono; la burrasca non è misurata, gli archivi non hanno raffiche.

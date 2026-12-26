@@ -255,7 +255,7 @@ object AlertNotifier {
         }.distinct()
         if (forms.isEmpty()) return null
         val saysRain = ladder is Headline.WetNow || ladder is Headline.WetSoon ||
-            ladder is Headline.WetMaybe || ladder is Headline.NextRain
+            ladder is Headline.WetMaybe || ladder is Headline.NextRain || ladder is Headline.FewDrops
         val saysHeat = ladder is Headline.Heat || ladder is Headline.HeatTomorrow
         val collapsed = NotificationFit.firstThatFits(context, forms)
         // The storm is said when the line names its parts: the full sentence, or the brief one
@@ -362,9 +362,10 @@ object AlertNotifier {
                 } else {
                     context.getString(
                         when (falling) {
-                            WmoCode.Phase.FROZEN -> R.string.notif_snow_body
+                            WmoCode.Phase.FROZEN ->
+                                if (alert.fewDrops) R.string.notif_few_flakes_body else R.string.notif_snow_body
                             WmoCode.Phase.MIXED -> R.string.notif_mixed_body
-                            else -> R.string.notif_precip_body
+                            else -> if (alert.fewDrops) R.string.notif_few_drops_body else R.string.notif_precip_body
                         },
                         time, pct
                     )

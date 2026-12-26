@@ -285,7 +285,13 @@ data class WeekDay(
     val chancePct: Int? = forecast.precipPct,
     /** Whether the row draws [icon]'s night (26 dic 2026): today's, once the hours it reads are all
      * dark. A clear evening drew a sun on six evenings in ten that were already dark at 18:20. */
-    val night: Boolean = false
+    val night: Boolean = false,
+    /** A day open enough to draw its storm with the sun (26 dic 2026,
+     * [com.callbackdev.chiaro.domain.RestOfDay.open]). */
+    val open: Boolean = false,
+    /** The day's strongest gust where it is a gale, which the closed row marks (26 dic 2026,
+     * [com.callbackdev.chiaro.domain.RestOfDay.galeKph]); null on any other day. */
+    val galeKph: Double? = null
 )
 
 /**
@@ -909,7 +915,9 @@ object TodayStateBuilder {
                 ?.let(::WeatherCondition) ?: forecast.condition,
             chancePct = RestOfDay.chancePct(forecast, hours.map { it.hour }),
             night = day.date == local.toLocalDate() &&
-                hours.filter { DayPart.of(it.hour.time) != DayPart.NIGHT }.let { left -> left.isNotEmpty() && left.all { it.night } }
+                hours.filter { DayPart.of(it.hour.time) != DayPart.NIGHT }.let { left -> left.isNotEmpty() && left.all { it.night } },
+            open = RestOfDay.open(hours.map { it.hour }) { night[it.at] != true },
+            galeKph = RestOfDay.galeKph(hours.map { it.hour }, report.location.elevationM)
         )
     }
 }

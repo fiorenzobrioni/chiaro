@@ -712,7 +712,7 @@
     <string name="guide_today_rest_title">Il resto della giornata</string>
     <string name="guide_today_rest_body">Una sola lista per quello che manca: alba o tramonto, l\'ora d\'oro, il buio, la pioggia che inizia e smette e, con il sole basso e la pioggia probabile, la finestra per un arcobaleno. I momenti del cielo hanno lo stesso verdetto della scheda Cielo: toccane uno per sapere cos\'è e dove guardare. I tuoi avvisi che oggi valgono stanno all\'ora a cui puntano, senza promettere che il telefono suonerà.</string>
     <string name="guide_today_week_title">La settimana</string>
-    <string name="guide_today_week_body">Sette giorni su un\'unica scala di temperatura: la stessa lunghezza di barra vuol dire la stessa cosa su ogni riga. L\'icona e la probabilità di pioggia vanno dalle 6 a mezzanotte, la notte è nella frase del giorno; oggi sono delle ore che restano, la barra è di tutto il giorno. Tocca un giorno e si apre: com\'è fatto, le sue ore, e solo i numeri che quel giorno dicono qualcosa. «Possibile qualche temporale» vuol dire aria instabile in un\'ora di pioggia: il temporale arriva circa un giorno su due, e la scritta non fa suonare niente.</string>
+    <string name="guide_today_week_body">Sette giorni su un\'unica scala di temperatura: la stessa lunghezza di barra vuol dire la stessa cosa su ogni riga. L\'icona e la probabilità di pioggia vanno dalle 6 a mezzanotte, la notte è nella frase del giorno; il segno del vento sotto l\'icona è una burrasca; oggi sono delle ore che restano, la barra è di tutto il giorno. Tocca un giorno e si apre: com\'è fatto, le sue ore, e solo i numeri che quel giorno dicono qualcosa. «Possibile qualche temporale» vuol dire aria instabile in un\'ora di pioggia: il temporale arriva circa un giorno su due, e la scritta non fa suonare niente.</string>
     <string name="guide_today_week_caption">Un esempio: oggi chiuso, domani aperto. La barra va dalla minima alla massima, e il pallino è la temperatura di adesso. Nel nastro l\'azzurro è il sereno, il grigio le nuvole, le estremità tenui la notte; i trattini sotto sono le ore di pioggia o di neve.</string>
     <string name="guide_today_details_title">I dettagli</string>
     <string name="guide_today_details_body">Pioggia, vento, nuvole, umidità, pressione, UV, qualità dell\'aria e pollini, ognuno con la riga che dice cosa farne; la neve e la visibilità solo con la neve e con la nebbia. L\'aria segue l\'indice europeo per i luoghi in Europa, i pollini le soglie di ciascuna specie. Il giorno in cui un numero conta davvero il suo riquadro si distingue; quasi sempre nessuno.</string>
@@ -1798,6 +1798,8 @@
     <string name="notif_heat_body_soon">Caldo intenso in arrivo.</string>
     <string name="notif_precip_title">Pioggia in arrivo · %1$s</string>
     <string name="notif_precip_body">Ombrello verso le %1$s: pioggia %2$d%%.</string>
+    <string name="notif_few_drops_body">Qualche goccia verso le %1$s: probabilità %2$d%%.</string>
+    <string name="notif_few_flakes_body">Qualche fiocco verso le %1$s: probabilità %2$d%%.</string>
     <string name="notif_precip_body_plain">Pioggia probabile nelle prossime ore.</string>
     <string name="notif_snow_title">Neve in arrivo · %1$s</string>
     <string name="notif_snow_body">Neve verso le %1$s: probabilità %2$d%%.</string>

@@ -107,6 +107,17 @@ class WetTextTest {
         assertEquals("A break around 10:00, then rain from 17:00", text(back, brief = true))
     }
 
+    /** 26 dic 2026: a spell too small for a wet day, in the week's own words. */
+    @Test
+    fun `a few drops are no umbrella`() {
+        val drops = Headline.FewDrops(at, Headline.Falling.RAIN)
+        assertEquals("Qualche goccia verso le 17:00", text(drops))
+        assertEquals("Qualche goccia verso le 17:00", text(drops, brief = true))
+        assertEquals("Domani qualche goccia nel pomeriggio", text(drops.copy(tomorrow = true)))
+        assertEquals("Qualche goccia stanotte", text(drops.copy(at = at.plusDays(1).withHour(3), tomorrow = true)))
+        assertEquals("Qualche fiocco verso le 17:00", text(drops.copy(falling = Headline.Falling.SNOW)))
+    }
+
     /** 13 dic 2026: tomorrow by the part of the day, the night ahead by its hour. */
     @Test
     fun `tomorrow's umbrella says its part of the day, the night ahead its hour`() {

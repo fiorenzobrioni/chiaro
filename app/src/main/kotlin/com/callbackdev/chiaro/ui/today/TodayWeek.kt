@@ -108,7 +108,7 @@ private class WeekShape(
     /** One lane for the whole week or none: a row that grew by its wet hours would make the
      * week uneven, and a dry week pays nothing for a lane it would leave empty. */
     val wetLane: Boolean,
-    /** The same for the chance under the icon: a line for all seven rows or for none. */
+    /** The same for the chance under the icon, and a gale's mark: a line for all seven rows or for none. */
     val rainLine: Boolean
 ) {
     companion object {
@@ -117,7 +117,7 @@ private class WeekShape(
             scaleHigh = content.week.maxOf { it.forecast.highC },
             today = content.now.toLocalDate(),
             wetLane = content.week.any { day -> day.sky.any { it.wet && it.at < 1f } },
-            rainLine = content.week.any { chanceLabel(it.chancePct, locale) != null }
+            rainLine = content.week.any { chanceLabel(it.chancePct, locale) != null || it.galeKph != null }
         )
     }
 }
@@ -226,7 +226,7 @@ private fun WeekRow(
     ) {
         DayRow(
             dayLabel = label,
-            condition = ConditionGlyph(day.icon.wmoCode, night = day.night),
+            condition = ConditionGlyph(day.icon.wmoCode, night = day.night, open = day.open),
             rainPct = day.chancePct,
             rainLabel = chanceLabel(day.chancePct, locale),
             lowC = f.lowC,
@@ -239,6 +239,7 @@ private fun WeekRow(
             sky = day.sky,
             wetLane = wetLane,
             rainLine = rainLine,
+            gale = day.galeKph != null,
             skyFrom = skyFrom,
             // Two forms, because a day with no probability must not announce one:
             // the row that prints nothing says nothing (§1.1). The ribbon's wet marks
@@ -255,7 +256,9 @@ private fun WeekRow(
                 label,
                 stringResource(WeatherText.condition(day.icon.wmoCode)),
                 low, high
-            ), rowWetWords(day, isToday, sentenceTimed, is24h, locale)).joinToString(". "),
+            ), rowWetWords(day, isToday, sentenceTimed, is24h, locale), day.galeKph?.let {
+                stringResource(R.string.headline_gusts, Formats.wind(it, units.windSpeed, locale))
+            }).joinToString(". "),
             onClick = if (opens) onToggle else null,
             expanded = if (opens) expanded else null,
             // The day's sky comes with the day opened, in full voice, and a row that opens

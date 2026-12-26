@@ -221,6 +221,22 @@ object HeadlineText {
                     )
                 }
             }
+            // The week's own words for a spell too small to be a wet day (26 dic 2026).
+            is Headline.FewDrops -> {
+                val what = context.getString(
+                    headline.falling.pick(
+                        R.string.day_sentence_light_drops, R.string.day_sentence_light_flakes, R.string.day_sentence_light_drops
+                    )
+                )
+                when {
+                    headline.tonight ->
+                        context.getString(R.string.day_sentence_clause, what, context.getString(R.string.headline_when_tonight))
+                    headline.tomorrow -> context.getString(
+                        R.string.headline_danger_tomorrow, what, OpenDaySentenceText.whenIn(context, listOf(DayPart.of(headline.at)))
+                    )
+                    else -> context.getString(R.string.headline_severe_at, what, t(headline.at))
+                }.replaceFirstChar { it.titlecase(locale) }
+            }
             is Headline.WetMaybe -> context.getString(
                 headline.falling.pick(
                     R.string.headline_wet_maybe, R.string.headline_snow_maybe, R.string.headline_mixed_maybe

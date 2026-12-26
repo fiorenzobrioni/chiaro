@@ -94,6 +94,22 @@ class OpenDaySentenceTest {
         assertEquals(listOf(Sky(cloudy, listOf(DayPart.EVENING))), evening.sky)
     }
 
+    /** 26 dic 2026: a night that earned the label does not lend its word to the day's drops. */
+    @Test
+    fun `under an icon that is a sky the day's rain is light, whatever the night's was`() {
+        val hours = day({ overcast }, codes = (0..3).associateWith { rain } + mapOf(15 to drizzle))
+            .map { StripHour(it, night = it.hour() !in 7..18) }
+        val s = OpenDaySentence.of(rain, hours, icon = overcast)!!
+        assertEquals(listOf(Register.FULL, Register.LIGHT), s.falls.map { it.register })
+        assertEquals(listOf(listOf(DayPart.NIGHT), listOf(DayPart.AFTERNOON)), s.falls.map { it.parts })
+        assertFalse(s.lead)
+        // Under an icon that falls the day's rain keeps its word, and leads.
+        val wet = OpenDaySentence.of(rain, hours, icon = drizzle)!!
+        assertTrue(wet.falls.all { it.register == Register.FULL } && wet.lead)
+    }
+
+    private fun HourlyForecast.hour() = time.hour
+
     @Test
     fun `clear to mostly clear is not a change, and a steady sky says the label's word`() {
         val s = of(mostlyClear, day({ h -> if (h < 12) clear else mostlyClear }))!!

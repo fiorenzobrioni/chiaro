@@ -430,8 +430,8 @@ def numeral(text, s, gap, width):
     return [shape(cmds, contour="numeral", width=width, cap=True)]
 
 
-def bolt():
-    return [shape(parse(BOLT), ramp="bolt", contour="sun", width=1.8)]
+def bolt(tx=0.0, ty=0.0):
+    return [shape(place(parse(BOLT), tx, ty), ramp="bolt", contour="sun", width=1.8)]
 
 
 def dots(cmds, every=6.7, first=0.05, r=1.7):
@@ -485,8 +485,8 @@ def cloud_up(storm=False):
     return cloud(-1, -8, storm=storm)
 
 
-def showers_sky(night):
-    return (moon(-8, -11, 0.9) if night else sun(-8, -10)) + cloud(9, 4, 0.8)
+def showers_sky(night, storm=False):
+    return (moon(-8, -11, 0.9) if night else sun(-8, -10)) + cloud(9, 4, 0.8, storm=storm)
 
 
 UNDER_SHOWERS = (2.5, 2.0)
@@ -524,6 +524,11 @@ def conditions():
         "freezing-drizzle": cloud_up() + rain("M20.8 46.2l-1.2 3M31.8 46.2l-1.2 3M42.8 46.2l-1.2 3") + ice(),
         "thunderstorm": cloud_up(storm=True) + rain("M20 46l-3.6 9M48 46l-3.6 9") + bolt(),
         "thunderstorm-dry": cloud_up(storm=True) + bolt(),
+        # A storm on a day that is mostly open (26 Dec 2026, DESIGN §13.1): the showers' sky, with the
+        # storm's cloud, for the week's rows alone. An hour of storm keeps the closed cloud.
+        "thunderstorm-day": (showers_sky(False, storm=True) + rain("M20 46l-3.6 9M48 46l-3.6 9", sx + 1, sy)
+                             + bolt(sx, sy)),
+        "thunderstorm-dry-day": showers_sky(False, storm=True) + bolt(sx, sy),
         "not-available": dots(place(parse(CLOUD), -1, -1)),
         "clear-night": alone(moon(-0.2, -3.2, 1.1) + star(48, 23, 0.9), ALONE_SMALL),
         "mostly-clear-night": moon(-2, -5) + cloud(30, 29, 0.52),

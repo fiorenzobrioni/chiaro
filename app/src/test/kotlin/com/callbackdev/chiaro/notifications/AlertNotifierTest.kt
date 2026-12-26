@@ -172,6 +172,11 @@ class AlertNotifierTest {
         post(Alert(AlertKind.PRECIPITATION, "f", "Bormio", WeatherCondition(69), at = hour, precipPct = 75))
         assertEquals("Rain and snow on the way · Bormio", title())
         assertTrue(collapsed(), collapsed().startsWith("Rain and snow around ") && collapsed().endsWith(", at 75%."))
+        // A few drops are no umbrella (26 dic 2026).
+        post(Alert(AlertKind.PRECIPITATION, "f", "Milano", WeatherCondition(51), at = hour, precipPct = 80, fewDrops = true))
+        assertTrue(collapsed(), collapsed().startsWith("A few drops around ") && collapsed().endsWith(", at 80%."))
+        post(Alert(AlertKind.PRECIPITATION, "f", "Bormio", WeatherCondition(71), at = hour, precipPct = 80, fewDrops = true))
+        assertTrue(collapsed(), collapsed().startsWith("A few flakes around "))
         // With no hour to name the sentence still says what falls.
         post(Alert(AlertKind.PRECIPITATION, "f", "Bormio", WeatherCondition(71), at = null, precipPct = null))
         assertEquals("Snow likely in the next hours.", collapsed())

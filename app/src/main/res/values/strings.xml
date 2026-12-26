@@ -735,7 +735,7 @@
     <string name="guide_today_rest_title">The rest of the day</string>
     <string name="guide_today_rest_body">One list for everything still ahead: sunrise or sunset, the golden hour, the dark, the rain that starts and stops and, when the sun is low and rain is likely, the window for a rainbow. The moments of the sky carry the same verdict as on the Sky tab: tap one for what it is and where to look. Your own alerts that hold today stand at the hour they point to, with no promise that the phone will ring.</string>
     <string name="guide_today_week_title">The week</string>
-    <string name="guide_today_week_body">Seven days on one shared temperature scale: the same bar length means the same thing on every row. The icon and the chance of rain are for six to midnight, and the night is in the day\'s sentence; today\'s are for the hours still ahead, its bar for the whole day. Tap a day and it opens: its shape, its hours, and only the numbers that say something that day. «A chance of thunderstorms» means unstable air in an hour that rains: the storm comes about one day in two, and those words never ring the phone.</string>
+    <string name="guide_today_week_body">Seven days on one shared temperature scale: the same bar length means the same thing on every row. The icon and the chance of rain are for six to midnight, and the night is in the day\'s sentence; the wind\'s mark under the icon is a gale; today\'s are for the hours still ahead, its bar for the whole day. Tap a day and it opens: its shape, its hours, and only the numbers that say something that day. «A chance of thunderstorms» means unstable air in an hour that rains: the storm comes about one day in two, and those words never ring the phone.</string>
     <string name="guide_today_week_caption">An example: today closed, tomorrow open. The bar runs from the low to the high, and the dot is the temperature now. On the ribbon light blue is clear, grey is cloud and the pale ends are the night; the dashes under it are the hours of rain or snow.</string>
     <string name="guide_today_details_title">The details</string>
     <string name="guide_today_details_body">Rain, wind, clouds, humidity, pressure, UV, air quality and pollen, each with the line that says what to do about it; snow and visibility only with snow and with fog. The air follows the European index for places in Europe, the pollen each species\' own thresholds. On a day a number really matters its tile stands out; most days none does.</string>
@@ -1843,6 +1843,8 @@
     <string name="notif_heat_body_soon">Intense heat on the way.</string>
     <string name="notif_precip_title">Rain on the way · %1$s</string>
     <string name="notif_precip_body">Umbrella around %1$s: rain at %2$d%%.</string>
+    <string name="notif_few_drops_body">A few drops around %1$s, at %2$d%%.</string>
+    <string name="notif_few_flakes_body">A few flakes around %1$s, at %2$d%%.</string>
     <string name="notif_precip_body_plain">Rain likely in the next hours.</string>
     <string name="notif_snow_title">Snow on the way · %1$s</string>
     <string name="notif_snow_body">Snow around %1$s, at %2$d%%.</string>

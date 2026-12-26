@@ -10,6 +10,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -212,6 +213,39 @@ class AlertEngineTest {
             evaluate(listOf(rain(7, 90)))
                 .find { it.kind == AlertKind.PRECIPITATION }
         )
+    }
+
+    /** 26 dic 2026: a spell that would not label a day, under 1 mm and three hours, is a few drops. */
+    @Test
+    fun `a few drops are a spell too small for a wet day`() {
+        fun drops(vararg mm: Double?, code: Int = 51) =
+            mm.mapIndexed { i, v -> hour(2L + i, wmoCode = if (v == 0.0) 3 else code, precipPct = 80).copy(precipMm = v) }
+        fun few(hours: List<HourlyForecast>) = AlertEngine.isFewDrops(hours, hours.first())
+        assertTrue(few(drops(0.2)))
+        assertTrue(few(drops(0.4, 0.5)))
+        assertFalse(few(drops(1.0)))
+        assertFalse(few(drops(0.2, 0.2, 0.2)))
+        // Over one dry hour it is one spell, over two it is another.
+        assertFalse(few(drops(0.2, 0.0, 0.9)))
+        assertTrue(few(drops(0.2, 0.0, 0.0, 0.9)))
+        // An amount nobody gave, a danger, rain and snow together: never little.
+        assertFalse(few(drops(null)))
+        assertFalse(few(drops(0.2, code = 95)))
+        assertFalse(few(drops(0.2, code = 68)))
+        assertFalse(few(drops(0.0)))
+    }
+
+    @Test
+    fun `a few drops ring as such, and only where no umbrella comes`() {
+        fun wet(at: Long, mm: Double) = rain(at, 80).copy(precipMm = mm)
+        val drops = evaluate(listOf(wet(1, 0.2))).single { it.kind == AlertKind.PRECIPITATION }
+        assertTrue(drops.fewDrops)
+        // The umbrella of the same half day still rings after them.
+        val later = listOf(wet(1, 0.2)) + (2L..3L).map { hour(it) } + wet(4, 3.0)
+        val umbrella = evaluate(later, state = AlertState(precipFingerprints = setOf(drops.fingerprint)))
+            .single { it.kind == AlertKind.PRECIPITATION }
+        assertFalse(umbrella.fewDrops)
+        assertEquals(now.plusHours(4), umbrella.at)
     }
 
     @Test

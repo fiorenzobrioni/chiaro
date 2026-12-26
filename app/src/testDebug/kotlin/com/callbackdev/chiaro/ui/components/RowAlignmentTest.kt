@@ -136,4 +136,40 @@ class RowAlignmentTest {
         compose.waitForIdle()
         assertEquals(heights["88%"]!!.toFloat(), heights[null]!!.toFloat(), 1f)
     }
+
+    /** 26 dic 2026: the gale's mark on the chance's line, alone or after «100%», moves nothing. */
+    @Test
+    fun `a gale's mark keeps the row's height and its bar`() {
+        val heights = mutableMapOf<String, Int>()
+        compose.setContent {
+            ChiaroTheme(dynamicColor = false) {
+                Column {
+                    listOf(Triple("a", "88%", false), Triple("b", null, true), Triple("c", "100%", true)).forEach { (row, chance, gale) ->
+                        DayRow(
+                            dayLabel = "Mar",
+                            condition = ConditionGlyph(3),
+                            rainPct = 88,
+                            rainLabel = chance,
+                            lowC = 6.0, highC = 10.0, lowLabel = "6$row", highLabel = "10°",
+                            scaleLowC = 2.0, scaleHighC = 12.0,
+                            phases = emptyList(),
+                            description = "Mar",
+                            rainLine = true,
+                            gale = gale,
+                            ribbon = false,
+                            modifier = Modifier.onGloballyPositioned { heights[row] = it.size.height }
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        listOf("b", "c").forEach { row ->
+            assertEquals(heights["a"]!!.toFloat(), heights[row]!!.toFloat(), 1f)
+            assertEquals(
+                compose.onNodeWithText("6a").getUnclippedBoundsInRoot().right.value,
+                compose.onNodeWithText("6$row").getUnclippedBoundsInRoot().right.value, 0.5f
+            )
+        }
+    }
 }

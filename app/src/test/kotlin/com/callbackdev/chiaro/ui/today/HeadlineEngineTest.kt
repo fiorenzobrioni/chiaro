@@ -1680,6 +1680,37 @@ class HeadlineEngineTest {
         assertFalse(next(63).storm)
     }
 
+    // ------------------------------------------------ a few drops (26 dic 2026)
+
+    /** [report] with [mm] in the hours at their distance from its first. */
+    private fun WeatherReport.amounts(vararg mm: Pair<Int, Double>) =
+        copy(hourly = hourly.mapIndexed { i, h -> mm.toMap()[i]?.let { h.copy(precipMm = it) } ?: h })
+
+    @Test
+    fun `a few drops are said as such, under everything that says more`() {
+        val hours = quiet().toMutableList().also { it[3] = rain at 80 }
+        val drops = HeadlineEngine.headline(report(hours).amounts(3 to 0.2), now) as Headline.FewDrops
+        assertEquals(now.plusHours(3), drops.at)
+        // The umbrella later today is the one to say.
+        val wetter = hours.toMutableList().also { it[7] = rain at 80 }
+        assertEquals(now.plusHours(7), (HeadlineEngine.headline(report(wetter).amounts(3 to 0.2), now) as Headline.WetSoon).at)
+        // A frost tonight, a fog on the way: before them.
+        val frosty = hours.toMutableList().also { it[14] = Hour(clear, 10, tempC = -2.0) }
+        assertTrue(HeadlineEngine.headline(report(frosty).amounts(3 to 0.2), now) is Headline.Frost)
+        val foggy = hours.toMutableList().also { it[5] = fog at 10 }
+        assertTrue(HeadlineEngine.headline(report(foggy).amounts(3 to 0.2), now) is Headline.Fog)
+    }
+
+    @Test
+    fun `a few drops tomorrow are no umbrella tomorrow, and no return after a pause`() {
+        val hours = quiet().toMutableList().also { it[25] = rain at 80 }
+        val drops = HeadlineEngine.headline(report(hours).amounts(25 to 0.3), now) as Headline.FewDrops
+        assertTrue(drops.tomorrow)
+        assertFalse(drops.tonight)
+        val raining = listOf(rain at 90, rain at 90, clear at 10, clear at 10, clear at 10, rain at 80) + quiet(20)
+        assertNull((HeadlineEngine.headline(report(raining).amounts(5 to 0.2), now) as Headline.WetNow).returnsAt)
+    }
+
     // ------------------------------------------------ a rain that comes back (26 dic 2026)
 
     @Test

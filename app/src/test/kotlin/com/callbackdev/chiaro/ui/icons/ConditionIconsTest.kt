@@ -109,6 +109,19 @@ class ConditionIconsTest {
         }
     }
 
+    /** Un giorno per lo più aperto (26 dic 2026): il suo temporale ha il sole dietro la nuvola, e nessun
+     * altro codice cambia disegno. */
+    @Test
+    fun `an open day changes the storm's drawing and no other`() {
+        val open = mapOf(
+            95 to R.drawable.ch_thunderstorm_day, 96 to R.drawable.ch_thunderstorm_day, 99 to R.drawable.ch_thunderstorm_day,
+            1095 to R.drawable.ch_thunderstorm_dry_day
+        )
+        byDay.forEach { (code, closed) ->
+            assertEquals("il codice $code", open[code] ?: closed, ChiaroIcons.conditionDrawing(code, open = true))
+        }
+    }
+
     /**
      * Il difetto che ha aperto la Fase 13, in una riga.
      *

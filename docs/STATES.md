@@ -555,7 +555,10 @@ How the screens say it is §7's.
   a wet hour under a label that is a sky (it did not earn the day) is said lighter, «qualche
   goccia», so the sentence never names rain under an icon that does not. A label that says
   something falls with no wet hour on the row (the label reads the provider's slots, the row its
-  own hours) draws no sentence. **What the icon draws opens the sentence** (26 Dec 2026, the committente;
+  own hours) draws no sentence. **From six on the register is the icon's** (26 Dec 2026, the committente):
+  a day that only its night made wet says the night's rain in its word and the day's as «qualche goccia»,
+  where the night lent its register and a cloud stood over «rovesci nel pomeriggio» (24 of 4 216 days
+  ahead). **What the icon draws opens the sentence** (26 Dec 2026, the committente;
   `OpenDaySentence.Sentence.lead`): under an icon that falls, what falls first and then the sky of the
   parts it does not fall in, «Pioggia in serata, prima quasi sereno», «Pioggia al mattino, poi nuvoloso»,
   «Pioggia nel pomeriggio, per il resto sereno»; under an icon that is a sky, the sky first as before.
@@ -757,6 +760,13 @@ How the screens say it is §7's.
     verso le 10:00, poi ancora pioggia dalle 15:00», «Ombrello verso le 08:00 e ancora verso le 17:00»,
     and with the quarters «… potrebbe smettere entro un'ora, poi riprendere verso le 15:00». What comes
     back is an umbrella's hour, today or within six hours; one dry hour between two of them is no pause.
+  - **A few drops are no umbrella** (26 Dec 2026, the committente; `AlertEngine.isFewDrops`): a spell that
+    would not label a day, under 1 mm and three hours (§6), is «Qualche goccia verso le 19:00», «Domani
+    qualche goccia nel pomeriggio», the week's own words, and stands low on the ladder, just above the rain
+    that is only possible. The umbrella later the same day is said in its place. Around the hour named
+    such drops brought something 81% of the time and more than a light rain 8%; the umbrellas left 94%
+    and 26%. The notification rings on them as before and says the same words, with a key of its own, so
+    that the umbrella of the same half day still rings.
   - **A quiet card says the next rain after the sky's word** (26 Dec 2026, the committente): «Sereno,
     pioggia domani». Alone, the word repeated the icon beside it. The window, whose weather line has the
     word, keeps the sky's sentence at its foot.
@@ -854,7 +864,10 @@ take:
   one danger of the table without a glyph of its own. The
   danger is still the word's and the «Maltempo» banner's.
 - **A thunderstorm that rains** takes the storm cloud with the lightning between two drops;
-  «Temporali possibili» keeps the lightning without drops.
+  «Temporali possibili» keeps the lightning without drops. **On a day that is mostly open** (26 Dec 2026,
+  `RestOfDay.open`: half of its hours of light from six on neither closed, foggy nor wet) both take the sun
+  behind the cloud, in the week and on the widgets' days: the drawing says the day, the state does not
+  change, and an hour's storm keeps its closed cloud.
 - **Rain possible** takes the rain's cloud with one drop fewer and the two left lighter;
   **snow possible** the snow's cloud with one flake fewer, lighter (same step and date): a
   possibility drawn as such, where until then a 60% chance and a drizzle that falls were one

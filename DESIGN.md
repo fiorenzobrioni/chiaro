@@ -2849,6 +2849,19 @@ marks. **Where the week keeps that line and a day has no chance to print**, the 
 over the icon and half under it (24 Dec 2026): all of it under, a dry day's icon stood 8dp higher
 than its own day and its own bar. The row's height does not change (`RowAlignmentTest`).
 
+**A storm of an open day has the sun behind it** (26 dic 2026, committente). Where at least half of the
+hours of light from six on are neither closed, nor in fog, nor wet (`RestOfDay.open`), the row and the
+widgets' days draw the storm with the sun behind its cloud, as a shower: of 171 days ahead whose icon was a
+storm, 117 were so, a sunny day with an hour of storm in it. An hour's icon never: a storm is a closed sky.
+
+**A gale is marked on the closed row** (the same day): the wind's own drawing (`ch_wind`) on the chance's
+line, after it, on a line's height, for a day whose gusts from six on reach the place's «Maltempo» bar (70
+km/h, 100 from 1 600 m; `RestOfDay.galeKph`). A mark and no number: the gust is the open day's. The icon
+does not turn into a wind: the day's sky is still worth its drawing. Until then a gale stood under a sun
+until the row was opened. The line keeps the icon's width and takes its excess from the gaps, so no bar
+moves; a week with a gale and no chance keeps the line too. TalkBack says «Raffiche fino a 84 km/h». Not on
+the widgets' days, which have no line under their icon.
+
 **A row that opens is said once** (same review): the section's title carries a quiet note at
 its end, «Tocca un giorno per le sue ore» at `bodySmall` in `onSurfaceVariant`, where seven 18dp
 chevrons said it seven times and took the block's width to do it. TalkBack still hears every
@@ -5005,7 +5018,8 @@ notification to remove. What changed is **when** they speak:
   the gusts of the next twelve hours drawn (§8.17), the window's hours, the rain's peak when
   the window has an hour from 50% (the gale's alert covers the umbrella's run, so it carries
   its fact), the thermometer's range, now, the wind of now. The day's row never changes its
-  word for the wind: the gust line it carries is where a windy day shows. Measured on the
+  word for the wind: the mark on its closed row (26 dic 2026) and the gust line it opens on are where a
+  windy day shows. Measured on the
   winter of the fog (`PLANNING.md`, «14.7»): 35 notifications in two months over 26 cities,
   20 of them at Keflavik, Palermo and Catania, none in the Po valley.
 - **The ideas**: «Caldo forte» (today's high ≥ 33°) joins as the heat's twin of «Ghiaccio
@@ -5213,7 +5227,8 @@ only a person can say a cloud looks like a cloud.
 
 1. ~~The icon family~~ — **Chiaro's own since 11 Dec 2026**, drawn by `tools/draw_icons.py`
    (the committente, on a board of the whole set: the 28 conditions tried on a phone that day,
-   then the rest). 89 drawings: the conditions, the marks of the metrics with the graded UV
+   then the rest). 91 drawings: the conditions (and, since 26 Dec 2026, the storm of an open
+   day, with its rain and without: the showers' sky with the storm's cloud and lightning), the marks of the metrics with the graded UV
    and pollens, the Sky's events, the moon's phases. Each is drawn twice, for a light ground
    (`ch_*`) and a dark one (`chn_*`), in **one variant** (no line and filled styles) and
    **still**.

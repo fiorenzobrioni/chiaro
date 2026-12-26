@@ -16,7 +16,12 @@ import androidx.compose.ui.res.vectorResource
  * on is in scope.
  */
 @Immutable
-data class ConditionGlyph(val wmoCode: Int, val night: Boolean = false)
+data class ConditionGlyph(
+    val wmoCode: Int,
+    val night: Boolean = false,
+    /** A day of the week that is mostly open: its storm has the sun behind it (26 dic 2026). */
+    val open: Boolean = false
+)
 
 /**
  * The weather, drawn: Chiaro's own drawing for the code, for the ground of the applied theme.
@@ -29,7 +34,7 @@ fun ConditionIcon(glyph: ConditionGlyph, modifier: Modifier = Modifier) {
     val darkGround = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     Icon(
         imageVector = ImageVector.vectorResource(
-            ChiaroIcons.conditionRes(glyph.wmoCode, glyph.night, darkGround)
+            ChiaroIcons.conditionRes(glyph.wmoCode, glyph.night, darkGround, glyph.open)
         ),
         contentDescription = null, // the row it sits in speaks once, via its semantics
         tint = Color.Unspecified, // the drawings carry their own measured colours
