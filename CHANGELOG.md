@@ -72,11 +72,26 @@ sections are a normal size and live here alone.
   sentence opens with its night.
 - **A danger is said when it is due.** One hour of heavy snow or of a storm could read «all day» in the sentence of
   a day of the week.
+- **A storm tomorrow is said tomorrow's storm.** The evening before, Today and the widgets said an umbrella, the
+  next rain or the heat. They now say «Thunderstorm possible» with its part of the day, and so for ice, heavy snow
+  and gales.
+- **A rain that stops and comes back says so.** «Rain should stop around 10:00» left out the rain of the
+  afternoon; it is now a break, with the hour it starts again.
+- **The week's chance of rain is of the hours its icon shows.** A sunny day could read 90% for a rain that ended before
+  six.
+- **Today's row has a night.** After dark a clear evening still wore a sun, in the week and on the widgets.
 - **A day of the week tells its night first.** The rain of the small hours was said after the evening, with
   the morning's frost, and read as the night after.
 
 ### Changed
 
+- **A wet day opens on its rain.** The sentence of a day of the week says what falls first and then the sky,
+  «Rain in the evening, mostly clear before that», in three parts at the most.
+- **The widgets say the next rain.** On a quiet day «Clear, rain tomorrow» stands where «Clear» repeated the icon.
+- **A storm on the way is a possibility**, in the sentence and in its notification: it comes at the hour named less
+  than one time in two.
+- **Heat speaks from a feels-like of 35°**, the notification's own bar, and never over a storm. From 32° it was the
+  sentence of most summer mornings.
 - **Freezing rain says what it is.** In Italian it is «Pioggia che gela», water that turns to ice on the
   ground, in the place of «Pioggia gelata». While it is on the way it is a possibility, with what to do
   about it, and its icon is drops over a slab of ice, where drops and a crystal read as rain and snow.

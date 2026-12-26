@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.ConditionWord
+import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.domain.settings.WindSpeedUnit
 import java.time.LocalDateTime
@@ -56,9 +57,10 @@ class SevereTextTest {
     }
 
     @Test
-    fun `the storm says its hour as before`() {
+    fun `a storm ahead says its hour as a possibility`() {
+        // 26 dic 2026: heard within an hour of the hour said 44% of the times, under the ice's 47%.
         assertEquals(
-            "Temporale verso le 00:00",
+            "Possibile temporale verso le 00:00",
             text(Headline.Severe(AlertEngine.SevereBucket.THUNDER, midnight))
         )
     }
@@ -114,7 +116,7 @@ class SevereTextTest {
     @Test
     fun `a strong storm and heavy showers are said as such, heavy snow showers as heavy snow`() {
         fun said(bucket: AlertEngine.SevereBucket, word: ConditionWord) = text(Headline.Severe(bucket, midnight, word = word))
-        assertEquals("Temporale forte verso le 00:00", said(AlertEngine.SevereBucket.THUNDER, ConditionWord.THUNDERSTORM_STRONG))
+        assertEquals("Possibile temporale forte verso le 00:00", said(AlertEngine.SevereBucket.THUNDER, ConditionWord.THUNDERSTORM_STRONG))
         assertEquals("Rovesci forti verso le 00:00", said(AlertEngine.SevereBucket.RAIN, ConditionWord.SHOWERS_HEAVY))
         assertEquals("Pioggia forte verso le 00:00", said(AlertEngine.SevereBucket.RAIN, ConditionWord.RAIN_HEAVY))
         assertEquals("Neve fitta verso le 00:00", said(AlertEngine.SevereBucket.SNOW, ConditionWord.SNOW_SHOWERS))
@@ -127,8 +129,8 @@ class SevereTextTest {
         val gale = Headline.Severe(
             AlertEngine.SevereBucket.WIND, midnight.plusHours(4), gustKph = 95.0, ongoing = true, then = storm
         )
-        assertEquals("Raffiche fino a 95 km/h, temporale verso le 02:00", text(gale))
-        assertEquals("Raffiche fino a 95 km/h, temporale verso le 02:00", text(gale, brief = true))
+        assertEquals("Raffiche fino a 95 km/h, possibile temporale verso le 02:00", text(gale))
+        assertEquals("Raffiche fino a 95 km/h, possibile temporale verso le 02:00", text(gale, brief = true))
         assertEquals(
             "Raffiche fino a 95 km/h, temporali possibili verso le 02:00",
             text(gale.copy(then = storm.copy(word = ConditionWord.THUNDERSTORM_POSSIBLE)))
@@ -137,6 +139,38 @@ class SevereTextTest {
             "Raffiche fino a 95 km/h, neve fitta verso le 02:00",
             text(gale.copy(then = Headline.Severe(AlertEngine.SevereBucket.SNOW, midnight.plusHours(2))))
         )
+    }
+
+    /** 26 dic 2026: a danger past the next twelve hours, by the part of the day. */
+    @Test
+    fun `a danger tomorrow says its name and its part of the day`() {
+        val afternoon = listOf(DayPart.AFTERNOON)
+        val storm = Headline.DangerAhead(AlertEngine.SevereBucket.THUNDER, ConditionWord.THUNDERSTORM, afternoon, tomorrow = true)
+        assertEquals("Domani possibile temporale nel pomeriggio", text(storm))
+        assertEquals("Domani possibile temporale nel pomeriggio", text(storm, brief = true))
+        val long = storm.copy(word = ConditionWord.THUNDERSTORM_STRONG, parts = listOf(DayPart.AFTERNOON, DayPart.EVENING))
+        assertEquals("Domani possibile temporale forte dal pomeriggio alla sera", text(long))
+        assertEquals("Domani possibile temporale", text(long, brief = true))
+        assertEquals("Domani temporali possibili nel pomeriggio", text(storm.copy(word = ConditionWord.THUNDERSTORM_POSSIBLE)))
+        assertEquals("Possibile temporale stanotte", text(storm.copy(parts = listOf(DayPart.NIGHT))))
+        assertEquals("Possibile temporale in serata", text(storm.copy(parts = listOf(DayPart.EVENING), tomorrow = false)))
+        assertEquals(
+            "Domani neve fitta al mattino",
+            text(Headline.DangerAhead(AlertEngine.SevereBucket.SNOW, ConditionWord.SNOW_HEAVY, listOf(DayPart.MORNING), tomorrow = true))
+        )
+        val ice = Headline.DangerAhead(AlertEngine.SevereBucket.ICE, ConditionWord.FREEZING_RAIN, listOf(DayPart.MORNING), tomorrow = true)
+        assertEquals("Domani possibile pioggia che gela al mattino: strade e marciapiedi ghiacciati", text(ice))
+        assertEquals("Domani forse pioggia che gela al mattino", text(ice, brief = true))
+        val gale = Headline.DangerAhead(AlertEngine.SevereBucket.WIND, ConditionWord.CLEAR, listOf(DayPart.EVENING), tomorrow = true, gustKph = 84.0)
+        assertEquals("Domani raffiche fino a 84 km/h in serata", text(gale))
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `a danger tomorrow in English`() {
+        val storm = Headline.DangerAhead(AlertEngine.SevereBucket.THUNDER, ConditionWord.THUNDERSTORM, listOf(DayPart.AFTERNOON), tomorrow = true)
+        assertEquals("Tomorrow thunderstorm possible in the afternoon", text(storm))
+        assertEquals("Thunderstorm possible tonight", text(storm.copy(parts = listOf(DayPart.NIGHT))))
     }
 
     /** 13 dic 2026: a wind whose steady speed stays under the bar is said by its gusts. */

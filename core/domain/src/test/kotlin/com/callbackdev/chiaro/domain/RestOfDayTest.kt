@@ -144,6 +144,17 @@ class RestOfDayTest {
         assertNull(RestOfDay.icon((0..5).map { hour(it, ice) }, ::daylight))
     }
 
+    /** 26 dic 2026: the chance beside the icon is of the icon's hours. */
+    @Test
+    fun `the chance is the day from six on`() {
+        fun row(vararg chances: Pair<Int, Int?>) = (0..23).map { hour(it, 0, chance = chances.toMap().getOrDefault(it, 5)) }
+        assertEquals(5, RestOfDay.chancePct(paris, row(2 to 90)))
+        assertEquals(60, RestOfDay.chancePct(paris, row(2 to 90, 6 to 60)))
+        // The night's hours alone keep the day's number; a day with no chance at all has none.
+        assertEquals(90, RestOfDay.chancePct(paris, row(2 to 90).take(6)))
+        assertNull(RestOfDay.chancePct(paris, (0..23).map { hour(it, 0, chance = null) }))
+    }
+
     @Test
     fun `no hour left keeps the provider's day`() {
         assertSame(paris, RestOfDay.of(paris, emptyList(), ::daylight))

@@ -34,6 +34,13 @@ import com.callbackdev.chiaro.domain.model.HourlyForecast
  * - **The day's possible storm is its last clause** (Fase 17.5, 19 nov 2026): «possibile qualche
  *   temporale nel pomeriggio», from the day's own field, never from an hour's state — no hour
  *   of such a day is a storm, or the code would have spoken and the field would be empty.
+ * - **What the icon draws comes first** (26 dic 2026, the committente, after the review of the icon
+ *   and the sentences): where the row's icon is something falling, that opens the sentence, and the
+ *   sky follows for the parts it does not fall in, «Pioggia in serata, prima quasi sereno». Until
+ *   then the sky came first on seven wet days in ten, 32 letters before the first word of the rain
+ *   ([Sentence.lead]). Under an icon that is a sky the sky still opens.
+ * - **Three clauses at the most** ([MAX_SAID], the same day): one day in eleven had four or more. The
+ *   sky is what gives way, first where something falls, then the evening's; the strip draws it all.
  * - **The morning's ground frost is said with the morning's sky** (Fase 19.3, committente, 2 dic
  *   2026; the last clause until 26 dic 2026, when [OpenDaySentenceText] put the night first):
  *   «brina al mattino», on tomorrow's row only, where the rule is measured
@@ -63,6 +70,9 @@ object OpenDaySentence {
     /** Past this many clauses, what falls is one clause in the day's heaviest word: a sentence
      * never turns into a list. */
     private const val MAX_CLAUSES = 2
+
+    /** The clauses a sentence may have in all (26 dic 2026); a sky under an icon of its own keeps one. */
+    internal const val MAX_SAID = 3
 
     /** One stretch of sky: [code]'s word over consecutive [parts] ([DayPart], on the place's
      * clock: the day's possible storm cuts the day in the same places). */
@@ -127,7 +137,9 @@ object OpenDaySentence {
         val nowCode: Int? = null,
         val sayNow: Boolean = false,
         /** The night's air freezes too (12 dic 2026): «gelo al mattino» for [frost]'s «brina». */
-        val freeze: Boolean = false
+        val freeze: Boolean = false,
+        /** The row's icon is something falling (26 dic 2026): what falls opens the sentence. */
+        val lead: Boolean = false
     )
 
     /** The sentence of a row of the week, as its open segment prints it. */
@@ -211,7 +223,7 @@ object OpenDaySentence {
         val sky = if (steady) emptyList() else sky(icon, day)
         val possibleStorm = storm.takeIf { it.isNotEmpty() }?.let { Storm(it, timed) }
         if (sky.isEmpty() && falls.isEmpty() && possibleStorm == null && !frost) return null
-        return Sentence(sky, falls, possibleStorm, frost, freeze = frost && freeze)
+        return Sentence(sky, falls, possibleStorm, frost, freeze = frost && freeze, lead = drawnFalls && falls.isNotEmpty())
     }
 
     /** How many runs of consecutive hours [wet] makes, by the instant as the ribbon's marks

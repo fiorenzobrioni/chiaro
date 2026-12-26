@@ -30,6 +30,8 @@ object OpenDaySentenceText {
      * holds, «Coperto, pioggia dalla notte al pomeriggio» names no later hour to be read after,
      * and a clause with no when (past the third day) has none to be misread.
      *
+     * **Where the row's icon is something falling, that opens the sentence** ([leading], 26 dic 2026).
+     *
      * [rest] is today's row (7 dic 2026), read on its hours still ahead: a sky that holds is
      * «sereno per il resto della giornata», never «tutto il giorno» over a morning gone by.
      */
@@ -43,14 +45,93 @@ object OpenDaySentenceText {
         val (nightStorm, storm) = listOfNotNull(sentence.storm).partition { fromNight(it.parts, it.timed) }
         fun storms(of: List<OpenDaySentence.Storm>) = of.map { storm(context, it.parts, it.timed) }
         val night = nightFalls.map { fall(context, it) } + storms(nightStorm)
-        val sky = skyWithFrost(context, sentence, skyToSay(context, sentence, rest)).mapIndexed { i, clause ->
-            if (i == 0 && holds && night.isNotEmpty()) context.getString(R.string.day_sentence_then, clause) else clause
+        val now = listOfNotNull(nowToSay(context, sentence))
+        val clauses = if (sentence.lead) {
+            now + leading(context, sentence, night, falls, storm)
+        } else {
+            val others = night.size + falls.size + storm.size
+            val sky = skyWithFrost(context, sentence, skyToSay(context, sentence, rest, room = OpenDaySentence.MAX_SAID - others))
+                .mapIndexed { i, clause ->
+                    if (i == 0 && holds && night.isNotEmpty()) context.getString(R.string.day_sentence_then, clause) else clause
+                }
+            now + night + sky + falls.map { fall(context, it) } + storms(storm)
         }
-        val clauses = listOfNotNull(nowToSay(context, sentence)) + night + sky + falls.map { fall(context, it) } + storms(storm)
         if (clauses.isEmpty()) return null
         return clauses.mapIndexed { i, clause ->
             if (i == 0) clause.replaceFirstChar { it.titlecase(locale) } else clause
         }.joinToString(", ")
+    }
+
+    /**
+     * What falls first, then the sky (26 dic 2026, the committente): «Pioggia in serata, prima quasi
+     * sereno», «Pioggia al mattino, poi nuvoloso», «Pioggia nel pomeriggio, per il resto sereno». The
+     * row's icon is what falls, and the reader who opens the row on a drop looks for when.
+     *
+     * The sky is said of the parts nothing falls in; under a rain it goes without saying. «Prima» and
+     * «poi» keep the order the clauses have lost: «Pioggia in serata, sereno al mattino» would read as
+     * the next morning, the misreading that put the night first the same day. One sky on both sides,
+     * or beside a fall with no when, is «per il resto»; two on one side keep their parts. The
+     * morning's frost stands with the morning's sky, and after the night's rain where the morning is wet.
+     * Past [OpenDaySentence.MAX_SAID] clauses the sky gives way, the shorter stretch first, a fog last.
+     */
+    private fun leading(
+        context: Context,
+        sentence: OpenDaySentence.Sentence,
+        night: List<String>,
+        falls: List<Fall>,
+        storm: List<OpenDaySentence.Storm>
+    ): List<String> {
+        val wet = sentence.falls.filter { it.timed }.flatMap { it.parts }.toSet()
+        val dry = sentence.sky.drop(sentence.skip)
+            .map { it.copy(parts = it.parts - wet) }.filter { it.parts.isNotEmpty() }
+        val morning = sentence.sky.firstOrNull { DayPart.MORNING in it.parts }
+        val frost = context.getString(if (sentence.freeze) R.string.open_day_freeze else R.string.open_day_frost)
+            .takeIf { sentence.frost && morning?.code != WmoCode.RIME_FOG.code }
+        val frostWithSky = frost != null && dry.any { DayPart.MORNING in it.parts }
+        val what = night + listOfNotNull(frost.takeUnless { frostWithSky }) + falls.map { fall(context, it) } +
+            // In the one part something falls in, the storm has the same when.
+            storm.map { storm(context, it.parts, it.timed && it.parts.toSet() != wet) }
+
+        fun said(sky: Sky, part: Boolean): String {
+            val word = word(context, sky.code)
+            return when {
+                frostWithSky && DayPart.MORNING in sky.parts -> context.getString(R.string.day_sentence_with, word, frost)
+                part -> context.getString(R.string.day_sentence_clause, word, and(context, parts(context, sky.parts)))
+                else -> word
+            }
+        }
+        // Around what falls by day: a night's rain has said its own hour, and opens the sentence.
+        val byDay = (wet - DayPart.NIGHT).ifEmpty { wet }
+        val before = if (byDay.isEmpty()) emptyList() else dry.filter { it.parts.last() < byDay.min() }
+        val after = if (byDay.isEmpty()) emptyList() else dry.filter { it.parts.first() > byDay.max() }
+        val one = dry.map { it.code }.distinct().size == 1
+        val sky: List<Pair<Sky, String>> = when {
+            // On and off over every part that has a sky: the sky between is still worth its word.
+            dry.isEmpty() -> sentence.sky.singleOrNull()
+                ?.takeIf { sentence.skip == 0 && sentence.falls.any(Fall::scattered) }
+                ?.let { listOf(it to context.getString(R.string.day_sentence_otherwise, word(context, it.code))) }
+                .orEmpty()
+            one && before.size != dry.size && after.size != dry.size ->
+                listOf(dry.first() to context.getString(R.string.day_sentence_otherwise, said(dry.first().copy(parts = dry.flatMap { it.parts }), part = false)))
+            else -> dry.map { stretch ->
+                stretch to when (stretch) {
+                    in before -> said(stretch, part = before.size > 1).let {
+                        when {
+                            before.size == 1 -> context.getString(R.string.day_sentence_before, it)
+                            stretch == before.first() -> context.getString(R.string.day_sentence_before_first, it)
+                            else -> it
+                        }
+                    }
+                    in after -> said(stretch, part = after.size > 1).let {
+                        if (stretch == after.first()) context.getString(R.string.day_sentence_then, it) else it
+                    }
+                    else -> said(stretch, part = true)
+                }
+            }
+        }
+        val room = (OpenDaySentence.MAX_SAID - what.size).coerceAtLeast(0)
+        val kept = sky.sortedWith(compareBy({ !WmoCode.isFog(it.first.code) }, { -it.first.parts.size })).take(room).toSet()
+        return what + sky.filter { it in kept }.map { it.second }
     }
 
     /**
@@ -89,11 +170,32 @@ object OpenDaySentenceText {
             .replaceFirstChar { it.titlecase(Locale.getDefault()) }
     }
 
-    /** The sky's clauses as the sentence says them: without the stretches the sky's word for now
-     * says already ([OpenDaySentence.Sentence.skip], 9 dic 2026). */
-    private fun skyToSay(context: Context, sentence: OpenDaySentence.Sentence, rest: Boolean): List<String> =
-        sky(context, sentence.sky, alone = sentence.falls.isEmpty() && sentence.storm == null, rest = rest)
-            .drop(sentence.skip)
+    /**
+     * The sky's clauses as the sentence says them: without the stretches the sky's word for now
+     * says already ([OpenDaySentence.Sentence.skip], 9 dic 2026), and in the [room] the other clauses
+     * leave (26 dic 2026): what goes is a stretch something falls all over, then the last one that is
+     * no fog. Never the first, nor under two: the icon over it is a sky, and a day that changes
+     * keeps its change.
+     */
+    private fun skyToSay(
+        context: Context,
+        sentence: OpenDaySentence.Sentence,
+        rest: Boolean,
+        room: Int = OpenDaySentence.MAX_SAID
+    ): List<String> {
+        val wet = sentence.falls.filter { it.timed }.flatMap { it.parts }
+        val said = sentence.sky.zip(
+            sky(context, sentence.sky, alone = sentence.falls.isEmpty() && sentence.storm == null, rest = rest)
+        ).drop(sentence.skip).toMutableList()
+        while (said.size > maxOf(room, 2)) {
+            val later = said.drop(1)
+            val goes = later.lastOrNull { (stretch, _) -> wet.containsAll(stretch.parts) }
+                ?: later.lastOrNull { (stretch, _) -> !WmoCode.isFog(stretch.code) }
+                ?: later.last()
+            said.remove(goes)
+        }
+        return said.map { it.second }
+    }
 
     /** The sky's word for now, first, where the surface has none of its own (9 dic 2026): the
      * hero's word, on a card or in the morning summary. */
@@ -173,9 +275,10 @@ object OpenDaySentenceText {
             )
             else -> {
                 val name = context.getString(WeatherText.condition(fall.word))
-                // Freezing rain is a possibility here as in the hero's sentence (26 dic 2026).
-                val ice = WmoCode.entries.any { it.word == fall.word && it.phase == WmoCode.Phase.FREEZING }
-                (if (ice) WeatherText.possibleIce(context, name) else name).lowered()
+                // Freezing rain and the storm are possibilities here as in the hero's sentence (26 dic
+                // 2026, WeatherText.severeAhead).
+                val bucket = WmoCode.entries.firstOrNull { it.word == fall.word }?.hazard
+                (if (bucket != null) WeatherText.severeAhead(context, bucket, fall.word) else name).lowered()
             }
         }
         if (!fall.timed) {
@@ -216,6 +319,10 @@ object OpenDaySentenceText {
     private fun word(context: Context, code: Int): String = context.getString(WeatherText.condition(code)).lowered()
 
     private fun String.lowered(): String = replaceFirstChar { it.lowercase(Locale.getDefault()) }
+
+    /** «nel pomeriggio», «dal pomeriggio alla sera»: [parts] as the sentences say them; empty for none. */
+    internal fun whenIn(context: Context, parts: List<DayPart>): String =
+        if (parts.isEmpty()) "" else and(context, parts(context, parts))
 
     /** «nel pomeriggio»: the part of the day as the sentences say it, for the hero's tomorrow too. */
     @StringRes

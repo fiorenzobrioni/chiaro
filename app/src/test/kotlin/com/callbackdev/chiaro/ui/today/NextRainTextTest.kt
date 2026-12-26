@@ -71,6 +71,25 @@ class NextRainTextTest {
         assertEquals("Possibile pioggia moderata entro un'ora", say(reading(0.0, 0.0, 0.8, 0.8, 0.8, 0.8, *dry(10))))
     }
 
+    /** 26 dic 2026: a rain the quarters see stopping, and the umbrella's next hour past them. */
+    @Test
+    fun `a stop with rain again later says when it comes back`() {
+        val stop = Headline.NextRain(
+            falling = Headline.Falling.RAIN, intensity = NowcastEngine.Intensity.LIGHT, wetNow = true,
+            change = LocalDateTime.of(2026, 10, 17, 14, 30), changeInMinutes = 23, then = null, thenInMinutes = null,
+            until = LocalDateTime.of(2026, 10, 17, 16, 0)
+        )
+        fun hours(vararg wet: Int) = base.copy(hourly = (14..23).map { row(it, if (it in wet) WmoCode.RAIN_SLIGHT.code else 3) })
+        val now = LocalDateTime.of(2026, 10, 17, 14, 7)
+        val again = HeadlineEngine.headline(hours(14, 18, 19), now, nextRain = stop) as Headline.NextRain
+        assertEquals(LocalDateTime.of(2026, 10, 17, 18, 0), again.returnsAt)
+        assertEquals(
+            "La pioggia potrebbe smettere entro un'ora, poi riprendere verso le 18:00",
+            HeadlineText.nextRain(context, again) { it.format(fmt) }
+        )
+        assertNull((HeadlineEngine.headline(hours(14), now, nextRain = stop) as Headline.NextRain).returnsAt)
+    }
+
     @Test
     fun `a start under ten minutes away is within the hour too`() {
         // 14:15 is eight minutes from 14:07: «a momenti» was right within a quarter 59% of the time.

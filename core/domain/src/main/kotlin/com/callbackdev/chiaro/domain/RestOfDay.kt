@@ -39,7 +39,23 @@ object RestOfDay {
      * with no hour from six on, and the row draws the state.
      */
     fun icon(hours: List<HourlyForecast>, daylight: (HourlyForecast) -> Boolean): Int? =
-        label(hours.filter { DayPart.of(it.time) != DayPart.NIGHT }, daylight)
+        label(fromSix(hours), daylight)
+
+    /**
+     * The chance of rain the row prints beside [icon] (committente, 26 dic 2026, after the review of the
+     * icon and the sentences): the highest of the same hours, from six on. Until then it was the whole
+     * day's, the night's only mark on the closed row, and a sun wore «90%»: on the days ahead of 26
+     * airports whose icon was a sky and whose chance was a half or more, 139 of 382 took it from the
+     * hours before six alone. The day's own chance ([DailyForecast.precipPct]) keeps the night, for the
+     * summaries and the rules. [day]'s where no hour starts from six on; null where none of them has one.
+     */
+    fun chancePct(day: DailyForecast, hours: List<HourlyForecast>): Int? {
+        val awake = fromSix(hours)
+        return if (awake.isEmpty()) day.precipPct else awake.mapNotNull { it.precipChancePct }.maxOrNull()
+    }
+
+    private fun fromSix(hours: List<HourlyForecast>): List<HourlyForecast> =
+        hours.filter { DayPart.of(it.time) != DayPart.NIGHT }
 
     private fun label(hours: List<HourlyForecast>, daylight: (HourlyForecast) -> Boolean): Int? = DayLabel.of(
         hours.map {

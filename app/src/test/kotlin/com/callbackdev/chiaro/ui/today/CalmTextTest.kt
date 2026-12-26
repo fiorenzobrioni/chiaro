@@ -53,6 +53,26 @@ class CalmTextTest {
         assertEquals("Massima 23°, 3° meno di ieri", hero(Headline.Calm(null, peak.copy(vsYesterdayC = -3.0))))
     }
 
+    /** 26 dic 2026: a card says the next rain after the sky's word, which its icon says already; a
+     * card that prints the word on a line of its own ([Headline.Calm.nowCode] null) keeps its foot. */
+    @Test
+    fun `a quiet card says the next rain after the sky`() {
+        val rain = Headline.Calm(Headline.Calm.Dry.Until(sunday, 1, Headline.Falling.RAIN), peak)
+        assertEquals("Sereno, pioggia domani", text(rain.sayingNow(WmoCode.CLEAR.code), brief = true))
+        val snow = Headline.Calm(Headline.Calm.Dry.Until(sunday, 2, Headline.Falling.SNOW), null)
+        assertEquals("Coperto, neve domenica", text(snow.sayingNow(WmoCode.OVERCAST.code), brief = true))
+        assertNull(text(rain, brief = true))
+        assertNull(text(Headline.Calm(Headline.Calm.Dry.Days(7), peak).sayingNow(WmoCode.CLEAR.code), brief = true))
+    }
+
+    /** 26 dic 2026: the next day that brings something wears a storm. */
+    @Test
+    fun `the next rain is a storm where its day is one`() {
+        val storm = Headline.Calm(Headline.Calm.Dry.Until(sunday, 2, Headline.Falling.RAIN, storm = true), peak)
+        assertEquals("Possibili temporali domenica, massima 23° verso le 16:00", text(storm))
+        assertEquals("Sereno, forse temporali domenica", text(storm.sayingNow(WmoCode.CLEAR.code), brief = true))
+    }
+
     /** One countdown for Today and the Sky (24 dic 2026): minutes while they matter, then hours. */
     @Test
     fun `how soon is in minutes under three hours and in whole hours past them`() {

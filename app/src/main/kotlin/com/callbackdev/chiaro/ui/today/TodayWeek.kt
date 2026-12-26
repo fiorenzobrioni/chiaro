@@ -117,7 +117,7 @@ private class WeekShape(
             scaleHigh = content.week.maxOf { it.forecast.highC },
             today = content.now.toLocalDate(),
             wetLane = content.week.any { day -> day.sky.any { it.wet && it.at < 1f } },
-            rainLine = content.week.any { chanceLabel(it.forecast.precipPct, locale) != null }
+            rainLine = content.week.any { chanceLabel(it.chancePct, locale) != null }
         )
     }
 }
@@ -226,9 +226,9 @@ private fun WeekRow(
     ) {
         DayRow(
             dayLabel = label,
-            condition = ConditionGlyph(day.icon.wmoCode, night = false),
-            rainPct = f.precipPct,
-            rainLabel = chanceLabel(f.precipPct, locale),
+            condition = ConditionGlyph(day.icon.wmoCode, night = day.night),
+            rainPct = day.chancePct,
+            rainLabel = chanceLabel(day.chancePct, locale),
             lowC = f.lowC,
             highC = f.highC,
             lowLabel = low,
@@ -243,7 +243,7 @@ private fun WeekRow(
             // Two forms, because a day with no probability must not announce one:
             // the row that prints nothing says nothing (§1.1). The ribbon's wet marks
             // are spoken after them (§4.6: no mark without its word).
-            description = listOfNotNull(f.precipPct?.let { pct ->
+            description = listOfNotNull(day.chancePct?.let { pct ->
                 stringResource(
                     R.string.week_day_desc,
                     label,

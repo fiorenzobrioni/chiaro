@@ -279,7 +279,13 @@ data class WeekDay(
     val freeze: Boolean = false,
     /** What the row draws, and names to a screen reader: the day from six on (26 dic 2026,
      * [com.callbackdev.chiaro.domain.RestOfDay.icon]). [forecast]'s own state keeps the night. */
-    val icon: WeatherCondition = forecast.condition
+    val icon: WeatherCondition = forecast.condition,
+    /** The chance the row prints, of the hours [icon] reads (26 dic 2026,
+     * [com.callbackdev.chiaro.domain.RestOfDay.chancePct]). */
+    val chancePct: Int? = forecast.precipPct,
+    /** Whether the row draws [icon]'s night (26 dic 2026): today's, once the hours it reads are all
+     * dark. A clear evening drew a sun on six evenings in ten that were already dark at 18:20. */
+    val night: Boolean = false
 )
 
 /**
@@ -900,7 +906,10 @@ object TodayStateBuilder {
             frost = frostNight != null,
             freeze = frostNight?.airFreezes == true,
             icon = RestOfDay.icon(hours.map { it.hour }) { night[it.at] != true }
-                ?.let(::WeatherCondition) ?: forecast.condition
+                ?.let(::WeatherCondition) ?: forecast.condition,
+            chancePct = RestOfDay.chancePct(forecast, hours.map { it.hour }),
+            night = day.date == local.toLocalDate() &&
+                hours.filter { DayPart.of(it.hour.time) != DayPart.NIGHT }.let { left -> left.isNotEmpty() && left.all { it.night } }
         )
     }
 }

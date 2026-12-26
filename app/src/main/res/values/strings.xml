@@ -52,6 +52,17 @@
     <string name="headline_snow_soon">Snow around %1$s</string>
     <string name="headline_snow_soon_clearing">Snow around %1$s, until about %2$s</string>
     <string name="headline_wet_now_stopping">Rain should stop around %1$s</string>
+    <!-- It stops and comes back (26 dic 2026): the pause and the return, never the end alone. %2$s is
+         what falls, lower case; the second form when something else comes back, and on the cards. -->
+    <string name="headline_pause">A break around %1$s, then more %2$s from %3$s</string>
+    <string name="headline_pause_turns">A break around %1$s, then %2$s from %3$s</string>
+    <!-- «Umbrella around 08:00 and again around 19:00»: %1$s is the umbrella's sentence. -->
+    <string name="headline_soon_again">%1$s and again around %2$s</string>
+    <!-- A danger past the next twelve hours (26 dic 2026), by the part of the day: %1$s its name, lower
+         case, %2$s «in the afternoon». -->
+    <string name="headline_danger_tomorrow">Tomorrow %1$s %2$s</string>
+    <string name="headline_storm_tomorrow_brief">Storms possible tomorrow %1$s</string>
+    <string name="storm_strong_brief">Strong storm possible</string>
     <string name="headline_wet_now">Rain for the rest of the day</string>
     <string name="headline_snow_now_stopping">Snow should stop around %1$s</string>
     <string name="headline_snow_now">Snow for the rest of the day</string>
@@ -156,6 +167,10 @@
     <string name="headline_next_rain">Next rain %1$s</string>
     <string name="headline_next_snow">Next snow %1$s</string>
     <string name="headline_next_mixed">Next rain and snow %1$s</string>
+    <string name="headline_next_storm">Thunderstorms possible %1$s</string>
+    <!-- On the cards, after the sky's word: «Clear, rain tomorrow». -->
+    <string name="headline_next_brief">%1$s %2$s</string>
+    <string name="headline_next_storm_brief">storms possible %1$s</string>
     <string name="headline_next_tomorrow">tomorrow</string>
     <string name="headline_peak">High of %1$s around %2$s</string>
     <string name="headline_peak_hour">Warmest around %1$s</string>
@@ -259,6 +274,7 @@
     <string name="nowcast_stops_snow">The snow may stop %1$s</string>
     <string name="nowcast_stops_mixed">The rain and snow may stop %1$s</string>
     <string name="nowcast_resumes">then start again</string>
+    <string name="nowcast_resumes_at">then start again around %1$s</string>
     <string name="nowcast_pair">%1$s, %2$s</string>
     <!-- The section. -->
     <string name="nowcast_title_rain">Rain in the next 2 hours</string>
@@ -427,6 +443,12 @@
     <string name="day_sentence_then">then %1$s</string>
     <!-- The morning's own sky with its frost: «fog with frost in the morning» (26 dic 2026). -->
     <string name="day_sentence_with">%1$s with %2$s</string>
+    <!-- What falls first, then the sky of the parts it does not fall in (26 dic 2026): «Rain in the
+         evening, mostly clear before that»; the second form when two skies come before, «before that
+         clear in the morning, partly cloudy in the afternoon»; the third when it is the same on both sides. -->
+    <string name="day_sentence_before">%1$s before that</string>
+    <string name="day_sentence_before_first">before that %1$s</string>
+    <string name="day_sentence_otherwise">otherwise %1$s</string>
     <string name="day_sentence_range">%1$s %2$s</string>
     <string name="day_sentence_light_drops">a few drops</string>
     <string name="day_sentence_light_flakes">a few flakes</string>
@@ -713,7 +735,7 @@
     <string name="guide_today_rest_title">The rest of the day</string>
     <string name="guide_today_rest_body">One list for everything still ahead: sunrise or sunset, the golden hour, the dark, the rain that starts and stops and, when the sun is low and rain is likely, the window for a rainbow. The moments of the sky carry the same verdict as on the Sky tab: tap one for what it is and where to look. Your own alerts that hold today stand at the hour they point to, with no promise that the phone will ring.</string>
     <string name="guide_today_week_title">The week</string>
-    <string name="guide_today_week_body">Seven days on one shared temperature scale: the same bar length means the same thing on every row. Today\'s icon and rain are for the hours still ahead, its bar for the whole day. Tap a day and it opens: its shape, its hours, and only the numbers that say something that day. «A chance of thunderstorms» means unstable air in an hour that rains: the storm comes about one day in two, and those words never ring the phone.</string>
+    <string name="guide_today_week_body">Seven days on one shared temperature scale: the same bar length means the same thing on every row. The icon and the chance of rain are for six to midnight, and the night is in the day\'s sentence; today\'s are for the hours still ahead, its bar for the whole day. Tap a day and it opens: its shape, its hours, and only the numbers that say something that day. «A chance of thunderstorms» means unstable air in an hour that rains: the storm comes about one day in two, and those words never ring the phone.</string>
     <string name="guide_today_week_caption">An example: today closed, tomorrow open. The bar runs from the low to the high, and the dot is the temperature now. On the ribbon light blue is clear, grey is cloud and the pale ends are the night; the dashes under it are the hours of rain or snow.</string>
     <string name="guide_today_details_title">The details</string>
     <string name="guide_today_details_body">Rain, wind, clouds, humidity, pressure, UV, air quality and pollen, each with the line that says what to do about it; snow and visibility only with snow and with fog. The air follows the European index for places in Europe, the pollen each species\' own thresholds. On a day a number really matters its tile stands out; most days none does.</string>

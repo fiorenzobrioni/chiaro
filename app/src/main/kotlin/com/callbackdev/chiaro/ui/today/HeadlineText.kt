@@ -125,6 +125,7 @@ object HeadlineText {
             // must not get a second wording of the same fact.
             is Headline.NextRain -> nextRain(context, headline, ::t)
             is Headline.WetNow -> wetNow(context, headline, ::t, brief, locale)
+            is Headline.DangerAhead -> dangerAhead(context, headline, units, locale, brief)
             is Headline.WetSoon -> {
                 val clearsAt = headline.clearsAt?.takeUnless { brief }
                 val start = context.getString(
@@ -146,6 +147,8 @@ object HeadlineText {
                         if (brief) context.getString(R.string.headline_soon_turns_brief, start, noun)
                         else context.getString(R.string.headline_soon_turns, start, noun, t(turnsAt))
                     }
+                    // It clears and comes back (26 dic 2026): both hours, and no end between them.
+                    headline.returnsAt != null -> context.getString(R.string.headline_soon_again, start, t(headline.returnsAt))
                     clearsAt != null -> context.getString(
                         headline.falling.pick(
                             R.string.headline_wet_soon_clearing,
@@ -251,13 +254,79 @@ object HeadlineText {
             is Headline.Calm -> when {
                 !brief -> calm(context, headline, ::t, units, locale, highShown)
                 headline.morningFrost && headline.turn?.dry != false -> frostBrief(context, headline, locale)
-                else -> headline.turn?.let { OpenDaySentenceText.brief(context, it) } ?: frostBrief(context, headline, locale)
+                else -> headline.turn?.let { OpenDaySentenceText.brief(context, it) }
+                    ?: frostBrief(context, headline, locale)
+                    ?: nextBrief(context, headline, locale)
             }
         }
     }
 
-    /** A severe hour ahead, by the hour it arrives: «Temporale verso le 16:00»; the ice as a
-     * possibility, «Possibile pioggia che gela verso le 16:00» ([WeatherText.severeAhead]). */
+    /**
+     * The next rain on a card (26 dic 2026, the committente): «Sereno, pioggia domani», after the sky's
+     * word for now, where a quiet day left the card with that word alone, beside an icon that says
+     * it already: 31 to 41 cards in a hundred on the archives, and on more than half of them the page
+     * knew the next rain. Null where the card prints the word on a line of its own ([Headline.Calm.
+     * nowCode] null, the window's), whose foot is the sky's sentence, and on a dry spell.
+     */
+    private fun nextBrief(context: Context, headline: Headline.Calm, locale: Locale): String? {
+        val next = headline.dry as? Headline.Calm.Dry.Until ?: return null
+        val now = headline.nowCode ?: return null
+        val said = if (next.storm) context.getString(R.string.headline_next_storm_brief, whenNext(context, next, locale))
+        else context.getString(R.string.headline_next_brief, context.getString(next.falling.noun()), whenNext(context, next, locale))
+        return context.getString(
+            R.string.headline_calm_pair,
+            context.getString(WeatherText.condition(now)),
+            said.replaceFirstChar { it.lowercase(locale) }
+        )
+    }
+
+    /** «Possibili temporali giovedì»: the next day that brings something is a storm's (26 dic 2026). */
+    private fun nextStorm(context: Context, next: Headline.Calm.Dry.Until, locale: Locale): String =
+        context.getString(R.string.headline_next_storm, whenNext(context, next, locale))
+
+    /** «domani», «giovedì». */
+    private fun whenNext(context: Context, next: Headline.Calm.Dry.Until, locale: Locale): String =
+        if (next.daysAhead == 1) context.getString(R.string.headline_next_tomorrow)
+        else next.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+
+    /**
+     * A danger past the next twelve hours (26 dic 2026): «Domani possibile temporale nel pomeriggio»,
+     * «Domani raffiche fino a 85 km/h in serata», «Possibile temporale stanotte». The words are the
+     * danger's own ahead ([WeatherText.severeAhead]), the parts the open day's. Over more
+     * than one part tomorrow's card says the day alone; the ice says what to do with it where there is room, as in its own hour.
+     */
+    private fun dangerAhead(
+        context: Context,
+        headline: Headline.DangerAhead,
+        units: UnitSettings,
+        locale: Locale,
+        brief: Boolean
+    ): String {
+        val gust = headline.gustKph
+        val what = if (headline.bucket == AlertEngine.SevereBucket.WIND && gust != null) {
+            context.getString(R.string.headline_gusts, Formats.wind(gust, units.windSpeed, locale))
+        } else {
+            WeatherText.severeAhead(context, headline.bucket, headline.word, brief)
+        }
+        val parts = if (brief && headline.tomorrow && headline.parts.size > 1) emptyList() else headline.parts
+        val said = when {
+            headline.tonight ->
+                context.getString(R.string.day_sentence_clause, what, context.getString(R.string.headline_when_tonight))
+            // The cards say the storm's kind, not its grade: with it the part of the day fell off.
+            headline.tomorrow && brief && headline.bucket == AlertEngine.SevereBucket.THUNDER ->
+                context.getString(R.string.headline_storm_tomorrow_brief, OpenDaySentenceText.whenIn(context, parts))
+            headline.tomorrow -> context.getString(
+                R.string.headline_danger_tomorrow,
+                what.replaceFirstChar { it.lowercase(locale) },
+                OpenDaySentenceText.whenIn(context, parts)
+            )
+            else -> context.getString(R.string.day_sentence_clause, what, OpenDaySentenceText.whenIn(context, parts))
+        }.trim().replaceFirstChar { it.titlecase(locale) }
+        return if (headline.bucket == AlertEngine.SevereBucket.ICE && !brief) context.getString(R.string.headline_icy, said) else said
+    }
+
+    /** A severe hour ahead, by the hour it arrives: «Possibile temporale verso le 16:00», «Neve
+     * fitta verso le 16:00»: the storm and the ice as possibilities ([WeatherText.severeAhead]). */
     private fun severeArrival(
         context: Context,
         headline: Headline.Severe,
@@ -322,7 +391,9 @@ object HeadlineText {
      * fino alle 18:00 circa»); the rest of the day only of a window that reached midnight; where
      * the window ends when it did not, «Pioggia almeno fino alle 02:00» (13 dic 2026). When what
      * falls changes first, the change and then the end, «Neve dalle 17:00, fino alle 22:00 circa»,
-     * under the hero's word for what falls now (13 dic 2026); the cards the change alone.
+     * under the hero's word for what falls now (13 dic 2026); the cards the change alone. When it stops
+     * and comes back (26 dic 2026), the pause and the return: «Pausa verso le 10:00, poi ancora pioggia
+     * dalle 15:00».
      */
     private fun wetNow(
         context: Context,
@@ -344,6 +415,14 @@ object HeadlineText {
                 atLeast != null -> context.getString(R.string.headline_now_turns_at_least, noun, t(turnsAt), t(atLeast))
                 else -> context.getString(R.string.headline_now_turns, noun, t(turnsAt))
             }
+        }
+        val back = headline.returnsAt
+        if (stopsAt != null && back != null) {
+            val returns = headline.returnsAs ?: falling
+            return context.getString(
+                if (returns == falling && !brief) R.string.headline_pause else R.string.headline_pause_turns,
+                t(stopsAt), context.getString(returns.noun()).replaceFirstChar { it.lowercase(locale) }, t(back)
+            )
         }
         return when {
             stopsAt != null -> context.getString(
@@ -483,7 +562,11 @@ object HeadlineText {
             headline.falling.pick(R.string.nowcast_stops_rain, R.string.nowcast_stops_snow, R.string.nowcast_stops_mixed),
             whenOf(headline.changeInMinutes, change)
         )
-        if (then == null) return stops
+        if (then == null) {
+            // Past the two hours the umbrella's hours know the return (26 dic 2026).
+            val back = headline.returnsAt ?: return stops
+            return context.getString(R.string.nowcast_pair, stops, context.getString(R.string.nowcast_resumes_at, t(back)))
+        }
         return context.getString(R.string.nowcast_pair, stops, context.getString(R.string.nowcast_resumes))
     }
 
@@ -570,13 +653,9 @@ object HeadlineText {
         val dry = when (val d = headline.dry) {
             // Else the turn, in the spell's place (9 dic 2026).
             null -> headline.turn?.takeUnless { headline.morningFrost }?.let { OpenDaySentenceText.of(context, it, rest = true) }
-            is Headline.Calm.Dry.Until -> context.getString(
+            is Headline.Calm.Dry.Until -> if (d.storm) nextStorm(context, d, locale) else context.getString(
                 d.falling.pick(R.string.headline_next_rain, R.string.headline_next_snow, R.string.headline_next_mixed),
-                if (d.daysAhead == 1) {
-                    context.getString(R.string.headline_next_tomorrow)
-                } else {
-                    d.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-                }
+                whenNext(context, d, locale)
             )
             is Headline.Calm.Dry.Days ->
                 context.resources.getQuantityString(R.plurals.headline_dry_days, d.days, d.days)

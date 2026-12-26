@@ -2972,9 +2972,16 @@ or a storm that may, comes before a sky told by its parts; what is the night's a
 sky («Pioggia nella notte, poi coperto»); and the morning's frost is said with the morning's sky,
 and left to the fog's name under a «nebbia gelata».
 So that day reads «Possibile pioviggine che gela nella notte, nebbia con gelo al mattino, nuvoloso
-nel pomeriggio, quasi sereno in serata».
+nel pomeriggio».
 **The row's icon is the day from six on** (committente, the same day; STATES §6): the night, a storm's
-too, is the sentence's to say, and the chance of rain stays on the closed row. **A danger is said of its
+too, is the sentence's to say. The chance beside it is of the same hours, and today's row draws the
+icon's night once only dark hours are left, on the widgets too.
+**What the icon draws comes first** (committente, the same day): under an icon that falls, «Pioggia in
+serata, prima quasi sereno», «Pioggia nel pomeriggio, prima sereno, poi coperto», «Pioggia, per il resto
+coperto» with no when; the sky is said of the parts nothing falls in, and «prima» and «poi» keep the
+order of the day the clauses have lost. Under an icon that is a sky the sky opens, as before: the
+examples above without a rain in their icon stand. **Three clauses at the most**, and the sky gives way.
+A storm is a possibility here as in the hero, «Possibile temporale nel pomeriggio, per il resto sereno». **A danger is said of its
 own parts of the day and no other**: «Neve fitta nella notte, pioggia e neve dal mattino al
 pomeriggio», where past two clauses the heaviest word took the whole day.
 
@@ -4910,13 +4917,13 @@ notification to remove. What changed is **when** they speak:
   snow keep their code alone (dangerous in small amounts), and so does an hour whose chance
   the model does not serve.
 - **The heat is a hazard of the app's own** (14.6, 27 Oct 2026): no code says it, the
-  feels-like the rows carry does. The Today sentence takes a perceived 32 °C (DWD's first
-  level of heat warning) after the umbrella and before the frost — ahead of it the day's peak
+  feels-like the rows carry does. The Today sentence takes a perceived 35 °C, the notification's bar
+  (since 26 dic 2026, committente; 32, DWD's first level, until then: it was the sentence of more than
+  half the summer's mornings in Italy), after every danger, the fog and the frost — ahead of it the day's peak
   and its hour, «Caldo: percepiti 41° verso le 13:00»; in it, when it lets up, «Caldo fino alle
   23:00», with the peak while it is still to come — and tomorrow's heat as its last rung. The
   notification «Caldo intenso» takes a perceived 35 °C for two of the next twelve hours,
-  between DWD's two levels (32 and 38): the page may say a hot afternoon, only a dangerous one
-  rings. Once per hot day and place, on the severe-weather switch and a channel of its own, with
+  between DWD's two levels (32 and 38). Once per hot day and place, on the severe-weather switch and a channel of its own, with
   the morning summary's picture (the rest of today's temperature over its light, the heat's own
   shape), then its hours with what to do in them — water and shade through the middle of the
   day; from 38, out only in the morning and the evening — the thermometer's own range, now,

@@ -112,6 +112,13 @@ object WeatherText {
      * within an hour 16 (docs/STATES.md §11), and a certainty right one time in three teaches the
      * reader not to believe the next. Never silent, because a trace of it is enough to fall on;
      * and the hour's own cell keeps the plain word, as its icon does.
+     *
+     * **And the thunderstorm, for the same reason** (26 dic 2026, the committente, after the review of
+     * the icon and the sentences): «Possibile temporale verso le 16:00». On the archives a storm ahead
+     * said by its hour was heard at the airport within an hour either side 161 times in 370 (44%),
+     * under the ice's 47%, at any distance from now, and in its part of the day 48%. «Temporali
+     * possibili», the storm over a dry hour, says it already. Heavy rain and heavy snow keep their
+     * plain word: something fell within an hour of all 23 heavy rains said ahead.
      */
     fun severeAhead(
         context: Context,
@@ -120,12 +127,23 @@ object WeatherText {
         brief: Boolean = false
     ): String {
         val name = context.getString(severe(bucket, word))
-        return if (bucket == AlertEngine.SevereBucket.ICE) possibleIce(context, name, brief) else name
+        return when (bucket) {
+            AlertEngine.SevereBucket.ICE -> possible(context, name, brief)
+            AlertEngine.SevereBucket.THUNDER ->
+                when {
+                    word == ConditionWord.THUNDERSTORM_POSSIBLE -> name
+                    // The cards' English lost the hour behind «Strong thunderstorm possible».
+                    brief && word == ConditionWord.THUNDERSTORM_STRONG -> context.getString(R.string.storm_strong_brief)
+                    else -> possible(context, name)
+                }
+            else -> name
+        }
     }
 
-    /** «Possibile pioggia che gela», of the [name] a freezing hour goes by; «Forse pioggia che
-     * gela» on the cards ([brief]), whose three lines the longer word pushed the hour out of. */
-    internal fun possibleIce(context: Context, name: String, brief: Boolean = false): String {
+    /** «Possibile pioggia che gela», «Possibile temporale», of the [name] a dangerous hour goes by;
+     * «Forse pioggia che gela» on the cards ([brief]), whose three lines the longer word pushed the
+     * hour out of. */
+    internal fun possible(context: Context, name: String, brief: Boolean = false): String {
         val locale = Locale.getDefault()
         return context.getString(
             if (brief) R.string.freezing_possible_brief else R.string.freezing_possible,

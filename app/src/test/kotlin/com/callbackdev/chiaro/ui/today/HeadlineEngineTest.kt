@@ -1000,11 +1000,14 @@ class HeadlineEngineTest {
         assertNull((HeadlineEngine.headline(gustyNow, now) as Headline.Wind).at)
         // Rows without wind (a cache from before) are not calm rows: nothing is said.
         assertNull(HeadlineEngine.headline(calmNow, now))
-        // Tomorrow's gale is not today's sentence.
+        // Tomorrow's gale is tomorrow's danger (26 dic 2026), by its part of the day.
         val tomorrow = calmNow.copy(
             hourly = calmNow.hourly.mapIndexed { i, h -> h.copy(gustKph = if (i == 20) 90.0 else 20.0) }
         )
-        assertNull(HeadlineEngine.headline(tomorrow, now))
+        val gale = HeadlineEngine.headline(tomorrow, now) as Headline.DangerAhead
+        assertEquals(AlertEngine.SevereBucket.WIND, gale.bucket)
+        assertEquals(listOf(DayPart.MORNING), gale.parts)
+        assertEquals(90.0, gale.gustKph!!, 0.001)
     }
 
     @Test
@@ -1570,11 +1573,11 @@ class HeadlineEngineTest {
 
     @Test
     fun `heat under way says when it lets up, and the peak only while it is still to come`() {
-        // 10:00, feels like 36.9: over the bar until 23:00 (31.8), the peak at 13:00 ahead.
+        // 10:00, feels like 36.9: over the bar (35 °C since 26 dic 2026) until 20:00, the peak at 13:00 ahead.
         val ten = LocalDateTime.of(2026, 7, 30, 10, 0)
         val heat = HeadlineEngine.headline(rome(ten), ten) as Headline.Heat
         assertEquals(true, heat.ongoing)
-        assertEquals(LocalDateTime.of(2026, 7, 30, 23, 0), heat.until)
+        assertEquals(LocalDateTime.of(2026, 7, 30, 20, 0), heat.until)
         assertEquals(41.3, heat.peakC!!, 0.001)
         assertEquals(LocalDateTime.of(2026, 7, 30, 13, 0), heat.peakAt)
         // 15:00, feels like 37.7, every hour ahead cooler: no peak clause, the hour it lets up.
@@ -1582,28 +1585,139 @@ class HeadlineEngineTest {
         val later = HeadlineEngine.headline(rome(three), three) as Headline.Heat
         assertEquals(true, later.ongoing)
         assertNull(later.peakAt)
-        assertEquals(LocalDateTime.of(2026, 7, 30, 23, 0), later.until)
+        assertEquals(LocalDateTime.of(2026, 7, 30, 20, 0), later.until)
     }
 
     @Test
     fun `heat that does not let up within the day says so`() {
         // A night that does not cool: every hour of the next day over the bar.
         val ten = LocalDateTime.of(2026, 7, 30, 10, 0)
-        val heat = HeadlineEngine.headline(rome(ten) { 34.0 }, ten) as Headline.Heat
+        val heat = HeadlineEngine.headline(rome(ten) { 36.0 }, ten) as Headline.Heat
         assertEquals(true, heat.ongoing)
         assertNull(heat.until)
         assertNull(heat.peakAt)
     }
 
     @Test
-    fun `the ladder - the umbrella over the heat, the heat over the fog and the wind`() {
+    fun `the ladder - the umbrella and the fog over the heat, the heat over the wind`() {
         val report = rome(romeMorning)
         val wet = report.copy(hourly = report.hourly.mapIndexed { i, h -> if (i == 2) h.copy(precipChancePct = 80, condition = rain) else h })
         assertTrue(HeadlineEngine.headline(wet, romeMorning) is Headline.WetSoon)
         val foggy = report.copy(hourly = report.hourly.mapIndexed { i, h -> if (i == 2) h.copy(condition = fog) else h })
-        assertTrue(HeadlineEngine.headline(foggy, romeMorning) is Headline.Heat)
+        assertTrue(HeadlineEngine.headline(foggy, romeMorning) is Headline.Fog)
         val gusty = report.copy(current = report.current.copy(wind = Wind(speedKph = 25.0, degree = 310, gustKph = 65.0)))
         assertTrue(HeadlineEngine.headline(gusty, romeMorning) is Headline.Heat)
+    }
+
+    /** 26 dic 2026: the notification's bar, and no danger waits behind the heat. */
+    @Test
+    fun `under 35 the heat says nothing, and a storm tomorrow comes before it`() {
+        assertNull(HeadlineEngine.headline(rome(romeMorning) { 34.0 }, romeMorning))
+        val five = romeMorning.withHour(17)
+        assertTrue(HeadlineEngine.headline(rome(five), five) is Headline.Heat)
+        val stormy = rome(five).let { r ->
+            r.copy(hourly = r.hourly.map { if (it.time.dayOfMonth == 31 && it.time.hour in 15..16) it.copy(condition = storm) else it })
+        }
+        val danger = HeadlineEngine.headline(stormy, five) as Headline.DangerAhead
+        assertEquals(listOf(DayPart.AFTERNOON), danger.parts)
+        assertTrue(danger.tomorrow)
+        // In the morning the day is the day's: tomorrow waits for its peak.
+        assertTrue(HeadlineEngine.headline(stormy.copy(hourly = rome(romeMorning).hourly.map {
+            if (it.time.dayOfMonth == 31 && it.time.hour == 15) it.copy(condition = storm) else it
+        }), romeMorning) is Headline.Heat)
+    }
+
+    // ------------------------------------------------ the danger past twelve hours (26 dic 2026)
+
+    /** [quiet] hours from [now], 14:00, with [codes] at their distance in hours. */
+    private fun withDanger(vararg codes: Pair<Int, Hour>, start: LocalDateTime = now) =
+        report(quiet().toMutableList().also { hours -> codes.forEach { (i, hour) -> hours[i] = hour } }, start = start)
+
+    @Test
+    fun `tomorrow's danger is said as itself, not as an umbrella`() {
+        // 26 hours on: 16:00 tomorrow, at 90%, which was «Domani ombrello nel pomeriggio».
+        val headline = HeadlineEngine.headline(withDanger(26 to (storm at 90)), now) as Headline.DangerAhead
+        assertEquals(AlertEngine.SevereBucket.THUNDER, headline.bucket)
+        assertEquals(ConditionWord.THUNDERSTORM, headline.word)
+        assertEquals(listOf(DayPart.AFTERNOON), headline.parts)
+        // The heaviest from six on, with its own parts; the night's only when the day has none.
+        val heavier = withDanger(14 to (WeatherCondition(65) at 80), 20 to (WeatherCondition(65) at 80), 29 to (storm at 30))
+        assertEquals(listOf(DayPart.EVENING), (HeadlineEngine.headline(heavier, now) as Headline.DangerAhead).parts)
+        val night = HeadlineEngine.headline(withDanger(14 to (storm at 30)), now) as Headline.DangerAhead
+        assertTrue(night.tonight)
+    }
+
+    @Test
+    fun `tomorrow's danger comes after tonight's fog and before tonight's frost`() {
+        val foggy = withDanger(4 to (fog at 10), 26 to (storm at 90))
+        assertTrue(HeadlineEngine.headline(foggy, now) is Headline.Fog)
+        val frosty = withDanger(14 to Hour(clear, 10, tempC = -2.0), 26 to (WeatherCondition(75) at 90))
+        assertEquals(AlertEngine.SevereBucket.SNOW, (HeadlineEngine.headline(frosty, now) as Headline.DangerAhead).bucket)
+    }
+
+    @Test
+    fun `an evening storm read at breakfast is said by its part, over its own umbrella`() {
+        val seven = now.withHour(7)
+        // 21:00, fourteen hours on: past the severe step, and wet at 90%.
+        val report = withDanger(14 to (storm at 90), start = seven)
+        assertEquals(
+            Headline.DangerAhead(AlertEngine.SevereBucket.THUNDER, ConditionWord.THUNDERSTORM, listOf(DayPart.EVENING), tomorrow = false),
+            HeadlineEngine.headline(report, seven)
+        )
+        // An umbrella before it keeps the line.
+        assertTrue(HeadlineEngine.headline(withDanger(3 to (rain at 90), 14 to (storm at 90), start = seven), seven) is Headline.WetSoon)
+    }
+
+    @Test
+    fun `the next rain knows a storm day, a dry storm's too`() {
+        fun next(code: Int): Headline.Calm.Dry.Until {
+            val r = report(quiet())
+            val days = (0..2).map { r.daily.first().copy(date = now.toLocalDate().plusDays(it.toLong()), condition = if (it == 2) WeatherCondition(code) else clear) }
+            return HeadlineEngine.calm(r.copy(daily = days), now)!!.dry as Headline.Calm.Dry.Until
+        }
+        assertTrue(next(95).storm)
+        assertTrue(next(WmoCode.THUNDERSTORM_POSSIBLE.code).storm)
+        assertFalse(next(63).storm)
+    }
+
+    // ------------------------------------------------ a rain that comes back (26 dic 2026)
+
+    @Test
+    fun `a rain that stops and comes back today says its pause`() {
+        val eight = now.withHour(8)
+        val hours = List(2) { rain at 90 } + List(5) { clear at 10 } + List(3) { rain at 80 } + List(20) { clear at 10 }
+        val headline = HeadlineEngine.headline(report(hours, start = eight), eight) as Headline.WetNow
+        assertEquals(eight.withHour(10), headline.stopsAt)
+        assertEquals(eight.withHour(15), headline.returnsAt)
+        assertEquals(Headline.Falling.RAIN, headline.returnsAs)
+        // Under the umbrella's bar it is not said to come back.
+        val weak = List(2) { rain at 90 } + List(5) { clear at 10 } + List(3) { rain at 40 } + List(20) { clear at 10 }
+        assertNull((HeadlineEngine.headline(report(weak, start = eight), eight) as Headline.WetNow).returnsAt)
+    }
+
+    @Test
+    fun `one dry hour is no pause, and tomorrow's rain no return`() {
+        val dip = listOf(rain at 90, rain at 90, clear at 40, rain at 80, rain at 80) + quiet(20)
+        val headline = HeadlineEngine.headline(report(dip), now) as Headline.WetNow
+        assertEquals(now.plusHours(5), headline.stopsAt)
+        assertNull(headline.returnsAt)
+        // 14:00, a stop at 16:00 and rain from 01:00: the night's, not the end of a pause.
+        val dawn = List(2) { rain at 90 } + List(9) { clear at 10 } + List(3) { rain at 90 } + quiet(12)
+        assertNull((HeadlineEngine.headline(report(dawn), now) as Headline.WetNow).returnsAt)
+    }
+
+    @Test
+    fun `the umbrella says when it is needed again`() {
+        val eight = now.withHour(8)
+        val hours = listOf(clear at 10, rain at 80, clear at 10, clear at 10, clear at 10, rain at 80) + List(20) { clear at 10 }
+        val headline = HeadlineEngine.headline(report(hours, start = eight), eight) as Headline.WetSoon
+        assertEquals(eight.withHour(9), headline.at)
+        assertEquals(eight.withHour(13), headline.returnsAt)
+        // Snow in its place is the change to say.
+        val turning = listOf(clear at 10, rain at 80, clear at 10, clear at 10, clear at 10, snow at 80) + List(20) { clear at 10 }
+        val snowy = HeadlineEngine.headline(report(turning, start = eight), eight) as Headline.WetSoon
+        assertEquals(Headline.Falling.SNOW, snowy.turnsTo)
+        assertEquals(eight.withHour(13), snowy.turnsAt)
     }
 
     @Test
