@@ -91,8 +91,8 @@ object ChiaroIcons {
         // sky falls from that same one cloud (the icon review of 13 ott 2026).
         WmoCode.OVERCAST -> R.drawable.ch_overcast
         WmoCode.FOG, WmoCode.RIME_FOG -> if (night) R.drawable.ch_fog_night else R.drawable.ch_fog_day
-        // A day of the week that is mostly open (26 dic 2026) draws its rain as the showers do, with the
-        // sun behind the cloud; the word stays the rain's.
+        // A day of the week that is mostly open (26 dic 2026) draws its rain, and its snow, as the showers do,
+        // with the sun behind the cloud; the word stays the rain's.
         WmoCode.DRIZZLE_LIGHT, WmoCode.DRIZZLE_MODERATE, WmoCode.DRIZZLE_DENSE ->
             if (open) R.drawable.ch_showers_day else R.drawable.ch_drizzle
         // Likely rain is a possibility, never drawn as a downpour, and not as a drizzle that
@@ -109,7 +109,7 @@ object ChiaroIcons {
         WmoCode.RAIN_SLIGHT, WmoCode.RAIN_MODERATE, WmoCode.RAIN_HEAVY ->
             if (open) R.drawable.ch_showers_day else R.drawable.ch_rain
         WmoCode.SNOW_SLIGHT, WmoCode.SNOW_MODERATE, WmoCode.SNOW_HEAVY, WmoCode.SNOW_GRAINS ->
-            R.drawable.ch_snow
+            if (open) R.drawable.ch_snow_showers_day else R.drawable.ch_snow
         // Likely snow: its word says «probabile», and so does its drawing (Fase 14.13).
         WmoCode.SNOW_LIKELY -> R.drawable.ch_snow_possible
         WmoCode.SHOWERS_SLIGHT, WmoCode.SHOWERS_MODERATE ->
@@ -137,7 +137,7 @@ object ChiaroIcons {
     /**
      * The icon for a WMO code. [night] picks the nocturnal variant where one exists — a
      * clear night is not a sunny day, and that is the only place in the mapping where
-     * the distinction changes anything. [open] is a day's, never an hour's: the rain or the storm of a day mostly
+     * the distinction changes anything. [open] is a day's, never an hour's: the rain, the snow or the storm of a day mostly
      * open ([com.callbackdev.chiaro.domain.RestOfDay.open]).
      */
     @DrawableRes

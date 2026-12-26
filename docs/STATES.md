@@ -866,7 +866,7 @@ take:
 - **A thunderstorm that rains** takes the storm cloud with the lightning between two drops;
   «Temporali possibili» keeps the lightning without drops. **On a day that is mostly open** (26 Dec 2026,
   `RestOfDay.open`: half of its hours of light from six on neither closed, foggy nor wet) both take the sun
-  behind the cloud, **and so do rain and drizzle**, which take the showers' drawing and keep their word, in the week and on the widgets' days: the drawing says the day, the state does not
+  behind the cloud, **and so do rain and drizzle**, which take the showers' drawing and keep their word, **and snow**, which takes the snow showers', in the week and on the widgets' days: the drawing says the day, the state does not
   change, and an hour's storm keeps its closed cloud.
 - **Rain possible** takes the rain's cloud with one drop fewer and the two left lighter;
   **snow possible** the snow's cloud with one flake fewer, lighter (same step and date): a

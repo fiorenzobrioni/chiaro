@@ -1778,7 +1778,7 @@ sezione sopra.
   suonava con le parole giuste: quelle parole e la loro chiave escono. L'ombrello dello stesso mezzo giorno suona come prima.
 - **La pioggia di un giorno per lo più aperto ha il sole dietro la nuvola**: il disegno dei rovesci, che c'era, sulla riga e sui
   widget (83 giorni su 434 di pioggia o pioviggine). La parola resta quella della pioggia, e l'ora resta a cielo chiuso.
-- **Lasciata com'è la neve**: 5 giorni su 53.
+- **Anche la neve** (committente, lo stesso giorno, «sistema anche la neve»): il disegno dei rovesci di neve, 5 giorni su 53.
 
-**Verificato**: test aggiornati sulla notifica e sui disegni; le immagini del README rifatte e uguali; i test delle parti toccate e il lint.
+**Verificato**: test aggiornati sulla notifica e sui disegni; le immagini del README rifatte e uguali; la suite intera e il lint.
 Nessuna richiesta in più: 9.1 chiamate a fetch.
