@@ -1566,3 +1566,23 @@ diversi alla stessa ora.
 **Verificato**: due test nuovi (la notifica e la pagina danno lo stesso nome a ogni codice di «Maltempo»; le
 parole della frase), le frasi più lunghe in due righe sul widget 4×1; la suite intera e il lint. Nessuna
 richiesta in più: 9.1 chiamate a fetch.
+
+## Il backup detto nella riga della privacy, e solo cifrato (committente, 26 dic 2026)
+
+**La richiesta**: se portare qui il backup di Android fatto in Saldo, e controllare il testo della privacy di ogni
+app. Il backup c'era già dal 21 set 2026 (archivio 04, «Il backup diventa una decisione, e la riga della privacy
+dice quel che succede»).
+
+- **Quel che non era vero**: «Luoghi, avvisi e impostazioni restano sul telefono». Con il backup acceso una copia
+  è nell'account Google, e nessuna schermata lo diceva. **Cambia** la decisione dell'archivio 04 di tenere il backup
+  fuori dalla nota: rimandava alla guida, che non ne parla. La riga chiusa ora dice chi tiene i dati, quella aperta
+  finisce sul backup.
+- **Solo cifrato** (`disableIfNoEncryptionCapabilities`): senza blocco schermo Android non ha con che cifrare, e la
+  copia nel cloud non si fa. Il passaggio diretto da telefono a telefono non cambia.
+- **Le ricerche recenti restano fuori** (`search_history`), dal cloud e dal passaggio diretto: non sono un luogo
+  tenuto né una scelta, e su un telefono nuovo non servono.
+- **Il resto del testo** è stato riletto contro il codice, ed è giusto: gli indirizzi chiamati sono quelli detti, e la
+  posizione che va a Open-Meteo è arrotondata a due decimali.
+
+**Verificato**: `BackupRulesTest`, che tiene le regole a quel che il testo promette, e la riga aperta guardata in
+italiano a 360 dp. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: un backup su un telefono.

@@ -64,6 +64,9 @@ sections are a normal size and live here alone.
   the gusts «is» in English.
 - **A moonlit night no longer contradicts itself** on the Sky, where one line called the sky dark for
   hours and the next said it never was.
+- **Settings say what Android's backup keeps.** The privacy row said that your places, alerts and
+  settings stay on the phone; with Android's backup on, a copy of them is in your Google account. The
+  copy is now made only when a screen lock can encrypt it, and your recent searches are left out.
 
 ### Changed
 

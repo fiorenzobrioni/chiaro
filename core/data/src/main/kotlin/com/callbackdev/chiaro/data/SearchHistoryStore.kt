@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 
+/** Named in the backup rules (`data_extraction_rules.xml`), which leave it out: rename both. */
 private val Context.searchHistoryDataStore by preferencesDataStore(name = "search_history")
 
 /**
