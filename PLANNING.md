@@ -1606,7 +1606,7 @@ tenuto. Poi: «Sì, procedi con tutte le modifiche proposte».
 - **La notte per prima** nella frase del giorno aperto: «quasi sereno in serata, pioviggine gelata nella notte, gelo
   al mattino» parlava delle 00 e delle 01 di quel giorno e si leggeva come la notte dopo. **Cambia** l'ordine del 31
   ott 2026 (archivio 10, «La frase del giorno aperto») e il gelo «ultima parte» della 19.3 (archivio 18): il gelo del
-  mattino aveva lo stesso difetto e sta con il cielo del mattino.
+  mattino aveva lo stesso difetto e sta con il cielo del mattino; sotto una «nebbia gelata» non si dice, lo dice il nome.
 
 Nessuna misura nuova: quella del codice c'era. **Verificato**: test nuovi sulle frasi nelle due lingue, le righe sulla card 4×1, le
 due pagine guardate in italiano a 360 dp, le immagini del README rifatte e uguali; la suite intera e il lint. Nessuna

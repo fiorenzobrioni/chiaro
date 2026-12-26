@@ -2969,7 +2969,8 @@ the row to say it of draws no sentence rather than one that contradicts the icon
 one before its morning: said after the evening, «quasi sereno in serata, pioviggine gelata nella
 notte, gelo al mattino» was read as the night and the morning after. What falls from the night on,
 or a storm that may, comes before a sky told by its parts; what is the night's alone, before any
-sky («Pioggia nella notte, poi coperto»); and the morning's frost is said with the morning's sky.
+sky («Pioggia nella notte, poi coperto»); and the morning's frost is said with the morning's sky,
+and left to the fog's name under a «nebbia gelata».
 **The fog before sunrise is a possibility** (committente, the same day): on a morning whose word is
 another sky, two foggy hours or more of 6, 7 and 8 with the sun still down open the sky's clauses,
 «Possibile nebbia al primo mattino, poi sereno al mattino, coperto dal pomeriggio»; possible because

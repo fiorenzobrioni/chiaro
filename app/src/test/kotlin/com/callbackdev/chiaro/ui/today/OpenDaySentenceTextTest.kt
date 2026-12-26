@@ -97,6 +97,20 @@ class OpenDaySentenceTextTest {
         assertEquals("Brina al mattino, sereno fino al pomeriggio, coperto in serata", text(Sentence(later, emptyList(), frost = true)))
     }
 
+    /** The same Sunday, two hours later: «nebbia gelata con gelo al mattino» would say it twice. */
+    @Test
+    fun `a freezing fog of the morning says the frost`() {
+        val sky = listOf(
+            Sky(WmoCode.RIME_FOG.code, listOf(DayPart.MORNING)),
+            Sky(WmoCode.PARTLY_CLOUDY.code, listOf(DayPart.AFTERNOON)),
+            Sky(WmoCode.FOG.code, listOf(DayPart.EVENING))
+        )
+        assertEquals(
+            "Possibile pioviggine che gela nella notte, nebbia gelata al mattino, nuvoloso nel pomeriggio, nebbia in serata",
+            text(Sentence(sky, listOf(ice), frost = true, freeze = true))
+        )
+    }
+
     /** 26 dic 2026: fog from six to eight, gone when the sun is up. */
     @Test
     fun `the early morning's fog, then the sky`() {

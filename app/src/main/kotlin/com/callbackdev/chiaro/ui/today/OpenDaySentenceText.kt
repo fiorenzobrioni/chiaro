@@ -63,7 +63,8 @@ object OpenDaySentenceText {
      * until then the last clause): «brina al mattino», «gelo al mattino» when the night's air
      * freezes too. Inside the clause of a sky that is the morning's alone, «nebbia con gelo al
      * mattino»; before one that goes past the morning, as the first of the pair returned; right
-     * after a sky that holds all day.
+     * after a sky that holds all day. Unsaid under a freezing fog of the morning, whose name says
+     * it, as on the hero.
      */
     private fun skyWithFrost(
         context: Context,
@@ -73,6 +74,7 @@ object OpenDaySentenceText {
         if (!sentence.frost) return null to sky
         val frost = context.getString(if (sentence.freeze) R.string.open_day_freeze else R.string.open_day_frost)
         val first = sentence.sky.getOrNull(sentence.skip)
+        if (first?.code == WmoCode.RIME_FOG.code && DayPart.MORNING in first.parts) return null to sky
         return when {
             sentence.sky.size < 2 || first == null -> null to sky + frost
             first.parts == listOf(DayPart.MORNING) ->
