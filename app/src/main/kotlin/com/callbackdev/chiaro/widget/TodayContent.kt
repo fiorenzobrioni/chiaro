@@ -211,7 +211,7 @@ private fun DaysRow(
                 Image(
                     provider = ImageProvider(
                         ChiaroIcons.conditionRes(
-                            forecast.condition.wmoCode, false, palette.darkGround
+                            day.icon.wmoCode, false, palette.darkGround
                         )
                     ),
                     contentDescription = null,

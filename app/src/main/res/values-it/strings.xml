@@ -410,8 +410,6 @@
     <string name="day_sentence_all_day">tutto il giorno</string>
     <string name="day_sentence_and">%1$s e %2$s</string>
     <!-- Il cielo dopo quel che cade solo nella notte: «Pioggia nella notte, poi coperto» (26 dic 2026). -->
-    <!-- La nebbia prima dell'alba in un mattino che poi si apre (26 dic 2026): vera una volta su due, quindi possibile. -->
-    <string name="day_sentence_early_fog">possibile %1$s al primo mattino</string>
     <string name="day_sentence_then">poi %1$s</string>
     <!-- Il cielo del solo mattino e il suo gelo: «nebbia con gelo al mattino» (26 dic 2026). -->
     <string name="day_sentence_with">%1$s con %2$s</string>

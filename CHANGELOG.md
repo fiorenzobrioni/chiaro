@@ -67,13 +67,13 @@ sections are a normal size and live here alone.
 - **Settings say what Android's backup keeps.** The privacy row said that your places, alerts and
   settings stay on the phone; with Android's backup on, a copy of them is in your Google account. The
   copy is now made only when a screen lock can encrypt it, and your recent searches are left out.
-- **One hour of freezing rain no longer paints the whole day.** Expected at midnight for an hour, it was the
-  icon of a day of fog and cloud. It now takes two hours; the hour, the sentence and the notification
-  still say it, and the day's millimetres no longer call it «nothing serious».
+- **The week's icons are the day's, not the small hours'.** A shower, a storm or an hour of freezing rain
+  before six in the morning was the icon of the whole day. The icon now reads from six to midnight, and the day's
+  sentence opens with its night.
+- **A danger is said when it is due.** One hour of heavy snow or of a storm could read «all day» in the sentence of
+  a day of the week.
 - **A day of the week tells its night first.** The rain of the small hours was said after the evening, with
   the morning's frost, and read as the night after.
-- **The fog of the early morning is no longer left out.** In winter a day could read «clear in the morning»
-  over fog from six to eight. It now says «fog possible in the early morning, then clear».
 
 ### Changed
 

@@ -10,6 +10,7 @@ import com.callbackdev.chiaro.domain.WeatherNow
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.DailyForecast
 import com.callbackdev.chiaro.domain.model.HourlyForecast
+import com.callbackdev.chiaro.domain.model.WeatherCondition
 import com.callbackdev.chiaro.domain.model.WeatherReport
 import com.callbackdev.chiaro.domain.placeZone
 import com.callbackdev.chiaro.domain.rules.NotificationRule
@@ -275,7 +276,10 @@ data class WeekDay(
      * that said «Gelo: ghiaccio sui vetri»: in the rest of the app «brina» is the ground's frost
      * under an air over zero, and «gelo» the air's.
      */
-    val freeze: Boolean = false
+    val freeze: Boolean = false,
+    /** What the row draws, and names to a screen reader: the day from six on (26 dic 2026,
+     * [com.callbackdev.chiaro.domain.RestOfDay.icon]). [forecast]'s own state keeps the night. */
+    val icon: WeatherCondition = forecast.condition
 )
 
 /**
@@ -875,16 +879,17 @@ object TodayStateBuilder {
             .map { stripHour(it, zone, coords) }
         // The night that ends on tomorrow's morning, the only one a row says (19.3).
         val frostNight = if (day.date == local.toLocalDate().plusDays(1)) MorningFrost.night(report.hourly, day.date) else null
+        val night = hours.associate { it.hour.at to it.night }
+        // Today's row is the rest of the day (23 nov 2026, [RestOfDay]): its icon, chance
+        // and facts from the hours still ahead, which are the ones its ribbon draws. The
+        // report's hours start at the one now is in, so [hours] already are those.
+        val forecast = if (day.date == local.toLocalDate()) {
+            RestOfDay.of(day, hours.map { it.hour }) { night[it.at] != true }
+        } else {
+            day
+        }
         WeekDay(
-            // Today's row is the rest of the day (23 nov 2026, [RestOfDay]): its icon, chance
-            // and facts from the hours still ahead, which are the ones its ribbon draws. The
-            // report's hours start at the one now is in, so [hours] already are those.
-            forecast = if (day.date == local.toLocalDate()) {
-                val night = hours.associate { it.hour.at to it.night }
-                RestOfDay.of(day, hours.map { it.hour }) { night[it.at] != true }
-            } else {
-                day
-            },
+            forecast = forecast,
             phases = DaylightPhases.phases(
                 AstronomyEngine.solarDay(day.date, zone, coords), zone
             ),
@@ -893,7 +898,9 @@ object TodayStateBuilder {
             storm = if (day.date == local.toLocalDate()) PossibleStorm.ahead(day, report.hourly, local)
             else day.possibleStorm.orEmpty(),
             frost = frostNight != null,
-            freeze = frostNight?.airFreezes == true
+            freeze = frostNight?.airFreezes == true,
+            icon = RestOfDay.icon(hours.map { it.hour }) { night[it.at] != true }
+                ?.let(::WeatherCondition) ?: forecast.condition
         )
     }
 }

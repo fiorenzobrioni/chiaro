@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.ui.today
 
+import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.ConditionWord
 import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.WeatherStateEngine
@@ -38,12 +39,6 @@ import com.callbackdev.chiaro.domain.model.HourlyForecast
  *   «brina al mattino», on tomorrow's row only, where the rule is measured
  *   ([WeekDay.frost]); «gelo al mattino» when the night's air freezes too (12 dic 2026,
  *   [WeekDay.freeze]), the word the hero and the evening summary use for that night.
- * - **The fog before sunrise is a possibility of the early morning** (committente, 26 dic 2026):
- *   the hours of light vote for the morning's sky, so in winter a fog from six to eight was
- *   «Sereno al mattino» at the hour people drive. Two foggy hours or more of 6, 7 and 8 with the
- *   sun still down, on a morning whose word is not the fog, are «possibile nebbia al primo
- *   mattino» ([Sentence.earlyFog]); up to the third day, as what falls. Possible, because the
- *   airports saw it one time in two (STATES §11), where «Nebbia al mattino» holds at 62%.
  * - **Not a closed row**: the caller's to keep (TodayWeek). **Today's row says it too** since
  *   7 dic 2026 (committente; PLANNING, «La frase sulla riga di oggi e la riga della sera
  *   dell'hero»), changing rule 4 of 31 ott 2026: on the hours still ahead and the rest of the
@@ -68,13 +63,6 @@ object OpenDaySentence {
     /** Past this many clauses, what falls is one clause in the day's heaviest word: a sentence
      * never turns into a list. */
     private const val MAX_CLAUSES = 2
-
-    /** The early morning: the hours of the morning before this one ([earlyFog]). */
-    private const val EARLY_UNTIL_HOUR = 9
-
-    /** The foggy hours before sunrise that make the early morning's fog: from one on it is
-     * right 40% of the time (STATES §11). */
-    private const val EARLY_FOG_HOURS = 2
 
     /** One stretch of sky: [code]'s word over consecutive [parts] ([DayPart], on the place's
      * clock: the day's possible storm cuts the day in the same places). */
@@ -139,15 +127,12 @@ object OpenDaySentence {
         val nowCode: Int? = null,
         val sayNow: Boolean = false,
         /** The night's air freezes too (12 dic 2026): «gelo al mattino» for [frost]'s «brina». */
-        val freeze: Boolean = false,
-        /** The code of the fog that may stand before sunrise on a morning of another sky (26 dic
-         * 2026), «possibile nebbia al primo mattino»; null for none. */
-        val earlyFog: Int? = null
+        val freeze: Boolean = false
     )
 
     /** The sentence of a row of the week, as its open segment prints it. */
     fun of(row: WeekDay, timed: Boolean): Sentence? =
-        of(row.forecast.condition.wmoCode, row.hours, timed, row.storm, row.frost, row.freeze)
+        of(row.forecast.condition.wmoCode, row.hours, timed, row.storm, row.frost, row.freeze, row.icon.wmoCode)
 
     /**
      * The rest of today as the hero says it on a quiet morning (committente, 9 dic 2026;
@@ -173,8 +158,7 @@ object OpenDaySentence {
         var skip = if (sentence.sky.firstOrNull()?.parts?.contains(part) == true) 1 else 0
         while (skip < sentence.sky.size && ConditionWord.of(sentence.sky[skip].code) == word) skip++
         if (skip == sentence.sky.size && sentence.falls.isEmpty() && sentence.storm == null) return null
-        // The early morning's fog is the hero's own word or the ladder's rung, never the turn's.
-        return sentence.copy(skip = skip, nowCode = nowCode, earlyFog = null)
+        return sentence.copy(skip = skip, nowCode = nowCode)
     }
 
     /**
@@ -194,30 +178,40 @@ object OpenDaySentence {
         timed: Boolean = true,
         storm: List<DayPart> = emptyList(),
         frost: Boolean = false,
-        freeze: Boolean = false
+        freeze: Boolean = false,
+        /** What the row draws ([WeekDay.icon]): the sky it names, where it is one, is the sentence's
+         * when that holds all day. The falls are the whole day's, its night's too. */
+        icon: Int = dayCode
     ): Sentence? {
         if (day.isEmpty()) return null
         val hours = day.map { it.hour }
-        val label = WmoCode.of(dayCode)
-        val labelFalls = label != null && (label.isPrecipitation || label.hazard != null)
+        fun falls(code: Int) = WmoCode.of(code)?.let { it.isPrecipitation || it.hazard != null } == true
+        // The day's state or its drawing: the two are read on hours that part by one at midnight.
+        val drawnFalls = falls(icon)
+        val labelFalls = drawnFalls || falls(dayCode)
 
         val wetHours = hours.filter { WmoCode.isPrecipitation(it.condition.wmoCode) }
-        val wet = inParts(wetHours, wet = labelFalls, scattered = runs(wetHours) >= SCATTERED_RUNS, timed)
+        val broken = runs(wetHours) >= SCATTERED_RUNS
+        val wet = inParts(wetHours, wet = labelFalls, broken = broken, timed)
+        val stormParts = wetHours.filter { danger(it)?.hazard == AlertEngine.SevereBucket.THUNDER }.map { DayPart.of(it.time) }
         val possible = hours.filter { WmoCode.of(it.condition.wmoCode)?.let { w -> w.likely || w == WmoCode.THUNDERSTORM_POSSIBLE } == true }
             // A possibility of rain beside rain that falls is the same rain said twice; a
-            // possible thunderstorm is a hazard of its own and is always said.
-            .filter { wet.isEmpty() || it.condition.wmoCode == WmoCode.THUNDERSTORM_POSSIBLE.code }
-        val falls = wet + inParts(possible, wet = null, scattered = false, timed)
-        if (labelFalls && falls.isEmpty()) return null
+            // possible thunderstorm is a hazard of its own, said unless the same part of the day
+            // has a storm (26 dic 2026: «temporale in serata, temporali possibili in serata»).
+            .filter {
+                if (it.condition.wmoCode == WmoCode.THUNDERSTORM_POSSIBLE.code) DayPart.of(it.time) !in stormParts
+                else wet.isEmpty()
+            }
+        val falls = wet + inParts(possible, wet = null, broken = false, timed)
+        if (falls.isEmpty() && drawnFalls) return null
 
-        val sky = if (falls.any { it.register == Register.FULL && it.allDay }) emptyList() else sky(dayCode, day)
+        // Steady over every part, in one clause or in more («neve fitta nella notte, neve dal
+        // mattino alla sera»): the sky under it goes without saying.
+        val steady = !broken && falls.filter { it.timed && it.register == Register.FULL }.flatMap { it.parts }.toSet().size == DayPart.entries.size
+        val sky = if (steady) emptyList() else sky(icon, day)
         val possibleStorm = storm.takeIf { it.isNotEmpty() }?.let { Storm(it, timed) }
         if (sky.isEmpty() && falls.isEmpty() && possibleStorm == null && !frost) return null
-        return Sentence(
-            sky, falls, possibleStorm, frost,
-            freeze = frost && freeze,
-            earlyFog = if (timed) earlyFog(sky, day) else null
-        )
+        return Sentence(sky, falls, possibleStorm, frost, freeze = frost && freeze)
     }
 
     /** How many runs of consecutive hours [wet] makes, by the instant as the ribbon's marks
@@ -226,33 +220,70 @@ object OpenDaySentence {
         if (wet.isEmpty()) 0 else 1 + wet.zipWithNext().count { (a, b) -> b.at.isAfter(a.at.plusSeconds(3_600)) }
 
     /**
-     * [hours] said by the parts of the day they fall in: each part takes the word of its
-     * hours, neighbouring parts of one word are one clause, and more than [MAX_CLAUSES] are
-     * one, in the day's heaviest word. Untimed, they are always one: «neve, pioggia» with no
-     * when to tell them apart would be a list, «pioggia e neve» is the day. [wet] is whether
-     * the label says something falls, null for the possibilities.
+     * [hours] said by the parts of the day they fall in: each part takes the word of its hours,
+     * and parts of one word are one clause. Untimed, they are always one: «neve, pioggia» with no
+     * when to tell them apart would be a list, «pioggia e neve» is the day. [wet] is whether the
+     * label says something falls, null for the possibilities.
+     *
+     * **A danger is said of its own parts and no other** (committente, 26 dic 2026). Past
+     * [MAX_CLAUSES] the clauses were one, in the day's heaviest word, over every part something
+     * fell in: one hour of heavy snow was «neve fitta tutto il giorno», one of a storm «temporale
+     * dalla notte alla sera», 44 of the 304 clauses that named a danger over a year's three
+     * periods at 26 airports. Now the clauses that become one are the others', and the dangers',
+     * when they alone are too many, by kind and in the name true of all of them.
      */
-    private fun inParts(hours: List<HourlyForecast>, wet: Boolean?, scattered: Boolean, timed: Boolean): List<Fall> {
+    private fun inParts(hours: List<HourlyForecast>, wet: Boolean?, broken: Boolean, timed: Boolean): List<Fall> {
         if (hours.isEmpty()) return emptyList()
         val byPart = hours.groupBy { DayPart.of(it.time) }.toSortedMap()
-        val clauses = mutableListOf<Pair<List<HourlyForecast>, List<DayPart>>>()
-        byPart.forEach { (part, inPart) ->
-            val previous = clauses.lastOrNull()
-            if (previous != null && previous.first.word() == inPart.word()) {
-                clauses[clauses.lastIndex] = (previous.first + inPart) to (previous.second + part)
-            } else {
-                clauses += inPart to listOf(part)
+        if (!timed) return listOf(hours.fall(wet, byPart.keys.toList(), scattered = broken).copy(timed = false))
+        fun clauses(parts: Map<DayPart, List<HourlyForecast>>): List<Group> =
+            parts.entries.fold(emptyList()) { said, (part, inPart) ->
+                val last = said.lastOrNull()?.takeIf { it.hours.word() == inPart.word() }
+                if (last == null) said + Group(inPart, listOf(part))
+                else said.dropLast(1) + Group(last.hours + inPart, last.parts + part)
             }
+        val (inDanger, others) = byPart.entries.partition { (_, inPart) -> inPart.any { danger(it) != null } }
+        val dangers = clauses(inDanger.associate { it.toPair() }).let { said ->
+            if (said.size <= MAX_CLAUSES) said
+            else said.groupBy { it.hours.mapNotNull(::danger).maxBy { code -> code.severity }.hazard!! }
+                .map { (kind, ofKind) -> Group(ofKind.flatMap { it.hours }, ofKind.flatMap { it.parts }, general(kind).takeIf { ofKind.size > 1 }) }
         }
-        val grouped = if (clauses.size > (if (timed) MAX_CLAUSES else 1)) listOf(hours to byPart.keys.toList()) else clauses
-        return grouped.map { (inClause, parts) -> inClause.fall(wet, parts, scattered).copy(timed = timed) }
+        val plain = clauses(others.associate { it.toPair() }).let { said ->
+            if (said.size < 2 || dangers.size + said.size <= MAX_CLAUSES) said
+            else listOf(Group(said.flatMap { it.hours }, said.flatMap { it.parts }))
+        }
+        return (dangers + plain).sortedBy { it.parts.first() }.map {
+            // A broken day is «a tratti» in the clauses that are broken themselves (26 dic 2026):
+            // one hour of drizzle in the afternoon is not.
+            it.hours.fall(wet, it.parts, scattered = broken && runs(it.hours) > 1, name = it.name)
+        }
+    }
+
+    /** The hours of one clause and the parts it says, in [name] where their own word would not do. */
+    private class Group(val hours: List<HourlyForecast>, val parts: List<DayPart>, val name: ConditionWord? = null)
+
+    /** The code of an hour that is a danger, null for any other. */
+    private fun danger(hour: HourlyForecast): WmoCode? = WmoCode.of(hour.condition.wmoCode)?.takeIf { it.hazard != null }
+
+    /** The name true of every hour of a [kind] of danger, as the hero's for a run that changes word. */
+    private fun general(kind: AlertEngine.SevereBucket): ConditionWord = when (kind) {
+        AlertEngine.SevereBucket.THUNDER -> ConditionWord.THUNDERSTORM
+        AlertEngine.SevereBucket.ICE -> ConditionWord.FREEZING_RAIN
+        AlertEngine.SevereBucket.RAIN -> ConditionWord.RAIN_HEAVY
+        AlertEngine.SevereBucket.SNOW -> ConditionWord.SNOW_HEAVY
+        AlertEngine.SevereBucket.WIND -> error("a gale has no code of its own")
     }
 
     /** The clause a group of hours makes. A hazard keeps its own word in every register:
      * ice and storms are never «qualche goccia». */
-    private fun List<HourlyForecast>.fall(wet: Boolean?, parts: List<DayPart>, scattered: Boolean): Fall {
-        val word = word()
-        val hazard = WmoCode.entries.any { it.word == word && it.hazard != null }
+    private fun List<HourlyForecast>.fall(
+        wet: Boolean?,
+        parts: List<DayPart>,
+        scattered: Boolean,
+        name: ConditionWord? = null
+    ): Fall {
+        val word = name ?: word()
+        val hazard = any { danger(it) != null }
         val register = when {
             wet == null -> Register.POSSIBLE
             wet || hazard -> Register.FULL
@@ -331,20 +362,6 @@ object OpenDaySentence {
             return listOf(Sky(code, stretches.single().parts))
         }
         return stretches.map { Sky(mostFrequent(it.skies), it.parts) }
-    }
-
-    /**
-     * The fog before sunrise that the morning's word leaves out, null when there is none, when the
-     * morning is foggy already, or when the sun does not come up in it (then every hour has voted).
-     */
-    private fun earlyFog(sky: List<Sky>, day: List<StripHour>): Int? {
-        val morning = sky.firstOrNull { DayPart.MORNING in it.parts } ?: return null
-        if (look(morning.code) == Look.FOG) return null
-        val hours = day.filter { DayPart.of(it.hour.time) == DayPart.MORNING }
-        if (hours.all { it.night }) return null
-        val fogs = hours.filter { it.night && it.hour.time.hour < EARLY_UNTIL_HOUR }
-            .map { it.hour.condition.wmoCode }.filter(WmoCode::isFog)
-        return if (fogs.size >= EARLY_FOG_HOURS) mostFrequent(fogs) else null
     }
 
     /** The sky an hour shows: its own state when that is a sky or a fog, otherwise the one

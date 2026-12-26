@@ -1155,10 +1155,7 @@ object HeadlineEngine {
             // a day said dry was dry 88% of the times this way, 82% with the engine's 20% floor. An
             // hour with no amount is not a dry one.
             val noDrop = hours.all { hour -> hour.precipMm?.let { it < WeatherStateEngine.MEASURABLE_MM - 1e-9 } ?: false } &&
-                laterDays.none { WmoCode.of(it.condition.wmoCode)?.hazard != null } &&
-                // One hour of freezing rain is no label (26 dic 2026, [DayLabel.ICE_HOURS]), and
-                // may carry no amount: it is no dry day either.
-                hours.none { WmoCode.of(it.condition.wmoCode)?.phase == WmoCode.Phase.FREEZING }
+                laterDays.none { WmoCode.of(it.condition.wmoCode)?.hazard != null }
             when {
                 wetDay != null -> Headline.Calm.Dry.Until(
                     date = wetDay.date,

@@ -129,30 +129,24 @@ class RestOfDayTest {
         assertEquals(2.4, rest.precipMm!!, 1e-9)
     }
 
+    /** 26 dic 2026, the committente's Sunday at Bellusco: freezing drizzle at midnight, then fog. */
+    @Test
+    fun `the icon is the day from six on`() {
+        fun icon(vararg codes: Pair<Int, Int>) = RestOfDay.icon((0..23).map { hour(it, codes.toMap()[it] ?: WmoCode.FOG.code, mm = 0.5, chance = 60) }, ::daylight)
+        val ice = WmoCode.FREEZING_DRIZZLE_LIGHT.code
+        assertEquals(WmoCode.FOG.code, icon(0 to ice))
+        assertEquals(WmoCode.FOG.code, icon(3 to WmoCode.THUNDERSTORM.code, 5 to WmoCode.THUNDERSTORM.code))
+        assertEquals(WmoCode.FOG.code, icon(*(0..5).map { it to WmoCode.RAIN_MODERATE.code }.toTypedArray()))
+        // From six on every rule of the day stands: one hour of a danger, the late evening's too.
+        assertEquals(ice, icon(6 to ice))
+        assertEquals(WmoCode.THUNDERSTORM.code, icon(23 to WmoCode.THUNDERSTORM.code))
+        // No hour from six on to read.
+        assertNull(RestOfDay.icon((0..5).map { hour(it, ice) }, ::daylight))
+    }
+
     @Test
     fun `no hour left keeps the provider's day`() {
         assertSame(paris, RestOfDay.of(paris, emptyList(), ::daylight))
-    }
-
-    /** 26 dic 2026, the committente's Sunday at Bellusco: freezing drizzle at midnight, then fog
-     * and cloud, under the icon of the ice. */
-    @Test
-    fun `one hour of freezing rain does not claim the day, two do`() {
-        val ice = WmoCode.FREEZING_DRIZZLE_LIGHT.code
-        val fog = WmoCode.FOG.code
-        fun day(vararg icy: Int) = (0..23).map { h ->
-            DayLabel.Hour(if (h in icy) ice else fog, 0.1, 30, h in 8..16, 100, null)
-        }
-        assertEquals(fog, DayLabel.of(day(0), null))
-        assertEquals(ice, DayLabel.of(day(0, 1), null))
-        // At night, by day, one after the other or not.
-        assertEquals(ice, DayLabel.of(day(2, 21), null))
-        // The other dangers keep the day with one hour, beside an hour of ice too.
-        for (code in listOf(WmoCode.THUNDERSTORM.code, WmoCode.RAIN_HEAVY.code, WmoCode.SNOW_HEAVY.code)) {
-            assertEquals(code, DayLabel.of(day(0).mapIndexed { h, hour -> if (h == 3) hour.copy(code = code) else hour }, null))
-        }
-        // The last hour of today is all the day there is.
-        assertEquals(ice, DayLabel.of(day(23).takeLast(1), null))
     }
 
     @Test

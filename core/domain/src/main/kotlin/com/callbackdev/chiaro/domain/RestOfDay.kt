@@ -27,25 +27,42 @@ import kotlin.math.roundToInt
 object RestOfDay {
 
     /**
+     * The code a row of the week draws (committente, 26 dic 2026): the day's rules on the hours a
+     * reader is up for, from six to midnight, out of the hours its strip shows. A day starts at
+     * midnight, and one hour of freezing drizzle at 00:00 was the icon of a Sunday of fog and
+     * cloud. On a day ahead of 26 airports, one wet icon in ten came only from hours before six
+     * (106 of 1 085), and on six in ten of those days nothing fell from six to ten in the evening;
+     * a storm said only for the night was heard from six on 6 times in 50, against 113 in 173.
+     *
+     * The drawing alone: the day's state ([DailyForecast.condition]) keeps its night, and with it
+     * what the day's sentence, the next rain, the amounts, the summaries and the rules read. Null
+     * with no hour from six on, and the row draws the state.
+     */
+    fun icon(hours: List<HourlyForecast>, daylight: (HourlyForecast) -> Boolean): Int? =
+        label(hours.filter { DayPart.of(it.time) != DayPart.NIGHT }, daylight)
+
+    private fun label(hours: List<HourlyForecast>, daylight: (HourlyForecast) -> Boolean): Int? = DayLabel.of(
+        hours.map {
+            DayLabel.Hour(
+                code = it.condition.wmoCode,
+                precipitationMm = it.precipMm,
+                chancePct = it.precipChancePct,
+                daylight = daylight(it),
+                cloudCoverPct = it.cloudCoverPct,
+                layers = it.cloudLayers
+            )
+        },
+        fallback = null
+    )
+
+    /**
      * [day] as its remaining [hours] say it (in order, the day's own, the first the one now
      * is in), [daylight] telling which of them have the sun up. [day] itself when no hour is
      * left to read: a row is never emptied of what the provider said.
      */
     fun of(day: DailyForecast, hours: List<HourlyForecast>, daylight: (HourlyForecast) -> Boolean): DailyForecast {
         if (hours.isEmpty()) return day
-        val code = DayLabel.of(
-            hours.map {
-                DayLabel.Hour(
-                    code = it.condition.wmoCode,
-                    precipitationMm = it.precipMm,
-                    chancePct = it.precipChancePct,
-                    daylight = daylight(it),
-                    cloudCoverPct = it.cloudCoverPct,
-                    layers = it.cloudLayers
-                )
-            },
-            fallback = day.condition.wmoCode
-        ) ?: day.condition.wmoCode
+        val code = label(hours, daylight) ?: day.condition.wmoCode
         // The hours that fall for the day, a possible shower among them ([WmoCode.ofDay]).
         val wet = hours.filter { WmoCode.fallsInDay(it.condition.wmoCode) }
         val amounts = hours.mapNotNull { it.precipMm }

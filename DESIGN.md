@@ -2971,12 +2971,12 @@ notte, gelo al mattino» was read as the night and the morning after. What falls
 or a storm that may, comes before a sky told by its parts; what is the night's alone, before any
 sky («Pioggia nella notte, poi coperto»); and the morning's frost is said with the morning's sky,
 and left to the fog's name under a «nebbia gelata».
-**The fog before sunrise is a possibility** (committente, the same day): on a morning whose word is
-another sky, two foggy hours or more of 6, 7 and 8 with the sun still down open the sky's clauses,
-«Possibile nebbia al primo mattino, poi sereno al mattino, coperto dal pomeriggio»; possible because
-it is true one time in two (STATES §11). A fog that lasts the morning is «Nebbia al mattino», once.
 So that day reads «Possibile pioviggine che gela nella notte, nebbia con gelo al mattino, nuvoloso
 nel pomeriggio, quasi sereno in serata».
+**The row's icon is the day from six on** (committente, the same day; STATES §6): the night, a storm's
+too, is the sentence's to say, and the chance of rain stays on the closed row. **A danger is said of its
+own parts of the day and no other**: «Neve fitta nella notte, pioggia e neve dal mattino al
+pomeriggio», where past two clauses the heaviest word took the whole day.
 
 **8.6 MetricTile** — on `surfaceContainer`, and in the details grid **a segment of it**
 (review of Today, 15 ott 2026, committente): the tiles 2dp apart, the grid's four outer corners

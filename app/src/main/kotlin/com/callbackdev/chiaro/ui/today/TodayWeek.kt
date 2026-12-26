@@ -226,7 +226,7 @@ private fun WeekRow(
     ) {
         DayRow(
             dayLabel = label,
-            condition = ConditionGlyph(f.condition.wmoCode, night = false),
+            condition = ConditionGlyph(day.icon.wmoCode, night = false),
             rainPct = f.precipPct,
             rainLabel = chanceLabel(f.precipPct, locale),
             lowC = f.lowC,
@@ -247,13 +247,13 @@ private fun WeekRow(
                 stringResource(
                     R.string.week_day_desc,
                     label,
-                    stringResource(WeatherText.condition(f.condition.wmoCode)),
+                    stringResource(WeatherText.condition(day.icon.wmoCode)),
                     low, high, pct
                 )
             } ?: stringResource(
                 R.string.week_day_desc_no_rain,
                 label,
-                stringResource(WeatherText.condition(f.condition.wmoCode)),
+                stringResource(WeatherText.condition(day.icon.wmoCode)),
                 low, high
             ), rowWetWords(day, isToday, sentenceTimed, is24h, locale)).joinToString(". "),
             onClick = if (opens) onToggle else null,
@@ -361,7 +361,7 @@ private fun rowWetWords(day: WeekDay, isToday: Boolean, timed: Boolean, is24h: B
     if (isToday) return wetDescription(day.hours.map { it.hour }, is24h, locale)
     val context = androidx.compose.ui.platform.LocalContext.current
     return remember(day, timed, context) {
-        OpenDaySentenceText.marks(context, OpenDaySentence.of(day.forecast.condition.wmoCode, day.hours, timed))
+        OpenDaySentenceText.marks(context, OpenDaySentence.of(day, timed), named = WmoCode.isPrecipitation(day.icon.wmoCode))
     }
 }
 

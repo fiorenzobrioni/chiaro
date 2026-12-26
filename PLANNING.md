@@ -1663,3 +1663,36 @@ dice «Può gelare a terra: prudenza».
 **Verificato**: la misura; test nuovi sulla regola, sul mapper e sulle due righe; le immagini del
 README rifatte e uguali; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: un
 giorno così sul telefono.
+
+## La review dell'icona e della frase del giorno (committente, 26 dic 2026)
+
+**La richiesta.** «Comincio a essere un po' indeciso su questo lavoro. Troppe modifiche e sembra che ci stiamo
+concentrando troppi su pioggia gelata […] fermati e fai una review approfondita delle regole di scelta dell'icona del
+giorno e della frase». Poi, sui quattro punti proposti: «Sì, procedi. Sui temporali notturni cosa consigli?».
+
+**Come**: il motore e le frasi veri dell'app sui giorni dei tre archivi, 4 447 righe «domani» lette alle 18:20 e
+altrettante frasi in cima alle 7:20 e alle 18:20, com'erano su `main` e com'erano sul ramo. L'impressione era giusta: la
+pioggia che gela prende l'icona di 14 giorni su 4 447.
+
+- **Un pericolo si dice delle sue parti del giorno.** Oltre le due clausole la parola più grave prendeva ogni parte in
+  cui cade qualcosa: «Neve fitta tutto il giorno» per un'ora, 44 clausole di pericolo su 304. **Cambia** «mai un elenco»
+  della frase (archivio 10): si uniscono le clausole degli altri, e quelle dei pericoli solo se sono più di due.
+- **L'icona della riga è il giorno dalle 6** (`RestOfDay.icon`), per ogni stato, i temporali compresi: consigliato e
+  approvato così. Le app con due icone mettono la notte nella sua; Chiaro ne ha una. Un temporale detto solo prima delle
+  6 si è sentito dopo 6 volte su 50. Lo stato del giorno tiene la notte, per la frase, la prossima pioggia, i
+  millimetri, i riassunti e le regole. **Cambia** «un pericolo prende il giorno, anche di notte» (archivio 02, Fase
+  13b), per il disegno solo. La percentuale di pioggia resta quella del giorno intero, l'unico segno della notte sulla
+  riga chiusa.
+- **«A tratti»** solo della clausola che lo è (63 frasi), e **«temporali possibili»** non accanto a un temporale nella
+  stessa parte (13).
+- **Tolte due regole di oggi**, delle sezioni sopra: le due ore di pioggia che gela, troppo specifica e che contava le
+  ore del provider e non quelle della striscia, e la nebbia del primo mattino, vera una volta su due. Le misure
+  restano in STATES §11 e nello strumento. Restano «Può gelare a terra: prudenza» e tutto il resto.
+
+**Dopo**, gli stessi giorni: i quattro difetti a zero, ogni giorno ha la sua frase (6 non l'avevano), e l'icona di pioggia
+è vera il 94%, l'84% e il 95% delle volte dov'era 90%, 75% e 88%; in cambio 73 giorni perdono un'icona che dalle 6
+aveva ragione (STATES §11). **Resta**: una frase su dodici oltre i 90 caratteri.
+
+**Verificato**: il confronto qui sopra; test nuovi sull'icona, sui pericoli e su «a tratti»; le
+immagini del README rifatte e uguali; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non
+visto qui**: la settimana su un telefono.

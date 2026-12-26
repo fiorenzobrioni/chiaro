@@ -3784,7 +3784,7 @@ def early_fog(fog, night, rule):
     «Prima delle 9» is a run of consecutive foggy hours that begins at 6, 7 or 8."""
     if rule == "6-alba, 2 ore":
         return sum(fog[h] for h in fog if night[h]) >= 2
-    if rule == "6-alba entro le 9, 2 ore":  # the app's
+    if rule == "6-alba entro le 9, 2 ore":
         return not all(night.values()) and sum(fog[h] for h in (6, 7, 8) if night[h]) >= 2
     need = {"1": 1, "2": 2, "3": 3}[rule.split(", ")[1][0]]
     return any(all(fog.get(k, False) for k in range(start, start + need)) for start in (6, 7, 8))

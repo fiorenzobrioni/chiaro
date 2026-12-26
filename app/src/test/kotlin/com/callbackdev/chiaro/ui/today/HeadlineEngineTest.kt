@@ -1419,18 +1419,6 @@ class HeadlineEngineTest {
         assertNull(HeadlineEngine.calm(trace, now)?.dry)
     }
 
-    /** 26 dic 2026: one hour of freezing drizzle no longer labels its day, and with no amount the
-     * week above it was «Asciutto per i prossimi 7 giorni». */
-    @Test
-    fun `an hour of freezing rain under a sky label is no dry spell`() {
-        val icy = calmReport(List(36) { clear at 10 }, clear, clear, clear, clear, clear, clear, clear).let { r ->
-            r.copy(hourly = r.hourly.mapIndexed { i, h ->
-                if (i == 30) h.copy(condition = WeatherCondition(WmoCode.FREEZING_DRIZZLE_LIGHT.code)) else h
-            })
-        }
-        assertNull(HeadlineEngine.calm(icy, now)?.dry)
-    }
-
     @Test
     fun `no wet day in sight is the forecast's own length, and only from three days`() {
         val week = HeadlineEngine.calm(calmReport(warmingDay, clear, clear, clear, clear, clear, clear, clear), now)!!

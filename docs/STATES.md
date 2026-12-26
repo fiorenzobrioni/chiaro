@@ -370,14 +370,7 @@ thunderstorms. Three steps, in order:
    of 56 days into «Overcast». The test is `AlertEngine.severeBucket`'s: a downpour under 20%
    is dropped entirely, millimetres included; a storm, like ice and heavy snow, at any chance
    (17 Nov 2026, §11: until then the storm had the downpour's floor, and in the Po valley it
-   took 39 storm days of 109 off the week, 33 of them with a storm). **Freezing rain alone needs
-   two hours of the day** (26 Dec 2026, the committente; `DayLabel.ICE_HOURS`): one hour of it at
-   midnight wore the icon of a Sunday of fog and cloud. Against the airports (§11, «One hour of a
-   danger, and the day») a day with one hour of it saw some 1 time in 7, with two or more 7 in 8;
-   the other dangers are as good with one hour, and keep the day. The hour keeps its icon, and the
-   ice its word in the day's sentence, in the hero's and in the notification; the day's millimetres
-   say «Può gelare a terra: prudenza» at any amount, and a week with such an hour is never
-   «asciutto». Known limit: two hours across midnight are one a day, and label neither.
+   took 39 storm days of 109 off the week, 33 of them with a storm).
 2. **Rain that is really there labels the day**: the wet hours have to reach **1 mm** over the
    day or last **3 hours**; one hour of 0.1 mm at 1% used to print «Drizzle» over a whole day.
    Measured on 161 days: the pair moves 5 days out of 73, all of them one or two hours of
@@ -412,6 +405,17 @@ its ribbon draws, when the page is looked at; its high and low stay the whole da
 bar wears «now» on that range. Paris, 23 Nov 2026 at 09:30: 1.2 mm between midnight and six, then
 sun; the row said «Pioggia» over a ribbon of sun. The report's day stays the provider's whole day:
 the reader's rules and the summaries read that one.
+
+**The icon of a row is the day from six on** (26 Dec 2026, the committente; `RestOfDay.icon`,
+`WeekDay.icon`): the three steps above on the hours that start from six to midnight, out of the ones
+the row's strip shows. A day starts at midnight and Chiaro draws one icon for it, where a service with
+a day and a night icon puts the small hours in the night's: one hour of freezing drizzle at 00:00 was
+the icon of a Sunday of fog and cloud. It holds for every state, the dangers too: a storm said only
+for the hours before six was heard from six on 6 times in 50, against 113 in 173. **The drawing
+alone**, in the week, on the widgets and to a screen reader: the day's state keeps its night, and with
+it what the sentence, the next rain, the amounts, the summaries and the reader's rules read. The
+night is the sentence's first clause; the closed row keeps its chance of rain. Measured in §11, «The
+icon from six on».
 
 **The day's possible storm** (Fase 17.4, 19 Nov 2026, `PossibleStorm`): beside its state, a day
 carries the parts of it (night to 6, morning to 12, afternoon to 18, evening to midnight, on the
@@ -525,8 +529,9 @@ How the screens say it is §7's.
   reader's own rules on `today/tomorrow.precip_mm` and `snow_cm` keep reading the model's sums:
   a number in a rule is the number the reader chose.
 - **The open day's sentence reads the same states** (31 Oct 2026, `OpenDaySentence`; the night
-  first since 26 Dec 2026, DESIGN §8.5b; and the fog before sunrise a possibility, «possibile nebbia
-  al primo mattino», §11 «The early morning's fog»): the sky
+  first since 26 Dec 2026, DESIGN §8.5b; **a danger is said of its own parts and no other** since
+  the same day, where past two clauses its word took every part something fell in, 44 of the 304
+  clauses of a danger; «on and off» is of a clause that is): the sky
   of a part of the day is step 3 of §6 on that part's hours (the daylight's in the morning and
   the afternoon, all of them in the evening), the stretches by look (sun, with the veil; sun and
   cloud; grey; fog), and a sky that holds all day takes the label's word. **Two looks that tie go
@@ -1315,39 +1320,25 @@ The light is chosen over max(low, middle), two points behind it, because it is t
 canvas already lights its clouds with: the word and the picture come from one arithmetic. The
 ranking holds with the satellite's thresholds moved to 0.6/0.3 and 0.8/0.5.
 
-**The early morning's fog** (26 Dec 2026, the committente; `tools/analyze_against_metar.py
---early-fog`, zero calls). The hours of light vote for the morning's sky (§6, step 3), so in winter a
-fog from six to eight was «Sereno al mattino» in the open day's sentence. 4 761 mornings of the three
-archives, 180 with a fog seen between 6 and 10, 109 of them under a sentence with no fog. Said as a
-certainty the clause had to be true at least as often as the «Nebbia al mattino» the sentence says
-already; it is not, so it is a possibility.
+**The icon from six on** (26 Dec 2026, the committente). The app's own engine and sentence on every day
+of the three archives, as tomorrow's row at 18:20: 4 447 days at 26 airports. A wet icon against
+something falling from six on, in two reports or more:
 
-| Said | True (fog seen) |
-|---|---:|
-| «Nebbia al mattino», the bar (seen 6–12) | 73 of 118 (62%) |
-| **Two foggy hours or more of 6, 7, 8 before sunrise (seen 6–10)** | **30 of 62 (48%)** |
-| The same with the sun up or down, a run begun before 9 | 34 of 74 (46%) |
-| From one hour on | 55 of 138 (40%) |
-| From three hours on | 17 of 37 (46%) |
+| | Wet icons | True | Of the wet days | HSS |
+|---|---:|---:|---:|---:|
+| Winter, the whole day → from six | 487 → 434 | 90% → **94%** | 66% → 62% | 0.612 → 0.608 |
+| Summer | 424 → 353 | 75% → **84%** | 68% → 64% | 0.644 → **0.664** |
+| October | 178 → 160 | 88% → **95%** | 67% → 65% | 0.648 → **0.677** |
 
-In the Po valley 13 of 24 (54%), in the winter 28 of 52 (54%), in October 2 of 10. Of the 109 fogs left
-unsaid it says 30. **The limits**: it is day one, the optimistic bound, and the clause is said up to the
-third day; the autumn's ten cases are few and poor.
+**The cost**: 73 days lose the icon of a rain or a storm that did come from six on; their sentence says the
+night's. 97 lose one that did not.
 
-**One hour of a danger, and the day** (26 Dec 2026, the committente; `--hazard-hours`, zero calls):
-the days of the three archives with one hour of the code against those with two or more, and in how
-many the airport saw it at any hour. Of heavy rain and heavy snow only whether it rained or snowed.
-
-| | One hour | Two or more |
-|---|---:|---:|
-| Freezing rain | 1 of 7 | 7 of 8 |
-| Thunderstorm, summer | 52 of 76 (68%) | 75 of 97 (77%) |
-| Thunderstorm, winter and October | 6 of 24 (25%) | 23 of 51 (45%) |
-| Heavy rain | 10 of 10 | 3 of 3 |
-| Heavy snow | 4 of 4 | 5 of 5 |
-
-Fifteen days of freezing rain, none of them in Italy: a direction, not a rate. The cold season's storm is weak
-with one hour and with more, so the hours are not what tells it; left as it is.
+**Two rules measured that day and left out.** *The fog before sunrise*, for a winter's fog from six to
+eight that the hours of light vote out of «Sereno al mattino» (`--early-fog`): said for two foggy hours
+or more it is seen 30 times in 62 (48%), under the 62% of «Nebbia al mattino» (73 of 118), and lengthens the
+sentence; the strip shows it. *Two hours of freezing rain to label the day* (`--hazard-hours`): seen 1 day in
+7 with one hour, 7 in 8 with more, on fifteen days in all and none in Italy, where heavy rain and heavy
+snow are as good with one hour (14 of 14); the icon from six on answers the case that asked for it.
 
 **Mist** (1–5 km, where the engine says no fog), 2 377 hours seen: the model's visibility says it
 3 400 times and is right 741 (CSI 0.15); with a humidity 0.15, with a witness 0.10. Left out (§10).

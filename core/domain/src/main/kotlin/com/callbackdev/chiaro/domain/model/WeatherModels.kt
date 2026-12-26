@@ -522,7 +522,7 @@ data class DailyForecast(
  * snow together counts for both. Each hour as it speaks of its day ([WmoCode.ofDay]): a possible
  * shower (1080) is a rain hour, as it is a shower for the day's label; the other possibilities
  * (1061, 1071, 1095) are not something falling and count for neither. [ice] is the freezing ones
- * alone (26 dic 2026), which one hour no longer puts on the day's label ([DayLabel.ICE_HOURS]).
+ * alone (26 dic 2026): the amount of a rain that freezes says nothing of what it does.
  */
 data class FallHours(val rain: Int, val snow: Int, val ice: Int = 0) {
     companion object {
