@@ -101,7 +101,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
                     label = R.string.metric_rain,
                     value = Formats.millimetres(mm, locale),
                     // The day's reading, as the open day's facts (5 dic 2026, [DayAmounts]).
-                    meaning = WeatherText.rainMeaning(mm, DayAmounts.rain(today)),
+                    meaning = WeatherText.rainMeaning(mm, DayAmounts.rain(today), icy = (today.fallHours?.ice ?: 0) > 0),
                     track = rainTrack(WeatherText.rainBand(mm), WeatherText.RAIN_BANDS, none = Formats.printsZero(mm)),
                     note = listOfNotNull(
                         hours?.let {

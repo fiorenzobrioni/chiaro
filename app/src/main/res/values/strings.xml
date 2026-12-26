@@ -385,6 +385,7 @@
     <string name="metric_snow">Snow today</string>
     <string name="metric_cloud">Clouds</string>
     <string name="rain_meaning_none">No umbrella today</string>
+    <string name="rain_meaning_ice">May freeze on the ground: take care</string>
     <string name="rain_meaning_drops">A few drops, nothing serious</string>
     <string name="rain_meaning_umbrella">Take an umbrella</string>
     <string name="rain_meaning_wet">A wet day: dress for it</string>

@@ -798,8 +798,10 @@ class WeatherReportMapperTest {
 
     @Test
     fun `ice needs no chance at all`() {
-        val codes = List(24) { if (it == 7) 56 else 0 }
+        val codes = List(24) { if (it in 7..8) 56 else 0 }
         assertEquals(56, dayCode(codes, mm = { 0.0 }, chance = { 2 }))
+        // But two hours (26 dic 2026, DayLabel.ICE_HOURS).
+        assertEquals(0, dayCode(List(24) { if (it == 7) 56 else 0 }, mm = { 0.0 }, chance = { 2 }))
     }
 
     @Test

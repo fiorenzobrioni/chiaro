@@ -1636,3 +1636,30 @@ stessa regola senza guardare il sole dice 12 mattine in più e 4 giuste: non sce
 **Verificato**: la misura; test nuovi sulla regola e sulle frasi nelle due lingue; le immagini del README
 rifatte e uguali; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: un
 mattino così sul telefono.
+
+## L'icona del giorno e un'ora sola (committente, 26 dic 2026)
+
+**La richiesta.** Bellusco, alle 19:44: domenica porta l'icona della pioviggine gelata per l'unica ora che ne ha, le 00.
+«Sì, procedi con la regola delle due ore: per quali condizioni meteo vale? Ma prima verifica cosa fanno le app meteo
+Premium relativamente all'icona del giorno».
+
+**Le altre app**, dalle loro pagine: The Weather Company ha un'icona per il giorno (7–19) e una per la notte; AccuWeather
+un'icona per il giorno e una per la notte; Apple un riassunto del giorno e, a parte, il giorno e la notte; Pirate Weather
+conta dalle 6 alle 6 e per vento e visibilità chiede metà delle ore di una parte del giorno; Visual Crossing le condizioni
+«dominanti o più significative». Nessuna delle prime tre pubblica come sceglie, e nessuna dice un minimo di ore per la
+pioggia che gela.
+
+**Vale solo per la pioggia e la pioviggine che gelano** (56, 57, 66, 67). La misura (`--hazard-hours`, zero chiamate;
+STATES §11): con un'ora sola viste 1 giorno su 7, con due o più 7 su 8. Pioggia forte e neve forte con un'ora sola sono
+giuste 14 su 14, e il temporale d'estate quasi quanto con più ore (68% contro 77%): tengono il giorno. **Cambia** «un
+pericolo prende il giorno» (archivio 02, Fase 13b) solo per il ghiaccio.
+
+**Trovato per strada**, e sistemato perché l'etichetta non lo copre più: «Asciutto per i prossimi 7 giorni» sopra un'ora
+di pioviggine che gela senza quantità; «Qualche goccia, niente di serio» sotto i millimetri di un giorno che gela, che ora
+dice «Può gelare a terra: prudenza».
+
+**Limite**: due ore a cavallo della mezzanotte sono una per giorno, e non prendono nessuno dei due.
+
+**Verificato**: la misura; test nuovi sulla regola, sul mapper e sulle due righe; le immagini del
+README rifatte e uguali; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: un
+giorno così sul telefono.

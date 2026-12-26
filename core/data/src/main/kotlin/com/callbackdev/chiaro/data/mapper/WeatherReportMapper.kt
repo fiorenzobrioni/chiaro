@@ -757,7 +757,8 @@ object WeatherReportMapper {
      *    [AlertEngine.severeBucket]'s own since 24 set 2026, so the week's row says what
      *    the banner, the headline and the rules say: a downpour code under a 20% chance
      *    is not «Maltempo», and such an hour is dropped here entirely, millimetres
-     *    included. A storm has no floor since 17 nov 2026 (`docs/STATES.md` §11).
+     *    included. A storm has no floor since 17 nov 2026 (`docs/STATES.md` §11). Freezing
+     *    rain needs two hours of the day since 26 dic 2026 ([DayLabel.ICE_HOURS]).
      * 2. **Rain that is REALLY there labels the day** (Fase 26): the non-hazard codes
      *    have to clear [WET_DAY_MM] over the day or run for [WET_DAY_HOURS] of it — one
      *    hour of 0.1 mm at 1% probability used to print «Drizzle» over a whole day.

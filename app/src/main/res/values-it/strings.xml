@@ -371,6 +371,7 @@
     <string name="metric_snow">Neve oggi</string>
     <string name="metric_cloud">Nuvole</string>
     <string name="rain_meaning_none">Niente ombrello oggi</string>
+    <string name="rain_meaning_ice">Può gelare a terra: prudenza</string>
     <string name="rain_meaning_drops">Qualche goccia, niente di serio</string>
     <string name="rain_meaning_umbrella">Serve l\'ombrello</string>
     <string name="rain_meaning_wet">Giornata bagnata: vestiti di conseguenza</string>

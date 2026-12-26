@@ -455,7 +455,7 @@ internal fun DayFacts(
         rainMm?.let { mm ->
             val amount = stringResource(R.string.day_fact_rain, Formats.millimetres(mm, locale))
             // What the rain means is the day's reading, not the sum's (5 dic 2026, [DayAmounts]).
-            add(DayFact({ ChiaroIcons.precipitation }, listOfNotNull(amount, hours).joinToString(" "), WeatherText.rainMeaning(mm, DayAmounts.rain(forecast))))
+            add(DayFact({ ChiaroIcons.precipitation }, listOfNotNull(amount, hours).joinToString(" "), WeatherText.rainMeaning(mm, DayAmounts.rain(forecast), icy = (forecast.fallHours?.ice ?: 0) > 0)))
         }
         snowCm?.let { cm ->
             val amount = stringResource(R.string.day_fact_snow, Formats.centimetres(cm, locale))

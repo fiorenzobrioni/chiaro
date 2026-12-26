@@ -444,7 +444,10 @@ object WeatherText {
      * goccia»), and «unlikely: check again later» when none does.
      */
     @StringRes
-    fun rainMeaning(mm: Double, backing: AmountBacking = AmountBacking.DAY): Int {
+    fun rainMeaning(mm: Double, backing: AmountBacking = AmountBacking.DAY, icy: Boolean = false): Int {
+        // Of a rain that freezes the amount says nothing (26 dic 2026): two tenths were «qualche
+        // goccia, niente di serio» over a road of ice.
+        if (icy) return R.string.rain_meaning_ice
         val band = rainBand(mm)
         if (backing != AmountBacking.DAY && band >= 2) {
             return if (backing == AmountBacking.HOURS) R.string.rain_meaning_unlikely_drops else R.string.fall_meaning_unlikely

@@ -134,6 +134,27 @@ class RestOfDayTest {
         assertSame(paris, RestOfDay.of(paris, emptyList(), ::daylight))
     }
 
+    /** 26 dic 2026, the committente's Sunday at Bellusco: freezing drizzle at midnight, then fog
+     * and cloud, under the icon of the ice. */
+    @Test
+    fun `one hour of freezing rain does not claim the day, two do`() {
+        val ice = WmoCode.FREEZING_DRIZZLE_LIGHT.code
+        val fog = WmoCode.FOG.code
+        fun day(vararg icy: Int) = (0..23).map { h ->
+            DayLabel.Hour(if (h in icy) ice else fog, 0.1, 30, h in 8..16, 100, null)
+        }
+        assertEquals(fog, DayLabel.of(day(0), null))
+        assertEquals(ice, DayLabel.of(day(0, 1), null))
+        // At night, by day, one after the other or not.
+        assertEquals(ice, DayLabel.of(day(2, 21), null))
+        // The other dangers keep the day with one hour, beside an hour of ice too.
+        for (code in listOf(WmoCode.THUNDERSTORM.code, WmoCode.RAIN_HEAVY.code, WmoCode.SNOW_HEAVY.code)) {
+            assertEquals(code, DayLabel.of(day(0).mapIndexed { h, hour -> if (h == 3) hour.copy(code = code) else hour }, null))
+        }
+        // The last hour of today is all the day there is.
+        assertEquals(ice, DayLabel.of(day(23).takeLast(1), null))
+    }
+
     @Test
     fun `the day's rules, step by step`() {
         fun h(code: Int?, mm: Double? = 0.0, chance: Int? = 50, day: Boolean = true, cloud: Int? = 50) =

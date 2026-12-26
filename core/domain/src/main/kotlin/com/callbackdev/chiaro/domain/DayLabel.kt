@@ -13,7 +13,8 @@ import com.callbackdev.chiaro.domain.model.CloudLayers
  * 1. **A hazard claims the day** ([AlertEngine.severeBucket], the banner's own test): freezing
  *    anything, the heavy grades, every thunderstorm, whatever else falls. An hour whose hazard
  *    code fails the chance test is dropped entirely, millimetres included: the app has
- *    decided not to believe it.
+ *    decided not to believe it. **Freezing rain needs [ICE_HOURS] of them** (committente, 26 dic
+ *    2026): one hour of it at midnight wore the icon of a Sunday of fog and cloud.
  * 2. **Rain that is really there labels the day**: the other wet hours must bring [WET_DAY_MM]
  *    or run for [WET_DAY_HOURS]. The phase that brought more water (hours, without amounts)
  *    names the day; the heaviest intensity inside it picks the word.
@@ -31,6 +32,17 @@ object DayLabel {
 
     /** ...or this many of its hours. */
     const val WET_DAY_HOURS = 3
+
+    /**
+     * The hours of freezing rain that claim a day (26 dic 2026). Against the airports of a winter
+     * (`analyze_against_metar.py --hazard-hours`), a day with one hour of it saw some 1 time in 7,
+     * a day with two or more 7 in 8: few days, and one way. Of ice alone: one hour of heavy rain
+     * or heavy snow was a day of rain or snow 14 times in 14, and a storm's day is as good with one
+     * hour as with more in the summer (68% against 77%). The hour keeps its icon, its word in the
+     * day's sentence, the hero's sentence and the notification. On the last hour of today, the one
+     * hour left is enough: it is all the day there is.
+     */
+    const val ICE_HOURS = 2
 
     /**
      * One hour of the day as the label reads it: its [code] (the app's state, null where the
@@ -57,10 +69,14 @@ object DayLabel {
             .map { hour -> WmoCode.of(hour.code!!)?.ofDay?.let { hour.copy(code = it.code) } ?: hour }
         if (stated.isEmpty()) return fallback
 
-        val hazards = stated.filter { AlertEngine.severeBucket(it.code!!, it.chancePct) != null }
+        fun bucket(hour: Hour) = AlertEngine.severeBucket(hour.code!!, hour.chancePct)
+        val ice = stated.count { bucket(it) == AlertEngine.SevereBucket.ICE } >= minOf(ICE_HOURS, stated.size)
+        val hazards = stated.filter { hour ->
+            bucket(hour).let { it != null && (ice || it != AlertEngine.SevereBucket.ICE) }
+        }
         if (hazards.isNotEmpty()) return heaviest(hazards.map { it.code!! })
 
-        // Hazard codes that failed the chance test are not wet hours of a lesser kind.
+        // Hazard codes that failed the test are not wet hours of a lesser kind.
         val wet = stated.filter { WmoCode.of(it.code!!)?.let { w -> w.isPrecipitation && w.hazard == null } == true }
         fun mm(of: List<Hour>) = of.sumOf { it.precipitationMm ?: 0.0 }
         val wetMm = mm(wet)

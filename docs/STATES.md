@@ -370,7 +370,14 @@ thunderstorms. Three steps, in order:
    of 56 days into «Overcast». The test is `AlertEngine.severeBucket`'s: a downpour under 20%
    is dropped entirely, millimetres included; a storm, like ice and heavy snow, at any chance
    (17 Nov 2026, §11: until then the storm had the downpour's floor, and in the Po valley it
-   took 39 storm days of 109 off the week, 33 of them with a storm).
+   took 39 storm days of 109 off the week, 33 of them with a storm). **Freezing rain alone needs
+   two hours of the day** (26 Dec 2026, the committente; `DayLabel.ICE_HOURS`): one hour of it at
+   midnight wore the icon of a Sunday of fog and cloud. Against the airports (§11, «One hour of a
+   danger, and the day») a day with one hour of it saw some 1 time in 7, with two or more 7 in 8;
+   the other dangers are as good with one hour, and keep the day. The hour keeps its icon, and the
+   ice its word in the day's sentence, in the hero's and in the notification; the day's millimetres
+   say «Può gelare a terra: prudenza» at any amount, and a week with such an hour is never
+   «asciutto». Known limit: two hours across midnight are one a day, and label neither.
 2. **Rain that is really there labels the day**: the wet hours have to reach **1 mm** over the
    day or last **3 hours**; one hour of 0.1 mm at 1% used to print «Drizzle» over a whole day.
    Measured on 161 days: the pair moves 5 days out of 73, all of them one or two hours of
@@ -1326,6 +1333,21 @@ already; it is not, so it is a possibility.
 In the Po valley 13 of 24 (54%), in the winter 28 of 52 (54%), in October 2 of 10. Of the 109 fogs left
 unsaid it says 30. **The limits**: it is day one, the optimistic bound, and the clause is said up to the
 third day; the autumn's ten cases are few and poor.
+
+**One hour of a danger, and the day** (26 Dec 2026, the committente; `--hazard-hours`, zero calls):
+the days of the three archives with one hour of the code against those with two or more, and in how
+many the airport saw it at any hour. Of heavy rain and heavy snow only whether it rained or snowed.
+
+| | One hour | Two or more |
+|---|---:|---:|
+| Freezing rain | 1 of 7 | 7 of 8 |
+| Thunderstorm, summer | 52 of 76 (68%) | 75 of 97 (77%) |
+| Thunderstorm, winter and October | 6 of 24 (25%) | 23 of 51 (45%) |
+| Heavy rain | 10 of 10 | 3 of 3 |
+| Heavy snow | 4 of 4 | 5 of 5 |
+
+Fifteen days of freezing rain, none of them in Italy: a direction, not a rate. The cold season's storm is weak
+with one hour and with more, so the hours are not what tells it; left as it is.
 
 **Mist** (1–5 km, where the engine says no fog), 2 377 hours seen: the model's visibility says it
 3 400 times and is right 741 (CSI 0.15); with a humidity 0.15, with a witness 0.10. Left out (§10).

@@ -113,6 +113,7 @@ si puo' rifare per gli altri modelli; un aeroporto non e' un centro citta'.
     python tools/analyze_against_metar.py --sky-ties tools/measurements/metar-*.json.gz     # il pareggio delle parti del giorno
     python tools/analyze_against_metar.py --frost-ladder tools/measurements/metar-2025-*.json.gz   # il gelo della sera e quel che copre
     python tools/analyze_against_metar.py --early-fog tools/measurements/metar-*.json.gz    # la nebbia del primo mattino nella frase del giorno
+    python tools/analyze_against_metar.py --hazard-hours tools/measurements/metar-*.json.gz # un'ora sola di pericolo e il giorno
 """
 
 import bisect
@@ -3849,6 +3850,53 @@ def early_fog_report(data):
             print(f"  {rule:<34}{share(rule):>16}")
 
 
+HAZARD_DAY_CODES = collections.OrderedDict((
+    ("gelicidio", (56, 57, 66, 67)), ("temporale", (95, 96, 99)),
+    ("pioggia forte", (65, 82)), ("neve forte", (75, 86))))
+
+
+def hazard_seen(kind, wx):
+    """Whether a report shows the kind: FZRA/FZDZ, TS or VCTS, any rain, any snow."""
+    here = [t for t in wx.split() if not t.startswith(("VC", "RE"))]
+    if kind == "temporale":
+        return any("TS" in t for t in wx.split() if not t.startswith("RE"))
+    tokens = {"gelicidio": ("FZRA", "FZDZ"), "pioggia forte": ("RA",), "neve forte": ("SN",)}[kind]
+    return any(p in t for t in here for p in tokens)
+
+
+def hazard_hours_report(data):
+    """Un'ora sola di pericolo, e il giorno (PLANNING, «L'icona del giorno e un'ora sola», 26 dic
+    2026): per giorno del luogo e per tipo, i giorni con una sola ora del codice contro quelli con
+    due o piu', e in quanti l'aeroporto l'ha visto in un'ora qualsiasi del giorno. Della pioggia e
+    della neve forti si chiede solo se e' piovuto o nevicato: due rapporti l'ora non ne vedono la
+    forza. La pioggia forte ha il pavimento del 20% dell'app."""
+    tally = collections.Counter()
+    for st in data["stations"]:
+        S = PlanStation(st)
+        if S.zone is None:
+            continue
+        days = collections.defaultdict(list)
+        for i in range(len(S.times) - 1):
+            days[S.local[i].date()].append(i)
+        for rows in days.values():
+            if len(rows) != 24:
+                continue
+            end = S.times[rows[-1]] + dt.timedelta(hours=1)
+            reports = [o["wx"] for t, o in S.obs if S.times[rows[0]] <= t < end]
+            if len(reports) < 18:
+                continue
+            for kind, codes in HAZARD_DAY_CODES.items():
+                n = sum(S.best("weather_code", i + 1) in codes
+                        and (kind != "pioggia forte" or (S.chance(i) if S.chance(i) is not None else 100) >= PROBABLE_PCT)
+                        for i in rows)
+                if n:
+                    key = (st["period"], kind, "1 ora" if n == 1 else "2 ore o piu'")
+                    tally[key + ("giorni",)] += 1
+                    tally[key + ("visti",)] += any(hazard_seen(kind, wx) for wx in reports)
+    for key in sorted({k[:3] for k in tally}):
+        print(f"{key[0]}  {key[1]:<14}{key[2]:<14}visto {tally[key + ('visti',)]} giorni su {tally[key + ('giorni',)]}")
+
+
 def nowcast_timing_report(data):
     """«Pioggia debole tra circa 20 minuti» against the reports (13 dic 2026, PLANNING, «Il piano
     della review della frase: la sessione sul runner», step 4), on the quarters `--add-quarters`
@@ -4022,6 +4070,7 @@ def nowcast_timing_report(data):
 
 REPORTS = {
     "--early-fog": early_fog_report,
+    "--hazard-hours": hazard_hours_report,
     "--frost-ladder": frost_ladder_report,
     "--blend": blend_report,
     "--sky-blend": sky_blend_report,
