@@ -1586,3 +1586,113 @@ dice quel che succede»).
 
 **Verificato**: `BackupRulesTest`, che tiene le regole a quel che il testo promette, e la riga aperta guardata in
 italiano a 360 dp. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: un backup su un telefono.
+
+## La pioggia che gela, e la notte per prima (committente, 26 dic 2026)
+
+**La richiesta.** Da Bellusco, la sera di una pioviggine gelata prevista: ad alcuni di quelli a cui il committente
+fa provare l'app «pioggia gelata» crea confusione. Se il termine è giusto, che alternative ci sono, se lo stato va
+tenuto. Poi: «Sì, procedi con tutte le modifiche proposte».
+
+- **Il nome**: «Pioggia che gela», «Pioviggine che gela». È il nome dell'Aeronautica Militare; la sua «pioggia
+  gelata» sono i granuli di ghiaccio, già solidi quando cadono. «Gelicidio» sta nella guida. «Nebbia gelata» resta.
+- **Una possibilità, finché è in arrivo**: il codice è giusto 12 ore su 34, 16 entro un'ora (STATES §11). Lo dicono la
+  frase di Oggi, la notifica e il giorno aperto; sulle card «Forse…», perché «Possibile…» spingeva l'ora alla quarta
+  riga. La casella dell'ora e il fenomeno in corso tengono il nome semplice. **Cambia** «Un pericolo, un nome» (25
+  dic 2026) solo in questo: la tabella resta una, `WeatherText.severeAhead`.
+- **Che cosa farne**: «: strade e marciapiedi ghiacciati» dopo la frase della pagina, e la prima riga della notifica
+  aperta, «Strade e marciapiedi possono ghiacciare: prudenza».
+- **L'icona**: le gocce sopra una lastra di ghiaccio. **Cambia** 14.13 (archivio 08): il cristallo accanto alle gocce
+  era quasi il disegno di «Pioggia e neve».
+- **La notte per prima** nella frase del giorno aperto: «quasi sereno in serata, pioviggine gelata nella notte, gelo
+  al mattino» parlava delle 00 e delle 01 di quel giorno e si leggeva come la notte dopo. **Cambia** l'ordine del 31
+  ott 2026 (archivio 10, «La frase del giorno aperto») e il gelo «ultima parte» della 19.3 (archivio 18): il gelo del
+  mattino aveva lo stesso difetto e sta con il cielo del mattino; sotto una «nebbia gelata» non si dice, lo dice il nome.
+
+Nessuna misura nuova: quella del codice c'era. **Verificato**: test nuovi sulle frasi nelle due lingue, le righe sulla card 4×1, le
+due pagine guardate in italiano a 360 dp, le immagini del README rifatte e uguali; la suite intera e il lint. Nessuna
+richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: l'icona e la notifica su un telefono.
+
+## La nebbia del primo mattino (committente, 26 dic 2026)
+
+**La richiesta.** Dalla domanda su chi vince fra nebbia e pioggia che gela: d'inverno una nebbia fra le 6 e le 8 che
+poi si alza non entra nella frase del giorno aperto. «Procedi con la correzione della nebbia all'alba, ma prima
+rivalutala bene per essere sicuro della correttezza».
+
+**Perché mancava**: il cielo del mattino lo votano le ore di luce (archivio 10, «La frase del giorno aperto»), giusto
+per le nuvole e non per una nebbia, che conta anche al buio.
+
+**Il criterio, scritto prima dei numeri**: la clausola entra se è vera almeno quanto il «Nebbia al mattino» che la frase
+dice già. **La misura** (`--early-fog`, gli archivi che c'erano, zero chiamate; STATES §11): 48% contro 62%. Come
+certezza **non passa**, e il testo proposto («Nebbia all'alba») cambia in due punti:
+
+- **«Possibile»**: vera una volta su due, come il temporale possibile del giorno.
+- **«Al primo mattino», non «all'alba»**: una nebbia delle 6 e delle 7 con il sole alle 08:01 all'alba non c'è più.
+
+**La regola**: due ore o più di nebbia fra le 6, le 7 e le 8 con il sole ancora giù, in un mattino la cui parola non è
+la nebbia, fino al terzo giorno. «Possibile nebbia al primo mattino, poi sereno al mattino, coperto dal pomeriggio». La
+stessa regola senza guardare il sole dice 12 mattine in più e 4 giuste: non scelta. Una nebbia dalle 6 alle 12 resta
+«Nebbia al mattino». La frase in cima a Oggi non cambia: la nebbia in arrivo ha il suo gradino, e sotto un pericolo tace.
+
+**Verificato**: la misura; test nuovi sulla regola e sulle frasi nelle due lingue; le immagini del README
+rifatte e uguali; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: un
+mattino così sul telefono.
+
+## L'icona del giorno e un'ora sola (committente, 26 dic 2026)
+
+**La richiesta.** Bellusco, alle 19:44: domenica porta l'icona della pioviggine gelata per l'unica ora che ne ha, le 00.
+«Sì, procedi con la regola delle due ore: per quali condizioni meteo vale? Ma prima verifica cosa fanno le app meteo
+Premium relativamente all'icona del giorno».
+
+**Le altre app**, dalle loro pagine: The Weather Company ha un'icona per il giorno (7–19) e una per la notte; AccuWeather
+un'icona per il giorno e una per la notte; Apple un riassunto del giorno e, a parte, il giorno e la notte; Pirate Weather
+conta dalle 6 alle 6 e per vento e visibilità chiede metà delle ore di una parte del giorno; Visual Crossing le condizioni
+«dominanti o più significative». Nessuna delle prime tre pubblica come sceglie, e nessuna dice un minimo di ore per la
+pioggia che gela.
+
+**Vale solo per la pioggia e la pioviggine che gelano** (56, 57, 66, 67). La misura (`--hazard-hours`, zero chiamate;
+STATES §11): con un'ora sola viste 1 giorno su 7, con due o più 7 su 8. Pioggia forte e neve forte con un'ora sola sono
+giuste 14 su 14, e il temporale d'estate quasi quanto con più ore (68% contro 77%): tengono il giorno. **Cambia** «un
+pericolo prende il giorno» (archivio 02, Fase 13b) solo per il ghiaccio.
+
+**Trovato per strada**, e sistemato perché l'etichetta non lo copre più: «Asciutto per i prossimi 7 giorni» sopra un'ora
+di pioviggine che gela senza quantità; «Qualche goccia, niente di serio» sotto i millimetri di un giorno che gela, che ora
+dice «Può gelare a terra: prudenza».
+
+**Limite**: due ore a cavallo della mezzanotte sono una per giorno, e non prendono nessuno dei due.
+
+**Verificato**: la misura; test nuovi sulla regola, sul mapper e sulle due righe; le immagini del
+README rifatte e uguali; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: un
+giorno così sul telefono.
+
+## La review dell'icona e della frase del giorno (committente, 26 dic 2026)
+
+**La richiesta.** «Comincio a essere un po' indeciso su questo lavoro. Troppe modifiche e sembra che ci stiamo
+concentrando troppi su pioggia gelata […] fermati e fai una review approfondita delle regole di scelta dell'icona del
+giorno e della frase». Poi, sui quattro punti proposti: «Sì, procedi. Sui temporali notturni cosa consigli?».
+
+**Come**: il motore e le frasi veri dell'app sui giorni dei tre archivi, 4 447 righe «domani» lette alle 18:20 e
+altrettante frasi in cima alle 7:20 e alle 18:20, com'erano su `main` e com'erano sul ramo. L'impressione era giusta: la
+pioggia che gela prende l'icona di 14 giorni su 4 447.
+
+- **Un pericolo si dice delle sue parti del giorno.** Oltre le due clausole la parola più grave prendeva ogni parte in
+  cui cade qualcosa: «Neve fitta tutto il giorno» per un'ora, 44 clausole di pericolo su 304. **Cambia** «mai un elenco»
+  della frase (archivio 10): si uniscono le clausole degli altri, e quelle dei pericoli solo se sono più di due.
+- **L'icona della riga è il giorno dalle 6** (`RestOfDay.icon`), per ogni stato, i temporali compresi: consigliato e
+  approvato così. Le app con due icone mettono la notte nella sua; Chiaro ne ha una. Un temporale detto solo prima delle
+  6 si è sentito dopo 6 volte su 50. Lo stato del giorno tiene la notte, per la frase, la prossima pioggia, i
+  millimetri, i riassunti e le regole. **Cambia** «un pericolo prende il giorno, anche di notte» (archivio 02, Fase
+  13b), per il disegno solo. La percentuale di pioggia resta quella del giorno intero, l'unico segno della notte sulla
+  riga chiusa.
+- **«A tratti»** solo della clausola che lo è (63 frasi), e **«temporali possibili»** non accanto a un temporale nella
+  stessa parte (13).
+- **Tolte due regole di oggi**, delle sezioni sopra: le due ore di pioggia che gela, troppo specifica e che contava le
+  ore del provider e non quelle della striscia, e la nebbia del primo mattino, vera una volta su due. Le misure
+  restano in STATES §11 e nello strumento. Restano «Può gelare a terra: prudenza» e tutto il resto.
+
+**Dopo**, gli stessi giorni: i quattro difetti a zero, ogni giorno ha la sua frase (6 non l'avevano), e l'icona di pioggia
+è vera il 94%, l'84% e il 95% delle volte dov'era 90%, 75% e 88%; in cambio 73 giorni perdono un'icona che dalle 6
+aveva ragione (STATES §11). **Resta**: una frase su dodici oltre i 90 caratteri.
+
+**Verificato**: il confronto qui sopra; test nuovi sull'icona, sui pericoli e su «a tratti»; le
+immagini del README rifatte e uguali; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non
+visto qui**: la settimana su un telefono.

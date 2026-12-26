@@ -129,6 +129,21 @@ class RestOfDayTest {
         assertEquals(2.4, rest.precipMm!!, 1e-9)
     }
 
+    /** 26 dic 2026, the committente's Sunday at Bellusco: freezing drizzle at midnight, then fog. */
+    @Test
+    fun `the icon is the day from six on`() {
+        fun icon(vararg codes: Pair<Int, Int>) = RestOfDay.icon((0..23).map { hour(it, codes.toMap()[it] ?: WmoCode.FOG.code, mm = 0.5, chance = 60) }, ::daylight)
+        val ice = WmoCode.FREEZING_DRIZZLE_LIGHT.code
+        assertEquals(WmoCode.FOG.code, icon(0 to ice))
+        assertEquals(WmoCode.FOG.code, icon(3 to WmoCode.THUNDERSTORM.code, 5 to WmoCode.THUNDERSTORM.code))
+        assertEquals(WmoCode.FOG.code, icon(*(0..5).map { it to WmoCode.RAIN_MODERATE.code }.toTypedArray()))
+        // From six on every rule of the day stands: one hour of a danger, the late evening's too.
+        assertEquals(ice, icon(6 to ice))
+        assertEquals(WmoCode.THUNDERSTORM.code, icon(23 to WmoCode.THUNDERSTORM.code))
+        // No hour from six on to read.
+        assertNull(RestOfDay.icon((0..5).map { hour(it, ice) }, ::daylight))
+    }
+
     @Test
     fun `no hour left keeps the provider's day`() {
         assertSame(paris, RestOfDay.of(paris, emptyList(), ::daylight))

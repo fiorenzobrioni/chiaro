@@ -314,7 +314,7 @@ object AlertNotifier {
             } else {
                 // The danger's name, from the table Today's sentence reads (25 dic 2026).
                 val sky = alert.bucket
-                    ?.let { context.getString(WeatherText.severe(it, alert.condition?.wmoCode?.let(ConditionWord::of))) }
+                    ?.let { WeatherText.severeAhead(context, it, alert.condition?.wmoCode?.let(ConditionWord::of)) }
                     ?: condition ?: context.getString(R.string.cond_unknown)
                 // The chance is of rain, and is said only where the hazard is the rain (17.1,
                 // 19 nov 2026): since 17 nov a storm rings at any chance, and «Temporale verso
@@ -426,7 +426,8 @@ object AlertNotifier {
             forecastDetails(
                 context, units, report,
                 alert.at?.let { AlertDetails.severeWindow(report.hourly, it, report.location.elevationM) },
-                rainChance = alert.bucket == AlertEngine.SevereBucket.RAIN
+                rainChance = alert.bucket == AlertEngine.SevereBucket.RAIN,
+                icy = alert.bucket == AlertEngine.SevereBucket.ICE
             )
         }
         AlertKind.PRECIPITATION -> forecastDetails(
@@ -603,7 +604,7 @@ object AlertNotifier {
      * When the run starts and when it lets up. An open-ended one says "from 17:00" and stops
      * there: the forecast ran out, and naming an end it never showed would be the one lie the
      * reader cannot check (§1.1). A run of one hour has no line (25 dic 2026, the committente):
-     * that hour is the collapsed line's, and «Pioviggine gelata verso le 08:00.» was followed
+     * that hour is the collapsed line's, and «Pioviggine che gela verso le 08:00.» was followed
      * by «Verso le 08:00».
      */
     private fun hoursLine(
@@ -641,9 +642,12 @@ object AlertNotifier {
         report: WeatherReport,
         window: AlertWindow?,
         /** Whether the window's chance is said as the rain's (17.1): only where rain is what the alert announces. */
-        rainChance: Boolean
+        rainChance: Boolean,
+        /** Whether what falls freezes on the ground: the first line is what to do with it (26 dic 2026). */
+        icy: Boolean = false
     ): List<Line> = story {
         val clock = clockFormat(context)
+        if (icy) line(context.getString(R.string.notif_detail_icy))
         window?.let { w ->
             hoursLine(context, w.start, w.end, w.openEnded)?.let { line(it) }
             // The peak and its hour are labelled on the chart: under it this line would say

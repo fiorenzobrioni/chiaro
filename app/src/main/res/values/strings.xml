@@ -26,6 +26,14 @@
     <!-- The headline sentence. When there is nothing to say, no string is used at all. -->
     <!-- The danger's name (WeatherText.severe, the notification's too), then its hour. -->
     <string name="headline_severe_at">%1$s around %2$s</string>
+    <!-- Freezing rain or drizzle ahead (26 dic 2026): a possibility, right one time in three in its
+         hour and one in two within an hour (docs/STATES.md §11). %1$s is the name, lower case. -->
+    <string name="freezing_possible">%1$s possible</string>
+    <!-- The same on the cards; Italian has a shorter one there. -->
+    <string name="freezing_possible_brief">%1$s possible</string>
+    <!-- What to do with it, where there is room: after Today's sentence, and a line of the alert. -->
+    <string name="headline_icy">%1$s: icy roads and paths</string>
+    <string name="notif_detail_icy">Roads and paths may ice over: take care</string>
     <string name="headline_severe_wind">Gusts up to %1$s around %2$s</string>
     <string name="headline_severe_wind_bare">Strong gusts around %1$s</string>
     <!-- The hazard already under way, the one the hero shows (13 Dec 2026): when it ends, not when
@@ -377,6 +385,7 @@
     <string name="metric_snow">Snow today</string>
     <string name="metric_cloud">Clouds</string>
     <string name="rain_meaning_none">No umbrella today</string>
+    <string name="rain_meaning_ice">May freeze on the ground: take care</string>
     <string name="rain_meaning_drops">A few drops, nothing serious</string>
     <string name="rain_meaning_umbrella">Take an umbrella</string>
     <string name="rain_meaning_wet">A wet day: dress for it</string>
@@ -414,6 +423,10 @@
     <string name="day_sentence_rest_of_day_of">%1$s for the rest of the day</string>
     <string name="day_sentence_all_day">all day</string>
     <string name="day_sentence_and">%1$s and %2$s</string>
+    <!-- The sky after what falls in the night alone: «Rain overnight, then overcast» (26 dic 2026). -->
+    <string name="day_sentence_then">then %1$s</string>
+    <!-- The morning's own sky with its frost: «fog with frost in the morning» (26 dic 2026). -->
+    <string name="day_sentence_with">%1$s with %2$s</string>
     <string name="day_sentence_range">%1$s %2$s</string>
     <string name="day_sentence_light_drops">a few drops</string>
     <string name="day_sentence_light_flakes">a few flakes</string>
@@ -433,7 +446,7 @@
     <string name="day_sentence_until_evening">through the evening</string>
     <!-- The day's possible storm (Fase 17.5), as a clause: «a chance of thunderstorms in the afternoon». -->
     <string name="storm_possible">a chance of thunderstorms</string>
-    <!-- The morning's ground frost (Fase 19.3): the open day's last clause, tomorrow only, where the rule is measured. -->
+    <!-- The morning's ground frost (Fase 19.3): in the open day's sentence, beside the morning's sky (26 dic 2026), tomorrow only, where the rule is measured. -->
     <string name="open_day_frost">ground frost in the morning</string>
     <!-- The same clause when the night's air freezes too (12 Dec 2026): the word the hero («Frost tonight») and the evening summary («Freezing: ice on the glass by morning») use for that night. -->
     <string name="open_day_freeze">frost in the morning</string>
@@ -687,7 +700,7 @@
     <string name="guide_today_ribbon_title">The day\'s ribbon</string>
     <string name="guide_today_ribbon_body">Under the sky is the day from midnight to midnight, and the dot is the hour you are in. Drag it and the sky becomes that hour\'s, with its rain and its temperature. For the hours already gone it is the models\' estimate, not a measurement, and it says so.</string>
     <string name="guide_today_headline_title">The sentence</string>
-    <string name="guide_today_headline_body">Under the big number is what is worth knowing before it happens: an umbrella around five, a thunderstorm, frost tonight. Until the warmest hour it is about the day, after it about the night and tomorrow. On a quiet day it says when the next rain is due and when it will be warmest. Above the sentence are the day\'s high and low; from sunset, tonight\'s low and tomorrow\'s high.</string>
+    <string name="guide_today_headline_body">Under the big number is what is worth knowing before it happens: an umbrella around five, a thunderstorm, frost tonight. Until the warmest hour it is about the day, after it about the night and tomorrow. On a quiet day it says when the next rain is due and when it will be warmest. Above the sentence are the day\'s high and low; from sunset, tonight\'s low and tomorrow\'s high. Freezing rain is water that turns to ice the moment it touches the ground: a little is enough to slip on.</string>
     <string name="guide_today_rain_title">Is it about to rain?</string>
     <string name="guide_today_rain_body">Three places answer that: the sentence at the top, the chances hour by hour with their bars, and in the details how many millimetres are expected today and over how many hours.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>

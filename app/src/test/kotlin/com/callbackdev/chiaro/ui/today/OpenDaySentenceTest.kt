@@ -214,6 +214,69 @@ class OpenDaySentenceTest {
         assertEquals(ConditionWord.FREEZING_DRIZZLE, s.falls.single().word)
     }
 
+    private val storm = WmoCode.THUNDERSTORM.code
+    private val heavySnow = WmoCode.SNOW_HEAVY.code
+    private val snow = WmoCode.SNOW_MODERATE.code
+
+    private fun said(s: Sentence) = s.falls.map { it.word to it.parts }
+
+    /** 26 dic 2026, Munich's 29 January: one hour of heavy snow and one of freezing drizzle in a
+     * day of snow and drizzle were «pioviggine gelata tutto il giorno». */
+    @Test
+    fun `a danger is said of its own parts, and what falls beside it is one clause`() {
+        val codes = (0..5).associateWith { snow } + (4 to heavySnow) + (6..11).associateWith { snow } +
+            (12..19).associateWith { drizzle } + (20 to WmoCode.FREEZING_DRIZZLE_LIGHT.code)
+        val s = of(heavySnow, day(codes = codes))!!
+        assertEquals(
+            listOf(
+                ConditionWord.SNOW_HEAVY to listOf(DayPart.NIGHT),
+                ConditionWord.RAIN_AND_SNOW to listOf(DayPart.MORNING, DayPart.AFTERNOON),
+                ConditionWord.FREEZING_DRIZZLE to listOf(DayPart.EVENING)
+            ),
+            said(s)
+        )
+        // Something falls in every part, steadily: the sky goes without saying, as it did in one clause.
+        assertTrue(s.sky.isEmpty())
+    }
+
+    @Test
+    fun `dangers too many for a clause each are said by kind, in the name true of all`() {
+        val strong = WmoCode.THUNDERSTORM_STRONG.code
+        val s = of(strong, day(codes = mapOf(8 to strong, 9 to strong, 14 to storm, 20 to strong)))!!
+        assertEquals(listOf(ConditionWord.THUNDERSTORM to listOf(DayPart.MORNING, DayPart.AFTERNOON, DayPart.EVENING)), said(s))
+        val two = of(strong, day(codes = mapOf(8 to strong, 14 to storm)))!!
+        assertEquals(listOf(ConditionWord.THUNDERSTORM_STRONG to listOf(DayPart.MORNING), ConditionWord.THUNDERSTORM to listOf(DayPart.AFTERNOON)), said(two))
+    }
+
+    @Test
+    fun `a possible storm is not said in a part that has a storm`() {
+        val possible = WmoCode.THUNDERSTORM_POSSIBLE.code
+        assertEquals(listOf(ConditionWord.THUNDERSTORM), of(storm, day(codes = mapOf(19 to storm, 21 to possible)))!!.falls.map { it.word })
+        assertEquals(
+            listOf(ConditionWord.THUNDERSTORM, ConditionWord.THUNDERSTORM_POSSIBLE),
+            of(storm, day(codes = mapOf(15 to storm, 21 to possible)))!!.falls.map { it.word }
+        )
+    }
+
+    @Test
+    fun `on a broken day a clause of one run is not on and off`() {
+        val s = of(rain, day(codes = mapOf(2 to rain, 4 to rain, 15 to drizzle)))!!
+        assertEquals(listOf(true, false), s.falls.map { it.scattered })
+    }
+
+    /** 26 dic 2026: the icon is the day from six on, the falls the whole day's. */
+    @Test
+    fun `a night's rain is said under an icon that is a sky`() {
+        val s = OpenDaySentence.of(rain, day({ cloudy }, (1..4).associateWith { rain }).map { StripHour(it, night = it.time.hour !in 7..18) }, icon = cloudy)!!
+        assertEquals(cloudy, s.sky.single().code)
+        // Really there, so by its name and not «qualche goccia».
+        assertEquals(Register.FULL, s.falls.single().register)
+        assertEquals(listOf(DayPart.NIGHT), s.falls.single().parts)
+        // And never «qualche goccia» under an icon of rain, whatever the day's state.
+        val drawn = OpenDaySentence.of(cloudy, day({ cloudy }, (21..23).associateWith { drizzle }).map { StripHour(it, night = it.time.hour !in 7..18) }, icon = drizzle)!!
+        assertEquals(Register.FULL, drawn.falls.single().register)
+    }
+
     @Test
     fun `three runs are a broken day`() {
         val s = of(rain, day(codes = mapOf(8 to rain, 13 to rain, 19 to rain)))!!

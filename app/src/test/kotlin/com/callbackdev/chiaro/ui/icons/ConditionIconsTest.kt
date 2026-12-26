@@ -27,8 +27,8 @@ class ConditionIconsTest {
         51 to R.drawable.ch_drizzle,
         53 to R.drawable.ch_drizzle,
         55 to R.drawable.ch_drizzle,
-        // Il gelicidio è pioggia che gela a terra: quel che cade più il cristallo in basso
-        // (Fase 14.13, 27 ott 2026). Pioggia e neve insieme, 68/69, hanno gocce E fiocchi.
+        // Il gelicidio è pioggia che gela a terra: quel che cade sopra una lastra di
+        // ghiaccio (26 dic 2026; dal 27 ott 2026 un cristallo accanto). Pioggia e neve insieme, 68/69, hanno gocce E fiocchi.
         56 to R.drawable.ch_freezing_drizzle,
         57 to R.drawable.ch_freezing_drizzle,
         61 to R.drawable.ch_rain,

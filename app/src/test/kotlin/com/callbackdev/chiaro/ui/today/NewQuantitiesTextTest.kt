@@ -84,6 +84,8 @@ class NewQuantitiesTextTest {
         assertEquals(R.string.fall_meaning_unlikely, WeatherText.rainMeaning(2.0, AmountBacking.NONE))
         assertEquals(R.string.rain_meaning_drops, WeatherText.rainMeaning(1.9, AmountBacking.NONE))
         assertEquals(R.string.rain_meaning_drops, WeatherText.rainMeaning(0.6, AmountBacking.HOURS))
+        // A rain that freezes is never «niente di serio», however little (26 dic 2026).
+        assertEquals(R.string.rain_meaning_ice, WeatherText.rainMeaning(0.2, AmountBacking.HOURS, icy = true))
         assertEquals(R.string.snow_meaning_shovel, WeatherText.snowMeaning(6.0, AmountBacking.DAY))
         assertEquals(R.string.fall_meaning_unlikely, WeatherText.snowMeaning(6.0, AmountBacking.NONE))
         assertEquals(R.string.snow_meaning_unlikely_flakes, WeatherText.snowMeaning(1.0, AmountBacking.HOURS))

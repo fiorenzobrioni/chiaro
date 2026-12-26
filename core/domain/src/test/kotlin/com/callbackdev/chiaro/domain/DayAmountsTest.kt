@@ -58,7 +58,7 @@ class DayAmountsTest {
             WmoCode.SNOW_SLIGHT.code, WmoCode.RAIN_LIKELY.code, WmoCode.SNOW_LIKELY.code,
             WmoCode.THUNDERSTORM_POSSIBLE.code, WmoCode.CLEAR.code, null
         )
-        assertEquals(FallHours(rain = 3, snow = 2), FallHours.of(codes))
+        assertEquals(FallHours(rain = 3, snow = 2, ice = 1), FallHours.of(codes))
         assertEquals(FallHours(rain = 0, snow = 0), FallHours.of(listOf(WmoCode.OVERCAST.code, null)))
         assertNull(FallHours.of(listOf(null, null)))
         assertNull(FallHours.of(emptyList()))

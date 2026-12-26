@@ -67,9 +67,19 @@ sections are a normal size and live here alone.
 - **Settings say what Android's backup keeps.** The privacy row said that your places, alerts and
   settings stay on the phone; with Android's backup on, a copy of them is in your Google account. The
   copy is now made only when a screen lock can encrypt it, and your recent searches are left out.
+- **The week's icons are the day's, not the small hours'.** A shower, a storm or an hour of freezing rain
+  before six in the morning was the icon of the whole day. The icon now reads from six to midnight, and the day's
+  sentence opens with its night.
+- **A danger is said when it is due.** One hour of heavy snow or of a storm could read «all day» in the sentence of
+  a day of the week.
+- **A day of the week tells its night first.** The rain of the small hours was said after the evening, with
+  the morning's frost, and read as the night after.
 
 ### Changed
 
+- **Freezing rain says what it is.** In Italian it is «Pioggia che gela», water that turns to ice on the
+  ground, in the place of «Pioggia gelata». While it is on the way it is a possibility, with what to do
+  about it, and its icon is drops over a slab of ice, where drops and a crystal read as rain and snow.
 - **The first run opens on the sky.** The name and the first questions stand on Chiaro's own sky, from day
   to evening, with fewer words under it.
 - **«Explore» can be seen**, a light pill on the night; and an event's page has the way to its night's sky,

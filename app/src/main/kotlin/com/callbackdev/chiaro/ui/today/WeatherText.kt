@@ -1,5 +1,7 @@
 package com.callbackdev.chiaro.ui.today
 
+import android.content.Context
+import java.util.Locale
 import kotlin.math.roundToInt
 import androidx.annotation.StringRes
 import com.callbackdev.chiaro.R
@@ -79,8 +81,8 @@ object WeatherText {
 
     /**
      * The name of a danger, for Today's sentence and for «Maltempo in arrivo» alike (25 dic 2026,
-     * the committente): one table, because each had its own and one hour was «Pioggia gelata» on
-     * the page and «Pioviggine gelata» in the shade, «Temporale» and «Temporale forte».
+     * the committente): one table, because each had its own and one hour was freezing rain on
+     * the page and freezing drizzle in the shade, «Temporale» and «Temporale forte».
      *
      * [word] is the hour's own, said where it tells more than the danger's general name: a storm
      * that is only possible or is a strong one, freezing drizzle, heavy showers. Heavy snow showers
@@ -102,6 +104,34 @@ object WeatherText {
             AlertEngine.SevereBucket.WIND -> error("a gale is said by its gusts")
         }
     )
+
+    /**
+     * The name of a danger still ahead, for the sentence and the notification: [severe], and
+     * freezing rain or drizzle as a possibility (26 dic 2026, the committente), «Possibile
+     * pioviggine che gela». Ahead, the provider's code is right in its hour 12 times in 34 and
+     * within an hour 16 (docs/STATES.md §11), and a certainty right one time in three teaches the
+     * reader not to believe the next. Never silent, because a trace of it is enough to fall on;
+     * and the hour's own cell keeps the plain word, as its icon does.
+     */
+    fun severeAhead(
+        context: Context,
+        bucket: AlertEngine.SevereBucket,
+        word: ConditionWord?,
+        brief: Boolean = false
+    ): String {
+        val name = context.getString(severe(bucket, word))
+        return if (bucket == AlertEngine.SevereBucket.ICE) possibleIce(context, name, brief) else name
+    }
+
+    /** «Possibile pioggia che gela», of the [name] a freezing hour goes by; «Forse pioggia che
+     * gela» on the cards ([brief]), whose three lines the longer word pushed the hour out of. */
+    internal fun possibleIce(context: Context, name: String, brief: Boolean = false): String {
+        val locale = Locale.getDefault()
+        return context.getString(
+            if (brief) R.string.freezing_possible_brief else R.string.freezing_possible,
+            name.replaceFirstChar { it.lowercase(locale) }
+        ).replaceFirstChar { it.titlecase(locale) }
+    }
 
     /** Burn-time bands for unprotected fair skin — estimates, and worded as such. */
     @StringRes
@@ -414,7 +444,10 @@ object WeatherText {
      * goccia»), and «unlikely: check again later» when none does.
      */
     @StringRes
-    fun rainMeaning(mm: Double, backing: AmountBacking = AmountBacking.DAY): Int {
+    fun rainMeaning(mm: Double, backing: AmountBacking = AmountBacking.DAY, icy: Boolean = false): Int {
+        // Of a rain that freezes the amount says nothing (26 dic 2026): two tenths were «qualche
+        // goccia, niente di serio» over a road of ice.
+        if (icy) return R.string.rain_meaning_ice
         val band = rainBand(mm)
         if (backing != AmountBacking.DAY && band >= 2) {
             return if (backing == AmountBacking.HOURS) R.string.rain_meaning_unlikely_drops else R.string.fall_meaning_unlikely

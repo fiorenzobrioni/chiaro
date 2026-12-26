@@ -264,7 +264,9 @@ class AlertNotifierTest {
             val page = HeadlineText.of(
                 context, Headline.Severe(bucket, at, word = ConditionWord.of(code)), clock, UnitSettings()
             )
-            assertEquals("$code", "$page.", collapsed())
+            // The page adds what to do with the ice after its hour; the shade has a line for it.
+            val named = if (bucket == AlertEngine.SevereBucket.ICE) page!!.substringBefore(": icy roads") else page
+            assertEquals("$code", "$named.", collapsed())
         }
         post(Alert(AlertKind.SEVERE, "f", "Milano", WeatherCondition(86), at = at, bucket = AlertEngine.SevereBucket.SNOW))
         assertTrue(collapsed(), collapsed().startsWith("Heavy snow around "))
@@ -750,14 +752,15 @@ class AlertNotifierTest {
         precipPct = 40, bucket = AlertEngine.SevereBucket.ICE
     )
 
-    /** The committente's tablet: «Pioviggine gelata verso le 08:00.», «Verso le 08:00»,
+    /** The committente's tablet: «Pioviggine che gela verso le 08:00.», «Verso le 08:00»,
      * «Temperatura da -1° a -1°». The hour is said once and the temperature is one. */
     @Test
     fun `a danger of one hour says its hour once and one temperature`() {
         post(ice, icy(-1.0))
-        assertTrue(collapsed(), collapsed().startsWith("Freezing drizzle around "))
+        assertTrue(collapsed(), collapsed().startsWith("Freezing drizzle possible around "))
         val story = expanded().lines().drop(2)
-        assertEquals("Temperature -1°", story.first())
+        // What to do with it first (26 dic 2026).
+        assertEquals(listOf("Roads and paths may ice over: take care", "Temperature -1°"), story.take(2))
         assertTrue(expanded(), story.none { it.startsWith("Around ") || it.startsWith("From ") })
     }
 
@@ -766,7 +769,8 @@ class AlertNotifierTest {
     fun `and so in Italian`() {
         post(ice, icy(-1.0))
         val story = expanded().lines().drop(2)
-        assertEquals("Temperatura -1°", story.first())
+        assertTrue(collapsed(), collapsed().startsWith("Possibile pioviggine che gela verso le "))
+        assertEquals(listOf("Strade e marciapiedi possono ghiacciare: prudenza", "Temperatura -1°"), story.take(2))
         assertTrue(expanded(), story.none { it.startsWith("Verso le ") })
     }
 
@@ -774,7 +778,8 @@ class AlertNotifierTest {
      * -0.8° are both «-1°», and 30° and 31° in Fahrenheit. */
     @Test
     fun `over more hours the range stays, unless its ends read the same`() {
-        fun story() = expanded().lines().drop(2)
+        // Past the blank line and the ice's own line.
+        fun story() = expanded().lines().drop(3)
         post(ice, icy(-1.3, -0.8))
         assertTrue(expanded(), story()[0].startsWith("From "))
         assertEquals("Temperature -1°", story()[1])

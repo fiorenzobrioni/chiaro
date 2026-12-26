@@ -60,19 +60,82 @@ class OpenDaySentenceTextTest {
         )
     }
 
-    /** The morning's ground frost (Fase 19.3, 2 dic 2026): the last clause, tomorrow's row only. */
+    /** The morning's ground frost (Fase 19.3, 2 dic 2026), tomorrow's row only: with the morning's
+     * sky since 26 dic 2026, never after the evening, where it was the next day's. */
     @Test
-    fun `the morning's frost is the last clause`() {
+    fun `the morning's frost stands with the morning's sky`() {
         assertEquals(
             "Sereno tutto il giorno, brina al mattino",
             text(Sentence(listOf(Sky(WmoCode.CLEAR.code, allDay)), emptyList(), frost = true))
         )
-        assertEquals("Coperto, pioggia nel pomeriggio, brina al mattino", text(Sentence(overcast, listOf(rain(DayPart.AFTERNOON)), frost = true)))
+        assertEquals("Coperto, brina al mattino, pioggia nel pomeriggio", text(Sentence(overcast, listOf(rain(DayPart.AFTERNOON)), frost = true)))
         // The night's air freezes too (12 dic 2026): the word the hero and the summary use.
         assertEquals(
             "Sereno tutto il giorno, gelo al mattino",
             text(Sentence(listOf(Sky(WmoCode.CLEAR.code, allDay)), emptyList(), frost = true, freeze = true))
         )
+    }
+
+    private val turning = listOf(
+        Sky(WmoCode.FOG.code, listOf(DayPart.MORNING)),
+        Sky(WmoCode.PARTLY_CLOUDY.code, listOf(DayPart.AFTERNOON)),
+        Sky(WmoCode.MAINLY_CLEAR.code, listOf(DayPart.EVENING))
+    )
+    private val ice = Fall(ConditionWord.FREEZING_DRIZZLE, WmoCode.Phase.FREEZING, Register.FULL, listOf(DayPart.NIGHT))
+
+    /** 26 dic 2026, the committente's phone, Bellusco: «Nebbia al mattino, nuvoloso nel pomeriggio,
+     * quasi sereno in serata, pioviggine gelata nella notte, gelo al mattino» over a drizzle of
+     * midnight and one, read as the night after. */
+    @Test
+    fun `the night comes first, and the frost with the morning`() {
+        assertEquals(
+            "Possibile pioviggine che gela nella notte, nebbia con gelo al mattino, nuvoloso nel pomeriggio, quasi sereno in serata",
+            text(Sentence(turning, listOf(ice), frost = true, freeze = true))
+        )
+        // A sky that goes past the morning: the frost before it.
+        val later = listOf(Sky(WmoCode.CLEAR.code, listOf(DayPart.MORNING, DayPart.AFTERNOON)), Sky(WmoCode.OVERCAST.code, listOf(DayPart.EVENING)))
+        assertEquals("Brina al mattino, sereno fino al pomeriggio, coperto in serata", text(Sentence(later, emptyList(), frost = true)))
+    }
+
+    /** The same Sunday, two hours later: «nebbia gelata con gelo al mattino» would say it twice. */
+    @Test
+    fun `a freezing fog of the morning says the frost`() {
+        val sky = listOf(
+            Sky(WmoCode.RIME_FOG.code, listOf(DayPart.MORNING)),
+            Sky(WmoCode.PARTLY_CLOUDY.code, listOf(DayPart.AFTERNOON)),
+            Sky(WmoCode.FOG.code, listOf(DayPart.EVENING))
+        )
+        assertEquals(
+            "Possibile pioviggine che gela nella notte, nebbia gelata al mattino, nuvoloso nel pomeriggio, nebbia in serata",
+            text(Sentence(sky, listOf(ice), frost = true, freeze = true))
+        )
+    }
+
+    @Test
+    fun `what is the night's alone comes before a sky that holds`() {
+        assertEquals("Pioggia nella notte, poi coperto", text(Sentence(overcast, listOf(rain(DayPart.NIGHT)))))
+        assertEquals(
+            "Possibile pioviggine che gela nella notte, poi coperto, pioggia in serata",
+            text(Sentence(overcast, listOf(ice, rain(DayPart.EVENING))))
+        )
+        assertEquals("Possibile qualche temporale nella notte, poi coperto", text(Sentence(overcast, emptyList(), storm(DayPart.NIGHT))))
+        // Over a sky told by its parts, whatever begins in the night.
+        assertEquals(
+            "Pioggia dalla notte al mattino, nebbia al mattino, nuvoloso nel pomeriggio, quasi sereno in serata",
+            text(Sentence(turning, listOf(rain(DayPart.NIGHT, DayPart.MORNING))))
+        )
+        // With no when there is no night to misread.
+        assertEquals("Coperto, possibile pioviggine che gela", text(Sentence(overcast, listOf(ice.copy(timed = false)))))
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `the night first, in English`() {
+        assertEquals(
+            "Freezing drizzle possible overnight, fog with frost in the morning, partly cloudy in the afternoon, mostly clear in the evening",
+            text(Sentence(turning, listOf(ice), frost = true, freeze = true))
+        )
+        assertEquals("Rain overnight, then overcast", text(Sentence(overcast, listOf(rain(DayPart.NIGHT)))))
     }
 
     @Test
