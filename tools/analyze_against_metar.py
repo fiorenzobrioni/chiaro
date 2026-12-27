@@ -4133,6 +4133,118 @@ def day_chance_report(data):
               f"prima, {sum(r[3] for r in lifted) / len(lifted):.0f}% dopo; visto {sum(r[5] >= 1 for r in lifted) / len(lifted):.0%}\n")
 
 
+RADAR_CHECK_MONTHS = (8, 12)
+RADAR_LATENCY_MIN = 10
+
+
+def radar_report(path):
+    """«Is it raining now?»: the radar's image of ten or twenty minutes ago against the app's hero, the
+    truth being what falls at the airport (PLANNING, «Il radar: R1, la misura»). Chosen on June, July,
+    October and November 2025, checked on August and December."""
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    fields = {name: i for i, name in enumerate(data["fields"])}
+    quarter = dt.timedelta(minutes=15)
+    rows, unseen = [], collections.Counter()
+    for period in data["periods"]:
+        first = dt.datetime.fromisoformat(period["start"])
+        images = [first + dt.timedelta(hours=h // 2, minutes=data["minutes"][h % 2]) for h in range(len(period["stations"][0]["radar"]))]
+        for st in period["stations"]:
+            computed = st["lat"] >= 43.6  # NowcastCoverage: the quarter is ICON-D2's own down to here
+
+            def app(at):
+                """The hero at [at]: the quarter just ended, or its hour where that is cut in four."""
+                q = int((at - first).total_seconds() // 900)
+                i = -(-q // 4)  # the slot whose hour holds that quarter
+                if not 0 < q < len(st["quarter_mm"]) or i >= len(st["hour_mm"]):
+                    return None
+                mm = st["quarter_mm"][q] * 4 if computed and st["quarter_mm"][q] is not None else st["hour_mm"][i]
+                chance = st["chance"][i]
+                return None if mm is None else mm >= 0.1 - 1e-9 and (chance is None or chance >= 20)
+
+            reports = {}
+            for valid, wx in st["metar"]:
+                tokens = [] if wx in (None, "", "null", "M") else [t for t in wx.split() if not t.startswith(("VC", "RE"))]
+                reports[parse_time(valid)] = [t for t in tokens if any(p in t for p in PRECIP_TOKENS)]
+            for at, falls in reports.items():
+                k = int(((at - dt.timedelta(minutes=RADAR_LATENCY_MIN + data["minutes"][0])) - first).total_seconds() // 1800)
+                if not 0 <= k < len(images) or at - images[k] > dt.timedelta(minutes=30):
+                    continue
+                said = app(at)
+                if said is None:
+                    continue
+                seen = st["radar"][k]
+                group = "pianura padana" if st["id"] in PO_VALLEY else "resto d'Italia"
+                unseen[group, seen is None] += 1
+                drizzle = bool(falls) and all("DZ" in t for t in falls)
+                later = {}
+                for ahead in (30, 60):
+                    then = reports.get(at + dt.timedelta(minutes=ahead))
+                    if then is not None:
+                        later[ahead] = (app(at + dt.timedelta(minutes=ahead) + quarter), bool(then))
+                rows.append((at.month, group, seen, said, bool(falls), drizzle, later, st["id"]))
+    for group in ("pianura padana", "resto d'Italia"):
+        print(f"{group}: {unseen[group, True] + unseen[group, False]} rapporti, il radar non vede il luogo nel "
+              f"{unseen[group, True] / max(1, unseen[group, True] + unseen[group, False]):.1%}")
+
+    def wet(seen, stat, bar):
+        value = seen and seen[fields[stat]]
+        return None if value is None else value >= bar
+
+    rules = collections.OrderedDict({"l'app (l'hero)": lambda r: r[3]})
+    for stat in ("pixel", "max3", "mean3", "max5"):
+        for bar in (0.1, 0.2, 0.5, 1.0):
+            name = f"{stat} {bar}"
+            rules[f"radar, {name}"] = lambda r, s=stat, b=bar: bool(wet(r[2], s, b))
+            rules[f"radar o app, {name}"] = lambda r, s=stat, b=bar: bool(wet(r[2], s, b)) or r[3]
+            rules[f"radar, app dove non vede, {name}"] = lambda r, s=stat, b=bar: r[3] if wet(r[2], s, b) is None else wet(r[2], s, b)
+
+    def score(rs, rule, truth=lambda r: r[4]):
+        a = b = c = d = 0
+        for r in rs:
+            said, real = rule(r), truth(r)
+            a, b, c, d = a + (said and real), b + (said and not real), c + (not said and real), d + (not said and not real)
+        expected = ((a + b) * (a + c) + (c + d) * (b + d)) / max(1, a + b + c + d)
+        return {"detti": a + b, "giusti": a / max(1, a + b), "presi": a / max(1, a + c), "csi": a / max(1, a + b + c),
+                "hss": (a + d - expected) / max(1, a + b + c + d - expected), "visti": a + c}
+
+    learn = [r for r in rows if r[0] not in RADAR_CHECK_MONTHS]
+    check = [r for r in rows if r[0] in RADAR_CHECK_MONTHS]
+    order = sorted(rules, key=lambda n: -score(learn, rules[n])["csi"])
+    print(f"\n{len(learn)} rapporti per scegliere, {len(check)} per controllare\n\nLe prime nei mesi di scelta (CSI):")
+    for name in order[:8] + ["l'app (l'hero)"]:
+        v = score(learn, rules[name])
+        print(f"  {name:<44}{v['csi']:.3f}  giusti {v['giusti']:.0%}  presi {v['presi']:.0%}")
+    best = order[0]
+    alone = next(n for n in order if n.startswith("radar, ") and "app" not in n)
+    print(f"\nScelta: {best}\n\n| mesi di controllo | rapporti | piove | regola | giusti | presi | CSI | HSS |\n|---|---:|---:|---|---:|---:|---:|---:|")
+    slices = [("tutti", lambda r: True), ("pianura padana", lambda r: r[1] == "pianura padana"), ("resto d'Italia", lambda r: r[1] != "pianura padana"),
+              ("agosto", lambda r: r[0] == 8), ("dicembre", lambda r: r[0] == 12),
+              ("pianura padana, agosto", lambda r: r[0] == 8 and r[1] == "pianura padana"),
+              ("pianura padana, dicembre", lambda r: r[0] == 12 and r[1] == "pianura padana")]
+    for name, of in slices:
+        rs = [r for r in check if of(r)]
+        for rule in dict.fromkeys(("l'app (l'hero)", best, alone)):
+            v = score(rs, rules[rule])
+            print(f"| {name} | {len(rs)} | {v['visti']} | {rule} | {v['giusti']:.0%} | {v['presi']:.0%} | {v['csi']:.2f} | {v['hss']:.2f} |")
+    print("\nLa pioggia che il radar sente, tutti i mesi: pioviggine sola / il resto")
+    for month in sorted({r[0] for r in rows}):
+        for group in ("pianura padana", "resto d'Italia"):
+            rs = [r for r in rows if r[0] == month and r[1] == group and r[4] and r[2]]
+            dz, ra = [r for r in rs if r[5]], [r for r in rs if not r[5]]
+            print(f"  mese {month:>2}, {group:<15}" + "  /  ".join(
+                f"{sum(rules[alone](r) for r in part) / max(1, len(part)):.0%} di {len(part)}" for part in (dz, ra)))
+    print("\nLa stessa immagine letta come previsione, mesi di controllo (R3): CSI")
+    for ahead in (30, 60):
+        for name, of in slices[:5]:
+            rs = [r for r in check if of(r) and ahead in r[6] and r[6][ahead][0] is not None]
+            now = score(rs, rules[best], lambda r: r[6][ahead][1])
+            model = score(rs, lambda r: r[6][ahead][0], lambda r: r[6][ahead][1])
+            print(f"  fra {ahead} min, {name:<16} l'app {model['csi']:.2f} (giusti {model['giusti']:.0%}, presi {model['presi']:.0%})   "
+                  f"il radar di adesso {now['csi']:.2f} (giusti {now['giusti']:.0%}, presi {now['presi']:.0%})")
+    print()
+
+
 HEAT_NORTH = {"Bologna", "Bolzano", "Brescia", "Genova", "Milano", "Torino", "Trieste", "Venezia", "Verona"}
 HEAT_CENTRE = {"Ancona", "Civitavecchia", "Firenze", "Frosinone", "Latina", "Perugia", "Rieti", "Roma", "Viterbo"}
 
@@ -4412,6 +4524,9 @@ REPORTS = {
 
 
 def main(paths):
+    if paths and paths[0] == "--radar":
+        radar_report(paths[1])
+        return
     if paths and paths[0] == "--heat":
         heat_report(paths[1], paths[2])
         return
