@@ -89,7 +89,8 @@ sections are a normal size and live here alone.
 
 - **Is it raining now? In Italy the radar answers.** The top of Today reads the Protezione Civile's radar, an image about
   ten minutes old: a rain the forecast missed is said, and one that is not there is not. On 24 airports it saw 72% of the
-  rains against 55% before. Where the radar cannot see, the forecast speaks as it did.
+  rains against 55% before. Where the radar cannot see or does not answer, the forecast speaks as it did, and
+  the foot of the page says so.
 - **Official warnings in the United States.** For a place there Chiaro shows the National Weather Service's
   alerts, on Today, on Alerts, in the day's sentence and as a notification: advisory, watch or warning, each
   with its own hours and the service's own text. It looks about once an hour, so keep the phone's emergency

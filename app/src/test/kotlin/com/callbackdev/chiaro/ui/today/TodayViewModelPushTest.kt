@@ -31,6 +31,9 @@ import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
 import com.callbackdev.chiaro.domain.warnings.AwarenessNotice
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.domain.warnings.WarningZoneIndex
+import com.callbackdev.chiaro.data.PowerSaveState
+import com.callbackdev.chiaro.domain.RadarAbsence
+import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.WmoCode
 import kotlinx.coroutines.flow.filterIsInstance
@@ -102,7 +105,7 @@ class TodayViewModelPushTest {
 
     private val milan = City(
         id = 3173435, name = "Milano", region = "Lombardia", country = "Italia",
-        coordinates = Coordinates(45.4642, 9.19), timezone = "Europe/Rome"
+        coordinates = Coordinates(45.4642, 9.19), timezone = "Europe/Rome", countryCode = "IT"
     )
 
     /** Five minutes after the recording was fetched: the forecast is current. */
@@ -153,7 +156,7 @@ class TodayViewModelPushTest {
         main.close()
     }
 
-    private fun viewModel(radarAt: (suspend (City, Instant) -> RadarSight?)? = null): TodayViewModel {
+    private fun viewModel(saving: Boolean = false, radarAt: (suspend (City, Instant) -> RadarLook?)? = null): TodayViewModel {
         val clock = Clock.fixed(now, ZoneOffset.UTC)
         return TodayViewModel(
             repository = WeatherRepository(
@@ -172,6 +175,7 @@ class TodayViewModelPushTest {
             },
             awareness = AwarenessReader(warningStore) { index },
             radarAt = radarAt,
+            powerSave = PowerSaveState { saving },
             clock = clock
         ).also { viewModels += it }
     }
@@ -214,11 +218,15 @@ class TodayViewModelPushTest {
     fun `the radar's rain reaches the hero, and a radar that fails leaves the forecast`() = runBlocking {
         cityStore.add(milan)
         fun hero(vm: TodayViewModel) = vm.stateFor(PlacePage.Saved(milan)).filterIsInstance<TodayUiState.Content>()
-        val seen = hero(viewModel { _, at -> delay(300); RadarSight(at.minusSeconds(600), 3.0, 3.0) })
+        val seen = hero(viewModel { _, at -> delay(300); RadarLook.Seen(RadarSight(at.minusSeconds(600), 3.0, 3.0)) })
         val wet = withTimeout(20_000) { seen.first { it.report.current.radar != null } }
         assertTrue(WmoCode.isPrecipitation(wet.report.current.condition.wmoCode))
         val failing = hero(viewModel { _, _ -> throw IOException("off") })
-        assertNull(withTimeout(20_000) { failing.first() }.report.current.radar)
+        val without = withTimeout(20_000) { failing.first { it.radarAbsence != null } }
+        assertEquals(RadarAbsence.UNAVAILABLE, without.radarAbsence)
+        assertNull(without.report.current.radar)
+        val saving = hero(viewModel(saving = true) { _, _ -> error("never asked") })
+        assertEquals(RadarAbsence.PAUSED, withTimeout(20_000) { saving.first { it.radarAbsence != null } }.radarAbsence)
     }
 
     private companion object {

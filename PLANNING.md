@@ -986,8 +986,36 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
-alcune, né quando. Niente qui si comincia senza il suo via.
+alcune, né quando. Niente qui si comincia senza il suo via. Dal 27 dic 2026 ogni voce porta **il parere** di chi l'ha
+valutata, chiesto dal committente («tieni a mente le idee non iniziate con a fianco la tua opinione»); sono in ordine di quanto
+le farei.
 
+- **La pioggia tra poco, corretta dal radar** (prende il posto della R3; «La riga del radar che manca, e le idee sul radar», 27 dic 2026). Quando
+  la previsione dà pioggia entro un'ora e il radar non ne vede entro 10 km, è arrivata 16 volte su 100; con pioggia nei dintorni 39–57.
+  **Parere: la prima da fare.** Toglie ombrelli inutili nel momento in cui l'app si apre, non aggiunge niente a schermo e legge l'immagine
+  che c'è già. Prima vuole una misura con il criterio scritto e mesi mai guardati (il 2024). Il moto delle celle («smette fra venti
+  minuti») no: molto lavoro per un vantaggio che a 60 minuti non c'è più.
+- **L'immagine del radar intorno al luogo** (stessa sezione). **Parere: sì, in un foglio e non su Oggi**, e solo quando c'è pioggia
+  nel riquadro. Risponde a «è un rovescio o un fronte?», che una frase non dice. Costa poco: 20–50 KB, nessuna mappa esterna, i confini
+  dalle zone di allerta che l'app ha già. Cambia la posizione «niente mappa» di VISION §12.5: decide il committente.
+- **La qualità dell'aria dei prossimi giorni** (archivio 24, «La nebbia è una possibilità, e i pollini dei prossimi giorni», «Non fatto»).
+  **Parere: sì, piccola**, come i pollini: una riga nel giorno aperto e solo quando l'aria è cattiva. Serve a chi corre o ha l'asma, un
+  decimo di chiamata. Prima, quanto la previsione dell'aria coglie i giorni cattivi.
+- **La temperatura della media di tre modelli, dal quarto giorno, una grandezza per volta** (dal 27 dic 2026, archivio 24,
+  «Le probabilità si possono combinare»). Sugli archivi la massima migliora in sei fette su sei (3–16%), la minima in
+  cinque e peggiora dell'8% nell'estate della pianura padana. Da decidere su un periodo mai guardato, con il margine
+  scritto prima e la striscia oraria che resta d'accordo con la massima. **Cambia** la chiusura della 18.2 (archivio 17).
+  **Parere: vale una misura, non una fretta.** Il guadagno è qualche decimo di grado dal quarto giorno in poi, che quasi nessuno nota; ma è
+  gratis in chiamate, perché i testimoni si chiedono già. Solo la massima, e solo se passa sul periodo nuovo.
+- **Il caldo con la soglia del luogo** (casella in «Aperto»). **Parere: giusta, e da non anticipare.** Senza l'estate 2027 sarebbe una soglia
+  cucita sui dati che l'hanno suggerita.
+- **Gli avvisi ufficiali fuori dall'Italia, a chiusura garantita** (era lo step 14.12 della
+  Fase 14; archivio 07, «Fase 14 — Il motore contro i motori premium», e archivio 08, «14.12
+  resta in attesa», 28 ott 2026). Aspettava una base di lettori in Europa; dal 16 nov 2026 non
+  è più uno step di una fase. Dal 27 dic 2026 gli **Stati Uniti** sono fatti, con il National Weather
+  Service («Le allerte del National Weather Service»): resta il resto d'Europa.
+  **Parere: solo con lettori là, e un Paese alla volta**, dove un'autorità risponde per un punto come fa il NWS. Il difetto della Fase 12
+  veniva dalle aree da far combaciare: rifarla per tutta l'Europa insieme vuol dire riprenderselo.
 - **Il meteo di Chiaro ad altre app con la trasmissione di Gadgetbridge** (issue #72). Era
   «decisa, da fare quando c'è spazio» (archivio 11, «Il meteo di Chiaro ad altre app: la
   trasmissione di Gadgetbridge», 2 nov 2026); dal 16 nov 2026 il se e il quando tornano da
@@ -995,17 +1023,9 @@ alcune, né quando. Niente qui si comincia senza il suo via.
   default, gli stati di Chiaro e non il `weather_code`, nessuna richiesta in più se il job gira
   già, niente coordinate, un intent esplicito per app. L'issue resta aperta: lì è scritto che
   si farà, senza data.
-- **La mezz'ora che viene, dal radar** (R3; «Il radar: R1, il risultato»). La stessa immagine letta come previsione batte l'app fra 30 minuti e
-  non più fra 60: una frase «smette fra venti minuti» vuole il moto delle celle e una misura sua.
-- **Gli avvisi ufficiali fuori dall'Italia, a chiusura garantita** (era lo step 14.12 della
-  Fase 14; archivio 07, «Fase 14 — Il motore contro i motori premium», e archivio 08, «14.12
-  resta in attesa», 28 ott 2026). Aspettava una base di lettori in Europa; dal 16 nov 2026 non
-  è più uno step di una fase. Dal 27 dic 2026 gli **Stati Uniti** sono fatti, con il National Weather
-  Service («Le allerte del National Weather Service»): resta il resto d'Europa.
-- **La temperatura della media di tre modelli, dal quarto giorno, una grandezza per volta** (dal 27 dic 2026, archivio 24,
-  «Le probabilità si possono combinare»). Sugli archivi la massima migliora in sei fette su sei (3–16%), la minima in
-  cinque e peggiora dell'8% nell'estate della pianura padana. Da decidere su un periodo mai guardato, con il margine
-  scritto prima e la striscia oraria che resta d'accordo con la massima. **Cambia** la chiusura della 18.2 (archivio 17).
+  **Parere: per ultima.** Serve a chi ha un orologio con Gadgetbridge, pochi lettori; è piccola e innocua, ma ogni strada in più verso
+  altre app è una cosa da mantenere. La farei se qualcuno la chiede nell'issue.
+
 Uscite da questa lista il 6 dic 2026, il giorno dopo esserci entrate: **l'ora bagnata del modello
 fuori dalla pianura padana** e **il quarto d'ora dell'hero nella pianura padana**, rimisurate e
 decise (archivio 20, «I rovesci possibili, e il quarto d'ora dell'hero lasciato com'è», 6 dic 2026).
@@ -1129,3 +1149,39 @@ Android non ne ha uno, e una libreria per un file solo sarebbe troppo. La proiez
 
 **Verificato**: i test della regola, del lettore su pezzi dell'immagine vera, della frase; una lettura dal vivo di Milano, Roma e Palermo; la pagina guardata.
 **Non visto qui**: un telefono, una rete mobile, una connessione dall'estero, e una pioggia vera contro la finestra.
+
+## La riga del radar che manca, e le idee sul radar (committente, 27 dic 2026)
+
+**La richiesta.** Che chi guarda Oggi capisca, con discrezione, quando il radar non c'è; il parere accanto alle idee non iniziate; e due domande:
+se il radar può dire altro, e se un'immagine della zona ha valore, «niente over engineering o rumore».
+
+**La riga.** In fondo a Oggi, al posto dell'attribuzione del radar, solo in Italia e solo dopo il primo sguardo:
+- «Radar non disponibile: vale la previsione»: nessuna risposta, o l'ultima immagine ha più di 25 minuti;
+- «Il radar ora non vede questo luogo: vale la previsione»: l'immagine c'è e quel punto no. In una valle in ombra «non disponibile» sarebbe stato
+  per sempre, e falso;
+- «Radar in pausa (risparmio energetico): vale la previsione»: l'app non l'ha chiesto, e trascinando in basso lo chiede.
+Non in alto e senza colore: la pagina vale quanto valeva prima del radar. **Trovato scrivendola**: un'immagine che non vedeva più il luogo teneva
+in piedi quella di prima; ora il radar cieco è una risposta, e un file illeggibile un'altra (`RadarLook`).
+
+**Che cos'altro può dire il radar.** Uno sguardo ai dati di R1 (stazioni asciutte all'istante, 183 165 rapporti; **esplorativo**: nessun criterio scritto prima):
+
+| la previsione dice | il radar, entro 10 km | casi | piove entro 30 min | entro 60 min |
+|---|---|---:|---:|---:|
+| pioggia entro un'ora | niente | 3 908 | 6% | **16%** |
+| pioggia entro un'ora | qualcosa | 1 274 | 23% | 39% |
+| pioggia entro un'ora | forte, o già sul luogo | 1 822 | 30–44% | 48–57% |
+| asciutto | niente | 167 623 | 0% | 1% |
+| asciutto | qualcosa, anche forte | 6 389 | 8–14% | 14–23% |
+
+- **Vale**: la prima riga, più di metà delle volte che la previsione dà pioggia entro un'ora. È in cima a «Da decidere».
+- **Rumore**: «c'è pioggia vicina» sotto una previsione asciutta. Non arriva quattro volte su cinque.
+- **Non c'è**: i fulmini e l'indice dei temporali forti, elencati nella documentazione, dall'API tornano vuoti (27 dic 2026).
+- **Non ora**: la grandine (`POH`), che gli aeroporti non bastano a misurare, e un falso allarme di grandine costa caro; la pioggia caduta
+  nell'ultima ora (`SRT1`), radar e pluviometri insieme: più vera di quella del modello che il riquadro dice già, ma nessuno la cerca lì.
+- **Mai**: una notifica «sta per piovere», che vorrebbe un controllo ogni cinque minuti in sottofondo; le card, ridisegnate una volta l'ora.
+
+**L'immagine della zona**: il parere è in «Da decidere». Il peso, su un'immagine vera di oggi: 60 km di lato 19 KB in media, 100 km 31, 150 km 45 (al
+massimo 49, 80 e 114).
+
+**Verificato**: i test delle tre assenze, del radar cieco contro il file illeggibile, della pagina col servizio spento e col risparmio energetico;
+le righe guardate in italiano e in inglese.

@@ -733,7 +733,7 @@
     <string name="guide_today_rain_title">Is it about to rain?</string>
     <string name="guide_today_rain_body">Three places answer that: the sentence at the top, the chances hour by hour with their bars, and in the details how many millimetres are expected today and over how many hours.</string>
     <string name="guide_today_radar_title">Is it raining now?</string>
-    <string name="guide_today_radar_body">In Italy the Protezione Civile\'s radar answers, with an image about ten minutes old: if it sees rain within a couple of kilometres, the top of Today says rain, even when the forecast did not have it. In our test on 24 airports it was right seven times in ten and saw seven rains in ten; it hears a fine drizzle least. Where the radar cannot see, or does not answer, the forecast speaks as before. The page\'s foot says the hour of the image.</string>
+    <string name="guide_today_radar_body">In Italy the Protezione Civile\'s radar answers, with an image about ten minutes old: if it sees rain within a couple of kilometres, the top of Today says rain, even when the forecast did not have it. In our test on 24 airports it was right seven times in ten and saw seven rains in ten; it hears a fine drizzle least. Where the radar cannot see, or does not answer, the forecast speaks as before. The page\'s foot says the hour of the image, or that the radar is missing.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>
     <string name="guide_today_nowcast_body">In northern Italy (down to Florence and Ancona), Switzerland, Austria, Germany, Slovenia, the Czech Republic and the United States, the forecast is also computed every quarter of an hour. When something is about to fall, a card with a bar per quarter appears above the hours: tap it to read them in words. It is a model, not a radar: a start or an end can move by as much as an hour, and sometimes nothing falls. That is why the sentence at the top says «within the hour» and not the minutes.</string>
     <string name="guide_today_fresh_title">How fresh the numbers are</string>
@@ -2017,6 +2017,9 @@
     <string name="today_updated_at">Updated at %1$s</string>
     <string name="today_data_source">Open-Meteo data</string>
     <string name="today_radar_source">Rain right now: radar image of %1$s, Radar-DPC, Protezione Civile, CC BY-SA 4.0</string>
+    <string name="today_radar_unavailable">Radar not available: using the forecast</string>
+    <string name="today_radar_blind">The radar can\'t see this place now: using the forecast</string>
+    <string name="today_radar_paused">Radar paused (battery saver): using the forecast</string>
     <string name="headline_radar_rain">It\'s raining: the radar sees it</string>
     <string name="headline_radar_snow">It\'s snowing: the radar sees it</string>
     <string name="headline_radar_mixed">Rain and snow are falling: the radar sees them</string>

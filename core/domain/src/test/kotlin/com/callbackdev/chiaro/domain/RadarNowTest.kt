@@ -76,6 +76,18 @@ class RadarNowTest {
         assertNull(report.current.radar)
     }
 
+    @Test
+    fun `an absence is said with its reason, and never before a look`() {
+        fun of(look: RadarLook?) = RadarNow.absence(look, now)
+        assertNull(of(null))
+        assertNull(of(RadarLook.Seen(sight(0.0))))
+        assertEquals(RadarAbsence.UNAVAILABLE, of(RadarLook.Seen(sight(5.0, minutesAgo = 26))))
+        assertEquals(RadarAbsence.UNAVAILABLE, of(RadarLook.NoAnswer))
+        assertEquals(RadarAbsence.BLIND, of(RadarLook.Blind(now.minus(Duration.ofMinutes(10)))))
+        assertEquals(RadarAbsence.UNAVAILABLE, of(RadarLook.Blind(now.minus(Duration.ofMinutes(26)))))
+        assertEquals(RadarAbsence.PAUSED, of(RadarLook.Paused))
+    }
+
     /** Dry quarters under a rain only the radar has are a forecast that missed it, not a rain about to stop. */
     @Test
     fun `the quarters do not say it is about to stop`() {

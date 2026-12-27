@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.data.radar
 
+import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.Coordinates
@@ -70,7 +71,9 @@ class RadarSourceTest {
         return City(column.toLong(), "x", null, null, Coordinates(lat, lon), "Europe/Rome", countryCode = country)
     }
 
-    private fun at(city: City, at: Instant = now): RadarSight? = runBlocking { source.at(city, at) }
+    private fun look(city: City, at: Instant = now): RadarLook? = runBlocking { source.at(city, at) }
+
+    private fun at(city: City, at: Instant = now): RadarSight? = (look(city, at) as? RadarLook.Seen)?.sight
 
     @Test
     fun `the plane puts the airports on the squares of the archive`() {
@@ -94,7 +97,10 @@ class RadarSourceTest {
         assertEquals(3.56, wet.hereMmPerHour!!, 0.001)
         assertEquals(3.56, wet.nearMmPerHour, 0.001)
         assertEquals(0.0, at(place(58))!!.nearMmPerHour, 0.0)
-        assertNull(RadarImage.of(directory, 466244)!!.read(rows, 340, 5))
+        assertEquals(RadarImage.Cells.Unseen, RadarImage.of(directory, 466244)!!.read(rows, 340, 5))
+        assertEquals(RadarLook.Blind(stamp), look(place(5)))
+        // Rows cut short are not a place it does not see.
+        assertEquals(RadarImage.Cells.Unreadable, RadarImage.of(directory, 466244)!!.read(rows.copyOf(900), 340, 172))
     }
 
     @Test
@@ -111,7 +117,7 @@ class RadarSourceTest {
 
     @Test
     fun `abroad it asks nothing`() {
-        assertNull(at(place(172, country = "FR")))
+        assertNull(look(place(172, country = "FR")))
         assertTrue(asked.isEmpty())
     }
 
@@ -119,7 +125,7 @@ class RadarSourceTest {
     fun `a failure is no radar, is not asked again at once, and keeps the image in hand`() {
         val city = place(172)
         answers = false
-        assertNull(at(city))
+        assertEquals(RadarLook.NoAnswer, look(city))
         answers = true
         assertNull(at(city, now.plus(Duration.ofMinutes(1))))
         assertNotNull(at(city, now.plus(Duration.ofMinutes(6))))
@@ -131,16 +137,16 @@ class RadarSourceTest {
     fun `an answer that is not the documented one is no radar`() {
         listOf("<html>", "{}", """{"lastProducts":[]}""", "[]", """{"lastProducts":[{"time":"x"}]}""").forEach {
             body = it
-            assertNull(it, anotherPlace())
+            assertEquals(it, RadarLook.NoAnswer, anotherPlace())
         }
         // The whole file in place of a piece of it is not read.
         body = null
         partial = 200
-        assertNull(anotherPlace())
+        assertEquals(RadarLook.NoAnswer, anotherPlace())
     }
 
     private var column = 172
-    private fun anotherPlace(): RadarSight? = at(place(column++))
+    private fun anotherPlace(): RadarLook? = look(place(column++))
 
     @Test
     fun `a file that is not this one is not read`() {

@@ -39,26 +39,33 @@ internal class RadarImage private constructor(
         return offsets[rows.first] until offsets[rows.last] + sizes[rows.last]
     }
 
-    /**
-     * What the radar saw around a square, from the [bytes] of [bytesAround]: the square's own value
-     * and the heaviest of the five by five. Null where none of the nine nearest is seen.
-     */
-    fun read(bytes: ByteArray, row: Int, column: Int): Pair<Double?, Double>? {
+    /** What is around a square: rows that do not read are not a place the radar does not see. */
+    sealed interface Cells {
+        /** The square's own rain, null where only its neighbours are seen, and the heaviest of the five by five. */
+        data class Seen(val here: Double?, val near: Double) : Cells
+
+        /** None of the nine nearest squares is seen. */
+        data object Unseen : Cells
+        data object Unreadable : Cells
+    }
+
+    /** What the radar saw around a square, from the [bytes] of [bytesAround]. */
+    fun read(bytes: ByteArray, row: Int, column: Int): Cells {
         val base = offsets[row - REACH]
         val rows = (row - REACH..row + REACH).map { r ->
             val from = offsets[r] - base
-            if (from + sizes[r] > bytes.size) return null
+            if (from + sizes[r] > bytes.size) return Cells.Unreadable
             val strip = bytes.copyOfRange(from, from + sizes[r])
-            val raw = if (compressed) unpack(strip, width * 4) ?: return null else strip
-            if (raw.size < width * 4) return null
+            val raw = if (compressed) unpack(strip, width * 4) ?: return Cells.Unreadable else strip
+            if (raw.size < width * 4) return Cells.Unreadable
             val floats = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
             (column - REACH..column + REACH).map { c ->
                 floats[c].toDouble().takeIf { it.isFinite() && it >= 0.0 }
             }
         }
         val nearest = (REACH - 1..REACH + 1).flatMap { r -> rows[r].subList(REACH - 1, REACH + 2) }
-        if (nearest.all { it == null }) return null
-        return rows[REACH][REACH] to rows.flatten().filterNotNull().max()
+        if (nearest.all { it == null }) return Cells.Unseen
+        return Cells.Seen(rows[REACH][REACH], rows.flatten().filterNotNull().max())
     }
 
     companion object {

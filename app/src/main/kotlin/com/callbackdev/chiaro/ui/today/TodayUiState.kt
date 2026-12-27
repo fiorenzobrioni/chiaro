@@ -107,6 +107,9 @@ sealed interface TodayUiState {
         val usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert> = emptyList(),
         /** When the service was last read for them: the sheet's age. Filled by the ViewModel. */
         val usCheckedAt: Instant? = null,
+        /** Why the rain of now is the forecast's in a place of the radar's (27 dic 2026); null where
+         * the radar spoke, where there is none, and before the first look. */
+        val radarAbsence: com.callbackdev.chiaro.domain.RadarAbsence? = null,
         /**
          * The next two hours a quarter at a time (17 ott 2026), only when something falls in
          * them: the section is not drawn for a dry window, and is never drawn where the app
@@ -348,9 +351,9 @@ object TodayStateBuilder {
          */
         awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null,
         usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert> = emptyList(),
-        /** What the radar saw at the place (27 dic 2026). The widgets pass none: a card is drawn
+        /** What a look at the radar found at the place (27 dic 2026). The widgets pass none: a card is drawn
          * once an hour, and an image is of ten minutes ago. */
-        radar: com.callbackdev.chiaro.domain.RadarSight? = null
+        radar: com.callbackdev.chiaro.domain.RadarLook? = null
     ): TodayUiState {
         val zone = placeZone(report, city)
         // The report as every screen reads it for now (`WeatherNow`, 15.1, 28 Oct 2026): the
@@ -360,7 +363,9 @@ object TodayStateBuilder {
         // Alerts cards read the same preparation, so the two pages answer one way.
         val prepared = WeatherNow.prepare(report, now) ?: return TodayUiState.Empty(city, userRefreshing, error)
         // Everything under the hero that reads the now reads this one: the sky, the sentence, the quarters.
-        val trimmed = com.callbackdev.chiaro.domain.RadarNow.apply(prepared, radar, now)
+        val trimmed = com.callbackdev.chiaro.domain.RadarNow.apply(
+            prepared, (radar as? com.callbackdev.chiaro.domain.RadarLook.Seen)?.sight, now
+        )
         val local = LocalDateTime.ofInstant(now, zone)
         val coords = report.location.coordinates
         val sunAltitude = AstronomyEngine.sunAltitude(now, coords)
@@ -444,6 +449,7 @@ object TodayStateBuilder {
             warnings = graded,
             awareness = awareness,
             usAlerts = usAlerts,
+            radarAbsence = com.callbackdev.chiaro.domain.RadarNow.absence(radar, now),
             nowcast = nowcast?.takeIf { it.wet },
             tonight = tonight
         )

@@ -89,6 +89,7 @@ import com.callbackdev.chiaro.ui.sky.LookTarget
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.theme.SkyPalette
 import com.callbackdev.chiaro.ui.theme.reducedMotion
+import com.callbackdev.chiaro.domain.RadarAbsence
 import com.callbackdev.chiaro.ui.warnings.AwarenessBanner
 import com.callbackdev.chiaro.ui.warnings.AwarenessSheet
 import com.callbackdev.chiaro.ui.warnings.UsAlertBanner
@@ -1007,7 +1008,19 @@ internal fun ContentState(
  */
 @Composable
 internal fun DataFooter(content: TodayUiState.Content, timeFmt: DateTimeFormatter) {
-    val radar = content.report.current.radar
+    // The radar's credit, which its license asks for, with the hour of its image; or, where it should
+    // have spoken and did not, that the rain of now is the forecast's, and why (27 dic 2026).
+    val radar = content.report.current.radar?.let {
+        stringResource(R.string.today_radar_source, LocalDateTime.ofInstant(it.at, content.zone).format(timeFmt))
+    } ?: content.radarAbsence?.let {
+        stringResource(
+            when (it) {
+                RadarAbsence.UNAVAILABLE -> R.string.today_radar_unavailable
+                RadarAbsence.BLIND -> R.string.today_radar_blind
+                RadarAbsence.PAUSED -> R.string.today_radar_paused
+            }
+        )
+    }
     val locale = currentLocale()
     val updated = stringResource(
         R.string.today_updated_at,
@@ -1035,10 +1048,9 @@ internal fun DataFooter(content: TodayUiState.Content, timeFmt: DateTimeFormatte
                 .fillMaxWidth()
                 .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = if (radar == null) 16.dp else 0.dp)
         )
-        // The radar's credit, which its license asks for, with the hour of its image (27 dic 2026).
         if (radar != null) {
             Text(
-                text = stringResource(R.string.today_radar_source, LocalDateTime.ofInstant(radar.at, content.zone).format(timeFmt)),
+                text = radar,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp)

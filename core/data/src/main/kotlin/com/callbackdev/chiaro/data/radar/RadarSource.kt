@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.data.radar
 
+import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.model.City
@@ -34,25 +35,26 @@ class RadarSource(
     private val client: OkHttpClient,
     private val baseUrl: String = BASE_URL
 ) {
-    private class Held(val askedAt: Instant, val sight: RadarSight?)
+    private class Held(val askedAt: Instant, val look: RadarLook)
 
     private val held = ConcurrentHashMap<String, Held>()
 
     /**
-     * The sight at [city], asked again only when the last ask is [PACE] old, failed or not: an
-     * image comes every five minutes, and a service that does not answer is not asked every minute.
+     * The look at [city], null abroad, asked again only when the last ask is [PACE] old, failed or
+     * not: an image comes every five minutes, and a service that does not answer is not asked every
+     * minute. A look that fails keeps the image in hand, whose age is judged by who reads it.
      */
-    suspend fun at(city: City, now: Instant): RadarSight? {
+    suspend fun at(city: City, now: Instant): RadarLook? {
         if (!RadarNow.covers(city)) return null
-        held[city.cacheKey]?.let { if (Duration.between(it.askedAt, now).abs() < PACE) return it.sight }
+        held[city.cacheKey]?.let { if (Duration.between(it.askedAt, now).abs() < PACE) return it.look }
         val fresh = withContext(Dispatchers.IO) { look(city.coordinates.lat, city.coordinates.lon) }
-        val sight = fresh ?: held[city.cacheKey]?.sight
+        val look = fresh ?: held[city.cacheKey]?.look ?: RadarLook.NoAnswer
         if (held.size >= MAX_PLACES) held.clear()
-        held[city.cacheKey] = Held(now, sight)
-        return sight
+        held[city.cacheKey] = Held(now, look)
+        return look
     }
 
-    private fun look(lat: Double, lon: Double): RadarSight? = try {
+    private fun look(lat: Double, lon: Double): RadarLook? = try {
         read(lat, lon)
     } catch (_: IOException) {
         null
@@ -62,15 +64,18 @@ class RadarSource(
         null
     }
 
-    private fun read(lat: Double, lon: Double): RadarSight? {
+    private fun read(lat: Double, lon: Double): RadarLook? {
         val stamp = lastImage() ?: return null
         val url = urlOf(stamp) ?: return null
         val at = RadarImage.directoryAt(bytes(url, "0-${RadarImage.HEADER - 1}") ?: return null) ?: return null
         val image = RadarImage.of(bytes(url, "$at-") ?: return null, at) ?: return null
-        val (row, column) = image.cellOf(lat, lon) ?: return null
+        val (row, column) = image.cellOf(lat, lon) ?: return RadarLook.Blind(Instant.ofEpochMilli(stamp))
         val rows = image.bytesAround(row) ?: return null
-        val (here, near) = image.read(bytes(url, "${rows.first}-${rows.last}") ?: return null, row, column) ?: return null
-        return RadarSight(Instant.ofEpochMilli(stamp), here, near)
+        return when (val cells = image.read(bytes(url, "${rows.first}-${rows.last}") ?: return null, row, column)) {
+            RadarImage.Cells.Unreadable -> null
+            RadarImage.Cells.Unseen -> RadarLook.Blind(Instant.ofEpochMilli(stamp))
+            is RadarImage.Cells.Seen -> RadarLook.Seen(RadarSight(Instant.ofEpochMilli(stamp), cells.here, cells.near))
+        }
     }
 
     private fun lastImage(): Long? = text(api("findLastProductByType?type=$PRODUCT").build())?.let {

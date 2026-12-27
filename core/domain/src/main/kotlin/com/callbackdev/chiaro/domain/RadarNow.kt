@@ -15,6 +15,24 @@ import java.time.Instant
  */
 data class RadarSight(val at: Instant, val hereMmPerHour: Double?, val nearMmPerHour: Double)
 
+/** What a look at the radar found at a place where there is one: the page says which (27 dic 2026). */
+sealed interface RadarLook {
+
+    data class Seen(val sight: RadarSight) : RadarLook
+
+    /** The image is there and does not see the place: too far, behind a mountain, a radar switched off. */
+    data class Blind(val at: Instant) : RadarLook
+
+    /** No answer, or one that could not be read. */
+    data object NoAnswer : RadarLook
+
+    /** Not asked, because the phone is saving its battery. */
+    data object Paused : RadarLook
+}
+
+/** Why the hero's rain is the forecast's at a place where the radar should say it. */
+enum class RadarAbsence { UNAVAILABLE, BLIND, PAUSED }
+
 /** What the radar did to the hero, and of when: carried by the conditions it touched. */
 data class RadarReading(val at: Instant, val effect: Effect) {
     enum class Effect {
@@ -53,9 +71,23 @@ object RadarNow {
     /** The mosaic is Italy's. */
     fun covers(city: City): Boolean = city.countryCode.equals("IT", ignoreCase = true)
 
+    /**
+     * Why [look] has no word on the now, or null: it has one, or nobody has looked yet, which is not
+     * an absence to announce. An image past [MAX_AGE] is no image, seen or blind.
+     */
+    fun absence(look: RadarLook?, now: Instant): RadarAbsence? = when (look) {
+        null -> null
+        is RadarLook.Seen -> RadarAbsence.UNAVAILABLE.takeIf { isOld(look.sight.at, now) }
+        is RadarLook.Blind -> if (isOld(look.at, now)) RadarAbsence.UNAVAILABLE else RadarAbsence.BLIND
+        RadarLook.NoAnswer -> RadarAbsence.UNAVAILABLE
+        RadarLook.Paused -> RadarAbsence.PAUSED
+    }
+
+    private fun isOld(at: Instant, now: Instant): Boolean = Duration.between(at, now) > MAX_AGE
+
     /** [report], already prepared for [now] ([WeatherNow]), with the radar's word on its conditions. */
     fun apply(report: WeatherReport, sight: RadarSight?, now: Instant): WeatherReport {
-        if (sight == null || Duration.between(sight.at, now) > MAX_AGE) return report
+        if (sight == null || isOld(sight.at, now)) return report
         val current = report.current
         val code = current.condition.wmoCode
         val modelWet = WmoCode.isPrecipitation(code)
