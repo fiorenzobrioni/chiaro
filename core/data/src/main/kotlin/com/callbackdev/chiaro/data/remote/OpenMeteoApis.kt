@@ -171,7 +171,7 @@ interface OpenMeteoAirQualityApi {
 
         /**
          * 9 variables, the two indices of the current hour, the carbon monoxide beside them and
-         * the six pollens of the day: **1 call** a fetch, as with 8 (CLAUDE.md, the free tier's
+         * the six pollens of the days ahead: **1 call** a fetch, as with 8 (CLAUDE.md, the free tier's
          * arithmetic: a request weighs more only beyond ten variables). The six pollutants
          * behind the indices (PM2.5, PM10, ozone, NO2, SO2, CO) left on 17 nov 2026: asked
          * for and mapped since the first release, and read by no screen, no alert and no
@@ -189,12 +189,16 @@ interface OpenMeteoAirQualityApi {
          * The pollens by the hour, for today (17 nov 2026): the classes the app prints are
          * written for a day's mean concentration, and until then they were read off the
          * current hour's, which moves through two classes or more on four in-season days
-         * out of five (`WeatherCodes.PollenSpecies`). [POLLEN_DAYS] of them: with
-         * `timezone=auto` the block is the place's own day, midnight to midnight.
+         * out of five (`WeatherCodes.PollenSpecies`). With `timezone=auto` each
+         * day is the place's own, midnight to midnight.
+         *
+         * [POLLEN_DAYS] of them, today's alone until 27 dic 2026: the European model runs four
+         * days (the last one a few hours long until the next run), the open days of the week say the pollen of the ones ahead, and the request weighs
+         * the same call (days cost nothing up to fourteen).
          */
         const val HOURLY_VARIABLES =
             "grass_pollen,birch_pollen,alder_pollen,olive_pollen,ragweed_pollen,mugwort_pollen"
-        const val POLLEN_DAYS = 1
+        const val POLLEN_DAYS = 4
 
         /**
          * The air's part of `ReportDiskCache.CURRENT_REQUEST` (19 nov 2026): an entry fetched

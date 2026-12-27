@@ -2911,7 +2911,8 @@ Its hour strip opens **on the hour before the first
 daylight hour** (12 ott 2026; it opened on 00:00, six cells of night), and today's on the
 hour we are in. An open week row shows, above its hours, the day's
 **facts**: rain (mm, and over how many hours), snow (cm), the snow line, the strongest gust
-from 39 km/h, the highest UV from 3. One row per fact — the `Timeline` rung's glyph, the value
+from 39 km/h, the highest UV from 3, the pollen from «moderate» (27 dic 2026: today and the two or three days the
+European model reaches, «Pollini alti: graminacee e alberi», with the plant at its level). One row per fact — the `Timeline` rung's glyph, the value
 in `bodyMedium`, its consequence under it in `bodySmall` / `onSurfaceVariant` — and only the
 facts that say something that day; a day with none draws no block. The closed row does not
 change: §1.3 puts the numbers one level down. On a day the row draws wet, the UV's

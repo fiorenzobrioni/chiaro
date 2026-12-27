@@ -111,6 +111,23 @@ class OpenDaySentenceTextTest {
         )
     }
 
+    /** 27 dic 2026: a fog that has not begun is a possibility, and the morning's frost is not. */
+    @Test
+    fun `a fog ahead is possible, and leaves the frost its certainty`() {
+        val fog = turning.mapIndexed { i, sky -> if (i == 0) sky.copy(possible = true) else sky }
+        assertEquals("Possibile nebbia al mattino, nuvoloso nel pomeriggio, quasi sereno in serata", text(Sentence(fog, emptyList())))
+        val frosty = "Gelo al mattino con possibile nebbia, nuvoloso nel pomeriggio, quasi sereno in serata"
+        assertEquals(frosty, text(Sentence(fog, emptyList(), frost = true, freeze = true)))
+        // «Nebbia gelata» would say the frost twice, and make it a possibility.
+        val rime = listOf(fog[0].copy(code = WmoCode.RIME_FOG.code)) + fog.drop(1)
+        assertEquals(frosty, text(Sentence(rime, emptyList(), frost = true, freeze = true)))
+        // After what falls, and before it without «prima»: «il prima possibile» is another thing.
+        assertEquals(
+            "Pioggia dal pomeriggio alla sera, possibile nebbia al mattino",
+            text(Sentence(listOf(fog[0], Sky(WmoCode.OVERCAST.code, listOf(DayPart.AFTERNOON, DayPart.EVENING))), listOf(rain(DayPart.AFTERNOON, DayPart.EVENING)), lead = true))
+        )
+    }
+
     @Test
     fun `what is the night's alone comes before a sky that holds`() {
         assertEquals("Pioggia nella notte, poi coperto", text(Sentence(overcast, listOf(rain(DayPart.NIGHT)))))

@@ -85,8 +85,15 @@ sections are a normal size and live here alone.
 - **A day of the week tells its night first.** The rain of the small hours was said after the evening, with
   the morning's frost, and read as the night after.
 
+### New
+
+- **The pollen of the days ahead.** An open day of the week says how much and which, «High pollen: grass and
+  trees», from moderate up: today and the two or three days after it, for places in Europe.
+
 ### Changed
 
+- **Fog on the way is a possibility**, «Fog possible this evening»: it comes less than one time in two. The fog you
+  are in is still a fact, and so is the morning's frost beside it.
 - **The chance of rain of today and tomorrow is the day's.** It was the rainiest hour's, and a day can get wet in any
   of its hours: where the forecast puts rain in the day it is now higher. Checked on 4 672 days at 26 airports.
 - **A wet day opens on its rain.** The sentence of a day of the week says what falls first and then the sky,

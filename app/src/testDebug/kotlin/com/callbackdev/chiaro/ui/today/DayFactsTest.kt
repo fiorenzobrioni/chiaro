@@ -8,6 +8,8 @@ import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.SnowLine
 import com.callbackdev.chiaro.domain.model.DailyForecast
 import com.callbackdev.chiaro.domain.model.FallHours
+import com.callbackdev.chiaro.domain.model.PollenLevel
+import com.callbackdev.chiaro.domain.model.PollenReport
 import com.callbackdev.chiaro.domain.model.WeatherCondition
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
@@ -41,6 +43,20 @@ class DayFactsTest {
                 DayFacts(forecast = day, units = UnitSettings(), locale = Locale.ENGLISH, elevationM = elevationM)
             }
         }
+    }
+
+    /** 27 dic 2026: the pollen of a day ahead, from «moderate» up and by its plants. */
+    @Test
+    fun `a day of pollen says how much and which`() {
+        show(wetDay(null).copy(pollen = PollenReport(PollenLevel.HIGH, PollenLevel.HIGH, PollenLevel.LOW)), elevationM = 120.0)
+        compose.onNodeWithText("High pollen: grass and trees").assertExists()
+        compose.onNodeWithText("A hard day for allergies").assertExists()
+    }
+
+    @Test
+    fun `a low pollen is no fact of the day`() {
+        show(wetDay(null).copy(pollen = PollenReport(PollenLevel.LOW, PollenLevel.NONE, PollenLevel.NONE)), elevationM = 120.0)
+        compose.onAllNodesWithText("pollen", substring = true).assertCountEquals(0)
     }
 
     // The hours beside the millimetres (17 nov 2026): the hours the model gives an amount to,

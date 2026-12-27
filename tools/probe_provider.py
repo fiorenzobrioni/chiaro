@@ -415,7 +415,8 @@ def weights(k):
     n_forecast = (len(split(k["CURRENT_VARIABLES"])) + len(split(k["HOURLY_VARIABLES"]))
                   + len(split(k["DAILY_VARIABLES"])) + len(split(k["MINUTELY_15_VARIABLES"])))
     n_witness = len(split(k["WITNESS_HOURLY_VARIABLES"])) * len(split(k["WITNESS_MODELS"]))
-    # The air's request is its current indices and, since 17 nov 2026, the day's pollen by the hour.
+    # The air's request is its current indices and, since 17 nov 2026, the pollen by the hour (four
+    # days since 27 dic 2026, and days weigh nothing up to fourteen).
     n_air = len(split(k["AIR_CURRENT_VARIABLES"])) + len(split(k["AIR_HOURLY_VARIABLES"]))
     days = int(k["FORECAST_DAYS"])
     out = {

@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class AirQualityResponseDto(
     val current: AirQualityCurrentDto,
-    /** Today's pollen, hour by hour; null in an answer from before it was asked for. */
+    /** The pollen of today and the days ahead, hour by hour; null in an answer from before it was asked for. */
     val hourly: AirQualityHourlyDto? = null
 )
 
@@ -27,7 +27,8 @@ data class AirQualityCurrentDto(
 )
 
 /**
- * The pollens of the place's day, grains/m³ by the hour (17 nov 2026). Every column
+ * The pollens of the place's days, today first, grains/m³ by the hour (17 nov 2026; the days
+ * ahead since 27 dic 2026). Every column
  * defaulted and element-nullable: coverage is Europe's alone, and outside it the columns
  * come null or not at all.
  */

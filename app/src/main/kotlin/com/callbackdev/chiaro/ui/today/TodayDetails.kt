@@ -81,6 +81,10 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
     val report = content.report
     val current = report.current
     val today = report.daily.firstOrNull()
+    // Today's by its date (27 dic 2026): a report fetched yesterday carries today's pollen in its
+    // days, and the tile and today's open row say one level.
+    val pollenToday = today?.pollen ?: report.pollen
+    val context = androidx.compose.ui.platform.LocalContext.current
     val tiles = buildList {
         // The day's rain first (24 set 2026): how much, over how long, and — while the
         // report is fresh — what fell in the hour just closed. The one number on this grid
@@ -296,9 +300,8 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
                 )
             )
         }
-        report.pollen?.let { pollen ->
+        pollenToday?.let { pollen ->
             val worst = WeatherText.pollenWorst(pollen)
-            val families = WeatherText.pollenFamiliesAtWorst(pollen).map { stringResource(it) }
             add(
                 Tile(
                     kind = DetailKind.POLLEN,
@@ -309,14 +312,8 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
                     track = pollenTrack(worst.ordinal, PollenLevel.entries.size),
                     // The families are stored lowercase so they can be listed; the
                     // line then starts like a sentence.
-                    note = when (families.size) {
-                        0 -> null
-                        1 -> families[0]
-                        2 -> stringResource(R.string.list_two, families[0], families[1])
-                        else -> stringResource(
-                            R.string.list_three, families[0], families[1], families[2]
-                        )
-                    }?.replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+                    note = WeatherText.pollenFamilies(context, pollen)
+                        ?.replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
                 )
             )
         }
@@ -333,7 +330,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
         dayGustKph = today?.gustMaxKph,
         air = report.airQuality,
         uvNow = current.uvIndex,
-        pollen = report.pollen?.let { WeatherText.pollenWorst(it) },
+        pollen = pollenToday?.let { WeatherText.pollenWorst(it) },
         fog = current.condition.wmo?.isFog == true,
         dewPointC = current.dewPointC
     )

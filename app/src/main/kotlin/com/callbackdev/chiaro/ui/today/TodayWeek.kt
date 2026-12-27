@@ -434,6 +434,9 @@ internal fun wetDescription(
  * ahead; said with them up to the third day ([stormTimed]), as the sentence above says what
  * falls. The one fact with no number: what it has to say is that the air could, which is a
  * fact of the day and not of an hour.
+ *
+ * The pollen closes the list (27 dic 2026), from «moderate» up, on today and the days the European
+ * model reaches: who is allergic plans the day out, and until then only today's was said.
  */
 @Composable
 internal fun DayFacts(
@@ -504,6 +507,11 @@ internal fun DayFacts(
         // on every winter day would be the block talking to fill itself.
         forecast.uvIndexMax?.takeIf { it >= 3 }?.let { uv ->
             add(DayFact({ ChiaroIcons.uv(uv) }, stringResource(R.string.day_fact_uv, uv), WeatherText.uvPeakMeaning(uv, forecast.condition)))
+        }
+        forecast.pollen?.let { pollen ->
+            WeatherText.pollenFact(context, pollen)?.let { fact ->
+                add(DayFact({ ChiaroIcons.pollen(pollen) }, fact, WeatherText.pollenMeaning(WeatherText.pollenWorst(pollen))))
+            }
         }
     }
     if (facts.isEmpty()) return

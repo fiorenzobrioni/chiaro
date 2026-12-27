@@ -961,6 +961,9 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   qualcosa che cercava; con TalkBack, un capitolo si apre e si chiude.
 - [x] **I minori della review, in seconda passata** («La review delle icone e delle frasi», 26 dic 2026). Fatti lo stesso
   giorno («I minori della review»).
+- [ ] **I pollini dei prossimi giorni, dal vivo** (in coda al registro, «La nebbia è una possibilità, e i pollini dei prossimi giorni»,
+  27 dic 2026): da febbraio, con l'ontano, la riga nei giorni aperti e d'accordo con il riquadro di oggi.
+- [ ] **«Possibile nebbia» sul telefono** (stessa sezione): l'hero, il giorno aperto e le card, dove la frase è più lunga.
 - [ ] **La percentuale di oggi e domani, sul telefono** (in coda al registro, «Le probabilità si possono combinare», 27 dic 2026): un
   giorno con un'ora bagnata, la riga più alta della sua striscia; e una nuvola con una percentuale alta accanto, se si capisce.
 - [ ] **Le frasi nuove sul telefono** (stessa sezione, 26 dic 2026): la card «Sereno, pioggia domani», la riga di oggi di
@@ -1846,3 +1849,30 @@ primavera e d'estate peggiora; oggi dopo le 21 dice un po' troppo. **Un costo vi
   aveva finito le chiamate del giorno. Nessuna richiesta in più nell'app: 9.1 chiamate a fetch.
 
 **Verificato**: test nuovi sulla regola e sul terzo giorno; la suite intera e il lint; due immagini del README rifatte e guardate (domani 93% → 97%). **Non visto qui**: la settimana su un telefono.
+
+## La nebbia è una possibilità, e i pollini dei prossimi giorni (committente, 27 dic 2026)
+
+**La richiesta.** I punti 3 e 4 dell'ordine consigliato dalla review delle regole.
+
+**Un fatto o una possibilità: sei volte su dieci.** Una frase afferma quel che arriva se è vera almeno sei volte su dieci,
+la soglia che la regola 4 usa già; sotto dice «possibile» (STATES §7, la tabella). Guardate tutte, una sola era fuori posto: la
+**nebbia in arrivo**, vista nella parte del giorno detta il 42% delle volte (305 su 730, `--fog-ahead`, zero chiamate).
+
+- «Possibile nebbia in serata», «Possibile nebbia gelata domattina» (sulle card «Forse…», come la pioviggine che gela).
+  **Cambia** «Nebbia in serata» del 13 dic 2026 (archivio 23), che aveva visto lo stesso numero e deciso solo la parte del giorno.
+- Nella frase del giorno aperto «possibile nebbia al mattino», anche se il mattino da solo passerebbe (63%): conta le nebbie
+  che la notte ha già fatto, e una che comincia al mattino si vede il 37%. Due certezze sulla stessa pagina no.
+- Restano un fatto la nebbia in corso e il giorno tutto di nebbia. Il gelo del mattino non diventa una possibilità: «gelo al
+  mattino con possibile nebbia». Davanti a un cielo «prima» non si scrive: «prima possibile nebbia» è un'altra cosa.
+- L'ordine della scala non cambia: una nebbia gelata viene ancora prima del gelo della notte, che resta nel numero dell'hero.
+- **Fuori dalla regola, detto in STATES**: le ore della striscia, la burrasca mai misurata, la prossima pioggia oltre il quinto
+  giorno in pianura padana.
+
+**I pollini di oggi e dei due o tre giorni dopo** (`POLLEN_DAYS` 4, `DailyForecast.pollen`): una riga nei fatti del giorno aperto,
+«Pollini alti: graminacee e alberi», da «moderati» in su come l'UV, con la pianta al suo livello. Sotto non si scrive: uno zero
+di un giorno avanti è quel che un feed vuoto sembrerebbe. Il riquadro legge oggi per data, così un rapporto di ieri non dice i
+pollini di ieri. Quanti
+giorni lo decide l'ora della corsa: alle 9 del 27 dic il quarto aveva 2 ore su 24, e sotto le dodici un giorno non ha una
+media e non si scrive. **Peso invariato**: nove variabili, i giorni non pesano fino a quattordici; 9.1 chiamate a fetch. **Non
+misurato**: quanto il modello sbagli a tre giorni, perché dei pollini il provider non tiene le corse passate.
+**Non fatto**: la qualità dell'aria dei prossimi giorni, che chiede il monossido ora per ora come testimone e un decimo di chiamata.

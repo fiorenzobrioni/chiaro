@@ -513,7 +513,13 @@ data class DailyForecast(
      * day had a state to read (a date the hourly run does not reach): the amounts then speak
      * as they always did.
      */
-    val fallHours: FallHours? = null
+    val fallHours: FallHours? = null,
+    /**
+     * The day's pollen (27 dic 2026), on the day's mean as [WeatherReport.pollen]'s: today and the
+     * days the European model reaches, two or three more with the hour of its run. Null beyond, outside Europe, on an empty feed and
+     * in a cache entry from before.
+     */
+    val pollen: PollenReport? = null
 )
 
 /**

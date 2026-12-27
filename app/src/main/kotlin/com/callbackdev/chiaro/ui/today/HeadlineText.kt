@@ -197,9 +197,14 @@ object HeadlineText {
                 }
             }
             // By the part of the day since 13 dic 2026, never the hour: measured, the hour of a fog's
-            // onset is right within one 38% of the time in the Po valley.
+            // onset is right within one 38% of the time in the Po valley. A possibility since 27 dic
+            // 2026: a fog that has not begun is seen in the part named 42% of the time.
             is Headline.Fog -> context.getString(
-                if (headline.freezing) R.string.headline_fog_freezing else R.string.headline_fog,
+                when {
+                    !headline.freezing -> R.string.headline_fog
+                    brief -> R.string.headline_fog_freezing_brief
+                    else -> R.string.headline_fog_freezing
+                },
                 context.getString(fogWhen(headline))
             )
             is Headline.Wind -> {

@@ -85,7 +85,7 @@ in [Build](#build).
 - ☔ **The next two hours**: in northern Italy, the Alps, Germany and the United States, rain and snow a quarter of an hour at a time, and a sentence that says whether it may start within the hour or around what time, and whether it may stop.
 - 🕐 **The next hours**: temperature as a curve and the chance of rain. Under them, the rest of the day as one timeline: the moments of light, your alerts that hold, and the window a rainbow could stand in when the sun is low and rain is likely.
 - 📅 **The week**: seven days on one temperature scale. Open a day for its ribbon of light and sky, its shape in one sentence, then its hours.
-- 🔢 **Details**: UV, wind, clouds, air quality, pollen, each with the line that says what to do with it.
+- 🔢 **Details**: UV, wind, clouds, air quality, pollen, each with the line that says what to do with it. The week says the pollen of the first days ahead too.
 - 🌅 **Sky**: tonight's sky with its verdict and the night as a ribbon to drag, the moments ahead with a compass for where to look, and a catalog of 62, all computed on the phone.
 - 🔭 **Explore the sky**: the night on the whole screen, from the horizon to straight overhead. Drag it, pinch it, change the hour or the night. Tap the moon, a planet or a star to read what it is, where it stands and when it rises and sets. A list says what is worth seeing, the constellations are traced and named, and the sky follows the phone when you point it.
 - 🔔 **Sky reminders**: a bell on any moment, quiet when clouds will hide it.

@@ -141,9 +141,11 @@
     <string name="headline_heat_tomorrow">Heat tomorrow: feels like %1$s around %2$s</string>
     <string name="headline_heat_tomorrow_brief">Heat tomorrow, feels like %1$s</string>
     <string name="headline_heat_tomorrow_bare">Heat tomorrow</string>
-    <string name="headline_fog">Fog %1$s</string>
+    <!-- A possibility since 27 Dec 2026: seen in the part named 42% of the time (STATES §7, «A fact or a possibility»). -->
+    <string name="headline_fog">Fog possible %1$s</string>
     <!-- Fog on the way at 0 °C or under, the state engine's freezing fog (12 Dec 2026): since that day fog comes before the night's frost in the sentence, and a freezing one keeps the frost said in its own words. -->
-    <string name="headline_fog_freezing">Freezing fog %1$s</string>
+    <string name="headline_fog_freezing">Freezing fog possible %1$s</string>
+    <string name="headline_fog_freezing_brief">Freezing fog possible %1$s</string>
     <!-- When, for the fog on the way (13 Dec 2026): the part of the day, never the hour. Measured on
          the archive, the optimistic bound: when it comes, the hour within one is right 38% of the
          time in the Po valley, the part 65%. -->
@@ -443,6 +445,8 @@
     <string name="day_sentence_then">then %1$s</string>
     <!-- The morning's own sky with its frost: «fog with frost in the morning» (26 dic 2026). -->
     <string name="day_sentence_with">%1$s with %2$s</string>
+    <!-- A fog that has not begun, as a sky's word (27 Dec 2026): «fog possible in the morning». -->
+    <string name="day_sentence_possible">%1$s possible</string>
     <!-- What falls first, then the sky of the parts it does not fall in (26 dic 2026): «Rain in the
          evening, mostly clear before that»; the second form when two skies come before, «before that
          clear in the morning, partly cloudy in the afternoon»; the third when it is the same on both sides. -->
@@ -475,6 +479,8 @@
     <string name="day_fact_rain">%1$s of rain</string>
     <string name="day_fact_snow">%1$s of snow</string>
     <string name="day_fact_gust">Gusts up to %1$s</string>
+    <!-- A day's pollen (27 Dec 2026): the level as it is, and which, «High pollen: grass and trees». -->
+    <string name="day_fact_pollen">%1$s pollen: %2$s</string>
     <string name="day_fact_uv">UV up to %1$d</string>
     <!-- The snow line (14.8): the model's own, or «roughly» when read off the freezing level -->
     <string name="day_fact_snow_line">Snow above %1$s</string>
@@ -735,7 +741,7 @@
     <string name="guide_today_rest_title">The rest of the day</string>
     <string name="guide_today_rest_body">One list for everything still ahead: sunrise or sunset, the golden hour, the dark, the rain that starts and stops and, when the sun is low and rain is likely, the window for a rainbow. The moments of the sky carry the same verdict as on the Sky tab: tap one for what it is and where to look. Your own alerts that hold today stand at the hour they point to, with no promise that the phone will ring.</string>
     <string name="guide_today_week_title">The week</string>
-    <string name="guide_today_week_body">Seven days on one shared temperature scale: the same bar length means the same thing on every row. The icon and the chance of rain are for six to midnight, and the night is in the day\'s sentence; the wind\'s mark under the icon is a gale; today\'s are for the hours still ahead, its bar for the whole day. Today\'s and tomorrow\'s chance can be higher than any single hour\'s: a day can get wet in any of them. Tap a day and it opens: its shape, its hours, and only the numbers that say something that day. «A chance of thunderstorms» means unstable air in an hour that rains: the storm comes about one day in two, and those words never ring the phone.</string>
+    <string name="guide_today_week_body">Seven days on one shared temperature scale: the same bar length means the same thing on every row. The icon and the chance of rain are for six to midnight, and the night is in the day\'s sentence; the wind\'s mark under the icon is a gale; today\'s are for the hours still ahead, its bar for the whole day. Today\'s and tomorrow\'s chance can be higher than any single hour\'s: a day can get wet in any of them. Tap a day and it opens: its shape, its hours, and only the numbers that say something that day, the pollen of the first days where there is any. «A chance of thunderstorms» means unstable air in an hour that rains: the storm comes about one day in two, and those words never ring the phone.</string>
     <string name="guide_today_week_caption">An example: today closed, tomorrow open. The bar runs from the low to the high, and the dot is the temperature now. On the ribbon light blue is clear, grey is cloud and the pale ends are the night; the dashes under it are the hours of rain or snow.</string>
     <string name="guide_today_details_title">The details</string>
     <string name="guide_today_details_body">Rain, wind, clouds, humidity, pressure, UV, air quality and pollen, each with the line that says what to do about it; snow and visibility only with snow and with fog. The air follows the European index for places in Europe, the pollen each species\' own thresholds. On a day a number really matters its tile stands out; most days none does.</string>

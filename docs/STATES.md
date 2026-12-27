@@ -576,6 +576,33 @@ How the screens say it is §7's.
   «Pioggia nel pomeriggio, per il resto sereno»; under an icon that is a sky, the sky first as before.
   Three clauses at the most, and the sky gives way: a stretch something falls all over, then the
   shorter, a fog last (§11, «The sentences after the review»).
+- **A fact or a possibility: six times in ten** (27 Dec 2026, the committente). A sentence states what
+  is on the way when it is right six times in ten or more, rule 4's own bar and the US National
+  Weather Service's «likely»; under it the sentence says «possibile». One bar for every word, where
+  each had been decided on its own, and the fog alone was left stating what comes less than half the time:
+
+  | What a sentence says is coming | Right | Said as |
+  |---|---:|---|
+  | The umbrella / a few drops, around the hour named | 94% / 81% | a fact |
+  | A freezing morning, a frosty night's air | 96% and more | a fact |
+  | **Fog that has not begun, on the hero, in the part of the day named** | **42%** (305 of 730) | **possible** |
+  | **Fog of an evening / of a morning, on the open day** | **48% / 63%** | **possible** |
+  | A storm on the way, within an hour | 44% | possible |
+  | Freezing rain, within an hour | 47% | possible |
+  | The next two hours' rain, where the reader lives | 40–49% | possible |
+  | A light shower under 60%, a likely hour with nothing measurable (a state's own word) | 34%, 39% | possible |
+
+  The fog's rows are `analyze_against_metar.py --fog-ahead`, 26 airports, the first day of every run: the
+  best case. **The morning's 63% is over the bar and says «possibile» all the same**: it counts the fogs the
+  night has already made, one that begins in the morning is seen 37% of the time, and the hero says that fog
+  on the same page. **A fact stay** the fog the page is in (today's row in a morning of fog) and a day that is
+  fog from end to end, the icon's word. The morning's frost keeps its certainty: «gelo al mattino con possibile
+  nebbia», never «nebbia gelata», which would make the frost a possibility.
+
+  **Not under the bar's rule**: the hours of the strip and their icons, which draw the model's hour (a fog
+  there is right 41% of the time); the gale, whose gusts were never set against the airports'; the next rain
+  named five days out or more in the Po valley, where a day of rain is right 51–59% of the time (62% and more
+  over all 26 airports).
 - **The day's possible storm is said, never drawn** (Fase 17.5, 19 Nov 2026; §6): «Possibile
   qualche temporale nel pomeriggio» («A chance of thunderstorms in the afternoon»), its parts
   as the open day's sentence says a fall's. Where: a fact row of the open day with «Tieni
@@ -840,8 +867,8 @@ How the screens say it is §7's.
     zero calls): seven days said dry were all dry 77% of the time in the Po valley, 82% in the rest
     of Italy, 60% in the rest of Europe and 27% in its winter, the known limit; a day said dry this
     way was dry 88% of the time, 82% with the engine's 20% floor.
-  - **Fog on the way is said by the part of the day**, «Nebbia in serata», «Nebbia stanotte»,
-    «Nebbia gelata domattina», never by the hour: on the archive, the optimistic bound, the onset
+  - **Fog on the way is said by the part of the day**, «Possibile nebbia in serata», «Possibile nebbia
+    stanotte» (a possibility since 27 Dec 2026, below), never by the hour: on the archive, the optimistic bound, the onset
     of a fog said within twelve hours is right within an hour 38% of the time in the Po valley
     when it comes, the part 65%, and 56% of the fogs said there do not come in fourteen hours. The
     hour of a frosty night's low is right within an hour 26% of the time a day ahead in the Po

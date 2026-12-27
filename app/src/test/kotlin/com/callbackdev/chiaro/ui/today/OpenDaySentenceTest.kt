@@ -142,6 +142,26 @@ class OpenDaySentenceTest {
         )
     }
 
+    /** 27 dic 2026 (STATES §7, «A fact or a possibility»). */
+    @Test
+    fun `a fog that has not begun is a possibility`() {
+        val fog = WmoCode.FOG.code
+        // Tomorrow's morning, and an evening: both ahead.
+        assertEquals(
+            listOf(Sky(fog, listOf(DayPart.MORNING), possible = true), Sky(clear, listOf(DayPart.AFTERNOON)), Sky(fog, listOf(DayPart.EVENING), possible = true)),
+            of(clear, day({ h -> if (h in 13..17) clear else fog }))!!.sky
+        )
+        // Today's row starts at the hour under way: in it the morning's fog is a fact, the evening's not.
+        assertEquals(
+            listOf(false, false, true),
+            of(clear, day({ h -> if (h in 12..17) clear else fog }).drop(9))!!.sky.map { it.possible }
+        )
+        // Today at nine with the sun still out, and the fog of the evening ahead.
+        assertEquals(listOf(false, true), of(clear, day({ h -> if (h < 18) clear else fog }).drop(9))!!.sky.map { it.possible })
+        // A day of fog from end to end has the icon's word.
+        assertEquals(listOf(false), of(fog, day({ fog }))!!.sky.map { it.possible })
+    }
+
     @Test
     fun `a tie goes to the lighter look, then the heavier word`() {
         // 23 nov 2026, the README's Tuesday: the morning's daylight, 7 to 11, has two hours of sun
@@ -157,7 +177,7 @@ class OpenDaySentenceTest {
         // Fog still wins its tie: a warning before it is a sky.
         val fog = mapOf(7 to WmoCode.FOG.code, 8 to WmoCode.FOG.code, 9 to clear, 10 to clear, 11 to cloudy)
         val foggy = of(clear, day({ h -> fog[h] ?: clear }))!!
-        assertEquals(Sky(WmoCode.FOG.code, listOf(DayPart.MORNING)), foggy.sky.first())
+        assertEquals(Sky(WmoCode.FOG.code, listOf(DayPart.MORNING), possible = true), foggy.sky.first())
     }
 
     /**
@@ -185,7 +205,7 @@ class OpenDaySentenceTest {
     fun `fog in the morning is a sky of its own`() {
         val s = of(clear, day({ h -> if (h < 12) WmoCode.FOG.code else clear }))!!
         assertEquals(
-            listOf(Sky(WmoCode.FOG.code, listOf(DayPart.MORNING)), Sky(clear, listOf(DayPart.AFTERNOON, DayPart.EVENING))),
+            listOf(Sky(WmoCode.FOG.code, listOf(DayPart.MORNING), possible = true), Sky(clear, listOf(DayPart.AFTERNOON, DayPart.EVENING))),
             s.sky
         )
     }

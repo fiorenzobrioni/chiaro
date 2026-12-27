@@ -133,9 +133,12 @@
     <string name="headline_heat_tomorrow">Domani caldo: percepiti %1$s verso le %2$s</string>
     <string name="headline_heat_tomorrow_brief">Domani caldo, percepiti %1$s</string>
     <string name="headline_heat_tomorrow_bare">Domani caldo</string>
-    <string name="headline_fog">Nebbia %1$s</string>
+    <!-- Una possibilità dal 27 dic 2026: vista nella parte detta il 42% delle volte (STATES §7, «Un fatto o una possibilità»). -->
+    <string name="headline_fog">Possibile nebbia %1$s</string>
     <!-- La nebbia in arrivo a 0 °C o meno, la nebbia gelata del motore degli stati (12 dic 2026): dal quel giorno la nebbia viene prima del gelo della notte nella frase, e quando è gelata il gelo resta detto nelle sue parole. -->
-    <string name="headline_fog_freezing">Nebbia gelata %1$s</string>
+    <string name="headline_fog_freezing">Possibile nebbia gelata %1$s</string>
+    <!-- Sulle card, come «Forse pioviggine che gela»: la forma lunga manda la parte del giorno a capo. -->
+    <string name="headline_fog_freezing_brief">Forse nebbia gelata %1$s</string>
     <!-- Quando, per la nebbia in arrivo (13 dic 2026): la parte del giorno, mai l'ora. Misurato
          sull'archivio, il limite ottimistico: quando arriva, l'ora entro un'ora è giusta il 38% delle
          volte in pianura padana, la parte il 65%. -->
@@ -429,6 +432,8 @@
     <string name="day_sentence_then">poi %1$s</string>
     <!-- Il cielo del solo mattino e il suo gelo: «nebbia con gelo al mattino» (26 dic 2026). -->
     <string name="day_sentence_with">%1$s con %2$s</string>
+    <!-- Una nebbia non ancora cominciata, come parola di un cielo (27 dic 2026): «possibile nebbia al mattino». -->
+    <string name="day_sentence_possible">possibile %1$s</string>
     <!-- Quel che cade per primo, poi il cielo delle parti in cui non cade (26 dic 2026): «Pioggia in
          serata, prima quasi sereno»; la seconda forma quando prima ci sono due cieli, «prima sereno al
          mattino, nuvoloso nel pomeriggio»; la terza quando è lo stesso prima e dopo. -->
@@ -461,6 +466,8 @@
     <string name="day_fact_rain">%1$s di pioggia</string>
     <string name="day_fact_snow">%1$s di neve</string>
     <string name="day_fact_gust">Raffiche fino a %1$s</string>
+    <!-- I pollini di un giorno (27 dic 2026): il livello in minuscolo e quali, «Pollini alti: graminacee e alberi». -->
+    <string name="day_fact_pollen">Pollini %1$s: %2$s</string>
     <string name="day_fact_uv">UV fino a %1$d</string>
     <!-- La quota neve (14.8): quella del modello, o «circa» quando viene dallo zero termico -->
     <string name="day_fact_snow_line">Neve oltre i %1$s</string>
@@ -712,7 +719,7 @@
     <string name="guide_today_rest_title">Il resto della giornata</string>
     <string name="guide_today_rest_body">Una sola lista per quello che manca: alba o tramonto, l\'ora d\'oro, il buio, la pioggia che inizia e smette e, con il sole basso e la pioggia probabile, la finestra per un arcobaleno. I momenti del cielo hanno lo stesso verdetto della scheda Cielo: toccane uno per sapere cos\'è e dove guardare. I tuoi avvisi che oggi valgono stanno all\'ora a cui puntano, senza promettere che il telefono suonerà.</string>
     <string name="guide_today_week_title">La settimana</string>
-    <string name="guide_today_week_body">Sette giorni su un\'unica scala di temperatura: la stessa lunghezza di barra vuol dire la stessa cosa su ogni riga. L\'icona e la probabilità di pioggia vanno dalle 6 a mezzanotte, la notte è nella frase del giorno; il segno del vento sotto l\'icona è una burrasca; oggi sono delle ore che restano, la barra è di tutto il giorno. Oggi e domani la probabilità può superare quella di ogni singola ora: il giorno può bagnarsi in una qualunque. Tocca un giorno e si apre: com\'è fatto, le sue ore, e solo i numeri che quel giorno dicono qualcosa. «Possibile qualche temporale» vuol dire aria instabile in un\'ora di pioggia: il temporale arriva circa un giorno su due, e la scritta non fa suonare niente.</string>
+    <string name="guide_today_week_body">Sette giorni su un\'unica scala di temperatura: la stessa lunghezza di barra vuol dire la stessa cosa su ogni riga. L\'icona e la probabilità di pioggia vanno dalle 6 a mezzanotte, la notte è nella frase del giorno; il segno del vento sotto l\'icona è una burrasca; oggi sono delle ore che restano, la barra è di tutto il giorno. Oggi e domani la probabilità può superare quella di ogni singola ora: il giorno può bagnarsi in una qualunque. Tocca un giorno e si apre: com\'è fatto, le sue ore, e solo i numeri che quel giorno dicono qualcosa, i pollini per i primi giorni, dove ci sono. «Possibile qualche temporale» vuol dire aria instabile in un\'ora di pioggia: il temporale arriva circa un giorno su due, e la scritta non fa suonare niente.</string>
     <string name="guide_today_week_caption">Un esempio: oggi chiuso, domani aperto. La barra va dalla minima alla massima, e il pallino è la temperatura di adesso. Nel nastro l\'azzurro è il sereno, il grigio le nuvole, le estremità tenui la notte; i trattini sotto sono le ore di pioggia o di neve.</string>
     <string name="guide_today_details_title">I dettagli</string>
     <string name="guide_today_details_body">Pioggia, vento, nuvole, umidità, pressione, UV, qualità dell\'aria e pollini, ognuno con la riga che dice cosa farne; la neve e la visibilità solo con la neve e con la nebbia. L\'aria segue l\'indice europeo per i luoghi in Europa, i pollini le soglie di ciascuna specie. Il giorno in cui un numero conta davvero il suo riquadro si distingue; quasi sempre nessuno.</string>

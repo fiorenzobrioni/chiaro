@@ -4133,7 +4133,60 @@ def day_chance_report(data):
               f"prima, {sum(r[3] for r in lifted) / len(lifted):.0f}% dopo; visto {sum(r[5] >= 1 for r in lifted) / len(lifted):.0%}\n")
 
 
+FOG_AHEAD_READS = (7, 13, 18, 21)
+
+
+def fog_ahead_report(data):
+    """A fog that has not begun, as a fact or a possibility (27 dic 2026, STATES §7). First the hero's:
+    read at four hours of the day with no fog now, the first fog hour within twelve, and whether the
+    airport sees one in the part of the day said. Then the open day's: a part most of whose hours (the
+    lit ones by day) are fog, seen in it or not. The first day of every run: the best case."""
+    hero, parts = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    names = ("notte", "mattino", "pomeriggio", "sera")
+    for st in data["stations"]:
+        zone = zone_of(st["icao"])
+        h = st["forecast"]["hourly"]
+        times = [dt.datetime.strptime(t, "%Y-%m-%dT%H:%M") for t in h["time"]]
+        local = [t.replace(tzinfo=dt.timezone.utc).astimezone(zone) for t in times]
+        obs = observations(st["metar"])
+        seen = [observed_class(nearest(obs, t)) for t in times]
+        best = Series(h, "best_match")
+        models = [Series(h, m) for m in VOTES_WITNESSES]
+        fog = [0 < i < len(times) - 1 and not wet(best, i) and votes_fog_now(
+            best, lambda k: [w for w in models if not same_model(best, w, k)], i) for i in range(len(times))]
+        place = blend_group(st["icao"])
+        by_part = collections.defaultdict(list)
+        for i, at in enumerate(local):
+            by_part[(at.date(), part_of(at.hour))].append(i)
+        for i in range(1, len(times) - 15):
+            if local[i].hour not in FOG_AHEAD_READS or fog[i]:
+                continue
+            first = next((k for k in range(i + 1, i + 13) if fog[k]), None)
+            if first is None or sum(seen[k] is not None for k in range(i + 1, i + 15)) < 10:
+                continue
+            part = part_of(local[first].hour)
+            came = any(seen[k] == "fog" for k in by_part[(local[first].date(), part)] if k > i)
+            for key in ("tutte", place, names[part]):
+                hero[key]["dette"] += 1
+                hero[key]["viste"] += came
+        for (_, part), hours in by_part.items():
+            if part == 0 or len(hours) < 6 or sum(seen[k] is not None for k in hours) < 5:
+                continue
+            lit = [k for k in hours if cos_zenith(st["lat"], st["lon"], times[k]) > 0]
+            voters = hours if part == 3 or not lit else lit
+            if sum(fog[k] for k in voters) * 2 >= len(voters):
+                for key in ("tutte", names[part], f"{names[part]}, {place}"):
+                    parts[key]["dette"] += 1
+                    parts[key]["viste"] += any(seen[k] == "fog" for k in hours)
+    for title, table in (("La nebbia in arrivo della frase in cima", hero), ("La nebbia di una parte del giorno aperto", parts)):
+        print(f"\n{title}, vista in quella parte\n")
+        for key, c in table.items():
+            print(f"  {key:<28}{c['viste']:>4}/{c['dette']:<4} {c['viste'] / c['dette']:.0%}")
+    print()
+
+
 REPORTS = {
+    "--fog-ahead": fog_ahead_report,
     "--day-chance": day_chance_report,
     "--early-fog": early_fog_report,
     "--hazard-hours": hazard_hours_report,
