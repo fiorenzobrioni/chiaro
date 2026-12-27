@@ -88,6 +88,19 @@ class RadarNowTest {
         assertEquals(RadarAbsence.PAUSED, of(RadarLook.Paused))
     }
 
+    @Test
+    fun `a look's word is the rain and its strength, and none when it is old`() {
+        fun word(look: RadarLook?) = RadarNow.word(look, now)
+        assertNull(word(null))
+        assertNull(word(RadarLook.NoAnswer))
+        assertNull(word(RadarLook.Seen(sight(3.0, minutesAgo = 26))))
+        assertEquals(word(RadarLook.Seen(sight(0.0))), word(RadarLook.Seen(sight(0.4))))
+        assertEquals(word(RadarLook.Seen(sight(1.0))), word(RadarLook.Seen(sight(2.0))))
+        val words = listOf(0.0, 1.0, 4.0, 9.0).map { word(RadarLook.Seen(sight(it))) }
+        assertEquals(4, words.toSet().size)
+        assertFalse(WmoCode.isPrecipitation(words.first()!!))
+    }
+
     /** Dry quarters under a rain only the radar has are a forecast that missed it, not a rain about to stop. */
     @Test
     fun `the quarters do not say it is about to stop`() {

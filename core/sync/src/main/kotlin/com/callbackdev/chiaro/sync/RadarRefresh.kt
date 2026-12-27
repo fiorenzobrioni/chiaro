@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 /**
  * The one road to the radar (27 dic 2026, the committente: «nell'ultima versione quando dava pioggia nel
  * widget non lo diceva. Deve esserci coerenza»). Whoever looks, the page or the job, the cards are painted
- * again as soon as the radar's word on the place is another: it rains, it does not, nothing to say.
+ * again as soon as the radar's word on the place is another: it rains and how hard, it does not, nothing to say.
  */
 object RadarRefresh {
 
@@ -23,10 +23,10 @@ object RadarRefresh {
     /** The page's look at [city], with the image around it; the cards follow on their own, and the caller does not wait for them. */
     suspend fun look(context: Context, city: City, now: Instant = Instant.now(), rainExpected: Boolean = false): RadarLook? {
         val source = ServiceLocator.radarSource(context)
-        val before = RadarNow.wet(source.last(city), now)
+        val before = RadarNow.word(source.last(city), now)
         val look = source.at(city, now, withArea = true, rainExpected = rainExpected)
         val widgets = SyncDependencies.widgets
-        if (RadarNow.wet(look, now) != before && widgets != null) {
+        if (RadarNow.word(look, now) != before && widgets != null) {
             painting.launch { if (widgets.hasWidgets()) widgets.repaintAll() }
         }
         return look
@@ -38,8 +38,8 @@ object RadarRefresh {
         val places = (listOfNotNull(active) + widgets.pinnedCities()).filter(RadarNow::covers).distinctBy { it.cacheKey }
         val source = ServiceLocator.radarSource(context)
         val changed = places.map { city ->
-            val before = RadarNow.wet(source.last(city), now)
-            RadarNow.wet(source.at(city, now), now) != before
+            val before = RadarNow.word(source.last(city), now)
+            RadarNow.word(source.at(city, now), now) != before
         }
         if (changed.any { it }) widgets.repaintAll()
     }

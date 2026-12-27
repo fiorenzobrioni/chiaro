@@ -1,6 +1,7 @@
 package com.callbackdev.chiaro.domain
 
 import com.callbackdev.chiaro.domain.model.City
+import com.callbackdev.chiaro.domain.model.CloudLayers
 import com.callbackdev.chiaro.domain.model.WeatherCondition
 import com.callbackdev.chiaro.domain.model.WeatherReport
 import java.time.Duration
@@ -84,9 +85,34 @@ object RadarNow {
         RadarLook.Paused -> RadarAbsence.PAUSED
     }
 
-    /** Whether it rains at the place by [look], or null where it has no word on [now]. */
-    fun wet(look: RadarLook?, now: Instant): Boolean? = (look as? RadarLook.Seen)
-        ?.takeUnless { isOld(it.sight.at, now) }?.let { it.sight.nearMmPerHour >= WET_MM_PER_HOUR }
+    /**
+     * What [look] would have a card say: nothing (null), no rain, or a rain of its strength, as the state the engine
+     * gives it in mild air. Two looks with one word leave the cards as they are painted; until the last review of
+     * 27 dic 2026 the word was whether it rains alone, and a rain that grew heavy stayed light on a card.
+     */
+    fun word(look: RadarLook?, now: Instant): Int? = (look as? RadarLook.Seen)
+        ?.takeUnless { isOld(it.sight.at, now) }?.let { stateOf(rateOf(it.sight), MILD_C, cloudCoverPct = 100, cloudLayers = null) }
+
+    /** How hard it rains by [sight], 0 where it does not: read on the place itself, never on the heaviest of what is
+     * near it; at the least what the bar says, because the rule has just called it wet. */
+    private fun rateOf(sight: RadarSight): Double =
+        if (sight.nearMmPerHour >= WET_MM_PER_HOUR) maxOf(sight.hereMmPerHour ?: 0.0, WET_MM_PER_HOUR) else 0.0
+
+    private fun stateOf(rate: Double, temperatureC: Double, cloudCoverPct: Int?, cloudLayers: CloudLayers?): Int =
+        WeatherStateEngine.state(
+            WeatherStateEngine.Hour(
+                providerCode = WmoCode.OVERCAST.code,
+                precipitationMm = rate,
+                chancePct = if (rate > 0) 100 else 0,
+                temperatureC = temperatureC,
+                cloudCoverPct = cloudCoverPct,
+                cloudLayers = cloudLayers
+            ),
+            likely = false
+        )
+
+    /** Well over the air where a rain may be a snow: a card's word is compared by its strength. */
+    private const val MILD_C = 15.0
 
     private fun isOld(at: Instant, now: Instant): Boolean = Duration.between(at, now) > MAX_AGE
 
@@ -104,20 +130,8 @@ object RadarNow {
         }
         val reading = RadarReading(sight.at, effect)
         if (effect == RadarReading.Effect.AGREES) return report.copy(current = current.copy(radar = reading))
-        // How hard is read on the place itself, never on the heaviest of what is near it; at the least
-        // what the bar says, because the rule has just called it wet.
-        val rate = if (radarWet) maxOf(sight.hereMmPerHour ?: 0.0, WET_MM_PER_HOUR) else 0.0
-        val state = WeatherStateEngine.state(
-            WeatherStateEngine.Hour(
-                providerCode = WmoCode.OVERCAST.code,
-                precipitationMm = rate,
-                chancePct = if (radarWet) 100 else 0,
-                temperatureC = current.tempC,
-                cloudCoverPct = current.cloudCoverPct,
-                cloudLayers = current.cloudLayers
-            ),
-            likely = false
-        )
+        val rate = rateOf(sight)
+        val state = stateOf(rate, current.tempC, current.cloudCoverPct, current.cloudLayers)
         return report.copy(
             current = current.copy(
                 condition = WeatherCondition(state),

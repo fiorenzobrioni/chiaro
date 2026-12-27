@@ -6,6 +6,7 @@ import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.data.radar.RadarSource
 import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
+import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.Coordinates
 import java.io.IOException
@@ -44,7 +45,7 @@ class RadarRefreshTest {
 
     /** Two hundred squares each way around the plane's origin, uncompressed: the header, the rows, the directory. */
     private var rain = 4f
-    private val file: ByteArray by lazy {
+    private val file: ByteArray get() = run {
         val side = 200
         val rows = side * side * 4
         val tables = 8 + rows + 2 + 15 * 12 + 4
@@ -126,7 +127,7 @@ class RadarRefreshTest {
     fun `a page's look paints the cards too, and one inside the pace does not`() {
         fun look(at: Instant) = runBlocking { RadarRefresh.look(context, wet, at) }
         val seen = look(now)
-        assertTrue(RadarNow.wet(seen, now)!!)
+        assertTrue(WmoCode.isPrecipitation(RadarNow.word(seen, now)!!))
         // Three pieces of the image for five small ones: the near rows first, then what is above and below them.
         assertEquals(7, asked)
         // The page's look brings the image of seventy-five kilometres each way.
@@ -139,6 +140,25 @@ class RadarRefreshTest {
         look(now.plus(Duration.ofMinutes(20)))
         Thread.sleep(200)
         assertEquals(1, widgets.painted)
+    }
+
+    /** The last review of 27 dic 2026: Today said a heavy rain and the card, painted under a light one, kept it light. */
+    @Test
+    fun `a rain that grows heavy paints the cards again, one that stays does not`() {
+        widgets.pinned = listOf(wet)
+        fun next(minutes: Long, mm: Float) {
+            rain = mm
+            image = now.plus(Duration.ofMinutes(minutes - 10))
+            cards(now.plus(Duration.ofMinutes(minutes)))
+        }
+        next(0, 1f)
+        assertEquals(1, widgets.painted)
+        next(10, 1.4f)
+        assertEquals(1, widgets.painted)
+        next(20, 9f)
+        assertEquals(2, widgets.painted)
+        next(30, 0f)
+        assertEquals(3, widgets.painted)
     }
 
     /** Dry within twenty-five kilometres: the other hundred rows are asked for only on a page that speaks of rain. */
