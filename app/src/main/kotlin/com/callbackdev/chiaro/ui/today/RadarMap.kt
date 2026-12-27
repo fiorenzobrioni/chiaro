@@ -124,9 +124,10 @@ data class RadarView(val area: RadarArea, val around: RadarAround) {
 internal fun radarTitleRes(tempC: Double): Int =
     if (tempC <= WeatherStateEngine.RAIN_SNOW_C + SNOW_MARGIN_C) R.string.radar_title_cold else R.string.radar_title
 
-/** «A 12 km, verso ovest», or «Piove qui» under a hero that says so. */
+/** «A 12 km, verso ovest», or «Piove qui» under a hero that says so where the radar sees it too: over a storm that
+ * is the forecast's alone the image has no rain on the place, and its nearest is what the card says. */
 internal fun radarWhere(context: Context, around: RadarAround, heroCode: Int): String =
-    if (WmoCode.isPrecipitation(heroCode)) {
+    if (around.here && WmoCode.isPrecipitation(heroCode)) {
         context.getString(
             with(HeadlineText) {
                 Headline.Falling.of(heroCode).pick(R.string.radar_here_rain, R.string.radar_here_snow, R.string.radar_here_mixed)

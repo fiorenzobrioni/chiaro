@@ -1826,6 +1826,9 @@
     <string name="us_alert_open_ended">fino a nuovo avviso</string>
     <string name="us_alert_none">Nessuna allerta in vigore</string>
     <string name="us_alert_unread">Allerte non leggibili</string>
+    <string name="us_alert_unread_some">Altre allerte non sono leggibili</string>
+    <string name="us_alert_sheet_unread_all">C\'è almeno un\'allerta per questo luogo che non è stato possibile leggere. Si trova su weather.gov.</string>
+    <string name="us_alert_sheet_unread_some">C\'è almeno un\'altra allerta per questo luogo che non è stato possibile leggere. Si trova su weather.gov.</string>
     <string name="us_alert_stale">Allerte non aggiornate</string>
     <string name="us_alert_sheet_title">Allerte per %1$s</string>
     <string name="us_alert_meaning">«Allerta» (warning) chiede di agire subito, «preallerta» (watch) di tenersi pronti, «attenzione» (advisory) di essere prudenti.</string>

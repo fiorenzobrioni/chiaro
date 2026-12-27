@@ -425,6 +425,8 @@ private fun AlertsContent(
         UsAlertSheet(
             place = content.placeName.orEmpty(),
             alerts = usAnswer.alerts,
+            unread = usAnswer.unread,
+            stale = usAnswer.stale,
             checkedAt = usAnswer.checkedAt,
             now = clock.instant(),
             zone = content.zone,
@@ -1121,11 +1123,13 @@ private fun UsAlertAnswerBlock(
                 mark = { Icon(painterResource(ChiaroIcons.warningMarkRes()), null, tint = palette.ink, modifier = Modifier.size(24.dp)) },
                 label = issuer,
                 answer = UsAlertText.sentence(context, read.alerts),
-                lines = listOf(
+                lines = listOfNotNull(
                     AnswerLine(
                         UsAlertText.whenPhrase(context, first, now, zone, timeFmt, locale).replaceFirstChar { it.titlecase(locale) },
                         MaterialTheme.typography.titleMedium
                     ),
+                    // What is here is not all there is.
+                    AnswerLine(stringResource(R.string.us_alert_unread_some), MaterialTheme.typography.bodyMedium).takeIf { read.unread },
                     AnswerLine(lastLook, MaterialTheme.typography.bodyMedium)
                 ),
                 ink = palette.ink,

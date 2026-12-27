@@ -2749,7 +2749,7 @@ and what it is are the guide's.
 - **Its place**: under the next two hours and above the hours. The quarters answer *when*, which is the first question of who sees rain, the image
   *where*, which is the second; with no quarters it is the paper's first section. The title's hint carries the image's hour, as the quarters' says «Ogni 15 minuti».
 - **The card** (`CardCorner`, `surfaceContainer`): the image small on the left, 128dp to the edges, still and without words; beside it what it says, the
-  distance and the side («A 6 km, verso sud-est», «Piove qui» under a hero that says so) over how much and how hard («Sparsa, a tratti forte»): a shower or a front.
+  distance and the side («A 6 km, verso sud-est», «Piove qui» under a hero that says so where the radar sees it too: over a storm that is the forecast's alone it says the nearest rain) over how much and how hard («Sparsa, a tratti forte»): a shower or a front.
   Never «in arrivo»: rain nearby came within the hour one time in two at best (`PLANNING.md`).
 - **The page** (a sheet, like the quarters'): the image as wide as the page, 480dp at the most, **two distances, 25 and 75 km**, as chips. Two and not a pinch: a square is a
   kilometre, 7dp at 25 km, and closer there is nothing more to see; 75 km is about an hour of a moving rain. Both are one picture, so the change is a zoom on the place and never a
@@ -4602,12 +4602,16 @@ for a place in the United States, where 8.13 stands for one in Italy: a place ha
   hazard, «Preallerta: vento, inondazioni», a class said once. A name the app has no word for stays
   the service's in both. Never «Livello», which is the Aeronautica Militare's.
 - **The banner**: every alert ahead, the highest class first, over the first one's hours and the
-  issuer. Two alerts break between them, never inside a name.
+  issuer. Two alerts break between them, never inside a name. With no alert to say and one that could not be read,
+  «Allerte non leggibili» over the issuer, in `unknown`, as the Aeronautica's (§8.13b).
 - **The sheet**: each alert on its colour with its hours, the service's name and office, its text
   whole and in English (only its line breaks, set at 69 letters for a printer, are joined); then what
   the three classes ask, and that Chiaro looks about once an hour and may miss a short warning.
 - **Alerts** says every state: in force, none, not up to date (a look over two hours old), not
-  readable. The sentence of the day takes a warning or a watch on the Protezione Civile's rung.
+  readable; and beside an alert that reads, a line for the ones that do not, as the sheet does. «Fino a nuovo avviso» is said
+  only where the service names no end: a statement ends when its text does.
+- **The notification** says what still holds: one withdrawn leaves it, hours that move are written again, without a sound, for
+  every place followed. The sentence of the day takes a warning or a watch on the Protezione Civile's rung.
 
 **8.13d The radar on Today** (27 dic 2026): no new surface. The word, the drawing, the sky and the «Now» cell are the hero's
 own, in the state the radar gives (`docs/STATES.md` §5); the sentence of a rain the forecast did not have is «Sta piovendo: lo
@@ -4616,7 +4620,7 @@ where «Niente ombrello oggi» would contradict the hero. The page's foot names 
 (the committente, 27 dic 2026, from the phone: a second paragraph with the license in it stood badly, and «Pioggia di adesso: …» read as rain falling):
 «Aggiornato alle 14:32 / Dati Open-Meteo, nuvole da più modelli / Radar della Protezione Civile, immagine delle 14:35». Where the radar
 should have spoken and did not, the same line says so: «… non disponibile» (no answer, or an image over 25 minutes old), «…, luogo non
-coperto», «Radar in pausa per il risparmio energetico». One line each on a phone; no colour, nothing before the first look, nothing abroad.
+coperto», «Radar in pausa per il risparmio energetico» (only with no look under 25 minutes old in the app: the cards' is the page's too). One line each on a phone; no colour, nothing before the first look, nothing abroad.
 The license is with the others, in Settings → «Dati e crediti».
 
 **The cards say what the page says** (same day, the committente: «deve esserci coerenza altrimenti non si capisce chi mente»). They read the same

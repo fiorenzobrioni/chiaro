@@ -1868,6 +1868,9 @@
     <string name="us_alert_open_ended">until further notice</string>
     <string name="us_alert_none">No alerts in force</string>
     <string name="us_alert_unread">Alerts could not be read</string>
+    <string name="us_alert_unread_some">Other alerts could not be read</string>
+    <string name="us_alert_sheet_unread_all">There is at least one alert for this place that could not be read. It is on weather.gov.</string>
+    <string name="us_alert_sheet_unread_some">There is at least one more alert for this place that could not be read. It is on weather.gov.</string>
     <string name="us_alert_stale">Alerts not up to date</string>
     <string name="us_alert_sheet_title">Alerts for %1$s</string>
     <string name="us_alert_meaning">A warning asks you to act now, a watch to be ready, an advisory to be careful.</string>

@@ -86,6 +86,20 @@ object RadarNow {
     }
 
     /**
+     * The look to go on with when no other is asked: of the ones in hand the one with the newest image, a blind one
+     * included; null where none has an image young enough. At the same image, the first given.
+     */
+    fun newest(now: Instant, vararg looks: RadarLook?): RadarLook? = looks.filterNotNull()
+        .filter { absence(it, now).let { why -> why == null || why == RadarAbsence.BLIND } }
+        .maxByOrNull { look ->
+            when (look) {
+                is RadarLook.Seen -> look.sight.at
+                is RadarLook.Blind -> look.at
+                RadarLook.NoAnswer, RadarLook.Paused -> Instant.MIN
+            }
+        }
+
+    /**
      * What [look] would have a card say: nothing (null), no rain, or a rain of its strength, as the state the engine
      * gives it in mild air. Two looks with one word leave the cards as they are painted; until the last review of
      * 27 dic 2026 the word was whether it rains alone, and a rain that grew heavy stayed light on a card.

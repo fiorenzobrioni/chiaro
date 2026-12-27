@@ -33,6 +33,12 @@ class RadarArea(
 
     fun isSeen(row: Int, column: Int): Boolean = !rainAt(row, column).isNaN()
 
+    /** Whether it rains at the place by the hero's own rule: in the five kilometres around it ([RadarNow]). */
+    fun rainsHere(): Boolean {
+        val near = reachKm - 2..reachKm + 2
+        return near.any { row -> near.any { column -> isWet(row, column) } }
+    }
+
     /** Whether there is rain anywhere in it. */
     fun hasRain(): Boolean = rain.any { it >= RadarNow.WET_MM_PER_HOUR }
 
@@ -52,7 +58,9 @@ data class RadarAround(
     /** From the place towards it, degrees from the north. */
     val bearing: Int?,
     val extent: Extent,
-    val peak: NowcastEngine.Intensity
+    val peak: NowcastEngine.Intensity,
+    /** Whether the radar sees it rain at the place itself ([RadarArea.rainsHere]). */
+    val here: Boolean
 ) {
     /** What tells a shower from a front, by the share of the image that is wet. */
     enum class Extent { ISOLATED, SCATTERED, WIDESPREAD }
@@ -108,7 +116,8 @@ data class RadarAround(
                     heavy >= HEAVY_SQUARES && heavy >= wet * HEAVY_SHARE -> NowcastEngine.Intensity.HEAVY
                     moderate > 0 && moderate >= wet * MODERATE_SHARE -> NowcastEngine.Intensity.MODERATE
                     else -> NowcastEngine.Intensity.LIGHT
-                }
+                },
+                here = area.rainsHere()
             )
         }
 

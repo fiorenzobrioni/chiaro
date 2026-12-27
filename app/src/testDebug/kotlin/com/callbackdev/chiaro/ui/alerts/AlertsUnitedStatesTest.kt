@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
@@ -22,8 +23,12 @@ import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.readme.MilanRecording
 import com.callbackdev.chiaro.ui.format.LocalClock
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
+import com.callbackdev.chiaro.ui.warnings.UsAlertBanner
+import com.callbackdev.chiaro.ui.warnings.UsAlertSheetBody
 import java.time.Clock
 import java.time.Duration
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -98,6 +103,57 @@ class AlertsUnitedStatesTest {
         show(read(unread = true))
         exists(R.string.us_alert_unread)
         compose.onAllNodesWithText(app.getString(R.string.us_alert_none), useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    /** 27 dic 2026: a yellow that read beside a red that did not was the whole answer. */
+    @Test
+    fun `beside an alert that reads, one that does not is said`() {
+        show(read("Wind Advisory", unread = true))
+        compose.onNodeWithText("Wind Advisory", useUnmergedTree = true).assertExists()
+        exists(R.string.us_alert_unread_some)
+    }
+
+    private fun sheet(vararg events: String, stale: Boolean = false, unread: Boolean = false) = compose.setContent {
+        ChiaroTheme(dynamicColor = false) {
+            UsAlertSheetBody(
+                "New York", events.map(::alert), now, now, ZoneOffset.UTC, DateTimeFormatter.ofPattern("HH:mm"), unread, stale
+            )
+        }
+    }
+
+    private fun absent(id: Int) = compose.onAllNodesWithText(app.getString(id), useUnmergedTree = true).assertCountEquals(0)
+
+    @Test
+    fun `the sheet says there is one more`() {
+        sheet("Wind Advisory", unread = true)
+        exists(R.string.us_alert_sheet_unread_some)
+        absent(R.string.us_alert_none)
+    }
+
+    @Test
+    fun `the sheet does not say none of an answer it could not read`() {
+        sheet(unread = true)
+        exists(R.string.us_alert_sheet_unread_all)
+        absent(R.string.us_alert_none)
+    }
+
+    @Test
+    fun `nor of an old one`() {
+        sheet(stale = true)
+        exists(R.string.us_alert_stale)
+        absent(R.string.us_alert_none)
+    }
+
+    @Test
+    fun `on Today an answer nothing could be read of has a card, with no class`() {
+        compose.setContent {
+            ChiaroTheme(dynamicColor = false) {
+                UsAlertBanner(emptyList(), now, ZoneOffset.UTC, DateTimeFormatter.ofPattern("HH:mm"), onOpen = {})
+            }
+        }
+        compose.onNodeWithContentDescription(
+            app.getString(R.string.us_alert_unread) + ". " + app.getString(R.string.us_alert_issuer)
+        ).assertExists()
     }
 
     @Test

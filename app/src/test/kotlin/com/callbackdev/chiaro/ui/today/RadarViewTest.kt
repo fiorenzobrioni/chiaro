@@ -8,6 +8,8 @@ import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.NowcastEngine
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarAround
+import com.callbackdev.chiaro.domain.RadarNow
+import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.WeatherCondition
@@ -96,6 +98,23 @@ class RadarViewTest {
         assertEquals("A 30 km, verso sud · Sparsa, debole", said(area { _, n -> if (n in -60..-30) 1f else 0f }))
         // A cloudburst of three squares does not name a rain over half the country.
         assertEquals("Piove qui · Estesa, debole", said(area { e, n -> if (e in 0..2 && n == 0) 20f else 1f }, WmoCode.RAIN_SLIGHT))
+    }
+
+    /** 27 dic 2026: a storm the forecast has is not taken away by a dry radar, and its image has no rain on the place. */
+    @Test
+    fun `here is said only where the radar sees it too`() {
+        val now = Instant.parse("2026-12-27T12:10:00Z")
+        val storm = sampleWeatherReport().let { it.copy(current = it.current.copy(condition = WeatherCondition(WmoCode.THUNDERSTORM.code))) }
+        fun said(area: RadarArea, near: Double): String {
+            val current = RadarNow.apply(storm, RadarSight(now.minusSeconds(600), near, near), now).current
+            assertEquals(WmoCode.THUNDERSTORM.code, current.condition.wmoCode)
+            return radarWhere(context, checkNotNull(RadarView.of(area, expected = true)).around, current.condition.wmoCode)
+        }
+        assertEquals("A 20 km, verso ovest", said(shower(-22, 0), near = 0.0))
+        assertEquals("Piove qui", said(shower(0, 0), near = 3.0))
+        // The five kilometres around are the place, as they are for the hero.
+        assertTrue(shower(2, 0).rainsHere())
+        assertFalse(shower(3, 0).rainsHere())
     }
 
     @Test

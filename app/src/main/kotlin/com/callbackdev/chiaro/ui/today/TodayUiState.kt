@@ -108,6 +108,8 @@ sealed interface TodayUiState {
         val usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert> = emptyList(),
         /** When the service was last read for them: the sheet's age. Filled by the ViewModel. */
         val usCheckedAt: Instant? = null,
+        /** Something in the service's answer could not be read: said, with alerts in [usAlerts] or with none. */
+        val usUnread: Boolean = false,
         /** Why the rain of now is the forecast's in a place of the radar's (27 dic 2026); null where
          * the radar spoke, where there is none, and before the first look. */
         val radarAbsence: com.callbackdev.chiaro.domain.RadarAbsence? = null,
@@ -133,6 +135,9 @@ sealed interface TodayUiState {
          */
         val tonight: Tonight.Range? = null
     ) : TodayUiState {
+        /** Whether the National Weather Service has a card: an alert, or one that could not be read. */
+        val drawsUsAlerts: Boolean get() = usAlerts.isNotEmpty() || usUnread
+
         /** Rain now or in the next two hours, the umbrella's included (27 dic 2026): the radar's image is then worth its whole width. */
         val speaksOfRain: Boolean get() = speaksOfRain(nowcast, report, nowAt)
     }

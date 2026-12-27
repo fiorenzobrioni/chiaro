@@ -355,7 +355,9 @@ says why a value is what it is, not which sister has it too.
   last word (warning red, watch orange, everything else yellow); what is for people at sea is dropped,
   an unknown weather event is shown under the service's own name. It **fails closed**: an entry that
   does not read makes the reading «not readable», and «no alerts» is said only of a whole look under
-  two hours old. An update is the same event (the VTEC's number), so an alert rings once. One look an
+  two hours old. An update is the same event (the VTEC's number, with the year it was first read in: a flood
+  does not ring again on 1 January), so an alert rings once. **A cancelled alert is still served among the ones
+  in force**, and not always as a «Cancel» message: the VTEC's action says it (`UsAlertEngine.isClosed`). One look an
   hour in the shared job and one every ten minutes on a page: a tornado warning can be missed, and
   the sheet, the guide and the README say so. The monthly probe checks the feed (`tools/probe_nws.py`).
 - **The hero's rain is the radar's, in Italy** (27 Dec 2026, the committente; `RadarNow`, `RadarSource`, `docs/STATES.md` §5

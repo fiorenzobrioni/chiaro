@@ -1307,3 +1307,36 @@ un'allerta può aver preso. Non oltre: di una pioggia delle 19 il radar di mezzo
 Centro-Sud; previsione asciutta, bagnata, bagnata più tardi, temporale; radar asciutto, debole, forte, vecchio, cieco, muto, assente. Stesso stato, frasi che non si contraddicono.
 - **Un ritardo, trovato e corretto**: una card si ridisegnava quando cambiava *se* piove, non *quanto*, e una pioggia passata da leggera a forte vi restava «leggera» fino
   all'allarme successivo. Ora il confronto è sullo stato che la card mostra (`RadarNow.word`): asciutto, o la pioggia con la sua forza. Una pioggia che resta della stessa forza non ridisegna niente.
+
+## La review della PR 249: dieci correzioni (committente, 27 dic 2026)
+
+**La richiesta.** Una review di controllo della PR 249 già in `main`, poi «correggi tutti i dieci punti con i test». Il primo è il solo grave, ed è uscito dal feed
+vero, non dai test: la prova registrata non aveva nessuna allerta annullata.
+
+**Le allerte degli Stati Uniti** (corregge «Le allerte del National Weather Service»).
+- **Un'allerta annullata restava in vigore, e suonava.** L'app scartava i messaggi «Cancel»; il servizio lascia fra quelle in vigore, per ore, anche annullamenti
+  che si chiamano «Alert». Alle 16:05 UTC, ad Arcata, un «High Surf Advisory» annullato da un'ora e mezza era ancora servito, con la sua fine di prima. Lo dice il VTEC:
+  una riga di sole azioni `CAN`, `EXP` o `UPG` non è un'allerta (`UsAlertEngine.isClosed`).
+- **«Fino a nuovo avviso» solo dove lo dice il servizio**, che lo scrive come un'ora di zeri: le 32 voci senza fine e con un VTEC sono tutte così. Uno «Special
+  Weather Statement» o un «Air Quality Alert» non nominano una fine, e finiscono col loro testo.
+- **La notifica dice quel che vale ancora.** Prima se ne andava solo quando non restava niente, e solo per il luogo attivo. Ora ogni giro riscrive, senza suono, quelle
+  rimaste nella tendina di ogni luogo seguito, come fa per i livelli dell'Aeronautica: esce l'allerta tolta, cambiano le ore; se ne va quella di un luogo rimosso.
+  Mai un'allerta che non aveva già detto, mai quella che chi legge ha scartato. Una lettura non intera non toglie niente.
+- **La chiave passa l'anno.** Il numero del VTEC riparte a gennaio e la riga non dice di che anno è: una piena in corso avrebbe suonato di nuovo il 1° gennaio. Un evento che
+  continua tiene la chiave con cui è stato letto. Senza VTEC, il giorno è quello dell'ufficio e non quello di Greenwich, che negli Stati Uniti cambia la sera.
+- **«Freezing Spray Advisory» è per chi è in mare**, come la sua sorella maggiore, che era già fuori.
+- **Una voce illeggibile si dice anche accanto a una che si legge**, su Avvisi e nel foglio; e da sola ha una scheda su Oggi. Era un silenzio.
+
+**Il radar** (corregge «Il radar nell'app» e «La riga del radar rifatta»).
+- **I cinque secondi dell'allarme delle card ora valgono.** Una chiamata bloccante non sente l'annullamento: con un limite di 1 secondo tornava dopo 8. Ora la richiesta cade
+  quando chi chiede smette di aspettare, e di quello sguardo non resta niente.
+- **Col risparmio energetico Oggi legge lo sguardo delle card**: l'immagine più nuova che l'app ha già, sua o del lavoro periodico. «In pausa» solo se non ce n'è una buona.
+- **«Piove qui» solo se lo vede anche il radar.** Sotto un temporale che è della sola previsione la scheda dice la pioggia più vicina.
+
+**Le misure.** Il merge aveva rilanciato su `main` le due del radar, che ricominciano da zero: annullate. Ora partono solo a mano, e una corsa a cui manca un aeroporto non
+prende il posto dell'archivio. Le altre completano il file che c'è, e un merge non costa niente: restano come sono.
+
+**Guardato e lasciato**: la probabilità di oggi a tarda sera, un po' alta, è già misurata e scritta (`docs/STATES.md` §11).
+
+**Verificato**: un test per ogni correzione (la guardia degli script delle misure, provata a mano), la suite intera e il lint. **Non visto qui**: la notifica riscritta su un
+telefono vero, con un'allerta che il servizio ritira.

@@ -78,6 +78,16 @@ def around(image, y, x):
             round(float(five.max()), 2), round(float(wide.max()), 2), round(float((wide >= 0.1).mean()), 3)]
 
 
+def whole(data):
+    """Se ogni aeroporto c'e' in ogni periodo. Una corsa in cui uno non ha risposto non prende il posto dell'archivio
+    che c'e': le cifre di STATES si rifanno da quel file, e con un aeroporto in meno sarebbero altre."""
+    gaps = [f"{p['start']}: {', '.join(sorted({s[0] for s in PLACES} - {s['id'] for s in p['stations']}))}"
+            for p in data["periods"] if len(p["stations"]) < len(PLACES)]
+    if gaps:
+        print("NON salvato, mancano aeroporti. " + "; ".join(gaps), flush=True)
+    return not gaps
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--days", type=int, help="solo i primi giorni di ogni periodo, per prova, senza salvare")
@@ -135,8 +145,10 @@ def main():
     if args.days:
         st = data["periods"][-1]["stations"]
         print([(s["id"], sum(v is None for v in s["radar"]), max((v[1] for v in s["radar"] if v), default=None)) for s in st])
-    else:
+    elif whole(data):
         write(OUT, data)
+    else:
+        return 1
     return 0
 
 

@@ -6,6 +6,7 @@ import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.notificationKey
 import com.callbackdev.chiaro.domain.settings.NotificationSettings
 import com.callbackdev.chiaro.domain.warnings.UsAlertEngine
+import com.callbackdev.chiaro.domain.warnings.UsAlertReading
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.flow.first
@@ -35,17 +36,21 @@ class UsAlertsStep(private val context: Context) {
         pace: Duration = JobPace
     ) {
         val store = ServiceLocator.usAlertStore(context)
-        val places = (listOf(active) + followed).filter(UsAlertEngine::covers).distinctBy { it.cacheKey }
+        // One a page: the position on a saved place is two notifications, and one look.
+        val pages = (listOf(active) + followed).filter(UsAlertEngine::covers).distinctBy { it.notificationKey }
+        val places = pages.distinctBy { it.cacheKey }
         val held = store.readings.first()
         if (places.isEmpty()) {
             if (held.isNotEmpty()) store.clear()
+            // None left to keep one in the shade true.
+            if (settings.officialWarnings) notifiers?.refreshUsAlerts(emptyList(), now)
             return
         }
         val source = ServiceLocator.usAlertSource(context)
         val readings = places.mapNotNull { city ->
             val had = held[city.cacheKey]
             val due = force || had == null || Duration.between(had.checkedAt, now).abs() >= pace
-            val reading = (if (due) source.at(city.coordinates, now) else null) ?: had
+            val reading = (if (due) source.at(city.coordinates, now, had?.alerts.orEmpty()) else null) ?: had
             reading?.let { city.cacheKey to it }
         }.toMap()
         if (readings != held) store.set(readings)
@@ -55,17 +60,33 @@ class UsAlertsStep(private val context: Context) {
             SyncDependencies.widgets?.repaintAll()
         }
 
-        if (notifiers == null || !settings.officialWarnings || !UsAlertEngine.covers(active)) return
-        val reading = readings[active.cacheKey] ?: return
-        val live = UsAlertEngine.live(reading, now)
+        if (notifiers == null || !settings.officialWarnings) return
+        val told = announce(active, readings[active.cacheKey], settings, notifiers, now)
+        // After the news: what is in the shade for any place followed, the active one or not, is
+        // written again as the service now says it, or taken away.
+        notifiers.refreshUsAlerts(
+            pages.map { city ->
+                val reading = readings[city.cacheKey]
+                // Just told, never read or not read whole: what is there stays.
+                val standing = if (reading == null || reading.unread || (told && city == active)) null
+                else UsAlertEngine.live(reading, now).filter { it.level >= settings.officialWarningsFrom }
+                city to standing
+            },
+            now
+        )
+    }
+
+    /** Says what is new at [active]; whether it posted. */
+    private suspend fun announce(
+        active: City, reading: UsAlertReading?, settings: NotificationSettings, notifiers: SyncNotifiers, now: Instant
+    ): Boolean {
+        reading ?: return false
+        val store = ServiceLocator.usAlertStore(context)
         val key = active.notificationKey
-        val say = UsAlertEngine.toSay(live, settings.officialWarningsFrom, key, store.told.first())
-        if (say.isNotEmpty()) {
-            if (notifiers.notifyUsAlerts(active, say, now)) store.recordTold(say.map { UsAlertEngine.token(key, it) })
-        } else if (live.none { it.level >= settings.officialWarningsFrom } && !reading.unread) {
-            // Cancelled or over before its hour: nothing in the shade says it any more.
-            notifiers.withdrawUsAlerts(active)
-        }
+        val say = UsAlertEngine.toSay(UsAlertEngine.live(reading, now), settings.officialWarningsFrom, key, store.told.first())
+        if (say.isEmpty() || !notifiers.notifyUsAlerts(active, say, now)) return false
+        store.recordTold(say.map { UsAlertEngine.token(key, it) })
+        return true
     }
 
     companion object {
