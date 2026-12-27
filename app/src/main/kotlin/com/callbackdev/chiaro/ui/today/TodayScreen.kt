@@ -90,6 +90,8 @@ import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.theme.SkyPalette
 import com.callbackdev.chiaro.ui.theme.reducedMotion
 import com.callbackdev.chiaro.domain.RadarAbsence
+import com.callbackdev.chiaro.domain.RadarHour
+import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.ui.warnings.AwarenessBanner
 import com.callbackdev.chiaro.ui.warnings.AwarenessSheet
 import com.callbackdev.chiaro.ui.warnings.UsAlertBanner
@@ -98,8 +100,10 @@ import com.callbackdev.chiaro.ui.warnings.WarningBanner
 import com.callbackdev.chiaro.ui.warnings.WarningSheet
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * Today (VISION §5.2): the canvas, the sentence, the hours, the day, the week, the
@@ -153,7 +157,8 @@ fun TodayRoute(
                 onOpenPlaces = { placesOpen = true },
                 onOpenSettings = onOpenSettings,
                 onOpenGuide = openGuideFromCard,
-                onDismissGuideCard = todayViewModel::dismissGuideCard
+                onDismissGuideCard = todayViewModel::dismissGuideCard,
+                radarHour = todayViewModel::radarHour
             )
         }
     }
@@ -161,6 +166,9 @@ fun TodayRoute(
         PlacesSheet(viewModel = placesViewModel, onDismiss = { placesOpen = false })
     }
 }
+
+/** A page with nobody to ask: the hour's earlier images do not arrive, and the radar's page says so. */
+private val NoRadarHour: (City, RadarHour) -> Flow<RadarHour> = { _, hour -> flowOf(hour.settle()) }
 
 /**
  * The pager between places (VISION §5.1): one page per saved place, plus the device
@@ -187,7 +195,8 @@ internal fun PagedToday(
     onOpenPlaces: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenGuide: () -> Unit,
-    onDismissGuideCard: () -> Unit
+    onDismissGuideCard: () -> Unit,
+    radarHour: (City, RadarHour) -> Flow<RadarHour> = NoRadarHour
 ) {
     val pages by rememberUpdatedState(model.pages)
     val activeIndex by rememberUpdatedState(model.activeIndex)
@@ -292,7 +301,8 @@ internal fun PagedToday(
                     onOpenGuide = onOpenGuide,
                     onDismissGuideCard = onDismissGuideCard,
                     isCurrent = index == pagerState.currentPage,
-                    onCanvasBehindBar = { canvasBehindBar = it }
+                    onCanvasBehindBar = { canvasBehindBar = it },
+                    radarHour = radarHour
                 )
             }
             }
@@ -400,14 +410,15 @@ internal fun TodayPage(
     onOpenGuide: () -> Unit,
     onDismissGuideCard: () -> Unit,
     isCurrent: Boolean,
-    onCanvasBehindBar: (Boolean) -> Unit
+    onCanvasBehindBar: (Boolean) -> Unit,
+    radarHour: (City, RadarHour) -> Flow<RadarHour> = NoRadarHour
 ) {
     when (state) {
         is TodayUiState.Content ->
             ContentState(
                 state, title, isGps, dots, units, locating, guideCardVisible,
                 onRefresh, onOpenPlaces, onOpenSettings, onOpenGuide,
-                onDismissGuideCard, isCurrent, onCanvasBehindBar
+                onDismissGuideCard, isCurrent, onCanvasBehindBar, radarHour
             )
         else -> Column(modifier = Modifier.fillMaxSize().padding(start = LocalRailInset.current)) {
             PlaceHeader(
@@ -475,7 +486,8 @@ internal fun ContentState(
     onOpenGuide: () -> Unit,
     onDismissGuideCard: () -> Unit,
     isCurrent: Boolean,
-    onCanvasBehindBar: (Boolean) -> Unit
+    onCanvasBehindBar: (Boolean) -> Unit,
+    radarHour: (City, RadarHour) -> Flow<RadarHour> = NoRadarHour
 ) {
     val locale = currentLocale()
     val is24h = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
@@ -674,6 +686,7 @@ internal fun ContentState(
             heroCode = content.report.current.condition.wmoCode,
             zone = content.zone,
             timeFmt = timeFmt,
+            hourOf = { hour -> radarHour(content.city, hour) },
             onDismiss = { radarOpen = false }
         )
     }

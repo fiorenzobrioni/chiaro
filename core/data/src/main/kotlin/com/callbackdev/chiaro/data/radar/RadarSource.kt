@@ -1,6 +1,7 @@
 package com.callbackdev.chiaro.data.radar
 
 import com.callbackdev.chiaro.domain.RadarArea
+import com.callbackdev.chiaro.domain.RadarHour
 import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.RadarSight
@@ -9,10 +10,22 @@ import java.io.File
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -31,7 +44,8 @@ import okhttp3.Response
  * the rain at the ground in mm/h, one image every five minutes, CC BY-SA 4.0, the source «Radar-DPC».
  *
  * An image is 480 KB and a place needs about 15 of them: the directory at the file's end and five of its
- * rows, asked for by their bytes. Two small requests say which image is the last and where it is.
+ * rows, asked for by their bytes. Two small requests say which image is the last and where it is. The hour before it is
+ * [hour]'s, for the radar's page alone and when it is asked for.
  *
  * **An addition, never a dependency**: whatever does not arrive or does not read is null, and the hero
  * stays the model's.
@@ -125,8 +139,54 @@ class RadarSource(
         }
     }
 
-    private suspend fun look(lat: Double, lon: Double, withArea: Boolean, rainExpected: Boolean): RadarLook? = try {
-        read(lat, lon, withArea, rainExpected)
+    /**
+     * The images of [hour] still to come, around [city] and as wide as its last one: the same hour given back every time one
+     * arrives or is known not to. Only for who asked to see it move, on the radar's page (27 dic 2026): three requests an image,
+     * eighteen in all, and between 300 and 800 KB. [AT_ONCE] at a time, because with five together the service answered some with a
+     * 503. The newest first: what a network that drops leaves is then the stretch nearest to now. What has not arrived [within] that
+     * long is not waited for. In memory alone, and dropped with whoever collects it.
+     */
+    fun hour(city: City, hour: RadarHour, within: Duration = HOUR_WAIT): Flow<RadarHour> = channelFlow {
+        val turn = Semaphore(AT_ONCE)
+        val one = Mutex()
+        var known = hour
+        withTimeoutOrNull(within.toMillis()) {
+            for (frame in hour.frames.reversed()) if (frame is RadarHour.Frame.Waiting) launch {
+                val area = turn.withPermit { past(city, frame.at, hour.last.reachKm) }
+                one.withLock {
+                    known = known.with(area?.let(RadarHour.Frame::Seen) ?: RadarHour.Frame.Missing(frame.at))
+                    send(known)
+                }
+            }
+        }
+        if (!known.settled) send(known.settle())
+    }.flowOn(Dispatchers.IO)
+
+    /** The image of [at], or null: one more try after an error, none for an hour the service has no image of. */
+    private suspend fun past(city: City, at: Instant, reach: Int): RadarArea? {
+        repeat(2) { attempt ->
+            if (attempt > 0) delay(RETRY_AFTER.toMillis())
+            quietly {
+                val product = productOf(at.toEpochMilli()) ?: return@quietly null
+                // Asked for an hour it has no image of, the service answers with the one before it, and no error (measured
+                // on 27 dic 2026): the file's own name says which image it is, and one of another hour is a hole.
+                if (!product.isOf(at)) return null
+                val image = imageAt(product.url) ?: return@quietly null
+                val (row, column) = image.cellOf(city.coordinates.lat, city.coordinates.lon) ?: return null
+                val rows = image.bytesAround(row, reach) ?: return@quietly null
+                val bytes = bytes(product.url, "${rows.first}-${rows.last}") ?: return@quietly null
+                image.area(bytes, row, column, reach, city.coordinates.lat, city.coordinates.lon, at)
+            }?.let { return it }
+        }
+        return null
+    }
+
+    private suspend fun look(lat: Double, lon: Double, withArea: Boolean, rainExpected: Boolean): RadarLook? =
+        quietly { read(lat, lon, withArea, rainExpected) }
+
+    /** What does not arrive, or does not read, is null. */
+    private inline fun <T> quietly(read: () -> T?): T? = try {
+        read()
     } catch (_: IOException) {
         null
     } catch (_: IllegalArgumentException) {
@@ -138,9 +198,8 @@ class RadarSource(
     private suspend fun read(lat: Double, lon: Double, withArea: Boolean, rainExpected: Boolean): RadarLook? {
         val reach = if (withArea) NEAR_REACH else RadarImage.REACH
         val stamp = lastImage() ?: return null
-        val url = urlOf(stamp) ?: return null
-        val at = RadarImage.directoryAt(bytes(url, "0-${RadarImage.HEADER - 1}") ?: return null) ?: return null
-        val image = RadarImage.of(bytes(url, "$at-") ?: return null, at) ?: return null
+        val url = productOf(stamp)?.url ?: return null
+        val image = imageAt(url) ?: return null
         val (row, column) = image.cellOf(lat, lon) ?: return RadarLook.Blind(Instant.ofEpochMilli(stamp))
         val rows = image.bytesAround(row, reach) ?: return null
         val bytes = bytes(url, "${rows.first}-${rows.last}") ?: return null
@@ -172,11 +231,37 @@ class RadarSource(
             .firstOrNull()?.jsonObject?.getValue("time")?.jsonPrimitive?.long
     }
 
-    private suspend fun urlOf(stamp: Long): String? = text(
+    /** A file of the platform's: where it is, for five minutes, and its name, which carries its hour in UTC. */
+    private class Product(val url: String, private val key: String?) {
+        fun isOf(at: Instant): Boolean = key?.contains(KEY_HOUR.format(at)) == true
+    }
+
+    private suspend fun productOf(stamp: Long): Product? = text(
         api("downloadProduct")
             .post("""{"productType":"$PRODUCT","productDate":$stamp}""".toRequestBody("application/json".toMediaType()))
             .build()
-    )?.let { Json.parseToJsonElement(it).jsonObject.getValue("url").jsonPrimitive.content }
+    )?.let { Json.parseToJsonElement(it).jsonObject }?.let { Product(it.getValue("url").jsonPrimitive.content, it["key"]?.jsonPrimitive?.content) }
+
+    /**
+     * The image's directory. It stands at the file's end and its length does not change with the rain (11 814 bytes in more than twenty
+     * images of 27 dic 2026 and of the two days before), so that once one has been read the others are asked for their end at once, with no
+     * request for the header that says where it starts. An end that does not read as a directory is asked the long way.
+     */
+    private suspend fun imageAt(url: String): RadarImage? {
+        directorySize?.let { size ->
+            val end = ask(ranged(url, "-$size")) { answer ->
+                val starts = answer.header("Content-Range")?.substringAfter("bytes ")?.substringBefore('-')?.toIntOrNull()
+                if (answer.code == 206 && starts != null) starts to answer.body.bytes() else null
+            }
+            end?.let { (at, bytes) -> RadarImage.of(bytes, at) }?.let { return it }
+        }
+        val at = RadarImage.directoryAt(bytes(url, "0-${RadarImage.HEADER - 1}") ?: return null) ?: return null
+        val directory = bytes(url, "$at-") ?: return null
+        return RadarImage.of(directory, at)?.also { directorySize = directory.size }
+    }
+
+    @Volatile
+    private var directorySize: Int? = null
 
     /** The documentation asks for the platform's own `origin` in every request. */
     private fun api(path: String) = Request.Builder().url("$baseUrl/$path").header("Origin", ORIGIN)
@@ -185,7 +270,9 @@ class RadarSource(
 
     /** Only a partial answer is read: a server that ignored the range would send the whole image. */
     private suspend fun bytes(url: String, range: String): ByteArray? =
-        ask(Request.Builder().url(url).header("Range", "bytes=$range").build()) { if (it.code == 206) it.body.bytes() else null }
+        ask(ranged(url, range)) { if (it.code == 206) it.body.bytes() else null }
+
+    private fun ranged(url: String, range: String) = Request.Builder().url(url).header("Range", "bytes=$range").build()
 
     /**
      * One request, dropped the moment who asked stops waiting. A blocking call hears no cancellation: on a network
@@ -217,6 +304,16 @@ class RadarSource(
 
         /** Its closer zoom, and how near a rain has to be to be shown on a page that speaks of none. */
         const val NEAR_REACH = 25
+
+        /** The images of the hour asked for together. */
+        private const val AT_ONCE = 2
+
+        /** Past this whoever is waiting is told: a network that has not carried 800 KB in thirty seconds is not carrying them. */
+        val HOUR_WAIT: Duration = Duration.ofSeconds(30)
+
+        private val RETRY_AFTER: Duration = Duration.ofSeconds(1)
+
+        private val KEY_HOUR = DateTimeFormatter.ofPattern("dd-MM-yyyy-HH-mm").withZone(ZoneOffset.UTC)
 
         /** Past this a look is of no use to anybody. */
         val KEPT: Duration = Duration.ofHours(1)

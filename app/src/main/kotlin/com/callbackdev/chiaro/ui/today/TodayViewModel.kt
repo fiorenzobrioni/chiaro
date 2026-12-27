@@ -24,6 +24,7 @@ import com.callbackdev.chiaro.domain.WeatherFreshness
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.isUnnamed
 import com.callbackdev.chiaro.domain.settings.UnitSettings
+import com.callbackdev.chiaro.domain.RadarHour
 import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.warnings.UsAlertEngine
@@ -108,6 +109,8 @@ class TodayViewModel(
     private val radarAt: (suspend (city: City, now: java.time.Instant, rainExpected: Boolean) -> RadarLook?)? = null,
     /** The last look anybody had at a place, with nothing asked: what the cards on the home screen read. */
     private val radarLast: (suspend (city: City) -> RadarLook?)? = null,
+    /** The hour before that image, for the radar's page and only when the reader asks for it. */
+    private val radarHourOf: ((city: City, hour: RadarHour) -> kotlinx.coroutines.flow.Flow<RadarHour>)? = null,
     private val clock: Clock = Clock.systemUTC(),
     private val powerSave: PowerSaveState = PowerSaveState.Off,
     /** The reader's rules, for the rows of the day they hold on (15 ott 2026). */
@@ -125,6 +128,10 @@ class TodayViewModel(
 
     /** Carries the cacheKey of the page whose reader pulled. */
     private val refreshRequests = MutableSharedFlow<String>(extraBufferCapacity = 4)
+
+    /** The images of [hour] still to come at [city], asked for as long as somebody collects them. Under battery saver too: a tap is an ask. */
+    fun radarHour(city: City, hour: RadarHour): kotlinx.coroutines.flow.Flow<RadarHour> =
+        radarHourOf?.invoke(city, hour) ?: kotlinx.coroutines.flow.flowOf(hour.settle())
 
     private val pageStates = mutableMapOf<String, StateFlow<TodayUiState>>()
 
@@ -655,6 +662,7 @@ class TodayViewModel(
                     usReadings = ServiceLocator.usAlertStore(app).readings,
                     radarAt = { city, now, rainExpected -> RadarRefresh.look(app, city, now, rainExpected) },
                     radarLast = { city -> ServiceLocator.radarSource(app).last(city) },
+                    radarHourOf = { city, hour -> ServiceLocator.radarSource(app).hour(city, hour) },
                     powerSave = PowerSaveState.of(app),
                     ruleStore = ServiceLocator.ruleStore(app),
                     gpsRefix = ServiceLocator.gpsRefix(app)

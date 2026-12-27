@@ -126,7 +126,7 @@ accounts and tracking, that works offline with the last data it managed to fetch
 
 - Not a radar/satellite app: no map to browse (§12). Since 27 dic 2026 the radar answers two questions, in
   Italy: whether it is raining now, and where around the place. The whole country is the Protezione Civile's own map, a tap away.
-  A third is decided and not made yet: which way it is going, by its last hour in motion (`PLANNING.md`, «L'ultima ora del radar in movimento»).
+  And a third, on that page and when it is asked for: which way it is going, by its last hour in motion, seven real images and nothing after the last.
 - Not a social app. No sharing feed, no photo uploads, no community reports.
 - Not an astronomy app. The sky section plans the naked-eye sky; seeing, transparency, Bortle
   ratings and telescope talk stay out.
@@ -1197,7 +1197,7 @@ civil-protection instruction is a sentence nobody signed.
 - **The radar, in Italy** (§12.5, 27 dic 2026): the Protezione Civile's Radar-DPC, product SRI, free and without a key,
   CC BY-SA 4.0. Five small requests every five minutes at most, with Today on screen; the service sees a strip of an
   image asked for, a hundred and fifty kilometres high for the page and five for a card, as wide as Italy, never a place. Where a card stands on an Italian place the periodic job
-  looks too, once a run.
+  looks too, once a run. The last hour in motion is eighteen requests more, only when the reader asks for it on the radar's page, and dropped with the page.
 - **Privacy**: no account, no analytics, no crash reporting that leaves the device without consent,
   no advertising ID, coarse location only and only when the reader turns it on. The privacy policy
   fits in a paragraph, and that paragraph is a feature on the store page.
@@ -1295,7 +1295,8 @@ The first is settled and recorded here with its reason, as the series does. The 
    does not answer, the hero is the model's.
    **And the image, the same day** (the committente): where it rains around the place, at 25 and 75 km, drawn by the app on borders it already had
    (DESIGN §8.3d), only when there is rain. It stays short of a map: nothing to browse, no past frames, no forecast drawn as if it were seen.
-   **The past frames, decided the same day and not made yet** (the committente): the last hour, on that page, when it is asked for.
+   **And the last hour, the same day** (the committente), which changes «no past frames»: on that page and when it is asked for, seven images in ten-minute steps, played once. Eighteen requests and 300 to 800 KB. It still says
+   nothing of what comes next.
 
 6. **Monetization.** Free with no ads is assumed. If that ever changes, the honest form is a paid
    version, never an ad slot or a subscription wall in front of data that is free upstream.

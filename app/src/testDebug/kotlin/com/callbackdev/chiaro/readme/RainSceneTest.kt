@@ -4,18 +4,28 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.domain.RadarHour
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.RadarReading
 import com.callbackdev.chiaro.domain.WmoCode
+import com.callbackdev.chiaro.domain.model.City
+import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.today.Headline
 import com.callbackdev.chiaro.ui.today.RadarPage
+import com.callbackdev.chiaro.ui.today.TodayPage
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -60,7 +70,7 @@ class RainSceneTest {
             ChiaroTheme(dynamicColor = false) {
                 RadarPage(
                     checkNotNull(state.radarView), "Rain nearby", state.report.current.condition.wmoCode, state.zone,
-                    DateTimeFormatter.ofPattern("HH:mm")
+                    DateTimeFormatter.ofPattern("HH:mm"), hourOf = { emptyFlow() }
                 )
             }
         }
@@ -68,6 +78,32 @@ class RainSceneTest {
         val opened = shadowOf(app as Application).nextStartedActivity
         assertEquals(Intent.ACTION_VIEW, opened.action)
         assertEquals("https://radar.protezionecivile.it/?productType=SRI", opened.dataString)
+    }
+
+    /** From Today to the hour before: the card opens the page, and the tap asks for the images of this place. */
+    @Test
+    fun `the last hour is asked for the place the page is of`() {
+        val state = RainScene.today(app)
+        val asked = mutableListOf<Pair<City, RadarHour>>()
+        compose.setContent {
+            ChiaroTheme(dynamicColor = false) {
+                TodayPage(
+                    state = state, title = state.city.name, isGps = false, dots = null, units = UnitSettings(), locating = false,
+                    guideCardVisible = false, onRefresh = {}, onOpenPlaces = {}, onOpenSettings = {}, onOpenGuide = {},
+                    onDismissGuideCard = {}, isCurrent = true, onCanvasBehindBar = {},
+                    radarHour = { city, hour -> asked += city to hour; flowOf(hour.settle()) }
+                )
+            }
+        }
+        val card = app.getString(R.string.radar_here_rain)
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(card))
+        compose.onNodeWithText(card).performClick()
+        compose.onNodeWithText(app.getString(R.string.radar_hour_show)).performScrollTo().performClick()
+        compose.waitForIdle()
+        val (city, hour) = asked.single()
+        assertEquals(RainScene.city, city)
+        assertEquals(checkNotNull(state.radarView).area, hour.last)
+        compose.onNodeWithText(app.getString(R.string.radar_hour_failed)).assertExists()
     }
 
     @Test

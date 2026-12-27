@@ -267,8 +267,25 @@
     <string name="radar_within">Entro %1$d km</string>
     <string name="radar_ring">%d km</string>
     <string name="radar_unseen">Zona non coperta</string>
-    <string name="radar_image_desc">Immagine del radar entro %1$d km dal luogo</string>
-    <string name="radar_note">L\'immagine delle %1$s mostra dove piove, non dove pioverà. La pioggia più fine non si vede.</string>
+    <string name="radar_image_desc">Immagine del radar delle %1$s, entro %2$d km dal luogo</string>
+    <string name="radar_note">Il radar mostra dove piove, non dove pioverà. La pioggia più fine non si vede.</string>
+    <string name="radar_hour_show">L\'ultima ora</string>
+    <string name="radar_hour_pause">Pausa</string>
+    <string name="radar_hour_replay">Rivedi</string>
+    <string name="radar_hour_resume">Riprendi</string>
+    <string name="radar_hour_latest">Ultima immagine</string>
+    <string name="radar_hour_ago">Un\'ora prima</string>
+    <string name="radar_hour_minutes">%1$d minuti prima</string>
+    <string name="radar_hour_loading">Arrivano le immagini…</string>
+    <string name="radar_hour_failed">Immagini non arrivate</string>
+    <plurals name="radar_hour_missing">
+        <item quantity="one">Un\'immagine non è arrivata</item>
+        <item quantity="other">%1$d immagini non sono arrivate</item>
+    </plurals>
+    <string name="radar_hour_track">L\'ultima ora del radar</string>
+    <string name="radar_hour_wet">%1$s, pioggia o neve sul luogo</string>
+    <string name="radar_hour_dry">%1$s, sul luogo non cade niente</string>
+    <string name="radar_hour_blind">%1$s, luogo non coperto</string>
     <string name="nowcast_noun_rain_light">Pioggia debole</string>
     <string name="nowcast_noun_rain_moderate">Pioggia moderata</string>
     <string name="nowcast_noun_rain_heavy">Pioggia forte</string>
@@ -738,6 +755,8 @@
     <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con dati di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi e i widget dicono pioggia, anche quando la previsione non l\'aveva. Nella nostra prova su 24 aeroporti ha avuto ragione sette volte su dieci e ha visto sette piogge su dieci; la pioviggine fine è quella che sente meno. Dove il radar non vede, o non risponde, parla la previsione come prima. In fondo a Oggi trovi l\'ora di quei dati, oppure che il radar manca.</string>
     <string name="guide_today_around_title">Pioggia nei dintorni</string>
     <string name="guide_today_around_body">Quando il radar vede pioggia entro 25 km, o entro 75 se ne è attesa nelle prossime due ore, Oggi ne mostra una piccola immagine sopra le ore, con la distanza e la direzione. Toccala per vederla intera, entro 25 o 75 km: se è un rovescio o un fronte si capisce a colpo d\'occhio. È la pioggia di pochi minuti fa, non una previsione: quella vicina non sempre arriva. In fondo alla pagina si apre, nel browser, la mappa della Protezione Civile: tutta l\'Italia, con le ultime tre ore da rivedere.</string>
+    <string name="guide_today_hour_title">Da che parte va la pioggia</string>
+    <string name="guide_today_hour_body">Nella pagina del radar «L\'ultima ora» fa scorrere le immagini dell\'ultima ora, una ogni dieci minuti, una volta sola e poi si ferma; con i punti sotto l\'immagine le scorri a mano. Mostra dov\'è stata la pioggia, non dove sarà: per strada può crescere, indebolirsi o finire. Un punto vuoto è un\'immagine non arrivata. Le immagini si scaricano solo quando le chiedi, meno di un megabyte in tutto.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>
     <string name="guide_today_nowcast_body">Nel Nord Italia (fino a Firenze e Ancona), in Svizzera, Austria, Germania, Slovenia, Repubblica Ceca e negli Stati Uniti la previsione è calcolata anche ogni quarto d\'ora. Se sta per cadere qualcosa, sopra le ore compare una scheda con una barra per quarto: toccala per leggerli a parole. È un modello, non un radar: l\'inizio e la fine possono spostarsi anche di un\'ora, e a volte non cade niente. Per questo la frase in cima dice «entro un\'ora» e non i minuti.</string>
     <string name="guide_today_fresh_title">Quanto sono freschi i numeri</string>

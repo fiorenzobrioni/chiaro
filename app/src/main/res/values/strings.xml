@@ -276,8 +276,26 @@
     <string name="radar_within">Within %1$d km</string>
     <string name="radar_ring">%d km</string>
     <string name="radar_unseen">Not covered</string>
-    <string name="radar_image_desc">Radar image within %1$d km of the place</string>
-    <string name="radar_note">The %1$s image shows where it is raining, not where it will. The finest rain does not show.</string>
+    <string name="radar_image_desc">Radar image at %1$s, within %2$d km of the place</string>
+    <string name="radar_note">The radar shows where it is raining, not where it will. The finest rain does not show.</string>
+    <!-- The last hour in motion (27 dic 2026). -->
+    <string name="radar_hour_show">The last hour</string>
+    <string name="radar_hour_pause">Pause</string>
+    <string name="radar_hour_replay">Replay</string>
+    <string name="radar_hour_resume">Resume</string>
+    <string name="radar_hour_latest">Latest image</string>
+    <string name="radar_hour_ago">An hour earlier</string>
+    <string name="radar_hour_minutes">%1$d minutes earlier</string>
+    <string name="radar_hour_loading">Getting the images…</string>
+    <string name="radar_hour_failed">The images did not arrive</string>
+    <plurals name="radar_hour_missing">
+        <item quantity="one">One image did not arrive</item>
+        <item quantity="other">%1$d images did not arrive</item>
+    </plurals>
+    <string name="radar_hour_track">The radar\'s last hour</string>
+    <string name="radar_hour_wet">%1$s, rain or snow at the place</string>
+    <string name="radar_hour_dry">%1$s, nothing falling at the place</string>
+    <string name="radar_hour_blind">%1$s, place not covered</string>
     <string name="nowcast_noun_rain_light">Light rain</string>
     <string name="nowcast_noun_rain_moderate">Moderate rain</string>
     <string name="nowcast_noun_rain_heavy">Heavy rain</string>
@@ -760,6 +778,8 @@
     <string name="guide_today_radar_body">In Italy the Protezione Civile\'s radar answers, with data about ten minutes old: if it sees rain within a couple of kilometres, the top of Today and the widgets say rain, even when the forecast did not have it. In our test on 24 airports it was right seven times in ten and saw seven rains in ten; it hears a fine drizzle least. Where the radar cannot see, or does not answer, the forecast speaks as before. The foot of Today says the hour of that data, or that the radar is missing.</string>
     <string name="guide_today_around_title">Rain nearby</string>
     <string name="guide_today_around_body">When the radar sees rain within 25 km, or within 75 if some is expected in the next two hours, Today shows a small image of it above the hours, with how far it is and on which side. Tap it to see it whole, within 25 or 75 km: whether it is a shower or a front is seen at a glance. It is the rain of a few minutes ago, not a forecast: what is near does not always arrive. At the foot of the page the Protezione Civile\'s own map opens in the browser, in Italian: the whole of Italy, with the last three hours to play back.</string>
+    <string name="guide_today_hour_title">Which way the rain is going</string>
+    <string name="guide_today_hour_body">On the radar\'s page «The last hour» plays the images of the last hour, one every ten minutes, once and then it stops; the dots under the image move through them by hand. It shows where the rain has been, not where it will be: on the way it can grow, weaken or end. An empty dot is an image that did not arrive. The images are downloaded only when you ask for them, less than a megabyte in all.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>
     <string name="guide_today_nowcast_body">In northern Italy (down to Florence and Ancona), Switzerland, Austria, Germany, Slovenia, the Czech Republic and the United States, the forecast is also computed every quarter of an hour. When something is about to fall, a card with a bar per quarter appears above the hours: tap it to read them in words. It is a model, not a radar: a start or an end can move by as much as an hour, and sometimes nothing falls. That is why the sentence at the top says «within the hour» and not the minutes.</string>
     <string name="guide_today_fresh_title">How fresh the numbers are</string>

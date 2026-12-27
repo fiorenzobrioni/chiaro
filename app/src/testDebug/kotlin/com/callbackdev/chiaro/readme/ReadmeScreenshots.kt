@@ -91,6 +91,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.TimeZone
+import kotlinx.coroutines.flow.emptyFlow
 import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -268,7 +269,7 @@ class ReadmeScreenshots {
                     Box(Modifier.testTag("radar")) {
                         RadarPage(
                             view, stringResource(radarTitleRes(state.report.current.tempC)), state.report.current.condition.wmoCode,
-                            state.zone, DateTimeFormatter.ofPattern("HH:mm")
+                            state.zone, DateTimeFormatter.ofPattern("HH:mm"), hourOf = { emptyFlow() }
                         )
                     }
                 }

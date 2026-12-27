@@ -68,9 +68,12 @@ class RadarRefreshTest {
         b.array()
     }
 
-    private fun piece(range: String): ByteArray {
+    /** From where, and the bytes: «-1000» is the file's last thousand. */
+    private fun piece(range: String): Pair<Int, ByteArray> {
         val (from, to) = range.removePrefix("bytes=").split("-")
-        return file.copyOfRange(from.toInt(), to.toIntOrNull()?.plus(1) ?: file.size)
+        val file = file
+        return if (from.isEmpty()) (file.size - to.toInt()).let { it to file.copyOfRange(it, file.size) }
+        else from.toInt() to file.copyOfRange(from.toInt(), to.toIntOrNull()?.plus(1) ?: file.size)
     }
 
     @Before
@@ -80,14 +83,17 @@ class RadarRefreshTest {
                 asked++
                 if (!answers) throw IOException("off")
                 val request = chain.request()
-                val body = when (val range = request.header("Range")) {
+                val cut = request.header("Range")?.let(::piece)
+                val body = when (cut) {
                     null -> if ("findLast" in request.url.encodedPath) {
                         """{"lastProducts":[{"time":${image.toEpochMilli()}}]}""".toByteArray()
                     } else """{"url":"https://images.test/sri.tif"}""".toByteArray()
-                    else -> piece(range)
+                    else -> cut.second
                 }
                 Response.Builder().request(request).protocol(Protocol.HTTP_1_1).message("-")
-                    .code(if (request.header("Range") == null) 200 else 206).body(body.toResponseBody()).build()
+                    .code(if (cut == null) 200 else 206)
+                    .apply { cut?.let { (from, bytes) -> header("Content-Range", "bytes $from-${from + bytes.size - 1}/${file.size}") } }
+                    .body(body.toResponseBody()).build()
             }
         ).build()
         ServiceLocator.overrideForTests(radarSource = RadarSource(client))
@@ -119,7 +125,7 @@ class RadarRefreshTest {
         // The next image says the same: the cards stand as they are.
         image = image.plus(Duration.ofMinutes(10))
         cards(now.plus(Duration.ofMinutes(10)))
-        assertEquals(10, asked)
+        assertEquals(9, asked)
         assertEquals(1, widgets.painted)
     }
 
@@ -169,7 +175,7 @@ class RadarRefreshTest {
         assertNull(look(now, expected = false).area)
         assertEquals(5, asked)
         assertEquals(151, look(now.plus(Duration.ofMinutes(5)), expected = true).area!!.size)
-        assertEquals(12, asked)
+        assertEquals(11, asked)
     }
 
     private fun waitFor(paints: Int) {

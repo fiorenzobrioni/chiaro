@@ -2759,12 +2759,26 @@ and what it is are the guide's.
   a shower has a shape. Under 0.5 mm/h nothing is drawn, the hero's own bar; a square the radar does not see is `outlineVariant`, named in the legend, never dry ground.
   Over it the borders of the regions and the coast in `outline`, two rings with their kilometres, the largest towns that fit (nine at most, a halo of the ground
   around each name), and the place: the ribbon's own mark, a disc in a dark ring, with no hue, which is the rain's.
+- **The last hour in motion** (27 dic 2026, the committente; `RadarHour`, `RadarMotion`). It answers *which way*, which a still image leaves to a guess. Under the image,
+  always there: the hour of the image on it (`titleLarge`, tabular) over how far back it is («Ultima immagine», «30 minuti prima»), a tonal button, and a **track with seven ticks**, 48dp tall and as
+  wide as the image, a tick every ten minutes. The track stands from the start with its ticks faint, so that asking for the hour moves nothing on the page: a sheet that grew by a
+  track lifted the image from under the finger.
+  - **Asked for, never offered by itself**: the page opens still. «L'ultima ora» (or a touch on the track) downloads six images, and the ticks filling are all the waiting there is to see: no spinner. The button is always the one
+    thing a tap does now: «Annulla», «Pausa», «Riprendi», «Rivedi», «Riprova».
+  - **One lap**, half a second an image and a second on the oldest, where the eye takes in that the page has gone back an hour; it stops on the last. Never a loop.
+  - **A clean cut** between two images and a mark that stands on a tick, never between two: nobody has seen the rain half way. No arrow, no «in arrivo», nothing after the last image. The sentence at the top stays the last image's: it
+    answers for now.
+  - **What is missing is seen**: an empty ring in `outline`, passed over by the lap and by the finger. With fewer than four images of seven nothing plays and the line says «Immagini non arrivate».
+  - **By hand**: a drag or a tap goes to the nearest image there is, with a tick under the finger (`SegmentTick`); the arrow keys and TalkBack's steps go to the next one, and TalkBack hears the image's hour and whether something falls on
+    the place, or that the radar does not see it. With the system's animations off the hour is downloaded and does not play: the track is the way through it.
+  - **Turned or unfolded**, the page keeps the images and where it stands (`retain`). Left open, the image five minutes on is let go by and at ten the hour moves by a step, under the same image.
+  - **The picture**: four pixels a kilometre in motion, 1.5 MB each, and the page's eight on the last image and wherever the reader stops.
 - **In cold air** (3 °C and under) the title is «Pioggia o neve nei dintorni»: the radar measures the water, not what it is.
 - **The way to their map**, last on the page under the credit, a text button as on the warnings' sheets: «Apri la mappa della Protezione Civile». The label says
   whose it is and not «di più»: it leaves the app. It opens `radar.protezionecivile.it` on the rain in mm/h, the data this page draws (by itself the site opens on the
   reflectivity, in dBZ, another image of the same moment), on the whole of Italy, and its address never says the place. What is there, the country and the last three
   hours, is in the guide and not on the page.
-- TalkBack reads the card's two lines and the page's sentence; the image says only what it is.
+- TalkBack reads the card's two lines and the page's sentence; the image says what it is and its hour.
 
 **8.4 TimelineRow** — the rest of the day (VISION §5.2.4), **a group of segments** (§8.0, 15
 ott 2026): one row a segment, and since Fase 16.2 (10 nov 2026) **the row the Sky draws its

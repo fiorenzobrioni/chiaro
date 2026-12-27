@@ -33,11 +33,21 @@ class RadarArea(
 
     fun isSeen(row: Int, column: Int): Boolean = !rainAt(row, column).isNaN()
 
+    /** Whether the two are around the same place, whatever their hours. */
+    fun isAround(other: RadarArea): Boolean = size == other.size && placeEast == other.placeEast && placeNorth == other.placeNorth
+
     /** Whether it rains at the place by the hero's own rule: in the five kilometres around it ([RadarNow]). */
     fun rainsHere(): Boolean {
         val near = reachKm - 2..reachKm + 2
         return near.any { row -> near.any { column -> isWet(row, column) } }
     }
+
+    /** Whether the radar sees the place at all, on its square or on one beside it: where it does not, no rain is not «dry». */
+    val seesPlace: Boolean
+        get() = (reachKm - 1..reachKm + 1).any { row -> (reachKm - 1..reachKm + 1).any { column -> isSeen(row, column) } }
+
+    /** Whether some of its squares are out of the radar's sight. */
+    val hasBlind: Boolean by lazy { rain.any { it.isNaN() } }
 
     /** Whether there is rain anywhere in it. */
     fun hasRain(): Boolean = rain.any { it >= RadarNow.WET_MM_PER_HOUR }
@@ -45,8 +55,8 @@ class RadarArea(
     fun isWet(row: Int, column: Int): Boolean = rainAt(row, column) >= RadarNow.WET_MM_PER_HOUR
 
     /** Two looks at one image from one place are one: the page is not drawn again for them. */
-    override fun equals(other: Any?): Boolean = other is RadarArea && at == other.at && size == other.size &&
-        placeEast == other.placeEast && placeNorth == other.placeNorth && rain.contentEquals(other.rain)
+    override fun equals(other: Any?): Boolean = other is RadarArea && at == other.at && isAround(other) &&
+        rain.contentEquals(other.rain)
 
     override fun hashCode(): Int = 31 * at.hashCode() + size
 }

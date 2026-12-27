@@ -4,7 +4,9 @@
 L'app legge l'ultima immagine SRI a pezzi (`RadarSource`, `RadarImage`) e tace su qualunque cosa non
 riconosca: se il file o il servizio cambiano, il radar sparisce da tutti i telefoni senza un errore. La sonda
 rifa' la stessa strada e lo dice: l'ultima immagine e la sua eta', l'indirizzo, la lettura per intervalli
-di byte, e le voci del GeoTIFF da cui dipendono la riga e la colonna di un luogo.
+di byte, e le voci del GeoTIFF da cui dipendono la riga e la colonna di un luogo. E, per l'ultima ora in
+movimento (`RadarSource.hour`), che l'immagine di un'ora prima ci sia ancora e che il nome del file dica la sua ora:
+a chi chiede un'ora che non c'e' il servizio da' quella prima, senza un errore.
 
 Solo libreria standard. Da solo stampa il rapporto e esce con 1 se la sentinella scatta.
 
@@ -53,12 +55,16 @@ def probe():
             begin = tags[tag][0] - at + first * 8
             return struct.unpack(f"<{count}d", tail[begin:begin + count * 8])
 
+        before = dt.datetime.fromtimestamp(stamp / 1000 - 3600, dt.timezone.utc)
+        body = json.dumps({"productType": "SRI", "productDate": stamp - 3_600_000}).encode()
+        key = json.loads(_get(f"{API}/downloadProduct", {**HEADERS, "Content-Type": "application/json"}, body)[1]).get("key", "")
         plane = {"scale": doubles(33550, 0, 2), "tie": doubles(33922, 3, 2), "centre": doubles(34736, 0, 2)}
     except (OSError, ValueError, KeyError, IndexError, TypeError, struct.error) as error:
         return {"error": f"{type(error).__name__}: {error}"}
     now = dt.datetime.now(dt.timezone.utc).timestamp()
     return {"stamp": dt.datetime.fromtimestamp(stamp / 1000, dt.timezone.utc).isoformat(), "age_minutes": round(now / 60 - stamp / 60000),
-            "directory_bytes": len(tail), "tags": {str(t): tags.get(t, (None,))[0] for t in EXPECTED}, "strips": tags.get(273, (0, 0))[1], **plane}
+            "directory_bytes": len(tail), "tags": {str(t): tags.get(t, (None,))[0] for t in EXPECTED}, "strips": tags.get(273, (0, 0))[1],
+            "hour_before": {"key": key, "is_its_own": before.strftime("%d-%m-%Y-%H-%M") in key}, **plane}
 
 
 def trips(result):
@@ -69,6 +75,8 @@ def trips(result):
              for tag, value in EXPECTED.items() if result["tags"][str(tag)] != value]
     if (tuple(result["scale"]), tuple(result["tie"]), tuple(result["centre"])) != (SCALE, TIE, CENTRE) or result["strips"] != 1400:
         found.append("radar: la griglia o la proiezione sono cambiate")
+    if not result["hour_before"]["is_its_own"]:
+        found.append(f"radar: l'immagine di un'ora prima si chiama {result['hour_before']['key']!r}, e non dice la sua ora")
     if result["age_minutes"] > MAX_AGE_MINUTES:
         found.append(f"radar: l'ultima immagine ha {result['age_minutes']} minuti")
     return found

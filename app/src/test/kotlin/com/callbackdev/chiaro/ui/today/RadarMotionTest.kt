@@ -1,0 +1,315 @@
+package com.callbackdev.chiaro.ui.today
+
+import android.content.Context
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.core.app.ApplicationProvider
+import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.domain.RadarArea
+import com.callbackdev.chiaro.domain.RadarHour
+import com.callbackdev.chiaro.domain.RadarHour.Frame
+import com.callbackdev.chiaro.domain.WmoCode
+import com.callbackdev.chiaro.ui.theme.ChiaroTheme
+import com.callbackdev.chiaro.ui.theme.LocalReducedMotion
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The radar's last hour on its page (27 dic 2026): asked for, played once, walked by hand, and gone with the page. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "it-rIT-w384dp-h1000dp-xhdpi")
+class RadarMotionTest {
+
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val last: Instant = Instant.parse("2026-12-27T16:50:00Z")
+
+    /** A shower of nine squares that reaches the place at [last], six kilometres an image from the west. */
+    private fun area(at: Instant): RadarArea {
+        val away = (Duration.between(at, last).toMinutes() * 6 / 10).toInt()
+        return RadarArea(at, 151, FloatArray(151 * 151) { i ->
+            if (i % 151 - 75 in -away - 1..-away + 1 && i / 151 in 74..76) 3f else 0f
+        }, 0.5, -0.5, -75.0, 75.0)
+    }
+
+    private fun view(at: Instant = last) = RadarView.of(area(at), expected = true)!!
+
+    /** What the service gives back: all of it, but the images of [gone]. */
+    private fun answer(hour: RadarHour, vararg gone: Int): RadarHour = hour.frames.foldIndexed(hour) { i, known, frame ->
+        if (frame !is Frame.Waiting) known else known.with(if (i in gone) Frame.Missing(frame.at) else Frame.Seen(area(frame.at)))
+    }
+
+    private val asked = mutableListOf<RadarHour>()
+    private var shown by mutableStateOf(true)
+    private var current by mutableStateOf<RadarView?>(null)
+
+    private fun open(reduced: Boolean = false, on: ComponentActivity = compose.activity, hourOf: (RadarHour) -> Flow<RadarHour>) {
+        if (current == null) current = view()
+        on.setContent {
+            ChiaroTheme(dynamicColor = false) {
+                CompositionLocalProvider(LocalReducedMotion provides reduced) {
+                    if (shown) RadarPage(
+                        current!!, "Pioggia", WmoCode.RAIN_SLIGHT.code, ZoneOffset.UTC, DateTimeFormatter.ofPattern("HH:mm"),
+                        hourOf = { asked += it; hourOf(it) }
+                    )
+                }
+            }
+        }
+    }
+
+    private fun tap(word: Int) = compose.onNodeWithText(context.getString(word)).performScrollTo().performClick()
+
+    private fun has(text: String) = compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+
+    private fun has(word: Int) = has(context.getString(word))
+
+    private val track = SemanticsMatcher("the hour's track") { it.config.getOrNull(SemanticsActions.SetProgress) != null }
+
+    private fun stands() = compose.onNode(track).fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+
+    private val hours = (6 downTo 0).map { DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneOffset.UTC).format(last - Duration.ofMinutes(it * 10L)) }
+
+    /** The hours the page goes through until it says it can be seen again. The pictures are drawn off the main thread, by the real clock. */
+    private fun lap(): List<String> {
+        val seen = mutableListOf<String>()
+        val until = System.currentTimeMillis() + 20_000
+        while (!has(R.string.radar_hour_replay)) {
+            check(System.currentTimeMillis() < until) { "the lap does not end: $seen" }
+            hours.single(::has).let { if (seen.lastOrNull() != it) seen += it }
+            Thread.sleep(5)
+            compose.mainClock.advanceTimeBy(100)
+        }
+        // It leaves from the last, where the page was, as soon as the oldest is drawn.
+        return seen.dropWhile { it == "16:50" } + hours.single(::has)
+    }
+
+    @Test
+    fun `it opens still on the last image, and asks for nothing by itself`() {
+        open { error("never asked") }
+        compose.mainClock.advanceTimeBy(5_000)
+        compose.onNodeWithText("16:50").assertIsDisplayed()
+        assertTrue(has(R.string.radar_hour_latest))
+        assertTrue(asked.isEmpty())
+        compose.onNode(track).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a tap plays the hour once, from the oldest, and stops on the last`() {
+        open { flowOf(answer(it)) }
+        compose.mainClock.autoAdvance = false
+        tap(R.string.radar_hour_show)
+        compose.mainClock.advanceTimeByFrame()
+        assertEquals(listOf("15:50", "16:00", "16:10", "16:20", "16:30", "16:40", "16:50"), lap().distinct())
+        // The answer of now did not follow the images.
+        assertTrue(has("Piove qui · isolata, a tratti moderata"))
+        compose.mainClock.advanceTimeBy(10_000)
+        assertTrue(has("16:50"))
+        assertTrue(has(R.string.radar_hour_replay))
+        assertEquals(1, asked.size)
+        // Seen again, nothing is asked again.
+        tap(R.string.radar_hour_replay)
+        compose.mainClock.advanceTimeByFrame()
+        assertEquals("15:50", lap().first())
+        assertEquals(1, asked.size)
+    }
+
+    @Test
+    fun `a hole is passed over, and its hour is never shown`() {
+        open { flowOf(answer(it, 2, 3)) }
+        compose.mainClock.autoAdvance = false
+        tap(R.string.radar_hour_show)
+        compose.mainClock.advanceTimeByFrame()
+        assertEquals(listOf("15:50", "16:00", "16:30", "16:40", "16:50"), lap().distinct())
+        val said = compose.onNode(track).fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
+        assertTrue(said, "2 immagini non sono arrivate" in said)
+    }
+
+    @Test
+    fun `too few images do not move, and asking again asks for those alone`() {
+        open { hour -> flowOf(answer(hour, *(if (asked.size == 1) intArrayOf(0, 1, 2, 3) else intArrayOf()))) }
+        compose.mainClock.autoAdvance = false
+        tap(R.string.radar_hour_show)
+        compose.mainClock.advanceTimeByFrame()
+        assertTrue(has(R.string.radar_hour_failed))
+        assertTrue(has("16:50"))
+        compose.onNode(track).assertDoesNotExist()
+        tap(R.string.error_retry)
+        compose.mainClock.advanceTimeByFrame()
+        assertEquals(4, asked[1].frames.count { it is Frame.Waiting })
+        assertEquals("15:50", lap().first())
+    }
+
+    /** With the system's animations off nothing plays: the hour is walked by hand, and by a screen reader's steps. */
+    @Test
+    fun `with motion off there is the track alone`() {
+        open(reduced = true) { flowOf(answer(it, 4)) }
+        tap(R.string.radar_hour_show)
+        compose.mainClock.advanceTimeBy(5_000)
+        assertTrue(has("16:50"))
+        assertFalse(has(R.string.radar_hour_replay))
+        assertEquals("16:50, pioggia o neve sul luogo", stands())
+        fun step(to: Float) = compose.onNode(track).performSemanticsAction(SemanticsActions.SetProgress) { it(to) }
+        step(5f)
+        assertEquals("16:40, sul luogo non cade niente", stands())
+        // 16:30 did not arrive: a step onto it goes on to the one before.
+        step(4f)
+        assertEquals("16:20, sul luogo non cade niente", stands())
+        step(4f)
+        assertEquals("16:40, sul luogo non cade niente", stands())
+        assertTrue(has("10 minuti prima"))
+        step(0f)
+        assertTrue(has("Un'ora prima"))
+    }
+
+    @Test
+    fun `a finger stops on the images, and stops the lap`() {
+        open { flowOf(answer(it)) }
+        compose.mainClock.autoAdvance = false
+        tap(R.string.radar_hour_show)
+        compose.mainClock.advanceTimeByFrame()
+        assertTrue(has(R.string.radar_hour_pause))
+        compose.onNode(track).performTouchInput { down(centerLeft); moveTo(center); up() }
+        compose.mainClock.advanceTimeByFrame()
+        assertTrue(has("16:20"))
+        assertTrue(has(R.string.radar_hour_resume))
+        compose.mainClock.advanceTimeBy(5_000)
+        assertTrue(has("16:20"))
+    }
+
+    @Test
+    fun `the page closed drops what was still being asked, and so does the button`() {
+        var running = 0
+        open { flow<RadarHour> { running++; try { awaitCancellation() } finally { running-- } } }
+        tap(R.string.radar_hour_show)
+        compose.waitForIdle()
+        assertEquals(1, running)
+        assertTrue(has(R.string.radar_hour_loading))
+        tap(R.string.action_cancel)
+        compose.waitForIdle()
+        assertEquals(0, running)
+        assertTrue(has(R.string.radar_hour_show))
+        tap(R.string.radar_hour_show)
+        compose.waitForIdle()
+        assertEquals(1, running)
+        shown = false
+        compose.waitForIdle()
+        assertEquals(0, running)
+    }
+
+    /** Turned or unfolded, the page keeps what it has downloaded and where it stands. */
+    @Test
+    fun `the hour outlives a new configuration`() {
+        val service = { hour: RadarHour -> flowOf(answer(hour)) }
+        open(reduced = true, hourOf = service)
+        tap(R.string.radar_hour_show)
+        compose.waitForIdle()
+        compose.onNode(track).performSemanticsAction(SemanticsActions.SetProgress) { it(3f) }
+        assertTrue(has("16:20"))
+        compose.activityRule.scenario.recreate()
+        compose.activityRule.scenario.onActivity { open(reduced = true, on = it, hourOf = service) }
+        compose.waitForIdle()
+        assertTrue(has("16:20"))
+        assertEquals(1, asked.size)
+    }
+
+    @Test
+    fun `whatever goes wrong on the way is images that did not arrive`() {
+        open { flow { throw SecurityException("no network for you") } }
+        tap(R.string.radar_hour_show)
+        compose.waitForIdle()
+        assertTrue(has(R.string.radar_hour_failed))
+    }
+
+    /** The radar has a new image every five minutes and the hour one every ten. */
+    @Test
+    fun `left open, the hour goes on by its own step and the page is never of two hours at once`() {
+        fun minutes(m: Long) = view(last + Duration.ofMinutes(m))
+        val still = RadarMotion(view())
+        still.follow(minutes(5))
+        assertEquals(minutes(5), still.view)
+
+        val open = RadarMotion(view()).apply { ask({ flowOf(answer(it)) }, play = false) }
+        assertTrue(open.ready)
+        open.goTo(3)
+        val under = open.area
+        open.follow(minutes(5))
+        assertEquals(last, open.view.area.at)
+        open.follow(minutes(10))
+        assertEquals(last + Duration.ofMinutes(10), open.view.area.at)
+        assertEquals(open.view.area, open.hour!!.last)
+        // The image under the finger is the same one, a step further back.
+        assertEquals(under, open.area)
+        assertEquals(2, open.index)
+        // A step missed: there is no hour to go on with.
+        open.follow(minutes(25))
+        assertNull(open.hour)
+        assertEquals(minutes(25).area, open.area)
+
+        val failed = RadarMotion(view()).apply { ask({ flowOf(it.settle()) }, play = false) }
+        assertTrue(failed.failed)
+        failed.follow(minutes(5))
+        assertNull(failed.hour)
+        assertEquals(minutes(5), failed.view)
+    }
+
+    /** The oldest image arrives last and the lap starts from it: until it is drawn the page stays where it is. */
+    @Test
+    fun `no image is gone to before it is drawn`() = runBlocking {
+        val motion = RadarMotion(view()).apply { ask({ flowOf(answer(it)) }, play = true) }
+        assertTrue(motion.playing)
+        val drawn = CompletableDeferred<Unit>()
+        val lap = launch { motion.lap { drawn.await() } }
+        yield()
+        assertEquals(RadarMotion.LAST, motion.index)
+        drawn.complete(Unit)
+        yield()
+        assertEquals(0, motion.index)
+        lap.cancel()
+    }
+
+    @Test
+    fun `the tick under a finger`() {
+        assertEquals(0, imageAt(-5f, 320f, 10f))
+        assertEquals(0, imageAt(30f, 320f, 10f))
+        assertEquals(1, imageAt(40f, 320f, 10f))
+        assertEquals(6, imageAt(400f, 320f, 10f))
+    }
+}
