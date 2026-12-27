@@ -93,6 +93,8 @@ sections are a normal size and live here alone.
   the foot of the page says so.
 - **Rain nearby, seen by the radar.** When it rains within 25 km of a place in Italy, or within 75 with rain expected in the next two hours, Today shows the radar's image with how
   far it is and on which side. A tap opens it whole, within 25 or 75 km, with borders and towns. At its foot, the way to the Protezione Civile's own map, for the whole of Italy.
+- **Which way the rain is going.** On the radar's page, «The last hour» plays the images of the hour before, one every ten minutes, once and then it stops. A finger on the dots moves through them. They are
+  downloaded only when asked for, less than a megabyte in all, and an image that did not arrive leaves its dot empty. It shows where the rain has been, never where it will be.
 - **Official warnings in the United States.** For a place there Chiaro shows the National Weather Service's
   alerts, on Today, on Alerts, in the day's sentence and as a notification: advisory, watch or warning, each
   with its own hours and the service's own text. It looks about once an hour, so keep the phone's emergency

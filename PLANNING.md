@@ -87,7 +87,7 @@ trova più.
 - **Dal 10 al 12 dic 2026**, senza una fase: l'ambiente di compilazione al livello del giorno (Gradle 9.8, AGP 9.5, Kotlin 2.4, le librerie, Robolectric e targetSdk 37), Material 3 1.5, le icone di Chiaro al posto della famiglia di prima (PR #225), «A colpo d'occhio» di una riga, e «Gelo stamattina» (PR #226). Tutto nell'archivio 22 (`docs/planning/22-dicembre-10-12.md`), da «La CI che cade e passa al rilancio» a «Gelo stamattina: «adesso» è il numero dell'hero». Restano le prove sul telefono di quei giorni e la causa del crash nativo dei test di debug.
 - **Dal 12 al 15 dic 2026**, senza una fase: il gelo della sera che gela già e la nebbia prima del gelo (PR #227-#229), la review della frase del giorno con il suo piano portato in fondo, le card la sera e la percepita accanto alla parola del cielo (PR #230), la review del README con l'aria del riepilogo (PR #231) e la 2.1.0. Tutto nell'archivio 23 (`docs/planning/23-verso-2.1.0.md`), da «Gelo stanotte: la sera che gela già» a «La 2.1.0». Restano le prove sul telefono di quei giorni.
 - **Dal 15 al 27 dic 2026**, senza una fase: l'aria a zero, le review di Oggi, delle altre schermate, delle icone e delle frasi, e le regole riscritte con le loro misure (PR #249). Tutto nell'archivio 24 (`docs/planning/24-dicembre-15-27.md`).
-- **La prossima cosa da fare** (committente, 27 dic 2026): **l'ultima ora del radar in movimento**, sulla pagina «Pioggia nei dintorni». Decisa e non cominciata; il come è in coda al registro, «L'ultima ora del radar in movimento: il piano».
+- **L'ultima ora del radar in movimento** (committente, 27 dic 2026): decisa e fatta lo stesso giorno, sulla pagina «Pioggia nei dintorni» («L'ultima ora del radar in movimento: fatta»). Restano le prove sul telefono.
 - **Da decidere: se e quando** (dal 16 nov 2026). Non è una fase attiva e non è lavoro da fare: sono le funzioni che il committente non ha ancora deciso se fare, tutte o alcune, né quando. Stanno in fondo ad «Aperto», sotto il loro titolo; nessuna si comincia senza il suo via, e una che parte torna fra le caselle con la sua fase o il suo step.
 
 ## Aperto
@@ -95,8 +95,8 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
-- [ ] **La prossima: l'ultima ora del radar in movimento** («L'ultima ora del radar in movimento: il piano», 27 dic 2026): tre passi, R-A i dati, R-B la
-  pagina, R-C i testi e i documenti.
+- [x] **L'ultima ora del radar in movimento** («L'ultima ora del radar in movimento: il piano», 27 dic 2026). Fatta lo stesso giorno («L'ultima ora del radar in
+  movimento: fatta»). **Da provare sul telefono**: il giro con una pioggia vera, da Wi-Fi e da rete mobile; il dito sui punti; il pieghevole aperto a metà giro; TalkBack.
 - [ ] **Il cielo d'inverno contro il satellite.** La regola 6 è misurata su ottobre soltanto:
   l'archivio del satellite di Open-Meteo parte da febbraio 2026. Rilanciare
   `tools/measure_against_metar.py` su dicembre–gennaio 2026-27 e rileggere STATES §11 (archivio 07,
@@ -980,7 +980,7 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 
 - [ ] **La pioggia dal radar, sul telefono e dal vivo** («Il radar nell'app», 27 dic 2026): un giorno di pioggia in Italia, la cima di Oggi
   contro la finestra; la riga in fondo con l'ora dell'immagine; **da rete mobile, da Wi-Fi e dall'estero** (il 22 nov il servizio aveva risposto
-  «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire.
+  «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire: con l'ultima ora in movimento, le 18 richieste a tocco sono la cosa da chiedere.
 - [ ] **La pioggia nei dintorni, sul telefono** («L'immagine del radar nei dintorni», 27 dic 2026): la scheda sotto le prossime due ore, il foglio nei
   due temi, lo zoom fra 25 e 75 km, un luogo di mare e uno di confine, un carattere grande, il collegamento alla mappa della Protezione Civile. (L'immagine per il README è fatta: «Le parole del
   radar, la sua immagine e il README», 27 dic 2026.)
@@ -1423,3 +1423,44 @@ Nessun errore in queste due corse; lo stesso giorno, con cinque richieste insiem
 29 richieste a tocco sono la cosa da chiedere.
 **È fatta quando**: parte entro 5 secondi su Wi-Fi, sta sotto 1 MB, un'immagine mancante si vede come tale, e chiusa la pagina non resta né una richiesta né un file.
 **Nessuna misura contro gli aeroporti**: non afferma niente di nuovo sul tempo, mostra immagini vere con la loro ora.
+
+## L'ultima ora del radar in movimento: fatta (committente, 27 dic 2026)
+
+**La richiesta.** «Prima analizza e convalida e se necessario correggi o modifica il piano e poi implementa. Fai un lavoro di qualità da app premium e cura tutti i dettagli
+soprattutto di UI/UX.» Il piano è la sezione qui sopra. Le sue due attese, la pagina vista sul telefono e la risposta della Protezione Civile, non ci sono ancora state: il
+committente ha dato il via, e restano in «Aperto».
+
+**Le correzioni al piano, dal servizio vero.**
+- **Un'ora che non c'è torna con un'altra immagine, senza errore.** Chiesta quella delle 21:12, il servizio dà quella delle 21:10. Senza un controllo il piano avrebbe fatto proprio quel che
+  vietava: la precedente sotto un'altra ora. L'ora vera è nel nome del file (`SRI/27-12-2026-21-10.tif`, UTC): se non è quella chiesta, è un buco.
+- **Tre richieste a immagine, non quattro.** L'indice sta in fondo al file ed è lungo sempre uguale, 11 814 byte in più di venti immagini di tre giorni: letto il primo, degli altri si chiede subito la
+  fine. Se un giorno cambia, si torna alla strada lunga. Vale anche per lo sguardo di sempre, che dal secondo in poi ne fa quattro.
+- **Il costo misurato con il codice dell'app**, da questo ambiente: 18 richieste, due immagini alla volta.
+
+| | dati | tempo |
+|---|---:|---:|
+| Pisa, rovesci | 313 KB | 1,3–2,4 s |
+| Udine | 556 KB | 1,2–1,6 s |
+| Roma, pioggia estesa | 546 KB | 1,3–1,9 s |
+
+- **Trenta secondi al più**, poi quel che manca è un buco: con una rete muta le due prove di ogni immagine sarebbero durate minuti.
+- **Il secondo e mezzo sull'ultima non serviva**: con un giro solo l'ultima resta. La sosta, un secondo, è sulla prima, dove l'occhio deve capire che si è tornati indietro di un'ora.
+- **Col movimento ridotto un tasto ci vuole**, perché senza non arriva niente da scorrere: scarica, non parte, e lascia la barra.
+- **La pagina lasciata aperta**, che il piano non diceva. Il radar ha un'immagine ogni cinque minuti e l'ora una ogni dieci: quella di mezzo si lascia passare, alla successiva l'ora avanza di un passo
+  senza scaricare niente. Se il passo si perde, la pagina torna ferma sull'ultima. Così la frase in cima e l'ultima tacca sono sempre della stessa immagine.
+- **Girato o aperto il telefono**, le immagini restano (`retain`); chiusa la pagina se ne vanno, con le richieste.
+
+**Disegnata e corretta guardandola**, sull'ora di rovesci di Pisa e su quella di pioggia estesa di Roma, dello stesso giorno:
+- **la barra c'è da subito**, con le tacche tenui: comparendo al tocco faceva crescere il foglio, e l'immagine saliva sotto il dito;
+- **l'ora sta sotto l'immagine**, accanto al tasto, con quanto è indietro: «17:20», «30 minuti prima». Dalla nota in fondo l'ora è uscita, che scorrendo sarebbe stata un'altra;
+- **le righe dell'attesa sono corte** («Arrivano le immagini…», «Immagini non arrivate»): più lunghe andavano a capo e spostavano la pagina;
+- una riga «Un'immagine non è arrivata» è stata provata e tolta: lo dicono il cerchio vuoto, la guida e TalkBack.
+
+**Quel che resta com'era nel piano**: niente fra un'immagine e l'altra, nessuna freccia, nessun «in arrivo», nessuna scritta sul dopo. Niente su scheda, card o lavoro periodico, niente su disco.
+
+**La sonda** mensile guarda in più che l'immagine di un'ora prima ci sia e che il suo nome dica la sua ora: se il nome cambia, l'ora in movimento tace, e la sonda diventa rossa.
+
+**Verificato**: i test dell'ora (buchi, passi, l'immagine dopo), della fonte su pezzi veri (un'ora intera, un'ora che non c'è, un 503 una volta e due, la rete muta, chi smette di guardare a metà),
+della pagina (il giro una volta sola, il buco saltato, il dito, i passi di TalkBack, il movimento ridotto, la pagina chiusa, il telefono girato, da Oggi al tocco con il luogo giusto); la suite intera, il lint e la
+versione minimizzata; la sonda dal vivo; la pagina guardata in chiaro, in scuro, col carattere a 1,3 e a 2.
+**Non visto qui**: un telefono, una rete mobile, TalkBack dal vivo.
