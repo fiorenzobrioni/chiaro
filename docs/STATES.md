@@ -1493,7 +1493,19 @@ bulletins (CC-BY 4.0), a truth that is itself a forecast of up to two days.
   33%), and in the hills it says too little (Campobasso 33 days of 108, Perugia 66 of 129). A bar that knows the
   place's own summer is a rule to write and to check on a summer nobody has looked at.
 - **How often it rings**: 29% of the days of three summers (25 May to 20 September), Rome 49% (57, 40 and 76 days),
-  Milan 31%; 85% of those days are in spells of three or more.
+  Milan 31%; 85% of those days are in spells of three or more. **So a heat that lasts does not ring every
+  day** (the committente, the same day; `AlertEngine.HEAT_QUIET_DAYS`): when it begins, every three days, and in
+  between the day it first reaches a perceived 38 °C for two hours. Of the 391 spells of level 2 or 3, told on one
+  of their days or the day before:
+
+  | The notification | A summer and a city | Rome | Milan | Spells told |
+  |---|---:|---:|---:|---:|
+  | Every heat day (until 27 Dec 2026) | 34.0 | 58 | 37 | 86% |
+  | **Every three days, or at 38 °C** | **15.2** | **23** | **17** | **83%** |
+  | Every three days | 14.1 | 21 | 15 | 81% |
+  | Every four days, or at 38 °C | 12.7 | 19 | 14 | 77% |
+
+  The page, its sentence and the summaries say the heat every day, as before.
 
 **The sentences after the review** (26 Dec 2026, the committente). The app's own engine on the same
 archives read at 07:20, 13:20 and 18:20 with a week ahead of them (4 216 days, 12 648 readings, the day's own

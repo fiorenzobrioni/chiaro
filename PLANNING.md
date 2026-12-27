@@ -963,7 +963,8 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   giorno («I minori della review»).
 - [ ] **Il caldo con la soglia del luogo** (in coda al registro, «Il caldo contro i bollettini», 27 dic 2026): 35 °C valgono poco
   sulle coste del Sud e mancano il rischio in collina. Una soglia che conosca l'estate del luogo, da provare sull'estate 2027.
-- [ ] **La notifica del caldo, ogni giorno di una serie o all'inizio** (stessa sezione): a Roma suona un giorno su due. Da decidere.
+- [ ] **La notifica del caldo che non suona ogni giorno, dal vivo** (in coda al registro, «Il caldo contro i bollettini», 27 dic 2026): una
+  serie dell'estate 2027, l'avviso il primo giorno, il richiamo al quarto e il silenzio in mezzo.
 - [ ] **I pollini dei prossimi giorni, dal vivo** (in coda al registro, «La nebbia è una possibilità, e i pollini dei prossimi giorni»,
   27 dic 2026): da febbraio, con l'ontano, la riga nei giorni aperti e d'accordo con il riquadro di oggi.
 - [ ] **«Possibile nebbia» sul telefono** (stessa sezione): l'hero, il giorno aperto e le card, dove la frase è più lunga.
@@ -1955,4 +1956,11 @@ uno dei suoi giorni o il giorno prima):
 | all'inizio, e quando passa 38 °C | 9 | 8 | 10 | 66% |
 | **lo stesso, con un richiamo ogni tre giorni** | 15 | 23 | 17 | **82%** |
 
-Proposta la terza: meno della metà delle notifiche per quattro punti di copertura. Non fatta, aspetta il committente.
+**Fatta** (committente, lo stesso giorno: «sì, procedi con il richiamo ogni tre giorni»), `AlertEngine.HEAT_QUIET_DAYS`. **Cambia** «una per
+giornata di caldo» della 14.6 (archivio 08).
+
+- **Deviazione, in meglio**: la tabella chiede se ieri era caldo, e il motore non lo sa, legge solo le ore da adesso. La regola
+  scritta guarda quando ha suonato: mai due volte in tre giorni, salvo il primo a 38 °C percepiti per due ore. Misurata prima di
+  scriverla (`--heat`): 15,2 notifiche per estate, Roma 23, Milano 17, l'83% delle serie a rischio.
+- L'impronta porta «:38» quando ha suonato a quel livello; quelle già scritte sul telefono si leggono come prima.
+- La frase di Oggi, le card e i riassunti dicono il caldo ogni giorno, come prima.

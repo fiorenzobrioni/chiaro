@@ -4148,7 +4148,7 @@ def heat_report(cities, bulletins):
         level = {(r["citta"], r["data"]): int(r["livello"]) for r in csv.DictReader(x for x in f if x[0] != "#")}
     with gzip.open(cities, "rt", encoding="utf-8") as f:
         data = json.load(f)
-    rows = []
+    rows, hot_days = [], collections.defaultdict(list)
     for st in data["stations"]:
         group = "nord" if st["id"] in HEAT_NORTH else "centro" if st["id"] in HEAT_CENTRE else "sud e isole"
         for part in st["summers"]:
@@ -4166,6 +4166,7 @@ def heat_report(cities, bulletins):
                        "night": min(t for h, _, t in hours if h < 9), "mean": sum(t for _, _, t in hours) / len(hours)}
                 before = second
                 row["level"] = level.get((st["id"], day.isoformat()))
+                hot_days[(st["id"], day.year)].append((day, second))
                 if row["level"] is not None:
                     rows.append(row)
 
@@ -4202,6 +4203,33 @@ def heat_report(cities, bulletins):
     for lv in range(4):
         rs = [r for r in rows if r["level"] == lv]
         print(f"  livello {lv}: {sum(map(today, rs)) / len(rs):.0%} di {len(rs)}")
+    # How often it rings (`AlertEngine.findHeat`): a spell at risk is told when it rings on one of its
+    # days or the day before.
+    def rings(days, quiet, extreme):
+        out = {}
+        for day, second in days:
+            recent = [out[d] for d in out if 0 < (day - d).days < quiet]
+            if second >= 35 and (not recent or extreme and second >= 38 and max(recent) < 38):
+                out[day] = second
+        return out
+
+    print("\nQuanto spesso suona: per estate e citta', Roma, Milano, e le serie a livello 2-3 annunciate\n")
+    for name, quiet, extreme in (("ogni giorno", 1, False), ("ogni tre giorni", 3, False), ("ogni tre giorni, o a 38", 3, True),
+                                 ("ogni quattro giorni, o a 38", 4, True)):
+        total, by_city, spells, told = 0, collections.Counter(), 0, 0
+        for (city, _), days in hot_days.items():
+            rung = rings(days, quiet, extreme)
+            total += len(rung)
+            by_city[city] += len(rung)
+            spell = []
+            for day, _ in days + [(None, 0)]:
+                if day and (level.get((city, day.isoformat())) or 0) >= 2:
+                    spell.append(day)
+                elif spell:
+                    spells += 1
+                    told += any(d in rung or d - dt.timedelta(1) in rung for d in spell)
+                    spell = []
+        print(f"  {name:<28}{total / len(hot_days):>5.1f}  Roma {by_city['Roma'] / 3:.0f}, Milano {by_city['Milano'] / 3:.0f}   {told}/{spells} ({told / spells:.0%})")
     print("\nPer citta', la regola di oggi, tre estati: giorni a livello 2-3, detti, giusti, e la percepita che li separa meglio\n")
     for city in dict.fromkeys(r["city"] for r in rows):
         rs = [r for r in rows if r["city"] == city]

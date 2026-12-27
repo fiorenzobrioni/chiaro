@@ -92,6 +92,8 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **A heat that lasts no longer rings every day.** The notification comes when it begins, every three days while it
+  lasts, and when it reaches a feels-like of 38°. Today still says it every day.
 - **Fog on the way is a possibility**, «Fog possible this evening»: it comes less than one time in two. The fog you
   are in is still a fact, and so is the morning's frost beside it.
 - **The chance of rain of today and tomorrow is the day's.** It was the rainiest hour's, and a day can get wet in any

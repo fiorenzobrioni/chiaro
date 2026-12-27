@@ -312,7 +312,7 @@ object WeatherText {
         if (feelsLikeC < HEAT_EXTREME_C) R.string.heat_meaning_strong else R.string.heat_meaning_extreme
 
     /** DWD's second level, «extreme Wärmebelastung»: a perceived 38 °C. */
-    const val HEAT_EXTREME_C = 38.0
+    const val HEAT_EXTREME_C = com.callbackdev.chiaro.domain.AlertEngine.HEAT_EXTREME_C
 
     /**
      * What a snow line means at a place [elevationM] metres up (14.8): above the place,

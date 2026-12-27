@@ -77,7 +77,7 @@ class AlertStateStore(private val dataStore: DataStore<Preferences>) {
         private val HeatFingerprint = stringPreferencesKey("alert_fp_heat")
 
         /** Enough for several cities × hazard buckets over the ~2 days a fingerprint
-         * stays relevant (each embeds its date); older ones fall off the end. */
+         * stays relevant (three for the heat, with two of its own at the most) (each embeds its date); older ones fall off the end. */
         private const val MAX_FINGERPRINTS = 16
 
         /** Never appears in a fingerprint (city keys, buckets and ISO dates). */
