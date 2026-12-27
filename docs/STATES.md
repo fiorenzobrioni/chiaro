@@ -1776,6 +1776,15 @@ valley's December (0.52 against 0.56), whose drizzle it hears about one time in 
 is ahead at 30 minutes (0.50 against 0.40) and level at 60 (0.42). `tools/measure_radar.py`,
 `analyze_against_metar.py --radar`; `PLANNING.md`, «Il radar: R1, il risultato». Snow was too little to judge (18 reports, 17 seen).
 
+### Rain within the hour, against the radar around the place (27 Dec 2026)
+
+Measured and **not adopted**. Should the app drop a rain it announces within the hour when the radar sees none around? The rule (no 0.2 mm/h within 15 km) was
+chosen on June–August and October–December 2025 and checked on months never looked at, January–May and September 2025 and June–August 2024: 8 190
+announcements at 24 Italian airports. It drops 20% of them, and those come true 18% of the time; the ones left are right 53% of the time against 46%. The criterion,
+written first, asked for ten points and a quarter of the announcements. And 37% of the dropped ones come within two hours: late, not wrong. With no announcement,
+rain within 10 km arrives within the hour 24% of the time: near is not coming. `tools/measure_radar_soon.py`, `analyze_against_metar.py --radar-soon`;
+`PLANNING.md`, «La pioggia tra poco: il risultato».
+
 ## 12. The witnesses
 
 Since 26 Oct 2026 the app asks Open-Meteo, beside the forecast, for the same hours from

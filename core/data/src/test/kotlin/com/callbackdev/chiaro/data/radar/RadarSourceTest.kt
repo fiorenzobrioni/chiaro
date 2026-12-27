@@ -135,6 +135,30 @@ class RadarSourceTest {
         assertEquals(stamp, at(city, now.plus(Duration.ofMinutes(12)))!!.at)
     }
 
+    /** The page asks for the image too: more rows by the same requests, and not again inside the pace. */
+    @Test
+    fun `the image around the place has the same square in its middle`() {
+        val image = RadarImage.of(directory, 466244)!!
+        val city = place(172)
+        val area = image.area(rows, 340, 172, RadarImage.REACH, city.coordinates.lat, city.coordinates.lon, stamp)!!
+        assertEquals(5, area.size)
+        assertEquals(3.56f, area.rainAt(2, 2), 0.001f)
+        // The place stands in the middle square.
+        assertEquals(2, floor(area.placeEast - area.west).toInt())
+        assertEquals(2, floor(area.north - area.placeNorth).toInt())
+        // At the mosaic's edge what is missing is not dry.
+        assertEquals(false, image.area(rows, 340, 1, RadarImage.REACH, 0.0, 0.0, stamp)!!.isSeen(2, 0))
+        // This recording has five rows and no more: the page's ask fails, once in the pace, and the word stays.
+        assertTrue(at(city)!!.nearMmPerHour > 0)
+        val before = asked.size
+        val page = runBlocking { source.at(city, now.plusSeconds(60), withArea = true) }
+        assertTrue(page is RadarLook.Seen && page.area == null)
+        assertTrue(asked.size > before)
+        val after = asked.size
+        runBlocking { source.at(city, now.plusSeconds(120), withArea = true) }
+        assertEquals(after, asked.size)
+    }
+
     /** A card is often drawn by a process that has just started: the look is the one the page read. */
     @Test
     fun `the last look outlives the process, and leaves within the hour`() {

@@ -91,7 +91,7 @@ in [Build](#build).
 - 🔭 **Explore the sky**: the night on the whole screen, from the horizon to straight overhead. Drag it, pinch it, change the hour or the night. Tap the moon, a planet or a star to read what it is, where it stands and when it rises and sets. A list says what is worth seeing, the constellations are traced and named, and the sky follows the phone when you point it.
 - 🔔 **Sky reminders**: a bell on any moment, quiet when clouds will hide it.
 - 🚨 **Official warnings**: in Italy, the Protezione Civile bulletin, located by where a place is, offline too. Under it, the Aeronautica Militare's levels for the region (fog, wind, snow, heat, cold), said as what they are: a level for a whole region, not the official alert. In the United States, the National Weather Service's alerts at the place, each with its own hours and its own text. Chiaro looks about once an hour, so a tornado warning can arrive late: keep the phone's emergency alerts on.
-- 📡 **Is it raining now?** In Italy the Protezione Civile's radar answers, with an image about ten minutes old, and the forecast speaks where the radar cannot see.
+- 📡 **Is it raining now?** In Italy the Protezione Civile's radar answers, with an image about ten minutes old, and the forecast speaks where the radar cannot see. When there is rain nearby, Today shows its image: how far, on which side, a shower or a front.
 - ⚠️ **Alerts**: four ready-made switches, plus your own rules written as sentences: what to watch (now, the next hours, today or tomorrow, the millimetres that will fall included), the hours they may ring in, where they hold (the place you have open, or one saved place whatever you are looking at), and whether each one is true right now.
 - 📍 **Places**: saved places side by side, search as you type, optional coarse location.
 - 🏠 **Three widgets**: At a glance (the next hours and days as it grows), In words, and The window (the sky of this hour with the moon and the stars where they stand, and the moments you follow under it), each configured on its own: the sky, a plain card or one of seven colours, flat or with a finish (Glow, Glass, Aurora).
@@ -168,7 +168,7 @@ Nothing is scheduled. Two things are being considered, with no date:
 - **Chiaro's weather for other apps**, through the weather broadcast Gadgetbridge listens to,
   off by default ([#72](https://github.com/fiorenzobrioni/chiaro/issues/72)).
 
-Out of scope on purpose: radar and satellite maps, tides, aurora, Wear OS, a second
+Out of scope on purpose: radar and satellite maps to browse, tides, aurora, Wear OS, a second
 provider. The plan, with every decision and its reason, is in [PLANNING.md](./PLANNING.md) (the closed periods in [docs/planning](./docs/planning/README.md)).
 
 ## Build

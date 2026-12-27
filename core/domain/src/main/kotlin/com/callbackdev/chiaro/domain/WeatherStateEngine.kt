@@ -573,7 +573,7 @@ object WeatherStateEngine {
     /** The AMS Glossary's rain intensities: light under 2.5 mm/h, heavy from 7.6 — the
      * same upper floors Open-Meteo uses for 61/63/65 and 80/81/82. The heavy floor is also
      * the guide of the storm's picture in a notification (`NotificationCharts.amountHours`). */
-    private const val RAIN_LIGHT_MAX_MM = 2.5
+    internal const val RAIN_LIGHT_MAX_MM = 2.5
     const val RAIN_MODERATE_MAX_MM = 7.6
 
     /** The provider's convective codes, rain and snow: the phase of an hour's showers

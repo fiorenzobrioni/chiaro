@@ -253,6 +253,15 @@ internal fun CreditsScreen(font: AppFont, onBack: () -> Unit) {
                     )
                 },
                 {
+                    // What is under the radar's image: the borders are the warning zones' (CC BY 4.0), the towns GeoNames'.
+                    ValueRow(
+                        label = stringResource(R.string.settings_credit_map),
+                        value = stringResource(R.string.settings_credit_map_note),
+                        onClick = { openUrl(context, "https://www.geonames.org") },
+                        external = true
+                    )
+                },
+                {
                     ValueRow(
                         label = stringResource(R.string.settings_credit_us_alerts),
                         value = stringResource(R.string.us_alert_issuer),

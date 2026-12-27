@@ -156,7 +156,7 @@ class TodayViewModelPushTest {
         main.close()
     }
 
-    private fun viewModel(saving: Boolean = false, radarAt: (suspend (City, Instant) -> RadarLook?)? = null): TodayViewModel {
+    private fun viewModel(saving: Boolean = false, radarAt: (suspend (City, Instant, Boolean) -> RadarLook?)? = null): TodayViewModel {
         val clock = Clock.fixed(now, ZoneOffset.UTC)
         return TodayViewModel(
             repository = WeatherRepository(
@@ -218,14 +218,14 @@ class TodayViewModelPushTest {
     fun `the radar's rain reaches the hero, and a radar that fails leaves the forecast`() = runBlocking {
         cityStore.add(milan)
         fun hero(vm: TodayViewModel) = vm.stateFor(PlacePage.Saved(milan)).filterIsInstance<TodayUiState.Content>()
-        val seen = hero(viewModel { _, at -> delay(300); RadarLook.Seen(RadarSight(at.minusSeconds(600), 3.0, 3.0)) })
+        val seen = hero(viewModel { _, at, _ -> delay(300); RadarLook.Seen(RadarSight(at.minusSeconds(600), 3.0, 3.0)) })
         val wet = withTimeout(20_000) { seen.first { it.report.current.radar != null } }
         assertTrue(WmoCode.isPrecipitation(wet.report.current.condition.wmoCode))
-        val failing = hero(viewModel { _, _ -> throw IOException("off") })
+        val failing = hero(viewModel { _, _, _ -> throw IOException("off") })
         val without = withTimeout(20_000) { failing.first { it.radarAbsence != null } }
         assertEquals(RadarAbsence.UNAVAILABLE, without.radarAbsence)
         assertNull(without.report.current.radar)
-        val saving = hero(viewModel(saving = true) { _, _ -> error("never asked") })
+        val saving = hero(viewModel(saving = true) { _, _, _ -> error("never asked") })
         assertEquals(RadarAbsence.PAUSED, withTimeout(20_000) { saving.first { it.radarAbsence != null } }.radarAbsence)
     }
 

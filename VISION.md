@@ -124,8 +124,8 @@ accounts and tracking, that works offline with the last data it managed to fetch
 
 ### 3.2 What Chiaro is not
 
-- Not a radar/satellite app: no map, no animation (§12). Since 27 dic 2026 the radar answers one question, in
-  Italy: whether it is raining now.
+- Not a radar/satellite app: no map to browse, no animation (§12). Since 27 dic 2026 the radar answers two questions, in
+  Italy: whether it is raining now, and where around the place.
 - Not a social app. No sharing feed, no photo uploads, no community reports.
 - Not an astronomy app. The sky section plans the naked-eye sky; seeing, transparency, Bortle
   ratings and telescope talk stay out.
@@ -1195,7 +1195,7 @@ civil-protection instruction is a sentence nobody signed.
   hour a place, 230 bytes when there is nothing; it sees the place, rounded to about a kilometre.
 - **The radar, in Italy** (§12.5, 27 dic 2026): the Protezione Civile's Radar-DPC, product SRI, free and without a key,
   CC BY-SA 4.0. Five small requests every five minutes at most, with Today on screen; the service sees a strip of an
-  image asked for, five kilometres high and as wide as Italy, never a place. Where a card stands on an Italian place the periodic job
+  image asked for, a hundred and fifty kilometres high for the page and five for a card, as wide as Italy, never a place. Where a card stands on an Italian place the periodic job
   looks too, once a run.
 - **Privacy**: no account, no analytics, no crash reporting that leaves the device without consent,
   no advertising ID, coarse location only and only when the reader turns it on. The privacy policy
@@ -1290,8 +1290,10 @@ The first is settled and recorded here with its reason, as the series does. The 
    (`docs/STATES.md` §11): on the hero's now the radar is right 70% of the times against 59%, and sees 72% of the
    rains against 55%. The source is the platform's public API, whose documentation is written for third-party
    applications too and whose products are CC BY-SA 4.0, commercial use included, with «Radar-DPC» credited. A place costs
-   about 15 KB, read by bytes from a 480 KB image, only while Today is open. An addition, never a dependency: when it
+   about 15 KB for a card and 25 to 135 for the page, read by bytes from a 480 KB image. An addition, never a dependency: when it
    does not answer, the hero is the model's.
+   **And the image, the same day** (the committente): where it rains around the place, at 25 and 75 km, drawn by the app on borders it already had
+   (DESIGN §8.3d), only when there is rain. It stays short of a map: nothing to browse, no past frames, no forecast drawn as if it were seen.
 
 6. **Monetization.** Free with no ads is assumed. If that ever changes, the honest form is a paid
    version, never an ad slot or a subscription wall in front of data that is free upstream.

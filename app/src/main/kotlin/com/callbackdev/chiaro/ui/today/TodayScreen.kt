@@ -662,6 +662,21 @@ internal fun ContentState(
         )
     }
 
+    // The radar's page (27 dic 2026), hoisted like the quarters', and closed for good when its rain has gone.
+    var radarOpen by rememberSaveable { mutableStateOf(false) }
+    val radarView = content.radarView
+    LaunchedEffect(radarView == null) { if (radarView == null) radarOpen = false }
+    if (radarOpen && radarView != null) {
+        RadarSheet(
+            view = radarView,
+            title = stringResource(radarTitleRes(content.report.current.tempC)),
+            heroCode = content.report.current.condition.wmoCode,
+            zone = content.zone,
+            timeFmt = timeFmt,
+            onDismiss = { radarOpen = false }
+        )
+    }
+
     // The rainbow's page (15 ott 2026), hoisted like the agenda's: its row is a lazy item.
     var rainbowItem by remember { mutableStateOf<TimelineItem?>(null) }
     rainbowItem?.let { item ->
@@ -764,7 +779,23 @@ internal fun ContentState(
                 )
             }
         }
-        val hoursTitleTop = if (nowcast != null) SectionGap else firstTitleTop
+        // Where it rains now (27 dic 2026), after when it will: the quarters answer the first question of who
+        // sees rain, and the image the second. With no quarters it is the first section of the paper.
+        val radarTitle: @Composable () -> Unit = {
+            radarView?.let {
+                SectionTitle(
+                    stringResource(radarTitleRes(content.report.current.tempC)),
+                    top = if (nowcast != null) SectionGap else firstTitleTop,
+                    hint = stringResource(
+                        R.string.radar_hint, LocalDateTime.ofInstant(it.area.at, content.zone).format(timeFmt)
+                    )
+                )
+            }
+        }
+        val radarCard: @Composable () -> Unit = {
+            radarView?.let { RadarCard(it, content.report.current.condition.wmoCode, onOpen = { radarOpen = true }) }
+        }
+        val hoursTitleTop = if (nowcast != null || radarView != null) SectionGap else firstTitleTop
         // The system's navigation bar under the last line, only where the page reaches the
         // window's foot ([LocalPageFoot], 24 nov 2026): over the shell's bottom bar the list counted
         // it again, and on a phone the page ended on a blank band as tall as the system's bar.
@@ -879,6 +910,8 @@ internal fun ContentState(
                         Column(Modifier.weight(1f)) {
                             nextRainTitle()
                             nextRainCard()
+                            radarTitle()
+                            radarCard()
                             SectionTitle(stringResource(R.string.section_next_hours), top = hoursTitleTop)
                             NextHours(content, units, is24h, timeFmt, locale)
                             if (content.timeline.isNotEmpty()) {
@@ -908,6 +941,10 @@ internal fun ContentState(
             if (nowcast != null) {
                 item { Box(paper) { nextRainTitle() } }
                 item { Box(paper) { nextRainCard() } }
+            }
+            if (radarView != null) {
+                item { Box(paper) { radarTitle() } }
+                item { Box(paper) { radarCard() } }
             }
             item {
                 Box(paper) { SectionTitle(stringResource(R.string.section_next_hours), top = hoursTitleTop) }

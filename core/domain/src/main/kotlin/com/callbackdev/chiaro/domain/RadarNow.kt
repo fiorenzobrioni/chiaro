@@ -18,7 +18,8 @@ data class RadarSight(val at: Instant, val hereMmPerHour: Double?, val nearMmPer
 /** What a look at the radar found at a place where there is one: the page says which (27 dic 2026). */
 sealed interface RadarLook {
 
-    data class Seen(val sight: RadarSight) : RadarLook
+    /** [area] is the image around the place, only where the page asked for it. */
+    data class Seen(val sight: RadarSight, val area: RadarArea? = null) : RadarLook
 
     /** The image is there and does not see the place: too far, behind a mountain, a radar switched off. */
     data class Blind(val at: Instant) : RadarLook

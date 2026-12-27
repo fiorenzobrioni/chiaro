@@ -106,7 +106,7 @@ class TodayViewModel(
     /** The National Weather Service's alerts as last read, by place (27 dic 2026). */
     private val usReadings: kotlinx.coroutines.flow.Flow<Map<String, UsAlertReading>>? = null,
     /** The radar's last image at a place, where there is one (27 dic 2026); it keeps its own pace. */
-    private val radarAt: (suspend (City, java.time.Instant) -> RadarLook?)? = null,
+    private val radarAt: (suspend (city: City, now: java.time.Instant, rainExpected: Boolean) -> RadarLook?)? = null,
     private val clock: Clock = Clock.systemUTC(),
     private val powerSave: PowerSaveState = PowerSaveState.Off,
     /** The reader's rules, for the rows of the day they hold on (15 ott 2026). */
@@ -346,6 +346,8 @@ class TodayViewModel(
             var region: String? = null
             var usReading: UsAlertReading? = null
             var radar: RadarLook? = null
+            // Whether the page as last built has rain now or in the next two hours: its reader is asking where it is.
+            var speaksOfRain = false
             var regionResolved = false
             // On the position page, how far the reader is from [city] while the place they
             // reached waits for its weather (20 ott 2026); and whether one is waiting.
@@ -387,6 +389,7 @@ class TodayViewModel(
                             radar = radar
                         )
                         if (built is TodayUiState.Content) {
+                            speaksOfRain = built.speaksOfRain
                             built.copy(elsewhereKm = elsewhereKm, usCheckedAt = usReading?.checkedAt)
                         } else built
                     }
@@ -494,7 +497,7 @@ class TodayViewModel(
                 if (saving && radar != null && RadarNow.absence(radar, clock.instant()) != RadarAbsence.UNAVAILABLE) return
                 looking = launch {
                     val seen = if (saving) RadarLook.Paused
-                    else runCatching { ask(city, clock.instant()) }.getOrDefault(RadarLook.NoAnswer)
+                    else runCatching { ask(city, clock.instant(), speaksOfRain) }.getOrDefault(RadarLook.NoAnswer)
                     if (seen != radar) push { radar = seen }
                 }
             }
@@ -645,7 +648,7 @@ class TodayViewModel(
                     fetchWarnings = { force -> WarningRefresh.run(app, force) },
                     awareness = ServiceLocator.awarenessReader(app),
                     usReadings = ServiceLocator.usAlertStore(app).readings,
-                    radarAt = { city, now -> RadarRefresh.look(app, city, now) },
+                    radarAt = { city, now, rainExpected -> RadarRefresh.look(app, city, now, rainExpected) },
                     powerSave = PowerSaveState.of(app),
                     ruleStore = ServiceLocator.ruleStore(app),
                     gpsRefix = ServiceLocator.gpsRefix(app)

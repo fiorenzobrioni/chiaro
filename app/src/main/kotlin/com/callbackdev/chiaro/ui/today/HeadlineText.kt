@@ -745,7 +745,7 @@ object HeadlineText {
 
     /** The sentence for what falls: rain, snow, or both (25 set 2026). */
     @StringRes
-    private fun Headline.Falling.pick(@StringRes rain: Int, @StringRes snow: Int, @StringRes mixed: Int): Int =
+    internal fun Headline.Falling.pick(@StringRes rain: Int, @StringRes snow: Int, @StringRes mixed: Int): Int =
         when (this) {
             Headline.Falling.RAIN -> rain
             Headline.Falling.SNOW -> snow

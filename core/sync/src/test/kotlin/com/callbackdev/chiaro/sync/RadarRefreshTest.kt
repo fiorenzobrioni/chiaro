@@ -4,11 +4,13 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.data.ServiceLocator
 import com.callbackdev.chiaro.data.radar.RadarSource
+import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.Coordinates
-import java.io.File
 import java.io.IOException
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -19,13 +21,14 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The cards follow the radar's word (27 dic 2026), on the pieces of a real image the data module keeps. */
+/** The cards follow the radar's word (27 dic 2026), on a file of the service's shape with 4 mm/h everywhere. */
 @RunWith(RobolectricTestRunner::class)
 class RadarRefreshTest {
 
@@ -36,11 +39,38 @@ class RadarRefreshTest {
     private var answers = true
     private val widgets = Cards()
 
-    /** On the image's row 340, column 172: 3.6 mm/h. */
-    private val wet = City(1, "x", null, null, Coordinates(44.6584, 7.1101), "Europe/Rome", countryCode = "IT")
+    private val wet = City(1, "x", null, null, Coordinates(42.0, 12.5), "Europe/Rome", countryCode = "IT")
     private val abroad = City(2, "Lyon", null, null, Coordinates(45.75, 4.85), "Europe/Paris", countryCode = "FR")
 
-    private fun piece(name: String) = File("../data/src/test/resources/radar/$name").readBytes()
+    /** Two hundred squares each way around the plane's origin, uncompressed: the header, the rows, the directory. */
+    private var rain = 4f
+    private val file: ByteArray by lazy {
+        val side = 200
+        val rows = side * side * 4
+        val tables = 8 + rows + 2 + 15 * 12 + 4
+        val b = ByteBuffer.allocate(tables + side * 8 + 16 + 48 + 16).order(ByteOrder.LITTLE_ENDIAN)
+        b.put("II".toByteArray()).putShort(42).putInt(8 + rows)
+        repeat(side * side) { b.putFloat(rain) }
+        fun entry(tag: Int, kind: Int, count: Int, value: Int) = b.putShort(tag.toShort()).putShort(kind.toShort()).putInt(count).putInt(value)
+        b.putShort(15)
+        listOf(256 to side, 257 to side, 258 to 32, 259 to 1, 277 to 1, 278 to 1, 339 to 3).forEach { (tag, value) -> entry(tag, 3, 1, value) }
+        entry(273, 4, side, tables)
+        entry(279, 4, side, tables + side * 4)
+        entry(33550, 12, 2, tables + side * 8)
+        entry(33922, 12, 6, tables + side * 8 + 16)
+        entry(34736, 12, 2, tables + side * 8 + 64)
+        repeat(3) { entry(60000 + it, 3, 1, 0) }
+        b.putInt(0)
+        repeat(side) { b.putInt(8 + it * side * 4) }
+        repeat(side) { b.putInt(side * 4) }
+        listOf(1000.0, 1000.0, 0.0, 0.0, 0.0, -100_000.0, 100_000.0, 0.0, 12.5, 42.0).forEach { b.putDouble(it) }
+        b.array()
+    }
+
+    private fun piece(range: String): ByteArray {
+        val (from, to) = range.removePrefix("bytes=").split("-")
+        return file.copyOfRange(from.toInt(), to.toIntOrNull()?.plus(1) ?: file.size)
+    }
 
     @Before
     fun setUp() {
@@ -49,13 +79,11 @@ class RadarRefreshTest {
                 asked++
                 if (!answers) throw IOException("off")
                 val request = chain.request()
-                val body = when (request.header("Range")) {
+                val body = when (val range = request.header("Range")) {
                     null -> if ("findLast" in request.url.encodedPath) {
                         """{"lastProducts":[{"time":${image.toEpochMilli()}}]}""".toByteArray()
                     } else """{"url":"https://images.test/sri.tif"}""".toByteArray()
-                    "bytes=0-7" -> byteArrayOf(0x49, 0x49, 0x2A, 0, 0x44, 0x1D, 0x07, 0)
-                    "bytes=466244-" -> piece("directory.bin")
-                    else -> piece("rows.bin")
+                    else -> piece(range)
                 }
                 Response.Builder().request(request).protocol(Protocol.HTTP_1_1).message("-")
                     .code(if (request.header("Range") == null) 200 else 206).body(body.toResponseBody()).build()
@@ -97,15 +125,31 @@ class RadarRefreshTest {
     @Test
     fun `a page's look paints the cards too, and one inside the pace does not`() {
         fun look(at: Instant) = runBlocking { RadarRefresh.look(context, wet, at) }
-        assertTrue(RadarNow.wet(look(now), now)!!)
+        val seen = look(now)
+        assertTrue(RadarNow.wet(seen, now)!!)
+        // Three pieces of the image for five small ones: the near rows first, then what is above and below them.
+        assertEquals(7, asked)
+        // The page's look brings the image of seventy-five kilometres each way.
+        assertEquals(151, (seen as RadarLook.Seen).area!!.size)
         waitFor(1)
         look(now.plus(Duration.ofMinutes(1)))
-        assertEquals(5, asked)
+        assertEquals(7, asked)
         // No answer since, and the image has grown old: nothing to say is another word than «it rains».
         answers = false
         look(now.plus(Duration.ofMinutes(20)))
         Thread.sleep(200)
         assertEquals(1, widgets.painted)
+    }
+
+    /** Dry within twenty-five kilometres: the other hundred rows are asked for only on a page that speaks of rain. */
+    @Test
+    fun `the whole image is asked for when it has something to show`() {
+        rain = 0f
+        fun look(at: Instant, expected: Boolean) = runBlocking { RadarRefresh.look(context, wet, at, expected) } as RadarLook.Seen
+        assertNull(look(now, expected = false).area)
+        assertEquals(5, asked)
+        assertEquals(151, look(now.plus(Duration.ofMinutes(5)), expected = true).area!!.size)
+        assertEquals(12, asked)
     }
 
     private fun waitFor(paints: Int) {

@@ -2741,6 +2741,24 @@ a quarter or two. Only that (17 ott 2026): the three paragraphs that stood there
 0.1 mm and 20% rule, where the section is drawn) were a manual under a chart; where it is drawn
 and what it is are the guide's.
 
+**8.3d Rain nearby** (27 dic 2026, the committente) — «Pioggia nei dintorni», the radar's image around the place. In Italy, and
+**only with rain to look at**: within 25 km, or anywhere within 75 on a page that already speaks of rain. A dry map is a card with nothing on it.
+- **Its place**: under the next two hours and above the hours. The quarters answer *when*, which is the first question of who sees rain, the image
+  *where*, which is the second; with no quarters it is the paper's first section. The title's hint carries the image's hour, as the quarters' says «Ogni 15 minuti».
+- **The card** (`CardCorner`, `surfaceContainer`): the image small on the left, 128dp to the edges, still and without words; beside it what it says, the
+  distance and the side («A 6 km, verso sud-est», «Piove qui» under a hero that says so) over how much and how hard («Sparsa, a tratti forte»): a shower or a front.
+  Never «in arrivo»: rain nearby came within the hour one time in two at best (`PLANNING.md`).
+- **The page** (a sheet, like the quarters'): the image as wide as the page, 480dp at the most, **two distances, 25 and 75 km**, as chips. Two and not a pinch: a square is a
+  kilometre, 7dp at 25 km, and closer there is nothing more to see; 75 km is about an hour of a moving rain. Both are one picture, so the change is a zoom on the place and never a
+  wait. It opens on 25 where the rain is within 12 km, else on 75.
+- **The drawing**: the app's own, no map service. The rain in the three bands of the quarters' chart, **one hue**, at the 45, 75 and 100% stops of the rain ramp: areas that touch
+  part by 1.4:1 at the least, and a rim at 90% clears 3:1 on `surfaceContainerHigh` (`PaletteContrastTest`). Between the squares' centres the rain is interpolated, so
+  a shower has a shape. Under 0.5 mm/h nothing is drawn, the hero's own bar; a square the radar does not see is `outlineVariant`, named in the legend, never dry ground.
+  Over it the borders of the regions and the coast in `outline`, two rings with their kilometres, the largest towns that fit (nine at most, a halo of the ground
+  around each name), and the place: the ribbon's own mark, a disc in a dark ring, with no hue, which is the rain's.
+- **In cold air** (3 °C and under) the title is «Pioggia o neve nei dintorni»: the radar measures the water, not what it is.
+- TalkBack reads the card's two lines and the page's sentence; the image says only what it is.
+
 **8.4 TimelineRow** — the rest of the day (VISION §5.2.4), **a group of segments** (§8.0, 15
 ott 2026): one row a segment, and since Fase 16.2 (10 nov 2026) **the row the Sky draws its
 moments and its calendar with** (§8.8). A row is the clock time in a

@@ -1,7 +1,9 @@
 package com.callbackdev.chiaro.data.radar
 
+import com.callbackdev.chiaro.domain.RadarArea
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.time.Instant
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
@@ -32,9 +34,12 @@ internal class RadarImage private constructor(
         return (row to column).takeIf { row in REACH until height - REACH && column in REACH until width - REACH }
     }
 
+    /** The rows within [reach] squares of [row], as far as the mosaic goes. */
+    private fun rowsAround(row: Int, reach: Int): IntRange = maxOf(0, row - reach)..minOf(height - 1, row + reach)
+
     /** The bytes of the rows around [row], one after the other in the file; null if they are not. */
-    fun bytesAround(row: Int): IntRange? {
-        val rows = row - REACH..row + REACH
+    fun bytesAround(row: Int, reach: Int = REACH): IntRange? {
+        val rows = rowsAround(row, reach)
         if (rows.zipWithNext().any { (a, b) -> offsets[b] < offsets[a] + sizes[a] }) return null
         return offsets[rows.first] until offsets[rows.last] + sizes[rows.last]
     }
@@ -49,23 +54,47 @@ internal class RadarImage private constructor(
         data object Unreadable : Cells
     }
 
-    /** What the radar saw around a square, from the [bytes] of [bytesAround]. */
-    fun read(bytes: ByteArray, row: Int, column: Int): Cells {
-        val base = offsets[row - REACH]
-        val rows = (row - REACH..row + REACH).map { r ->
+    /** The squares within [reach] of a square, from the [bytes] of [bytesAround] with [bytesReach]: a row after
+     * the other, NaN where the radar does not see or the mosaic ends; null where the rows do not read. */
+    private fun squares(bytes: ByteArray, bytesReach: Int, row: Int, column: Int, reach: Int): FloatArray? {
+        val side = 2 * reach + 1
+        val out = FloatArray(side * side) { Float.NaN }
+        val base = offsets[rowsAround(row, bytesReach).first]
+        for (r in rowsAround(row, reach)) {
             val from = offsets[r] - base
-            if (from + sizes[r] > bytes.size) return Cells.Unreadable
+            if (from + sizes[r] > bytes.size) return null
             val strip = bytes.copyOfRange(from, from + sizes[r])
-            val raw = if (compressed) unpack(strip, width * 4) ?: return Cells.Unreadable else strip
-            if (raw.size < width * 4) return Cells.Unreadable
+            val raw = if (compressed) unpack(strip, width * 4) ?: return null else strip
+            if (raw.size < width * 4) return null
             val floats = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
-            (column - REACH..column + REACH).map { c ->
-                floats[c].toDouble().takeIf { it.isFinite() && it >= 0.0 }
+            for (c in maxOf(0, column - reach)..minOf(width - 1, column + reach)) {
+                val rain = floats[c]
+                if (rain.isFinite() && rain >= 0f) out[(r - row + reach) * side + c - column + reach] = rain
             }
         }
-        val nearest = (REACH - 1..REACH + 1).flatMap { r -> rows[r].subList(REACH - 1, REACH + 2) }
-        if (nearest.all { it == null }) return Cells.Unseen
-        return Cells.Seen(rows[REACH][REACH], rows.flatten().filterNotNull().max())
+        return out
+    }
+
+    /** What the radar saw around a square, from the [bytes] of [bytesAround] with [bytesReach]. */
+    fun read(bytes: ByteArray, row: Int, column: Int, bytesReach: Int = REACH): Cells {
+        val seen = squares(bytes, bytesReach, row, column, REACH) ?: return Cells.Unreadable
+        val side = 2 * REACH + 1
+        val nearest = (REACH - 1..REACH + 1).flatMap { r -> (REACH - 1..REACH + 1).map { c -> seen[r * side + c] } }
+        if (nearest.all { it.isNaN() }) return Cells.Unseen
+        return Cells.Seen(
+            here = seen[REACH * side + REACH].takeUnless { it.isNaN() }?.toDouble(),
+            near = seen.filterNot { it.isNaN() }.max().toDouble()
+        )
+    }
+
+    /** The image of [reach] kilometres around a place, from the same [bytes]. */
+    fun area(bytes: ByteArray, row: Int, column: Int, reach: Int, lat: Double, lon: Double, at: Instant): RadarArea? {
+        val (x, y) = project(lat, lon)
+        return RadarArea(
+            at = at, size = 2 * reach + 1, rain = squares(bytes, reach, row, column, reach) ?: return null,
+            placeEast = x / 1000, placeNorth = y / 1000,
+            west = (left + (column - reach) * metres) / 1000, north = (top - (row - reach) * metres) / 1000
+        )
     }
 
     companion object {

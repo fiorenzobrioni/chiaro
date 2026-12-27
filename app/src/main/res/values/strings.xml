@@ -254,6 +254,28 @@
     <string name="rain_lane_caption_tomorrow">%1$s, peaking at %2$s tomorrow around %3$s</string>
 
     <!-- The next two hours, a quarter at a time (17 ott 2026): the sentence at the top. -->
+    <!-- The radar's image around the place (27 dic 2026). -->
+    <string name="radar_title">Rain nearby</string>
+    <string name="radar_title_cold">Rain or snow nearby</string>
+    <string name="radar_hint">Radar at %1$s</string>
+    <string name="radar_here_rain">It\'s raining here</string>
+    <string name="radar_here_snow">It\'s snowing here</string>
+    <string name="radar_here_mixed">Rain and snow here</string>
+    <string name="radar_away">%1$d km away, to the %2$s</string>
+    <string name="radar_isolated">Isolated</string>
+    <string name="radar_scattered">Scattered</string>
+    <string name="radar_widespread">Widespread</string>
+    <string name="radar_how_light">%1$s, light</string>
+    <string name="radar_how_moderate">%1$s, moderate in places</string>
+    <string name="radar_how_heavy">%1$s, heavy in places</string>
+    <string name="radar_sentence">%1$s · %2$s</string>
+    <string name="radar_credit">Radar-DPC, Protezione Civile, CC BY-SA 4.0</string>
+    <string name="radar_open">Show the radar image</string>
+    <string name="radar_within">Within %1$d km</string>
+    <string name="radar_ring">%d km</string>
+    <string name="radar_unseen">Not covered</string>
+    <string name="radar_image_desc">Radar image within %1$d km of the place</string>
+    <string name="radar_note">The %1$s image shows where it is raining, not where it will. The finest rain does not show.</string>
     <string name="nowcast_noun_rain_light">Light rain</string>
     <string name="nowcast_noun_rain_moderate">Moderate rain</string>
     <string name="nowcast_noun_rain_heavy">Heavy rain</string>
@@ -734,6 +756,8 @@
     <string name="guide_today_rain_body">Three places answer that: the sentence at the top, the chances hour by hour with their bars, and in the details how many millimetres are expected today and over how many hours.</string>
     <string name="guide_today_radar_title">Is it raining now?</string>
     <string name="guide_today_radar_body">In Italy the Protezione Civile\'s radar answers, with an image about ten minutes old: if it sees rain within a couple of kilometres, the top of Today and the widgets say rain, even when the forecast did not have it. In our test on 24 airports it was right seven times in ten and saw seven rains in ten; it hears a fine drizzle least. Where the radar cannot see, or does not answer, the forecast speaks as before. The foot of Today says the hour of the image, or that the radar is missing.</string>
+    <string name="guide_today_around_title">Rain nearby</string>
+    <string name="guide_today_around_body">When the radar sees rain within 25 km, Today shows a small image of it above the hours, with how far it is and on which side. Tap it to see it whole, within 25 or 75 km: whether it is a shower or a front is seen at a glance. It is the rain of a few minutes ago, not a forecast: what is near does not always arrive.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>
     <string name="guide_today_nowcast_body">In northern Italy (down to Florence and Ancona), Switzerland, Austria, Germany, Slovenia, the Czech Republic and the United States, the forecast is also computed every quarter of an hour. When something is about to fall, a card with a bar per quarter appears above the hours: tap it to read them in words. It is a model, not a radar: a start or an end can move by as much as an hour, and sometimes nothing falls. That is why the sentence at the top says «within the hour» and not the minutes.</string>
     <string name="guide_today_fresh_title">How fresh the numbers are</string>
@@ -799,6 +823,8 @@
     <string name="settings_credit_warnings_note">Dipartimento della Protezione Civile, CC BY 4.0</string>
     <string name="settings_credit_radar">Rain radar</string>
     <string name="settings_credit_radar_note">Radar-DPC, Dipartimento della Protezione Civile, CC BY-SA 4.0</string>
+    <string name="settings_credit_map">Map under the radar</string>
+    <string name="settings_credit_map_note">Borders by the Protezione Civile, towns by GeoNames, both CC BY 4.0</string>
     <string name="settings_credit_us_alerts">Alerts in the United States</string>
     <string name="settings_credit_awareness">Intense weather</string>
     <string name="settings_credit_awareness_note">Aeronautica Militare, via MeteoAlarm</string>

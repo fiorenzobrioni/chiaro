@@ -364,9 +364,10 @@ says why a value is what it is, not which sister has it too.
   minutes old at most, and changes only with a new measurement. It touches the now, on Today **and on the widgets, which read the same look** (`RadarRefresh` is the one road to it:
   a page and a card that disagree is a defect), and nothing else; it never cancels a
   thunderstorm or a freezing rain, keeps an hour of looks in the cache directory, and is **an addition, never a dependency**: anything missing or unknown is no radar.
-  About 15 KB a look, by byte ranges, every five minutes at most with Today open, once a job for the places a card is on, and again when an image that changed a
+  About 15 KB a look for a card, by byte ranges, every five minutes at most with Today open, once a job for the places a card is on, and again when an image that changed a
   card's now grows old. The monthly probe checks the file's shape
-  (`tools/probe_radar.py`).
+  (`tools/probe_radar.py`). **The image around the place** (`RadarView`, DESIGN §8.3d) is drawn only with rain to show and never says «in arrivo»;
+  the page reads 25 km of rows first, 25 to 50 KB, and the whole 75 only with rain in them or on the page, 50 to 135, and `radar_map_it.json` under it is `tools/gen_radar_map.py`'s output, never edited by hand.
 - **The engines are tested, and they are Chiaro's.** They came from the earlier app and have been
   this app's own since 23 set 2026: change them here, with their tests, for what Chiaro
   needs. There is no upstream to keep in step with and no shared core to extract.

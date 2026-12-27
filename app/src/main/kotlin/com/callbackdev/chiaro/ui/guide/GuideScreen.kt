@@ -179,6 +179,10 @@ private fun GuideContent(onOpenSkyGuide: () -> Unit, modifier: Modifier = Modifi
                 stringResource(R.string.guide_today_radar_body)
             )
             Feature(
+                stringResource(R.string.guide_today_around_title),
+                stringResource(R.string.guide_today_around_body)
+            )
+            Feature(
                 stringResource(R.string.guide_today_nowcast_title),
                 stringResource(R.string.guide_today_nowcast_body)
             )

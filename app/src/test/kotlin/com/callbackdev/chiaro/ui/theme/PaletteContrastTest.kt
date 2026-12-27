@@ -295,6 +295,23 @@ class PaletteContrastTest {
         }
     }
 
+    /** The radar's image (27 dic 2026): areas that touch, so each part from the next, and a rim that parts from the ground. */
+    @Test
+    fun `the radar's bands part from each other and their rim from the ground`() {
+        dresses.flatMap { (dress, palette) ->
+            listOf(
+                Triple("$dress light", palette.lightColors, palette.lightScheme.surfaceContainerHigh),
+                Triple("$dress dark", palette.darkColors, palette.darkScheme.surfaceContainerHigh)
+            )
+        }.forEach { (name, colors, ground) ->
+            val bands = com.callbackdev.chiaro.domain.NowcastEngine.Intensity.entries.map {
+                with(com.callbackdev.chiaro.ui.today.RadarColors) { colors.band(it) }
+            }
+            bands.zipWithNext().forEach { (a, b) -> assertAtLeast(1.4, a, b, "$name: two bands side by side") }
+            assertAtLeast(3.0, with(com.callbackdev.chiaro.ui.today.RadarColors) { colors.rim() }, ground, "$name: the rim")
+        }
+    }
+
     @Test
     fun `a printed probability reads at every value, zero included`() {
         // The bug this ramp exists for: the FILL ramp is a fill, and painting a figure

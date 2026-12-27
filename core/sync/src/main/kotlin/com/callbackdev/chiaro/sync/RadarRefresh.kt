@@ -20,11 +20,11 @@ object RadarRefresh {
 
     private val painting = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
-    /** The look at [city]; the cards follow on their own, and the caller does not wait for them. */
-    suspend fun look(context: Context, city: City, now: Instant = Instant.now()): RadarLook? {
+    /** The page's look at [city], with the image around it; the cards follow on their own, and the caller does not wait for them. */
+    suspend fun look(context: Context, city: City, now: Instant = Instant.now(), rainExpected: Boolean = false): RadarLook? {
         val source = ServiceLocator.radarSource(context)
         val before = RadarNow.wet(source.last(city), now)
-        val look = source.at(city, now)
+        val look = source.at(city, now, withArea = true, rainExpected = rainExpected)
         val widgets = SyncDependencies.widgets
         if (RadarNow.wet(look, now) != before && widgets != null) {
             painting.launch { if (widgets.hasWidgets()) widgets.repaintAll() }

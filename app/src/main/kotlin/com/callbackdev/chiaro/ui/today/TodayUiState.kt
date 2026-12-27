@@ -110,6 +110,8 @@ sealed interface TodayUiState {
         /** Why the rain of now is the forecast's in a place of the radar's (27 dic 2026); null where
          * the radar spoke, where there is none, and before the first look. */
         val radarAbsence: com.callbackdev.chiaro.domain.RadarAbsence? = null,
+        /** The radar's image around the place, when it has rain to show (27 dic 2026, [RadarView.of]). */
+        val radarView: RadarView? = null,
         /**
          * The next two hours a quarter at a time (17 ott 2026), only when something falls in
          * them: the section is not drawn for a dry window, and is never drawn where the app
@@ -129,7 +131,10 @@ sealed interface TodayUiState {
          * day's range's place (7 dic 2026, [Tonight]); null while the hero says the day's.
          */
         val tonight: Tonight.Range? = null
-    ) : TodayUiState
+    ) : TodayUiState {
+        /** Rain now or in the next two hours (27 dic 2026): the radar's image is then worth its whole width. */
+        val speaksOfRain: Boolean get() = speaksOfRain(nowcast, report)
+    }
 }
 
 /** Why the last refresh failed, said in words at render time. */
@@ -449,6 +454,14 @@ object TodayStateBuilder {
             awareness = awareness,
             usAlerts = usAlerts,
             radarAbsence = com.callbackdev.chiaro.domain.RadarNow.absence(radar, now),
+            radarView = (radar as? com.callbackdev.chiaro.domain.RadarLook.Seen)
+                ?.takeIf { trimmed.current.radar != null }
+                ?.let {
+                    RadarView.of(
+                        it.area,
+                        expected = speaksOfRain(nowcast, trimmed)
+                    )
+                },
             nowcast = nowcast?.takeIf { it.wet },
             tonight = tonight
         )
@@ -944,3 +957,7 @@ object TodayStateBuilder {
         )
     }
 }
+
+/** The page has rain in it: falling now, or in the quarters ahead. */
+private fun speaksOfRain(nowcast: NowcastEngine.Reading?, report: WeatherReport): Boolean =
+    nowcast?.wet == true || com.callbackdev.chiaro.domain.WmoCode.isPrecipitation(report.current.condition.wmoCode)
