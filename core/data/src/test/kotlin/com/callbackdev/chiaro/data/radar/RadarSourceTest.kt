@@ -51,11 +51,12 @@ class RadarSourceTest {
                         (body ?: """{"total":1,"lastProducts":[{"productType":"SRI","time":${stamp.toEpochMilli()},"period":"PT5M"}]}""").toByteArray()
                     "downloadProduct" in request.url.encodedPath -> 200 to """{"url":"https://images.test/sri.tif?signed=1"}""".toByteArray()
                     range == "bytes=0-7" -> partial to byteArrayOf(0x49, 0x49, 0x2A, 0, 0x44, 0x1D, 0x07, 0)
-                    range == "bytes=466244-" -> partial to directory
+                    range == "bytes=466244-" || range == "bytes=-11814" -> partial to directory
                     range == "bytes=219662-221286" -> partial to rows
                     else -> 404 to ByteArray(0)
                 }
                 Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(code).message("-")
+                    .apply { if (range == "bytes=-11814") header("Content-Range", "bytes 466244-478057/478058") }
                     .body(bytes.toResponseBody()).build()
             }
         ).build()
@@ -129,8 +130,10 @@ class RadarSourceTest {
         assertTrue(directory.size + rows.size < 15_000)
         assertNotNull(at(city, now.plus(Duration.ofMinutes(4))))
         assertEquals(5, asked.size)
+        // The second look knows how long a directory is, and asks for the file's end with no header first.
         at(city, now.plus(Duration.ofMinutes(5)))
-        assertEquals(10, asked.size)
+        assertEquals(9, asked.size)
+        assertEquals("/sri.tif bytes=-11814", asked[7])
     }
 
     @Test
