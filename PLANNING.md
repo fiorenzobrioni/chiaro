@@ -1964,3 +1964,29 @@ giornata di caldo» della 14.6 (archivio 08).
   scriverla (`--heat`): 15,2 notifiche per estate, Roma 23, Milano 17, l'83% delle serie a rischio.
 - L'impronta porta «:38» quando ha suonato a quel livello; quelle già scritte sul telefono si leggono come prima.
 - La frase di Oggi, le card e i riassunti dicono il caldo ogni giorno, come prima.
+
+## Il radar: R1, la misura (committente, 27 dic 2026)
+
+**La richiesta.** «Procedi con la misura del radar»: il punto 5 della review delle regole, l'R1 scritto il 22 nov 2026 (archivio 17,
+«Il radar: valutato, da decidere»). La voce era sparita da «Da decidere» senza una decisione.
+
+**Cambia la strada, in meglio.** R1 chiedeva settimane di raccolta da LibreWXR, da concordare con chi lo tiene. Esiste ora un archivio
+pubblico del mosaico della Protezione Civile, **IT-DPC-SRI** (Franch et al., feb 2026; 2010–2025, 1 km, ogni 5 minuti, CC BY-SA 4.0):
+sei mesi già passati, nessuno da disturbare. `tools/measure_radar.py`, workflow `Measure radar`, ~8 800 immagini e ~320 chiamate a Open-Meteo.
+
+**Le condizioni vere**: l'immagine è di 10 o 20 minuti prima, come sul telefono. 24 aeroporti italiani, giugno–agosto e
+ottobre–dicembre 2025. La verità è il METAR: cade qualcosa alla stazione, adesso. L'app è il suo hero: il quarto d'ora dove
+`best_match` lo calcola, l'ora dove è tagliata in quattro, bagnato da 0,1 mm/h a ≥ 20%.
+
+### Il criterio, scritto prima dei numeri
+
+Si sceglie su giugno, luglio, ottobre e novembre; si controlla su **agosto e dicembre**. Le regole: il radar da solo, il radar o l'app, il
+radar dove vede e l'app altrove; con 0,1, 0,2, 0,5 e 1 mm/h, sul pixel, su 3 e su 5 km. Vince il CSI più alto nei mesi di scelta.
+**R2 («Piove adesso» dal radar) si propone solo se**, nei mesi di controllo:
+
+- (a) il CSI sale di almeno **0,10** sull'hero di oggi;
+- (b) né la pianura padana né il resto d'Italia scendono, e nessuna delle due stagioni;
+- (c) quando dice pioggia ha ragione almeno quanto l'app, con tre punti di tolleranza.
+
+Si stampano senza decidere: quanto spesso il radar non vede il luogo; la pioviggine che non sente; e la stessa immagine letta come
+previsione a 30 e 60 minuti contro i quarti dell'app, che è la domanda di R3.
