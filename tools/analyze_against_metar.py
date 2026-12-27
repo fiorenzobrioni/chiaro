@@ -4137,10 +4137,12 @@ GALE_KPH = 70.0  # AlertEngine.WIND_GUST_KPH
 GALE_PAIRS = (("LSZH", "KLO"), ("LSGG", "GVE"))  # an airport's METAR beside its MeteoSwiss station
 
 
-def gales_report(path):
+def gales_report(path, k=None):
     """The gusts of «Maltempo» against the ones seen (PLANNING, «Le raffiche e il caldo: la misura»):
     per day of the place, the archive's strongest gust against the strongest reported. MeteoSwiss
-    gives the hour's true maximum; a METAR the ten minutes before it, so its bar is the gale's times k."""
+    gives the hour's true maximum; a METAR the ten minutes before it, so its bar is the gale's times k.
+    [k] by hand is how the answer is tried for: the median below picks its days on the true gust, which
+    lowers it (0.81, against 0.83 to 0.89 with the days picked on both), and the best bar turns on it."""
     import statistics
     import zoneinfo
     with gzip.open(path, "rt", encoding="utf-8") as f:
@@ -4178,7 +4180,7 @@ def gales_report(path):
                 pair = [seen / true[d] for d, _, _, seen, _ in days_of(stations[airport], which) if true.get(d, 0) >= 50]
                 print(f"{airport} / {station}, periodo {which + 1}: {len(pair)} giorni da 50 km/h, METAR / vero {statistics.median(pair):.2f}")
                 ratios += pair
-    k = statistics.median(ratios)
+    k = k or statistics.median(ratios)
     print(f"k = {k:.3f} su {len(ratios)} giorni: una burrasca nel METAR da {GALE_KPH * k:.0f} km/h\n")
 
     rows = []
@@ -4305,7 +4307,7 @@ REPORTS = {
 
 def main(paths):
     if paths and paths[0] == "--gales":
-        gales_report(paths[1])
+        gales_report(paths[1], float(paths[2]) if len(paths) > 2 else None)
         return
     report = REPORTS.get(paths[0]) if paths else None
     if report is not None:

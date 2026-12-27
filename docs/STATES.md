@@ -600,7 +600,7 @@ How the screens say it is §7's.
   nebbia», never «nebbia gelata», which would make the frost a possibility.
 
   **Not under the bar's rule**: the hours of the strip and their icons, which draw the model's hour (a fog
-  there is right 41% of the time); the gale, whose gusts were never set against the airports'; the next rain
+  there is right 41% of the time); the gale, a fact by its measure (§11, «The gales»); the next rain
   named five days out or more in the Po valley, where a day of rain is right 51–59% of the time (62% and more
   over all 26 airports).
 - **The day's possible storm is said, never drawn** (Fase 17.5, 19 Nov 2026; §6): «Possibile
@@ -1446,6 +1446,35 @@ On the 1 507 days with a wet hour it said 83% and says 92%, and 91% saw rain.
   something falls, not of a wet day. On today's row from 21:00 on it says a little too much (88% for 83% seen).
 - **More skies wear a high number**: of the 4 770 days, the ones whose hours do not earn a wet icon and whose
   chance is a half or more go from 300 to 424, and as many as before of them saw rain (67%).
+
+**The gales** (27 Dec 2026, the committente; `analyze_against_metar.py --gales`,
+`tools/measure_gales_heat.py`). «Maltempo»'s gust, 70 km/h, had a source (MeteoSwiss' table) and no check.
+Per day of the place, the strongest gust `best_match` said against the strongest seen, at 41 airports and 14
+MeteoSwiss stations, October 2025 to April 2026 and June to 24 December 2026, 22 907 days. A METAR reports
+the ten minutes before it, so its gale is 70 km/h times *k*, the METAR's share of the true maximum where an
+airport has both (Zürich, Geneva): 0.81 as the criterion had it, 0.83 to 0.89 with the days picked fairly.
+
+| Days said at 70 km/h | Said | Seen, k 0.81 / 0.88 / 1 | Of the gales seen, k 0.81 / 0.88 |
+|---|---:|---:|---:|
+| All | 452 | **82 / 73 / 58%** | 32 / 42% |
+| Italy | 156 | 69 / 60 / 39% | 31 / 43% |
+| Rest of Europe | 237 | 95 / 85 / 69% | 33 / 45% |
+| Switzerland (true maximum, no k) | 59 | 63% | 30% |
+| Said the day before, all | 512 | 77 / 68 / 50% | |
+
+- **The gale stays a fact**, today and for tomorrow, and «fino a» keeps its number: the gust seen is 1.09 or 1.01
+  times the one said (median, k 0.81 or 0.88), inside the 15% set beforehand.
+- **The bar stays 70.** With k at 0.81 a bar of 60 passed the criterion (CSI 0.34 → 0.50 and 0.24 → 0.36); with
+  0.88 it loses in Italy, with 0.95 the best is 70, and in Switzerland, where the truth needs no k, it gains nothing
+  in the first period and 0.03 in the second. It would ring two and a half times as often (1 125 days for 452) for
+  days that had a gale one time in two at best. A change that hangs on a correction is not made.
+- **What it misses is the limit**: two gales in three, or more than one in two, come unsaid. In the Po valley it is
+  weak both ways, on few days: 27 said, 10 seen (k 0.81), mostly a summer storm's gust on one point.
+
+**The heat has no verdict yet**: its truth, the Ministry of Health's bulletin levels, is not in the archives. What
+they say is how often it rings, a feels-like of 35 °C for two hours, on 27 cities and three summers (25 May to 20
+September): **29% of the days**, Rome 49% (57, 40 and 76 days a summer), Milan 31%, Bari 16%; 85% of those
+days are in spells of three or more.
 
 **The sentences after the review** (26 Dec 2026, the committente). The app's own engine on the same
 archives read at 07:20, 13:20 and 18:20 with a week ahead of them (4 216 days, 12 648 readings, the day's own

@@ -961,6 +961,9 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   qualcosa che cercava; con TalkBack, un capitolo si apre e si chiude.
 - [x] **I minori della review, in seconda passata** («La review delle icone e delle frasi», 26 dic 2026). Fatti lo stesso
   giorno («I minori della review»).
+- [ ] **Il caldo contro i bollettini del Ministero** (in coda al registro, «Le raffiche e il caldo: la misura», 27 dic 2026): la previsione
+  di 27 città e tre estati c'è (`heat-cities.json.gz`), mancano i livelli. Il criterio è scritto. Prima dell'estate 2027.
+- [ ] **La notifica del caldo, ogni giorno di una serie o all'inizio** (stessa sezione): a Roma suona un giorno su due. Da decidere.
 - [ ] **I pollini dei prossimi giorni, dal vivo** (in coda al registro, «La nebbia è una possibilità, e i pollini dei prossimi giorni»,
   27 dic 2026): da febbraio, con l'ontano, la riga nei giorni aperti e d'accordo con il riquadro di oggi.
 - [ ] **«Possibile nebbia» sul telefono** (stessa sezione): l'hero, il giorno aperto e le card, dove la frase è più lunga.
@@ -1910,3 +1913,22 @@ stessa al secondo giorno di fila; la stessa con una notte che non scende sotto 2
 Si sceglie sul 2024 e il 2025 e si controlla sul 2026. Entra se il CSI sale di almeno 0,05 e nessuna fetta (nord, centro, sud e
 isole) lo perde di più di 0,05. **I bollettini mancano ancora**: il sito del Ministero respinge gli accessi automatici, e
 l'archivio in CSV di onData sta in un repository che la sessione non può leggere. Senza, la regola del caldo non si tocca.
+
+### L'esito: le raffiche restano come sono, il caldo aspetta
+
+Dati interi: 55 stazioni, 22 907 giorni, 27 città (STATES §11, «The gales»).
+
+- (a) **La burrasca resta un fatto**: dei giorni detti è vista l'82% (k 0,81), il 77% detta il giorno prima.
+- (b) **La soglia resta 70, e qui il criterio passava**: con il k scritto prima, 0,81, i 60 km/h alzavano il CSI in tutti e due i
+  periodi senza abbassarlo in nessuna fetta. Non li metto, e il motivo è un difetto del mio criterio: k sceglieva i giorni sulla stazione vera, che
+  lo abbassa. Scelti sui due, è 0,83–0,89; a 0,88 i 60 perdono in Italia, a 0,95 vince 70, e in Svizzera, dove k non serve, il
+  guadagno è zero e 0,03. Suonerebbe due volte e mezzo tanto. Per riaprirla serve il massimo orario vero in Italia.
+- (c) **«Fino a» tiene il suo numero**: visto su detto 1,09, e 1,01 con k 0,88.
+- **Il limite vero è il contrario di quello che si temeva**: non i falsi allarmi ma i silenzi, fra una burrasca su due e due su tre.
+  In pianura padana è debole da tutte e due le parti: 27 giorni detti, 10 visti.
+
+**Il caldo suona spesso**: il 29% dei giorni d'estate nelle 27 città, a Roma il 49% (57, 40 e 76 giorni nelle tre estati), a Milano
+il 31%; l'85% sta in serie di tre giorni o più, e ogni giorno ha la sua notifica. Se abbia ragione lo dicono solo i bollettini,
+quindi **la regola non si tocca**; se debba suonare ogni giorno di una serie è una scelta di prodotto, da decidere.
+
+**Niente cambia nell'app**: 9.1 chiamate a fetch, nessuna notifica diversa.

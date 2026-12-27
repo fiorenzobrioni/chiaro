@@ -132,7 +132,9 @@ object AlertEngine {
      * not a silence. DWD's «Sturmböen» (its orange, Bft 8–9) start at 65 km/h: the Swiss
      * 70 is the stricter of the two national bars, chosen so that a reader at the sea
      * (Palermo, Cagliari: 36 and 13 hours over 70 in January 2026) is not told every
-     * windy day. Measured on the winter the fog was measured on (`PLANNING.md`, «14.7»).
+     * windy day. Measured on the winter the fog was measured on (`PLANNING.md`, «14.7»), and
+     * against the gusts seen on 27 dic 2026 (`docs/STATES.md` §11, «The gales»): a day said has
+     * its gale eight times in ten, and two gales in three come unsaid; 60 did not hold.
      *
      * The bar is read off [com.callbackdev.chiaro.domain.model.Location.elevationM], the
      * provider's own figure; a place with no elevation takes the lowland bar, never a
