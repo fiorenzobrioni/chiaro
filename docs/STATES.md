@@ -1756,6 +1756,18 @@ the autumn.
   false «brina» of the plain comes from the forecast cover and wind, not from the air's moisture.
   The rule stays as it is.
 
+### Raining now: the radar against the hero (27 Dec 2026)
+
+Not in the app: a measurement that passed and waits for a live source. The Protezione Civile's radar
+mosaic (IT-DPC-SRI, 1 km, an image 10 or 20 minutes old as on a phone) against the hero's own «it is
+raining», at 24 Italian airports, 196 235 METARs of June–August and October–December 2025. The rule (the
+strongest rain within 5 km from 0.5 mm/h, the app where the radar does not see) was chosen on four months and
+checked on August and December: CSI **0.55 against 0.40**, right 70% against 59%, 72% of the rains seen
+against 55%. In August the hero sees 35% of the rains under way, the radar 83%. It does not help in the Po
+valley's December (0.52 against 0.56), whose drizzle it hears about one time in four. Read as a forecast the same image
+is ahead at 30 minutes (0.50 against 0.40) and level at 60 (0.42). `tools/measure_radar.py`,
+`analyze_against_metar.py --radar`; `PLANNING.md`, «Il radar: R1, il risultato».
+
 ## 12. The witnesses
 
 Since 26 Oct 2026 the app asks Open-Meteo, beside the forecast, for the same hours from
