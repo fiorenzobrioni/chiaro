@@ -4133,6 +4133,103 @@ def day_chance_report(data):
               f"prima, {sum(r[3] for r in lifted) / len(lifted):.0f}% dopo; visto {sum(r[5] >= 1 for r in lifted) / len(lifted):.0%}\n")
 
 
+GALE_KPH = 70.0  # AlertEngine.WIND_GUST_KPH
+GALE_PAIRS = (("LSZH", "KLO"), ("LSGG", "GVE"))  # an airport's METAR beside its MeteoSwiss station
+
+
+def gales_report(path):
+    """The gusts of «Maltempo» against the ones seen (PLANNING, «Le raffiche e il caldo: la misura»):
+    per day of the place, the archive's strongest gust against the strongest reported. MeteoSwiss
+    gives the hour's true maximum; a METAR the ten minutes before it, so its bar is the gale's times k."""
+    import statistics
+    import zoneinfo
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+
+    def days_of(st, which):
+        """(day, said, said the day before, seen, storm code in the day) of one period."""
+        part = st["periods"][which]
+        zone = zoneinfo.ZoneInfo("Europe/Zurich") if st["source"] == "meteoswiss" else zone_of(st["id"])
+        first = dt.datetime.fromisoformat(part["start"]).replace(tzinfo=dt.timezone.utc)
+        seen, days = part["seen"], collections.defaultdict(list)
+        for i in range(len(part["gust"]) - 1):
+            days[(first + dt.timedelta(hours=i)).astimezone(zone).date()].append(i)
+        for day, hours in sorted(days.items()):
+            if len(hours) < 23:
+                continue
+            if st["source"] == "meteoswiss":
+                told = [seen["gust"][i] for i in hours if seen["gust"][i] is not None]
+            else:
+                told = [max(seen["gust"][i] or 0.0, seen["wind"][i] or 0.0) for i in hours if seen["reports"][i]]
+            # The provider's gust is the hour's before its label, the rows' «next slot».
+            said = [part["gust"][i + 1] for i in hours]
+            before = [part["gust_day_before"][i + 1] for i in hours]
+            if len(told) < 18 or any(v is None for v in said):
+                continue
+            storm = any(part["code"][i + 1] in (95, 96, 99) for i in hours)
+            yield day, max(said), max(before) if None not in before else None, max(told), storm
+
+    stations = {st["id"]: st for st in data["stations"]}
+    ratios = []
+    for airport, station in GALE_PAIRS:
+        if airport in stations and station in stations:
+            for which in (0, 1):
+                true = {d: seen for d, _, _, seen, _ in days_of(stations[station], which)}
+                pair = [seen / true[d] for d, _, _, seen, _ in days_of(stations[airport], which) if true.get(d, 0) >= 50]
+                print(f"{airport} / {station}, periodo {which + 1}: {len(pair)} giorni da 50 km/h, METAR / vero {statistics.median(pair):.2f}")
+                ratios += pair
+    k = statistics.median(ratios)
+    print(f"k = {k:.3f} su {len(ratios)} giorni: una burrasca nel METAR da {GALE_KPH * k:.0f} km/h\n")
+
+    rows = []
+    for st in data["stations"]:
+        group = "Svizzera" if st["source"] == "meteoswiss" else "Italia" if st["id"].startswith("LI") else "resto d'Europa"
+        for which in (0, 1):
+            for day, said, before, seen, storm in days_of(st, which):
+                rows.append((which, group, st["id"], said, before, seen if group == "Svizzera" else seen / k, storm))
+
+    def score(rs, bar, k_said=3):
+        told = [r for r in rs if r[k_said] is not None]
+        hit = sum(r[k_said] >= bar and r[5] >= GALE_KPH for r in told)
+        said = sum(r[k_said] >= bar for r in told)
+        real = sum(r[5] >= GALE_KPH for r in told)
+        return said, hit, real, hit / max(1, said + real - hit)
+
+    slices = [("tutti", lambda r: True)] + [(g, lambda r, g=g: r[1] == g) for g in ("Italia", "resto d'Europa", "Svizzera")]
+    print("| periodo | fetta | giorni | detti a 70 | visti | presi | CSI | un giorno prima: detti, visti |")
+    print("|---|---|---:|---:|---:|---:|---:|---:|")
+    for which in (0, 1, None):
+        for name, of in slices:
+            rs = [r for r in rows if of(r) and which in (r[0], None)]
+            said, hit, real, csi = score(rs, GALE_KPH)
+            s2, h2, _, _ = score(rs, GALE_KPH, 4)
+            print(f"| {'tutto' if which is None else which + 1} | {name} | {len(rs)} | {said} | {hit / max(1, said):.0%} | "
+                  f"{hit / max(1, real):.0%} di {real} | {csi:.2f} | {s2}, {h2 / max(1, s2):.0%} |")
+    print("\nIl CSI per soglia detta, periodo 1 / periodo 2 (la verita' resta 70)\n")
+    bars = (55, 60, 65, 70, 75, 80, 85, 90, 100)
+    print("| fetta | " + " | ".join(map(str, bars)) + " |\n|---|" + "---:|" * len(bars))
+    for name, of in slices:
+        print(f"| {name} | " + " | ".join(
+            " / ".join(f"{score([r for r in rows if of(r) and r[0] == w], b)[3]:.2f}" for w in (0, 1)) for b in bars) + " |")
+    print("\nQuanto e' giusto un giorno detto, per la raffica detta, e il numero (vista su detta, mediana e quartili)\n")
+    for name, of in slices:
+        for lo, hi in ((60, 70), (70, 80), (80, 90), (90, 110), (110, 300)):
+            rs = [r for r in rows if of(r) and lo <= r[3] < hi]
+            if len(rs) >= 8:
+                q = statistics.quantiles([r[5] / r[3] for r in rs], n=4)
+                print(f"  {name:<16}{lo}-{hi}: {len(rs):>4} giorni, vista da 70 {sum(r[5] >= 70 for r in rs) / len(rs):.0%}, "
+                      f"da 62 {sum(r[5] >= 62 for r in rs) / len(rs):.0%}, numero {q[1]:.2f} ({q[0]:.2f}-{q[2]:.2f})")
+        rs = [r for r in rows if of(r) and r[3] >= GALE_KPH]
+        if rs:
+            print(f"  {name:<16}tutti i detti: numero {statistics.median(r[5] / r[3] for r in rs):.2f}")
+    print("\nPer stazione, i detti a 70: detti, visti, veri\n")
+    for ident in stations:
+        said, hit, real, csi = score([r for r in rows if r[2] == ident], GALE_KPH)
+        if said or real:
+            print(f"  {ident:<5}{stations[ident]['name'][:26]:<27}{said:>4}{hit:>4}{real:>4}")
+    print()
+
+
 FOG_AHEAD_READS = (7, 13, 18, 21)
 
 
@@ -4207,6 +4304,9 @@ REPORTS = {
 
 
 def main(paths):
+    if paths and paths[0] == "--gales":
+        gales_report(paths[1])
+        return
     report = REPORTS.get(paths[0]) if paths else None
     if report is not None:
         data = {"stations": []}
