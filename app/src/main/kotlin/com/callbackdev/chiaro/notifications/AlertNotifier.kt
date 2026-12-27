@@ -89,6 +89,7 @@ object AlertNotifier {
         units: UnitSettings,
         warnings: PlaceWarnings? = null,
         awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null,
+        usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert> = emptyList(),
         now: java.time.Instant = java.time.Instant.now()
     ): Boolean {
         val manager = NotificationManagerCompat.from(context)
@@ -100,7 +101,7 @@ object AlertNotifier {
             return false
         }
 
-        val day = daySentence(context, alert, report, units, warnings, awareness)
+        val day = daySentence(context, alert, report, units, warnings, awareness, usAlerts)
         val facts = body(context, alert, report, units)
         val headline = day?.collapsed ?: facts
         val title = context.getString(titleRes(alert), alert.cityLabel)
@@ -215,7 +216,8 @@ object AlertNotifier {
         report: WeatherReport,
         units: UnitSettings,
         warnings: PlaceWarnings?,
-        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness?
+        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness?,
+        usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert>
     ): DaySentence? {
         if (alert.kind != AlertKind.DAILY_SUMMARY && alert.kind != AlertKind.EVENING_SUMMARY) return null
         val now = report.location.localTime
@@ -225,7 +227,7 @@ object AlertNotifier {
         val timeFmt = clockFormat(context)
         fun say(headline: Headline, brief: Boolean = false, numbers: Boolean = true): String? =
             HeadlineText.of(context, headline, timeFmt, units, brief, numbers)?.let(::sentence)
-        val ladder = HeadlineEngine.headline(read, now, warnings, awareness = awareness)
+        val ladder = HeadlineEngine.headline(read, now, warnings, awareness = awareness, usAlerts = usAlerts)
         val forms: List<String> = if (ladder != null) {
             // The brief form names its number since 13 dic 2026, «Gelo stanotte, minima −1°.»: the
             // one without it, «Gelo stanotte.», is the narrow line's last word.
@@ -234,7 +236,9 @@ object AlertNotifier {
             // The morning's turn (9 dic 2026) is read off today's row, as the hero reads it, and
             // says the sky's word for now first: the shade has no hero above its line.
             val todayRow = TodayStateBuilder.todaySentence(read, report.zone(), now)
-            val calm = HeadlineEngine.calm(read, now, todayRow = todayRow, warnings = warnings, awareness = awareness)
+            val calm = HeadlineEngine.calm(
+                read, now, todayRow = todayRow, warnings = warnings, awareness = awareness, usAlerts = usAlerts
+            )
                 ?.sayingNow(read.current.condition.wmoCode) ?: return null
             listOfNotNull(
                 say(calm),

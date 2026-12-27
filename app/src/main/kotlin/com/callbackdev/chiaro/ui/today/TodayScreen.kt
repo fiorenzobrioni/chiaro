@@ -89,8 +89,11 @@ import com.callbackdev.chiaro.ui.sky.LookTarget
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.theme.SkyPalette
 import com.callbackdev.chiaro.ui.theme.reducedMotion
+import com.callbackdev.chiaro.domain.RadarAbsence
 import com.callbackdev.chiaro.ui.warnings.AwarenessBanner
 import com.callbackdev.chiaro.ui.warnings.AwarenessSheet
+import com.callbackdev.chiaro.ui.warnings.UsAlertBanner
+import com.callbackdev.chiaro.ui.warnings.UsAlertSheet
 import com.callbackdev.chiaro.ui.warnings.WarningBanner
 import com.callbackdev.chiaro.ui.warnings.WarningSheet
 import java.time.LocalDateTime
@@ -597,6 +600,19 @@ internal fun ContentState(
         }
     }
 
+    // The National Weather Service's (27 dic 2026), hoisted for the same reason.
+    var usAlertSheetOpen by rememberSaveable { mutableStateOf(false) }
+    if (usAlertSheetOpen && content.usAlerts.isNotEmpty()) {
+        UsAlertSheet(
+            place = content.city.name,
+            alerts = content.usAlerts,
+            checkedAt = content.usCheckedAt,
+            now = content.now.atZone(content.zone).toInstant(),
+            zone = content.zone,
+            timeFmt = timeFmt,
+            onDismiss = { usAlertSheetOpen = false }
+        )
+    }
     // The awareness' sheet (Fase 20), hoisted for the same reason.
     var awarenessSheetOpen by rememberSaveable { mutableStateOf(false) }
     content.awareness?.let { awareness ->
@@ -643,6 +659,21 @@ internal fun ContentState(
             locale = locale,
             currentCode = content.report.current.condition.wmoCode,
             onDismiss = { nextRainOpen = false }
+        )
+    }
+
+    // The radar's page (27 dic 2026), hoisted like the quarters', and closed for good when its rain has gone.
+    var radarOpen by rememberSaveable { mutableStateOf(false) }
+    val radarView = content.radarView
+    LaunchedEffect(radarView == null) { if (radarView == null) radarOpen = false }
+    if (radarOpen && radarView != null) {
+        RadarSheet(
+            view = radarView,
+            title = stringResource(radarTitleRes(content.report.current.tempC)),
+            heroCode = content.report.current.condition.wmoCode,
+            zone = content.zone,
+            timeFmt = timeFmt,
+            onDismiss = { radarOpen = false }
         )
     }
 
@@ -700,7 +731,7 @@ internal fun ContentState(
         // pushed down by nothing. With a chip, a banner or the guide card in between, it
         // keeps a section's air to stand apart from them.
         val opensThePaper = content.error == null && !content.isStale &&
-            content.warnings == null && content.awareness == null && guideCardVisible != true
+            content.warnings == null && content.awareness == null && content.usAlerts.isEmpty() && guideCardVisible != true
         val firstTitleTop = if (opensThePaper) ItemGap else SectionGap
         val restOfDay: @Composable () -> Unit = {
             RestOfDay(content, timeFmt, units, onOpenRainbow = { rainbowItem = it }) { item, job ->
@@ -748,7 +779,23 @@ internal fun ContentState(
                 )
             }
         }
-        val hoursTitleTop = if (nowcast != null) SectionGap else firstTitleTop
+        // Where it rains now (27 dic 2026), after when it will: the quarters answer the first question of who
+        // sees rain, and the image the second. With no quarters it is the first section of the paper.
+        val radarTitle: @Composable () -> Unit = {
+            radarView?.let {
+                SectionTitle(
+                    stringResource(radarTitleRes(content.report.current.tempC)),
+                    top = if (nowcast != null) SectionGap else firstTitleTop,
+                    hint = stringResource(
+                        R.string.radar_hint, LocalDateTime.ofInstant(it.area.at, content.zone).format(timeFmt)
+                    )
+                )
+            }
+        }
+        val radarCard: @Composable () -> Unit = {
+            radarView?.let { RadarCard(it, content.report.current.condition.wmoCode, onOpen = { radarOpen = true }) }
+        }
+        val hoursTitleTop = if (nowcast != null || radarView != null) SectionGap else firstTitleTop
         // The system's navigation bar under the last line, only where the page reaches the
         // window's foot ([LocalPageFoot], 24 nov 2026): over the shell's bottom bar the list counted
         // it again, and on a phone the page ended on a blank band as tall as the system's bar.
@@ -813,6 +860,21 @@ internal fun ContentState(
                     }
                 }
             }
+            // The National Weather Service's alerts, in the same place: a place has one of the two.
+            if (content.usAlerts.isNotEmpty()) {
+                item {
+                    Box(paper) {
+                        UsAlertBanner(
+                            alerts = content.usAlerts,
+                            now = content.now.atZone(content.zone).toInstant(),
+                            zone = content.zone,
+                            timeFmt = timeFmt,
+                            onOpen = { usAlertSheetOpen = true },
+                            modifier = Modifier.padding(start = 16.dp, top = ItemGap, end = 16.dp)
+                        )
+                    }
+                }
+            }
             // The Aeronautica Militare's awareness for the region (Fase 20, DESIGN §8.13b):
             // under the Protezione Civile's banner, which is the official voice and leads.
             content.awareness?.let { awareness ->
@@ -848,6 +910,8 @@ internal fun ContentState(
                         Column(Modifier.weight(1f)) {
                             nextRainTitle()
                             nextRainCard()
+                            radarTitle()
+                            radarCard()
                             SectionTitle(stringResource(R.string.section_next_hours), top = hoursTitleTop)
                             NextHours(content, units, is24h, timeFmt, locale)
                             if (content.timeline.isNotEmpty()) {
@@ -877,6 +941,10 @@ internal fun ContentState(
             if (nowcast != null) {
                 item { Box(paper) { nextRainTitle() } }
                 item { Box(paper) { nextRainCard() } }
+            }
+            if (radarView != null) {
+                item { Box(paper) { radarTitle() } }
+                item { Box(paper) { radarCard() } }
             }
             item {
                 Box(paper) { SectionTitle(stringResource(R.string.section_next_hours), top = hoursTitleTop) }
@@ -977,6 +1045,19 @@ internal fun ContentState(
  */
 @Composable
 internal fun DataFooter(content: TodayUiState.Content, timeFmt: DateTimeFormatter) {
+    // The radar's line, where there is one (27 dic 2026): whose it is and of when, in the register of the line
+    // over it, or that it is missing and why. Its license is with the others, in Settings (the committente).
+    val radar = content.report.current.radar?.let {
+        stringResource(R.string.today_radar_source, LocalDateTime.ofInstant(it.at, content.zone).format(timeFmt))
+    } ?: content.radarAbsence?.let {
+        stringResource(
+            when (it) {
+                RadarAbsence.UNAVAILABLE -> R.string.today_radar_unavailable
+                RadarAbsence.BLIND -> R.string.today_radar_blind
+                RadarAbsence.PAUSED -> R.string.today_radar_paused
+            }
+        )
+    }
     val locale = currentLocale()
     val updated = stringResource(
         R.string.today_updated_at,
@@ -990,10 +1071,13 @@ internal fun DataFooter(content: TodayUiState.Content, timeFmt: DateTimeFormatte
     // several models the line is 360-400dp at 12sp, past a phone's 328-380, and the paragraph's
     // own wrap left «modelli» or «più modelli» alone under it. When the line does not fit, the
     // time stands on its own and the source under it, with a capital as a line's first word.
+    val stacked = "$updated\n${source.replaceFirstChar { it.titlecase(locale) }}"
     FittingText(
-        candidates = listOf(
-            "$updated · $source",
-            "$updated\n${source.replaceFirstChar { it.titlecase(locale) }}"
+        // The radar is one line more of the same paragraph, never a second one under it.
+        candidates = listOfNotNull(
+            "$updated · $source".takeIf { radar == null },
+            radar?.let { "$updated · $source\n$it" },
+            radar?.let { "$stacked\n$it" } ?: stacked
         ),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

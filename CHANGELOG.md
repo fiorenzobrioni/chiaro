@@ -85,8 +85,31 @@ sections are a normal size and live here alone.
 - **A day of the week tells its night first.** The rain of the small hours was said after the evening, with
   the morning's frost, and read as the night after.
 
+### New
+
+- **Is it raining now? In Italy the radar answers.** The top of Today reads the Protezione Civile's radar, an image about
+  ten minutes old: a rain the forecast missed is said, and one that is not there is not. On 24 airports it saw 72% of the
+  rains against 55% before. The widgets say the same. Where the radar cannot see or does not answer, the forecast speaks as it did, and
+  the foot of the page says so.
+- **Rain nearby, seen by the radar.** When it rains within 25 km of a place in Italy, or within 75 with rain expected in the next two hours, Today shows the radar's image with how
+  far it is and on which side. A tap opens it whole, within 25 or 75 km, with borders and towns.
+- **Official warnings in the United States.** For a place there Chiaro shows the National Weather Service's
+  alerts, on Today, on Alerts, in the day's sentence and as a notification: advisory, watch or warning, each
+  with its own hours and the service's own text. It looks about once an hour, so keep the phone's emergency
+  alerts on for tornadoes and flash floods.
+- **The pollen of the days ahead.** An open day of the week says how much and which, «High pollen: grass and
+  trees», from moderate up: today and the two or three days after it, for places in Europe.
+
 ### Changed
 
+- **Lighter updates.** The models that confirm the fog and the sky are asked every three hours instead of at every
+  update, and when they do not answer the last ones stand in. A fifth less traffic for the free service Chiaro relies on.
+- **A heat that lasts no longer rings every day.** The notification comes when it begins, every three days while it
+  lasts, and when it reaches a feels-like of 38°. Today still says it every day.
+- **Fog on the way is a possibility**, «Fog possible this evening»: it comes less than one time in two. The fog you
+  are in is still a fact, and so is the morning's frost beside it.
+- **The chance of rain of today and tomorrow is the day's.** It was the rainiest hour's, and a day can get wet in any
+  of its hours: where the forecast puts rain in the day it is now higher. Checked on 4 672 days at 26 airports.
 - **A wet day opens on its rain.** The sentence of a day of the week says what falls first and then the sky,
   «Rain in the evening, mostly clear before that», in three parts at the most.
 - **The widgets say the next rain.** On a quiet day «Clear, rain tomorrow» stands where «Clear» repeated the icon.

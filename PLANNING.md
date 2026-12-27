@@ -35,7 +35,11 @@ trova più.
     scritte nel registro, nell'archivio o nella storia del ramo;
   - **quanto grandi**: la domanda che decide e solo quella, un periodo se uno basta, il costo in
     chiamate e minuti scritto prima di lanciare. Una misura grande si propone al committente, non si
-    lancia.
+    lancia;
+  - **il criterio** (27 dic 2026, «Le probabilità si possono combinare»): scritto prima dei numeri,
+    **una grandezza per volta** (la massima non aspetta la minima), con il **margine di peggioramento
+    tollerato** in una fetta. Una fetta appena peggiore non chiude da sola quel che migliora altrove;
+    una grandezza che non passa non si ritaglia sugli stessi dati: serve un periodo mai guardato.
 
 ## Stato
 
@@ -82,6 +86,7 @@ trova più.
 - **Dal 7 al 10 dic 2026**, senza una fase: le notifiche che restano vere e se ne vanno da sole, il nome della località e il numero sulle card, la frase del mattino con il picco del giorno che la divide, e la review di gelo e brina nella frase (PR #213). Tutto nell'archivio 21 (`docs/planning/21-dicembre-7-10.md`), da «La notifica dell'Aeronautica parla da adesso» a «Le due scelte lasciate al committente: sempre «brina stanotte», e il cambio dopo la brina». Restano le prove sul telefono del 10 dic 2026.
 - **Dal 10 al 12 dic 2026**, senza una fase: l'ambiente di compilazione al livello del giorno (Gradle 9.8, AGP 9.5, Kotlin 2.4, le librerie, Robolectric e targetSdk 37), Material 3 1.5, le icone di Chiaro al posto della famiglia di prima (PR #225), «A colpo d'occhio» di una riga, e «Gelo stamattina» (PR #226). Tutto nell'archivio 22 (`docs/planning/22-dicembre-10-12.md`), da «La CI che cade e passa al rilancio» a «Gelo stamattina: «adesso» è il numero dell'hero». Restano le prove sul telefono di quei giorni e la causa del crash nativo dei test di debug.
 - **Dal 12 al 15 dic 2026**, senza una fase: il gelo della sera che gela già e la nebbia prima del gelo (PR #227-#229), la review della frase del giorno con il suo piano portato in fondo, le card la sera e la percepita accanto alla parola del cielo (PR #230), la review del README con l'aria del riepilogo (PR #231) e la 2.1.0. Tutto nell'archivio 23 (`docs/planning/23-verso-2.1.0.md`), da «Gelo stanotte: la sera che gela già» a «La 2.1.0». Restano le prove sul telefono di quei giorni.
+- **Dal 15 al 27 dic 2026**, senza una fase: l'aria a zero, le review di Oggi, delle altre schermate, delle icone e delle frasi, e le regole riscritte con le loro misure (PR #249). Tutto nell'archivio 24 (`docs/planning/24-dicembre-15-27.md`).
 - **Da decidere: se e quando** (dal 16 nov 2026). Non è una fase attiva e non è lavoro da fare: sono le funzioni che il committente non ha ancora deciso se fare, tutte o alcune, né quando. Stanno in fondo ad «Aperto», sotto il loro titolo; nessuna si comincia senza il suo via, e una che parte torna fra le caselle con la sua fase o il suo step.
 
 ## Aperto
@@ -388,14 +393,13 @@ alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiud
   modelli», 17 nov 2026): la sonda di dicembre (`Probe provider`) che trova vuota la visibilità
   di ICON in Italia, e l'app che non cambia nulla quel giorno; un mattino di nebbia padana in cui
   la pagina dice «Nebbia» dove due modelli la vedono, e il riquadro della visibilità con la
-  parola dove il numero manca o supera il chilometro. Fatto il 20 dic 2026 (il registro, «La
+  parola dove il numero manca o supera il chilometro. Fatto il 20 dic 2026 (archivio 24, «La
   nebbia a Cavenago, dopo il 30 novembre»): la sonda del 3 dic e la nebbia vista dal committente;
   il riquadro resta nella casella che segue.
-- [ ] **Il riquadro della visibilità in una nebbia, dal vivo** (il registro, «La nebbia a
+- [ ] **Il riquadro della visibilità in una nebbia, dal vivo** (archivio 24, «La nebbia a
   Cavenago, dopo il 30 novembre», 20 dic 2026): in un'ora di nebbia il riquadro con i chilometri
   dove sono di una nebbia (1 km o meno), «prudenza in strada» sotto, e la parola dello stato dove
-  il numero manca o supera il chilometro. La parola è vista dal committente il 21 dic 2026 (il
-  registro, «Il riquadro che dice «Nebbia», e i voti di quella sera»); restano i chilometri.
+  il numero manca o supera il chilometro. La parola è vista dal committente il 21 dic 2026 (archivio 24, «Il riquadro che dice «Nebbia», e i voti di quella sera»); restano i chilometri.
 - [ ] **L'hero nelle ore da 0,1 mm, dal vivo** (archivio 15, «La review del motore, punto 1», 17
   nov 2026): un luogo fuori dal quarto d'ora calcolato (Roma, Napoli, una città fuori
   dall'Europa) in un'ora di pioggia debolissima, con l'hero che dice «Pioviggine» come la cella
@@ -891,7 +895,7 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **L'aria del riepilogo, sul telefono** (archivio 23, «La review del README contro l'app, e l'aria
   del riepilogo», 15 dic 2026): il riepilogo del mattino di un luogo in Europa dice dell'aria lo
   stesso numero del riquadro di Oggi, con la stessa frase.
-- [ ] **La 2.1.0 sopra la 2.0.0, sul telefono** (qui sotto, «La 2.1.0 pubblicata», 15 dic 2026):
+- [ ] **La 2.1.0 sopra la 2.0.0, sul telefono** (archivio 24, «La 2.1.0 pubblicata», 15 dic 2026):
   l'APK della release installato sopra la 2.0.0; restano i luoghi, gli avvisi scritti, i widget
   sulla schermata home con le icone nuove e le impostazioni; la versione nelle impostazioni dice
   2.1.0.
@@ -902,12 +906,12 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   Le caselle qui sopra del 9–12 dic 2026 sul gelo e sulla nebbia descrivono le forme di allora, con
   l'ora («minima … verso le …», «più intenso verso le …», «Nebbia verso le …»): le stesse situazioni
   dicono ora le forme senza l'ora, e la prova è quella.
-- [ ] **Il feed vuoto dell'aria, dal vivo** (qui sotto, «L'aria a zero: il feed vuoto non è uno
+- [ ] **Il feed vuoto dell'aria, dal vivo** (archivio 24, «L'aria a zero: il feed vuoto non è uno
   zero», 15 dic 2026): la prossima volta che Open-Meteo serve tutti gli inquinanti a zero, Oggi
   senza la scheda dell'aria e senza quella del polline, e il riepilogo del mattino senza la riga
   dell'aria. Non si può provocare: il 15 dic 2026 il feed è tornato prima che la regola fosse
   scritta. Fino ad allora la tengono i test, sui valori serviti quel giorno.
-- [ ] **La registrazione principale del README in un mattino sereno** (qui sotto, «Le immagini del
+- [ ] **La registrazione principale del README in un mattino sereno** (archivio 24, «Le immagini del
   README: il giorno si sceglie, i dati no», 15 dic 2026, punto 1): un mattino sereno con la sera e
   la notte serene dietro, **prima delle 12**, `python tools/record_readme_data.py` (o il workflow
   `README screenshots` con `record: main`, e la registrazione dal suo artifact); guardare la
@@ -924,49 +928,89 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **Il workflow che registra, lanciato una volta** (stessa sezione, «Non verificato»):
   `README screenshots` a mano con `record: golden`, quando è su `main`: la registrazione
   nell'artifact `readme-recording`, le immagini in `readme-screenshots`.
-- [ ] **Gli sfondi senza bande, sul telefono** («Gli sfondi dei widget senza bande», 22 dic 2026): il
+- [ ] **Gli sfondi senza bande, sul telefono** (archivio 24, «Gli sfondi dei widget senza bande», 22 dic 2026): il
   Vetro su una 4×2, su un colore e sullo scuro, al 100% e al 60%, senza striscia e senza gradini;
   Luce e Aurora; la card con il cielo, di giorno e di notte; la card ancora al suo posto dopo un
   ridisegno e dopo aver girato il telefono.
-- [ ] **Gli otto difetti corretti, sul telefono** («La review dell'app: otto difetti, corretti con i loro
+- [ ] **Gli otto difetti corretti, sul telefono** (archivio 24, «La review dell'app: otto difetti, corretti con i loro
   test», 23 dic 2026): alba e ora d'oro del mattino con lo stesso anticipo, due notifiche; due luoghi
   tolti di fila e «Annulla», che rimette il secondo; Avvisi aperta con la rete lenta; e, d'estate, la
   finestra buia di un luogo come Parigi, dopo mezzanotte e a mezzogiorno.
-- [ ] **Le nuvole nel verso del vento, sul telefono** («La review del cielo disegnato, dei widget e della
+- [ ] **Le nuvole nel verso del vento, sul telefono** (archivio 24, «La review del cielo disegnato, dei widget e della
   guida», 23 dic 2026): con la neve o la pioggia, che vanno dalla stessa parte; il dito sul nastro di
   Oggi, senza che le nuvole saltino; la Finestra 4×4, nitida, su un pieghevole aperto e chiuso; gli
   elenchi delle card con il testo al massimo.
 
-- [ ] **La review grafica di Oggi, sul telefono** (qui sotto, «La review grafica di Oggi: il primo
+- [ ] **La review grafica di Oggi, sul telefono** (archivio 24, «La review grafica di Oggi: il primo
   passaggio», 24 dic 2026): la barra in basso sul colore della pagina, nei due temi; i valori dei
   dettagli su una linea sola (lo scarto di 2dp era misurato qui, non visto su un telefono); la frase
   dell'hero su due righe.
-- [ ] **Il secondo passaggio, sul telefono** (qui sotto, «La review grafica di Oggi: il secondo passaggio»,
+- [ ] **Il secondo passaggio, sul telefono** (archivio 24, «La review grafica di Oggi: il secondo passaggio»,
   24 dic 2026): il fondo del cielo a un'ora d'oro vera, serena e con le nuvole, e il passaggio dal
   giorno; il verdetto senza pillola letto di fretta, nei due temi, su Oggi e su Cielo.
 
-- [ ] **La review grafica delle altre schermate, sul telefono** (qui sotto, «La review grafica delle altre
+- [ ] **La review grafica delle altre schermate, sul telefono** (archivio 24, «La review grafica delle altre
   schermate: le correzioni», 25 dic 2026): Luoghi, con una riga trascinata via (il rosso dietro) e una
   spostata con il dito; Avvisi con un'allerta vera in testa.
-- [ ] **Il secondo passaggio sulle altre schermate, sul telefono** (qui sotto, «La review grafica delle altre
+- [ ] **Il secondo passaggio sulle altre schermate, sul telefono** (archivio 24, «La review grafica delle altre
   schermate: il secondo passaggio», 25 dic 2026): il primo avvio su un'installazione nuova, con il cielo
   che passa da una pagina all'altra, le icone della barra di stato e il testo al massimo; «Guarda il cielo»
   dalla pagina di un evento, e il ritorno.
-- [ ] **La guida, da rileggere sul telefono** («I testi lunghi e i quattro fogli mai visti» e «La guida a
+- [ ] **La guida, da rileggere sul telefono** (archivio 24, «I testi lunghi e i quattro fogli mai visti» e «La guida a
   capitoli», 25 dic 2026): dimezzata e a capitoli, il committente la legge una volta per intero e dice se manca
   qualcosa che cercava; con TalkBack, un capitolo si apre e si chiude.
-- [x] **I minori della review, in seconda passata** («La review delle icone e delle frasi», 26 dic 2026). Fatti lo stesso
-  giorno («I minori della review»).
+- [x] **I minori della review, in seconda passata** (archivio 24, «La review delle icone e delle frasi», 26 dic 2026). Fatti lo stesso
+  giorno (archivio 24, «I minori della review»).
+- [ ] **Il caldo con la soglia del luogo** (archivio 24, «Il caldo contro i bollettini», 27 dic 2026): 35 °C valgono poco
+  sulle coste del Sud e mancano il rischio in collina. Una soglia che conosca l'estate del luogo, da provare sull'estate 2027.
+- [ ] **La notifica del caldo che non suona ogni giorno, dal vivo** (archivio 24, «Il caldo contro i bollettini», 27 dic 2026): una
+  serie dell'estate 2027, l'avviso il primo giorno, il richiamo al quarto e il silenzio in mezzo.
+- [ ] **I pollini dei prossimi giorni, dal vivo** (archivio 24, «La nebbia è una possibilità, e i pollini dei prossimi giorni»,
+  27 dic 2026): da febbraio, con l'ontano, la riga nei giorni aperti e d'accordo con il riquadro di oggi.
+- [ ] **«Possibile nebbia» sul telefono** (stessa sezione): l'hero, il giorno aperto e le card, dove la frase è più lunga.
+- [ ] **La percentuale di oggi e domani, sul telefono** (archivio 24, «Le probabilità si possono combinare», 27 dic 2026): un
+  giorno con un'ora bagnata, la riga più alta della sua striscia; e una nuvola con una percentuale alta accanto, se si capisce.
 - [ ] **Le frasi nuove sul telefono** (stessa sezione, 26 dic 2026): la card «Sereno, pioggia domani», la riga di oggi di
   notte, una sera prima di un temporale, una pioggia con la pausa; il temporale con il sole e il segno del vento sulla riga.
-- [x] **«Qualche goccia» deve suonare?** («I minori della review», 26 dic 2026). No, deciso lo stesso giorno («Le poche gocce
+- [x] **«Qualche goccia» deve suonare?** (archivio 24, «I minori della review», 26 dic 2026). No, deciso lo stesso giorno (archivio 24, «Le poche gocce
   tacciono, e la pioggia con il sole»).
+
+- [ ] **La pioggia dal radar, sul telefono e dal vivo** («Il radar nell'app», 27 dic 2026): un giorno di pioggia in Italia, la cima di Oggi
+  contro la finestra; la riga in fondo con l'ora dell'immagine; **da rete mobile, da Wi-Fi e dall'estero** (il 22 nov il servizio aveva risposto
+  «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire.
+- [ ] **La pioggia nei dintorni, sul telefono** («L'immagine del radar nei dintorni», 27 dic 2026): la scheda sotto le prossime due ore, il foglio nei
+  due temi, lo zoom fra 25 e 75 km, un luogo di mare e uno di confine, un carattere grande; e un'immagine per il README in un giorno di pioggia, da una
+  registrazione vera (il registratore non salva ancora il radar).
+- [ ] **Le allerte degli Stati Uniti, sul telefono e dal vivo** («Le allerte del National Weather
+  Service», 27 dic 2026): un luogo negli Stati Uniti con un'allerta in vigore: la scheda su Oggi, il
+  foglio col testo del servizio, la risposta in Avvisi, la frase del giorno con un watch o un warning,
+  la notifica una volta sola, e che se ne vada quando il servizio la toglie; in italiano e in inglese.
 
 ### Da decidere: se e quando
 
 Fuori dalle fasi attive dal 16 nov 2026: il committente non ha ancora deciso se farle, tutte o
-alcune, né quando. Niente qui si comincia senza il suo via.
+alcune, né quando. Niente qui si comincia senza il suo via. Dal 27 dic 2026 ogni voce porta **il parere** di chi l'ha
+valutata, chiesto dal committente («tieni a mente le idee non iniziate con a fianco la tua opinione»); sono in ordine di quanto
+le farei.
 
+- **La qualità dell'aria dei prossimi giorni** (archivio 24, «La nebbia è una possibilità, e i pollini dei prossimi giorni», «Non fatto»).
+  **Parere: sì, piccola**, come i pollini: una riga nel giorno aperto e solo quando l'aria è cattiva. Serve a chi corre o ha l'asma, un
+  decimo di chiamata. Prima, quanto la previsione dell'aria coglie i giorni cattivi.
+- **La temperatura della media di tre modelli, dal quarto giorno, una grandezza per volta** (dal 27 dic 2026, archivio 24,
+  «Le probabilità si possono combinare»). Sugli archivi la massima migliora in sei fette su sei (3–16%), la minima in
+  cinque e peggiora dell'8% nell'estate della pianura padana. Da decidere su un periodo mai guardato, con il margine
+  scritto prima e la striscia oraria che resta d'accordo con la massima. **Cambia** la chiusura della 18.2 (archivio 17).
+  **Parere: vale una misura, non una fretta.** Il guadagno è qualche decimo di grado dal quarto giorno in poi, che quasi nessuno nota; ma è
+  gratis in chiamate, perché i testimoni si chiedono già. Solo la massima, e solo se passa sul periodo nuovo.
+- **Il caldo con la soglia del luogo** (casella in «Aperto»). **Parere: giusta, e da non anticipare.** Senza l'estate 2027 sarebbe una soglia
+  cucita sui dati che l'hanno suggerita.
+- **Gli avvisi ufficiali fuori dall'Italia, a chiusura garantita** (era lo step 14.12 della
+  Fase 14; archivio 07, «Fase 14 — Il motore contro i motori premium», e archivio 08, «14.12
+  resta in attesa», 28 ott 2026). Aspettava una base di lettori in Europa; dal 16 nov 2026 non
+  è più uno step di una fase. Dal 27 dic 2026 gli **Stati Uniti** sono fatti, con il National Weather
+  Service («Le allerte del National Weather Service»): resta il resto d'Europa.
+  **Parere: solo con lettori là, e un Paese alla volta**, dove un'autorità risponde per un punto come fa il NWS. Il difetto della Fase 12
+  veniva dalle aree da far combaciare: rifarla per tutta l'Europa insieme vuol dire riprenderselo.
 - **Il meteo di Chiaro ad altre app con la trasmissione di Gadgetbridge** (issue #72). Era
   «decisa, da fare quando c'è spazio» (archivio 11, «Il meteo di Chiaro ad altre app: la
   trasmissione di Gadgetbridge», 2 nov 2026); dal 16 nov 2026 il se e il quando tornano da
@@ -974,10 +1018,9 @@ alcune, né quando. Niente qui si comincia senza il suo via.
   default, gli stati di Chiaro e non il `weather_code`, nessuna richiesta in più se il job gira
   già, niente coordinate, un intent esplicito per app. L'issue resta aperta: lì è scritto che
   si farà, senza data.
-- **Gli avvisi ufficiali fuori dall'Italia, a chiusura garantita** (era lo step 14.12 della
-  Fase 14; archivio 07, «Fase 14 — Il motore contro i motori premium», e archivio 08, «14.12
-  resta in attesa», 28 ott 2026). Aspettava una base di lettori in Europa; dal 16 nov 2026 non
-  è più uno step di una fase.
+  **Parere: per ultima.** Serve a chi ha un orologio con Gadgetbridge, pochi lettori; è piccola e innocua, ma ogni strada in più verso
+  altre app è una cosa da mantenere. La farei se qualcuno la chiede nell'issue.
+
 Uscite da questa lista il 6 dic 2026, il giorno dopo esserci entrate: **l'ora bagnata del modello
 fuori dalla pianura padana** e **il quarto d'ora dell'hero nella pianura padana**, rimisurate e
 decise (archivio 20, «I rovesci possibili, e il quarto d'ora dell'hero lasciato com'è», 6 dic 2026).
@@ -986,6 +1029,8 @@ Uscito da questa lista il 19 nov 2026, perché fatto: **il temporale dedotto dal
 15, «La review del motore, punto 4»), partito lo stesso giorno come step 17.4 e 17.5 della Fase
 17, una possibilità del giorno e non un pericolo dell'ora (archivio 16, «17.4», «17.5» e «17.8»).
 
+Riletto il 27 dic 2026, all'archivio 24: i rimandi alle sezioni dal 15 al 27 dic 2026 dicono ora «archivio 24»; aperte 54 caselle.
+
 Riletto il 15 dic 2026, all'archivio 23, con la 2.1.0: le caselle nate dal 12 dic 2026 rimandano all'archivio 23 (`docs/planning/23-verso-2.1.0.md`); nessuna fase è attiva; restano aperte 32 caselle: dodici prove dal vivo o misure che aspettano il tempo o la stagione (la nebbia dei due modelli, l'hero nelle ore da 0,1 mm, «Velato», la brina, i rovesci possibili, e la prossima estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre modelli; i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, il cielo d'inverno contro il satellite, che aspetta febbraio 2027), la causa del crash nativo dei test di debug, e diciannove prove sul telefono, che la 2.1.0 pubblica senza aspettare (archivio 23, «La 2.1.0», «Che cosa questa versione pubblica senza una prova sul telefono»): quelle dell'8-10 dic 2026 («Aggiornato…» con il testo grande, il gelo dell'ora dopo l'alba, le parole del gelo, TalkBack), quelle del 10-12 dic 2026 (le due notifiche, le righe dopo Material 3 1.5, tutta la famiglia delle icone, «A colpo d'occhio» di una riga, «Gelo stamattina») e quelle di questo periodo (il gelo della sera e la nebbia prima del gelo, la frase dopo la review, la pioggia delle prossime due ore all'ora, le card la sera, la percepita accanto alla parola del cielo, l'aria del riepilogo, il gelo senza l'ora); nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia. Riletto il 12 dic 2026, all'archivio 22 (il registro aveva passato le 1 000 righe, a PR #225 e #226 unite): le caselle nate dal 10 dic 2026 rimandano all'archivio 22 (`docs/planning/22-dicembre-10-12.md`); nessuna fase è attiva; restano aperte la causa del crash nativo dei test di debug, le prove sul telefono di questi giorni (la notifica coi caratteri grandi su Android 17 o un Pixel, la notifica del README sul modello di Android 17, le righe e lo scorrimento dopo Material 3 1.5, tutta la famiglia delle icone, «A colpo d'occhio» di una riga, «Gelo stamattina» sul telefono e dal vivo) e quelle del 10 dic 2026 (il gelo dell'ora dopo l'alba e la sera che non tace; le parole del gelo, la brina del mattino e sulle card), «Aggiornato…» con il testo grande su un 4×1 basso e le prove con TalkBack, le prove dal vivo delle fasi passate (la nebbia dei due modelli, l'hero nelle ore da 0,1 mm, «Velato», la brina, i rovesci possibili, e la prossima estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre modelli), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia. Riletto il 10 dic 2026, all'archivio 21 (il registro aveva passato le 1 000 righe): le caselle nate dal 7 dic 2026 rimandano all'archivio 21 (`docs/planning/21-dicembre-7-10.md`); nessuna fase è attiva; le prove sul telefono fino all'8 dic 2026 sono state segnate fatte dal committente il 9 dic 2026; restano aperte le prove sul telefono del 10 dic 2026 (il gelo dell'ora dopo l'alba e la sera che non tace; le parole del gelo, la brina del mattino e sulle card), «Aggiornato…» con il testo grande su un 4×1 basso e le prove con TalkBack, le prove dal vivo delle fasi passate (la nebbia dei due modelli, l'hero nelle ore da 0,1 mm, «Velato», la brina, i rovesci possibili, e la prossima estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre modelli), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia. Riletto il 7 dic 2026, all'archivio 20 (il registro aveva passato le 1 000 righe): le caselle nate dal 4 dic 2026 rimandano all'archivio 20 (`docs/planning/20-dicembre-4-7.md`); la Fase 21 non si fa, e al suo posto sono entrate la frase sulla riga di oggi e la riga della sera dell'hero, con la loro prova sul telefono; nessuna fase è attiva; restano aperte le prove sul telefono del 20.6 (con le card dei pericoli), del cielo dei widget, delle notifiche che vanno a capo e quelle più vecchie (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli, l'hero nelle ore da 0,1 mm, «Velato», la brina, i rovesci possibili, e la prossima estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre modelli), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia. Riletto il 4 dic 2026, all'archivio 19, a Fase 20 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 2 dic 2026 rimandano all'archivio 19 (`docs/planning/19-dicembre-2-4.md`), dove sta anche la descrizione degli step della Fase 21, pianificata e non iniziata; nessuna fase è attiva; restano aperte la prova sul telefono del 20.6, una prova sul telefono più vecchia (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli, l'hero nelle ore da 0,1 mm, «Velato», la brina, e la prossima estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre modelli), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia. Riletto il 2 dic 2026, all'archivio 18, a Fase 19 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 23 nov 2026 rimandano all'archivio 18 (`docs/planning/18-novembre-23-dicembre-2.md`); nessuna fase è attiva; restano aperte una prova sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile, i rovesci e il cielo dei tre modelli d'estate) e una della Fase 19 (la brina, dal vivo, quest'inverno), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia. Riletto il 23 nov 2026, all'archivio 17, a Fase 18 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 19 nov 2026 rimandano all'archivio 17 (`docs/planning/17-novembre-19-23.md`); nessuna fase è attiva; restano aperte due prove sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), le prove dal vivo delle fasi passate (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile e i rovesci) e una della Fase 18 (il cielo dei tre modelli d'estate e nella nebbia), i rovesci in pianura padana da ricontare dopo l'estate 2027, il temporale possibile accanto a un'ora vuota, e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia. Riletto il 19 nov 2026, all'archivio 16, a Fase 17 chiusa (il registro aveva passato le 1 000 righe): le caselle nate dal 17 nov 2026 rimandano all'archivio 16 (`docs/planning/16-novembre-17-19.md`); nessuna fase è attiva; restano aperte due prove sul telefono (l'icona di «A colpo d'occhio» più dentro, le stelle cadenti), sei prove dal vivo (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, «Velato», e la prossima estate il temporale senza la soglia, il temporale possibile e i rovesci) e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia, e il temporale dedotto dalla CAPE ne è uscito, fatto. Riletto il 17 nov 2026, all'archivio 15, dopo il merge della review del motore (PR #181): le caselle nate dal 16 nov 2026 rimandano all'archivio 15 (`docs/planning/15-novembre-16-17.md`); nessuna fase è attiva; restano aperte una prova sul telefono (l'icona di «A colpo d'occhio» più dentro), tre prove dal vivo (la nebbia dei due modelli dopo il 30 novembre, l'hero nelle ore da 0,1 mm, il temporale senza la soglia la prossima estate), il cielo d'inverno contro il satellite, che aspetta febbraio 2027, e «Velato», misurato e rimandato a una sessione sua, con il passo scritto nell'archivio 15; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge, gli avvisi ufficiali fuori dall'Italia e, dal 17 nov 2026, il temporale dedotto dalla CAPE. Riletto il 16 nov 2026, all'archivio 14, a registro chiuso: le caselle nate dal 12 nov 2026 rimandano all'archivio 14 (`docs/planning/14-novembre-12-16.md`); la Fase 16 e la Fase 14 sono chiuse e nessuna fase è attiva; restano aperte una prova sul telefono (quel che cade nell'hero del Cielo) e il cielo d'inverno contro il satellite, che aspetta febbraio 2027; nessuna proposta non decisa; «Da decidere: se e quando» tiene la trasmissione di Gadgetbridge e gli avvisi ufficiali fuori dall'Italia, che non sono lavoro finché il committente non lo dice. Riletto il 12 nov 2026, all'archivio 13, all'inizio del 16.11: le caselle nate dal 12 nov 2026 rimandano all'archivio 13 (`docs/planning/13-novembre-12.md`), la descrizione degli step della Fase 16 resta nell'archivio 11 (16.11 aperto: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, 16.8, 16.9, e 16.10 che decide se «Punta il telefono» si tiene), il peso della cifra da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; due proposte non decise, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo, e il fuso della macchina nelle immagini dei widget del README. Riletto il 12 nov 2026, all'archivio 12, all'inizio del 16.8: le caselle nate dal 10 nov 2026 rimandano all'archivio 12 (`docs/planning/12-novembre-10-11.md`), la descrizione degli step della Fase 16 resta nell'archivio 11 (16.8–16.11 aperti: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, le due caselle del 16.4, 16.5, 16.6, 16.7, la notte bianca), il peso della cifra e «Costellazioni» accesa da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; due proposte non decise, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo, e il fuso della macchina nelle immagini dei widget del README. Riletto il 10 nov 2026, all'archivio 11, all'inizio del 16.3: le caselle nate dal 2 nov 2026 rimandano all'archivio 11 (`docs/planning/11-novembre-2-10.md`), dove sta anche la descrizione degli step della Fase 16 (16.3–16.11 aperti: «Fase 16», «Gli step»); restano aperte le prove sul telefono (la revisione di Oggi, l'hero, 16.1, 16.2), il peso della cifra da confermare, la trasmissione di Gadgetbridge decisa e da fare, 14.12 in attesa e il cielo d'inverno contro il satellite; una proposta non decisa, la nebbia, il temporale e la meteora nella finestra e nell'hero del Cielo. Riletto il 2 nov 2026, all'archivio 10, con la 2.0.0: le caselle chiuse dal 29 ott 2026 (15.13, 15.14) rimandano all'archivio 10 (`docs/planning/10-verso-2.0.0.md`); restano aperte 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 29 ott 2026, dopo la rilettura della Fase 15: aperte 15.13 e 15.14, la coda; e come prima 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 29 ott 2026, all'archivio 09: le caselle della Fase 15 sono tutte chiuse (in `docs/planning/09-ottobre-28-29.md`), restano aperte 14.12, in attesa, e il cielo d'inverno contro il satellite, che aspetta dicembre; nessuna proposta non decisa. Riletto il 28 ott 2026, all'archivio 08, lo stesso giorno dell'apertura della Fase 15: le caselle sopra sono della Fase 14 (14.12 in attesa) e della Fase 15 (in `docs/planning/08-ottobre-27-28.md`), nessuna proposta non decisa. Riletto il 27 ott 2026, all'archivio 07: le caselle della Fase 14, nessuna proposta non decisa. Fino al 26 ott 2026 nessuna casella aperta (riletto il 22 ott 2026, all'archivio 06):
 le ultime chiuse quel giorno stanno in `docs/planning/06-ottobre-20-22.md`, «Cielo: la finestra
 reale nella card Stanotte», «Il widget «Momenti del cielo» va via», «Le notifiche: ogni riga nella
@@ -993,792 +1038,272 @@ forma che sta in una riga», «Il widget «Le prossime ore» va via».
 
 ---
 
-## Registro dal 15 dic 2026, dopo l'archivio 23
+## Registro dal 27 dic 2026, dopo l'archivio 24
 
-## La 2.1.0 pubblicata (committente, 15 dic 2026)
+## Le allerte del National Weather Service (committente, 27 dic 2026)
 
-**La richiesta.** «Ho unito le due PR, crea il tag v2.1.0».
+**La richiesta.** «Intanto procedi con le allerte NWS», il punto 7 della review: un luogo negli Stati Uniti non aveva alcuna allerta
+ufficiale, e il servizio che le emette le dà gratis, senza chiave e di pubblico dominio. Cambia in parte «14.12 resta in attesa»
+(archivio 08): il resto d'Europa resta dov'è.
 
-**Il tag c'era già.** Unite la #231 e la #232, `v2.1.0` era su `origin` prima che qui si creasse:
-punta al merge della #232 su `main` (`8b7df95d`), ed è nato con una release del committente
-(l'autore è lui, non il workflow), pubblicata alle 12:01 (11:01:32Z), un secondo prima che
-`release.yml` partisse. Non è stato ricreato né spostato. Cambia
-l'archivio 23 (`docs/planning/23-verso-2.1.0.md`), «La 2.1.0», «Il tag», che lo diceva «creato da
-qui per delega»: lo ha creato il committente, come `v2.0.0`.
+**Perché qui non torna il difetto della Fase 12.** Allora un'area che non trovava riscontro diceva «nessuna allerta» (VISION §12.8). Qui si
+chiede un **punto** e la geometria la fa il servizio: non c'è una tabella nostra che possa mancare un'area. Quel che resta si chiude sul sicuro:
+una voce che non si legge rende la lettura «non leggibile», una lettura non arrivata lascia la precedente con la sua età, e «Nessuna allerta in
+vigore» si dice solo di una lettura intera e di meno di due ore.
 
-**Che cosa ha fatto `release.yml`.** Partito dal tag, verde in dodici minuti (11:01–11:13Z): i test,
-il lint, l'APK firmato con la chiave vera. La release creata a mano aveva il testo vuoto e nessun
-file; il workflow l'ha riempita con la sezione `[2.1.0]` del CHANGELOG (119 righe) e con
-`chiaro-v2.1.0.apk` (8,5 MB), `chiaro-v2.1.0.apk.sha256` e `mapping-v2.1.0.txt`. Per quei dodici
-minuti la pagina dell'ultima release è stata vuota: un tag spinto da riga di comando non la crea
-prima che i file ci siano.
+**Le decisioni.**
+- **Un modello suo** (`UsAlert`), non altri valori nel bollettino della Protezione Civile: là tre rischi con un livello al giorno, qui decine di
+  eventi con inizio e fine. Le superfici, l'interruttore «Avvisami delle allerte» e i due canali sono gli stessi: è l'allerta ufficiale del
+  luogo, e un luogo ne ha una delle due.
+- **La classe è l'ultima parola dell'evento**: warning rosso, watch arancione, tutto il resto giallo. Non la `severity` del CAP: è la gravità
+  stimata del fenomeno, mentre la classe è quel che si chiede di fare, ed è la parola che radio e telefono usano là.
+- **Le parole**: in inglese il nome del servizio; in italiano «Allerta», «Preallerta», «Attenzione» e il fenomeno. Il testo del servizio è
+  citato intero e non tradotto; si uniscono solo gli a capo, messi a 69 caratteri per una stampante.
+- **Fuori gli avvisi per chi è in mare** (Small Craft, Gale, Storm Warning…): il punto di San Juan il 27 dic ne riportava uno per la città. Fuori anche
+  quel che non è tempo (minori scomparsi, guasti telefonici). Un evento del tempo senza una parola nostra si mostra col suo nome.
+- **Una notifica per allerta**: ogni aggiornamento ha un identificativo nuovo, quindi si riconosce dal numero del VTEC; il watch che diventa
+  warning è un'altra e suona. Senza VTEC (uno «Special Weather Statement»): una al giorno per ufficio e nome. Se il servizio la toglie, la notifica
+  se ne va.
+- **La frase del giorno**: un warning o un watch di oggi in testa, quello di domani dopo l'ora grave di oggi, come la Protezione Civile.
+  Un advisory resta sulla scheda, ma se è di acqua o di neve zittisce «Asciutto per i prossimi giorni». I widget prendono la frase, nessun chip.
 
-**Verificato sul file pubblicato**, scaricato dalla release: il checksum corrisponde
-(`sha256sum -c`); il certificato di firma è quello del README (SHA-256 `7B:05:E2:47…8E:7B:22`,
-`apksigner verify --print-certs`); il pacchetto è `com.callbackdev.chiaro`, `versionCode` 4,
-`versionName` 2.1.0, minSdk 33, targetSdk 37.
+**Il limite, detto nell'app.** Uno sguardo l'ora nel lavoro condiviso (ogni dieci minuti a pagina aperta): l'allerta per un tornado vive mezz'ora e può
+sfuggire. Il foglio, la guida e il README lo dicono e rimandano agli avvisi di emergenza del telefono. Un controllo più fitto vorrebbe un
+servizio sempre acceso o un server, che la regola della batteria esclude.
 
-**Non verificato.** L'aggiornamento vero, la 2.1.0 installata sopra la 2.0.0 su un telefono: una
-casella in «Aperto».
+**Il costo.** Una richiesta l'ora per luogo negli Stati Uniti: 230 byte senza allerte, circa 25 KB con tre. Non tocca il conto di Open-Meteo. Il
+servizio vede il luogo arrotondato a un chilometro circa, e la riga della privacy lo dice.
 
-## L'aria a zero: il feed vuoto non è uno zero (committente, 15 dic 2026)
+**La sonda** mensile rilegge i campi (`tools/probe_nws.py`): il 27 dic 2026, 566 allerte nel paese, 556 col VTEC, 33 nomi, nessuna voce
+illeggibile.
 
-**La richiesta.** Dalla review delle immagini del README, lo stesso giorno: una registrazione di
-Milano delle 13:15 portava «Qualità dell'aria 0 · Aria pulita». «Fai un'analisi del problema degli
-inquinanti dell'aria e verifica se è un problema noto di OpenMeteo o se quei dati non sono più
-erogati dal servizio», poi: «Prepara la protezione su un ramo separato. Fatta in modo che non
-compaia la scheda solo se i dati sono veramente mancanti, se i dati sono invece veramente a 0
-deve comunque uscire la scheda». La issue a Open-Meteo non si apre (sua decisione: «magari è una
-cosa che si risolve nei prossimi giorni»; si è risolta lo stesso pomeriggio).
+**Verificato**: i test nuovi (motore, fonte su otto voci vere, passo del lavoro, pagina Avvisi, parole, notifica, frase del giorno) e la suite
+intera col lint; scheda e foglio di Oggi disegnati e guardati in italiano e in inglese.
+**Non visto qui**: un telefono, e un'allerta che arriva dal vivo.
 
-**Che cosa è successo.** Dal 14 dic 2026 alle 11:35 UTC al 15 dic alle 13:29 UTC Open-Meteo ha
-servito 0 per ogni inquinante del modello europeo dell'aria (`cams_europe`: PM2.5, PM10, NO₂,
-ozono, SO₂, CO, polveri) e 0 per l'indice europeo; l'indice USA, che è una media sulle 24 ore,
-è sceso in un giorno (a Milano da 136 a 19 nelle 24 ore del 14, poi 0). In tutto il dominio
-(Milano, Berlino, Madrid, Reykjavik, Istanbul, Mosca, Il Cairo), non fuori (New York, Tokyo), e
-non nel modello globale
-(`domains=cams_global`, Milano a 51 nelle stesse ore). Il servizio non è dismesso: i due run
-giornalieri del 14 e del 15 erano stati scritti vuoti, ogni inquinante un file di 267 680 byte
-nel bucket pubblico dove i giorni prima ne aveva da 10 a 18 MB, la stessa misura del polline
-d'ontano, che d'inverno è tutto zeri. Uno zero scritto è un valore, non un null. Alle 13:29 UTC
-del 15 il run è stato riscritto e le ore del buco riempite. Nessuna issue né discussione sul
-repository del fornitore in quei due giorni; il precedente è la #2331 del 15 nov 2026, lo stesso
-feed fermo a un run vecchio per uno scaricamento fallito da Copernicus.
+## Il radar: R1, il risultato (27 dic 2026)
 
-**Che cosa ha detto l'app.** Per circa 26 ore, in Europa: «0 · Aria pulita» su Oggi, la stessa
-riga nel riepilogo del mattino del 15, e 0 nelle regole dei lettori che leggono l'aria. A Milano
-l'aria di quelle ore, letta dopo il riempimento, era fra 49 e 80 sulla scala europea.
+**L'esito: il radar passa il criterio** scritto prima dei numeri (archivio 24, «Il radar: R1, la misura»). 196 235 rapporti di 24 aeroporti, sei
+mesi del 2025. Nei mesi di scelta ha vinto «il massimo su 5 km, da 0,5 mm/h, e l'app dove il radar non vede»; nei mesi di controllo, agosto e
+dicembre (65 347 rapporti, 4 260 con pioggia):
 
-**La misura.** Diciotto luoghi, 92 giorni prima del buco (13 set – 13 dic 2026), 39 744 ore, con
-l'aria più pulita che il fornitore abbia (Tahiti, McMurdo, Punta Arenas, Kiruna, Reykjavik,
-Tromsø, Tórshavn, Lerwick, Zermatt, Nuuk, Honolulu, Hobart, Anchorage) accanto a Milano, Berlino,
-Lisbona, New York e al bordo del dominio europeo. 18 richieste all'API dell'aria da qui, una
-volta, più altrettante per il monossido.
-
-| | minimo | ore a zero |
+| | l'app: giusti / presi / CSI | il radar: giusti / presi / CSI |
 |---|---|---|
-| indice europeo | 6 | 0 |
-| indice USA | 9 | 0 |
-| ozono | 0,0 | molte (di notte in città) |
-| monossido di carbonio | 39 µg/m³ | 0 |
-
-**La regola.** Uno zero vero deve restare a schermo, quindi lo zero dell'indice da solo non
-decide niente. Decide un gas che nell'aria vera non manca mai: il monossido di carbonio, che
-torna nella richiesta dell'aria (era uscito il 17 nov 2026 con gli altri cinque inquinanti,
-perché nessuno lo leggeva) come testimone e non come numero da stampare. Il feed è vuoto quando
-il monossido è esattamente 0 **e** uno dei due indici è 0 con lui (`WeatherReportMapper.isEmptyFeed`):
-l'indice europeo cade a 0 dalla prima ora di un run vuoto, quindi la regola vale anche nel primo
-giorno, quando l'indice USA sta ancora scendendo ed è una media di ore vere e ore vuote. Con un
-feed vuoto il report non ha aria e non ha polline (i pollini sono colonne della stessa risposta:
-i loro zeri direbbero «Nessuno»), e quindi le due schede non si disegnano, la riga del riepilogo
-non si scrive e la variabile delle regole non si risolve, come per ogni report senza aria. Un
-indice a 0 con il monossido presente è lo zero dell'aria e si stampa. E il monossido a 0 con gli
-indici in piedi non nasconde niente: è il dubbio del committente a regola scritta («non vorrei
-che quel valore sia a zero ma i dati aqi corretti e non mi visualizza la scheda»), ed è il motivo
-per cui il testimone non decide mai da solo.
-
-**Dove non regge.** Una risposta senza il monossido (una in cache da prima di questo cambio) è
-creduta com'è, zero compreso. Un run con alcuni inquinanti vuoti e altri no passerebbe, perché
-gli indici non sarebbero 0. Che i pollini di un run vuoto siano a zero è dedotto dai file (tutti
-alla misura del vuoto), non visto: a dicembre sono a zero comunque. E uno zero vero la misura non
-l'ha mai incontrato: la regola lo tiene aperto, non lo ha visto passare.
-
-**Il peso.** L'aria passa da 8 a 9 variabili e resta 1 chiamata (una richiesta pesa di più solo
-oltre le dieci): la somma del fetch resta 9,1. Misurato sulla richiesta dell'app com'è ora, il
-contatore del fornitore la conta 1 (`X-RateLimit-Cost: 1.0`). La lista entra nella chiave della cache
-(`OpenMeteoAirQualityApi.REQUEST`): una voce presa con la lista di prima non è un colpo fresco e
-si richiede.
-
-**Non fatto.** Il ripiego sul modello globale quando l'europeo è vuoto: 45 km invece di 11, numeri
-diversi, e senza polline; un numero di un altro modello al posto di una scheda che manca non è
-stato chiesto.
-
-**Verificato.** I test del mapper sui valori serviti durante il buco, letti quel giorno (Milano,
-15 dic 13:00: 0, 0, 0,0; l'ora delle 23:00 UTC del 14: indice europeo 0 con l'USA ancora a
-19), sullo zero vero, sulla risposta senza testimone, sul monossido a zero da solo, e sul nome
-del campo letto dalla risposta del fornitore com'è scritta (un nome sbagliato lascerebbe il
-testimone a null e il feed vuoto creduto). Verdi i test di `:core:domain` (602), `:core:data`
-(358) e `:core:sync` (60); quelli di `:app` qui non sono arrivati in fondo (la macchina li ha
-fermati per la memoria, senza un test caduto fin lì) e girano nella CI della PR. **Non
-verificato**: il buco dal vivo con questa versione, perché il feed è tornato prima che fosse
-scritta; una casella in «Aperto».
-
-## Le immagini del README: il giorno si sceglie, i dati no (committente, 15 dic 2026)
-
-**La richiesta.** «Fai una review degli screenshot che compaiono nel README.md»: sono veri ma non
-fanno vedere «quello che realmente l'app può visualizzare. Intendo schermate più belle e
-accattivanti. Ad esempio la schermata Cielo di ora fa vedere solo la luna e non si vedono stelle
-perché c'è copertura di nuvole al 48%». Chiedeva se sostituirne alcune, senza farne di più, e
-proponeva dati di Milano inventati con una nota nel README che lo dicesse. Poi, sul parere qui
-sotto: «Sì, procedi con la nuova registrazione e l'esploratore al posto della guida. Fai tutti e
-4 i punti».
-
-**Il parere, che è diventato la regola.** La diagnosi è giusta, il rimedio no. Una sera coperta
-ritratta bene fa sembrare povera un'app che di sera serena disegna le stelle, i pianeti e tre
-verdetti buoni; ma i dati inventati tolgono al README la frase che lo distingue («from real
-data»), vogliono una nota sotto ogni immagine, e lo stesso risultato si ha scegliendo il giorno.
-Quindi **«No invented data» resta**, e accanto entra: **il giorno e l'ora di una registrazione si
-scelgono per quel che mostrano; quel che il fornitore ha risposto non si tocca mai** (`CLAUDE.md`,
-«README screenshots»; il README lo dice sotto le immagini). Cambia la regola del 25 set 2026 in un
-punto solo: prima si riregistrava solo quando alla registrazione mancava un campo.
-
-**I quattro punti.**
-
-1. **La registrazione principale in un mattino sereno. Non fatta: una casella.** La prova è
-   stata fatta: Milano registrata il 15 dic alle 13:15, serena al 3%, e tutte le immagini
-   disegnate da lì (non entrate nel repo). Viene quel che si voleva: l'hero sereno con «Next rain
-   Thursday», tre verdetti «Great», il Cielo stellato, l'esploratore con Saturno, la luna al 36% e
-   le costellazioni, la settimana dal sole alla pioggia. Tre cose l'hanno fermata. Il riepilogo
-   del mattino è l'allerta trovata nel momento della registrazione, e fuori dalla sua finestra
-   (6–12) `notificationSummary` cade: la principale si registra **prima delle 12**. La scheda
-   dell'aria diceva 0: era il feed vuoto di quel giorno (qui sopra, «L'aria a zero»). E la
-   registrazione principale è la Milano che leggono una trentina di test dell'app
-   (`MilanRecording`): misurato su tutta la suite con quella del 13:15 al posto di quella del 23
-   nov, **19 test su 1 524 cadono, in 9 classi** (`TonightStageTest` 5, `SkyMomentsRowsTest` 3,
-   `WindowPainterTest` 3, `SkyHeroPageTest` 2, `WindowWeatherTest` 2, `SkyStaleVerdictsTest`,
-   `TodayAgendaTest`, `TodayRibbonTest` e `SettingsScreenTest` 1 ciascuno): leggono fatti di
-   quella sera, la luna quasi piena, il cielo coperto, «6° · High cloud». Una riregistrazione è
-   un cambio suo, con quei test riallineati e la suite intera rilanciata.
-2. **L'esploratore al posto della guida. Fatto.** `guide.png` esce (una pagina di testo: non
-   mostra niente che il README non dica già) e al suo posto entra `sky-explore-event.png`: la
-   notte di un evento come la apre «See that night's sky», con il foglio della cosa aperto. Dalla
-   registrazione del 23 nov è la notte delle Geminidi, guardando a sud, con le costellazioni e le
-   stelle col nome: oltre l'orizzonte della previsione il cielo è l'astronomia sola e lo dice
-   («Drawn without clouds»), quindi le nuvole di quella sera non la toccano. Il numero delle
-   immagini non cambia.
-3. **Il pieghevole all'ora dorata. Fatto**, da una **scena**: una seconda registrazione vera,
-   di un altro momento, letta da una sola immagine: `readme/golden/`, Milano il 15 dic 2026
-   alle 16:08, serena, mezz'ora prima del tramonto (`MilanGoldenHour`). Non un'ora più tarda
-   disegnata dalla registrazione del mattino: la pagina porterebbe a schermo l'età di quei dati
-   («Updated 6 hours ago», visto nella prova). Una prima presa alle 15:38 era troppo presto, il
-   cielo ancora azzurro: l'ora dorata dell'app comincia tre quarti d'ora prima del tramonto, e
-   la scena si prende nella sua seconda metà. È presa con la lista dell'aria di qui sopra, a
-   feed tornato: l'aria è quella vera (73 sulla scala europea).
-4. **Una scena di pioggia al posto dell'hero di notte. Non fatta: una casella.** Vuole un giorno
-   di pioggia vera, e il 15 dic Milano era serena; la previsione di quel giorno la dà da giovedì
-   17 a domenica 20.
-
-**Le scene, come sono fatte.** `MilanRecording` era un oggetto con la cartella scritta dentro: è
-diventato `Recording(cartella)`, con `MilanRecording` e `MilanGoldenHour` come sue due istanze;
-nessun test che legge `MilanRecording` cambia. `tools/record_readme_data.py --scene <nome>` scrive
-in `app/src/test/resources/readme/<nome>/`, e avverte quando una principale è presa dopo le 12 e
-quando il feed dell'aria è vuoto (la stessa prova dell'app, qui sopra: le immagini verrebbero
-senza l'aria e senza il polline). Il workflow `README screenshots`, lanciato a
-mano, può registrare prima di disegnare (`record`: `main` o `golden`) e carica la registrazione
-accanto alle immagini: il mattino sereno o l'ora dorata non aspettano che qualcuno sia a una
-macchina con il repository. Niente viene committato da lì, come prima.
-
-**Verificato.** Dopo il cambio a `Recording`, tutta la classe `ReadmeScreenshots` ridisegnata: le
-14 immagini non toccate escono identiche al byte a quelle committate. Le due nuove sono state
-guardate. **Non verificato**: il workflow con `record`, che si può lanciare a mano solo quando è
-su `main`.
-
-## L'app d'origine non è più chiamata per nome (committente, 17 dic 2026)
-
-**Chiesto.** L'app da cui Chiaro è nato e due sorelle della serie sono progetti annullati, i
-loro repository cancellati: i riferimenti rimasti nei repository vivi vanno tolti, e con loro il
-file che legava Chiaro al suo upstream, perché i due progetti non si sincronizzano più. Sulla
-profondità, chiesta prima di cominciare: tutti i file vivi, gli archivi no.
-
-**Fatto.** Tolti `UPSTREAM.md` (il registro di dove veniva `:core`, già congelato il 23 set 2026)
-e i due script `tools/seed_core.py` e `tools/seed_edits.py`, che giravano solo contro un checkout
-dell'app d'origine. Nei file vivi (`CLAUDE.md`, `README.md`, `VISION.md`, `DESIGN.md`,
-`docs/STATES.md`, questo file, i commenti del codice e dei file di build) l'app d'origine non ha
-più il suo nome: è «the earlier app», e i link al suo repository non ci sono più. VISION §7.3 dice
-che non esiste più; la riga sullo stile del README (`CLAUDE.md`) nomina la famiglia e non le due
-sorelle. Nessuna riga di codice cambia: commenti e documenti.
-
-**Non toccati, di proposito.** Gli archivi congelati (`docs/planning/NN-*.md`, con il loro
-indice) e `docs/CHANGELOG-1.0.0.md` raccontano com'è andata e non si modificano: lì il nome
-resta, e chi cerca la storia del core la trova nell'archivio della Fase 0 e nella storia di git
-(`UPSTREAM.md` fino a questo commit).
-
-**Verificato.** Una ricerca dei tre nomi e di `UPSTREAM.md` nei file tracciati, fuori dagli
-archivi, non trova più nulla. La CI al push, perché i commenti toccano file compilati.
-
-## La nebbia a Cavenago, dopo il 30 novembre (committente, 20 dic 2026)
-
-**Il caso.** Il committente, oggi, sul posto: l'app dice «Nebbia» a Cavenago di Brianza, e la
-nebbia c'è. Il luogo è quello del falso allarme da cui la regola dei due modelli è nata (archivio
-15, «La nebbia: due modelli», 17 nov 2026) e del primo vero positivo, la sera stessa (archivio 16,
-«La nebbia a Cavenago, vista la sera stessa»); questo è il primo dopo il 30 novembre, il giorno in
-cui DWD ha tolto la visibilità a ICON, ICON-EU e ICON-D2.
-
-**Il 30 novembre, nella sonda.** La sonda del 3 dic 2026 (`tools/measurements/probe-2026-12-03.json`,
-`witness_nulls`) trova la visibilità di ICON-D2 nulla in tutte le ore a Milano, Torino, Trieste,
-Bologna, Firenze e Ancona (il 2 nov era nulla nel 63,7%, oltre il suo orizzonte), e la sentinella
-muta: la regola non la legge, e nessun commit ha toccato `:core:domain` o `:core:data` fra il 28
-nov e il 2 dic. Il giorno è passato senza che l'app cambiasse, com'era deciso.
-
-**Cosa vale e cosa no.** Un giorno, un luogo: un vero positivo, non una misura (la CSI della
-regola resta lo 0,299 dei 26 aeroporti). Non ho letto i voti dei quattro testimoni né l'umidità
-del modello dell'ora: Open-Meteo rifiutava l'indirizzo del container («Daily API request limit
-exceeded», una chiamata, non ripetuta), come il 17 nov. Non so l'ora né cosa diceva il riquadro
-della visibilità.
-
-**La casella** «La nebbia dei due modelli, dal vivo dopo il 30 novembre» si chiude: la sonda e la
-pagina che dice «Nebbia» dove la nebbia c'è, dopo quel giorno. Il riquadro della visibilità, non
-visto, passa a una casella sua in «Aperto».
-
-## Il riquadro che dice «Nebbia», e i voti di quella sera (committente, 21 dic 2026)
-
-**Il caso.** Il committente, la sera, sul posto: ancora nebbia a Cavenago di Brianza, l'app la
-dice, e il riquadro della visibilità porta la parola «Nebbia» al posto dei chilometri.
-
-**I voti, letti questa volta** (Open-Meteo, una richiesta alle 22:17, la corsa di quel momento, che
-può non essere quella che il telefono aveva in cache):
-
-| Ora | Modello dell'ora (umidità, vento) | DMI | KNMI | UKMO | ECMWF | Voti |
-|---|---|---|---|---|---|---|
-| 18 | 95%, 3 km/h | 2,4 km | 2,4 km | 17,6 km | 10,1 km | 0 |
-| 19 | 98%, 2 km/h | 160 m | 50 km | 15,8 km | 11,5 km | 2 |
-| 20 | 100%, 2 km/h | 120 m | 220 m | 14,0 km | 16,2 km | 3 |
-| 21 | 100%, 2 km/h | 440 m | 1,9 km | 12,2 km | 16,2 km | 2 |
-| 22 | 99%, 3 km/h | 200 m | 620 m | 9,0 km | 16,2 km | 3 |
-| 23 | 98%, 3 km/h | 120 m | 80 m | 8,5 km | 16,0 km | 3 |
-
-La nebbia la vedono i due HARMONIE e l'aria satura del modello dell'ora; ECMWF e UKMO non la
-vedono mai. L'umidità media dei modelli, senza la più alta e la più bassa, è 97% alle 19 e 99%
-alle 22, sopra il 93% della regola.
-
-**Il riquadro ha fatto la cosa giusta.** La visibilità di `best_match` era 16,2 km, la stessa di
-ECMWF in ogni ora letta: dopo il 30 novembre, qui, il numero non manca, viene da un altro modello.
-Senza il tetto del chilometro (`fogTileKm`) il riquadro avrebbe detto «16 km» con «prudenza in
-strada» sotto, davanti a una nebbia vera. Da qui anche che i chilometri, in Italia, si vedranno
-solo in una nebbia che vede anche ECMWF: più di rado della parola.
-
-**Cosa vale e cosa no.** Un altro vero positivo, stesso luogo: non una misura. La casella resta
-aperta per i soli chilometri. Nessuna riga di codice cambia.
-
-## Gli sfondi dei widget senza bande (committente, 22 dic 2026)
-
-**La richiesta.** Sul telefono la finitura Vetro mostrava delle bande («mi sembra che la sfumatura non
-sia omogenea ma si vedano delle bande»), viste prima sulla card di Saldo; il codice è quello di
-famiglia, e la correzione è stata chiesta anche qui.
-
-**Le due cause.** Il Vetro aveva quattro fermate unite da tratti dritti, la seconda meno colorata
-delle vicine: una striscia grigia a un terzo della card. E ogni sfondo, il cielo compreso, era dipinto
-a un quarto dei pixel con il retino della piattaforma, che ingrandito diventava righe.
-
-**Cosa cambia** (DESIGN §2.7 e §2.8; cambia la pittura decisa nell'archivio 18, «Una finitura per lo
-sfondo dei widget», e nell'archivio 20, «Il cielo dei widget più vivo, e la finitura anche lì»):
-
-- il Vetro è una curva sola; sul cielo passa per il colore di mezzo del cielo, che resta il suo;
-- le macchie di Luce e Aurora sfumano senza spigoli;
-- lo sfondo è dipinto ai pixel della card, con la grana, e gli sfondi di un aggiornamento si dividono
-  3 MB (`groundScale`): oltre un certo peso Android chiude l'app che li manda;
-- il cielo semplice non ha più un'immagine sua, 80 pixel per lato stirati sulla card: è uno sfondo
-  come gli altri. `rememberSkyBitmap` e il parametro `skyBitmap` delle card non ci sono più.
-
-**Il costo.** Una card 4×2 finita, o con il cielo, porta circa 1,8 MB invece di 110 KB a ogni
-ridisegno; quando si ridisegna non cambia. La «Finestra» ha un'immagine sua e non è toccata.
-
-**Verificato qui**: i test dei widget, della «Finestra» e delle finiture; guardate le card finite e il
-cielo a nove ore del giorno. `GroundPainterTest` ha tre misure nuove: nessuna striscia lungo il
-Vetro, ogni riga della card dipinta al suo colore nei tre canali al 100% e al 60%, e il peso che le
-misure di un aggiornamento si dividono. Le immagini del README, ridisegnate, non cambiano. La suite
-intera, il lint e la build minificata sono quelli della CI sul ramo.
-
-**Non visto qui**: un telefono. La casella è in «Aperto».
-
-## La review dell'app: otto difetti, corretti con i loro test (committente, 23 dic 2026)
-
-**La richiesta.** «Fai una review completa dell'app per verificare che non ci siano bug o errori nel
-codice», poi «correggi tutti e otto i difetti con i test». La suite era verde: nessuno degli otto era
-coperto.
-
-**I promemoria del cielo che si perdevano.** L'allarme è uno solo, e quello dopo si cercava «dopo
-adesso»: due momenti che cominciano insieme (l'alba e l'ora d'oro del mattino, il crepuscolo civile e
-l'ora blu) diventavano un promemoria solo, e un allarme trattenuto dal telefono era sostituito dal
-successivo se nel frattempo l'app partiva o passava la sincronizzazione. L'allarme resta uno, ma ora
-risponde di **tutto** quel che è scaduto quando suona (`SkyReminderPlanner.due`), e l'app ricorda per
-quando era armato (`SkyAlertStateStore.armedFor`): uno passato e non ancora arrivato si riarma, non si
-salta. Vale anche dopo un riavvio, fino a un giorno indietro, e solo se il momento non è finito. Un
-tentativo per promemoria: con le notifiche spente non si riprova all'infinito.
-
-**La notte di ventisette ore.** Dove l'orologio corre avanti sul sole il crepuscolo di una sera arriva
-dopo mezzanotte, cioè nella data dopo. La notte prendeva il crepuscolo *della data*, quello della sera
-prima: ad Aosta 19 notti fra metà aprile e metà agosto 2027, a Parigi 57, a Santiago 68, con una
-finestra buia in pieno giorno, e ad Amsterdam Orione alle 14. Ora una notte sta **fra due mezzogiorni
-solari** (`AstronomyEngine.sunNight`), sulla stessa griglia del giorno di calendario: dove il
-crepuscolo cade prima di mezzanotte l'istante è lo stesso al millisecondo. La usano la finestra buia,
-le meteore, «cosa vedere», la luce cinerea, la luna piena al crepuscolo, le congiunzioni e la notte
-bianca dell'esploratore. Con lei cambiano le domande fatte fra mezzanotte e quel crepuscolo: «stanotte»
-è ancora la sera appena passata, e la prossima finestra è quella che sta per aprirsi.
-
-**Gli altri sei.**
-
-- «Annulla» nell'elenco dei luoghi: il messaggio non aveva una durata, quindi non scadeva mai, e con due
-  rimozioni di fila rimetteva la prima. Ora l'offerta è sempre sull'ultima cosa fatta e se ne va da sola
-  (`offerUndo`), come già in Avvisi e in Cielo; e gli avvisi del luogo tolto si spengono, come il 15.13
-  voleva (archivio 10).
-- Avvisi vuota con la rete lenta: la pagina aspettava i documenti prima di dire quel che ha su disco.
-- L'elenco dei luoghi in Celsius per tutti: l'unità viaggia con la riga.
-- «Oggi il sole non sorge», detto da TalkBack sotto il sole di mezzanotte: due orari che mancano non
-  dicono quale dei due cieli sia, ora lo dice il giorno solare.
-- L'orologio riportato indietro: una lettura dal futuro ha un'età negativa, sotto ogni soglia, ed era
-  «fresca» finché l'ora non recuperava. Ora non lo è mai (`WeatherFreshness.isFresh`), per il meteo, per
-  i due feed degli avvisi e per le attese dopo un errore.
-- Lo storico che non si scrive (memoria piena) non fa più fallire una previsione arrivata.
-
-**Lasciato com'è**: sopra i 60 gradi circa l'ora blu della sera, quando finisce dopo mezzanotte, manca
-ancora; e il nastro di Oggi, nei minuti fra mezzanotte e quel crepuscolo, è già del colore della notte.
-Sono luce del giorno di calendario, non la notte, e nessuno dei due è fra gli otto.
-
-**Nessuna misura** e nessuna richiesta in più: il peso resta 9.1 chiamate a fetch.
-
-**Verificato**: 32 test nuovi. In una copia del codice le correzioni sono state annullate, e i test di
-ognuna falliscono. Le immagini del README non cambiano: Milano, a dicembre, in Celsius.
-
-**Non visto qui**: un telefono. La casella è in «Aperto».
-
-## La review del cielo disegnato, dei widget e della guida (committente, 23 dic 2026)
-
-**La richiesta.** «Sistema le due imprecisioni minori che hai trovato, se pensi vadano sistemate», e la
-review di quel che la prima aveva visto solo in parte: «il disegno del cielo, i layout dei widget e la
-guida».
-
-**Le due imprecisioni** (cambia il «Lasciato com'è» della sezione qui sopra). L'ora d'oro e l'ora blu
-della sera prendono i due estremi dalla stessa discesa del sole (`SkyAlmanac.goldenEvening` e
-`blueEvening`, su `sunNight`) e non dalla stessa data: a Trondheim in maggio l'ora blu passa la
-mezzanotte e non si perde più, in Cielo e nell'agenda di Oggi. Il nastro di Oggi apre la giornata sulla
-luce che il suo primo confine *lascia*: fra mezzanotte e il crepuscolo della sera prima è crepuscolo.
-
-**Il cielo disegnato.**
-
-- **Le nuvole andavano contro il vento.** Il banco e il velo erano letti con il segno opposto a quello
-  della neve e della pioggia. Misurato sui pixel: con il vento a destra il banco andava a sinistra.
-- **Le nuvole saltavano a ogni cambio di vento.** Lo spostamento era tempo per velocità, quindi il vento
-  nuovo valeva anche per i minuti già passati: con la pagina aperta da dieci minuti e 10 km/h di
-  differenza, 1 800 dp. Ora si somma fotogramma per fotogramma (`carried`).
-
-**I widget.**
-
-- **«Domani» per qualunque giorno** nella Finestra: una luna piena fra dieci giorni, o una finestra
-  aperta la sera prima. Ora la data (con l'anno, se è un altro) o «adesso».
-- **Il testo al massimo**: le righe delle ore e dei momenti erano contate alla misura del testo e
-  disegnate alte 30 e 24 dp, e la temperatura aveva 40 dp a qualunque misura.
-- **La Finestra e il limite di memoria** (archivio 22, «il limite di memoria delle bitmap dei widget»):
-  il conto era su due taglie, e un pieghevole ne chiede quattro. Le immagini di un aggiornamento stanno
-  ora in uno schermo di pixel e mai oltre 14 MB, e se non ci stanno cedono tutte la stessa parte. Su un
-  telefono non cambia niente. Dal conto, non da un crash visto.
-- **L'anteprima di «In parole»** nel selettore era ferma alle misure di settembre.
-
-**La guida.**
-
-- Il capitolo dei widget prometteva la card girata al contrario (tolta il 15 nov 2026), «nessun
-  segnaposto» su una card che ce l'ha dal 19 set, un ridisegno allo scoccare dell'ora che non c'è; il
-  ripristino parlava di uno storico che è uscito con il Diario.
-- «La richiesta del meteo è l'unica cosa che Chiaro manda» non era vero: manda anche le parole cercate,
-  e scarica i due feed italiani. Ora lo dice.
-- Le pagine degli eventi, ricontate: l'ora blu dura 10–20 minuti fra 40° e 50° (diceva 20–40) e finisce
-  con il crepuscolo civile (diceva che comincia lì); il crepuscolo civile a 45° dura 29 minuti agli
-  equinozi e 37 a giugno; l'alba di fine marzo si sposta di 1,9 minuti al giorno; l'ora d'oro a 60° in
-  giugno dura 80 minuti, non «ore»; il tramonto più tardo cade dopo il solstizio (26 giugno a 45°);
-  l'alba più tarda due settimane dopo, non una; Vienna (48,2°) non ha notti bianche, Praga sì.
-- Un trattino rovinato («â») nella pagina inglese della luna piena al crepuscolo.
-
-**Le Tauridi meridionali** al 5–6 novembre (longitudine solare 223°, radiante 52° +15°) e non al 10
-ottobre: la lista dell'IMO nei calendari 2026 e 2027. La loro pagina diceva già novembre. Gli altri
-dodici sciami sono entro un grado dalla lista del 2027 (Delta Aquaridi e Alfa Capricornidi 128° contro
-127°), e restano.
-
-**Nessuna richiesta in più**: 9.1 chiamate a fetch.
-
-**Verificato**: la suite intera e il lint. Le immagini del README, ridisegnate, non cambiano: il vento non
-si vede in una figura ferma. Il test del verso delle nuvole falliva prima della correzione. Letti senza
-trovare difetti: l'esploratore a tutto schermo, l'hero di Stanotte, la bussola, le impostazioni dei
-widget.
-
-**Non visto qui**: un telefono. La casella è in «Aperto».
-
-## La review grafica di Oggi: il primo passaggio (committente, 24 dic 2026)
-
-**La richiesta.** Una review del design e dell'uso di Oggi: se va modernizzata, che cosa è sbagliato o
-migliorabile, «non aggiungere inutile rumore, solo valore aggiunto». La risposta: l'impianto resta, niente
-ridisegno; due testi che dicevano il falso, quattro difetti di impaginazione, tre scelte da cambiare e tre
-ritocchi. Il committente ha chiesto il primo passaggio: i sei difetti e i ritocchi.
-
-**Quel che era falso.**
-
-- **«Umidità 94% · Aria asciutta e frizzante»**: la frase leggeva solo il punto di rugiada. Ora legge anche
-  l'umidità, e la temperatura per «frizzante» (le soglie e i motivi in DESIGN §8.6). È la frase di un
-  riquadro, non uno stato: nessuna misura.
-- **«Massima 23% verso le 19:00», letta alle 19:00**, era l'ora di domani: ora dice «domani». Le ore piccole
-  lette prima che comincino restano senza: alle 21:00 «verso le 02:00» è la notte che viene.
-
-**L'impaginazione.** La barra in basso e quella laterale sul colore della pagina (erano sul colore delle
-card, che ci si fondevano dentro); l'icona di un giorno asciutto all'altezza del suo giorno, a parità di
-riga; i valori di due riquadri vicini sulla stessa linea di base; «Tra 6 ore» al posto di «Il prossimo, oggi ·
-tra 6 h 19 min». Quest'ultima **cambia** «Il prossimo, oggi» e il conto alla rovescia dell'etichetta
-(archivio 05, `05-ottobre-1-19.md`, 15 ott 2026) e vale anche per Cielo: una funzione sola, minuti sotto le
-tre ore e ore intere oltre.
-
-**I ritocchi.** «0 mm»; l'ingranaggio sul margine delle card, nelle tre schede; nell'hero «più caldo verso le
-14:00» senza ripetere la massima.
-
-**Deviazioni da quel che la review diceva.**
-
-- La massima resta nella frase del riepilogo del mattino, che chiuso non la stampa altrove, e nella
-  differenza da ieri («massima 26°, 4° più di ieri»), che senza la sua cifra non si legge.
-- Anche i pollini «Assenti» non accendono più un gradino: accanto a uno «0 mm» che non ne accende era la
-  stessa imprecisione. I gradini sono i quattro livelli che ci sono.
-- La frase dell'hero su due righe è bilanciata: lasciava «14:00» da solo.
-
-**Nessuna richiesta in più**: 9.1 chiamate a fetch.
-
-**Il secondo passaggio** è nella sezione che segue.
-
-## La review grafica di Oggi: il secondo passaggio (committente, 24 dic 2026)
-
-**La richiesta.** Le tre scelte della review, viste prima in tre tavole prima e dopo disegnate dall'app
-(chiaro e scuro, Oggi e Cielo): «porta nell'app tutti e tre i punti, con la frase della pressione
-accorciata».
-
-- **I riquadri dei dettagli**: prima che cosa vuol dire il numero, poi il fatto che ci sta dietro, piccolo; e
-  subito sotto la scala, non in fondo. **Cambia** «Punto 4: i dettagli uniformi» (archivio 05,
-  `05-ottobre-1-19.md`, 15 ott 2026), che ancorava la conseguenza in fondo, in piccolo. «In aumento: tempo
-  in miglioramento» e, per simmetria, «In calo: tempo in peggioramento».
-- **Il verdetto nelle righe**: sotto il nome e senza pillola (`VerdictLine`), su Oggi, nei momenti e nel
-  calendario di Cielo, e nella guida che lo spiega. **Cambia** la riga sua sotto l'orologio, tenuta il 9 nov
-  2026 (archivio 11, «Oggi: il foglio») per la larghezza della pillola: senza, ci sta. La pillola resta dove il
-  verdetto è da solo (la barra di Cielo, l'esploratore, l'anteprima delle impostazioni).
-- **Il fondo del cielo all'ora d'oro**: il velo sotto il testo prende il rosso del tramonto quanto il cielo
-  basso è caldo (`footScrimFor`). Il contratto di DESIGN §3.6 tiene: 5,27:1 nel caso peggiore. Sulla rampa,
-  più in alto, le righe perdono il 2-3% di contrasto: detto al committente con le tavole.
-
-**Verificato** su immagini a 360dp, al 160% di testo, sul pieghevole, e con la suite intera e il lint. Nessuna
-richiesta in più: 9.1 chiamate a fetch.
-
-## La review grafica delle altre schermate: le correzioni (committente, 25 dic 2026)
-
-**La richiesta.** «Prima fai review di Cielo e Avvisi. Poi mancano anche Impostazioni e altre schermate», e
-poi il via al primo passaggio. Viste in italiano a 360dp: Cielo con il catalogo e la pagina di un evento,
-Avvisi con le idee e l'editor, Impostazioni, Luoghi, la guida, il primo avvio, la configurazione dei widget.
-
-- **Cielo**: le due righe della notte di luna non si smentiscono più.
-- **Avvisi**: il verbo nelle frasi delle regole (**cambia** la scelta del 25 set 2026, «l'italiano si legge
-  bene senza»), «sono» per le raffiche e i millimetri, in inglese anche; la card dice «Protezione Civile» e
-  la zona sta in fondo, piccola; la fascia del bollettino ha il cielo delle sue ore e non il giallo
-  dell'allerta; i disegni accanto al titolo, gli interruttori in una colonna sola.
-- **Impostazioni**: «la card Stanotte», che non c'è più dal 16.1; la barra non si tinge scorrendo (**cambia**
-  la review del 30 ott 2026); l'anteprima sul colore delle righe.
-- **Luoghi e il catalogo di Cielo**: un fondo solo, e i luoghi a segmenti.
-- **La configurazione dei widget**: le card del colore di Impostazioni, il nome del colore allineato.
-
-**Da quel che la review diceva cambia una cosa**: la notte di luna tiene due righe, scritte come quelle delle
-altre notti, e non una sola: in una la percentuale della luna non ci stava.
-
-**Non visto**: i fogli dell'allerta, dell'Aeronautica, della pioggia e dell'arcobaleno. Nessuna richiesta in
-più: 9.1 chiamate a fetch.
-
-**Il secondo passaggio** è nella sezione che segue.
-
-## La review grafica delle altre schermate: il secondo passaggio (committente, 25 dic 2026)
-
-**La richiesta.** Quattro tavole prima e dopo, disegnate dall'app, e «porta nell'app tutte e quattro».
-
-- **Cielo**: «Esplora» è una pillola chiara con il segno della scheda; il cielo della notte di un evento si
-  apre dalla sua pagina. **Cambia** il link sotto le righe di «In arrivo» (16.9, archivio 13,
-  `13-novembre-12.md`): costa un tocco in più, detto al committente con la tavola.
-- **Avvisi**: due righe a interruttore, orari e ultimo scatto di una regola su una riga sola. I dettagli
-  tolti erano già tutti nel capitolo Avvisi della guida; la proposta di tenerli «a un tocco» non si è fatta,
-  perché la riga è un interruttore e avrebbe voluto un'icona in più.
-- **Impostazioni**: la privacy è una riga che si apre, Informazioni sono tre righe, i crediti hanno una
-  pagina (`CreditsKey`), con tutte le fonti e i loro link. **Cambia** la card della privacy del 23 set 2026.
-- **Il primo avvio**: il cielo dell'app in testa alle tre pagine, d'esempio come quello di Impostazioni, e
-  meno parole. **Cambia** «nessuna immagine» (archivio 14, 12 nov 2026).
-
-**Verificato** a 360dp nelle due lingue e nei due temi, al 180% di testo, su un pieghevole e su un telefono
-di traverso; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch.
-
-## I testi lunghi e i quattro fogli mai visti (committente, 25 dic 2026)
-
-**La richiesta**: «Prima completa i testi lunghi e i fogli sullo stesso ramo».
-
-- **La guida**: da circa 5 400 parole a 2 600 in italiano (2 700 in inglese), il paragrafo più lungo da 522 a
-  118. È uscito quello che le schermate dicono da sole e le istruzioni dei comandi, che VISION §5.7 le
-  vietava già; il nastro del giorno ha un titolo suo. Sono rimaste intere le cose che nessuna schermata
-  dice: su cosa è un verdetto, cosa un modello non può sapere, le tre nuvole, le due voci sui pericoli
-  (con «non sono l'allerta ufficiale») e le fonti. La card di Oggi prometteva «due minuti»: non lo dice più.
-- **Le note dei widget**: una riga o due ciascuna, erano fino a quattro.
-- **I quattro fogli** (allerta, Aeronautica Militare, pioggia, arcobaleno), disegnati e guardati: pioggia e
-  arcobaleno restano com'erano. I due dei pericoli prendono il titolo degli altri (`headlineSmall`), e
-  quello della Protezione Civile dice chi e quando sotto il titolo, come l'altro dal 5 dic. La data intera
-  e la licenza restano in fondo (decisione dell'11 set 2026).
-
-Nessuna richiesta in più: 9.1 chiamate a fetch.
-
-## La guida a capitoli e la freccia verso l'esterno (committente, 25 dic 2026)
-
-**La richiesta**: allineare Chiaro a quello che si è fatto lo stesso giorno in Passo, Saldo e Tempo, dove i
-capitoli chiusi e la freccia esistevano già (in Tempo dal 24 dic).
-
-- **La guida si apre sulla mappa delle tre schermate e su sette titoli chiusi**; un tocco apre un capitolo e
-  lascia gli altri come sono. TalkBack sente un titolo, se è aperto, e l'azione per cambiarlo. I testi non
-  cambiano. È uno stato della pagina (`rememberSaveable`): tornando dalla guida agli eventi il capitolo è
-  ancora aperto.
-- **In Impostazioni una freccia in alto a destra** (`ic_outward`, disegnata qui: l'app non porta
-  `material-icons-extended`) segna le righe che escono da Chiaro: la lingua, il codice, i crediti. La freccia
-  semplice resta a «Dati e riconoscimenti», che apre una pagina dell'app.
-
-**Verificato**: `GuideScreenTest`, nuovo (i titoli chiusi, un capitolo che si apre e si chiude, le due fonti
-del capitolo Avvisi); le pagine guardate nei due temi e al 180% di testo; la suite intera e il lint. Nessuna
-richiesta in più: 9.1 chiamate a fetch.
-
-## Un'ora sola, una temperatura sola (committente, 25 dic 2026)
-
-**La richiesta.** Dal tablet, sotto «Pioviggine gelata verso le 08:00.»: «Verso le 08:00», «Temperatura da
--1° a -1°»; «non c'è range tra -1 e -1». Proposte le due correzioni, il sì.
-
-- **La temperatura**: quando minima e massima si leggono uguali la riga è «Temperatura -1°». Su un'ora sola
-  succedeva sempre, su più ore quando i due estremi si arrotondano allo stesso grado: decide il grado
-  scritto, nell'unità del lettore. Una funzione sola per maltempo, pioggia, vento e caldo (`temperatureLine`).
-- **L'ora**: un pericolo di un'ora sola non ha più la riga delle ore, che la frase chiusa ha già detto
-  (`hoursLine`); nel caldo resta il cosa fare. **Cambia** le righe di 14.6 (archivio 08,
-  `08-ottobre-27-28.md`) e i loro gemelli; `notif_detail_hour` e `notif_detail_heat_hour` escono.
-
-**Verificato**: quattro test nuovi in `AlertNotifierTest` (un'ora sola nelle due lingue; più ore, in °C e in
-°F; vento e pioggia); la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch.
-
-## Un nome solo per la pioviggine gelata, e gli altri «da X a X» (committente, 25 dic 2026)
-
-**La richiesta**: «Puoi sistemare anche quelle due cose, così finiamo bene il lavoro?», le due lasciate dalla
-sezione sopra.
-
-- **La frase di Oggi dice la parola dell'ora**: «Pioviggine gelata verso le 08:00», come l'icona e la
-  notifica (`Headline.Severe.drizzle`, sul modello di `possible`), nella pagina, nei widget e nei riassunti.
-  In corso, un'ora di pioggia gelata nella stessa durata la fa «Pioggia gelata»: il nome più grave.
-- **Il grafico della giornata per TalkBack**: «temperatura intorno a 3°» quando i due estremi si leggono uguali.
-- **Trovato per strada**, lo stesso difetto nella frase tranquilla della sera: «domani tra 3° e 3°» è «domani
-  intorno a 3°».
-
-**Verificato**: quattro test nuovi (il motore, le due frasi, il grafico) e le due righe della frase più lunga
-sul widget 4×1; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch.
-
-## Un pericolo, un nome (committente, 25 dic 2026)
-
-**La richiesta**: «Si, allineali come proposto da te», sui tre nomi che la pagina e la notifica davano ancora
-diversi alla stessa ora.
-
-- **Dalla notifica alla pagina**: «Temporale forte» (era «Temporale») e «Rovesci forti» (era «Pioggia forte»).
-- **Dalla pagina alla notifica**: «Neve fitta» per i rovesci di neve forti, perché «Rovesci di neve» non dice
-  che è forte. L'icona e la striscia delle ore tengono la parola dell'ora, «Rovesci di neve».
-- **Una tabella sola** (`WeatherText.severe`), letta da tutte e due: `Headline.Severe.word` prende il posto di
-  `possible` e di `drizzle`, e le dodici stringhe della frase, copie delle parole delle condizioni, escono.
-  **Cambia** la regola della sezione sopra per un pericolo in corso: se nella durata la parola cambia si dice il
-  nome generale, che è vero per tutta («Pioggia gelata», «Temporale»). Per la pioviggine non cambia niente.
-
-**Verificato**: due test nuovi (la notifica e la pagina danno lo stesso nome a ogni codice di «Maltempo»; le
-parole della frase), le frasi più lunghe in due righe sul widget 4×1; la suite intera e il lint. Nessuna
-richiesta in più: 9.1 chiamate a fetch.
-
-## Il backup detto nella riga della privacy, e solo cifrato (committente, 26 dic 2026)
-
-**La richiesta**: se portare qui il backup di Android fatto in Saldo, e controllare il testo della privacy di ogni
-app. Il backup c'era già dal 21 set 2026 (archivio 04, «Il backup diventa una decisione, e la riga della privacy
-dice quel che succede»).
-
-- **Quel che non era vero**: «Luoghi, avvisi e impostazioni restano sul telefono». Con il backup acceso una copia
-  è nell'account Google, e nessuna schermata lo diceva. **Cambia** la decisione dell'archivio 04 di tenere il backup
-  fuori dalla nota: rimandava alla guida, che non ne parla. La riga chiusa ora dice chi tiene i dati, quella aperta
-  finisce sul backup.
-- **Solo cifrato** (`disableIfNoEncryptionCapabilities`): senza blocco schermo Android non ha con che cifrare, e la
-  copia nel cloud non si fa. Il passaggio diretto da telefono a telefono non cambia.
-- **Le ricerche recenti restano fuori** (`search_history`), dal cloud e dal passaggio diretto: non sono un luogo
-  tenuto né una scelta, e su un telefono nuovo non servono.
-- **Il resto del testo** è stato riletto contro il codice, ed è giusto: gli indirizzi chiamati sono quelli detti, e la
-  posizione che va a Open-Meteo è arrotondata a due decimali.
-
-**Verificato**: `BackupRulesTest`, che tiene le regole a quel che il testo promette, e la riga aperta guardata in
-italiano a 360 dp. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: un backup su un telefono.
-
-## La pioggia che gela, e la notte per prima (committente, 26 dic 2026)
-
-**La richiesta.** Da Bellusco, la sera di una pioviggine gelata prevista: ad alcuni di quelli a cui il committente
-fa provare l'app «pioggia gelata» crea confusione. Se il termine è giusto, che alternative ci sono, se lo stato va
-tenuto. Poi: «Sì, procedi con tutte le modifiche proposte».
-
-- **Il nome**: «Pioggia che gela», «Pioviggine che gela». È il nome dell'Aeronautica Militare; la sua «pioggia
-  gelata» sono i granuli di ghiaccio, già solidi quando cadono. «Gelicidio» sta nella guida. «Nebbia gelata» resta.
-- **Una possibilità, finché è in arrivo**: il codice è giusto 12 ore su 34, 16 entro un'ora (STATES §11). Lo dicono la
-  frase di Oggi, la notifica e il giorno aperto; sulle card «Forse…», perché «Possibile…» spingeva l'ora alla quarta
-  riga. La casella dell'ora e il fenomeno in corso tengono il nome semplice. **Cambia** «Un pericolo, un nome» (25
-  dic 2026) solo in questo: la tabella resta una, `WeatherText.severeAhead`.
-- **Che cosa farne**: «: strade e marciapiedi ghiacciati» dopo la frase della pagina, e la prima riga della notifica
-  aperta, «Strade e marciapiedi possono ghiacciare: prudenza».
-- **L'icona**: le gocce sopra una lastra di ghiaccio. **Cambia** 14.13 (archivio 08): il cristallo accanto alle gocce
-  era quasi il disegno di «Pioggia e neve».
-- **La notte per prima** nella frase del giorno aperto: «quasi sereno in serata, pioviggine gelata nella notte, gelo
-  al mattino» parlava delle 00 e delle 01 di quel giorno e si leggeva come la notte dopo. **Cambia** l'ordine del 31
-  ott 2026 (archivio 10, «La frase del giorno aperto») e il gelo «ultima parte» della 19.3 (archivio 18): il gelo del
-  mattino aveva lo stesso difetto e sta con il cielo del mattino; sotto una «nebbia gelata» non si dice, lo dice il nome.
-
-Nessuna misura nuova: quella del codice c'era. **Verificato**: test nuovi sulle frasi nelle due lingue, le righe sulla card 4×1, le
-due pagine guardate in italiano a 360 dp, le immagini del README rifatte e uguali; la suite intera e il lint. Nessuna
-richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: l'icona e la notifica su un telefono.
-
-## La nebbia del primo mattino (committente, 26 dic 2026)
-
-**La richiesta.** Dalla domanda su chi vince fra nebbia e pioggia che gela: d'inverno una nebbia fra le 6 e le 8 che
-poi si alza non entra nella frase del giorno aperto. «Procedi con la correzione della nebbia all'alba, ma prima
-rivalutala bene per essere sicuro della correttezza».
-
-**Perché mancava**: il cielo del mattino lo votano le ore di luce (archivio 10, «La frase del giorno aperto»), giusto
-per le nuvole e non per una nebbia, che conta anche al buio.
-
-**Il criterio, scritto prima dei numeri**: la clausola entra se è vera almeno quanto il «Nebbia al mattino» che la frase
-dice già. **La misura** (`--early-fog`, gli archivi che c'erano, zero chiamate; STATES §11): 48% contro 62%. Come
-certezza **non passa**, e il testo proposto («Nebbia all'alba») cambia in due punti:
-
-- **«Possibile»**: vera una volta su due, come il temporale possibile del giorno.
-- **«Al primo mattino», non «all'alba»**: una nebbia delle 6 e delle 7 con il sole alle 08:01 all'alba non c'è più.
-
-**La regola**: due ore o più di nebbia fra le 6, le 7 e le 8 con il sole ancora giù, in un mattino la cui parola non è
-la nebbia, fino al terzo giorno. «Possibile nebbia al primo mattino, poi sereno al mattino, coperto dal pomeriggio». La
-stessa regola senza guardare il sole dice 12 mattine in più e 4 giuste: non scelta. Una nebbia dalle 6 alle 12 resta
-«Nebbia al mattino». La frase in cima a Oggi non cambia: la nebbia in arrivo ha il suo gradino, e sotto un pericolo tace.
-
-**Verificato**: la misura; test nuovi sulla regola e sulle frasi nelle due lingue; le immagini del README
-rifatte e uguali; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: un
-mattino così sul telefono.
-
-## L'icona del giorno e un'ora sola (committente, 26 dic 2026)
-
-**La richiesta.** Bellusco, alle 19:44: domenica porta l'icona della pioviggine gelata per l'unica ora che ne ha, le 00.
-«Sì, procedi con la regola delle due ore: per quali condizioni meteo vale? Ma prima verifica cosa fanno le app meteo
-Premium relativamente all'icona del giorno».
-
-**Le altre app**, dalle loro pagine: The Weather Company ha un'icona per il giorno (7–19) e una per la notte; AccuWeather
-un'icona per il giorno e una per la notte; Apple un riassunto del giorno e, a parte, il giorno e la notte; Pirate Weather
-conta dalle 6 alle 6 e per vento e visibilità chiede metà delle ore di una parte del giorno; Visual Crossing le condizioni
-«dominanti o più significative». Nessuna delle prime tre pubblica come sceglie, e nessuna dice un minimo di ore per la
-pioggia che gela.
-
-**Vale solo per la pioggia e la pioviggine che gelano** (56, 57, 66, 67). La misura (`--hazard-hours`, zero chiamate;
-STATES §11): con un'ora sola viste 1 giorno su 7, con due o più 7 su 8. Pioggia forte e neve forte con un'ora sola sono
-giuste 14 su 14, e il temporale d'estate quasi quanto con più ore (68% contro 77%): tengono il giorno. **Cambia** «un
-pericolo prende il giorno» (archivio 02, Fase 13b) solo per il ghiaccio.
-
-**Trovato per strada**, e sistemato perché l'etichetta non lo copre più: «Asciutto per i prossimi 7 giorni» sopra un'ora
-di pioviggine che gela senza quantità; «Qualche goccia, niente di serio» sotto i millimetri di un giorno che gela, che ora
-dice «Può gelare a terra: prudenza».
-
-**Limite**: due ore a cavallo della mezzanotte sono una per giorno, e non prendono nessuno dei due.
-
-**Verificato**: la misura; test nuovi sulla regola, sul mapper e sulle due righe; le immagini del
-README rifatte e uguali; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: un
-giorno così sul telefono.
-
-## La review dell'icona e della frase del giorno (committente, 26 dic 2026)
-
-**La richiesta.** «Comincio a essere un po' indeciso su questo lavoro. Troppe modifiche e sembra che ci stiamo
-concentrando troppi su pioggia gelata […] fermati e fai una review approfondita delle regole di scelta dell'icona del
-giorno e della frase». Poi, sui quattro punti proposti: «Sì, procedi. Sui temporali notturni cosa consigli?».
-
-**Come**: il motore e le frasi veri dell'app sui giorni dei tre archivi, 4 447 righe «domani» lette alle 18:20 e
-altrettante frasi in cima alle 7:20 e alle 18:20, com'erano su `main` e com'erano sul ramo. L'impressione era giusta: la
-pioggia che gela prende l'icona di 14 giorni su 4 447.
-
-- **Un pericolo si dice delle sue parti del giorno.** Oltre le due clausole la parola più grave prendeva ogni parte in
-  cui cade qualcosa: «Neve fitta tutto il giorno» per un'ora, 44 clausole di pericolo su 304. **Cambia** «mai un elenco»
-  della frase (archivio 10): si uniscono le clausole degli altri, e quelle dei pericoli solo se sono più di due.
-- **L'icona della riga è il giorno dalle 6** (`RestOfDay.icon`), per ogni stato, i temporali compresi: consigliato e
-  approvato così. Le app con due icone mettono la notte nella sua; Chiaro ne ha una. Un temporale detto solo prima delle
-  6 si è sentito dopo 6 volte su 50. Lo stato del giorno tiene la notte, per la frase, la prossima pioggia, i
-  millimetri, i riassunti e le regole. **Cambia** «un pericolo prende il giorno, anche di notte» (archivio 02, Fase
-  13b), per il disegno solo. La percentuale di pioggia resta quella del giorno intero, l'unico segno della notte sulla
-  riga chiusa.
-- **«A tratti»** solo della clausola che lo è (63 frasi), e **«temporali possibili»** non accanto a un temporale nella
-  stessa parte (13).
-- **Tolte due regole di oggi**, delle sezioni sopra: le due ore di pioggia che gela, troppo specifica e che contava le
-  ore del provider e non quelle della striscia, e la nebbia del primo mattino, vera una volta su due. Le misure
-  restano in STATES §11 e nello strumento. Restano «Può gelare a terra: prudenza» e tutto il resto.
-
-**Dopo**, gli stessi giorni: i quattro difetti a zero, ogni giorno ha la sua frase (6 non l'avevano), e l'icona di pioggia
-è vera il 94%, l'84% e il 95% delle volte dov'era 90%, 75% e 88%; in cambio 73 giorni perdono un'icona che dalle 6
-aveva ragione (STATES §11). **Resta**: una frase su dodici oltre i 90 caratteri.
-
-**Verificato**: il confronto qui sopra; test nuovi sull'icona, sui pericoli e su «a tratti»; le
-immagini del README rifatte e uguali; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non
-visto qui**: la settimana su un telefono.
-
-## La review delle icone e delle frasi, contro le app premium (committente, 26 dic 2026)
-
-**La richiesta.** «Fai una review completa sulle regole di scelta dell'icona meteo del giorno e delle regole di
-creazioni delle frasi nel hero, nelle strisce delle giornate e nei widget. Valuta la correttezza delle scelte in base
-all'utilità per l'utente», prendendo spunto dalle app premium. Poi: «Vorrei fare tutti i punti da 1 a 8. Poi valutiamo
-bene anche i minori in seconda passata».
-
-**Come**: il motore vero sui tre archivi, letto alle 7:20, 13:20 e 18:20 con sette giorni davanti (4 216 giorni,
-12 648 letture), contro i METAR; e i documenti delle altre app. L'icona dalle 6 a mezzanotte ha retto: contro la
-finestra 7–19 di The Weather Company vince in ogni stagione. I difetti erano nelle frasi.
-
-1. **Il pericolo di domani ha il suo gradino** (`Headline.DangerAhead`): «Domani possibile temporale nel pomeriggio», e
-   quello di stasera letto a colazione. La sera prima di un'icona di pericolo la frase non lo nominava 151 volte su 199:
-   ora 22, tutte con qualcosa di più vicino da dire. AccuWeather mette in testa l'evento più notevole del periodo. La
-   «prossima pioggia» di un giorno di temporali è «Possibili temporali giovedì».
-2. **Il caldo da 35 °C e dopo ogni pericolo.** **Cambia** la 14.6 (archivio 07), che lo diceva da 32 e prima della nebbia: era
-   la frase del 57% delle mattine d'estate in Italia, ora del 27%. Anche le righe dei riassunti leggono 35.
-3. **La pioggia che torna**: «Pausa verso le 10:00, poi ancora pioggia dalle 15:00», e lo stesso per l'ombrello e per i quarti
-   d'ora. Un'ora asciutta sola non è una pausa; la pioggia dell'alba dopo non è un ritorno.
-4. **Il temporale in arrivo è una possibilità**, nella pagina, sulle card, nella notifica e nel giorno aperto: giusto entro
-   un'ora 161 volte su 370. **Cambia** «Un pericolo, un nome» (25 dic 2026) come la pioggia che gela.
-5. **Le card tranquille dicono la prossima pioggia**: «Sereno, pioggia domani». **Cambia** «I widget non cambiano» (archivio 05).
-   La finestra, che ha la parola del cielo su una riga sua, tiene la frase del Cielo.
-6. **La percentuale è delle ore dell'icona**, dalle 6. **Cambia** la sezione sopra, che la lasciava del giorno intero come
-   unico segno della notte sulla riga chiusa.
-7. **La riga di oggi ha un disegno notturno** quando restano solo ore di buio, anche sui widget.
-8. **Prima quel che cade, poi il cielo**, al massimo tre clausole: «Pioggia in serata, prima quasi sereno». **Cambia** l'ordine
-   della frase del giorno aperto (archivio 10); sotto un'icona di cielo resta com'era.
-
-**Deviazioni dal proposto**: «Pioggia possibile» non è un pericolo e non entra nel punto 1; sulle card il temporale di domani
-non dice «forte», che spingeva via la parte del giorno; le frasi di quattro clausole restano l'1%, dove due piogge e un
-temporale possibile stanno sotto un'icona di cielo.
-
-**Prima e dopo**, con gli stessi numeri: STATES §11, «The sentences after the review». La percepita è ricostruita senza il
-sole, e negli archivi non ci sono raffiche: la quota del caldo è un ordine di grandezza, e la burrasca di domani è provata
-solo dai test.
-
-**Verificato**: test nuovi sui gradini, sulle frasi nelle due lingue, sulla percentuale, sulla notte della riga di oggi e
-sulle righe che le card reggono; le immagini della settimana del README rifatte e guardate; la suite intera e il lint.
-Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto qui**: le card e la settimana su un telefono.
-
-## I minori della review (committente, 26 dic 2026)
-
-**La richiesta**: «procedi con i minori, partendo da «Ombrello» e «Rovesci»», i quattro lasciati dalla sezione sopra.
-
-- **«Qualche goccia», non «Ombrello»** (`AlertEngine.isFewDrops`): un episodio che non farebbe bagnato un giorno, sotto 1 mm e
-  tre ore, la soglia con cui la riga della settimana lo dice già. Sta in basso nella scala, prima della pioggia possibile, e se
-  più tardi serve l'ombrello si dice quello. Misurato intorno all'ora detta: cade qualcosa l'81% delle volte, più di una pioggia
-  debole l'8%; gli ombrelli rimasti 94% e 26%. **La notifica suona come prima**, con le stesse parole e una chiave sua: due
-  gocce alle dieci non zittiscono l'ombrello di mezzogiorno.
-- **«Qualche goccia nel pomeriggio» sotto un'icona di nuvola**: dalle 6 il registro è quello dell'icona, e la notte che ha fatto
-  bagnato il giorno tiene la sua parola. I 24 giorni sono zero. Dal quarto giorno, senza parti, resta com'era.
-- **Il temporale di un giorno aperto ha il sole dietro la nuvola** (`RestOfDay.open`, due disegni nuovi): almeno metà delle ore di
-  luce né chiuse, né di nebbia, né bagnate. Solo nel giorno, sulla riga e sui widget; un'ora di temporale resta un cielo chiuso.
-  AccuWeather e The Weather Company hanno un disegno a parte per lo stesso giorno. **Cambia** «una nuvola e niente sole» (25
-  set 2026) per il giorno.
-- **Il segno del vento sulla riga chiusa** (`RestOfDay.galeKph`): dalla soglia di «Maltempo» del luogo. **Un segno e non un'icona del
-  vento**, come fanno le altre app: il cielo del giorno vale ancora il suo disegno. **Cambia** «la riga del giorno non cambia
-  per il vento» (14.7, archivio 07). Non sui giorni dei widget, che sotto l'icona non hanno una riga.
-
-**Non fatto, visto per strada**: la pioggia di un giorno per lo più aperto ha ancora la nuvola chiusa (83 giorni su 844).
-
-**Verificato**: test nuovi sulle gocce, sul registro, sul giorno aperto, sulla burrasca e sui disegni; le righe guardate a 360 dp in
-chiaro, in scuro e al 130% di carattere; la suite intera e il lint. Nessuna richiesta in più: 9.1 chiamate a fetch. **Non visto
-qui**: un telefono; la burrasca non è misurata, gli archivi non hanno raffiche.
-
-## Le poche gocce tacciono, e la pioggia con il sole (committente, 26 dic 2026)
-
-**La richiesta**: «fai tacere la notifica per poche gocce e sistema l'icona della pioggia», le due cose lasciate aperte dalla
-sezione sopra.
-
-- **La notifica «Pioggia in arrivo» non suona per poche gocce** (`AlertEngine.isFewDrops`). **Cambia** la sezione sopra, dove
-  suonava con le parole giuste: quelle parole e la loro chiave escono. L'ombrello dello stesso mezzo giorno suona come prima.
-- **La pioggia di un giorno per lo più aperto ha il sole dietro la nuvola**: il disegno dei rovesci, che c'era, sulla riga e sui
-  widget (83 giorni su 434 di pioggia o pioviggine). La parola resta quella della pioggia, e l'ora resta a cielo chiuso.
-- **Anche la neve** (committente, lo stesso giorno, «sistema anche la neve»): il disegno dei rovesci di neve, 5 giorni su 53.
-
-**Verificato**: test aggiornati sulla notifica e sui disegni; le immagini del README rifatte e uguali; la suite intera e il lint.
-Nessuna richiesta in più: 9.1 chiamate a fetch.
+| tutti | 59% / 55% / 0,40 | **70% / 72% / 0,55** |
+| pianura padana | 82% / 55% / 0,49 | 75% / 68% / 0,55 |
+| resto d'Italia | 47% / 55% / 0,34 | 66% / 75% / 0,54 |
+| agosto | 44% / 35% / 0,24 | 62% / 83% / 0,55 |
+| dicembre | 63% / 61% / 0,45 | 73% / 68% / 0,55 |
+
+- (a) +0,15 di CSI, ne chiedeva 0,10; (b) né le due zone né le due stagioni scendono; (c) giusti 70% contro 59%.
+- **D'estate cambia l'app**: ad agosto l'hero vede un terzo delle piogge in corso, il radar più di quattro su cinque.
+- **Dove non aiuta**, letto e non nascosto: la pianura padana di dicembre, 0,56 → 0,52. Là la pioggia è pioviggine, e il radar sente circa il 28% di
+  quella d'autunno e d'inverno. In tutta la pianura è anche giusto meno spesso dell'app (75% contro 82%), perché ne prende di più. Il criterio
+  guardava le zone e le stagioni, non il loro incrocio: la regola resta una, e non si ritaglia sugli stessi dati.
+- **R3, la stessa immagine come previsione**: fra 30 minuti batte ancora l'app (0,50 contro 0,40), fra 60 quasi non più (0,42 contro 0,40) e in
+  pianura perde (0,45 contro 0,49). Un «smette fra venti minuti» dal radar è plausibile, un «fra un'ora» no.
+
+**Quel che manca è la fonte dal vivo**, non la prova. L'archivio finisce al 2025. L'API del radar della Protezione Civile ha rifiutato le richieste da
+questo ambiente; LibreWXR è il servizio di una persona sola, con termini per uso interattivo ordinario; ArcoDataHub vuole una chiave. Nessuna delle
+tre soddisfa oggi «gratis, senza chiave» con termini che reggano un'app. **R2 non si comincia** finché il committente non sceglie: sta in «Da decidere».
+I dati restano in `tools/measurements/radar-2025.json.gz`.
+
+**Un limite della prova**: gli aeroporti sono in pianura o sulla costa. Di un paese in valle, dove il monte copre il radar, non dice niente; il
+radar non vedeva il luogo nello 0,5% dei casi in pianura padana e nel 7,5% altrove.
+
+## Il radar nell'app (committente, 27 dic 2026)
+
+**La richiesta.** «Prepara il testo della richiesta alla Protezione Civile. Ma intanto non possiamo implementare nell'app? […] La licenza la riporta?»
+
+**Corregge la sezione qui sopra.** Vi è scritto che manca una fonte dal vivo che regga un'app: non era vero. La licenza era già in VISION §12.5
+dal 9 set 2026, e la documentazione dell'API non era stata riletta.
+- **La licenza** (dpc-radar.readthedocs.io, «Termini di licenza», letta il 27 dic 2026): CC BY-SA, «è consentito copiarli, distribuirli, modificarli e
+  utilizzarli anche per fini commerciali, a condizione di citare la fonte Radar-DPC e di rilasciare eventuali opere derivate con la stessa licenza».
+- **L'API** è descritta come «utile […] per il lavoro con i servizi esposti da parte di applicazioni di terze parti», senza chiave.
+- **Il rifiuto** del 22 nov 2026 non si ripete: oggi risponde, da questo stesso ambiente. Perché allora no, non si sa.
+- **Quel che non è scritto**: quante richieste sono ammesse, da quali reti, e chi avvisare. È la domanda della lettera, non un divieto.
+
+**Come si legge.** L'immagine SRI è un GeoTIFF di 478 KB, 1 km, un'immagine ogni 5 minuti, 7–12 minuti dopo. Il file sta su un deposito che serve
+intervalli di byte: bastano l'indice in fondo e cinque righe su 1 400, **circa 15 KB** in cinque richieste, 0,7 secondi. Il lettore è nostro (`RadarImage`):
+Android non ne ha uno, e una libreria per un file solo sarebbe troppo. La proiezione cade sul quadrato giusto in 24 aeroporti su 24. L'intestazione
+`origin` è quella che la documentazione chiede; il nome del client resta quello di Chiaro.
+
+**Le decisioni.**
+- **La regola è quella misurata**, senza aggiunte (STATES §5): 0,5 mm/h entro 5 km, immagine di 25 minuti al più.
+- **Due prudenze che la misura non aveva**: un temporale o una pioggia che gela di adesso non si tolgono; la forza della pioggia viene dal quadrato
+  del luogo, non dal massimo lì intorno.
+- **Solo l'adesso di Oggi.** Non i widget, ridisegnati una volta l'ora; non le ore, il giorno, le notifiche né le regole del lettore. Un widget può quindi
+  dire «Coperto» mentre Oggi dice «Pioggia»: ognuno è vero alla sua ora.
+- **La frase di una pioggia che la previsione non aveva** è il fatto solo: «Sta piovendo: lo vede il radar». Quando smette non lo sa chi non l'ha vista cominciare.
+  Se l'ora in corso è bagnata anche per il modello, resta la frase di sempre con la sua fine.
+- **Un'aggiunta, mai una dipendenza**: un errore, un file cambiato, un luogo non visto, e parla il modello come prima. Niente su disco.
+- **Il costo**: cinque richieste ogni cinque minuti al massimo, solo con Oggi aperta e non col risparmio energetico. Non tocca Open-Meteo.
+- **La privacy**: il servizio vede chiedere una striscia alta cinque chilometri e larga quanto l'Italia, mai il luogo.
+
+**Visto disegnando la pagina**, e corretto: le due righe del piede una sull'altra; «Niente ombrello oggi» nella scheda sotto una pioggia in corso.
+
+**Verificato**: i test della regola, del lettore su pezzi dell'immagine vera, della frase; una lettura dal vivo di Milano, Roma e Palermo; la pagina guardata.
+**Non visto qui**: un telefono, una rete mobile, una connessione dall'estero, e una pioggia vera contro la finestra.
+
+## La riga del radar che manca, e le idee sul radar (committente, 27 dic 2026)
+
+**La richiesta.** Che chi guarda Oggi capisca, con discrezione, quando il radar non c'è; il parere accanto alle idee non iniziate; e due domande:
+se il radar può dire altro, e se un'immagine della zona ha valore, «niente over engineering o rumore».
+
+**La riga.** In fondo a Oggi, al posto dell'attribuzione del radar, solo in Italia e solo dopo il primo sguardo:
+- «Radar non disponibile: vale la previsione»: nessuna risposta, o l'ultima immagine ha più di 25 minuti;
+- «Il radar ora non vede questo luogo: vale la previsione»: l'immagine c'è e quel punto no. In una valle in ombra «non disponibile» sarebbe stato
+  per sempre, e falso;
+- «Radar in pausa (risparmio energetico): vale la previsione»: l'app non l'ha chiesto, e trascinando in basso lo chiede.
+Non in alto e senza colore: la pagina vale quanto valeva prima del radar. **Trovato scrivendola**: un'immagine che non vedeva più il luogo teneva
+in piedi quella di prima; ora il radar cieco è una risposta, e un file illeggibile un'altra (`RadarLook`).
+
+**Che cos'altro può dire il radar.** Uno sguardo ai dati di R1 (stazioni asciutte all'istante, 183 165 rapporti; **esplorativo**: nessun criterio scritto prima):
+
+| la previsione dice | il radar, entro 10 km | casi | piove entro 30 min | entro 60 min |
+|---|---|---:|---:|---:|
+| pioggia entro un'ora | niente | 3 908 | 6% | **16%** |
+| pioggia entro un'ora | qualcosa | 1 274 | 23% | 39% |
+| pioggia entro un'ora | forte, o già sul luogo | 1 822 | 30–44% | 48–57% |
+| asciutto | niente | 167 623 | 0% | 1% |
+| asciutto | qualcosa, anche forte | 6 389 | 8–14% | 14–23% |
+
+- **Vale**: la prima riga, più di metà delle volte che la previsione dà pioggia entro un'ora. È in cima a «Da decidere».
+- **Rumore**: «c'è pioggia vicina» sotto una previsione asciutta. Non arriva quattro volte su cinque.
+- **Non c'è**: i fulmini e l'indice dei temporali forti, elencati nella documentazione, dall'API tornano vuoti (27 dic 2026).
+- **Non ora**: la grandine (`POH`), che gli aeroporti non bastano a misurare, e un falso allarme di grandine costa caro; la pioggia caduta
+  nell'ultima ora (`SRT1`), radar e pluviometri insieme: più vera di quella del modello che il riquadro dice già, ma nessuno la cerca lì.
+- **Mai**: una notifica «sta per piovere», che vorrebbe un controllo ogni cinque minuti in sottofondo; le card, ridisegnate una volta l'ora.
+
+**L'immagine della zona**: il parere è in «Da decidere». Il peso, su un'immagine vera di oggi: 60 km di lato 19 KB in media, 100 km 31, 150 km 45 (al
+massimo 49, 80 e 114).
+
+**Verificato**: i test delle tre assenze, del radar cieco contro il file illeggibile, della pagina col servizio spento e col risparmio energetico;
+le righe guardate in italiano e in inglese.
+
+## La pioggia tra poco: la misura (committente, 27 dic 2026)
+
+**La richiesta.** «Procedi con la misura della pioggia tra poco. Valuta bene l'implementazione, deve essere di qualità e da app premium.»
+
+**La domanda.** Quando l'app annuncia pioggia che comincia entro un'ora e il radar non ne vede nei dintorni, l'annuncio va tolto? Il primo sguardo
+(«La riga del radar che manca, e le idee sul radar») diceva 16 volte su 100 a 10 km, ma toglieva anche 3 delle 10 piogge annunciate e
+arrivate: il raggio giusto è probabilmente più largo, e si sceglie qui.
+
+**Che cos'è un annuncio**, come l'app lo dice: dove legge i quarti d'ora (dal 43,6° N in su) il primo quarto bagnato, 0,1 mm/h con l'ora ad
+almeno il 20%, che comincia entro 60 minuti; altrove l'ora da ombrello, 70% e più di qualche goccia. Il momento conta solo se l'hero
+adesso è asciutto, cioè se il radar non vede pioggia sul luogo (`RadarNow`). **È arrivata** se un METAR dell'ora che segue riporta
+precipitazione, o la riporta finita da poco (gruppo RE).
+
+**«Niente nei dintorni»**: il massimo entro R km sotto una soglia (0,1, 0,2, 0,5 o 1 mm/h), con almeno il 90% di quel raggio visto dal radar. R: 5,
+10, 15, 20, 30, 50 km.
+
+### Il criterio, scritto prima dei numeri
+
+Si sceglie su giugno–agosto e ottobre–dicembre 2025: fra le regole che lì perdono al più il **20%** delle piogge annunciate e arrivate, e che
+tolgono annunci avverati al più il **20%** delle volte, quella che ne toglie di più. Il 20% non è cucito qui: è la soglia sotto cui l'app non dice pioggia
+(`PROBABLE_PCT`). Si controlla su mesi **mai guardati**: gennaio–maggio e settembre 2025, giugno–agosto 2024. Entra solo se lì:
+
+- (a) degli annunci tolti se ne avvera al più il **20%**, e al più il **25%** al Nord, al Centro-Sud, d'estate e nel resto dell'anno (fette con almeno 100
+  annunci tolti);
+- (b) gli annunci che restano hanno ragione almeno **10 punti** più spesso di tutti quelli di prima;
+- (c) le piogge annunciate e perse sono al più il **25%**;
+- (d) toglie almeno **un annuncio su quattro**: meno non vale una regola in più.
+
+Se nel 2024 la probabilità non è archiviata, quell'estate conta per i soli quarti d'ora, come l'app fa quando la probabilità manca. Si stampano senza decidere: i
+30 e i 120 minuti, e quanto spesso arriva senza annuncio una pioggia che il radar vede vicina.
+
+**Il costo**: ~22 000 immagini d'archivio e ~800 chiamate a Open-Meteo, da un runner. Workflow `Measure radar soon`.
+
+## La riga del radar rifatta, e i widget che dicono lo stesso (committente, 27 dic 2026)
+
+**Dal telefono**, la prima prova vera: a Belluno, su Wi-Fi, il radar arriva e la sua ora è giusta. E quattro osservazioni, tutte accolte.
+
+- **La licenza va nelle impostazioni**, con le altre: riga «Radar della pioggia», che apre la pagina della piattaforma con i suoi termini. La CC BY-SA
+  ammette l'attribuzione «in qualunque modo ragionevole»; in fondo a Oggi resta di chi è il radar. Mancava anche il National Weather Service: aggiunto.
+- **La riga in fondo stava male**: due righe di un secondo paragrafo, con un altro spazio. Ora è una riga in più dello stesso, nel suo registro.
+- **«Pioggia di adesso» sembrava dire che piove.** Ora la riga dice solo un fatto, come «nuvole da più modelli»: «Radar della Protezione Civile, immagine
+  delle 14:35». Scartata «pioggia dal radar»: la pioggia delle ore viene da Open-Meteo, e sarebbe stata falsa.
+- **Il widget diceva «Ombrello verso le 16:00» mentre Oggi diceva «Sta piovendo».** Corregge «Il radar nell'app», che lasciava fuori le card dicendo
+  «ognuno è vero alla sua ora»: chi guarda vede due risposte alla stessa domanda.
+
+**Come le card seguono il radar.**
+- **Uno sguardo solo per tutta l'app** (`RadarSource.last`), tenuto un'ora nella cache: una card è spesso disegnata da un processo appena nato.
+- **Quando la parola cambia, si ridisegnano subito** (`RadarRefresh`), chiunque abbia guardato, la pagina o il lavoro periodico.
+- **Il lavoro periodico guarda il radar** per i luoghi delle card in Italia: circa 15 KB a giro, e niente se non c'è una card.
+- **Quando l'immagine invecchia**, 25 minuti, l'allarme che già ridisegna le frasi scadute la richiede, ma solo dove radar e previsione erano in
+  disaccordo: una pioggia che dura non torna nuvola. A schermo spento non sveglia niente; col risparmio energetico non chiede.
+- **Quel che resta**: una card può non sapere di una pioggia cominciata dopo l'ultimo giro del lavoro, un'ora di solito. Aprendo l'app si
+  corregge da sola. Guardare più spesso in sottofondo costerebbe la batteria.
+
+**Verificato**: lo stesso sguardo dà la stessa parola a pagina e card; la card torna alla previsione al minuto in cui l'immagine scade; il lavoro non chiede
+niente senza card e non ridisegna se la parola è la stessa; lo sguardo resta dopo la morte del processo; le righe del piede guardate in italiano e in inglese.
+**Da provare sul telefono**: una pioggia con la card sulla schermata.
+
+## L'immagine del radar nei dintorni (committente, 27 dic 2026)
+
+**La richiesta.** «Procedi con l'immagine del radar della zona. Fai un lavoro da designer e mettilo bene e in maniera coerente e nel posto giusto nella
+schermata. Confermi i due livelli di zoom?» La specifica è in DESIGN §8.3d; qui le scelte e i loro perché.
+
+- **Due livelli, confermati: 25 e 75 km.** Un quadrato del radar è un chilometro: più vicino di 25 km si ingrandiscono i quadrati, non si vede di più.
+  75 km sono circa un'ora di strada per una pioggia che si muove. Più lontano è un'altra domanda, da mappa. È un'immagine sola: cambiare livello è uno zoom, senza attesa.
+- **Nel posto giusto**: sotto «Pioggia nelle prossime 2 ore», sopra le ore. Prima *quando*, poi *dove*. Una scheda, non un'immagine a tutta pagina: spingerebbe le ore
+  fuori dallo schermo per dire una cosa sola.
+- **Solo quando c'è pioggia**: entro 25 km, o entro 75 se la pagina parla già di pioggia. Un quadrato isolato non conta: è spesso l'eco di un monte.
+- **Due righe che l'immagine non lascia indovinare**: distanza e direzione, e poi quanta e quanto forte. Mai «in arrivo».
+- **Nessuna mappa da fuori**: i confini sono le zone di allerta che l'app aveva già, unite per regione; le città, solo i comuni, vengono da GeoNames. 42 KB nell'app, zero richieste.
+- **Il costo, misurato dal vivo**: l'immagine intera pesa da 50 KB (Roma, Palermo) a 135 (Belluno, Domodossola), più di quanto stimato. Quindi in due passi: prima le righe entro
+  25 km, da 25 a 50 KB, e le altre solo se lì piove o se la pagina parla già di pioggia. Le card e il lavoro restano a 15.
+
+**Disegnato e corretto guardandolo**, su due immagini d'archivio (il fronte di Roma del 2 dic 2025, i rovesci di Torino del 1° lug 2025) e una di oggi: i nomi impastati dal loro
+alone; il punto del luogo, blu sul blu, ora è il segno del nastro; i quartieri fra le città; i confini doppi; i bordi a scalini.
+
+**Verificato**: i test di quando la sezione c'è, delle parole, dell'immagine, della carta, dei contrasti, e della lettura con la zona intorno.
+
+## La pioggia tra poco: il risultato (27 dic 2026)
+
+**Non passa, e non entra.** Il criterio era scritto prima dei numeri («La pioggia tra poco: la misura»). Nei mesi di scelta ha vinto «niente entro 15 km da 0,2 mm/h»; nei
+mesi mai guardati (269 582 momenti asciutti, 8 190 annunci di pioggia entro un'ora):
+
+| | annunci tolti | fra i tolti, arrivate | i restanti hanno ragione | prima | piogge perse |
+|---|---|---|---|---|---|
+| tutti | 20% | 18% | 53% | 46% | 8% |
+| Nord, i quarti d'ora | 19% | 19% | 55% | 48% | 7% |
+| Centro-Sud, le ore | 22% | 17% | 49% | 42% | 9% |
+| estate 2024 | 22% | 8% | 38% | 31% | 6% |
+| resto dell'anno | 20% | 20% | 56% | 49% | 8% |
+
+- **Tiene** su (a), quel che toglie era quasi sempre a torto, e su (c), perde poche piogge. **Manca** (b), sette punti invece di dieci, e (d), un annuncio su cinque invece di uno
+  su quattro: poco, per una regola in più.
+- **E degli annunci tolti il 37% si avvera entro due ore**: spesso la pioggia era solo in ritardo, e la frase sarebbe sparita per poi tornare.
+- **Il primo sguardo prometteva troppo**, 16 su 100 e più di metà dei casi, perché contava ogni ora appena bagnata: contando gli annunci che l'app fa davvero, i più deboli
+  non ci sono. La soglia non si sposta ora: il margine era stato scritto per questo.
+- **Quel che serviva a chi legge c'è già**: «Pioggia nei dintorni» mostra se la pioggia annunciata è vicina o no, e lascia giudicare.
+- **Una cosa imparata**: senza annuncio, con la pioggia entro 10 km, arriva entro un'ora 24 volte su 100. Conferma che la scheda non deve dire «in arrivo».
+
+I dati restano in `tools/measurements/radar-soon.json.gz` (`analyze_against_metar.py --radar-soon`).
+
+## I 25 km della scheda, controllati (committente, 27 dic 2026)
+
+**La domanda.** «25 km pensi siano sufficienti come soglia per visualizzare l'immagine?» **Sì, restano**, e ora con i numeri: erano una scelta mia. Sui dati di
+`radar-soon.json.gz`, luoghi asciutti, la pioggia più vicina e quanto spesso arriva:
+
+| la più vicina | entro un'ora | entro due ore | la scheda comparirebbe |
+|---|---:|---:|---:|
+| fino a 10 km | 32% | 42% | 12% del tempo |
+| 10–20 km | 12% | 21% | 18% |
+| 20–30 km | 5% | 11% | 24% |
+| 30–50 km | 2% | 5% | 34% |
+
+Oltre i 25–30 km la pioggia quasi non arriva, e la scheda starebbe lì un terzo del tempo a dirlo. La percentuale del tempo conta anche i quadrati isolati, che l'app
+scarta: la vera è un po' più bassa. Il caso in cui più lontano serve ha già la sua regola: se la pagina parla di pioggia, bastano 75 km.
+
+**Estesa all'ombrello entro due ore** (committente, lo stesso giorno: «sì, estendila all'ombrello entro due ore»). «La pagina parla di pioggia» al Nord comprendeva le prossime due ore,
+al Centro-Sud no, solo perché lì nessun modello calcola il quarto d'ora. Ora vale anche l'ora da ombrello che comincia entro due ore, letta sulle ore e non sulla frase, che
+un'allerta può aver preso. Non oltre: di una pioggia delle 19 il radar di mezzogiorno non dice niente.
+
+## La verifica finale delle card contro Oggi (committente, 27 dic 2026)
+
+**La richiesta.** Che le card siano allineate a Oggi quando entra in gioco il radar. Con lo stesso sguardo dicono la stessa cosa in tutte le 56 situazioni provate: Nord e
+Centro-Sud; previsione asciutta, bagnata, bagnata più tardi, temporale; radar asciutto, debole, forte, vecchio, cieco, muto, assente. Stesso stato, frasi che non si contraddicono.
+- **Un ritardo, trovato e corretto**: una card si ridisegnava quando cambiava *se* piove, non *quanto*, e una pioggia passata da leggera a forte vi restava «leggera» fino
+  all'allarme successivo. Ora il confronto è sullo stato che la card mostra (`RadarNow.word`): asciutto, o la pioggia con la sua forza. Una pioggia che resta della stessa forza non ridisegna niente.

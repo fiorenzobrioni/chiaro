@@ -312,7 +312,7 @@ object WeatherText {
         if (feelsLikeC < HEAT_EXTREME_C) R.string.heat_meaning_strong else R.string.heat_meaning_extreme
 
     /** DWD's second level, «extreme Wärmebelastung»: a perceived 38 °C. */
-    const val HEAT_EXTREME_C = 38.0
+    const val HEAT_EXTREME_C = com.callbackdev.chiaro.domain.AlertEngine.HEAT_EXTREME_C
 
     /**
      * What a snow line means at a place [elevationM] metres up (14.8): above the place,
@@ -563,6 +563,30 @@ object WeatherText {
     /** The level the pollen tile prints: the worst of the three families. */
     fun pollenWorst(pollen: PollenReport): PollenLevel =
         listOf(pollen.grass, pollen.tree, pollen.weed).maxBy { it.ordinal }
+
+    /** The families of [pollenFamiliesAtWorst] as a list in words, «graminacee e alberi»; null with none. */
+    fun pollenFamilies(context: android.content.Context, pollen: PollenReport): String? {
+        val names = pollenFamiliesAtWorst(pollen).map(context::getString)
+        return when (names.size) {
+            0 -> null
+            1 -> names[0]
+            2 -> context.getString(R.string.list_two, names[0], names[1])
+            else -> context.getString(R.string.list_three, names[0], names[1], names[2])
+        }
+    }
+
+    /**
+     * A day's pollen as a fact of the open day (27 dic 2026): «Pollini alti: graminacee e alberi».
+     * From «moderate» up, as the UV's fact: under it the line would ask nothing of the day, and
+     * a «none» for a day ahead is the zero an empty feed looks like.
+     */
+    fun pollenFact(context: android.content.Context, pollen: PollenReport): String? {
+        val worst = pollenWorst(pollen).takeIf { it >= PollenLevel.MODERATE } ?: return null
+        val locale = context.resources.configuration.locales[0]
+        return context.getString(
+            R.string.day_fact_pollen, context.getString(pollenLevel(worst)).lowercase(locale), pollenFamilies(context, pollen)
+        ).replaceFirstChar { it.titlecase(locale) }
+    }
 
     /**
      * WHICH pollen is at that level, in the catalog's order (card review, 8 set 2026):

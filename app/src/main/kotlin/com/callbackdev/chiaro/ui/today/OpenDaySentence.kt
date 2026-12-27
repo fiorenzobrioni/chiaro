@@ -76,7 +76,7 @@ object OpenDaySentence {
 
     /** One stretch of sky: [code]'s word over consecutive [parts] ([DayPart], on the place's
      * clock: the day's possible storm cuts the day in the same places). */
-    data class Sky(val code: Int, val parts: List<DayPart>)
+    data class Sky(val code: Int, val parts: List<DayPart>, val possible: Boolean = false)
 
     enum class Register {
         /** What the hours' states call it: the day's label says something falls. */
@@ -228,7 +228,7 @@ object OpenDaySentence {
         // Steady over every part, in one clause or in more («neve fitta nella notte, neve dal
         // mattino alla sera»): the sky under it goes without saying.
         val steady = !broken && falls.filter { it.timed && it.register == Register.FULL }.flatMap { it.parts }.toSet().size == DayPart.entries.size
-        val sky = if (steady) emptyList() else sky(icon, day)
+        val sky = if (steady) emptyList() else fogAhead(sky(icon, day), hours.first())
         val possibleStorm = storm.takeIf { it.isNotEmpty() }?.let { Storm(it, timed) }
         if (sky.isEmpty() && falls.isEmpty() && possibleStorm == null && !frost) return null
         return Sentence(sky, falls, possibleStorm, frost, freeze = frost && freeze, lead = drawnFalls && falls.isNotEmpty())
@@ -382,6 +382,20 @@ object OpenDaySentence {
             return listOf(Sky(code, stretches.single().parts))
         }
         return stretches.map { Sky(mostFrequent(it.skies), it.parts) }
+    }
+
+    /**
+     * A fog that has not begun is a possibility (27 dic 2026, `docs/STATES.md` §7, «A fact or a
+     * possibility»): in the evening it is seen 48% of the time, and one that begins in the morning
+     * 37%. The «nebbia al mattino» of a day ahead is seen on 63%, with the fogs the night has
+     * already made: it says the same, because the hero says that fog on the same page. A fact stay
+     * the fog now is in — today's row starts at [first], the hour under way — and a day that is fog
+     * from end to end, which has the icon's word and no part.
+     */
+    private fun fogAhead(sky: List<Sky>, first: HourlyForecast): List<Sky> {
+        if (sky.size < 2) return sky
+        val underWay = first.time.hour > 0 && WmoCode.isFog(first.condition.wmoCode)
+        return sky.mapIndexed { i, s -> s.copy(possible = WmoCode.isFog(s.code) && !(i == 0 && underWay)) }
     }
 
     /** The sky an hour shows: its own state when that is a sky or a fog, otherwise the one

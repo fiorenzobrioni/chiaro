@@ -9,6 +9,7 @@ import com.callbackdev.chiaro.domain.NowcastEngine
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.warnings.AwarenessText
+import com.callbackdev.chiaro.ui.warnings.UsAlertText
 import com.callbackdev.chiaro.ui.warnings.WarningText
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -79,6 +80,16 @@ object HeadlineText {
                     )
                 }
             }
+            // The National Weather Service's (27 dic 2026): the same two registers.
+            is Headline.UsOfficial -> {
+                val names = UsAlertText.names(context, headline.alerts).take(2)
+                    .joinToString(context.getString(R.string.warning_hazard_join))
+                when {
+                    !headline.today -> context.getString(R.string.headline_us_alert_tomorrow, names)
+                    brief -> names
+                    else -> context.getString(R.string.headline_us_alert_today, names)
+                }
+            }
             // The Aeronautica Militare's orange or red (20.3): the region first, because the
             // level is the region's and every other sentence here is the place's. Never the
             // alert's phrase.
@@ -123,6 +134,12 @@ object HeadlineText {
             // The quarters (17 ott 2026): the same sentence in both registers, though no card
             // asks for it — the widgets pass no reading — because a card that one day does
             // must not get a second wording of the same fact.
+            is Headline.RadarRain -> context.getString(
+                // A card has room for the fact, and the page a tap away for who says it.
+                if (brief) headline.falling.pick(
+                    R.string.headline_radar_rain_brief, R.string.headline_radar_snow_brief, R.string.headline_radar_mixed_brief
+                ) else headline.falling.pick(R.string.headline_radar_rain, R.string.headline_radar_snow, R.string.headline_radar_mixed)
+            )
             is Headline.NextRain -> nextRain(context, headline, ::t)
             is Headline.WetNow -> wetNow(context, headline, ::t, brief, locale)
             is Headline.DangerAhead -> dangerAhead(context, headline, units, locale, brief)
@@ -197,9 +214,14 @@ object HeadlineText {
                 }
             }
             // By the part of the day since 13 dic 2026, never the hour: measured, the hour of a fog's
-            // onset is right within one 38% of the time in the Po valley.
+            // onset is right within one 38% of the time in the Po valley. A possibility since 27 dic
+            // 2026: a fog that has not begun is seen in the part named 42% of the time.
             is Headline.Fog -> context.getString(
-                if (headline.freezing) R.string.headline_fog_freezing else R.string.headline_fog,
+                when {
+                    !headline.freezing -> R.string.headline_fog
+                    brief -> R.string.headline_fog_freezing_brief
+                    else -> R.string.headline_fog_freezing
+                },
                 context.getString(fogWhen(headline))
             )
             is Headline.Wind -> {
@@ -723,7 +745,7 @@ object HeadlineText {
 
     /** The sentence for what falls: rain, snow, or both (25 set 2026). */
     @StringRes
-    private fun Headline.Falling.pick(@StringRes rain: Int, @StringRes snow: Int, @StringRes mixed: Int): Int =
+    internal fun Headline.Falling.pick(@StringRes rain: Int, @StringRes snow: Int, @StringRes mixed: Int): Int =
         when (this) {
             Headline.Falling.RAIN -> rain
             Headline.Falling.SNOW -> snow

@@ -17,8 +17,9 @@ import kotlin.math.roundToInt
  * measured too and left out (Fase 18.2: the Po valley's summer low got worse).
  *
  * Pure arithmetic: which models count, and which of them is `best_match` itself, is decided
- * by the caller (the mapper's witnesses). Amounts and probabilities never come here: the mean
- * of two rains is a drizzle no model forecast.
+ * by the caller (the mapper's witnesses). Amounts never come here: the mean of two rains is a
+ * drizzle no model forecast. A probability may be combined, and the one that is lives with the
+ * row that prints it ([RestOfDay.chancePct]).
  */
 object ModelMean {
 

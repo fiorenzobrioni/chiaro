@@ -177,11 +177,32 @@ class RestOfDayTest {
     @Test
     fun `the chance is the day from six on`() {
         fun row(vararg chances: Pair<Int, Int?>) = (0..23).map { hour(it, 0, chance = chances.toMap().getOrDefault(it, 5)) }
-        assertEquals(5, RestOfDay.chancePct(paris, row(2 to 90)))
-        assertEquals(60, RestOfDay.chancePct(paris, row(2 to 90, 6 to 60)))
+        assertEquals(5, RestOfDay.chancePct(paris, row(2 to 90), near = true))
+        assertEquals(60, RestOfDay.chancePct(paris, row(2 to 90, 6 to 60), near = true))
         // The night's hours alone keep the day's number; a day with no chance at all has none.
-        assertEquals(90, RestOfDay.chancePct(paris, row(2 to 90).take(6)))
-        assertNull(RestOfDay.chancePct(paris, (0..23).map { hour(it, 0, chance = null) }))
+        assertEquals(90, RestOfDay.chancePct(paris, row(2 to 90).take(6), near = true))
+        assertNull(RestOfDay.chancePct(paris, (0..23).map { hour(it, 0, chance = null) }, near = true))
+    }
+
+    /** 27 dic 2026: the ensemble has one vote, the model that rains the other. */
+    @Test
+    fun `a wet hour takes the near day's chance halfway to a certainty`() {
+        fun row(at: Int, mm: Double?, chance: Int?, highest: Int = 40) = (0..23).map {
+            hour(it, 0, mm = if (it == at) mm else 0.0, chance = if (it == at) chance else if (it == 20) highest else 5)
+        }
+        fun near(hours: List<HourlyForecast>) = RestOfDay.chancePct(paris, hours, near = true)
+        assertEquals(70, near(row(15, 0.1, 20)))
+        assertEquals(80, near(row(15, 2.0, 60)))
+        assertEquals(100, near(row(15, 2.0, 100)))
+        // One hour has to be both: a trace, an amount the ensemble does not back, a missing number.
+        assertEquals(40, near(row(15, 0.0, 30)))
+        assertEquals(40, near(row(15, 0.4, 19)))
+        assertEquals(40, near(row(15, null, 30)))
+        assertEquals(40, near(row(15, 0.4, null)))
+        // The night has no say in the row's chance.
+        assertEquals(40, near(row(3, 2.0, 90)))
+        // From the third day the highest hour stands alone.
+        assertEquals(40, RestOfDay.chancePct(paris, row(15, 0.4, 30), near = false))
     }
 
     @Test

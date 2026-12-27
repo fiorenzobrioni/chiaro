@@ -2,6 +2,8 @@ package com.callbackdev.chiaro.widget
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.callbackdev.chiaro.domain.RadarLook
+import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.Coordinates
 import com.callbackdev.chiaro.domain.model.DailyForecast
@@ -94,5 +96,31 @@ class WidgetSentenceRepaintTest {
         val change = WidgetData.firstChange(now, WidgetData.SentenceHorizon, WidgetData.SentenceStep, ::said)!!
         val fromEstimate = Duration.between(now.plus(Duration.ofMinutes(60)), change)
         assertTrue("changed $fromEstimate after the estimate", !fromEstimate.isNegative && fromEstimate <= Duration.ofMinutes(1))
+    }
+
+    /** 27 dic 2026, the committente: Today said it rained and the card did not. */
+    @Test
+    fun `the card and the page read one look, and the card is painted again when its image is old`() {
+        val now = fetched.atZone(zone).toInstant()
+        val cloudy = WeatherCondition(3)
+        val dry = report.copy(
+            current = report.current.copy(condition = cloudy),
+            hourly = report.hourly.map { it.copy(condition = cloudy, precipChancePct = 10) }
+        )
+        val look = RadarLook.Seen(RadarSight(now.minus(Duration.ofMinutes(10)), 0.6, 0.8))
+        fun at(instant: Instant, card: Boolean) = TodayStateBuilder.build(
+            city, dry, instant, 60, false, null, readQuarters = !card, radar = look
+        ) as TodayUiState.Content
+        val card = at(now, card = true)
+        assertEquals(at(now, card = false).report.current.condition, card.report.current.condition)
+        assertEquals("Sta piovendo", sentence(context, card, UnitSettings()))
+        assertEquals(at(now, card = false).headline, card.headline)
+        val change = WidgetData.firstChange(now, WidgetData.SentenceHorizon, WidgetData.SentenceStep) {
+            sentence(context, at(it, card = true), UnitSettings())
+        }!!
+        // Twenty-five minutes of the image, ten of them gone.
+        val left = Duration.between(now, change)
+        assertTrue("$left", left > Duration.ofMinutes(15) && left <= Duration.ofMinutes(17))
+        assertEquals(cloudy, at(change, card = true).report.current.condition)
     }
 }

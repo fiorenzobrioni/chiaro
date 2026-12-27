@@ -4068,7 +4068,567 @@ def nowcast_timing_report(data):
     print()
 
 
+DAY_CHANCE_FLOOR = 20  # WeatherStateEngine.PROBABLE_PCT
+DAY_CHANCE_MIN_HOURS = 14
+
+
+def day_chance(top, wet_hour):
+    """`DayChance.of`: halfway between the highest hour and a certainty where the model has a wet
+    hour, the highest hour elsewhere. In percent, as the app rounds it."""
+    return int((top + 100) / 2 + 0.5) if wet_hour else top
+
+
+def day_chance_report(data):
+    """The day's chance (27 dic 2026, STATES §6): the highest hour's, as the row printed it, against
+    the same with the model's own wet hour as a second vote. On the row's hours, from six to
+    midnight on the place's clock, the first day of every run; the truth is something falling at
+    the airport in one hour of them or more (two or more is printed and does not decide)."""
+    rows = []
+    for st in data["stations"]:
+        prob = (st.get("probability") or {}).get("hourly", {})
+        if not prob:
+            continue
+        zone = zone_of(st["icao"])
+        h = st["forecast"]["hourly"]
+        times = [dt.datetime.strptime(t, "%Y-%m-%dT%H:%M") for t in h["time"]]
+        chance = dict(zip(prob["time"], prob["precipitation_probability"]))
+        mm = h["precipitation_best_match"]
+        seen = collections.defaultdict(list)
+        for t, o in observations(st["metar"]):
+            seen[t.replace(minute=0, second=0)].append(o["precip"])
+        days = collections.defaultdict(list)
+        for i in range(len(times) - 1):
+            local = times[i].replace(tzinfo=dt.timezone.utc).astimezone(zone)
+            if local.hour >= 6:
+                days[local.date()].append((chance.get(h["time"][i + 1]), mm[i + 1], seen.get(times[i])))
+        for hours in days.values():
+            told = [any(s) for _, _, s in hours if s]
+            if len(hours) < 18 or len(told) < DAY_CHANCE_MIN_HOURS or any(c is None or a is None for c, a, _ in hours):
+                continue
+            top = max(c for c, _, _ in hours)
+            wet_hour = any(c >= DAY_CHANCE_FLOOR and a >= 0.1 - 1e-9 for c, a, _ in hours)
+            rows.append((st["period"], blend_group(st["icao"]), top, day_chance(top, wet_hour), wet_hour, sum(told)))
+
+    def brier(rs, k, hours):
+        return sum((r[k] / 100 - (r[5] >= hours)) ** 2 for r in rs) / len(rs)
+
+    print("| periodo | gruppo | giorni | Brier, la massima | con l'ora bagnata | in due ore o piu' |")
+    print("|---|---|---:|---:|---:|---:|")
+    slices = [(p, g) for p in dict.fromkeys(r[0] for r in rows) for g in ("pianura padana", "altrove")] + [("tutti", "")]
+    for p, g in slices:
+        rs = rows if p == "tutti" else [r for r in rows if r[:2] == (p, g)]
+        if rs:
+            print(f"| {p} | {g} | {len(rs)} | {brier(rs, 2, 1):.4f} | {brier(rs, 3, 1):.4f} | "
+                  f"{brier(rs, 2, 2):.4f} -> {brier(rs, 3, 2):.4f} |")
+    print("\n| percentuale detta | la massima: giorni, visto | con l'ora bagnata: giorni, visto |\n|---|---:|---:|")
+    for a, b in ((0, 20), (20, 40), (40, 60), (60, 80), (80, 101)):
+        cells = []
+        for k in (2, 3):
+            rs = [r for r in rows if a <= r[k] < b]
+            cells.append(f"{len(rs)}, {sum(r[5] >= 1 for r in rs) / max(1, len(rs)):.0%}")
+        print(f"| {a}-{min(b, 100)}% | " + " | ".join(cells) + " |")
+    lifted = [r for r in rows if r[4]]
+    if lifted:
+        print(f"\nGiorni con un'ora bagnata: {len(lifted)}; detto in media {sum(r[2] for r in lifted) / len(lifted):.0f}% "
+              f"prima, {sum(r[3] for r in lifted) / len(lifted):.0f}% dopo; visto {sum(r[5] >= 1 for r in lifted) / len(lifted):.0%}\n")
+
+
+RADAR_CHECK_MONTHS = (8, 12)
+RADAR_LATENCY_MIN = 10
+
+
+def radar_report(path):
+    """«Is it raining now?»: the radar's image of ten or twenty minutes ago against the app's hero, the
+    truth being what falls at the airport (PLANNING, «Il radar: R1, la misura»). Chosen on June, July,
+    October and November 2025, checked on August and December."""
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    fields = {name: i for i, name in enumerate(data["fields"])}
+    quarter = dt.timedelta(minutes=15)
+    rows, unseen = [], collections.Counter()
+    for period in data["periods"]:
+        first = dt.datetime.fromisoformat(period["start"])
+        images = [first + dt.timedelta(hours=h // 2, minutes=data["minutes"][h % 2]) for h in range(len(period["stations"][0]["radar"]))]
+        for st in period["stations"]:
+            computed = st["lat"] >= 43.6  # NowcastCoverage: the quarter is ICON-D2's own down to here
+
+            def app(at):
+                """The hero at [at]: the quarter just ended, or its hour where that is cut in four."""
+                q = int((at - first).total_seconds() // 900)
+                i = -(-q // 4)  # the slot whose hour holds that quarter
+                if not 0 < q < len(st["quarter_mm"]) or i >= len(st["hour_mm"]):
+                    return None
+                mm = st["quarter_mm"][q] * 4 if computed and st["quarter_mm"][q] is not None else st["hour_mm"][i]
+                chance = st["chance"][i]
+                return None if mm is None else mm >= 0.1 - 1e-9 and (chance is None or chance >= 20)
+
+            reports = {}
+            for valid, wx in st["metar"]:
+                tokens = [] if wx in (None, "", "null", "M") else [t for t in wx.split() if not t.startswith(("VC", "RE"))]
+                reports[parse_time(valid)] = [t for t in tokens if any(p in t for p in PRECIP_TOKENS)]
+            for at, falls in reports.items():
+                k = int(((at - dt.timedelta(minutes=RADAR_LATENCY_MIN + data["minutes"][0])) - first).total_seconds() // 1800)
+                if not 0 <= k < len(images) or at - images[k] > dt.timedelta(minutes=30):
+                    continue
+                said = app(at)
+                if said is None:
+                    continue
+                seen = st["radar"][k]
+                group = "pianura padana" if st["id"] in PO_VALLEY else "resto d'Italia"
+                unseen[group, seen is None] += 1
+                drizzle = bool(falls) and all("DZ" in t for t in falls)
+                later = {}
+                for ahead in (30, 60):
+                    then = reports.get(at + dt.timedelta(minutes=ahead))
+                    if then is not None:
+                        later[ahead] = (app(at + dt.timedelta(minutes=ahead) + quarter), bool(then))
+                rows.append((at.month, group, seen, said, bool(falls), drizzle, later, st["id"]))
+    for group in ("pianura padana", "resto d'Italia"):
+        print(f"{group}: {unseen[group, True] + unseen[group, False]} rapporti, il radar non vede il luogo nel "
+              f"{unseen[group, True] / max(1, unseen[group, True] + unseen[group, False]):.1%}")
+
+    def wet(seen, stat, bar):
+        value = seen and seen[fields[stat]]
+        return None if value is None else value >= bar
+
+    rules = collections.OrderedDict({"l'app (l'hero)": lambda r: r[3]})
+    for stat in ("pixel", "max3", "mean3", "max5"):
+        for bar in (0.1, 0.2, 0.5, 1.0):
+            name = f"{stat} {bar}"
+            rules[f"radar, {name}"] = lambda r, s=stat, b=bar: bool(wet(r[2], s, b))
+            rules[f"radar o app, {name}"] = lambda r, s=stat, b=bar: bool(wet(r[2], s, b)) or r[3]
+            rules[f"radar, app dove non vede, {name}"] = lambda r, s=stat, b=bar: r[3] if wet(r[2], s, b) is None else wet(r[2], s, b)
+
+    def score(rs, rule, truth=lambda r: r[4]):
+        a = b = c = d = 0
+        for r in rs:
+            said, real = rule(r), truth(r)
+            a, b, c, d = a + (said and real), b + (said and not real), c + (not said and real), d + (not said and not real)
+        expected = ((a + b) * (a + c) + (c + d) * (b + d)) / max(1, a + b + c + d)
+        return {"detti": a + b, "giusti": a / max(1, a + b), "presi": a / max(1, a + c), "csi": a / max(1, a + b + c),
+                "hss": (a + d - expected) / max(1, a + b + c + d - expected), "visti": a + c}
+
+    learn = [r for r in rows if r[0] not in RADAR_CHECK_MONTHS]
+    check = [r for r in rows if r[0] in RADAR_CHECK_MONTHS]
+    order = sorted(rules, key=lambda n: -score(learn, rules[n])["csi"])
+    print(f"\n{len(learn)} rapporti per scegliere, {len(check)} per controllare\n\nLe prime nei mesi di scelta (CSI):")
+    for name in order[:8] + ["l'app (l'hero)"]:
+        v = score(learn, rules[name])
+        print(f"  {name:<44}{v['csi']:.3f}  giusti {v['giusti']:.0%}  presi {v['presi']:.0%}")
+    best = order[0]
+    alone = next(n for n in order if n.startswith("radar, ") and "app" not in n)
+    print(f"\nScelta: {best}\n\n| mesi di controllo | rapporti | piove | regola | giusti | presi | CSI | HSS |\n|---|---:|---:|---|---:|---:|---:|---:|")
+    slices = [("tutti", lambda r: True), ("pianura padana", lambda r: r[1] == "pianura padana"), ("resto d'Italia", lambda r: r[1] != "pianura padana"),
+              ("agosto", lambda r: r[0] == 8), ("dicembre", lambda r: r[0] == 12),
+              ("pianura padana, agosto", lambda r: r[0] == 8 and r[1] == "pianura padana"),
+              ("pianura padana, dicembre", lambda r: r[0] == 12 and r[1] == "pianura padana")]
+    for name, of in slices:
+        rs = [r for r in check if of(r)]
+        for rule in dict.fromkeys(("l'app (l'hero)", best, alone)):
+            v = score(rs, rules[rule])
+            print(f"| {name} | {len(rs)} | {v['visti']} | {rule} | {v['giusti']:.0%} | {v['presi']:.0%} | {v['csi']:.2f} | {v['hss']:.2f} |")
+    print("\nLa pioggia che il radar sente, tutti i mesi: pioviggine sola / il resto")
+    for month in sorted({r[0] for r in rows}):
+        for group in ("pianura padana", "resto d'Italia"):
+            rs = [r for r in rows if r[0] == month and r[1] == group and r[4] and r[2]]
+            dz, ra = [r for r in rs if r[5]], [r for r in rs if not r[5]]
+            print(f"  mese {month:>2}, {group:<15}" + "  /  ".join(
+                f"{sum(rules[alone](r) for r in part) / max(1, len(part)):.0%} di {len(part)}" for part in (dz, ra)))
+    print("\nLa stessa immagine letta come previsione, mesi di controllo (R3): CSI")
+    for ahead in (30, 60):
+        for name, of in slices[:5]:
+            rs = [r for r in check if of(r) and ahead in r[6] and r[6][ahead][0] is not None]
+            now = score(rs, rules[best], lambda r: r[6][ahead][1])
+            model = score(rs, lambda r: r[6][ahead][0], lambda r: r[6][ahead][1])
+            print(f"  fra {ahead} min, {name:<16} l'app {model['csi']:.2f} (giusti {model['giusti']:.0%}, presi {model['presi']:.0%})   "
+                  f"il radar di adesso {now['csi']:.2f} (giusti {now['giusti']:.0%}, presi {now['presi']:.0%})")
+    print()
+
+
+def radar_soon_report(path):
+    """«Rain within the hour»: what the app announces against what the radar sees around the place
+    (PLANNING, «La pioggia tra poco: la misura»). Chosen on June-August and October-December 2025, checked on
+    January-May and September 2025 and June-August 2024."""
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    radii = data["radii"]
+    rows = []
+    for period in data["periods"]:
+        first = dt.datetime.fromisoformat(period["start"])
+        check = period["start"] not in ("2025-06-01", "2025-10-01")
+        for st in period["stations"]:
+            north = st["lat"] >= 43.6  # NowcastCoverage: here the app reads the quarters
+            mm, chance, quarter = st["hour_mm"], st["chance"], st["quarter_mm"]
+
+            def falls(i):
+                """The hour that ENDS at slot i is wet for the engine: 0.1 mm at 20%, or at no chance said."""
+                return 0 <= i < len(mm) and mm[i] is not None and mm[i] >= 0.1 - 1e-9 and (chance[i] is None or chance[i] >= 20)
+
+            def umbrella(i):
+                """AlertEngine.isUmbrella and not isFewDrops: 70%, in a spell of 1 mm or of three hours."""
+                if not falls(i) or chance[i] is None or chance[i] < 70:
+                    return False
+                lo = hi = i
+                while falls(lo - 1) or falls(lo - 2):
+                    lo -= 1 if falls(lo - 1) else 2
+                while falls(hi + 1) or falls(hi + 2):
+                    hi += 1 if falls(hi + 1) else 2
+                spell = [k for k in range(lo, hi + 1) if falls(k)]
+                return sum(mm[k] for k in spell) >= 1.0 - 1e-9 or len(spell) >= 3
+
+            def starts_in(at):
+                """Minutes to the rain the app announces, 0 when its slot is under way; None when there is none within two hours."""
+                gone = (at - first).total_seconds() / 60
+                if north:
+                    for q in range(int(gone // 15) + 1, int(gone // 15) + 10):  # the quarter that ends at slot q
+                        if q < len(quarter) and quarter[q] is not None and quarter[q] * 4 >= 0.1 - 1e-9:
+                            c = chance[-(-q // 4)] if -(-q // 4) < len(chance) else None
+                            if c is None or c >= 20:
+                                return max(0.0, (q - 1) * 15 - gone)
+                    return None
+                for i in range(int(gone // 60) + 1, int(gone // 60) + 4):
+                    if umbrella(i):
+                        return max(0.0, (i - 1) * 60 - gone)
+                return None
+
+            seen = {}
+            for valid, wx, recent in st["metar"]:
+                tokens = [] if wx in (None, "", "null", "M") else [t for t in wx.split() if not t.startswith(("VC", "RE"))]
+                seen[parse_time(valid)] = (any(p in t for t in tokens for p in PRECIP_TOKENS), bool(recent))
+            times = sorted(seen)
+            for at in times:
+                k = int((at - dt.timedelta(minutes=RADAR_LATENCY_MIN + data["minutes"][0]) - first).total_seconds() // 1800)
+                if not 0 <= k < len(st["radar"]) or st["radar"][k] is None:
+                    continue
+                reach, peaks = st["radar"][k][0], st["radar"][k][1:]
+                if peaks[0] >= 0.5:  # it rains now, by RadarNow: nothing is announced
+                    continue
+                arrived, whole = {}, True
+                for ahead in (30, 60, 120):
+                    after = times[bisect.bisect_right(times, at):bisect.bisect_right(times, at + dt.timedelta(minutes=ahead + 5))]
+                    whole = whole and bool(after) and after[-1] >= at + dt.timedelta(minutes=ahead - 10)
+                    arrived[ahead] = any(seen[t][0] or seen[t][1] for t in after)
+                if not whole:
+                    continue
+                rows.append((check, north, at.month in (6, 7, 8), starts_in(at), reach, peaks, arrived, at.year))
+
+    def quiet(r, i, bar):
+        """Nothing around the place, by a radar that sees it all."""
+        return r[4] >= radii[i] and (r[5][i] or 0.0) < bar
+
+    def soon(r):
+        return r[3] is not None and r[3] <= 60
+
+    def tell(rs, i, bar):
+        said = [r for r in rs if soon(r)]
+        off = [r for r in said if quiet(r, i, bar)]
+        left = [r for r in said if not quiet(r, i, bar)]
+        came, lost = sum(r[6][60] for r in said), sum(r[6][60] for r in off)
+        return {"detti": len(said), "tolti": len(off), "quota": len(off) / max(1, len(said)), "prima": came / max(1, len(said)),
+                "tolti_veri": lost / max(1, len(off)), "restano": (came - lost) / max(1, len(left)), "persi": lost / max(1, came)}
+
+    learn, check = [r for r in rows if not r[0]], [r for r in rows if r[0]]
+    print(f"{len(learn)} momenti asciutti per scegliere, {len(check)} per controllare\n\nLe regole nei mesi di scelta:")
+    rules = [(i, bar) for i in range(1, len(radii)) for bar in (0.1, 0.2, 0.5, 1.0)]
+    announced = [r for r in learn if soon(r)]
+    scored = {rule: tell(announced, *rule) for rule in rules}
+    for (i, bar), v in scored.items():
+        ok = v["persi"] <= 0.20 and v["tolti_veri"] <= 0.20
+        print(f"  niente entro {radii[i]:>2} km da {bar} mm/h: toglie {v['quota']:.0%}, di cui arrivate {v['tolti_veri']:.0%}; "
+              f"piogge perse {v['persi']:.0%}; restano giusti {v['restano']:.0%} (prima {v['prima']:.0%}){'  *' if ok else ''}")
+    able = [rule for rule in rules if scored[rule]["persi"] <= 0.20 and scored[rule]["tolti_veri"] <= 0.20]
+    if not able:
+        print("\nNessuna regola sta nei due limiti: non entra.")
+        return
+    i, bar = max(able, key=lambda rule: scored[rule]["quota"])
+    print(f"\nScelta: niente entro {radii[i]} km da {bar} mm/h\n\n| mesi di controllo | annunci | tolti | arrivate fra i tolti | restano giusti | prima | piogge perse |"
+          "\n|---|---:|---:|---:|---:|---:|---:|")
+    slices = [("tutti", lambda r: True), ("Nord, i quarti d'ora", lambda r: r[1]), ("Centro-Sud, le ore", lambda r: not r[1]),
+              ("estate 2024", lambda r: r[2]), ("resto dell'anno", lambda r: not r[2])]
+    result = {}
+    for name, of in slices:
+        v = result[name] = tell([r for r in check if of(r)], i, bar)
+        print(f"| {name} | {v['detti']} | {v['tolti']} ({v['quota']:.0%}) | {v['tolti_veri']:.0%} | {v['restano']:.0%} | {v['prima']:.0%} | {v['persi']:.0%} |")
+    whole = result["tutti"]
+    tests = {
+        "(a) i tolti si avverano al piu' il 20%": whole["tolti_veri"] <= 0.20,
+        "(a) e al piu' il 25% in ogni fetta con 100 tolti": all(v["tolti_veri"] <= 0.25 for v in result.values() if v["tolti"] >= 100),
+        "(b) i restanti hanno ragione 10 punti in piu'": whole["restano"] - whole["prima"] >= 0.10,
+        "(c) piogge perse al piu' il 25%": whole["persi"] <= 0.25,
+        "(d) toglie almeno un annuncio su quattro": whole["quota"] >= 0.25,
+    }
+    print()
+    for name, passed in tests.items():
+        print(f"  {'si' if passed else 'NO'}  {name}")
+    print("\nPASSA" if all(tests.values()) else "\nNON PASSA")
+    print("\nMesi di controllo, quando arriva (30 / 60 / 120 minuti):")
+    for name, of in (("annuncio tolto", lambda r: soon(r) and quiet(r, i, bar)), ("annuncio che resta", lambda r: soon(r) and not quiet(r, i, bar)),
+                     ("nessun annuncio, niente intorno", lambda r: not soon(r) and quiet(r, i, bar)),
+                     ("nessun annuncio, pioggia entro 10 km", lambda r: not soon(r) and (r[5][radii.index(10)] or 0) >= 0.5)):
+        rs = [r for r in check if of(r)]
+        print(f"  {name:<38}{len(rs):>7}  " + " / ".join(f"{sum(r[6][a] for r in rs) / max(1, len(rs)):.0%}" for a in (30, 60, 120)))
+
+
+HEAT_NORTH = {"Bologna", "Bolzano", "Brescia", "Genova", "Milano", "Torino", "Trieste", "Venezia", "Verona"}
+HEAT_CENTRE = {"Ancona", "Civitavecchia", "Firenze", "Frosinone", "Latina", "Perugia", "Rieti", "Roma", "Viterbo"}
+
+
+def heat_report(cities, bulletins):
+    """The heat's notification against the Ministry of Health's bulletin (PLANNING, «Le raffiche e il
+    caldo: la misura»): a day of level 2 or 3 in one of its 27 cities, against rules read off
+    `best_match`'s hours. Chosen on 2024 and 2025, checked on 2026."""
+    import csv
+    import zoneinfo
+    zone = zoneinfo.ZoneInfo("Europe/Rome")
+    with open(bulletins, encoding="utf-8") as f:
+        level = {(r["citta"], r["data"]): int(r["livello"]) for r in csv.DictReader(x for x in f if x[0] != "#")}
+    with gzip.open(cities, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    rows, hot_days = [], collections.defaultdict(list)
+    for st in data["stations"]:
+        group = "nord" if st["id"] in HEAT_NORTH else "centro" if st["id"] in HEAT_CENTRE else "sud e isole"
+        for part in st["summers"]:
+            first = dt.datetime.fromisoformat(part["start"]).replace(tzinfo=dt.timezone.utc)
+            days = collections.defaultdict(list)
+            for i, (feels, t) in enumerate(zip(part["feels"], part["t"])):
+                at = (first + dt.timedelta(hours=i)).astimezone(zone)
+                days[at.date()].append((at.hour, feels, t))
+            before = 0.0
+            for day, hours in sorted(days.items()):
+                if len(hours) < 23:
+                    continue
+                second = sorted((f for _, f, _ in hours), reverse=True)[1]  # two hours at it or over
+                row = {"city": st["id"], "group": group, "year": day.year, "day": day, "second": second, "before": before,
+                       "night": min(t for h, _, t in hours if h < 9), "mean": sum(t for _, _, t in hours) / len(hours)}
+                before = second
+                row["level"] = level.get((st["id"], day.isoformat()))
+                hot_days[(st["id"], day.year)].append((day, second))
+                if row["level"] is not None:
+                    rows.append(row)
+
+    rules = collections.OrderedDict()
+    for bar in range(33, 41):
+        rules[f"percepita {bar}"] = lambda r, b=bar: r["second"] >= b
+    for bar in range(33, 41):
+        rules[f"percepita {bar}, 2o giorno"] = lambda r, b=bar: r["second"] >= b and r["before"] >= b
+    for night in (20, 22, 24):
+        for bar in range(33, 39):
+            rules[f"percepita {bar}, notte {night}"] = lambda r, b=bar, n=night: r["second"] >= b and r["night"] >= n
+    for bar in range(23, 32):
+        rules[f"media {bar}"] = lambda r, b=bar: r["mean"] >= b
+
+    def score(rs, rule):
+        said = [r for r in rs if rule(r)]
+        hit, real = sum(r["level"] >= 2 for r in said), sum(r["level"] >= 2 for r in rs)
+        return len(said), hit, real, hit / max(1, len(said) + real - hit)
+
+    learn, check = [r for r in rows if r["year"] < 2026], [r for r in rows if r["year"] == 2026]
+    print(f"{len(learn)} giorni-citta' per scegliere, {len(check)} per controllare\n")
+    print("| regola | 2024-25: CSI | 2026: detti | giusti | presi | CSI | nord | centro | sud e isole |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    best = sorted(rules, key=lambda name: -score(learn, rules[name])[3])
+    shown = ["percepita 35"] + [name for name in best[:8] if name != "percepita 35"]
+    shown += [next(n for n in best if n.startswith(kind) and tail(n)) for kind, tail in (
+        ("percepita", lambda n: "," not in n), ("percepita", lambda n: "2o" in n), ("media", lambda n: True))]
+    for name in dict.fromkeys(shown):
+        rule = rules[name]
+        said, hit, real, csi = score(check, rule)
+        print(f"| {name} | {score(learn, rule)[3]:.2f} | {said / len(check):.0%} | {hit / max(1, said):.0%} | {hit / real:.0%} | {csi:.2f} | "
+              + " | ".join(f"{score([r for r in check if r['group'] == g], rule)[3]:.2f}" for g in ("nord", "centro", "sud e isole")) + " |")
+    print("\nLa regola di oggi (percepita 35 per due ore), per livello del bollettino: quante volte suona\n")
+    today = rules["percepita 35"]
+    for lv in range(4):
+        rs = [r for r in rows if r["level"] == lv]
+        print(f"  livello {lv}: {sum(map(today, rs)) / len(rs):.0%} di {len(rs)}")
+    # How often it rings (`AlertEngine.findHeat`): a spell at risk is told when it rings on one of its
+    # days or the day before.
+    def rings(days, quiet, extreme):
+        out = {}
+        for day, second in days:
+            recent = [out[d] for d in out if 0 < (day - d).days < quiet]
+            if second >= 35 and (not recent or extreme and second >= 38 and max(recent) < 38):
+                out[day] = second
+        return out
+
+    print("\nQuanto spesso suona: per estate e citta', Roma, Milano, e le serie a livello 2-3 annunciate\n")
+    for name, quiet, extreme in (("ogni giorno", 1, False), ("ogni tre giorni", 3, False), ("ogni tre giorni, o a 38", 3, True),
+                                 ("ogni quattro giorni, o a 38", 4, True)):
+        total, by_city, spells, told = 0, collections.Counter(), 0, 0
+        for (city, _), days in hot_days.items():
+            rung = rings(days, quiet, extreme)
+            total += len(rung)
+            by_city[city] += len(rung)
+            spell = []
+            for day, _ in days + [(None, 0)]:
+                if day and (level.get((city, day.isoformat())) or 0) >= 2:
+                    spell.append(day)
+                elif spell:
+                    spells += 1
+                    told += any(d in rung or d - dt.timedelta(1) in rung for d in spell)
+                    spell = []
+        print(f"  {name:<28}{total / len(hot_days):>5.1f}  Roma {by_city['Roma'] / 3:.0f}, Milano {by_city['Milano'] / 3:.0f}   {told}/{spells} ({told / spells:.0%})")
+    print("\nPer citta', la regola di oggi, tre estati: giorni a livello 2-3, detti, giusti, e la percepita che li separa meglio\n")
+    for city in dict.fromkeys(r["city"] for r in rows):
+        rs = [r for r in rows if r["city"] == city]
+        said, hit, real, csi = score(rs, today)
+        top = max(range(30, 42), key=lambda b: score(rs, lambda r: r["second"] >= b)[3])
+        print(f"  {city:<17}{real:>4}{said:>5}{hit / max(1, said):>6.0%}  CSI {csi:.2f}   {top}: {score(rs, lambda r: r['second'] >= top)[3]:.2f}")
+    print()
+
+
+GALE_KPH = 70.0  # AlertEngine.WIND_GUST_KPH
+GALE_PAIRS = (("LSZH", "KLO"), ("LSGG", "GVE"))  # an airport's METAR beside its MeteoSwiss station
+
+
+def gales_report(path, k=None):
+    """The gusts of «Maltempo» against the ones seen (PLANNING, «Le raffiche e il caldo: la misura»):
+    per day of the place, the archive's strongest gust against the strongest reported. MeteoSwiss
+    gives the hour's true maximum; a METAR the ten minutes before it, so its bar is the gale's times k.
+    [k] by hand is how the answer is tried for: the median below picks its days on the true gust, which
+    lowers it (0.81, against 0.83 to 0.89 with the days picked on both), and the best bar turns on it."""
+    import statistics
+    import zoneinfo
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+
+    def days_of(st, which):
+        """(day, said, said the day before, seen, storm code in the day) of one period."""
+        part = st["periods"][which]
+        zone = zoneinfo.ZoneInfo("Europe/Zurich") if st["source"] == "meteoswiss" else zone_of(st["id"])
+        first = dt.datetime.fromisoformat(part["start"]).replace(tzinfo=dt.timezone.utc)
+        seen, days = part["seen"], collections.defaultdict(list)
+        for i in range(len(part["gust"]) - 1):
+            days[(first + dt.timedelta(hours=i)).astimezone(zone).date()].append(i)
+        for day, hours in sorted(days.items()):
+            if len(hours) < 23:
+                continue
+            if st["source"] == "meteoswiss":
+                told = [seen["gust"][i] for i in hours if seen["gust"][i] is not None]
+            else:
+                told = [max(seen["gust"][i] or 0.0, seen["wind"][i] or 0.0) for i in hours if seen["reports"][i]]
+            # The provider's gust is the hour's before its label, the rows' «next slot».
+            said = [part["gust"][i + 1] for i in hours]
+            before = [part["gust_day_before"][i + 1] for i in hours]
+            if len(told) < 18 or any(v is None for v in said):
+                continue
+            storm = any(part["code"][i + 1] in (95, 96, 99) for i in hours)
+            yield day, max(said), max(before) if None not in before else None, max(told), storm
+
+    stations = {st["id"]: st for st in data["stations"]}
+    ratios = []
+    for airport, station in GALE_PAIRS:
+        if airport in stations and station in stations:
+            for which in (0, 1):
+                true = {d: seen for d, _, _, seen, _ in days_of(stations[station], which)}
+                pair = [seen / true[d] for d, _, _, seen, _ in days_of(stations[airport], which) if true.get(d, 0) >= 50]
+                print(f"{airport} / {station}, periodo {which + 1}: {len(pair)} giorni da 50 km/h, METAR / vero {statistics.median(pair):.2f}")
+                ratios += pair
+    k = k or statistics.median(ratios)
+    print(f"k = {k:.3f} su {len(ratios)} giorni: una burrasca nel METAR da {GALE_KPH * k:.0f} km/h\n")
+
+    rows = []
+    for st in data["stations"]:
+        group = "Svizzera" if st["source"] == "meteoswiss" else "Italia" if st["id"].startswith("LI") else "resto d'Europa"
+        for which in (0, 1):
+            for day, said, before, seen, storm in days_of(st, which):
+                rows.append((which, group, st["id"], said, before, seen if group == "Svizzera" else seen / k, storm))
+
+    def score(rs, bar, k_said=3):
+        told = [r for r in rs if r[k_said] is not None]
+        hit = sum(r[k_said] >= bar and r[5] >= GALE_KPH for r in told)
+        said = sum(r[k_said] >= bar for r in told)
+        real = sum(r[5] >= GALE_KPH for r in told)
+        return said, hit, real, hit / max(1, said + real - hit)
+
+    slices = [("tutti", lambda r: True)] + [(g, lambda r, g=g: r[1] == g) for g in ("Italia", "resto d'Europa", "Svizzera")]
+    print("| periodo | fetta | giorni | detti a 70 | visti | presi | CSI | un giorno prima: detti, visti |")
+    print("|---|---|---:|---:|---:|---:|---:|---:|")
+    for which in (0, 1, None):
+        for name, of in slices:
+            rs = [r for r in rows if of(r) and which in (r[0], None)]
+            said, hit, real, csi = score(rs, GALE_KPH)
+            s2, h2, _, _ = score(rs, GALE_KPH, 4)
+            print(f"| {'tutto' if which is None else which + 1} | {name} | {len(rs)} | {said} | {hit / max(1, said):.0%} | "
+                  f"{hit / max(1, real):.0%} di {real} | {csi:.2f} | {s2}, {h2 / max(1, s2):.0%} |")
+    print("\nIl CSI per soglia detta, periodo 1 / periodo 2 (la verita' resta 70)\n")
+    bars = (55, 60, 65, 70, 75, 80, 85, 90, 100)
+    print("| fetta | " + " | ".join(map(str, bars)) + " |\n|---|" + "---:|" * len(bars))
+    for name, of in slices:
+        print(f"| {name} | " + " | ".join(
+            " / ".join(f"{score([r for r in rows if of(r) and r[0] == w], b)[3]:.2f}" for w in (0, 1)) for b in bars) + " |")
+    print("\nQuanto e' giusto un giorno detto, per la raffica detta, e il numero (vista su detta, mediana e quartili)\n")
+    for name, of in slices:
+        for lo, hi in ((60, 70), (70, 80), (80, 90), (90, 110), (110, 300)):
+            rs = [r for r in rows if of(r) and lo <= r[3] < hi]
+            if len(rs) >= 8:
+                q = statistics.quantiles([r[5] / r[3] for r in rs], n=4)
+                print(f"  {name:<16}{lo}-{hi}: {len(rs):>4} giorni, vista da 70 {sum(r[5] >= 70 for r in rs) / len(rs):.0%}, "
+                      f"da 62 {sum(r[5] >= 62 for r in rs) / len(rs):.0%}, numero {q[1]:.2f} ({q[0]:.2f}-{q[2]:.2f})")
+        rs = [r for r in rows if of(r) and r[3] >= GALE_KPH]
+        if rs:
+            print(f"  {name:<16}tutti i detti: numero {statistics.median(r[5] / r[3] for r in rs):.2f}")
+    print("\nPer stazione, i detti a 70: detti, visti, veri\n")
+    for ident in stations:
+        said, hit, real, csi = score([r for r in rows if r[2] == ident], GALE_KPH)
+        if said or real:
+            print(f"  {ident:<5}{stations[ident]['name'][:26]:<27}{said:>4}{hit:>4}{real:>4}")
+    print()
+
+
+FOG_AHEAD_READS = (7, 13, 18, 21)
+
+
+def fog_ahead_report(data):
+    """A fog that has not begun, as a fact or a possibility (27 dic 2026, STATES §7). First the hero's:
+    read at four hours of the day with no fog now, the first fog hour within twelve, and whether the
+    airport sees one in the part of the day said. Then the open day's: a part most of whose hours (the
+    lit ones by day) are fog, seen in it or not. The first day of every run: the best case."""
+    hero, parts = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    names = ("notte", "mattino", "pomeriggio", "sera")
+    for st in data["stations"]:
+        zone = zone_of(st["icao"])
+        h = st["forecast"]["hourly"]
+        times = [dt.datetime.strptime(t, "%Y-%m-%dT%H:%M") for t in h["time"]]
+        local = [t.replace(tzinfo=dt.timezone.utc).astimezone(zone) for t in times]
+        obs = observations(st["metar"])
+        seen = [observed_class(nearest(obs, t)) for t in times]
+        best = Series(h, "best_match")
+        models = [Series(h, m) for m in VOTES_WITNESSES]
+        fog = [0 < i < len(times) - 1 and not wet(best, i) and votes_fog_now(
+            best, lambda k: [w for w in models if not same_model(best, w, k)], i) for i in range(len(times))]
+        place = blend_group(st["icao"])
+        by_part = collections.defaultdict(list)
+        for i, at in enumerate(local):
+            by_part[(at.date(), part_of(at.hour))].append(i)
+        for i in range(1, len(times) - 15):
+            if local[i].hour not in FOG_AHEAD_READS or fog[i]:
+                continue
+            first = next((k for k in range(i + 1, i + 13) if fog[k]), None)
+            if first is None or sum(seen[k] is not None for k in range(i + 1, i + 15)) < 10:
+                continue
+            part = part_of(local[first].hour)
+            came = any(seen[k] == "fog" for k in by_part[(local[first].date(), part)] if k > i)
+            for key in ("tutte", place, names[part]):
+                hero[key]["dette"] += 1
+                hero[key]["viste"] += came
+        for (_, part), hours in by_part.items():
+            if part == 0 or len(hours) < 6 or sum(seen[k] is not None for k in hours) < 5:
+                continue
+            lit = [k for k in hours if cos_zenith(st["lat"], st["lon"], times[k]) > 0]
+            voters = hours if part == 3 or not lit else lit
+            if sum(fog[k] for k in voters) * 2 >= len(voters):
+                for key in ("tutte", names[part], f"{names[part]}, {place}"):
+                    parts[key]["dette"] += 1
+                    parts[key]["viste"] += any(seen[k] == "fog" for k in hours)
+    for title, table in (("La nebbia in arrivo della frase in cima", hero), ("La nebbia di una parte del giorno aperto", parts)):
+        print(f"\n{title}, vista in quella parte\n")
+        for key, c in table.items():
+            print(f"  {key:<28}{c['viste']:>4}/{c['dette']:<4} {c['viste'] / c['dette']:.0%}")
+    print()
+
+
 REPORTS = {
+    "--fog-ahead": fog_ahead_report,
+    "--day-chance": day_chance_report,
     "--early-fog": early_fog_report,
     "--hazard-hours": hazard_hours_report,
     "--frost-ladder": frost_ladder_report,
@@ -4088,6 +4648,18 @@ REPORTS = {
 
 
 def main(paths):
+    if paths and paths[0] == "--radar-soon":
+        radar_soon_report(paths[1])
+        return
+    if paths and paths[0] == "--radar":
+        radar_report(paths[1])
+        return
+    if paths and paths[0] == "--heat":
+        heat_report(paths[1], paths[2])
+        return
+    if paths and paths[0] == "--gales":
+        gales_report(paths[1], float(paths[2]) if len(paths) > 2 else None)
+        return
     report = REPORTS.get(paths[0]) if paths else None
     if report is not None:
         data = {"stations": []}

@@ -9,6 +9,7 @@ import com.callbackdev.chiaro.data.remote.dto.ForecastResponseDto
 import com.callbackdev.chiaro.data.remote.dto.HourlyDto
 import com.callbackdev.chiaro.data.remote.dto.Minutely15Dto
 import com.callbackdev.chiaro.data.remote.dto.WitnessResponseDto
+import com.callbackdev.chiaro.data.remote.dto.WitnessedBestDto
 import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.CurrentEstimate
 import com.callbackdev.chiaro.domain.DayLabel
@@ -186,12 +187,14 @@ object WeatherReportMapper {
         cacheStatus: CacheStatus,
         /** The other model families that vote on the states; null, and best_match is alone. */
         witnesses: WitnessResponseDto? = null,
-        /** Today's pollen by the hour; null, and the report has no pollen. */
+        /** `best_match` as it was when [witnesses] were asked; null when they came with [forecast]. */
+        witnessedBest: WitnessedBestDto? = null,
+        /** The pollen by the hour; null, and the report has no pollen. */
         pollenHours: AirQualityHourlyDto? = null
     ): WeatherReport {
         // The witnesses are read off the response as served: their copy test compares their
         // cloud with `best_match`'s own, before the mean below replaces it.
-        val voters = Witnesses.of(witnesses, forecast.hourly, forecast.utcOffsetSeconds)
+        val voters = Witnesses.of(witnesses, forecast.hourly, forecast.utcOffsetSeconds, witnessedBest)
         val (sky, cloudsFromModels) = forecast.withMeanSky(voters)
         return report(city, sky, voters, airQuality, fetchedAt, cacheStatus, pollenHours, cloudsFromModels)
     }
@@ -338,6 +341,9 @@ object WeatherReportMapper {
             quarterEndedAt = clock.instantOf(providerNow)
         )
 
+        // An empty feed is no air and no pollen (15 dic 2026): the pollens are columns of the same
+        // answer, and their zeros would print «None» as the index's printed 0.
+        val pollens = pollenHours?.takeUnless { airQuality?.isEmptyFeed == true }
         return WeatherReport(
             location = Location(
                 city = city.name,
@@ -360,14 +366,13 @@ object WeatherReportMapper {
             )
                 ?: CurrentEstimate.estimate(hourly, precipitation, clock.instantOf(providerNow))
                 ?: error("the current block has a hole in it and the hours cannot stand in"),
-            // An empty feed is no air and no pollen (15 dic 2026): the pollens are columns of
-            // the same answer, and their zeros would print «None» as the index's printed 0.
             airQuality = airQuality?.takeUnless { it.isEmptyFeed }
                 ?.toAirQuality(PlaceRegion.inEurope(city.countryCode)),
-            pollen = pollenHours?.takeUnless { airQuality?.isEmptyFeed == true }?.toPollenReport(),
+            pollen = pollens?.run { pollenOn(time.firstOrNull()?.let(::dateOf)) },
             astronomical = mapAstronomical(city, clock, localTime, fetchedAt),
             hourly = hourly,
-            daily = mapDaily(forecast, providerTimes, slotStates, rowStates, clock),
+            daily = mapDaily(forecast, providerTimes, slotStates, rowStates, clock)
+                .map { day -> day.copy(pollen = pollens?.pollenOn(day.date)) },
             systemInfo = SystemInfo(
                 source = SOURCE,
                 lastSync = fetchedAt,
@@ -1103,16 +1108,23 @@ object WeatherReportMapper {
         )
     }
 
+    /** The day an hour's label («2026-04-02T07:00») falls on. */
+    private fun dateOf(label: String): LocalDate = LocalDateTime.parse(label).toLocalDate()
+
     /**
      * Each species on its own MeteoSwiss scale, then the worst per family (24 set 2026),
      * **from the day's mean** (17 nov 2026): the classes are written for a mean daily
      * concentration, and read off the current hour's the level changed with the hour the
      * reader opened the app (`PLANNING.md`, «La review del motore, punto 5»). A species with fewer than
      * [POLLEN_MIN_HOURS] of the day has no mean, and no level.
+     *
+     * Of one [date] of the block since 27 dic 2026, when it began to hold the days ahead: a mean
+     * over all of them is no day's. Null is a block with no labels, which is one day.
      */
-    private fun AirQualityHourlyDto.toPollenReport(): PollenReport? {
+    private fun AirQualityHourlyDto.pollenOn(date: LocalDate?): PollenReport? {
         fun mean(hours: List<Double?>): Double? =
-            hours.filterNotNull().takeIf { it.size >= POLLEN_MIN_HOURS }?.average()
+            hours.filterIndexed { i, _ -> date == null || time.getOrNull(i)?.let(::dateOf) == date }
+                .filterNotNull().takeIf { it.size >= POLLEN_MIN_HOURS }?.average()
         return PollenReport(
             grass = WeatherCodes.pollenFamilyLevel(PollenSpecies.GRASS to mean(grassPollen)) ?: return null,
             tree = WeatherCodes.pollenFamilyLevel(

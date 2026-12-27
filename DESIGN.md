@@ -2741,6 +2741,27 @@ a quarter or two. Only that (17 ott 2026): the three paragraphs that stood there
 0.1 mm and 20% rule, where the section is drawn) were a manual under a chart; where it is drawn
 and what it is are the guide's.
 
+**8.3d Rain nearby** (27 dic 2026, the committente) — «Pioggia nei dintorni», the radar's image around the place. In Italy, and
+**only with rain to look at**: within 25 km, or anywhere within 75 on a page that already speaks of rain: falling now, in the next two
+  hours' quarters, or an umbrella's hour that starts within two hours. A dry map is a card with nothing on it.
+  25 km was put to the measurement's own data (24 airports, fifteen months): with the nearest rain within 10 km it arrives within two hours 42% of the time, at 10-20 km 21%, at
+  20-30 11%, at 30-50 5%. The card would stand 18% of the time at 20 km, 24% at 30, 34% at 50.
+- **Its place**: under the next two hours and above the hours. The quarters answer *when*, which is the first question of who sees rain, the image
+  *where*, which is the second; with no quarters it is the paper's first section. The title's hint carries the image's hour, as the quarters' says «Ogni 15 minuti».
+- **The card** (`CardCorner`, `surfaceContainer`): the image small on the left, 128dp to the edges, still and without words; beside it what it says, the
+  distance and the side («A 6 km, verso sud-est», «Piove qui» under a hero that says so) over how much and how hard («Sparsa, a tratti forte»): a shower or a front.
+  Never «in arrivo»: rain nearby came within the hour one time in two at best (`PLANNING.md`).
+- **The page** (a sheet, like the quarters'): the image as wide as the page, 480dp at the most, **two distances, 25 and 75 km**, as chips. Two and not a pinch: a square is a
+  kilometre, 7dp at 25 km, and closer there is nothing more to see; 75 km is about an hour of a moving rain. Both are one picture, so the change is a zoom on the place and never a
+  wait. It opens on 25 where the rain is within 12 km, else on 75.
+- **The drawing**: the app's own, no map service. The rain in the three bands of the quarters' chart, **one hue**, at the 45, 75 and 100% stops of the rain ramp: areas that touch
+  part by 1.4:1 at the least, and a rim at 90% clears 3:1 on `surfaceContainerHigh` (`PaletteContrastTest`). Between the squares' centres the rain is interpolated, so
+  a shower has a shape. Under 0.5 mm/h nothing is drawn, the hero's own bar; a square the radar does not see is `outlineVariant`, named in the legend, never dry ground.
+  Over it the borders of the regions and the coast in `outline`, two rings with their kilometres, the largest towns that fit (nine at most, a halo of the ground
+  around each name), and the place: the ribbon's own mark, a disc in a dark ring, with no hue, which is the rain's.
+- **In cold air** (3 °C and under) the title is «Pioggia o neve nei dintorni»: the radar measures the water, not what it is.
+- TalkBack reads the card's two lines and the page's sentence; the image says only what it is.
+
 **8.4 TimelineRow** — the rest of the day (VISION §5.2.4), **a group of segments** (§8.0, 15
 ott 2026): one row a segment, and since Fase 16.2 (10 nov 2026) **the row the Sky draws its
 moments and its calendar with** (§8.8). A row is the clock time in a
@@ -2911,7 +2932,8 @@ Its hour strip opens **on the hour before the first
 daylight hour** (12 ott 2026; it opened on 00:00, six cells of night), and today's on the
 hour we are in. An open week row shows, above its hours, the day's
 **facts**: rain (mm, and over how many hours), snow (cm), the snow line, the strongest gust
-from 39 km/h, the highest UV from 3. One row per fact — the `Timeline` rung's glyph, the value
+from 39 km/h, the highest UV from 3, the pollen from «moderate» (27 dic 2026: today and the two or three days the
+European model reaches, «Pollini alti: graminacee e alberi», with the plant at its level). One row per fact — the `Timeline` rung's glyph, the value
 in `bodyMedium`, its consequence under it in `bodySmall` / `onSurfaceVariant` — and only the
 facts that say something that day; a day with none draws no block. The closed row does not
 change: §1.3 puts the numbers one level down. On a day the row draws wet, the UV's
@@ -4571,6 +4593,35 @@ says "Nessun fenomeno intenso segnalato per la regione." in place of the list.
   phenomenon the whole sentence fits. **No chip** for the levels on a widget: a chip on a card
   is the place's alert (`warningSlot`), and a yellow level, which is never in the sentence, is
   never on a card. The issuer is not on the card; it is on the row under the hero, a tap away.
+
+**8.13c UsAlertBanner** and **UsAlertSheet** (27 dic 2026) — the National Weather Service's alerts,
+for a place in the United States, where 8.13 stands for one in Italy: a place has one of the two.
+- **The class is the colour**: a warning red, a watch orange, an advisory yellow, on the levels'
+  pairs (§2.3), with the word always there. A statement, an outlook, an «Air Quality Alert» are the lowest.
+- **The words**: in English the service's own name, «High Wind Watch»; in Italian the class and the
+  hazard, «Preallerta: vento, inondazioni», a class said once. A name the app has no word for stays
+  the service's in both. Never «Livello», which is the Aeronautica Militare's.
+- **The banner**: every alert ahead, the highest class first, over the first one's hours and the
+  issuer. Two alerts break between them, never inside a name.
+- **The sheet**: each alert on its colour with its hours, the service's name and office, its text
+  whole and in English (only its line breaks, set at 69 letters for a printer, are joined); then what
+  the three classes ask, and that Chiaro looks about once an hour and may miss a short warning.
+- **Alerts** says every state: in force, none, not up to date (a look over two hours old), not
+  readable. The sentence of the day takes a warning or a watch on the Protezione Civile's rung.
+
+**8.13d The radar on Today** (27 dic 2026): no new surface. The word, the drawing, the sky and the «Now» cell are the hero's
+own, in the state the radar gives (`docs/STATES.md` §5); the sentence of a rain the forecast did not have is «Sta piovendo: lo
+vede il radar», with no end to it; the rain tile's line under a dry day is then «La previsione non aveva la pioggia di adesso»,
+where «Niente ombrello oggi» would contradict the hero. The page's foot names the radar in **one line more of its own paragraph**, in the register of the line over it
+(the committente, 27 dic 2026, from the phone: a second paragraph with the license in it stood badly, and «Pioggia di adesso: …» read as rain falling):
+«Aggiornato alle 14:32 / Dati Open-Meteo, nuvole da più modelli / Radar della Protezione Civile, immagine delle 14:35». Where the radar
+should have spoken and did not, the same line says so: «… non disponibile» (no answer, or an image over 25 minutes old), «…, luogo non
+coperto», «Radar in pausa per il risparmio energetico». One line each on a phone; no colour, nothing before the first look, nothing abroad.
+The license is with the others, in Settings → «Dati e crediti».
+
+**The cards say what the page says** (same day, the committente: «deve esserci coerenza altrimenti non si capisce chi mente»). They read the same
+look, in the brief register: «Sta piovendo». A look that changes the radar's word paints them again at once; when the image grows old, the alarm that
+already ends a sentence asks for a new one where the radar had changed the card's now.
 
 **8.14 NotificationsOffCard** (21 set 2026) — the one card in the kit that is about the app
 rather than about the weather: the screen is promising a notification the phone will not

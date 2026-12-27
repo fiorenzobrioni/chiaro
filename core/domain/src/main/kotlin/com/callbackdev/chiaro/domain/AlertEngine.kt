@@ -63,7 +63,7 @@ data class AlertState(
     val precipFingerprints: Set<String> = emptySet(),
     val summaryDate: LocalDate? = null,
     val eveningDate: LocalDate? = null,
-    /** The heat's own set (14.6): one a heat day and a city, like the storm's. */
+    /** The heat's own set (14.6): the days it rang and which at 38 °C ([AlertEngine.HEAT_QUIET_DAYS]). */
     val heatFingerprints: Set<String> = emptySet()
 )
 
@@ -132,7 +132,9 @@ object AlertEngine {
      * not a silence. DWD's «Sturmböen» (its orange, Bft 8–9) start at 65 km/h: the Swiss
      * 70 is the stricter of the two national bars, chosen so that a reader at the sea
      * (Palermo, Cagliari: 36 and 13 hours over 70 in January 2026) is not told every
-     * windy day. Measured on the winter the fog was measured on (`PLANNING.md`, «14.7»).
+     * windy day. Measured on the winter the fog was measured on (`PLANNING.md`, «14.7»), and
+     * against the gusts seen on 27 dic 2026 (`docs/STATES.md` §11, «The gales»): a day said has
+     * its gale eight times in ten, and two gales in three come unsaid; 60 did not hold.
      *
      * The bar is read off [com.callbackdev.chiaro.domain.model.Location.elevationM], the
      * provider's own figure; a place with no elevation takes the lowland bar, never a
@@ -185,15 +187,28 @@ object AlertEngine {
      * hours**. DWD warns at a perceived 32 °C (level 1, «starke Wärmebelastung») and 38
      * (level 2, «extreme»); the Today sentence takes the first, because a page may say a hot
      * afternoon, and the notification, which interrupts, sits between the two so that only
-     * an afternoon that is dangerous rings. The Ministero della Salute's heat bulletins, the
-     * Italian reference (three levels, 27 cities), stay out: no open feed per city. One
-     * notification a heat day and a city: the fingerprint is the date of the first hour over
-     * the bar, so a poll at noon inside the heat does not announce it again, and a heat that
-     * ends at 19:00 is not announced a second time by an evening poll. The thresholds and
-     * their sources are in `PLANNING.md`, «14.6».
+     * an afternoon that is dangerous rings. Checked on 27 dic 2026 against the Ministero della
+     * Salute's heat bulletins (27 cities, three summers, `docs/STATES.md` §11, «The heat»): the
+     * best bar of the 43 rules tried. The fingerprint is the date of the first hour over the bar,
+     * so a poll at noon inside the heat does not announce it again, and a heat that ends at 19:00
+     * is not announced a second time by an evening poll. The thresholds and their sources are in
+     * `PLANNING.md`, «14.6».
      */
     const val HEAT_FEELS_C = 35.0
     const val HEAT_MIN_HOURS = 2
+
+    /**
+     * How often a heat that lasts rings (27 dic 2026, the committente): when it begins, again
+     * every this many days, and in between the day it first reaches [HEAT_EXTREME_C]. Until then
+     * every heat day had its own, one day in two of a summer in Rome, and a warning that rings
+     * every day is one nobody reads. Measured on the same bulletins: 15 a summer and a city instead
+     * of 34, and the spells at risk told on time 83% instead of 86%. The state is what rang, not
+     * how hot yesterday was, which nothing here knows: a cool day in between starts nothing anew.
+     */
+    const val HEAT_QUIET_DAYS = 3
+
+    /** DWD's second level, «extreme Wärmebelastung»: a perceived 38 °C, for [HEAT_MIN_HOURS]. */
+    const val HEAT_EXTREME_C = 38.0
 
     /** An hour over the heat alert's bar; a row with no feels-like is never one (§1.1). */
     fun isHeat(hour: HourlyForecast): Boolean = hour.feelsLikeC?.let { it >= HEAT_FEELS_C } == true
@@ -382,9 +397,13 @@ object AlertEngine {
             .mapNotNull { it.gustKph }
             .maxOrNull()
 
+    /** The end of a heat's fingerprint that rang at [HEAT_EXTREME_C], after its ISO date. */
+    private const val HEAT_EXTREME_MARK = ":38"
+    private const val ISO_DATE_LENGTH = 10
+
     /**
      * The heat of the next twelve hours: at least [HEAT_MIN_HOURS] hours over
-     * [HEAT_FEELS_C], told once per heat day. [Alert.at] is the first hour over the bar —
+     * [HEAT_FEELS_C], told as [HEAT_QUIET_DAYS] says. [Alert.at] is the first hour over the bar —
      * the anchor the notifier reads the window from — and [Alert.highC] the worst feels-like
      * of those hours, the number the sentence says.
      *
@@ -402,8 +421,17 @@ object AlertEngine {
         val hot = report.hoursAhead(now, SEVERE_LOOKAHEAD_HOURS).filter(::isHeat)
         if (hot.size < HEAT_MIN_HOURS) return null
         val first = hot.first()
-        val fingerprint = "$cityKey:heat:${first.time.toLocalDate()}"
-        if (fingerprint in state.heatFingerprints) return null
+        val day = first.time.toLocalDate()
+        val extreme = hot.count { it.feelsLikeC!! >= HEAT_EXTREME_C } >= HEAT_MIN_HOURS
+        val prefix = "$cityKey:heat:"
+        // The days it rang for this city, each with whether it rang at the second level.
+        val recent = state.heatFingerprints.filter { it.startsWith(prefix) }.mapNotNull { told ->
+            val date = runCatching { LocalDate.parse(told.removePrefix(prefix).take(ISO_DATE_LENGTH)) }.getOrNull()
+            date?.let { it to told.endsWith(HEAT_EXTREME_MARK) }
+        }.filter { (date, _) -> date.plusDays(HEAT_QUIET_DAYS.toLong()).isAfter(day) }
+        if (recent.any { (date, _) -> !date.isBefore(day) }) return null
+        if (recent.isNotEmpty() && !(extreme && recent.none { it.second })) return null
+        val fingerprint = prefix + day + if (extreme) HEAT_EXTREME_MARK else ""
         val peak = hot.maxBy { it.feelsLikeC!! }
         return Alert(
             kind = AlertKind.HEAT,

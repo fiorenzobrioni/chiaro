@@ -120,8 +120,14 @@ The full system is `DESIGN.md`; these are the rules that get broken by accident.
   changed to make a screen agree, never a guess. A combination is a rule like a state's:
   written down with its reason, its measurement against observations and the slice where it
   does not hold, tested, and named where the page says where its data come from.
-  Precipitation amounts and probabilities are never averaged: the mean of two rains is a
-  drizzle no model forecast.
+  Precipitation **amounts** are never averaged: the mean of two rains is a drizzle no model
+  forecast. **Probabilities may be combined** (27 Dec 2026, the committente; until then they were
+  under the same ban, for a reason that is the amounts'), under the rule above like any number:
+  the day's chance, today and tomorrow, is the ensemble's highest hour and the model's own wet
+  hour, a vote each (`docs/STATES.md` §6).
+  A combination's criterion is written **before its numbers, per quantity, with the worsening it
+  tolerates in a slice** (27 Dec 2026): one slice a little worse does not by itself keep out what
+  is better everywhere else, and what fails is not cut to the slices that pass on the same data.
   An estimate on screen says it is one. A **state** may read several models — that is what the witnesses
   are for: fog is two models' votes, filtered by the mean of their humidities without the
   highest and the lowest (17 Nov 2026) — and what it reads from them reaches a screen as a
@@ -342,6 +348,26 @@ says why a value is what it is, not which sister has it too.
   only from the CAP's `awareness_level` and `awareness_type` numbers, never from the Atom's
   prose. One look an hour at most, in the shared job, and only with a place in Italy
   (`PLANNING.md`, «Fase 20»; DESIGN §8.13b).
+- **In the United States the official alert is the National Weather Service's** (27 Dec 2026, the
+  committente). `UsAlert*` is a model of its own, because the service answers for a point with events
+  that have their own hours, not with a level a zone and a day; it takes the surfaces, the switch and
+  the channels of the Protezione Civile's, and a place has one of the two. The class is the event's
+  last word (warning red, watch orange, everything else yellow); what is for people at sea is dropped,
+  an unknown weather event is shown under the service's own name. It **fails closed**: an entry that
+  does not read makes the reading «not readable», and «no alerts» is said only of a whole look under
+  two hours old. An update is the same event (the VTEC's number), so an alert rings once. One look an
+  hour in the shared job and one every ten minutes on a page: a tornado warning can be missed, and
+  the sheet, the guide and the README say so. The monthly probe checks the feed (`tools/probe_nws.py`).
+- **The hero's rain is the radar's, in Italy** (27 Dec 2026, the committente; `RadarNow`, `RadarSource`, `docs/STATES.md` §5
+  and §11). Whether it rains *now* is read from the Protezione Civile's Radar-DPC (product SRI, public API, CC BY-SA 4.0:
+  whose it is and the image's hour at Today's foot, the license in Settings). The rule is the measured one, 0.5 mm/h within 5 km in an image 25
+  minutes old at most, and changes only with a new measurement. It touches the now, on Today **and on the widgets, which read the same look** (`RadarRefresh` is the one road to it:
+  a page and a card that disagree is a defect), and nothing else; it never cancels a
+  thunderstorm or a freezing rain, keeps an hour of looks in the cache directory, and is **an addition, never a dependency**: anything missing or unknown is no radar.
+  About 15 KB a look for a card, by byte ranges, every five minutes at most with Today open, once a job for the places a card is on, and again when an image that changed a
+  card's now grows old. The monthly probe checks the file's shape
+  (`tools/probe_radar.py`). **The image around the place** (`RadarView`, DESIGN §8.3d) is drawn only with rain to show and never says «in arrivo»;
+  the page reads 25 km of rows first, 25 to 50 KB, and the whole 75 only with rain in them or on the page, 50 to 135, and `radar_map_it.json` under it is `tools/gen_radar_map.py`'s output, never edited by hand.
 - **The engines are tested, and they are Chiaro's.** They came from the earlier app and have been
   this app's own since 23 set 2026: change them here, with their tests, for what Chiaro
   needs. There is no upstream to keep in step with and no shared core to extract.
@@ -384,9 +410,11 @@ says why a value is what it is, not which sister has it too.
   variables and `weeks / 2` beyond two — with no SLA, and its maintainer refused API keys
   for the free tier on 18 Oct 2026 (#2219) after the Central-Europe overload of #2220.
   Hence: every request the app sends carries its weight in calls in a comment beside its
-  variable list (today: forecast 5.3, witnesses 2.8, air 1 — 9.1 a fetch, measured by
+  variable list (today: forecast 5.3, witnesses 2.8, air 1 — 9.1 a fetch that asks them all, 6.3 the ones between,
+  since the witnesses are asked every three hours, 27 Dec 2026: 7.2 on average for an hourly job; measured by
   the probe, the air at 1 with nine variables since 15 Dec 2026 as with eight; 7.9 until the witnesses' cloud layers came in on 22 Nov 2026 for the sky of
-  three models, 7.8 until `cape` on 19 Nov 2026); a new request or variable writes the new sum in `PLANNING.md`; no scheduled
+  three models, 7.8 until `cape` on 19 Nov 2026). Witnesses read again are read **with the `best_match`
+  they were asked beside** (`WitnessedBestDto`), or a witness that is `best_match` itself would vote twice; a new request or variable writes the new sum in `PLANNING.md`; no scheduled
   fetch is pinned to the full hour (the provider drops requests at XX:00 under load). The
   measurement APIs (Ensemble, Historical Forecast, Previous Runs, Single Runs, Satellite
   Radiation) are in the free tier too, not paid ones (open-meteo.com/en/pricing and

@@ -10,7 +10,10 @@ import com.callbackdev.chiaro.data.remote.OpenMeteoForecastApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoWitnessApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoGeocodingApi
 import com.callbackdev.chiaro.data.remote.dto.ApiErrorDto
+import com.callbackdev.chiaro.data.remote.dto.ForecastResponseDto
 import com.callbackdev.chiaro.data.remote.dto.GeoResultDto
+import com.callbackdev.chiaro.data.remote.dto.WitnessResponseDto
+import com.callbackdev.chiaro.data.remote.dto.WitnessedBestDto
 import com.callbackdev.chiaro.domain.WeatherException
 import com.callbackdev.chiaro.domain.WeatherFreshness
 import com.callbackdev.chiaro.domain.model.CacheStatus
@@ -141,6 +144,7 @@ class WeatherRepository(
                             airQuality = entry.airQuality,
                             pollenHours = entry.pollenHours,
                             witnesses = entry.witnesses,
+                            witnessedBest = entry.witnessedBest,
                             fetchedAt = fetchedAt,
                             cacheStatus = CacheStatus.MISS
                         )
@@ -177,6 +181,7 @@ class WeatherRepository(
                 airQuality = entry.airQuality,
                 pollenHours = entry.pollenHours,
                 witnesses = entry.witnesses,
+                witnessedBest = entry.witnessedBest,
                 fetchedAt = fetchedAt,
                 cacheStatus = CacheStatus.HIT
             )
@@ -230,20 +235,25 @@ class WeatherRepository(
                 runCatching { airQualityApi.current(city.coordinates.lat, city.coordinates.lon) }
                     .getOrNull()
             }
-            // So are the witnesses: without them the engine reads best_match alone.
-            val witnessDeferred = async {
-                witnessApi?.let { api ->
-                    runCatching { api.witnesses(city.coordinates.lat, city.coordinates.lon) }.getOrNull()
-                }
-            }
-            Triple(forecastDeferred.await(), airDeferred.await(), witnessDeferred.await())
+            // So are the witnesses: without them the engine reads best_match alone. Not asked
+            // while the ones held are young enough ([WITNESSES_TTL]).
+            val held = heldWitnesses(city, now)
+            val witnessDeferred = async { if (held?.isYoung(now) == true) null else askWitnesses(city) }
+            val forecast = forecastDeferred.await()
+            // The held ones have to be on this forecast's hours: the day after, or across a clock
+            // change, they are not, and are asked again.
+            val fits = held?.takeIf { it.fits(forecast) }
+            val asked = witnessDeferred.await() ?: if (fits == null && held?.isYoung(now) == true) askWitnesses(city) else null
+            val witnesses = asked?.let { HeldWitnesses(it, now, null) } ?: fits
+            Triple(forecast, airDeferred.await(), witnesses)
         }
         val report = WeatherReportMapper.map(
             city = city,
             forecast = forecast,
             airQuality = air?.current,
             pollenHours = air?.hourly,
-            witnesses = witnesses,
+            witnesses = witnesses?.response,
+            witnessedBest = witnesses?.best,
             fetchedAt = now,
             cacheStatus = CacheStatus.MISS
         )
@@ -256,11 +266,40 @@ class WeatherRepository(
                 airQuality = air?.current,
                 pollenHours = air?.hourly,
                 request = ReportDiskCache.CURRENT_REQUEST,
-                witnesses = witnesses
+                witnesses = witnesses?.response,
+                witnessesAtEpochMs = witnesses?.at?.toEpochMilli(),
+                witnessedBest = witnesses?.best
             )
         )
         recordHistory(city, report)
         report
+    }
+
+    /**
+     * The witnesses the app already has for a place (27 dic 2026): [response], [at] which moment, and
+     * [best], what `best_match` said then; null when it is the forecast they came with.
+     */
+    private class HeldWitnesses(val response: WitnessResponseDto, val at: Instant, val best: WitnessedBestDto?) {
+        fun isYoung(now: Instant): Boolean = Duration.between(at, now) < WITNESSES_TTL
+
+        /** On [forecast]'s clock and up to its last hour. */
+        fun fits(forecast: ForecastResponseDto): Boolean =
+            response.utcOffsetSeconds == forecast.utcOffsetSeconds &&
+                forecast.hourly.time.lastOrNull()?.let { it in response.time } == true
+    }
+
+    /** What the disk holds of [city]'s witnesses, asked with today's request and no older than
+     * [WITNESSES_KEPT]: past [WITNESSES_TTL] they stand in only when a new answer does not come. */
+    private suspend fun heldWitnesses(city: City, now: Instant): HeldWitnesses? {
+        val entry = diskCache?.read(city.cacheKey)?.takeIf { it.isCurrentRequest } ?: return null
+        val response = entry.witnesses ?: return null
+        val at = Instant.ofEpochMilli(entry.witnessesAtEpochMs ?: entry.fetchedAtEpochMs)
+        if (at.isAfter(now) || Duration.between(at, now) >= WITNESSES_KEPT) return null
+        return HeldWitnesses(response, at, entry.witnessedBest ?: WitnessedBestDto.of(entry.forecast.hourly))
+    }
+
+    private suspend fun askWitnesses(city: City): WitnessResponseDto? = witnessApi?.let { api ->
+        runCatching { api.witnesses(city.coordinates.lat, city.coordinates.lon) }.getOrNull()
     }
 
     /**
@@ -448,6 +487,17 @@ class WeatherRepository(
          * no IPv6, so on a carrier's shared IPv4 the address is every phone behind it.
          */
         const val CONCURRENCY_LIMIT_REASON = "Too many concurrent requests"
+
+        /**
+         * How long the witnesses are read again before they are asked again (27 dic 2026). The two
+         * global ones have a new run every six hours, and asked at every fetch they were 2.8 of its
+         * 9.1 calls to hear the same answer. Three hours, less the quarter a job set for every
+         * hour is early by, or the third hour would wait for the fourth.
+         */
+        val WITNESSES_TTL: Duration = Duration.ofMinutes(165)
+
+        /** How long they stand in when a new answer does not come: one run of the global models. */
+        val WITNESSES_KEPT: Duration = Duration.ofHours(6)
 
         /**
          * How far back a place's history reaches. Three days: the deepest reader is

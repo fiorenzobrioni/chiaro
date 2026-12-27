@@ -37,6 +37,9 @@ import com.callbackdev.chiaro.domain.settings.NotificationSettings
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.domain.sky.AstronomyEngine
 import com.callbackdev.chiaro.domain.warnings.AwarenessAnswer
+import com.callbackdev.chiaro.domain.warnings.UsAlertAnswer
+import com.callbackdev.chiaro.domain.warnings.UsAlertEngine
+import com.callbackdev.chiaro.domain.warnings.UsAlertReading
 import com.callbackdev.chiaro.domain.warnings.AwarenessFetchPolicy
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.sync.SyncScheduler
@@ -182,6 +185,9 @@ sealed interface AlertsUiState {
          * own answer above it already says the page has no authority to quote there.
          */
         val awareness: AwarenessAnswer = AwarenessAnswer.NotCovered,
+        /** The National Weather Service's answer for a place in the United States (27 dic 2026):
+         * where it is not [UsAlertAnswer.NotCovered] it stands in [warnings]' place. */
+        val usAlerts: UsAlertAnswer = UsAlertAnswer.NotCovered,
         /**
          * Today's sunrise and sunset at the active place, on its clock (26 set 2026): what
          * «Con la luce» means today, said beside the choice. Null with no forecast yet or
@@ -220,7 +226,8 @@ class AlertsViewModel(
     private val powerSave: PowerSaveState = PowerSaveState.Off,
     private val awarenessReader: AwarenessReader? = null,
     /** The official documents asked for by this page ([com.callbackdev.chiaro.sync.WarningRefresh]). */
-    private val refreshWarnings: (suspend () -> Unit)? = null
+    private val refreshWarnings: (suspend () -> Unit)? = null,
+    usReadings: kotlinx.coroutines.flow.Flow<Map<String, UsAlertReading>>? = null
 ) : ViewModel() {
 
     /**
@@ -252,6 +259,9 @@ class AlertsViewModel(
     private val awarenessHeld = awarenessReader
         ?.let { reader -> combine(reader.feed, reader.checked) { feed, checked -> feed to checked } }
         ?: flowOf(null to null)
+
+    /** Both feeds as held, in the one flow [state] has room for. */
+    private val feedsHeld = combine(awarenessHeld, usReadings ?: flowOf(emptyMap())) { levels, us -> levels to us }
 
     /** The active place's region, looked up once a place: the index does not move under it. */
     @Volatile
@@ -347,16 +357,17 @@ class AlertsViewModel(
         page,
         keeper.follow(cityStore.activeSource.map { it.cityOrNull() }),
         boundFetched,
-        awarenessHeld,
+        feedsHeld,
         asking
-    ) { page, kept, _, held, _ ->
+    ) { page, kept, _, (held, us), _ ->
         val now = clock.instant()
         val city = checkNotNull(page.city.takeIf { page.content != null } ?: return@combine AlertsUiState.NoPlace)
         // Read at the minute of reading, like the rules: a window ends at its own hour and a
         // look grows old with no store to say so.
         val content = checkNotNull(page.content).copy(
             awareness = awarenessReader?.answer(regionOf(city), held.first, held.second, now)
-                ?: AwarenessAnswer.NotCovered
+                ?: AwarenessAnswer.NotCovered,
+            usAlerts = UsAlertEngine.answer(city, us[city.cacheKey], now)
         )
         latest = kept
         // A report of another place, between one place and the next: none, for a tick.
@@ -659,7 +670,8 @@ class AlertsViewModel(
                     warningReader = ServiceLocator.warningReader(app),
                     powerSave = PowerSaveState.of(app),
                     awarenessReader = ServiceLocator.awarenessReader(app),
-                    refreshWarnings = { com.callbackdev.chiaro.sync.WarningRefresh.run(app) }
+                    refreshWarnings = { com.callbackdev.chiaro.sync.WarningRefresh.run(app) },
+                    usReadings = ServiceLocator.usAlertStore(app).readings
                 )
             }
         }

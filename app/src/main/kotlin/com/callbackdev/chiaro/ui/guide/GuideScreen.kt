@@ -175,6 +175,14 @@ private fun GuideContent(onOpenSkyGuide: () -> Unit, modifier: Modifier = Modifi
             )
             // The quarters (17 ott 2026): where they are read and what the card says.
             Feature(
+                stringResource(R.string.guide_today_radar_title),
+                stringResource(R.string.guide_today_radar_body)
+            )
+            Feature(
+                stringResource(R.string.guide_today_around_title),
+                stringResource(R.string.guide_today_around_body)
+            )
+            Feature(
                 stringResource(R.string.guide_today_nowcast_title),
                 stringResource(R.string.guide_today_nowcast_body)
             )
@@ -302,6 +310,11 @@ private fun GuideContent(onOpenSkyGuide: () -> Unit, modifier: Modifier = Modifi
                 stringResource(R.string.guide_alerts_official_body, AlertHours.clock(16, is24h, locale))
             )
             Caption(stringResource(R.string.guide_alerts_official_credit))
+            Feature(
+                stringResource(R.string.guide_alerts_us_title),
+                stringResource(R.string.guide_alerts_us_body)
+            )
+            Caption(stringResource(R.string.guide_alerts_us_credit))
             // The second voice (Fase 20): what it is, what it is not, and its own attribution.
             Feature(
                 stringResource(R.string.guide_alerts_awareness_title),

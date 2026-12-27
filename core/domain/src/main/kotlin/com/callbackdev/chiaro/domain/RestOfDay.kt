@@ -48,10 +48,23 @@ object RestOfDay {
      * airports whose icon was a sky and whose chance was a half or more, 139 of 382 took it from the
      * hours before six alone. The day's own chance ([DailyForecast.precipPct]) keeps the night, for the
      * summaries and the rules. [day]'s where no hour starts from six on; null where none of them has one.
+     *
+     * [near], today and tomorrow, adds the model's vote (27 dic 2026, `docs/STATES.md` §6): a day can
+     * get wet in any of its hours, so the highest of them is the least the day can be, not what it is.
+     * Where one of those hours is wet by the state engine's own rule 3 — a measurable amount at
+     * [WeatherStateEngine.PROBABLE_PCT] or more — the chance is halfway between the highest and a
+     * certainty: the ensemble has one vote, the model that rains the other. From the third day the
+     * model's own hour is right too much less often to have one.
      */
-    fun chancePct(day: DailyForecast, hours: List<HourlyForecast>): Int? {
+    fun chancePct(day: DailyForecast, hours: List<HourlyForecast>, near: Boolean): Int? {
         val awake = fromSix(hours)
-        return if (awake.isEmpty()) day.precipPct else awake.mapNotNull { it.precipChancePct }.maxOrNull()
+        if (awake.isEmpty()) return day.precipPct
+        val highest = awake.mapNotNull { it.precipChancePct }.maxOrNull() ?: return null
+        val wet = near && awake.any { hour ->
+            hour.precipMm?.let(WeatherStateEngine::measurable) == true &&
+                (hour.precipChancePct ?: 0) >= WeatherStateEngine.PROBABLE_PCT
+        }
+        return if (wet) ((highest + 100) / 2.0).roundToInt() else highest
     }
 
     /**

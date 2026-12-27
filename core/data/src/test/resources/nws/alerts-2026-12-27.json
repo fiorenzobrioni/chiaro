@@ -1,0 +1,194 @@
+{
+ "type": "FeatureCollection",
+ "title": "recorded 2026-12-27",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.a8af4a39f0c9a35c87685433326d913a34a825b6.001.1",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "event": "Flood Watch",
+    "senderName": "NWS Caribou ME",
+    "sent": "2026-12-27T05:35:00-05:00",
+    "effective": "2026-12-27T05:35:00-05:00",
+    "onset": "2026-12-28T13:00:00-05:00",
+    "expires": "2026-12-27T17:45:00-05:00",
+    "ends": "2026-12-29T19:00:00-05:00",
+    "severity": "Severe",
+    "description": "* WHAT...Flooding caused by excessive rainfall is possible.\n\n* WHERE...Portions of Central Highlands, Coastal DownEast, Far\nEastern, Interior DownEast, and Penobscot Valley Maine, including\nthe following areas, in Central Highlands Maine, Southern\nPiscataquis. In Coastal DownEast Maine, Coastal Hanc",
+    "instruction": "You should monitor later forecasts and be alert for possible Flood\nWarnings. Those living in areas prone to flooding should be prepared\nto take action should flooding develop.",
+    "parameters": {
+     "VTEC": [
+      "/O.EXT.KCAR.FA.A.0005.261228T1800Z-261230T0000Z/"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.d9a8ef8262b47fefaa3f6b6d9ec8235b86726e0c.001.1",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "event": "Special Weather Statement",
+    "senderName": "NWS Great Falls MT",
+    "sent": "2026-12-27T03:31:00-07:00",
+    "effective": "2026-12-27T03:31:00-07:00",
+    "onset": "2026-12-27T03:31:00-07:00",
+    "expires": "2026-12-27T06:30:00-07:00",
+    "ends": null,
+    "severity": "Moderate",
+    "description": "At 331 AM MST, Doppler radar was tracking snow showers along a line\nfrom 10 miles south of White Sulphur Springs to 7 miles northwest of\nJackson, moving southeast at 25 mph. Expect a period of light snow in\nassociation with these showers with changing visibility and road\nconditions. Minor accumulati",
+    "instruction": "Monitor the weather situation closely and be alert for threatening\nweather conditions.\n\nIcy roads are possible as the snow melts on the roads then quickly\nrefreezes.",
+    "parameters": {}
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.6b9e3b39c18283d1b8a3a2c461c90397eb86e8b7.005.1",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "event": "Small Craft Advisory",
+    "senderName": "NWS Seattle WA",
+    "sent": "2026-12-27T02:31:00-08:00",
+    "effective": "2026-12-27T02:31:00-08:00",
+    "onset": "2026-12-27T02:31:00-08:00",
+    "expires": "2026-12-27T10:45:00-08:00",
+    "ends": "2026-12-28T07:00:00-08:00",
+    "severity": "Minor",
+    "description": "* WHAT...Southeast winds 15 to 25 kt and seas 8 to 13 ft.\n\n* WHERE...West Entrance U. S. Waters Strait Of Juan De Fuca.\n\n* WHEN...Until 7 AM PST Monday.\n\n* IMPACTS...Conditions will be hazardous to small craft.",
+    "instruction": "A Small Craft Advisory means that wind speeds of 21 to 33 knots\nand/or seas 10 feet or higher are expected to produce hazardous\nwave conditions to small craft. Inexperienced mariners,\nespecially those",
+    "parameters": {
+     "VTEC": [
+      "/O.CON.KSEW.SC.Y.0173.000000T0000Z-261228T1500Z/"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.60e309110ed9a1e676af783e7741e2507b3d692a.001.4",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "event": "Storm Warning",
+    "senderName": "NWS Eureka CA",
+    "sent": "2026-12-27T02:28:00-08:00",
+    "effective": "2026-12-27T02:28:00-08:00",
+    "onset": "2026-12-28T01:00:00-08:00",
+    "expires": "2026-12-27T10:30:00-08:00",
+    "ends": "2026-12-28T04:00:00-08:00",
+    "severity": "Severe",
+    "description": "* WHAT...For the Hazardous Seas Warning, very steep and\nhazardous seas 19 to 20 feet and south winds 15 to 25 kt with\ngusts up to 30 kt. For the Gale Warning, south winds 30 to 40\nkt with gusts up to 50 kt and seas 16 to 18 feet expected. For\nthe Storm Warning, south winds 35 to 40 kt with gusts up ",
+    "instruction": "Mariners should remain in port, alter course, and/or secure the\nvessel for severe conditions.",
+    "parameters": {
+     "VTEC": [
+      "/O.CON.KEKA.SR.W.0011.261228T0900Z-261228T1200Z/"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.1991c1fe7340876bed47b547fb6337307dd4c229.001.1",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "event": "High Wind Watch",
+    "senderName": "NWS Sacramento CA",
+    "sent": "2026-12-27T01:28:00-08:00",
+    "effective": "2026-12-27T01:28:00-08:00",
+    "onset": "2026-12-29T13:00:00-08:00",
+    "expires": "2026-12-27T16:00:00-08:00",
+    "ends": "2026-12-30T19:00:00-08:00",
+    "severity": "Severe",
+    "description": "* WHAT...Southeast winds 25 to 40 mph with gusts up to 60 mph\npossible.\n\n* WHERE...Carquinez Strait and Delta, Sacramento Valley, Northeast\nFoothills, Motherlode and Northern San Joaquin Valley.\n\n* WHEN...From Tuesday afternoon through Wednesday evening.\n\n* IMPACTS...Damaging winds with saturated so",
+    "instruction": "Monitor the latest forecasts and warnings for updates.",
+    "parameters": {
+     "VTEC": [
+      "/O.NEW.KSTO.HW.A.0001.261229T2100Z-261231T0300Z/"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.364bbb873e960d1cfdfba3554872a3914d068bad.002.1",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "event": "Dense Fog Advisory",
+    "senderName": "NWS Hanford CA",
+    "sent": "2026-12-27T01:21:00-08:00",
+    "effective": "2026-12-27T01:21:00-08:00",
+    "onset": "2026-12-27T01:21:00-08:00",
+    "expires": "2026-12-27T14:00:00-08:00",
+    "ends": "2026-12-27T10:00:00-08:00",
+    "severity": "Moderate",
+    "description": "* WHAT...For the first Dense Fog Advisory, visibility one to two\nmiles in dense fog. For the second Dense Fog Advisory, visibility\none quarter mile or less in dense fog.\n\n* WHERE...San Joaquin Valley.\n\n* WHEN...For the first Dense Fog Advisory, until 10 AM PST this\nmorning. For the second Dense Fog ",
+    "instruction": "If driving in Dense Fog, slow down, switch to manual low beam\nheadlights. Automatic daytime lights did not come on in dense fog.\nLeave plenty of breaking distance ahead of you.",
+    "parameters": {
+     "VTEC": [
+      "/O.CON.KHNX.FG.Y.0064.000000T0000Z-261227T1800Z/"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.63b1b5990c7151ff075ec261b1399b8a66ba1478.001.1",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "event": "Flood Warning",
+    "senderName": "NWS Wakefield VA",
+    "sent": "2026-12-27T02:45:00-05:00",
+    "effective": "2026-12-27T02:45:00-05:00",
+    "onset": "2026-12-27T02:45:00-05:00",
+    "expires": "2026-12-27T14:45:00-05:00",
+    "ends": "2026-12-31T19:00:00-05:00",
+    "severity": "Severe",
+    "description": "...The Flood Warning continues for the following rivers in North\nCarolina...\n\nCashie River Near Windsor affecting Bertie County.\n\nFor the Lower Roanoke Basin...including Windsor...Minor flooding is\nforecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast\nto continue.\n\n* WHERE..",
+    "instruction": "Turn around, don't drown when encountering flooded roads. Most flood\ndeaths occur in vehicles.\n\nMotorists should not attempt to drive around barricades or drive cars\nthrough flooded areas.\n\nAdditional",
+    "parameters": {
+     "VTEC": [
+      "/O.EXT.KAKQ.FL.W.0009.000000T0000Z-270101T0000Z/"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.e5e47f192177c105d0a19e31a0a4370fe6cb3114.002.1",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "event": "Winter Storm Warning",
+    "senderName": "NWS Baltimore MD/Washington DC",
+    "sent": "2026-12-27T02:27:00-05:00",
+    "effective": "2026-12-27T02:27:00-05:00",
+    "onset": "2026-12-27T18:00:00-05:00",
+    "expires": "2026-12-27T10:30:00-05:00",
+    "ends": "2026-12-28T12:00:00-05:00",
+    "severity": "Severe",
+    "description": "...HIGHLY IMPACTFUL, ELEVATION DEPENDENT SNOW POSSIBLE ALONG AND WEST\nOF THE BLUE RIDGE...\n\n.An intense area of low pressure will bring a period of moderate to\nheavy snow and wind, with highest snowfall amounts most likely above\n2000 feet elevation late this evening through Monday morning.\n\n* WHAT..",
+    "instruction": "If you must travel, keep an extra flashlight, food, and water in your\nvehicle in case of an emergency. The latest road conditions for the\nstate you are calling from can be obtained by calling 5 1 1.",
+    "parameters": {
+     "VTEC": [
+      "/O.CON.KLWX.WS.W.0004.261227T2300Z-261228T1700Z/"
+     ]
+    }
+   }
+  }
+ ]
+}

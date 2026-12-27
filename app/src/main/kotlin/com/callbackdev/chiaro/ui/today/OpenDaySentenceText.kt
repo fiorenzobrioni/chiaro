@@ -86,16 +86,16 @@ object OpenDaySentenceText {
             .map { it.copy(parts = it.parts - wet) }.filter { it.parts.isNotEmpty() }
         val morning = sentence.sky.firstOrNull { DayPart.MORNING in it.parts }
         val frost = context.getString(if (sentence.freeze) R.string.open_day_freeze else R.string.open_day_frost)
-            .takeIf { sentence.frost && morning?.code != WmoCode.RIME_FOG.code }
+            .takeIf { sentence.frost && (morning?.code != WmoCode.RIME_FOG.code || morning.possible) }
         val frostWithSky = frost != null && dry.any { DayPart.MORNING in it.parts }
         val what = night + listOfNotNull(frost.takeUnless { frostWithSky }) + falls.map { fall(context, it) } +
             // In the one part something falls in, the storm has the same when.
             storm.map { storm(context, it.parts, it.timed && it.parts.toSet() != wet) }
 
         fun said(sky: Sky, part: Boolean): String {
-            val word = word(context, sky.code)
+            val word = word(context, sky)
             return when {
-                frostWithSky && DayPart.MORNING in sky.parts -> context.getString(R.string.day_sentence_with, word, frost)
+                frostWithSky && DayPart.MORNING in sky.parts -> withFrost(context, sky, frost!!)
                 part -> context.getString(R.string.day_sentence_clause, word, and(context, parts(context, sky.parts)))
                 else -> word
             }
@@ -109,14 +109,16 @@ object OpenDaySentenceText {
             // On and off over every part that has a sky: the sky between is still worth its word.
             dry.isEmpty() -> sentence.sky.singleOrNull()
                 ?.takeIf { sentence.skip == 0 && sentence.falls.any(Fall::scattered) }
-                ?.let { listOf(it to context.getString(R.string.day_sentence_otherwise, word(context, it.code))) }
+                ?.let { listOf(it to context.getString(R.string.day_sentence_otherwise, word(context, it))) }
                 .orEmpty()
             one && before.size != dry.size && after.size != dry.size ->
                 listOf(dry.first() to context.getString(R.string.day_sentence_otherwise, said(dry.first().copy(parts = dry.flatMap { it.parts }), part = false)))
             else -> dry.map { stretch ->
                 stretch to when (stretch) {
-                    in before -> said(stretch, part = before.size > 1).let {
+                    in before -> said(stretch, part = before.size > 1 || stretch.possible).let {
                         when {
+                            // «Prima possibile nebbia» would read as «as soon as possible».
+                            stretch.possible -> it
                             before.size == 1 -> context.getString(R.string.day_sentence_before, it)
                             stretch == before.first() -> context.getString(R.string.day_sentence_before_first, it)
                             else -> it
@@ -145,11 +147,11 @@ object OpenDaySentenceText {
         if (!sentence.frost) return sky
         val frost = context.getString(if (sentence.freeze) R.string.open_day_freeze else R.string.open_day_frost)
         val first = sentence.sky.getOrNull(sentence.skip)
-        if (first?.code == WmoCode.RIME_FOG.code && DayPart.MORNING in first.parts) return sky
+        if (first?.code == WmoCode.RIME_FOG.code && !first.possible && DayPart.MORNING in first.parts) return sky
         return when {
             sentence.sky.size < 2 || first == null -> sky + frost
             first.parts == listOf(DayPart.MORNING) ->
-                listOf(context.getString(R.string.day_sentence_with, word(context, first.code), frost)) + sky.drop(1)
+                listOf(withFrost(context, first, frost)) + sky.drop(1)
             else -> listOf(frost) + sky
         }
     }
@@ -256,7 +258,7 @@ object OpenDaySentenceText {
             return listOf(if (alone) context.getString(holds, word) else word)
         }
         return sky.mapIndexed { i, stretch ->
-            val word = word(context, stretch.code)
+            val word = word(context, stretch)
             val parts = stretch.parts
             val time = when {
                 parts.size == 1 -> context.getString(inPart(parts.single()))
@@ -315,6 +317,20 @@ object OpenDaySentenceText {
         1 -> items.single()
         else -> context.getString(R.string.day_sentence_and, items.dropLast(1).joinToString(", "), items.last())
     }
+
+    /** The sky's word, a fog that has not begun as a possibility (27 dic 2026). */
+    private fun word(context: Context, sky: Sky): String = word(context, sky.code).let {
+        if (sky.possible) context.getString(R.string.day_sentence_possible, it) else it
+    }
+
+    /**
+     * The morning's sky with its frost: «sereno con gelo al mattino». Before a fog that is only
+     * possible the frost comes first and keeps its certainty: «gelo al mattino con possibile nebbia», the fog's plain name,
+     * since «gelata» would say the frost twice.
+     */
+    private fun withFrost(context: Context, sky: Sky, frost: String): String =
+        if (sky.possible) context.getString(R.string.day_sentence_with, frost, word(context, sky.copy(code = WmoCode.FOG.code)))
+        else context.getString(R.string.day_sentence_with, word(context, sky), frost)
 
     private fun word(context: Context, code: Int): String = context.getString(WeatherText.condition(code)).lowered()
 

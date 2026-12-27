@@ -34,8 +34,9 @@ crosses, as faint as the moon leaves it, and the moon with its true phase and ti
 
 Around the forecast: an agenda of the sky (golden hour, dark window, moon, planets, meteor
 peaks) with a verdict on each moment, the whole night sky to explore with a finger, alerts
-you write yourself, and in Italy the official Protezione Civile bulletin, with the
-Aeronautica Militare's levels for the region under it. It works offline with the last data
+you write yourself, and the official warnings: in Italy the Protezione Civile bulletin, with the
+Aeronautica Militare's levels for the region under it, in the United States the National Weather
+Service's alerts. It works offline with the last data
 it fetched, and says how old that data is.
 
 ## Screenshots
@@ -85,11 +86,12 @@ in [Build](#build).
 - ☔ **The next two hours**: in northern Italy, the Alps, Germany and the United States, rain and snow a quarter of an hour at a time, and a sentence that says whether it may start within the hour or around what time, and whether it may stop.
 - 🕐 **The next hours**: temperature as a curve and the chance of rain. Under them, the rest of the day as one timeline: the moments of light, your alerts that hold, and the window a rainbow could stand in when the sun is low and rain is likely.
 - 📅 **The week**: seven days on one temperature scale. Open a day for its ribbon of light and sky, its shape in one sentence, then its hours.
-- 🔢 **Details**: UV, wind, clouds, air quality, pollen, each with the line that says what to do with it.
+- 🔢 **Details**: UV, wind, clouds, air quality, pollen, each with the line that says what to do with it. The week says the pollen of the first days ahead too.
 - 🌅 **Sky**: tonight's sky with its verdict and the night as a ribbon to drag, the moments ahead with a compass for where to look, and a catalog of 62, all computed on the phone.
 - 🔭 **Explore the sky**: the night on the whole screen, from the horizon to straight overhead. Drag it, pinch it, change the hour or the night. Tap the moon, a planet or a star to read what it is, where it stands and when it rises and sets. A list says what is worth seeing, the constellations are traced and named, and the sky follows the phone when you point it.
 - 🔔 **Sky reminders**: a bell on any moment, quiet when clouds will hide it.
-- 🇮🇹 **Official warnings**: the Protezione Civile bulletin, located by where a place is, offline too. Under it, the Aeronautica Militare's levels for the region (fog, wind, snow, heat, cold), said as what they are: a level for a whole region, not the official alert.
+- 🚨 **Official warnings**: in Italy, the Protezione Civile bulletin, located by where a place is, offline too. Under it, the Aeronautica Militare's levels for the region (fog, wind, snow, heat, cold), said as what they are: a level for a whole region, not the official alert. In the United States, the National Weather Service's alerts at the place, each with its own hours and its own text. Chiaro looks about once an hour, so a tornado warning can arrive late: keep the phone's emergency alerts on.
+- 📡 **Is it raining now?** In Italy the Protezione Civile's radar answers, with an image about ten minutes old, and the forecast speaks where the radar cannot see. When there is rain nearby, Today shows its image: how far, on which side, a shower or a front.
 - ⚠️ **Alerts**: four ready-made switches, plus your own rules written as sentences: what to watch (now, the next hours, today or tomorrow, the millimetres that will fall included), the hours they may ring in, where they hold (the place you have open, or one saved place whatever you are looking at), and whether each one is true right now.
 - 📍 **Places**: saved places side by side, search as you type, optional coarse location.
 - 🏠 **Three widgets**: At a glance (the next hours and days as it grows), In words, and The window (the sky of this hour with the moon and the stars where they stand, and the moments you follow under it), each configured on its own: the sky, a plain card or one of seven colours, flat or with a finish (Glow, Glass, Aurora).
@@ -106,7 +108,7 @@ in [Build](#build).
 | 💬 **One sentence before any number** | the top of Today is a computed line; the numbers follow |
 | 🔢 **Every number says what to do with it** | a value plus its consequence, or it lives one tap deeper |
 | 📴 **Offline-first** | the cached report renders before the network is asked; the astronomy never needs one |
-| 🔒 **Privacy-first** | no account, no analytics, no crash reporting. Coarse location only, optional, never in the background. Only the place you ask about goes to Open-Meteo |
+| 🔒 **Privacy-first** | no account, no analytics, no crash reporting. Coarse location only, optional, never in the background. Only the place you ask about goes to Open-Meteo, and to the National Weather Service when it is in the United States. The radar is asked for a strip of its image, never for a place |
 | 🔋 **Battery is a feature** | one shared periodic job, inexact alarms, no foreground service, no push service |
 
 ## The data
@@ -120,16 +122,20 @@ in [Build](#build).
 | The cloud of every hour, the average of three models *(the one Open-Meteo picks for the place, ECMWF and Met Office)* | Open-Meteo Forecast API |
 | Air quality, pollen *(Europe only)* | Open-Meteo Air Quality API |
 | Place search | Open-Meteo Geocoding API |
+| Rain right now *(Italy only)* | Radar-DPC, Dipartimento della Protezione Civile |
 | Official warnings *(Italy only)* | Dipartimento della Protezione Civile |
+| Official warnings *(United States only)* | National Weather Service |
 | Intensity levels by region *(Italy only)* | Servizio Meteorologico dell'Aeronautica Militare, through MeteoAlarm |
 | Sun, moon, planets, stars, twilight, meteor peaks, the verdicts | computed on the device, offline |
 
 The icon and the word of each hour are Chiaro's own reading of the forecast's physical fields
 (amounts, probability, temperature, visibility, humidity, clouds by layer), checked against what
-airports, satellites and ground stations actually saw. The numbers on screen are the model's, with one exception
-measured to be worth it: the cloud of each hour is the average of three models, because against
+airports, satellites and ground stations actually saw. The numbers on screen are the model's, with two exceptions
+measured to be worth it. The cloud of each hour is the average of three models, because against
 the satellite it is closer to the sky people saw than any one of them (right in 84% of the summer's
-daylight hours, against 77% for the model alone).
+daylight hours, against 77% for the model alone). The chance of rain of today and tomorrow is a little
+higher than their rainiest hour's when the model does put rain in the day: a day can get wet in
+any of its hours.
 
 ## Install
 
@@ -157,12 +163,12 @@ are in [CHANGELOG.md](./CHANGELOG.md).
 
 Nothing is scheduled. Two things are being considered, with no date:
 
-- **Official warnings outside Italy**, from MeteoAlarm. In Italy the alert stays the
+- **Official warnings in the rest of Europe**, from MeteoAlarm. In Italy the alert stays the
   Protezione Civile's.
 - **Chiaro's weather for other apps**, through the weather broadcast Gadgetbridge listens to,
   off by default ([#72](https://github.com/fiorenzobrioni/chiaro/issues/72)).
 
-Out of scope on purpose: radar and satellite imagery, tides, aurora, Wear OS, a second
+Out of scope on purpose: radar and satellite maps to browse, tides, aurora, Wear OS, a second
 provider. The plan, with every decision and its reason, is in [PLANNING.md](./PLANNING.md) (the closed periods in [docs/planning](./docs/planning/README.md)).
 
 ## Build
@@ -254,7 +260,9 @@ Chiaro is one of five focused apps with the same look and the same rules:
 [GPL-3.0](./LICENSE) © 2026 Fiorenzo Brioni
 
 Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0); warning zones by the
-Dipartimento della Protezione Civile (CC BY 4.0); intensity levels by the Servizio Meteorologico
+Dipartimento della Protezione Civile (CC BY 4.0); alerts in the United States by the National Weather
+Service; rain right now in Italy from the Radar-DPC platform of the Dipartimento della Protezione Civile
+(CC BY-SA 4.0); intensity levels by the Servizio Meteorologico
 dell'Aeronautica Militare, through [MeteoAlarm](https://meteoalarm.org/) (EUMETNET). Time
 delays between the app and meteoalarm.org are possible: for the most up to date levels, as the
 national services publish them, see [meteoalarm.org](https://meteoalarm.org/).

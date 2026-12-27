@@ -11,8 +11,8 @@ model's, or a combination of models measured to be closer to what happens than t
 replaces, written down in its own section with its measurement and the slice where it does not
 hold: since 22 Nov 2026 **the hour's cloud is the mean of three models** (rule 6, §11 «The sky
 of three models»); the temperature from the second day was measured the same day and left out,
-its summer low in the Po valley worse. Amounts and
-probabilities are never combined. The engine reads the numbers and returns one state, which may
+its summer low in the Po valley worse. Amounts are never combined; a probability may be, and since
+27 Dec 2026 the chance of today's and tomorrow's row is (§6, «The near day's chance»). The engine reads the numbers and returns one state, which may
 differ from the provider's `weather_code`.
 
 **Changing a rule** means changing it here, in the code and in its test, in the same change,
@@ -272,6 +272,14 @@ on the provider's code, as the app did before the engine:
 
 ## 5. The present and the quarter of an hour
 
+- **The radar first, in Italy** (27 Dec 2026, `RadarNow`; measured in §11, «Raining now»). Whether something falls now is
+  the Protezione Civile's radar's to say where it sees the place: it does when the heaviest of the 5 km around it is 0.5 mm/h or
+  more in an image 25 minutes old at most, it does not when it is less. A rain the block did not have takes its strength
+  from the place's own square (0.5 mm/h at least) and its phase from the temperature; a rain the radar does not see leaves the sky of the
+  cloud. Where the two agree the block keeps its state, and **a thunderstorm or a freezing rain of the block is not taken
+  away**: the bar was measured on whether something falls, and a freezing drizzle is what a radar hears least. Only the now, on Today and
+  on the widgets, which read the same look: no hour, no day, no notification. Quarters that are dry under a rain only the radar has are not «about to stop», and the
+  sentence says the fact with no end to it.
 - **The current block** passes through the same engine. Its amounts cover 15 minutes
   (`interval` 900) and are brought to the hour before the thresholds, with **the probability
   of the hour its quarter falls in** (17 Nov 2026), as every quarter of the next two hours has
@@ -420,7 +428,19 @@ night is the sentence's first clause. Measured in §11, «The icon from six on»
 highest from six on. For a few hours that day it stayed the whole day's, the night's only mark on the
 closed row, and a sun wore «90%»: of 382 days ahead whose icon was a sky and whose chance was a half
 or more, 139 took it from the hours before six alone. The day's own chance keeps its night, for the
-summaries and the rules. **Today's row draws the icon's night** once every hour it reads is dark
+summaries and the rules.
+
+**The near day's chance** (27 Dec 2026, the committente, `RestOfDay.chancePct`, `near`): a day can get
+wet in any of its hours, so the highest of them is the least the day can be, and printed as the day's it
+said 20–40% of days that saw rain one time in two. On **today's and tomorrow's** row, where one of those
+hours is wet by rule 3 (0.1 mm or more at 20% or more, the same hour), the chance is **halfway between
+the highest hour and 100**: the ensemble has one vote, the model that rains the other. Never under the
+highest hour, so the row never says less than its own strip. With no such hour, and from the third day,
+it is the highest hour as before: the model's own wet hour is as right about tomorrow as about today,
+and much less from there (§11, «The day's chance»). The row alone: the hours, the icon, the
+notifications, the summaries and the reader's rules keep the provider's numbers.
+
+**Today's row draws the icon's night** once every hour it reads is dark
 (`WeekDay.night`), in the week and on the widgets: until then a clear evening wore a sun, on 853 of the
 1 462 evenings already dark at 18:20.
 
@@ -564,6 +584,33 @@ How the screens say it is §7's.
   «Pioggia nel pomeriggio, per il resto sereno»; under an icon that is a sky, the sky first as before.
   Three clauses at the most, and the sky gives way: a stretch something falls all over, then the
   shorter, a fog last (§11, «The sentences after the review»).
+- **A fact or a possibility: six times in ten** (27 Dec 2026, the committente). A sentence states what
+  is on the way when it is right six times in ten or more, rule 4's own bar and the US National
+  Weather Service's «likely»; under it the sentence says «possibile». One bar for every word, where
+  each had been decided on its own, and the fog alone was left stating what comes less than half the time:
+
+  | What a sentence says is coming | Right | Said as |
+  |---|---:|---|
+  | The umbrella / a few drops, around the hour named | 94% / 81% | a fact |
+  | A freezing morning, a frosty night's air | 96% and more | a fact |
+  | **Fog that has not begun, on the hero, in the part of the day named** | **42%** (305 of 730) | **possible** |
+  | **Fog of an evening / of a morning, on the open day** | **48% / 63%** | **possible** |
+  | A storm on the way, within an hour | 44% | possible |
+  | Freezing rain, within an hour | 47% | possible |
+  | The next two hours' rain, where the reader lives | 40–49% | possible |
+  | A light shower under 60%, a likely hour with nothing measurable (a state's own word) | 34%, 39% | possible |
+
+  The fog's rows are `analyze_against_metar.py --fog-ahead`, 26 airports, the first day of every run: the
+  best case. **The morning's 63% is over the bar and says «possibile» all the same**: it counts the fogs the
+  night has already made, one that begins in the morning is seen 37% of the time, and the hero says that fog
+  on the same page. **A fact stay** the fog the page is in (today's row in a morning of fog) and a day that is
+  fog from end to end, the icon's word. The morning's frost keeps its certainty: «gelo al mattino con possibile
+  nebbia», never «nebbia gelata», which would make the frost a possibility.
+
+  **Not under the bar's rule**: the hours of the strip and their icons, which draw the model's hour (a fog
+  there is right 41% of the time); the gale, a fact by its measure (§11, «The gales»); the next rain
+  named five days out or more in the Po valley, where a day of rain is right 51–59% of the time (62% and more
+  over all 26 airports).
 - **The day's possible storm is said, never drawn** (Fase 17.5, 19 Nov 2026; §6): «Possibile
   qualche temporale nel pomeriggio» («A chance of thunderstorms in the afternoon»), its parts
   as the open day's sentence says a fall's. Where: a fact row of the open day with «Tieni
@@ -828,8 +875,8 @@ How the screens say it is §7's.
     zero calls): seven days said dry were all dry 77% of the time in the Po valley, 82% in the rest
     of Italy, 60% in the rest of Europe and 27% in its winter, the known limit; a day said dry this
     way was dry 88% of the time, 82% with the engine's 20% floor.
-  - **Fog on the way is said by the part of the day**, «Nebbia in serata», «Nebbia stanotte»,
-    «Nebbia gelata domattina», never by the hour: on the archive, the optimistic bound, the onset
+  - **Fog on the way is said by the part of the day**, «Possibile nebbia in serata», «Possibile nebbia
+    stanotte» (a possibility since 27 Dec 2026, below), never by the hour: on the archive, the optimistic bound, the onset
     of a fog said within twelve hours is right within an hour 38% of the time in the Po valley
     when it comes, the part 65%, and 56% of the fogs said there do not come in fourteen hours. The
     hour of a frosty night's low is right within an hour 26% of the time a day ahead in the Po
@@ -1381,6 +1428,93 @@ something falling from six on, in two reports or more:
 **The cost**: 73 days lose the icon of a rain or a storm that did come from six on; their sentence says the
 night's. 97 lose one that did not.
 
+**The day's chance** (27 Dec 2026, the committente; §6, «The near day's chance»;
+`analyze_against_metar.py --day-chance`). The row's number, on its hours from six on, against something
+falling at the airport in one of them or more, on the first day of every run. The form was chosen on the
+three archives (4 770 days) and the criterion written before the other two periods were downloaded
+(`tools/measure_day_chance.py`: February to May and 26 Oct to 24 Dec 2026, 26 airports, 4 672 days):
+
+| | Days | Brier, the highest hour | With the model's vote |
+|---|---:|---:|---:|
+| The three archives it was chosen on | 4 770 | 0.1174 | 0.1108 |
+| **The two periods nobody had looked at** | 4 672 | 0.1144 | **0.1076** (−5.9%) |
+| February to May, Po valley / elsewhere | 840 / 2 278 | 0.0721 / 0.1256 | 0.0695 / 0.1202 |
+| 26 Oct to 24 Dec, Po valley / elsewhere | 420 / 1 134 | 0.0519 / 0.1463 | 0.0471 / 0.1329 |
+
+On the 1 507 days with a wet hour it said 83% and says 92%, and 91% saw rain.
+
+- **Today and tomorrow alone.** Per lead day, how often a day the model gives 0.1 mm to in some hour saw
+  rain: 79, 78, 62, 61, 59, 51, 51% in the Po valley from day 1 to day 7 (summer 70, 69, 49%), 88, 87, 79,
+  77, 74, 69, 66% elsewhere. The provider keeps no chance per lead day, so the combination itself is measured
+  on the first day; tomorrow takes it because the vote is as good there.
+- **The rain of IFS and UKMO as further votes: not taken.** With the same floor they add under 1% to the
+  score, for 0.4 calls a fetch.
+- **Where it does not gain**: against rain in two hours or more the score is level (0.0974 → 0.0977), worse in
+  the Po valley's spring and summer (0.0734 → 0.0788, 0.0915 → 0.0966): the number is the chance that
+  something falls, not of a wet day. On today's row from 21:00 on it says a little too much (88% for 83% seen).
+- **More skies wear a high number**: of the 4 770 days, the ones whose hours do not earn a wet icon and whose
+  chance is a half or more go from 300 to 424, and as many as before of them saw rain (67%).
+
+**The gales** (27 Dec 2026, the committente; `analyze_against_metar.py --gales`,
+`tools/measure_gales_heat.py`). «Maltempo»'s gust, 70 km/h, had a source (MeteoSwiss' table) and no check.
+Per day of the place, the strongest gust `best_match` said against the strongest seen, at 41 airports and 14
+MeteoSwiss stations, October 2025 to April 2026 and June to 24 December 2026, 22 907 days. A METAR reports
+the ten minutes before it, so its gale is 70 km/h times *k*, the METAR's share of the true maximum where an
+airport has both (Zürich, Geneva): 0.81 as the criterion had it, 0.83 to 0.89 with the days picked fairly.
+
+| Days said at 70 km/h | Said | Seen, k 0.81 / 0.88 / 1 | Of the gales seen, k 0.81 / 0.88 |
+|---|---:|---:|---:|
+| All | 452 | **82 / 73 / 58%** | 32 / 42% |
+| Italy | 156 | 69 / 60 / 39% | 31 / 43% |
+| Rest of Europe | 237 | 95 / 85 / 69% | 33 / 45% |
+| Switzerland (true maximum, no k) | 59 | 63% | 30% |
+| Said the day before, all | 512 | 77 / 68 / 50% | |
+
+- **The gale stays a fact**, today and for tomorrow, and «fino a» keeps its number: the gust seen is 1.09 or 1.01
+  times the one said (median, k 0.81 or 0.88), inside the 15% set beforehand.
+- **The bar stays 70.** With k at 0.81 a bar of 60 passed the criterion (CSI 0.34 → 0.50 and 0.24 → 0.36); with
+  0.88 it loses in Italy, with 0.95 the best is 70, and in Switzerland, where the truth needs no k, it gains nothing
+  in the first period and 0.03 in the second. It would ring two and a half times as often (1 125 days for 452) for
+  days that had a gale one time in two at best. A change that hangs on a correction is not made.
+- **What it misses is the limit**: two gales in three, or more than one in two, come unsaid. In the Po valley it is
+  weak both ways, on few days: 27 said, 10 seen (k 0.81), mostly a summer storm's gust on one point.
+
+**The heat** (27 Dec 2026; `analyze_against_metar.py --heat`). A feels-like of 35 °C for two hours against the
+bulletin of the Ministry of Health, whose levels are set on each city's mortality: a day of level 2 or 3 in one of
+its 27 cities, 2024 and 2025 to choose (5 022 days), 2026 to check (3 186). The levels are onData's archive of the
+bulletins (CC-BY 4.0), a truth that is itself a forecast of up to two days.
+
+| Rule | 2024–25, CSI | 2026: said | Right | Of the days at risk | CSI |
+|---|---:|---:|---:|---:|---:|
+| **35 °C for two hours (the app's)** | **0.49** | 40% | 63% | 83% | 0.56 |
+| 34 °C, the second day in a row | 0.48 | 43% | 62% | 87% | 0.57 |
+| 35 °C, the second day in a row | 0.46 | 34% | 70% | 76% | 0.57 |
+| 36 °C | 0.44 | 30% | 73% | 71% | 0.56 |
+| 35 °C after a night of 20 °C or more | 0.42 | 37% | 63% | 76% | 0.52 |
+| A mean of the day of 27 °C | 0.41 | 46% | 55% | 83% | 0.50 |
+
+- **The bar stays 35, by its measure**: the best of the 43 tried on the years it was chosen on, and none beats it by
+  the 0.05 set beforehand on the third. The bar came from DWD's levels, written for another index; it holds here. It
+  rings on 5% of the days of level 0, 44% of level 1, 71% of level 2 and 84% of level 3.
+- **Where it does not hold**: one number for every city, where the risk is each city's own. On the southern coasts
+  most of what it says is a usual summer (Reggio Calabria right 20% of the time, Messina 22%, Catania 31%, Naples
+  33%), and in the hills it says too little (Campobasso 33 days of 108, Perugia 66 of 129). A bar that knows the
+  place's own summer is a rule to write and to check on a summer nobody has looked at.
+- **How often it rings**: 29% of the days of three summers (25 May to 20 September), Rome 49% (57, 40 and 76 days),
+  Milan 31%; 85% of those days are in spells of three or more. **So a heat that lasts does not ring every
+  day** (the committente, the same day; `AlertEngine.HEAT_QUIET_DAYS`): when it begins, every three days, and in
+  between the day it first reaches a perceived 38 °C for two hours. Of the 391 spells of level 2 or 3, told on one
+  of their days or the day before:
+
+  | The notification | A summer and a city | Rome | Milan | Spells told |
+  |---|---:|---:|---:|---:|
+  | Every heat day (until 27 Dec 2026) | 34.0 | 58 | 37 | 86% |
+  | **Every three days, or at 38 °C** | **15.2** | **23** | **17** | **83%** |
+  | Every three days | 14.1 | 21 | 15 | 81% |
+  | Every four days, or at 38 °C | 12.7 | 19 | 14 | 77% |
+
+  The page, its sentence and the summaries say the heat every day, as before.
+
 **The sentences after the review** (26 Dec 2026, the committente). The app's own engine on the same
 archives read at 07:20, 13:20 and 18:20 with a week ahead of them (4 216 days, 12 648 readings, the day's own
 forecast; no quarters, no gusts, the feels-like rebuilt from air, humidity and wind), before and after the
@@ -1630,9 +1764,30 @@ the autumn.
   false «brina» of the plain comes from the forecast cover and wind, not from the air's moisture.
   The rule stays as it is.
 
+### Raining now: the radar against the hero (27 Dec 2026)
+
+In the app since the same day (§5). The Protezione Civile's radar
+mosaic (IT-DPC-SRI, 1 km, an image 10 or 20 minutes old as on a phone) against the hero's own «it is
+raining», at 24 Italian airports, 196 235 METARs of June–August and October–December 2025. The rule (the
+strongest rain within 5 km from 0.5 mm/h, the app where the radar does not see) was chosen on four months and
+checked on August and December: CSI **0.55 against 0.40**, right 70% against 59%, 72% of the rains seen
+against 55%. In August the hero sees 35% of the rains under way, the radar 83%. It does not help in the Po
+valley's December (0.52 against 0.56), whose drizzle it hears about one time in four. Read as a forecast the same image
+is ahead at 30 minutes (0.50 against 0.40) and level at 60 (0.42). `tools/measure_radar.py`,
+`analyze_against_metar.py --radar`; `PLANNING.md`, «Il radar: R1, il risultato». Snow was too little to judge (18 reports, 17 seen).
+
+### Rain within the hour, against the radar around the place (27 Dec 2026)
+
+Measured and **not adopted**. Should the app drop a rain it announces within the hour when the radar sees none around? The rule (no 0.2 mm/h within 15 km) was
+chosen on June–August and October–December 2025 and checked on months never looked at, January–May and September 2025 and June–August 2024: 8 190
+announcements at 24 Italian airports. It drops 20% of them, and those come true 18% of the time; the ones left are right 53% of the time against 46%. The criterion,
+written first, asked for ten points and a quarter of the announcements. And 37% of the dropped ones come within two hours: late, not wrong. With no announcement,
+rain within 10 km arrives within the hour 24% of the time: near is not coming. `tools/measure_radar_soon.py`, `analyze_against_metar.py --radar-soon`;
+`PLANNING.md`, «La pioggia tra poco: il risultato».
+
 ## 12. The witnesses
 
-Since 26 Oct 2026 every fetch asks Open-Meteo, beside the forecast, for the same hours from
+Since 26 Oct 2026 the app asks Open-Meteo, beside the forecast, for the same hours from
 other model families (`OpenMeteoWitnessApi`): since 27 Oct 2026 ECMWF's IFS at 9 km, the Met
 Office's global 10 km, and the HARMONIE-AROME Europe of KNMI and of DMI at 5.5 km (NOAA's GFS
 until then: its visibility is right in 5% of the fogs seen, §11, and it left when the two
@@ -1682,10 +1837,23 @@ screen, inside a mean measured against the satellite. Every other number on scre
   network's did, and an entry fetched with another list of witnesses is not a fresh hit
   (`ReportDiskCache.CURRENT_REQUEST`): the vote never changes its mind between a fetch and a
   re-read.
+- **Asked every three hours, not at every fetch** (27 Dec 2026, the committente;
+  `WeatherRepository.WITNESSES_TTL`). The two global ones have a new run every six hours, DMI every three,
+  KNMI every hour: at every fetch they were 2.8 calls of its 9.1 to hear mostly the same answer. In between the
+  held ones are read again. Three things keep the vote what it was:
+  - **the copy test reads the `best_match` they came with** (`WitnessedBestDto`), not the forecast of now: over
+    London or Oslo a newer run of the same model no longer has the same numbers, and it would have voted twice
+    on the fog and counted double in the sky;
+  - held ones that are not on the forecast's hours (the day after, a clock change) are asked again at once;
+  - an answer that does not come leaves the held ones for up to six hours, one run of the global models. Until
+    then a failed request was an hour with no fog and the sky of one model.
+
+  What it gives up is not measured: KNMI's vote may be three hours older, and no archive keeps a run by its age.
 - **What it costs**: 3.3 KB gzipped beside the forecast's 4.5 KB with three models (26 Oct 2026,
   Lissone), 17.8 KB raw with four over Milan; for Open-Meteo's count, 16 variables from four
   models over 7 days weigh **1.6 calls** a fetch (1.2 with three), and a fetch 7.9: forecast
-  5.3, witnesses 1.6, air 1 (19 Nov 2026, with `cape`; 7.8 from 17 Nov 2026, 8.4 until then,
+  5.3, witnesses 1.6, air 1 (2.8 and 9.1 since 22 Nov 2026, with the layers of the cloud; 6.3 when the
+  witnesses are held and 7.2 on average since 27 Dec 2026; 19 Nov 2026, with `cape`; 7.8 from 17 Nov 2026, 8.4 until then,
   with the six pollutants nothing read, `current.is_day` and `precipitation_hours`).
 - **What they may say on screen**: nothing. The vote ends in a state (rule 5). A word about
   their agreement on a far day was measured in 14.10 (28 Oct 2026, PLANNING «14.10»): on

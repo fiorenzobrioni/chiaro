@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.ui.today
 
+import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.MorningFrost
 import com.callbackdev.chiaro.domain.NowcastEngine
@@ -102,6 +103,16 @@ sealed interface TodayUiState {
          * with nothing ahead. A second voice beside [warnings], never merged with it.
          */
         val awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null,
+        /** The National Weather Service's alerts in force or ahead, for a place in the United
+         * States (27 dic 2026), the highest class first; empty where there is none to draw. */
+        val usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert> = emptyList(),
+        /** When the service was last read for them: the sheet's age. Filled by the ViewModel. */
+        val usCheckedAt: Instant? = null,
+        /** Why the rain of now is the forecast's in a place of the radar's (27 dic 2026); null where
+         * the radar spoke, where there is none, and before the first look. */
+        val radarAbsence: com.callbackdev.chiaro.domain.RadarAbsence? = null,
+        /** The radar's image around the place, when it has rain to show (27 dic 2026, [RadarView.of]). */
+        val radarView: RadarView? = null,
         /**
          * The next two hours a quarter at a time (17 ott 2026), only when something falls in
          * them: the section is not drawn for a dry window, and is never drawn where the app
@@ -121,7 +132,10 @@ sealed interface TodayUiState {
          * day's range's place (7 dic 2026, [Tonight]); null while the hero says the day's.
          */
         val tonight: Tonight.Range? = null
-    ) : TodayUiState
+    ) : TodayUiState {
+        /** Rain now or in the next two hours, the umbrella's included (27 dic 2026): the radar's image is then worth its whole width. */
+        val speaksOfRain: Boolean get() = speaksOfRain(nowcast, report, nowAt)
+    }
 }
 
 /** Why the last refresh failed, said in words at render time. */
@@ -280,7 +294,8 @@ data class WeekDay(
     /** What the row draws, and names to a screen reader: the day from six on (26 dic 2026,
      * [com.callbackdev.chiaro.domain.RestOfDay.icon]). [forecast]'s own state keeps the night. */
     val icon: WeatherCondition = forecast.condition,
-    /** The chance the row prints, of the hours [icon] reads (26 dic 2026,
+    /** The chance the row prints, of the hours [icon] reads and, today and tomorrow, with the
+     * model's own wet hour as a second vote (26 and 27 dic 2026,
      * [com.callbackdev.chiaro.domain.RestOfDay.chancePct]). */
     val chancePct: Int? = forecast.precipPct,
     /** Whether the row draws [icon]'s night (26 dic 2026): today's, once the hours it reads are all
@@ -340,7 +355,10 @@ object TodayStateBuilder {
          * holds them now: the row under the hero, and since 20.3 a step of the sentence when
          * it is an orange or a red. The widgets pass none.
          */
-        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null
+        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null,
+        usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert> = emptyList(),
+        /** The last look at the radar at the place (27 dic 2026), the same for the page and the cards. */
+        radar: com.callbackdev.chiaro.domain.RadarLook? = null
     ): TodayUiState {
         val zone = placeZone(report, city)
         // The report as every screen reads it for now (`WeatherNow`, 15.1, 28 Oct 2026): the
@@ -348,7 +366,11 @@ object TodayStateBuilder {
         // `CurrentEstimate`), then the hours and the days gone dropped; nothing left about the
         // present is the empty state. The widgets build through here too, and inherit it; the
         // Alerts cards read the same preparation, so the two pages answer one way.
-        val trimmed = WeatherNow.prepare(report, now) ?: return TodayUiState.Empty(city, userRefreshing, error)
+        val prepared = WeatherNow.prepare(report, now) ?: return TodayUiState.Empty(city, userRefreshing, error)
+        // Everything under the hero that reads the now reads this one: the sky, the sentence, the quarters.
+        val trimmed = com.callbackdev.chiaro.domain.RadarNow.apply(
+            prepared, (radar as? com.callbackdev.chiaro.domain.RadarLook.Seen)?.sight, now
+        )
         val local = LocalDateTime.ofInstant(now, zone)
         val coords = report.location.coordinates
         val sunAltitude = AstronomyEngine.sunAltitude(now, coords)
@@ -403,13 +425,15 @@ object TodayStateBuilder {
                 trimmed, local, graded,
                 nextRain = HeadlineEngine.nextRain(nowcast, zone, trimmed.current.condition.wmoCode),
                 awareness = awareness,
-                tonightLowC = tonight?.lowC
+                tonightLowC = tonight?.lowC,
+                usAlerts = usAlerts
             ) ?: HeadlineEngine.calm(
                 trimmed, local, yesterdayHighC,
                 tomorrowShown = tonight != null,
                 todayRow = todaySentence(week, local),
                 warnings = graded,
-                awareness = awareness
+                awareness = awareness,
+                usAlerts = usAlerts
             ),
             strip = trimmed.hourly.drop(1).take(STRIP_HOURS).map { stripHour(it, zone, coords) },
             timeline = timeline(
@@ -429,6 +453,16 @@ object TodayStateBuilder {
             error = error,
             warnings = graded,
             awareness = awareness,
+            usAlerts = usAlerts,
+            radarAbsence = com.callbackdev.chiaro.domain.RadarNow.absence(radar, now),
+            radarView = (radar as? com.callbackdev.chiaro.domain.RadarLook.Seen)
+                ?.takeIf { trimmed.current.radar != null }
+                ?.let {
+                    RadarView.of(
+                        it.area,
+                        expected = speaksOfRain(nowcast, trimmed, now)
+                    )
+                },
             nowcast = nowcast?.takeIf { it.wet },
             tonight = tonight
         )
@@ -913,7 +947,10 @@ object TodayStateBuilder {
             freeze = frostNight?.airFreezes == true,
             icon = RestOfDay.icon(hours.map { it.hour }) { night[it.at] != true }
                 ?.let(::WeatherCondition) ?: forecast.condition,
-            chancePct = RestOfDay.chancePct(forecast, hours.map { it.hour }),
+            // Today and tomorrow, where the model's own wet hour has a vote (27 dic 2026).
+            chancePct = RestOfDay.chancePct(
+                forecast, hours.map { it.hour }, near = !day.date.isAfter(local.toLocalDate().plusDays(1))
+            ),
             night = day.date == local.toLocalDate() &&
                 hours.filter { DayPart.of(it.hour.time) != DayPart.NIGHT }.let { left -> left.isNotEmpty() && left.all { it.night } },
             open = RestOfDay.open(hours.map { it.hour }) { night[it.at] != true },
@@ -921,3 +958,16 @@ object TodayStateBuilder {
         )
     }
 }
+
+/**
+ * The page has rain in it: falling now, in the quarters ahead, or an umbrella's hour that starts within two
+ * hours (the committente, 27 dic 2026). The last is the same question where no model computes the quarter,
+ * south of Florence and Ancona. Two hours and not the day: of a rain at seven in the evening the radar of
+ * noon says nothing. Read on the hours and not on the sentence, which a warning may have taken.
+ */
+internal fun speaksOfRain(nowcast: NowcastEngine.Reading?, report: WeatherReport, now: Instant): Boolean =
+    nowcast?.wet == true || com.callbackdev.chiaro.domain.WmoCode.isPrecipitation(report.current.condition.wmoCode) ||
+        report.hourly.any {
+            it.at.plus(Duration.ofHours(1)).isAfter(now) && !it.at.isAfter(now.plus(NowcastEngine.WINDOW)) &&
+                AlertEngine.isUmbrella(it) && !AlertEngine.isFewDrops(report.hourly, it)
+        }

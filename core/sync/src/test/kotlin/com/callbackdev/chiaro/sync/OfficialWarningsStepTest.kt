@@ -317,7 +317,8 @@ class OfficialWarningsStepTest {
         override fun notificationsEnabled() = true
         override fun notifyAlert(
             alert: Alert, report: WeatherReport, units: UnitSettings, warnings: PlaceWarnings?,
-            awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness?
+            awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness?,
+            usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert>
         ) = true
         override fun notifyAwareness(
             notification: com.callbackdev.chiaro.domain.warnings.AwarenessNotification, now: java.time.Instant

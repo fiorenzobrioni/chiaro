@@ -515,14 +515,32 @@ class AlertEngineTest {
         val heat = heat(romeMorning)!!
         assertEquals(LocalDateTime.of(2026, 7, 30, 10, 0), heat.at)
         assertEquals(41.3, heat.highC!!, 0.001)
-        assertEquals("$romeKey:heat:2026-07-30", heat.fingerprint)
+        // Over 38 for more than two hours: the second level, which the fingerprint keeps.
+        assertEquals("$romeKey:heat:2026-07-30:38", heat.fingerprint)
         // Told at seven: a poll at noon, inside the heat, does not say it again…
         val told = AlertState(heatFingerprints = setOf(heat.fingerprint))
         assertNull(heat(romeMorning.withHour(12), told))
-        // …and the next day is a new heat day, with a fingerprint of its own.
-        val tomorrow = heat(romeMorning.plusDays(1), told)!!
-        assertEquals("$romeKey:heat:2026-07-31", tomorrow.fingerprint)
-        assertEquals(41.0, tomorrow.highC!!, 0.001)
+        // …nor does the next day of the same heat (27 dic 2026).
+        assertNull(heat(romeMorning.plusDays(1), told))
+    }
+
+    /** 27 dic 2026, the committente: when it begins, every three days, and when it reaches 38. */
+    @Test
+    fun `a heat that lasts rings again after three days, or when it worsens`() {
+        val morning = romeMorning.plusDays(1)
+        fun rang(vararg days: String) = AlertState(heatFingerprints = days.map { "$romeKey:heat:$it" }.toSet())
+        val mild = rome().let { r -> r.copy(hourly = r.hourly.map { it.copy(feelsLikeC = it.feelsLikeC?.coerceAtMost(37.0)) }) }
+        // Two days after, silence; three days after, again.
+        assertNull(heat(morning, rang("2026-07-29"), mild))
+        val again = heat(morning, rang("2026-07-28"), mild)!!
+        assertEquals("$romeKey:heat:2026-07-31", again.fingerprint)
+        assertEquals(37.0, again.highC!!, 0.001)
+        // It reaches 38 the day after a milder ring: told, and once.
+        assertEquals("$romeKey:heat:2026-07-31:38", heat(morning, rang("2026-07-30"))!!.fingerprint)
+        assertNull(heat(morning, rang("2026-07-30", "2026-07-29:38")))
+        // The same day never rings twice, worse or not, and another city's ring is not this one's.
+        assertNull(heat(morning.withHour(12), rang("2026-07-31")))
+        assertEquals("$romeKey:heat:2026-07-31:38", heat(morning, AlertState(heatFingerprints = setOf("454:92:heat:2026-07-30:38")))!!.fingerprint)
     }
 
     @Test
@@ -534,7 +552,7 @@ class AlertEngineTest {
         // its 11:00 too: two hours, tomorrow's day. Until 15.10 the window was thirteen hours on
         // the hour, and 23:00 already counted both.
         assertNull(heat(LocalDateTime.of(2026, 7, 30, 23, 0)))
-        assertEquals("$romeKey:heat:2026-07-31", heat(LocalDateTime.of(2026, 7, 31, 0, 0))!!.fingerprint)
+        assertEquals(LocalDateTime.of(2026, 7, 31, 10, 0), heat(LocalDateTime.of(2026, 7, 31, 0, 0))!!.at)
     }
 
     /** The heat counts hours, it does not announce an arrival (15.10, 29 Oct 2026). */

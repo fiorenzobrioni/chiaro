@@ -18,8 +18,15 @@ import com.callbackdev.chiaro.domain.sky.SkyJobCatalog
 import com.callbackdev.chiaro.domain.sky.SkyOccurrence
 import com.callbackdev.chiaro.domain.sky.SkyVerdict
 import com.callbackdev.chiaro.domain.sky.SkyVerdictEngine
+import com.callbackdev.chiaro.data.PowerSaveState
+import com.callbackdev.chiaro.domain.RadarLook
+import com.callbackdev.chiaro.domain.RadarNow
+import com.callbackdev.chiaro.domain.RadarReading
+import com.callbackdev.chiaro.domain.WeatherNow
 import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
+import com.callbackdev.chiaro.domain.warnings.UsAlert
+import com.callbackdev.chiaro.domain.warnings.UsAlertEngine
 import com.callbackdev.chiaro.ui.sky.SkyStateBuilder
 import com.callbackdev.chiaro.ui.sky.SkyUpcoming
 import com.callbackdev.chiaro.ui.sky.Tonight
@@ -154,6 +161,10 @@ object WidgetData {
         // card is the place's alert, and a yellow, which is never in the sentence, is never
         // on a card. Read from the store, never fails the card.
         val awareness = awarenessAt(context, city)
+        val us = usAlertsAt(context, city)
+        // The radar's last look, the one Today reads (27 dic 2026): «Pioggia» on the page over a
+        // cloud on the card was two answers to one question. Judged at the instant asked.
+        val radar = runCatching { ServiceLocator.radarSource(context).last(city) }.getOrNull()
         // A card on the position that stays on the place it has weather for while the
         // reader is elsewhere says so on its marker line (20 ott 2026), as the page does.
         // The position is the card's place whether it follows the app there or is pinned to
@@ -164,7 +175,7 @@ object WidgetData {
                 ?.let { reached -> GpsArrival.distanceKm(city, reached) }
         }
         val content = report?.let {
-            contentAt(city, it, now, settings, warning, awareness?.invoke(now))?.copy(elsewhereKm = elsewhereKm)
+            contentAt(city, it, now, settings, warning, awareness?.invoke(now), us(now), radar)?.copy(elsewhereKm = elsewhereKm)
         }
         return WidgetModel(
             settings = settings,
@@ -239,6 +250,14 @@ object WidgetData {
             return@runCatching { at: Instant -> runCatching { reader.state(region, feed, at) }.getOrNull() }
         }.getOrNull()
 
+    /** The National Weather Service's alerts for [city] (27 dic 2026), read the same way: a step of
+     * the sentence and no chip, as the Aeronautica Militare's levels. */
+    private suspend fun usAlertsAt(context: Context, city: City): (Instant) -> List<UsAlert> {
+        val reading = if (!UsAlertEngine.covers(city)) null
+        else runCatching { ServiceLocator.usAlertStore(context).readings.first()[city.cacheKey] }.getOrNull()
+        return { at -> reading?.let { UsAlertEngine.live(it, at) }.orEmpty() }
+    }
+
     /** The card's content at [now] over the cached [report]: [TodayStateBuilder]'s own answer. */
     private fun contentAt(
         city: City,
@@ -246,15 +265,37 @@ object WidgetData {
         now: Instant,
         settings: AppSettings,
         warning: PlaceWarnings?,
-        awareness: PlaceAwareness?
+        awareness: PlaceAwareness?,
+        usAlerts: List<UsAlert>,
+        radar: RadarLook?
     ): TodayUiState.Content? =
         TodayStateBuilder.build(
             city, report, now, settings.updateFrequencyMin,
             userRefreshing = false, error = null, warnings = warning,
             // No quarter-hour sentence on a card that is repainted once a sync.
             readQuarters = false,
-            awareness = awareness
+            awareness = awareness,
+            usAlerts = usAlerts,
+            radar = radar
         ) as? TodayUiState.Content
+
+    /**
+     * The radar asked again for the cards whose now it had changed, when its image is about to be too old
+     * for them (27 dic 2026): called by the alarm that image armed, so about every
+     * quarter of an hour, only with the screen on, and only while radar and forecast disagree. Without
+     * it a rain that lasts went back to the forecast's cloud on the card while Today kept saying it.
+     */
+    suspend fun renewRadar(context: Context, appWidgetIds: Collection<Int>, now: Instant) {
+        if (appWidgetIds.isEmpty() || PowerSaveState.of(context).isOn()) return
+        val source = ServiceLocator.radarSource(context)
+        val active = activeCity(activeSource(context))
+        appWidgetIds.mapNotNull { pinnedCity(context, it) ?: active }.distinctBy { it.cacheKey }.forEach { city ->
+            val sight = (source.last(city) as? RadarLook.Seen)?.sight ?: return@forEach
+            val report = ServiceLocator.weatherRepository(context).cachedReport(city)?.let { WeatherNow.prepare(it, now) } ?: return@forEach
+            val said = RadarNow.apply(report, sight, sight.at).current.radar?.effect
+            if (said != null && said != RadarReading.Effect.AGREES) source.at(city, now)
+        }
+    }
 
     /**
      * When the sentence the cards print, or their pair of figures ([cardPair]), changes next on
@@ -287,10 +328,13 @@ object WidgetData {
                     val report = ServiceLocator.weatherRepository(context).cachedReport(city) ?: return@runCatching
                     val warning = runCatching { ServiceLocator.warningReader(context).graded(city) }.getOrNull()
                     val awareness = awarenessAt(context, city)
+                    val us = usAlertsAt(context, city)
+                    // Its image grows old at a minute of its own: the card is painted again then.
+                    val radar = runCatching { ServiceLocator.radarSource(context).last(city) }.getOrNull()
                     // The pair too (13 dic 2026): at sunset it becomes tonight's low and tomorrow's
                     // high, as the hero's line does, and back to the day's at midnight.
                     fun said(at: Instant): Triple<String?, String?, CardPair?>? =
-                        contentAt(city, report, at, settings, warning, awareness?.invoke(at))
+                        contentAt(city, report, at, settings, warning, awareness?.invoke(at), us(at), radar)
                             ?.let { Triple(sentence(context, it, units), headline(context, it, units), cardPair(it)) }
                     add(firstChange(now, SentenceHorizon, SentenceStep, ::said))
                 }

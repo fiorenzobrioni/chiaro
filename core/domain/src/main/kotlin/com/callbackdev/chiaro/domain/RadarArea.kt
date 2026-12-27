@@ -1,0 +1,134 @@
+package com.callbackdev.chiaro.domain
+
+import java.time.Instant
+import kotlin.math.atan2
+import kotlin.math.hypot
+import kotlin.math.roundToInt
+
+/**
+ * The radar's image around a place (27 dic 2026): [size] by [size] squares of a kilometre, the place in the
+ * middle one, the first row the northernmost. In the mosaic's own plane, kilometres east and north of its
+ * origin, which is also the plane the borders under it are written in.
+ */
+class RadarArea(
+    val at: Instant,
+    val size: Int,
+    /** The rain of each square, mm/h, a row after the other; NaN where the radar does not see. */
+    private val rain: FloatArray,
+    /** Where the place is. */
+    val placeEast: Double,
+    val placeNorth: Double,
+    /** The north-west corner of the first square. */
+    val west: Double,
+    val north: Double
+) {
+    init {
+        require(rain.size == size * size)
+    }
+
+    /** Kilometres from the place to the image's nearest side. */
+    val reachKm: Int get() = size / 2
+
+    fun rainAt(row: Int, column: Int): Float = rain[row * size + column]
+
+    fun isSeen(row: Int, column: Int): Boolean = !rainAt(row, column).isNaN()
+
+    /** Whether there is rain anywhere in it. */
+    fun hasRain(): Boolean = rain.any { it >= RadarNow.WET_MM_PER_HOUR }
+
+    fun isWet(row: Int, column: Int): Boolean = rainAt(row, column) >= RadarNow.WET_MM_PER_HOUR
+
+    /** Two looks at one image from one place are one: the page is not drawn again for them. */
+    override fun equals(other: Any?): Boolean = other is RadarArea && at == other.at && size == other.size &&
+        placeEast == other.placeEast && placeNorth == other.placeNorth && rain.contentEquals(other.rain)
+
+    override fun hashCode(): Int = 31 * at.hashCode() + size
+}
+
+/** The image in words: how far the rain is and on which side, how much of it there is, how hard it falls. */
+data class RadarAround(
+    /** Whole kilometres to the nearest rain, null where there is none in the image. */
+    val nearestKm: Int?,
+    /** From the place towards it, degrees from the north. */
+    val bearing: Int?,
+    val extent: Extent,
+    val peak: NowcastEngine.Intensity
+) {
+    /** What tells a shower from a front, by the share of the image that is wet. */
+    enum class Extent { ISOLATED, SCATTERED, WIDESPREAD }
+
+    companion object {
+        /** Under a tenth of the image a few showers, over a third a front or a wide rain: the forecasters' own
+         * «isolated» and «widespread» (National Weather Service: 10-20% and over 55%), a little lower
+         * because a radar's square is wet or it is not. */
+        private const val SCATTERED_SHARE = 0.10
+        private const val WIDESPREAD_SHARE = 0.35
+
+        /** A band names the rain only where it is a part of it, never for one square. */
+        private const val MODERATE_SHARE = 0.10
+        private const val HEAVY_SHARE = 0.02
+        private const val HEAVY_SQUARES = 3
+
+        fun of(area: RadarArea): RadarAround {
+            var nearest = Double.MAX_VALUE
+            var towards = 0.0
+            var wet = 0
+            var seen = 0
+            var moderate = 0
+            var heavy = 0
+            for (row in 0 until area.size) for (column in 0 until area.size) {
+                val east = area.west + column + 0.5 - area.placeEast
+                val north = area.north - row - 0.5 - area.placeNorth
+                val away = hypot(east, north)
+                // The image is a square and its distances are round: a corner is further than what it says it shows.
+                if (away > area.reachKm || !area.isSeen(row, column)) continue
+                seen++
+                if (!area.isWet(row, column) || !hasCompany(area, row, column)) continue
+                wet++
+                when (intensityOf(area.rainAt(row, column).toDouble())) {
+                    NowcastEngine.Intensity.HEAVY -> { heavy++; moderate++ }
+                    NowcastEngine.Intensity.MODERATE -> moderate++
+                    NowcastEngine.Intensity.LIGHT -> Unit
+                }
+                if (away < nearest) {
+                    nearest = away
+                    towards = Math.toDegrees(atan2(east, north))
+                }
+            }
+            val share = if (seen == 0) 0.0 else wet.toDouble() / seen
+            return RadarAround(
+                nearestKm = nearest.takeIf { wet > 0 }?.roundToInt(),
+                bearing = towards.takeIf { wet > 0 }?.let { ((it + 360) % 360).roundToInt() % 360 },
+                extent = when {
+                    share >= WIDESPREAD_SHARE -> Extent.WIDESPREAD
+                    share >= SCATTERED_SHARE -> Extent.SCATTERED
+                    else -> Extent.ISOLATED
+                },
+                peak = when {
+                    heavy >= HEAVY_SQUARES && heavy >= wet * HEAVY_SHARE -> NowcastEngine.Intensity.HEAVY
+                    moderate > 0 && moderate >= wet * MODERATE_SHARE -> NowcastEngine.Intensity.MODERATE
+                    else -> NowcastEngine.Intensity.LIGHT
+                }
+            )
+        }
+
+        /** One lone square is an echo of a hill or of a plane as often as it is a shower. */
+        private fun hasCompany(area: RadarArea, row: Int, column: Int): Boolean {
+            var beside = 0
+            for (r in row - 1..row + 1) for (c in column - 1..column + 1) {
+                if ((r != row || c != column) && r in 0 until area.size && c in 0 until area.size && area.isWet(r, c)) beside++
+            }
+            return beside >= 2
+        }
+
+        /** The ladder every rain of the app climbs (the AMS's: light under 2.5 mm/h, heavy from 7.6). */
+        fun intensityOf(mmPerHour: Double): NowcastEngine.Intensity = when {
+            mmPerHour < LIGHT_MAX -> NowcastEngine.Intensity.LIGHT
+            mmPerHour < MODERATE_MAX -> NowcastEngine.Intensity.MODERATE
+            else -> NowcastEngine.Intensity.HEAVY
+        }
+
+        const val LIGHT_MAX = WeatherStateEngine.RAIN_LIGHT_MAX_MM
+        const val MODERATE_MAX = WeatherStateEngine.RAIN_MODERATE_MAX_MM
+    }
+}

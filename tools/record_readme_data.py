@@ -157,6 +157,7 @@ def main() -> int:
             sys.exit(f"the air quality {name} not found in {APIS.name}")
 
     days = re.search(r"const val FORECAST_DAYS = (\d+)", source)
+    pollen_days = re.search(r"const val POLLEN_DAYS = (\d+)", source)
     if days is None:
         sys.exit(f"FORECAST_DAYS not found in {APIS.name}")
 
@@ -197,7 +198,7 @@ def main() -> int:
         "https://air-quality-api.open-meteo.com/v1/air-quality",
         {
             "latitude": lat, "longitude": lon, "current": air_vars["CURRENT_VARIABLES"],
-            "hourly": air_vars["HOURLY_VARIABLES"], "forecast_days": 1, "timezone": "auto",
+            "hourly": air_vars["HOURLY_VARIABLES"], "forecast_days": int(pollen_days.group(1)), "timezone": "auto",
         },
     )
 

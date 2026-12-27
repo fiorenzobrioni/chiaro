@@ -1,0 +1,54 @@
+# The day's chance against the rain that was seen (docs/STATES.md §6 and §11, «The day's chance»).
+#
+# Runs tools/measure_day_chance.py on a runner, whose address has its own share of Open-Meteo's
+# free calls (~335 for the two periods), and commits the two light files to the branch that asked
+# for them, under tools/measurements/. By a push that touches the script or this file, or by hand.
+# An airport already in a file is not asked for again. It never builds or ships anything.
+name: Measure day chance
+
+on:
+  push:
+    # Branches only, like Measure frost: a tag's commit cannot be pushed back.
+    branches:
+      - "**"
+    paths:
+      - tools/measure_day_chance.py
+      - .github/workflows/measure-day-chance.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: measure-day-chance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download the two periods
+        run: |
+          status=0
+          python3 tools/measure_day_chance.py --start 2026-02-01 --end 2026-05-31 || status=1
+          python3 tools/measure_day_chance.py --start 2026-10-26 --end 2026-12-24 || status=1
+          exit $status
+
+      # Committed even when an airport failed: the next run asks for the missing ones alone.
+      - name: Commit the measurement to this branch
+        if: always() && github.ref_type == 'branch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/measurements
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+          else
+            git commit -m "Measurement of the day's chance, $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

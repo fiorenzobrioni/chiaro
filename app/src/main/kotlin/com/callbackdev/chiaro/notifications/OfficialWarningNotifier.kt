@@ -266,7 +266,7 @@ object OfficialWarningNotifier {
     private fun issued(context: Context, warnings: PlaceWarnings, today: LocalDate): String =
         WarningText.issued(context, warnings.issuedAt, today, clockFormat(context))
 
-    private fun channelFor(level: WarningLevel): String =
+    internal fun channelFor(level: WarningLevel): String =
         if (level >= WarningLevel.ORANGE) CHANNEL_HIGH else CHANNEL_YELLOW
 
     /**
@@ -292,7 +292,7 @@ object OfficialWarningNotifier {
     internal fun legacyId(city: City): Int =
         if (city.id == GpsCityId) 3000 else 3000 + (city.id % 1000).toInt()
 
-    private fun ensureChannels(context: Context, manager: NotificationManagerCompat) {
+    internal fun ensureChannels(context: Context, manager: NotificationManagerCompat) {
         manager.createNotificationChannel(
             NotificationChannelCompat.Builder(CHANNEL_HIGH, NotificationManagerCompat.IMPORTANCE_HIGH)
                 .setName(context.getString(R.string.notif_channel_warning_high))
@@ -305,12 +305,12 @@ object OfficialWarningNotifier {
         )
     }
 
-    private fun clockFormat(context: Context): DateTimeFormatter =
+    internal fun clockFormat(context: Context): DateTimeFormatter =
         DateTimeFormatter.ofPattern(
             if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
         )
 
-    private fun openApp(context: Context, requestCode: Int): PendingIntent =
+    internal fun openApp(context: Context, requestCode: Int): PendingIntent =
         PendingIntent.getActivity(
             context,
             requestCode,

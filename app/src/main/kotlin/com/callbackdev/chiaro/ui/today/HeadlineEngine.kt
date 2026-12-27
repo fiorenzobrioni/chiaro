@@ -11,9 +11,12 @@ import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.WeatherReport
 import com.callbackdev.chiaro.domain.sky.SkyAlmanac
+import com.callbackdev.chiaro.domain.RadarReading
 import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
 import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
+import com.callbackdev.chiaro.domain.warnings.UsAlert
+import com.callbackdev.chiaro.domain.warnings.UsHazard
 import com.callbackdev.chiaro.domain.warnings.WarningHazard
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.domain.zone
@@ -112,6 +115,18 @@ sealed interface Headline {
         /** Whether the level is on or starts in the day the reader is in; else tomorrow. */
         val today: Boolean
     ) : Headline
+
+    /**
+     * The National Weather Service's warning or watch for a place in the United States (27 dic
+     * 2026): the [Official] of there, on the same rung. An advisory stays on its card, as a yellow.
+     */
+    data class UsOfficial(val alerts: List<UsAlert>, val today: Boolean) : Headline
+
+    /**
+     * It rains, the radar says so and the forecast of this hour does not have it (27 dic 2026): the
+     * fact alone. When it stops nobody can say, least of all the model that did not see it begin.
+     */
+    data class RadarRain(val falling: Falling) : Headline
 
     /**
      * The next two hours, a quarter of an hour at a time (17 ott 2026): rain about to start,
@@ -663,16 +678,20 @@ object HeadlineEngine {
          * Tonight's low as the hero prints it from sunset ([Tonight]), null while it prints the
          * day's: a frost whose low is that same number does not say it twice (9 dic 2026).
          */
-        tonightLowC: Double? = null
+        tonightLowC: Double? = null,
+        /** The National Weather Service's alerts still ahead at the place (27 dic 2026). */
+        usAlerts: List<UsAlert> = emptyList()
     ): Headline? {
         // Today's warning first; tomorrow's after today's severe hour and the region's today
         // (13 dic 2026): a storm at four is the more exact thing to say this morning, and the
         // warning of tomorrow keeps its banner, its notification and the evening.
         val official = official(warnings, now)
         if (official?.today == true) return official
+        val usOfficial = usOfficial(usAlerts, now, report.zone())
+        if (usOfficial?.today == true) return usOfficial
 
         val hours = report.hourly
-        if (hours.isEmpty()) return official
+        if (hours.isEmpty()) return official ?: usOfficial
         // The hero's block read in an earlier hour (13 dic 2026): a cache between two fetches, a
         // card between two syncs. The hour under way is then still a forecast, as every hour
         // after the block is, and the rungs read it with them; from an hour on the forecast for
@@ -687,7 +706,13 @@ object HeadlineEngine {
         val regional = regional(awareness, now, report.zone())
         if (regional?.today == true) return regional
         official?.let { return it }
+        usOfficial?.let { return it }
         regional?.let { return it }
+
+        // Before the quarters and the hours, which are dry under it: their «smette» would be of a rain they never had.
+        val missed = report.current.radar?.effect == RadarReading.Effect.RAIN && nextRain?.wetNow != true &&
+            !WmoCode.isPrecipitation(hours.first().condition.wmoCode)
+        if (missed) return Headline.RadarRain(Headline.Falling.of(report.current.condition.wmoCode))
 
         nextRain?.let { return it.copy(returnsAt = returnAfter(it, ahead, now)) }
 
@@ -1270,14 +1295,15 @@ object HeadlineEngine {
         /** The place's official warnings and the region's levels, as the ladder reads them: a
          * yellow for rain or storms today silences the dry spell (13 dic 2026, [wetWarningToday]). */
         warnings: PlaceWarnings? = null,
-        awareness: PlaceAwareness? = null
+        awareness: PlaceAwareness? = null,
+        usAlerts: List<UsAlert> = emptyList()
     ): Headline.Calm? {
         val hours = report.hourly
         if (hours.isEmpty()) return null
         val today = now.toLocalDate()
         val todays = hours.filter { it.time.toLocalDate() == today }
 
-        val dry: Headline.Calm.Dry? = if (todays.any { it.isWet } || wetWarningToday(warnings, awareness, now, report.zone())) {
+        val dry: Headline.Calm.Dry? = if (todays.any { it.isWet } || wetWarningToday(warnings, awareness, now, report.zone(), usAlerts)) {
             null
         } else {
             // The next rain is the next day whose label says something falls (13 dic 2026), the
@@ -1492,6 +1518,23 @@ object HeadlineEngine {
         return Headline.Official(level = level, hazards = hazards, today = day.date == today)
     }
 
+    /** The highest class, a watch or more, today before tomorrow; later than that is the card's. */
+    private fun usOfficial(alerts: List<UsAlert>, now: LocalDateTime, zone: ZoneId): Headline.UsOfficial? {
+        val today = now.toLocalDate()
+        val byDay = alerts.filter { it.level >= WarningLevel.ORANGE }
+            .groupBy { maxOf(LocalDateTime.ofInstant(it.onset, zone).toLocalDate(), today) }
+        val day = listOf(today, today.plusDays(1)).firstOrNull { it in byDay } ?: return null
+        val said = byDay.getValue(day)
+        val peak = said.maxOf { it.level }
+        return Headline.UsOfficial(said.filter { it.level == peak }, today = day == today)
+    }
+
+    /** The service's hazards that are the rain's or the snow's. */
+    private val WET_US = setOf(
+        UsHazard.THUNDERSTORM, UsHazard.FLASH_FLOOD, UsHazard.FLOOD, UsHazard.SNOW, UsHazard.ICE,
+        UsHazard.HURRICANE, UsHazard.TROPICAL_STORM
+    )
+
     /**
      * Whether an authority has a word on today's rain at the place (13 dic 2026, the review of the
      * day's sentence): the Protezione Civile's bulletin at yellow or more today, every hazard of
@@ -1504,13 +1547,15 @@ object HeadlineEngine {
         warnings: PlaceWarnings?,
         awareness: PlaceAwareness?,
         now: LocalDateTime,
-        zone: ZoneId
+        zone: ZoneId,
+        usAlerts: List<UsAlert> = emptyList()
     ): Boolean {
         val today = now.toLocalDate()
         val official = warnings?.days?.firstOrNull { it.date == today }?.let { it.maxLevel >= WarningLevel.YELLOW } == true
         if (official) return true
         val dayEnd = today.plusDays(1).atStartOfDay(zone).toInstant()
         val from = now.atZone(zone).toInstant()
+        if (usAlerts.any { it.hazard in WET_US && it.onset.isBefore(dayEnd) && !it.isOver(from) }) return true
         return awareness?.hazards.orEmpty()
             .filter { it.hazard in WET_AWARENESS }
             .flatMap { it.windows }

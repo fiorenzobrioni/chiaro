@@ -179,7 +179,10 @@ data class CurrentConditions(
      * suggestion 3). Set by [com.callbackdev.chiaro.domain.CurrentEstimate], never by the
      * mapper; every surface that prints it says so (DESIGN §1.1).
      */
-    val estimated: Boolean = false
+    val estimated: Boolean = false,
+    /** The radar's word on whether it rains now, where one was read (27 dic 2026). Set by
+     * [com.callbackdev.chiaro.domain.RadarNow], never by the mapper: it is not in the cache. */
+    val radar: com.callbackdev.chiaro.domain.RadarReading? = null
 )
 
 /**
@@ -513,7 +516,13 @@ data class DailyForecast(
      * day had a state to read (a date the hourly run does not reach): the amounts then speak
      * as they always did.
      */
-    val fallHours: FallHours? = null
+    val fallHours: FallHours? = null,
+    /**
+     * The day's pollen (27 dic 2026), on the day's mean as [WeatherReport.pollen]'s: today and the
+     * days the European model reaches, two or three more with the hour of its run. Null beyond, outside Europe, on an empty feed and
+     * in a cache entry from before.
+     */
+    val pollen: PollenReport? = null
 )
 
 /**

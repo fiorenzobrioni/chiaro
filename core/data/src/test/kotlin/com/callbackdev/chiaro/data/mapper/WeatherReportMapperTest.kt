@@ -1465,6 +1465,30 @@ class WeatherReportMapperTest {
         assertNull(map(pollenHours = day(11)).pollen)
     }
 
+    /** 27 dic 2026: four days in one block, each on its own mean, and none where the model ends. */
+    @Test
+    fun `each day has its own pollen, up to where the model reaches`() {
+        val base = map()
+        val dates = base.daily.map { it.date }
+        // Grass: today 5, tomorrow 60, two hours of the third day.
+        val hours = dates.take(3).flatMap { d -> (0 until 24).map { d.atTime(it, 0).toString() } }
+        fun column(value: (Int, Int) -> Double?) = hours.indices.map { value(it / 24, it % 24) }
+        val none = column { day, h -> if (day < 2 || h < 2) 0.0 else null }
+        val block = AirQualityHourlyDto(
+            time = hours,
+            grassPollen = column { day, h -> when { day == 0 -> 5.0; day == 1 -> 60.0; h < 2 -> 200.0; else -> null } },
+            birchPollen = none, alderPollen = none, olivePollen = none, ragweedPollen = none, mugwortPollen = none
+        )
+        val report = map(pollenHours = block)
+        assertEquals(PollenLevel.LOW, report.pollen!!.grass)
+        assertEquals(report.pollen, report.daily[0].pollen)
+        assertEquals(PollenLevel.HIGH, report.daily[1].pollen!!.grass)
+        assertTrue(report.daily.drop(2).all { it.pollen == null })
+        // An empty feed has no pollen on any day.
+        val empty = AirQualityCurrentDto(time = "2026-12-14T12:00", usAqi = 0, europeanAqi = 0, carbonMonoxide = 0.0)
+        assertTrue(map(airQuality = empty, pollenHours = block).daily.all { it.pollen == null })
+    }
+
     @Test
     fun `pollen tree level is the worst of birch alder olive, each on its own scale`() {
         val report = map(

@@ -13,11 +13,14 @@ import com.callbackdev.chiaro.data.remote.OpenMeteoAirQualityApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoForecastApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoWitnessApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoGeocodingApi
+import com.callbackdev.chiaro.data.radar.RadarSource
 import com.callbackdev.chiaro.data.warnings.AwarenessReader
 import com.callbackdev.chiaro.data.warnings.AwarenessSource
 import com.callbackdev.chiaro.data.warnings.DpcBulletinSource
 import com.callbackdev.chiaro.data.warnings.OfficialWarningReader
 import com.callbackdev.chiaro.data.warnings.OfficialWarningStore
+import com.callbackdev.chiaro.data.warnings.UsAlertSource
+import com.callbackdev.chiaro.data.warnings.UsAlertStore
 import com.callbackdev.chiaro.data.warnings.WarningSource
 import com.callbackdev.chiaro.data.warnings.WarningZoneAssets
 import com.callbackdev.chiaro.domain.model.City
@@ -96,6 +99,32 @@ object ServiceLocator {
 
     @Volatile
     private var awarenessReader: AwarenessReader? = null
+
+    @Volatile
+    private var usAlertSource: UsAlertSource? = null
+
+    @Volatile
+    private var usAlertStore: UsAlertStore? = null
+
+    @Volatile
+    private var radarSource: RadarSource? = null
+
+    /** The Protezione Civile's radar, for the now of Today and of the cards in Italy (27 dic 2026). */
+    fun radarSource(context: Context): RadarSource =
+        radarSource ?: synchronized(this) {
+            radarSource ?: RadarSource(okHttp(), file = java.io.File(context.applicationContext.cacheDir, "radar.json")).also { radarSource = it }
+        }
+
+    /** The National Weather Service's alerts, for places in the United States (27 dic 2026). */
+    fun usAlertSource(context: Context): UsAlertSource =
+        usAlertSource ?: synchronized(this) {
+            usAlertSource ?: UsAlertSource(okHttp()).also { usAlertSource = it }
+        }
+
+    fun usAlertStore(context: Context): UsAlertStore =
+        usAlertStore ?: synchronized(this) {
+            usAlertStore ?: UsAlertStore.create(context.applicationContext, json).also { usAlertStore = it }
+        }
 
     /** The Aeronautica Militare's awareness levels, from MeteoAlarm (Fase 20). */
     fun awarenessSource(context: Context): AwarenessSource =
@@ -262,7 +291,10 @@ object ServiceLocator {
         warningStore: OfficialWarningStore? = null,
         warningZoneIndex: WarningZoneIndex? = null,
         warningSource: WarningSource? = null,
-        awarenessSource: AwarenessSource? = null
+        awarenessSource: AwarenessSource? = null,
+        usAlertSource: UsAlertSource? = null,
+        usAlertStore: UsAlertStore? = null,
+        radarSource: RadarSource? = null
     ) {
         this.repository = repository
         this.cityStore = cityStore
@@ -281,6 +313,10 @@ object ServiceLocator {
         // awareness feed is unreachable for it unless it hands one in, never the real host.
         this.awarenessSource = awarenessSource ?: warningSource?.let { AwarenessSource(unreachable()) }
         this.awarenessReader = null
+        // Unreachable for a test unless it hands one in, like the feed above.
+        this.usAlertSource = usAlertSource ?: warningSource?.let { UsAlertSource(unreachable()) }
+        this.usAlertStore = usAlertStore
+        this.radarSource = radarSource ?: RadarSource(unreachable())
         // Built over the stores above: one left from a previous test holds its stores.
         this.gpsRefix = null
     }

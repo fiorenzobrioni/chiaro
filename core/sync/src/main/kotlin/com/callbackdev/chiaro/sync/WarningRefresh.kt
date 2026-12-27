@@ -122,6 +122,14 @@ object WarningRefresh {
                     pace = AwarenessFetchPolicy.OnScreen
                 )
             }
+            // The National Weather Service's, for places in the United States (27 dic 2026).
+            runCatching {
+                UsAlertsStep(context).run(
+                    active = city, followed = followed,
+                    settings = ServiceLocator.settingsStore(context).settings.first().notifications,
+                    notifiers = null, force = force, pace = AwarenessFetchPolicy.OnScreen
+                )
+            }
             OfficialWarningsStep(context).run(
                 active = city,
                 cityKey = cityKey,

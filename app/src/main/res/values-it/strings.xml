@@ -133,9 +133,12 @@
     <string name="headline_heat_tomorrow">Domani caldo: percepiti %1$s verso le %2$s</string>
     <string name="headline_heat_tomorrow_brief">Domani caldo, percepiti %1$s</string>
     <string name="headline_heat_tomorrow_bare">Domani caldo</string>
-    <string name="headline_fog">Nebbia %1$s</string>
+    <!-- Una possibilità dal 27 dic 2026: vista nella parte detta il 42% delle volte (STATES §7, «Un fatto o una possibilità»). -->
+    <string name="headline_fog">Possibile nebbia %1$s</string>
     <!-- La nebbia in arrivo a 0 °C o meno, la nebbia gelata del motore degli stati (12 dic 2026): dal quel giorno la nebbia viene prima del gelo della notte nella frase, e quando è gelata il gelo resta detto nelle sue parole. -->
-    <string name="headline_fog_freezing">Nebbia gelata %1$s</string>
+    <string name="headline_fog_freezing">Possibile nebbia gelata %1$s</string>
+    <!-- Sulle card, come «Forse pioviggine che gela»: la forma lunga manda la parte del giorno a capo. -->
+    <string name="headline_fog_freezing_brief">Forse nebbia gelata %1$s</string>
     <!-- Quando, per la nebbia in arrivo (13 dic 2026): la parte del giorno, mai l'ora. Misurato
          sull'archivio, il limite ottimistico: quando arriva, l'ora entro un'ora è giusta il 38% delle
          volte in pianura padana, la parte il 65%. -->
@@ -242,6 +245,28 @@
     <string name="rain_lane_caption_tomorrow">%1$s, massima %2$s domani verso le %3$s</string>
 
     <!-- Le prossime due ore, un quarto d'ora alla volta (17 ott 2026): la frase in alto. -->
+    <!-- L'immagine del radar nei dintorni (27 dic 2026). -->
+    <string name="radar_title">Pioggia nei dintorni</string>
+    <string name="radar_title_cold">Pioggia o neve nei dintorni</string>
+    <string name="radar_hint">Radar delle %1$s</string>
+    <string name="radar_here_rain">Piove qui</string>
+    <string name="radar_here_snow">Nevica qui</string>
+    <string name="radar_here_mixed">Piove e nevica qui</string>
+    <string name="radar_away">A %1$d km, verso %2$s</string>
+    <string name="radar_isolated">Isolata</string>
+    <string name="radar_scattered">Sparsa</string>
+    <string name="radar_widespread">Estesa</string>
+    <string name="radar_how_light">%1$s, debole</string>
+    <string name="radar_how_moderate">%1$s, a tratti moderata</string>
+    <string name="radar_how_heavy">%1$s, a tratti forte</string>
+    <string name="radar_sentence">%1$s · %2$s</string>
+    <string name="radar_credit">Radar-DPC, Protezione Civile, CC BY-SA 4.0</string>
+    <string name="radar_open">Mostra l\'immagine del radar</string>
+    <string name="radar_within">Entro %1$d km</string>
+    <string name="radar_ring">%d km</string>
+    <string name="radar_unseen">Zona non coperta</string>
+    <string name="radar_image_desc">Immagine del radar entro %1$d km dal luogo</string>
+    <string name="radar_note">L\'immagine delle %1$s mostra dove piove, non dove pioverà. La pioggia più fine non si vede.</string>
     <string name="nowcast_noun_rain_light">Pioggia debole</string>
     <string name="nowcast_noun_rain_moderate">Pioggia moderata</string>
     <string name="nowcast_noun_rain_heavy">Pioggia forte</string>
@@ -387,6 +412,7 @@
     <string name="metric_snow">Neve oggi</string>
     <string name="metric_cloud">Nuvole</string>
     <string name="rain_meaning_none">Niente ombrello oggi</string>
+    <string name="rain_meaning_missed">La previsione non aveva la pioggia di adesso</string>
     <string name="rain_meaning_ice">Può gelare a terra: prudenza</string>
     <string name="rain_meaning_drops">Qualche goccia, niente di serio</string>
     <string name="rain_meaning_umbrella">Serve l\'ombrello</string>
@@ -429,6 +455,8 @@
     <string name="day_sentence_then">poi %1$s</string>
     <!-- Il cielo del solo mattino e il suo gelo: «nebbia con gelo al mattino» (26 dic 2026). -->
     <string name="day_sentence_with">%1$s con %2$s</string>
+    <!-- Una nebbia non ancora cominciata, come parola di un cielo (27 dic 2026): «possibile nebbia al mattino». -->
+    <string name="day_sentence_possible">possibile %1$s</string>
     <!-- Quel che cade per primo, poi il cielo delle parti in cui non cade (26 dic 2026): «Pioggia in
          serata, prima quasi sereno»; la seconda forma quando prima ci sono due cieli, «prima sereno al
          mattino, nuvoloso nel pomeriggio»; la terza quando è lo stesso prima e dopo. -->
@@ -461,6 +489,8 @@
     <string name="day_fact_rain">%1$s di pioggia</string>
     <string name="day_fact_snow">%1$s di neve</string>
     <string name="day_fact_gust">Raffiche fino a %1$s</string>
+    <!-- I pollini di un giorno (27 dic 2026): il livello in minuscolo e quali, «Pollini alti: graminacee e alberi». -->
+    <string name="day_fact_pollen">Pollini %1$s: %2$s</string>
     <string name="day_fact_uv">UV fino a %1$d</string>
     <!-- La quota neve (14.8): quella del modello, o «circa» quando viene dallo zero termico -->
     <string name="day_fact_snow_line">Neve oltre i %1$s</string>
@@ -575,7 +605,7 @@
     <!-- Primo avvio, le notifiche: la domanda in parole prima che la chieda il sistema.
          Quel che nomina è quel che un'installazione nuova ha acceso. -->
     <string name="first_run_notify_title">Attiva gli avvisi</string>
-    <string name="first_run_notify_body">Il riepilogo del mattino e della sera, il maltempo, la pioggia in arrivo e, in Italia, le allerte ufficiali sono già accesi. Android chiede il tuo permesso per mostrarli.</string>
+    <string name="first_run_notify_body">Il riepilogo del mattino e della sera, il maltempo, la pioggia in arrivo e, in Italia e negli Stati Uniti, le allerte ufficiali sono già accesi. Android chiede il tuo permesso per mostrarli.</string>
     <string name="first_run_notify_where">Puoi cambiare idea quando vuoi, dalla schermata Avvisi.</string>
 
     <!-- La riparazione che resta (DESIGN 8.14): disegnata su Avvisi e su Cielo ogni
@@ -666,7 +696,7 @@
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_headline">Niente account, pubblicità o tracciamento</string>
     <string name="settings_privacy_summary">Chiaro non ha un server suo: luoghi, avvisi e impostazioni li tiene il telefono.</string>
-    <string name="settings_privacy_body">A Open-Meteo va solo il luogo di cui chiedi il meteo, o che cerchi, arrotondato a circa un chilometro se è la tua posizione; il bollettino delle allerte ufficiali arriva dal repository GitHub della Protezione Civile, senza alcun luogo; i livelli dell\'Aeronautica Militare da MeteoAlarm, che vede al più la regione dei tuoi luoghi in Italia. Nessun identificativo.\n\nIl backup di Android, se attivo, tiene nel tuo account Google una copia cifrata di luoghi, avvisi e impostazioni.</string>
+    <string name="settings_privacy_body">A Open-Meteo va solo il luogo di cui chiedi il meteo, o che cerchi, arrotondato a circa un chilometro se è la tua posizione; il bollettino delle allerte ufficiali arriva dal repository GitHub della Protezione Civile, senza alcun luogo; i livelli dell\'Aeronautica Militare da MeteoAlarm, che vede al più la regione dei tuoi luoghi in Italia; al National Weather Service vanno i soli luoghi negli Stati Uniti, arrotondati allo stesso modo; la pioggia di adesso in Italia viene dal radar della Protezione Civile, a cui si chiede una striscia dell\'immagine e mai il luogo. Nessun identificativo.\n\nIl backup di Android, se attivo, tiene nel tuo account Google una copia cifrata di luoghi, avvisi e impostazioni.</string>
     <string name="settings_reset">Ripristina le impostazioni predefinite</string>
     <string name="settings_reset_dialog_title">Ripristinare le impostazioni predefinite?</string>
     <string name="settings_reset_dialog_body">Tutto torna come al primo avvio: unità, aspetto, frequenza di aggiornamento, promemoria del cielo e gli interruttori degli avvisi, comprese le allerte ufficiali. Gli avvisi che avevi spento si riaccendono. I tuoi luoghi, gli avvisi che hai scritto e i momenti che segui non vengono toccati.</string>
@@ -702,6 +732,10 @@
     <string name="guide_today_headline_body">Sotto il numero grande c\'è quello che conviene sapere prima che succeda: l\'ombrello verso le cinque, un temporale, il gelo di stanotte. Fino all\'ora più calda parla della giornata, dopo della notte e di domani. Nei giorni tranquilli dice quando è attesa la prossima pioggia e quando farà più caldo. Sopra la frase ci sono la massima e la minima; dal tramonto, la minima di stanotte e la massima di domani. «Pioggia che gela», il gelicidio, è acqua che diventa ghiaccio appena tocca terra: ne basta poca per scivolare.</string>
     <string name="guide_today_rain_title">Sta per piovere?</string>
     <string name="guide_today_rain_body">Lo dicono in tre: la frase in cima, le probabilità ora per ora con la loro barra, e nei dettagli quanti millimetri sono previsti oggi e per quante ore.</string>
+    <string name="guide_today_radar_title">Sta piovendo adesso?</string>
+    <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con un\'immagine di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi e i widget dicono pioggia, anche quando la previsione non l\'aveva. Nella nostra prova su 24 aeroporti ha avuto ragione sette volte su dieci e ha visto sette piogge su dieci; la pioviggine fine è quella che sente meno. Dove il radar non vede, o non risponde, parla la previsione come prima. In fondo a Oggi trovi l\'ora dell\'immagine, oppure che il radar manca.</string>
+    <string name="guide_today_around_title">Pioggia nei dintorni</string>
+    <string name="guide_today_around_body">Quando il radar vede pioggia entro 25 km, o entro 75 se ne è attesa nelle prossime due ore, Oggi ne mostra una piccola immagine sopra le ore, con la distanza e la direzione. Toccala per vederla intera, entro 25 o 75 km: se è un rovescio o un fronte si capisce a colpo d\'occhio. È la pioggia di pochi minuti fa, non una previsione: quella vicina non sempre arriva.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>
     <string name="guide_today_nowcast_body">Nel Nord Italia (fino a Firenze e Ancona), in Svizzera, Austria, Germania, Slovenia, Repubblica Ceca e negli Stati Uniti la previsione è calcolata anche ogni quarto d\'ora. Se sta per cadere qualcosa, sopra le ore compare una scheda con una barra per quarto: toccala per leggerli a parole. È un modello, non un radar: l\'inizio e la fine possono spostarsi anche di un\'ora, e a volte non cade niente. Per questo la frase in cima dice «entro un\'ora» e non i minuti.</string>
     <string name="guide_today_fresh_title">Quanto sono freschi i numeri</string>
@@ -712,7 +746,7 @@
     <string name="guide_today_rest_title">Il resto della giornata</string>
     <string name="guide_today_rest_body">Una sola lista per quello che manca: alba o tramonto, l\'ora d\'oro, il buio, la pioggia che inizia e smette e, con il sole basso e la pioggia probabile, la finestra per un arcobaleno. I momenti del cielo hanno lo stesso verdetto della scheda Cielo: toccane uno per sapere cos\'è e dove guardare. I tuoi avvisi che oggi valgono stanno all\'ora a cui puntano, senza promettere che il telefono suonerà.</string>
     <string name="guide_today_week_title">La settimana</string>
-    <string name="guide_today_week_body">Sette giorni su un\'unica scala di temperatura: la stessa lunghezza di barra vuol dire la stessa cosa su ogni riga. L\'icona e la probabilità di pioggia vanno dalle 6 a mezzanotte, la notte è nella frase del giorno; il segno del vento sotto l\'icona è una burrasca; oggi sono delle ore che restano, la barra è di tutto il giorno. Tocca un giorno e si apre: com\'è fatto, le sue ore, e solo i numeri che quel giorno dicono qualcosa. «Possibile qualche temporale» vuol dire aria instabile in un\'ora di pioggia: il temporale arriva circa un giorno su due, e la scritta non fa suonare niente.</string>
+    <string name="guide_today_week_body">Sette giorni su un\'unica scala di temperatura: la stessa lunghezza di barra vuol dire la stessa cosa su ogni riga. L\'icona e la probabilità di pioggia vanno dalle 6 a mezzanotte, la notte è nella frase del giorno; il segno del vento sotto l\'icona è una burrasca; oggi sono delle ore che restano, la barra è di tutto il giorno. Oggi e domani la probabilità può superare quella di ogni singola ora: il giorno può bagnarsi in una qualunque. Tocca un giorno e si apre: com\'è fatto, le sue ore, e solo i numeri che quel giorno dicono qualcosa, i pollini per i primi giorni, dove ci sono. «Possibile qualche temporale» vuol dire aria instabile in un\'ora di pioggia: il temporale arriva circa un giorno su due, e la scritta non fa suonare niente.</string>
     <string name="guide_today_week_caption">Un esempio: oggi chiuso, domani aperto. La barra va dalla minima alla massima, e il pallino è la temperatura di adesso. Nel nastro l\'azzurro è il sereno, il grigio le nuvole, le estremità tenui la notte; i trattini sotto sono le ore di pioggia o di neve.</string>
     <string name="guide_today_details_title">I dettagli</string>
     <string name="guide_today_details_body">Pioggia, vento, nuvole, umidità, pressione, UV, qualità dell\'aria e pollini, ognuno con la riga che dice cosa farne; la neve e la visibilità solo con la neve e con la nebbia. L\'aria segue l\'indice europeo per i luoghi in Europa, i pollini le soglie di ciascuna specie. Il giorno in cui un numero conta davvero il suo riquadro si distingue; quasi sempre nessuno.</string>
@@ -751,7 +785,7 @@
     <string name="guide_alerts_title">Avvisi</string>
     <string name="guide_alerts_p1">In cima, le allerte ufficiali per il tuo luogo e le ore in cui il telefono può suonare. Sotto, gli avvisi già scritti e quelli che scrivi tu. Quelli spenti non arrivano mai.</string>
     <string name="guide_alerts_ready_title">Pronti all\'uso</string>
-    <string name="guide_alerts_ready_body">Quattro interruttori: maltempo o caldo intenso nelle prossime 12 ore (al massimo uno per perturbazione o giornata di caldo), un\'ora di pioggia o di neve probabile almeno al 70%% entro 6 ore (al massimo due volte al giorno, e non per qualche goccia), il riepilogo del mattino, una volta tra le %1$s e le %2$s, e quello della sera, una volta tra le %3$s e le %4$s, che parla di domani.</string>
+    <string name="guide_alerts_ready_body">Quattro interruttori: maltempo o caldo intenso nelle prossime 12 ore (uno per perturbazione; il caldo quando comincia, se peggiora e ogni tre giorni finché dura), un\'ora di pioggia o di neve probabile almeno al 70%% entro 6 ore (al massimo due volte al giorno, e non per qualche goccia), il riepilogo del mattino, una volta tra le %1$s e le %2$s, e quello della sera, una volta tra le %3$s e le %4$s, che parla di domani.</string>
     <string name="guide_alerts_yours_title">I tuoi</string>
     <string name="guide_alerts_yours_body">«Aggiungi» apre le idee già pronte, o «Da zero» per costruire la frase da te: cosa guardare, la soglia, fino a due condizioni in più, in quali ore può suonare e per quale luogo, quello aperto o uno dei tuoi salvati. Se togli quel luogo, l\'avviso si spegne e la sua card lo dice. Un avviso su domani suona una volta sola, da mezzogiorno del giorno prima.</string>
     <string name="guide_alerts_preview_title">È vero adesso?</string>
@@ -761,12 +795,20 @@
     <string name="guide_alerts_battery_title">Quanto costa</string>
     <string name="guide_alerts_battery_body">Niente in più: i controlli viaggiano sull\'aggiornamento del meteo, al ritmo scelto nelle impostazioni. Un avviso su un altro dei tuoi luoghi aggiunge allo stesso giro l\'aggiornamento di quel luogo.</string>
     <string name="guide_alerts_official_title">Le allerte ufficiali</string>
-    <string name="guide_alerts_official_body">In Italia fa fede il Dipartimento della Protezione Civile. Ogni pomeriggio, di solito entro le %1$s, valuta ciascuna zona di allerta per oggi e per domani: rischio idraulico, rischio idrogeologico e temporali, su quattro livelli, nessuno, giallo, arancione e rosso. Chiaro legge il bollettino della zona in cui cade il tuo luogo, e ne cita le parole senza tradurle. «Avvisami delle allerte» suona dal livello che scegli, giallo o arancione, mai più di una volta per bollettino. Fuori dall\'Italia non compare nulla, perché nessuno ha valutato quei luoghi.</string>
+    <string name="guide_alerts_official_body">In Italia fa fede il Dipartimento della Protezione Civile. Ogni pomeriggio, di solito entro le %1$s, valuta ciascuna zona di allerta per oggi e per domani: rischio idraulico, rischio idrogeologico e temporali, su quattro livelli, nessuno, giallo, arancione e rosso. Chiaro legge il bollettino della zona in cui cade il tuo luogo, e ne cita le parole senza tradurle. «Avvisami delle allerte» suona dal livello che scegli, giallo o arancione, mai più di una volta per bollettino. Fuori dall\'Italia e dagli Stati Uniti non compare nulla, perché Chiaro non ha un\'autorità da citare.</string>
     <string name="guide_alerts_official_credit">Fonte: Dipartimento della Protezione Civile, CC BY 4.0.</string>
     <string name="settings_credit_warnings">Allerte ufficiali</string>
     <string name="settings_credit_warnings_note">Dipartimento della Protezione Civile, CC BY 4.0</string>
+    <string name="settings_credit_radar">Radar della pioggia</string>
+    <string name="settings_credit_radar_note">Radar-DPC, Dipartimento della Protezione Civile, CC BY-SA 4.0</string>
+    <string name="settings_credit_map">Mappa sotto il radar</string>
+    <string name="settings_credit_map_note">Confini della Protezione Civile, città di GeoNames, entrambi CC BY 4.0</string>
+    <string name="settings_credit_us_alerts">Allerte negli Stati Uniti</string>
     <string name="settings_credit_awareness">Fenomeni intensi</string>
     <string name="settings_credit_awareness_note">Aeronautica Militare, tramite MeteoAlarm</string>
+    <string name="guide_alerts_us_title">Le allerte negli Stati Uniti</string>
+    <string name="guide_alerts_us_body">Per i luoghi negli Stati Uniti Chiaro legge le allerte del National Weather Service sul tuo luogo: «attenzione» (advisory) chiede di essere prudenti, «preallerta» (watch) di tenersi pronti, «allerta» (warning) di agire subito. Ognuna ha i suoi orari e il testo intero del servizio, in inglese. Gli avvisi per chi è in mare restano fuori. «Avvisami delle allerte» suona una volta per allerta, dall\'attenzione o dalla preallerta.\n\nChiaro controlla circa una volta l\'ora. L\'allerta per un tornado o una piena improvvisa può durare meno, quindi può arrivare tardi o sfuggire: tieni accesi gli avvisi di emergenza del telefono.</string>
+    <string name="guide_alerts_us_credit">Fonte: National Weather Service, weather.gov.</string>
     <string name="guide_alerts_awareness_title">I livelli dell\'Aeronautica Militare</string>
     <string name="guide_alerts_awareness_body">Per i luoghi in Italia Chiaro legge anche i livelli che il Servizio Meteorologico dell\'Aeronautica Militare pubblica su MeteoAlarm: vento, neve e ghiaccio, temporali, nebbia, caldo e freddo intensi. Valgono per l\'intera regione e dicono quanto sarà intenso il fenomeno, non che cosa farà al territorio: non sono l\'allerta ufficiale, che resta quella della Protezione Civile. Se Chiaro non riesce a leggere una segnalazione, lo dice invece di tacere. «Avvisami dei fenomeni intensi» manda una notifica per fenomeno e per giorno, dal giallo o dall\'arancione; il giallo arriva senza suono, e di notte nessuna suona. Un arancione o un rosso diventa anche la frase della giornata, se la previsione del luogo non ha un\'ora più grave da dire.</string>
     <string name="guide_alerts_awareness_credit">Fonte: Servizio Meteorologico dell\'Aeronautica Militare, tramite MeteoAlarm (EUMETNET). Sono possibili ritardi tra questa app e il sito www.meteoalarm.org: per le informazioni più aggiornate consulta www.meteoalarm.org.</string>
@@ -1773,8 +1815,49 @@
     <string name="warning_card_stale_detail">L\'ultimo risale a %1$s · il prossimo esce di solito entro le %2$s</string>
     <string name="warning_card_waiting">Ancora nessun bollettino</string>
     <string name="warning_card_waiting_detail">Il primo arriva con il prossimo aggiornamento.</string>
-    <string name="warning_card_unavailable">Le allerte ufficiali sono disponibili per i luoghi in Italia</string>
-    <string name="warning_card_unavailable_detail">Le emette il Dipartimento della Protezione Civile, che valuta il solo territorio italiano.</string>
+    <!-- The National Weather Service's alerts (27 dic 2026), for places in the United States. In
+         English its own names are printed and the hazards here are not; us_alert_language says which. -->
+    <string name="us_alert_language">it</string>
+    <string name="us_alert_issuer">National Weather Service</string>
+    <string name="us_alert_warning">Allerta</string>
+    <string name="us_alert_watch">Preallerta</string>
+    <string name="us_alert_advisory">Attenzione</string>
+    <string name="us_alert_name">%1$s: %2$s</string>
+    <string name="us_alert_open_ended">fino a nuovo avviso</string>
+    <string name="us_alert_none">Nessuna allerta in vigore</string>
+    <string name="us_alert_unread">Allerte non leggibili</string>
+    <string name="us_alert_stale">Allerte non aggiornate</string>
+    <string name="us_alert_sheet_title">Allerte per %1$s</string>
+    <string name="us_alert_meaning">«Allerta» (warning) chiede di agire subito, «preallerta» (watch) di tenersi pronti, «attenzione» (advisory) di essere prudenti.</string>
+    <string name="us_alert_delay">Chiaro controlla circa una volta l\'ora: l\'allerta per un tornado o una piena improvvisa può arrivare tardi o sfuggire. Tieni accesi gli avvisi di emergenza del telefono.</string>
+    <string name="us_alert_open">Apri weather.gov</string>
+    <string name="us_alert_switch_desc">Quando Chiaro ne trova una nuova per il tuo luogo, circa una volta l\'ora.</string>
+    <string name="headline_us_alert_today">%1$s, oggi</string>
+    <string name="headline_us_alert_tomorrow">%1$s, domani</string>
+    <string name="us_hazard_tornado">tornado</string>
+    <string name="us_hazard_hurricane">uragano</string>
+    <string name="us_hazard_tropical_storm">tempesta tropicale</string>
+    <string name="us_hazard_storm_surge">mareggiata da tempesta</string>
+    <string name="us_hazard_tsunami">tsunami</string>
+    <string name="us_hazard_thunderstorm">temporali forti</string>
+    <string name="us_hazard_flash_flood">piene improvvise</string>
+    <string name="us_hazard_coastal_flood">inondazione costiera</string>
+    <string name="us_hazard_flood">inondazioni</string>
+    <string name="us_hazard_ice">gelicidio</string>
+    <string name="us_hazard_freezing_fog">nebbia che ghiaccia</string>
+    <string name="us_hazard_snow">neve e inverno</string>
+    <string name="us_hazard_avalanche">valanghe</string>
+    <string name="us_hazard_wind">vento</string>
+    <string name="us_hazard_heat">caldo</string>
+    <string name="us_hazard_cold">freddo intenso</string>
+    <string name="us_hazard_frost">gelate</string>
+    <string name="us_hazard_fog">nebbia fitta</string>
+    <string name="us_hazard_fire">pericolo di incendi</string>
+    <string name="us_hazard_dust">polvere</string>
+    <string name="us_hazard_air">qualità dell\'aria</string>
+    <string name="us_hazard_surf">mare mosso a riva</string>
+    <string name="warning_card_unavailable">Le allerte ufficiali sono disponibili per i luoghi in Italia e negli Stati Uniti</string>
+    <string name="warning_card_unavailable_detail">Le emettono il Dipartimento della Protezione Civile e il National Weather Service, ciascuno per il proprio Paese.</string>
     <string name="warning_switch_title">Avvisami delle allerte</string>
     <string name="warning_switch_desc">Appena esce il bollettino, per la tua zona.</string>
     <string name="warning_from_title">Avvisami da</string>
@@ -1906,6 +1989,16 @@
          spezzati lì, dove la riga non ci sta. -->
     <string name="today_updated_at">Aggiornato alle %1$s</string>
     <string name="today_data_source">dati Open-Meteo</string>
+    <string name="today_radar_source">Radar della Protezione Civile, immagine delle %1$s</string>
+    <string name="today_radar_unavailable">Radar della Protezione Civile non disponibile</string>
+    <string name="today_radar_blind">Radar della Protezione Civile, luogo non coperto</string>
+    <string name="today_radar_paused">Radar in pausa per il risparmio energetico</string>
+    <string name="headline_radar_rain">Sta piovendo: lo vede il radar</string>
+    <string name="headline_radar_rain_brief">Sta piovendo</string>
+    <string name="headline_radar_snow_brief">Sta nevicando</string>
+    <string name="headline_radar_mixed_brief">Pioggia mista a neve</string>
+    <string name="headline_radar_snow">Sta nevicando: lo vede il radar</string>
+    <string name="headline_radar_mixed">Pioggia mista a neve: la vede il radar</string>
     <string name="today_data_source_clouds">dati Open-Meteo, nuvole da più modelli</string>
 
     <!-- I widget della home (Fase 8) -->

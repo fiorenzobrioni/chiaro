@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The cards repainted when their sentence stops being true (13 dic 2026, the review of the
@@ -25,7 +26,7 @@ import kotlinx.coroutines.launch
  * and arms **one** alarm there, which repaints from the same cache.
  *
  * **What it costs.** No fetch: the repaint reads what the cache already holds, as every repaint
- * does. An `RTC` alarm, not a wake-up one: a phone asleep is a home screen nobody looks at, and
+ * does; but for the radar's image, 15 KB, where it had changed the card's now ([WidgetData.renewRadar]). An `RTC` alarm, not a wake-up one: a phone asleep is a home screen nobody looks at, and
  * the alarm is delivered when the screen comes back, which is the moment it is for. Inexact, like
  * every alarm of the app, so the system batches it with its own. One fixed request code, so
  * arming the next replaces the last and no queue can pile up; cancelled when no card is placed
@@ -80,12 +81,21 @@ object WidgetSentenceAlarm {
 /** The alarm come due: the cards repainted from the cache, which arms the next one. */
 class WidgetSentenceReceiver : BroadcastReceiver() {
 
+    /** A receiver has ten seconds, and the painting wants its part. */
+    private val RadarWait: Duration = Duration.ofSeconds(5)
+
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != WidgetSentenceAlarm.ACTION) return
         val appContext = context.applicationContext
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
             try {
+                // The cards the radar speaks on get a new image first, in the few seconds a receiver has.
+                runCatching {
+                    withTimeoutOrNull(RadarWait.toMillis()) {
+                        WidgetData.renewRadar(appContext, ChiaroWidgets.placedIds(appContext), Instant.now())
+                    }
+                }
                 runCatching { ChiaroWidgets.updateAll(appContext) }
             } finally {
                 pending.finish()

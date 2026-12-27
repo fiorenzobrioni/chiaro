@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.callbackdev.chiaro.sync.RadarRefresh
 import com.callbackdev.chiaro.sync.WarningRefresh
 import com.callbackdev.chiaro.data.ActiveSource
 import com.callbackdev.chiaro.data.CityStore
@@ -23,6 +24,11 @@ import com.callbackdev.chiaro.domain.WeatherFreshness
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.isUnnamed
 import com.callbackdev.chiaro.domain.settings.UnitSettings
+import com.callbackdev.chiaro.domain.RadarAbsence
+import com.callbackdev.chiaro.domain.RadarLook
+import com.callbackdev.chiaro.domain.RadarNow
+import com.callbackdev.chiaro.domain.warnings.UsAlertEngine
+import com.callbackdev.chiaro.domain.warnings.UsAlertReading
 import com.callbackdev.chiaro.domain.warnings.WarningZone
 import com.callbackdev.chiaro.domain.warnings.AwarenessFetchPolicy
 import com.callbackdev.chiaro.ui.places.GpsError
@@ -31,6 +37,7 @@ import java.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -96,6 +103,10 @@ class TodayViewModel(
     private val fetchWarnings: (suspend (force: Boolean) -> Unit)? = null,
     /** The Aeronautica Militare's awareness levels (Fase 20); [fetchWarnings] asks for them too. */
     private val awareness: com.callbackdev.chiaro.data.warnings.AwarenessReader? = null,
+    /** The National Weather Service's alerts as last read, by place (27 dic 2026). */
+    private val usReadings: kotlinx.coroutines.flow.Flow<Map<String, UsAlertReading>>? = null,
+    /** The radar's last image at a place, where there is one (27 dic 2026); it keeps its own pace. */
+    private val radarAt: (suspend (city: City, now: java.time.Instant, rainExpected: Boolean) -> RadarLook?)? = null,
     private val clock: Clock = Clock.systemUTC(),
     private val powerSave: PowerSaveState = PowerSaveState.Off,
     /** The reader's rules, for the rows of the day they hold on (15 ott 2026). */
@@ -333,6 +344,10 @@ class TodayViewModel(
             var awarenessFeed: com.callbackdev.chiaro.domain.warnings.AwarenessFeed? = null
             var placeAwareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null
             var region: String? = null
+            var usReading: UsAlertReading? = null
+            var radar: RadarLook? = null
+            // Whether the page as last built has rain now or in the next two hours: its reader is asking where it is.
+            var speaksOfRain = false
             var regionResolved = false
             // On the position page, how far the reader is from [city] while the place they
             // reached waits for its weather (20 ott 2026); and whether one is waiting.
@@ -368,10 +383,14 @@ class TodayViewModel(
                             (warningState as? PlaceWarningState.Current)?.warnings,
                             yesterdayHighC,
                             rules,
-                            awareness = placeAwareness
+                            awareness = placeAwareness,
+                            // Read at the minute of the build: an alert ends at its own hour.
+                            usAlerts = usReading?.let { UsAlertEngine.live(it, clock.instant()) }.orEmpty(),
+                            radar = radar
                         )
                         if (built is TodayUiState.Content) {
-                            built.copy(elsewhereKm = elsewhereKm)
+                            speaksOfRain = built.speaksOfRain
+                            built.copy(elsewhereKm = elsewhereKm, usCheckedAt = usReading?.checkedAt)
                         } else built
                     }
                 )
@@ -466,6 +485,23 @@ class TodayViewModel(
                 runCatching { ask(userAsked) }
             }
 
+            // The radar (27 dic 2026), only while the page is watched and under the fetches' own rule on
+            // battery saver. It is asked at every tick and answers from memory until its pace is up.
+            // On its own, and one at a time: a slow answer must not hold the minute tick.
+            var looking: Job? = null
+            fun refreshRadar(userAsked: Boolean) {
+                val ask = radarAt ?: return
+                if (!RadarNow.covers(city) || looking?.isActive == true) return
+                val saving = !userAsked && powerSave.isOn()
+                // An image still good is kept under battery saver; without one the page says why.
+                if (saving && radar != null && RadarNow.absence(radar, clock.instant()) != RadarAbsence.UNAVAILABLE) return
+                looking = launch {
+                    val seen = if (saving) RadarLook.Paused
+                    else runCatching { ask(city, clock.instant(), speaksOfRain) }.getOrDefault(RadarLook.NoAnswer)
+                    if (seen != radar) push { radar = seen }
+                }
+            }
+
             // The cached report goes out FIRST (Fase 3b). The revisions need a Room
             // query and a dozen JSON decodes, and they feed a section far down the
             // page: waiting for them held the whole screen on its skeleton for work
@@ -505,6 +541,11 @@ class TodayViewModel(
                     }
                 }
             }
+            usReadings?.takeIf { UsAlertEngine.covers(city) }?.let { readings ->
+                launch {
+                    readings.map { it[city.cacheKey] }.distinctUntilChanged().collect { push { usReading = it } }
+                }
+            }
             // The reader's rules (15 ott 2026): a row of the day for each one that is on.
             // Re-read when the rules move. The master switch over them all, which emptied
             // the list, went with 15.6 (28 Oct 2026): a rule's own switch is the whole of it.
@@ -525,6 +566,7 @@ class TodayViewModel(
                 }
             }
             launch { fetch(userAsked = false) }
+            refreshRadar(userAsked = false)
             // When the page last asked for the official documents: the tick asks again every
             // ten minutes while the page stays open (20.6), because MeteoAlarm's terms ask
             // for the levels on screen to be at most that far behind the site. The steps'
@@ -533,6 +575,7 @@ class TodayViewModel(
             launch { refreshWarnings(userAsked = false) }
             launch {
                 refreshRequests.filter { it == city.cacheKey }.collect {
+                    refreshRadar(userAsked = true)
                     fetch(userAsked = true)
                     refreshWarnings(userAsked = true)
                 }
@@ -568,6 +611,7 @@ class TodayViewModel(
                     } else if (old && backoff.isDue(now)) {
                         fetch(userAsked = false)
                     }
+                    refreshRadar(userAsked = false)
                     if (!WeatherFreshness.isFresh(warningsAskedAt, now, AwarenessFetchPolicy.OnScreen)) {
                         warningsAskedAt = now
                         refreshWarnings(userAsked = false)
@@ -603,6 +647,8 @@ class TodayViewModel(
                     warnings = ServiceLocator.warningReader(app),
                     fetchWarnings = { force -> WarningRefresh.run(app, force) },
                     awareness = ServiceLocator.awarenessReader(app),
+                    usReadings = ServiceLocator.usAlertStore(app).readings,
+                    radarAt = { city, now, rainExpected -> RadarRefresh.look(app, city, now, rainExpected) },
                     powerSave = PowerSaveState.of(app),
                     ruleStore = ServiceLocator.ruleStore(app),
                     gpsRefix = ServiceLocator.gpsRefix(app)

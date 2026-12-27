@@ -1,0 +1,52 @@
+# «Rain within the hour», the radar around a place against the app (PLANNING, «La pioggia tra poco: la misura»).
+#
+# Runs tools/measure_radar_soon.py on a runner, whose address has its own share of Open-Meteo's
+# free calls (~800), and commits one light file to the branch that asked
+# for it, under tools/measurements/. By a push that touches the script or this file, or by hand.
+# The radar images come from a public archive on ECMWF's object store, two an hour, and are not
+# kept: only the numbers around each airport are. It never builds or ships anything.
+name: Measure radar soon
+
+on:
+  push:
+    # Branches only, like Measure frost: a tag's commit cannot be pushed back.
+    branches:
+      - "**"
+    paths:
+      - tools/measure_radar_soon.py
+      - .github/workflows/measure-radar-soon.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: measure-radar-soon-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Read the radar, the forecasts and the reports
+        run: |
+          python3 -m venv /tmp/radar && /tmp/radar/bin/pip install --quiet numcodecs numpy
+          /tmp/radar/bin/python tools/measure_radar_soon.py
+
+      - name: Commit the measurement to this branch
+        if: always() && github.ref_type == 'branch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/measurements
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+          else
+            git commit -m "Measurement of the rain to come, $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

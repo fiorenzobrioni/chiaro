@@ -124,8 +124,8 @@ accounts and tracking, that works offline with the last data it managed to fetch
 
 ### 3.2 What Chiaro is not
 
-- Not a radar/satellite app. Open-Meteo has no imagery and Chiaro does not pretend otherwise.
-  (Radar is the single most requested weather feature that this product will not have; §12.)
+- Not a radar/satellite app: no map to browse, no animation (§12). Since 27 dic 2026 the radar answers two questions, in
+  Italy: whether it is raining now, and where around the place.
 - Not a social app. No sharing feed, no photo uploads, no community reports.
 - Not an astronomy app. The sky section plans the naked-eye sky; seeing, transparency, Bortle
   ratings and telescope talk stay out.
@@ -1190,7 +1190,13 @@ civil-protection instruction is a sentence nobody signed.
   Militare's intensity levels by region, a second voice with its own model and its own row (§5.2,
   §12.8). One look an hour at most, inside the same periodic job and only with a place in Italy:
   one request when nothing changed, the feed (11 KB) and a 4 KB document per new entry of the
-  reader's regions when something did. The host sees at most the region of a place.
+  reader's regions when something did. The host sees at most the region of a place. In the United
+  States the National Weather Service (`api.weather.gov`, public domain, 27 dic 2026): one request an
+  hour a place, 230 bytes when there is nothing; it sees the place, rounded to about a kilometre.
+- **The radar, in Italy** (§12.5, 27 dic 2026): the Protezione Civile's Radar-DPC, product SRI, free and without a key,
+  CC BY-SA 4.0. Five small requests every five minutes at most, with Today on screen; the service sees a strip of an
+  image asked for, a hundred and fifty kilometres high for the page and five for a card, as wide as Italy, never a place. Where a card stands on an Italian place the periodic job
+  looks too, once a run.
 - **Privacy**: no account, no analytics, no crash reporting that leaves the device without consent,
   no advertising ID, coarse location only and only when the reader turns it on. The privacy policy
   fits in a paragraph, and that paragraph is a feature on the store page.
@@ -1280,6 +1286,15 @@ The first is settled and recorded here with its reason, as the series does. The 
    Chiaro does not have, a palette that is not Chiaro's, and it covers one country. The committente
    chose to build nothing and change nothing for now; the numbers are in `PLANNING.md` (Fase 11,
    «Le misure») so the decision, when it comes, starts from facts.
+   **Decided 27 dic 2026 (the committente): «is it raining now», in Italy, and no map.** Measured first
+   (`docs/STATES.md` §11): on the hero's now the radar is right 70% of the times against 59%, and sees 72% of the
+   rains against 55%. The source is the platform's public API, whose documentation is written for third-party
+   applications too and whose products are CC BY-SA 4.0, commercial use included, with «Radar-DPC» credited. A place costs
+   about 15 KB for a card and 25 to 135 for the page, read by bytes from a 480 KB image. An addition, never a dependency: when it
+   does not answer, the hero is the model's.
+   **And the image, the same day** (the committente): where it rains around the place, at 25 and 75 km, drawn by the app on borders it already had
+   (DESIGN §8.3d), only when there is rain. It stays short of a map: nothing to browse, no past frames, no forecast drawn as if it were seen.
+
 6. **Monetization.** Free with no ads is assumed. If that ever changes, the honest form is a paid
    version, never an ad slot or a subscription wall in front of data that is free upstream.
 7. **Whether the two editions cross-link** on the store, and how much of the earlier app's story to tell on
@@ -1325,6 +1340,15 @@ The first is settled and recorded here with its reason, as the series does. The 
    regions is checked against MeteoAlarm's own geocode list and against the app's bundled zones.
    Italy only; the rest of Europe stays where §12.9 and `PLANNING.md` left it. Not measured yet:
    how often a yellow is on and how often the airports agree with it (Fase 20, step 20.5).
+
+   **Changed 27 dic 2026 (the committente): the United States, from the National Weather
+   Service.** It is the authority there, as the Protezione Civile is in Italy, so its alerts are the
+   official warning of the place and take the same surfaces and the same switch. What sank layer two
+   cannot happen here: the service is asked for a point and does the geometry itself, so there is no
+   area of ours to fail to match, and a look that failed, is old or could not be read whole is said
+   as that. It has a model of its own (`UsAlert`): events with a start and an end, not levels by day.
+   The cost, stated in the app: one look an hour cannot promise a tornado warning, which lives half
+   an hour, and the sheet, the guide and the README send to the phone's own emergency alerts.
 
 9. **Global warnings — examined 11 set 2026, and the answer is that MeteoAlarm is not the thing
    to replace.** Two WMO properties were weighed while Fase 12 was on the bench.

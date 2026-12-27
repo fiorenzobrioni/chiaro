@@ -17,6 +17,7 @@ import com.callbackdev.chiaro.domain.rules.NotificationRule
 import com.callbackdev.chiaro.domain.rules.RuleEngine
 import com.callbackdev.chiaro.domain.rules.RulePlaces
 import com.callbackdev.chiaro.domain.settings.UnitSettings
+import com.callbackdev.chiaro.domain.warnings.UsAlertEngine
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.first
@@ -144,6 +145,10 @@ class WeatherSyncWorker(
                 )
             }
 
+            // The National Weather Service's alerts, for places in the United States (27 dic
+            // 2026): behind the official warnings' own switch, because that is what they are.
+            runCatching { UsAlertsStep(context).run(city, followed, settings.notifications, notifiers) }
+
             // A widget-only sync fetches (the repository's commit hook repaints) but
             // must never evaluate or post alerts.
             if (alertsWanted) {
@@ -194,6 +199,9 @@ class WeatherSyncWorker(
                 }
             }
 
+        // The radar under the cards' now (27 dic 2026), after their forecasts: the same look Today reads.
+        runCatching { RadarRefresh.forCards(context, city) }
+
         // The receiver arms the next sky reminder when one fires; this is the safety
         // net — an alarm lost to a force-stop comes back at the next fetch of the active
         // place, whose sky the reminders are about.
@@ -239,9 +247,13 @@ class WeatherSyncWorker(
                 reader.state(reader.regionOf(city), reader.feed.first(), java.time.Instant.now())
             }.getOrNull()
         }
+        val usAlerts = if (alerts.isEmpty()) emptyList() else runCatching {
+            ServiceLocator.usAlertStore(context).readings.first()[city.cacheKey]
+                ?.let { UsAlertEngine.live(it, java.time.Instant.now()) }
+        }.getOrNull().orEmpty()
         alerts.forEach { alert ->
             // Fingerprint burns only on a successful post (muted channel → retry later)
-            if (notifiers.notifyAlert(alert, report, settings.units, graded, awareness)) {
+            if (notifiers.notifyAlert(alert, report, settings.units, graded, awareness, usAlerts)) {
                 stateStore.record(alert)
             }
         }

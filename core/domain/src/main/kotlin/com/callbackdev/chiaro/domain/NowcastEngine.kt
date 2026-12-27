@@ -139,7 +139,10 @@ object NowcastEngine {
         // Whether it is falling now is the hero's to say (the `current` block, the quarter just
         // measured), both ways: wet over dry quarters is the rain about to stop ([endingNow]),
         // dry over a wet quarter is the rain about to start ([Run.ongoing]).
-        val heroWet = WmoCode.isPrecipitation(report.current.condition.wmoCode)
+        // Except a rain that only the radar has (27 dic 2026): dry quarters under it are a forecast
+        // that missed it, not a rain about to stop.
+        val missed = report.current.radar?.effect == RadarReading.Effect.RAIN && !steps.first().wet
+        val heroWet = WmoCode.isPrecipitation(report.current.condition.wmoCode) && !missed
         val runs = runs(steps, now, heroWet)
         return Reading(
             now = now,

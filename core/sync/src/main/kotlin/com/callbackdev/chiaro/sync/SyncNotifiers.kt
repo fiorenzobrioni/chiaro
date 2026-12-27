@@ -41,7 +41,9 @@ interface SyncNotifiers {
         warnings: PlaceWarnings? = null,
         /** The Aeronautica Militare's levels for the place's region (20.3): an orange or a
          * red of theirs is a step of the same sentence, after the place's own severe hour. */
-        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null
+        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null,
+        /** The National Weather Service's alerts, where the place is in the United States. */
+        usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert> = emptyList()
     ): Boolean
 
     fun notifyRule(
@@ -120,6 +122,19 @@ interface SyncNotifiers {
         regions: Map<String, com.callbackdev.chiaro.domain.warnings.AwarenessStanding>,
         now: java.time.Instant
     ) = Unit
+
+    /**
+     * Posts the National Weather Service's [alerts] for [city], the highest first (27 dic 2026);
+     * false when it could not, and nothing is burnt. Nothing by default.
+     */
+    fun notifyUsAlerts(
+        city: com.callbackdev.chiaro.domain.model.City,
+        alerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert>,
+        now: java.time.Instant
+    ): Boolean = false
+
+    /** Takes [city]'s away: the service has nothing in force there any more. */
+    fun withdrawUsAlerts(city: com.callbackdev.chiaro.domain.model.City) = Unit
 }
 
 /**
