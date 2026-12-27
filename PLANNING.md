@@ -1185,3 +1185,36 @@ massimo 49, 80 e 114).
 
 **Verificato**: i test delle tre assenze, del radar cieco contro il file illeggibile, della pagina col servizio spento e col risparmio energetico;
 le righe guardate in italiano e in inglese.
+
+## La pioggia tra poco: la misura (committente, 27 dic 2026)
+
+**La richiesta.** «Procedi con la misura della pioggia tra poco. Valuta bene l'implementazione, deve essere di qualità e da app premium.»
+
+**La domanda.** Quando l'app annuncia pioggia che comincia entro un'ora e il radar non ne vede nei dintorni, l'annuncio va tolto? Il primo sguardo
+(«La riga del radar che manca, e le idee sul radar») diceva 16 volte su 100 a 10 km, ma toglieva anche 3 delle 10 piogge annunciate e
+arrivate: il raggio giusto è probabilmente più largo, e si sceglie qui.
+
+**Che cos'è un annuncio**, come l'app lo dice: dove legge i quarti d'ora (dal 43,6° N in su) il primo quarto bagnato, 0,1 mm/h con l'ora ad
+almeno il 20%, che comincia entro 60 minuti; altrove l'ora da ombrello, 70% e più di qualche goccia. Il momento conta solo se l'hero
+adesso è asciutto, cioè se il radar non vede pioggia sul luogo (`RadarNow`). **È arrivata** se un METAR dell'ora che segue riporta
+precipitazione, o la riporta finita da poco (gruppo RE).
+
+**«Niente nei dintorni»**: il massimo entro R km sotto una soglia (0,1, 0,2, 0,5 o 1 mm/h), con almeno il 90% di quel raggio visto dal radar. R: 5,
+10, 15, 20, 30, 50 km.
+
+### Il criterio, scritto prima dei numeri
+
+Si sceglie su giugno–agosto e ottobre–dicembre 2025: fra le regole che lì perdono al più il **20%** delle piogge annunciate e arrivate, e che
+tolgono annunci avverati al più il **20%** delle volte, quella che ne toglie di più. Il 20% non è cucito qui: è la soglia sotto cui l'app non dice pioggia
+(`PROBABLE_PCT`). Si controlla su mesi **mai guardati**: gennaio–maggio e settembre 2025, giugno–agosto 2024. Entra solo se lì:
+
+- (a) degli annunci tolti se ne avvera al più il **20%**, e al più il **25%** al Nord, al Centro-Sud, d'estate e nel resto dell'anno (fette con almeno 100
+  annunci tolti);
+- (b) gli annunci che restano hanno ragione almeno **10 punti** più spesso di tutti quelli di prima;
+- (c) le piogge annunciate e perse sono al più il **25%**;
+- (d) toglie almeno **un annuncio su quattro**: meno non vale una regola in più.
+
+Se nel 2024 la probabilità non è archiviata, quell'estate conta per i soli quarti d'ora, come l'app fa quando la probabilità manca. Si stampano senza decidere: i
+30 e i 120 minuti, e quanto spesso arriva senza annuncio una pioggia che il radar vede vicina.
+
+**Il costo**: ~22 000 immagini d'archivio e ~800 chiamate a Open-Meteo, da un runner. Workflow `Measure radar soon`.
