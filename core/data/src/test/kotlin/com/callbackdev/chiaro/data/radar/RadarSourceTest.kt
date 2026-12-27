@@ -11,6 +11,7 @@ import java.time.Instant
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -59,6 +60,21 @@ class RadarSourceTest {
             }
         ).build()
     private val source = RadarSource(client, file = file)
+
+    /** 27 dic 2026: the cards' alarm gives it five seconds, and on a stalled network waited for the client's thirty. */
+    @Test
+    fun `who stops waiting is not held by a server that does not answer, and nothing is kept of the ask`() {
+        java.net.ServerSocket(0).use { mute ->
+            val kept = File.createTempFile("radar-mute", ".json").apply { delete(); deleteOnExit() }
+            val stalled = RadarSource(
+                OkHttpClient.Builder().callTimeout(Duration.ofSeconds(20)).build(), "http://127.0.0.1:${mute.localPort}", kept
+            )
+            val from = System.nanoTime()
+            assertNull(runBlocking { withTimeoutOrNull(500) { stalled.at(place(300), now) } })
+            assertTrue(Duration.ofNanos(System.nanoTime() - from) < Duration.ofSeconds(10))
+            assertNull(runBlocking { stalled.last(place(300)) })
+        }
+    }
 
     /** The place at the centre of a square of row 340: the plane's formulas turned back by steps. */
     private fun place(column: Int, country: String = "IT"): City {

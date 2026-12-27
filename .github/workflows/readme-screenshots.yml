@@ -18,7 +18,7 @@
 # are chosen for what they show (CLAUDE.md, «The day is chosen, the data are not»), and the
 # clear morning or the golden hour does not wait for somebody to be at a machine with the
 # repository: `record` runs `tools/record_readme_data.py` here, at that moment, for the main
-# recording or for a scene, and the recording is uploaded beside the pictures drawn from it.
+# recording or for a scene (the rain's with the city where it rains and the radar's image), and the recording is uploaded beside the pictures drawn from it.
 # Nothing is committed here either: the recording is looked at like the pictures are.
 #
 # By hand from the Actions tab, on any branch; and on a push that touches this file, so that
@@ -37,13 +37,18 @@ on:
   workflow_dispatch:
     inputs:
       record:
-        description: 'Record Milan now, before drawing (main: before 12:00 in Milan)'
+        description: 'Record now, before drawing (main: before 12:00 in Milan; rain: where it rains, with the radar)'
         type: choice
         default: nothing
         options:
           - nothing
           - main
           - golden
+          - rain
+      place:
+        description: 'The city of the rain scene, in English'
+        required: false
+        default: Milan
 
 permissions:
   contents: read
@@ -95,13 +100,16 @@ jobs:
 
       # Before the drawing, and uploaded before it too: the moment is the one thing that
       # cannot be had again, and a picture that fails to draw must not lose it.
-      - name: Record Milan now
+      - name: Record now
         if: github.event_name == 'workflow_dispatch' && inputs.record != 'nothing'
         env:
           RECORD: ${{ inputs.record }}
+          PLACE: ${{ inputs.place }}
         run: |
           if [ "$RECORD" = "main" ]; then
             python3 tools/record_readme_data.py
+          elif [ "$RECORD" = "rain" ]; then
+            python3 tools/record_readme_data.py --scene rain --place "$PLACE"
           else
             python3 tools/record_readme_data.py --scene "$RECORD"
           fi

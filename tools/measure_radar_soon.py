@@ -33,7 +33,7 @@ import numcodecs
 import numpy as np
 
 from measure_against_metar import FORECAST_API, METAR_API, get, write
-from measure_radar import MINUTES, PLACES, array, chunk
+from measure_radar import MINUTES, PLACES, array, chunk, whole
 
 PERIODS = [("2024-06-01", "2024-08-31"), ("2025-01-01", "2025-05-31"), ("2025-06-01", "2025-08-31"),
            ("2025-09-01", "2025-09-30"), ("2025-10-01", "2025-12-30")]
@@ -126,8 +126,10 @@ def main():
     if args.days:
         s = data["periods"][0]["stations"][0]
         print(s["id"], s["radar"][:3], s["metar"][:3])
-    else:
+    elif whole(data):
         write(OUT, data)
+    else:
+        return 1
     return 0
 
 

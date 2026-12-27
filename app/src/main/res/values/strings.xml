@@ -270,6 +270,8 @@
     <string name="radar_how_heavy">%1$s, heavy in places</string>
     <string name="radar_sentence">%1$s · %2$s</string>
     <string name="radar_credit">Radar-DPC, Protezione Civile, CC BY-SA 4.0</string>
+    <!-- Their site, in the browser: the whole of Italy, the same data (27 Dec 2026). -->
+    <string name="radar_site_open">Open the Protezione Civile map</string>
     <string name="radar_open">Show the radar image</string>
     <string name="radar_within">Within %1$d km</string>
     <string name="radar_ring">%d km</string>
@@ -755,9 +757,9 @@
     <string name="guide_today_rain_title">Is it about to rain?</string>
     <string name="guide_today_rain_body">Three places answer that: the sentence at the top, the chances hour by hour with their bars, and in the details how many millimetres are expected today and over how many hours.</string>
     <string name="guide_today_radar_title">Is it raining now?</string>
-    <string name="guide_today_radar_body">In Italy the Protezione Civile\'s radar answers, with an image about ten minutes old: if it sees rain within a couple of kilometres, the top of Today and the widgets say rain, even when the forecast did not have it. In our test on 24 airports it was right seven times in ten and saw seven rains in ten; it hears a fine drizzle least. Where the radar cannot see, or does not answer, the forecast speaks as before. The foot of Today says the hour of the image, or that the radar is missing.</string>
+    <string name="guide_today_radar_body">In Italy the Protezione Civile\'s radar answers, with data about ten minutes old: if it sees rain within a couple of kilometres, the top of Today and the widgets say rain, even when the forecast did not have it. In our test on 24 airports it was right seven times in ten and saw seven rains in ten; it hears a fine drizzle least. Where the radar cannot see, or does not answer, the forecast speaks as before. The foot of Today says the hour of that data, or that the radar is missing.</string>
     <string name="guide_today_around_title">Rain nearby</string>
-    <string name="guide_today_around_body">When the radar sees rain within 25 km, or within 75 if some is expected in the next two hours, Today shows a small image of it above the hours, with how far it is and on which side. Tap it to see it whole, within 25 or 75 km: whether it is a shower or a front is seen at a glance. It is the rain of a few minutes ago, not a forecast: what is near does not always arrive.</string>
+    <string name="guide_today_around_body">When the radar sees rain within 25 km, or within 75 if some is expected in the next two hours, Today shows a small image of it above the hours, with how far it is and on which side. Tap it to see it whole, within 25 or 75 km: whether it is a shower or a front is seen at a glance. It is the rain of a few minutes ago, not a forecast: what is near does not always arrive. At the foot of the page the Protezione Civile\'s own map opens in the browser, in Italian: the whole of Italy, with the last three hours to play back.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>
     <string name="guide_today_nowcast_body">In northern Italy (down to Florence and Ancona), Switzerland, Austria, Germany, Slovenia, the Czech Republic and the United States, the forecast is also computed every quarter of an hour. When something is about to fall, a card with a bar per quarter appears above the hours: tap it to read them in words. It is a model, not a radar: a start or an end can move by as much as an hour, and sometimes nothing falls. That is why the sentence at the top says «within the hour» and not the minutes.</string>
     <string name="guide_today_fresh_title">How fresh the numbers are</string>
@@ -1868,6 +1870,9 @@
     <string name="us_alert_open_ended">until further notice</string>
     <string name="us_alert_none">No alerts in force</string>
     <string name="us_alert_unread">Alerts could not be read</string>
+    <string name="us_alert_unread_some">Other alerts could not be read</string>
+    <string name="us_alert_sheet_unread_all">There is at least one alert for this place that could not be read. It is on weather.gov.</string>
+    <string name="us_alert_sheet_unread_some">There is at least one more alert for this place that could not be read. It is on weather.gov.</string>
     <string name="us_alert_stale">Alerts not up to date</string>
     <string name="us_alert_sheet_title">Alerts for %1$s</string>
     <string name="us_alert_meaning">A warning asks you to act now, a watch to be ready, an advisory to be careful.</string>
@@ -2045,7 +2050,7 @@
          there, where the line does not fit. -->
     <string name="today_updated_at">Updated at %1$s</string>
     <string name="today_data_source">Open-Meteo data</string>
-    <string name="today_radar_source">Protezione Civile radar, image from %1$s</string>
+    <string name="today_radar_source">Protezione Civile radar, data from %1$s</string>
     <string name="today_radar_unavailable">Protezione Civile radar not available</string>
     <string name="today_radar_blind">Protezione Civile radar, place not covered</string>
     <string name="today_radar_paused">Radar paused to save battery</string>

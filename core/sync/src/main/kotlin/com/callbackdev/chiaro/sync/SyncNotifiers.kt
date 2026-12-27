@@ -133,8 +133,15 @@ interface SyncNotifiers {
         now: java.time.Instant
     ): Boolean = false
 
-    /** Takes [city]'s away: the service has nothing in force there any more. */
-    fun withdrawUsAlerts(city: com.callbackdev.chiaro.domain.model.City) = Unit
+    /**
+     * Writes again, without a sound, the National Weather Service's notifications still in the shade, from
+     * what holds now at each of [places], every one followed in the United States; null leaves a place's as it
+     * is. One with nothing left, or of a place not among them, goes. Never one the reader dismissed.
+     */
+    fun refreshUsAlerts(
+        places: List<Pair<com.callbackdev.chiaro.domain.model.City, List<com.callbackdev.chiaro.domain.warnings.UsAlert>?>>,
+        now: java.time.Instant
+    ) = Unit
 }
 
 /**

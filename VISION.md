@@ -124,8 +124,9 @@ accounts and tracking, that works offline with the last data it managed to fetch
 
 ### 3.2 What Chiaro is not
 
-- Not a radar/satellite app: no map to browse, no animation (§12). Since 27 dic 2026 the radar answers two questions, in
-  Italy: whether it is raining now, and where around the place.
+- Not a radar/satellite app: no map to browse (§12). Since 27 dic 2026 the radar answers two questions, in
+  Italy: whether it is raining now, and where around the place. The whole country is the Protezione Civile's own map, a tap away.
+  A third is decided and not made yet: which way it is going, by its last hour in motion (`PLANNING.md`, «L'ultima ora del radar in movimento»).
 - Not a social app. No sharing feed, no photo uploads, no community reports.
 - Not an astronomy app. The sky section plans the naked-eye sky; seeing, transparency, Bortle
   ratings and telescope talk stay out.
@@ -1294,6 +1295,7 @@ The first is settled and recorded here with its reason, as the series does. The 
    does not answer, the hero is the model's.
    **And the image, the same day** (the committente): where it rains around the place, at 25 and 75 km, drawn by the app on borders it already had
    (DESIGN §8.3d), only when there is rain. It stays short of a map: nothing to browse, no past frames, no forecast drawn as if it were seen.
+   **The past frames, decided the same day and not made yet** (the committente): the last hour, on that page, when it is asked for.
 
 6. **Monetization.** Free with no ads is assumed. If that ever changes, the honest form is a paid
    version, never an ad slot or a subscription wall in front of data that is free upstream.

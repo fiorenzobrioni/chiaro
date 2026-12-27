@@ -602,10 +602,11 @@ internal fun ContentState(
 
     // The National Weather Service's (27 dic 2026), hoisted for the same reason.
     var usAlertSheetOpen by rememberSaveable { mutableStateOf(false) }
-    if (usAlertSheetOpen && content.usAlerts.isNotEmpty()) {
+    if (usAlertSheetOpen && content.drawsUsAlerts) {
         UsAlertSheet(
             place = content.city.name,
             alerts = content.usAlerts,
+            unread = content.usUnread,
             checkedAt = content.usCheckedAt,
             now = content.now.atZone(content.zone).toInstant(),
             zone = content.zone,
@@ -731,7 +732,7 @@ internal fun ContentState(
         // pushed down by nothing. With a chip, a banner or the guide card in between, it
         // keeps a section's air to stand apart from them.
         val opensThePaper = content.error == null && !content.isStale &&
-            content.warnings == null && content.awareness == null && content.usAlerts.isEmpty() && guideCardVisible != true
+            content.warnings == null && content.awareness == null && !content.drawsUsAlerts && guideCardVisible != true
         val firstTitleTop = if (opensThePaper) ItemGap else SectionGap
         val restOfDay: @Composable () -> Unit = {
             RestOfDay(content, timeFmt, units, onOpenRainbow = { rainbowItem = it }) { item, job ->
@@ -861,7 +862,7 @@ internal fun ContentState(
                 }
             }
             // The National Weather Service's alerts, in the same place: a place has one of the two.
-            if (content.usAlerts.isNotEmpty()) {
+            if (content.drawsUsAlerts) {
                 item {
                     Box(paper) {
                         UsAlertBanner(

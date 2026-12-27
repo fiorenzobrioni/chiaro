@@ -8,7 +8,6 @@ import com.callbackdev.chiaro.domain.warnings.UsHazard
 import java.io.IOException
 import java.time.Instant
 import java.time.OffsetDateTime
-import java.time.ZoneOffset
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,18 +34,19 @@ class UsAlertSource(
     private val baseUrl: String = BASE_URL
 ) {
 
-    /** The alerts at [point], rounded to about a kilometre as everything the app asks is. */
-    suspend fun at(point: Coordinates, now: Instant): UsAlertReading? = withContext(Dispatchers.IO) {
+    /** The alerts at [point], rounded to about a kilometre as everything the app asks is; [held] are
+     * the ones the last look read there, whose keys an update keeps. */
+    suspend fun at(point: Coordinates, now: Instant, held: List<UsAlert> = emptyList()): UsAlertReading? = withContext(Dispatchers.IO) {
         val url = "$baseUrl/alerts/active?point=" + String.format(Locale.ROOT, "%.2f,%.2f", point.lat, point.lon)
         try {
             client.newCall(Request.Builder().url(url).header("Accept", "application/geo+json").build()).execute()
-                .use { response -> if (response.isSuccessful) read(response.body.string(), now) else null }
+                .use { response -> if (response.isSuccessful) read(response.body.string(), now, held) else null }
         } catch (_: IOException) {
             null
         }
     }
 
-    internal fun read(body: String, now: Instant): UsAlertReading? {
+    internal fun read(body: String, now: Instant, held: List<UsAlert> = emptyList()): UsAlertReading? {
         val features = runCatching { Json.parseToJsonElement(body).jsonObject["features"] as? JsonArray }.getOrNull()
             ?: return null
         var unread = false
@@ -62,25 +62,28 @@ class UsAlertSource(
             val hazard = UsHazard.of(event)
             // The channel carries more than the weather (a missing child, a telephone outage).
             if (hazard == UsHazard.OTHER && fields.text("category") != "Met") return@mapNotNull null
-            val sent = fields.instant("sent")
+            val vtec = ((fields["parameters"] as? JsonObject)?.get("VTEC") as? JsonArray)
+                ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+            if (UsAlertEngine.isClosed(vtec)) return@mapNotNull null
+            // With the office's own clock: the day of an evening in New York is not tomorrow's.
+            val written = fields.time("sent")
+            val sent = written?.toInstant()
             val onset = fields.instant("onset") ?: fields.instant("effective") ?: sent
             val expires = fields.instant("expires")
             val id = fields.text("id")
-            if (sent == null || onset == null || expires == null || id == null) {
+            if (written == null || sent == null || onset == null || expires == null || id == null) {
                 unread = true
                 return@mapNotNull null
             }
-            val vtec = ((fields["parameters"] as? JsonObject)?.get("VTEC") as? JsonArray)
-                ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
-            val day = onset.atZone(ZoneOffset.UTC)
-            val numbered = UsAlertEngine.keyOf(vtec, day.year)
+            val numbered = UsAlertEngine.keyOf(vtec, written.year, held.map { it.key })
             (numbered ?: id) to UsAlert(
-                key = numbered ?: "${fields.text("senderName")}/$event/${day.toLocalDate()}",
+                key = numbered ?: "${fields.text("senderName")}/$event/${written.toLocalDate()}",
                 event = event,
                 kind = UsAlertEngine.kindOf(event),
                 hazard = hazard,
                 onset = onset,
-                ends = fields.instant("ends"),
+                // No end and no open one either: a statement, over when its text is.
+                ends = fields.instant("ends") ?: expires.takeUnless { UsAlertEngine.isOpenEnded(vtec) },
                 expires = expires,
                 sent = sent,
                 office = fields.text("senderName"),
@@ -96,8 +99,10 @@ class UsAlertSource(
     private fun JsonObject.text(name: String): String? =
         (this[name] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
 
-    private fun JsonObject.instant(name: String): Instant? =
-        text(name)?.let { runCatching { OffsetDateTime.parse(it).toInstant() }.getOrNull() }
+    private fun JsonObject.time(name: String): OffsetDateTime? =
+        text(name)?.let { runCatching { OffsetDateTime.parse(it) }.getOrNull() }
+
+    private fun JsonObject.instant(name: String): Instant? = time(name)?.toInstant()
 
     companion object {
         const val BASE_URL = "https://api.weather.gov"

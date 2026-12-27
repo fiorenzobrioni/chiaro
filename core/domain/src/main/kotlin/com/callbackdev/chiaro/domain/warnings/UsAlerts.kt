@@ -62,9 +62,10 @@ enum class UsHazard(private vararg val words: String) {
 data class UsAlert(
     /**
      * The same event across its updates: the office, the phenomenon, the class and its number from
-     * the VTEC line, with the year. Every update has a new CAP identifier, and three a day would
-     * have rung three times. Where there is no VTEC (a special statement, an air quality alert):
-     * the office, the name and the day, so that kind rings once a day at most.
+     * the VTEC line, with the year it was first read in ([UsAlertEngine.keyOf]). Every update has a
+     * new CAP identifier, and three a day would have rung three times. Where there is no VTEC (a
+     * special statement, an air quality alert): the office, the name and the office's day, so that
+     * kind rings once a day at most.
      */
     val key: String,
     /** The service's name for it, «High Wind Watch». */
@@ -72,7 +73,8 @@ data class UsAlert(
     val kind: UsAlertClass,
     val hazard: UsHazard,
     val onset: Instant,
-    /** Null is «until further notice»: a river in flood has no hour. */
+    /** Null is «until further notice», which only the service can say: a river in flood has no hour
+     * ([UsAlertEngine.isOpenEnded]). A statement that names no end ends with its text. */
     val ends: Instant?,
     /** When this text is replaced or lapses, which is not when the event ends. */
     val expires: Instant,
@@ -132,7 +134,7 @@ object UsAlertEngine {
      * Craft Advisory». «Storm Warning» is the sea's too; on land it is a winter or a tropical one.
      */
     private val AtSea = setOf(
-        "small craft", "gale", "hazardous seas", "heavy freezing spray", "brisk wind", "low water",
+        "small craft", "gale", "hazardous seas", "freezing spray", "brisk wind", "low water",
         "marine weather", "special marine"
     )
 
@@ -159,11 +161,31 @@ object UsAlertEngine {
      * «/O.EXT.KCAR.FA.A.0005.261228T1800Z-…/» → «KCAR.FA.A.0005.2026», of the first line that is
      * not the closing of another event: a watch that becomes a warning carries both, the watch's
      * with «UPG». Null without one.
+     *
+     * The numbers start again every January and the line does not say of which year it is, so
+     * [year] is the one of the text; but an event that goes on into the new year keeps its number
+     * and is the one already [held], or every river in flood would ring again on 1 January. Only a
+     * new event («NEW») never takes a held one's year.
      */
-    fun keyOf(vtec: List<String>, year: Int): String? = vtec
-        .map { it.trim('/').split('.') }
-        .firstOrNull { it.size >= 6 && it[1] !in Closing }
-        ?.let { (it.subList(2, 6) + year).joinToString(".") }
+    fun keyOf(vtec: List<String>, year: Int, held: Collection<String> = emptyList()): String? {
+        val event = inForce(vtec) ?: return null
+        val number = event.subList(2, 6).joinToString(".")
+        return held.firstOrNull { event[1] != "NEW" && it.startsWith("$number.") } ?: "$number.$year"
+    }
+
+    /**
+     * Whether [vtec] only closes events: a cancellation. The service leaves one among the alerts in
+     * force for hours, under the event's own name and end, and not always as a «Cancel» message (27 dic
+     * 2026: a High Surf Advisory «has been cancelled», an «Alert» still served after an hour and a half).
+     */
+    fun isClosed(vtec: List<String>): Boolean = events(vtec).isNotEmpty() && inForce(vtec) == null
+
+    /** Whether the event has no end the service can say, which it writes as an hour of zeros. */
+    fun isOpenEnded(vtec: List<String>): Boolean = inForce(vtec)?.getOrNull(6)?.endsWith("-000000T0000Z") == true
+
+    private fun events(vtec: List<String>): List<List<String>> = vtec.map { it.trim('/').split('.') }.filter { it.size >= 6 }
+
+    private fun inForce(vtec: List<String>): List<String>? = events(vtec).firstOrNull { it[1] !in Closing }
 
     private val Closing = setOf("UPG", "CAN", "EXP")
 

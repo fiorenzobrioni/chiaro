@@ -11,6 +11,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -22,6 +23,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 
 /**
  * The last image of the Protezione Civile's radar at a place (27 dic 2026): the platform's public API
@@ -123,7 +125,7 @@ class RadarSource(
         }
     }
 
-    private fun look(lat: Double, lon: Double, withArea: Boolean, rainExpected: Boolean): RadarLook? = try {
+    private suspend fun look(lat: Double, lon: Double, withArea: Boolean, rainExpected: Boolean): RadarLook? = try {
         read(lat, lon, withArea, rainExpected)
     } catch (_: IOException) {
         null
@@ -133,7 +135,7 @@ class RadarSource(
         null
     }
 
-    private fun read(lat: Double, lon: Double, withArea: Boolean, rainExpected: Boolean): RadarLook? {
+    private suspend fun read(lat: Double, lon: Double, withArea: Boolean, rainExpected: Boolean): RadarLook? {
         val reach = if (withArea) NEAR_REACH else RadarImage.REACH
         val stamp = lastImage() ?: return null
         val url = urlOf(stamp) ?: return null
@@ -153,7 +155,7 @@ class RadarSource(
     }
 
     /** The whole image when it is worth its bytes: the rows above and below the ones already in hand. */
-    private fun area(
+    private suspend fun area(
         image: RadarImage, url: String, near: ByteArray, nearRows: IntRange, row: Int, column: Int, lat: Double, lon: Double,
         at: Instant, rainExpected: Boolean
     ): RadarArea? {
@@ -165,12 +167,12 @@ class RadarSource(
         return image.area(above + near + below, row, column, AREA_REACH, lat, lon, at)
     }
 
-    private fun lastImage(): Long? = text(api("findLastProductByType?type=$PRODUCT").build())?.let {
+    private suspend fun lastImage(): Long? = text(api("findLastProductByType?type=$PRODUCT").build())?.let {
         Json.parseToJsonElement(it).jsonObject.getValue("lastProducts").jsonArray
             .firstOrNull()?.jsonObject?.getValue("time")?.jsonPrimitive?.long
     }
 
-    private fun urlOf(stamp: Long): String? = text(
+    private suspend fun urlOf(stamp: Long): String? = text(
         api("downloadProduct")
             .post("""{"productType":"$PRODUCT","productDate":$stamp}""".toRequestBody("application/json".toMediaType()))
             .build()
@@ -179,18 +181,33 @@ class RadarSource(
     /** The documentation asks for the platform's own `origin` in every request. */
     private fun api(path: String) = Request.Builder().url("$baseUrl/$path").header("Origin", ORIGIN)
 
-    private fun text(request: Request): String? =
-        client.newCall(request).execute().use { if (it.isSuccessful) it.body.string() else null }
+    private suspend fun text(request: Request): String? = ask(request) { if (it.isSuccessful) it.body.string() else null }
 
     /** Only a partial answer is read: a server that ignored the range would send the whole image. */
-    private fun bytes(url: String, range: String): ByteArray? =
-        client.newCall(Request.Builder().url(url).header("Range", "bytes=$range").build()).execute()
-            .use { if (it.code == 206) it.body.bytes() else null }
+    private suspend fun bytes(url: String, range: String): ByteArray? =
+        ask(Request.Builder().url(url).header("Range", "bytes=$range").build()) { if (it.code == 206) it.body.bytes() else null }
+
+    /**
+     * One request, dropped the moment who asked stops waiting. A blocking call hears no cancellation: on a network
+     * that stalls the cards' alarm, which has five seconds, waited for the client's thirty at every request.
+     */
+    private suspend fun <T> ask(request: Request, read: (Response) -> T): T = suspendCancellableCoroutine { waiting ->
+        val call = client.newCall(request)
+        waiting.invokeOnCancellation { call.cancel() }
+        waiting.resumeWith(runCatching { call.execute().use(read) })
+    }
 
     companion object {
         const val BASE_URL = "https://radar-api.protezionecivile.it"
         private const val ORIGIN = "https://radar.protezionecivile.it"
         private const val PRODUCT = "SRI"
+
+        /**
+         * The platform's own page, where the radar's page sends whoever wants the whole of Italy (27 dic 2026). By itself it
+         * opens on the reflectivity, in dBZ; this opens it on the rain the app reads, so that the two say one thing. With no
+         * place in it: the page starts on the whole country, and the reader's place stays on the phone.
+         */
+        const val SITE_URL = "$ORIGIN/?productType=$PRODUCT"
 
         /** The images' own pace. */
         val PACE: Duration = Duration.ofMinutes(5)

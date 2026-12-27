@@ -31,6 +31,8 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,12 +40,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
@@ -77,10 +82,14 @@ import com.callbackdev.chiaro.ui.sky.nightDate
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
+import com.callbackdev.chiaro.ui.today.RadarLand
+import com.callbackdev.chiaro.ui.today.RadarPage
 import com.callbackdev.chiaro.ui.today.TodayPage
+import com.callbackdev.chiaro.ui.today.radarTitleRes
 import java.io.File
 import java.time.Clock
 import java.time.Instant
+import java.time.format.DateTimeFormatter
 import java.util.TimeZone
 import org.junit.After
 import org.junit.Assume.assumeTrue
@@ -240,6 +249,38 @@ class ReadmeScreenshots {
         val cut = (chipTop - with(compose.density) { 2.dp.toPx() }).toInt()
         val whole = renderWindow()
         saveBitmap("today-night", Bitmap.createBitmap(whole, 0, 0, whole.width, cut))
+    }
+
+    /**
+     * The radar's page (27 dic 2026), as the card of «Rain nearby» opens it: the rain around the city it was recorded
+     * in ([RainScene]), at the distance the page chooses by itself. The sheet's content on the sheet's own ground, cut
+     * where it ends: a sheet is a window of its own, which [renderWindow] does not draw.
+     */
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Test
+    fun todayRadar() {
+        val scene = RainScene
+        val state = scene.today(app)
+        val view = checkNotNull(state.radarView) { "no rain to show in the rain scene" }
+        show(at = scene.now) {
+            Surface(color = BottomSheetDefaults.ContainerColor, modifier = Modifier.fillMaxSize()) {
+                Box(Modifier.padding(top = 16.dp)) {
+                    Box(Modifier.testTag("radar")) {
+                        RadarPage(
+                            view, stringResource(radarTitleRes(state.report.current.tempC)), state.report.current.condition.wmoCode,
+                            state.zone, DateTimeFormatter.ofPattern("HH:mm")
+                        )
+                    }
+                }
+            }
+        }
+        // The map's picture is made off the main thread.
+        compose.waitUntil(20_000) { RadarLand.held != null }
+        Thread.sleep(1_500)
+        compose.waitForIdle()
+        val end = compose.onNodeWithTag("radar").fetchSemanticsNode().boundsInRoot.bottom.toInt()
+        val whole = renderWindow()
+        saveBitmap("today-radar", Bitmap.createBitmap(whole, 0, 0, whole.width, minOf(end, whole.height)))
     }
 
     @Composable

@@ -46,9 +46,11 @@ class UsAlertEngineTest {
 
     @Test
     fun `what is for who is at sea stays there`() {
-        listOf("Small Craft Advisory", "Gale Warning", "Storm Warning", "Hurricane Force Wind Watch", "Special Marine Warning")
+        listOf("Small Craft Advisory", "Gale Warning", "Storm Warning", "Hurricane Force Wind Watch", "Special Marine Warning",
+            "Freezing Spray Advisory", "Heavy Freezing Spray Warning")
             .forEach { assertTrue(it, UsAlertEngine.isMarine(it)) }
-        listOf("Winter Storm Warning", "Tropical Storm Warning", "Hurricane Warning", "Storm Surge Warning", "Lake Wind Advisory")
+        listOf("Winter Storm Warning", "Tropical Storm Warning", "Hurricane Warning", "Storm Surge Warning", "Lake Wind Advisory",
+            "Freezing Fog Advisory")
             .forEach { assertFalse(it, UsAlertEngine.isMarine(it)) }
     }
 
@@ -62,6 +64,34 @@ class UsAlertEngineTest {
             UsAlertEngine.keyOf(listOf(watch.single().replace("NEW", "UPG"), "/O.NEW.KSTO.HW.W.0003.261229T2100Z-261231T0300Z/"), 2026)
         )
         assertNull(UsAlertEngine.keyOf(emptyList(), 2026))
+    }
+
+    @Test
+    fun `a flood that goes on into January is still last year's, a new event is not`() {
+        val held = listOf("KAKQ.FL.W.0008.2026", "KAKQ.FL.W.0009.2026")
+        fun line(action: String) = listOf("/O.$action.KAKQ.FL.W.0009.000000T0000Z-000000T0000Z/")
+        assertEquals("KAKQ.FL.W.0009.2026", UsAlertEngine.keyOf(line("CON"), 2027, held))
+        assertEquals("KAKQ.FL.W.0009.2026", UsAlertEngine.keyOf(line("EXT"), 2027, held))
+        assertEquals("KAKQ.FL.W.0009.2027", UsAlertEngine.keyOf(line("NEW"), 2027, held))
+        assertEquals("KAKQ.FL.W.0009.2027", UsAlertEngine.keyOf(line("CON"), 2027, held.take(1)))
+    }
+
+    @Test
+    fun `a line that only closes events is a cancellation, one that opens another is not`() {
+        val cancelled = "/O.CAN.KEKA.SU.Y.0010.000000T0000Z-261227T2100Z/"
+        assertTrue(UsAlertEngine.isClosed(listOf(cancelled)))
+        assertTrue(UsAlertEngine.isClosed(listOf(cancelled, cancelled.replace("CAN", "EXP"))))
+        assertFalse(UsAlertEngine.isClosed(listOf(cancelled.replace("CAN", "UPG"), cancelled.replace("CAN", "NEW"))))
+        assertFalse(UsAlertEngine.isClosed(listOf(cancelled.replace("CAN", "CON"))))
+        // No line is no cancellation: a special statement has none.
+        assertFalse(UsAlertEngine.isClosed(emptyList()))
+    }
+
+    @Test
+    fun `only an hour of zeros at the end is until further notice`() {
+        assertTrue(UsAlertEngine.isOpenEnded(listOf("/O.EXT.KJAX.FL.W.0026.261230T0000Z-000000T0000Z/")))
+        assertFalse(UsAlertEngine.isOpenEnded(listOf("/O.CON.KHNX.FG.Y.0064.000000T0000Z-261227T1800Z/")))
+        assertFalse(UsAlertEngine.isOpenEnded(emptyList()))
     }
 
     @Test

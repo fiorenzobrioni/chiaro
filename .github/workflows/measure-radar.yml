@@ -2,19 +2,14 @@
 #
 # Runs tools/measure_radar.py on a runner, whose address has its own share of Open-Meteo's
 # free calls (~320), and commits one light file to the branch that asked
-# for it, under tools/measurements/. By a push that touches the script or this file, or by hand.
+# for it, under tools/measurements/. Started by hand.
 # The radar images come from a public archive on ECMWF's object store, two an hour, and are not
 # kept: only the numbers around each airport are. It never builds or ships anything.
 name: Measure radar
 
 on:
-  push:
-    # Branches only, like Measure frost: a tag's commit cannot be pushed back.
-    branches:
-      - "**"
-    paths:
-      - tools/measure_radar.py
-      - .github/workflows/measure-radar.yml
+  # By hand only: it starts from nothing at every run, so the merge of the branch that wrote it measured everything
+  # again on `main` (27 Dec 2026), thousands of images and hundreds of calls for the file already there.
   workflow_dispatch:
 
 permissions:

@@ -9,6 +9,7 @@ import com.callbackdev.chiaro.data.warnings.UsAlertStore
 import com.callbackdev.chiaro.domain.Alert
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.Coordinates
+import com.callbackdev.chiaro.domain.model.GpsCityId
 import com.callbackdev.chiaro.domain.model.WeatherReport
 import com.callbackdev.chiaro.domain.rules.RuleTrigger
 import com.callbackdev.chiaro.domain.settings.NotificationSettings
@@ -39,6 +40,7 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -88,10 +90,10 @@ class UsAlertsStepTest {
     }
 
     private fun run(
-        active: City = newYork, at: Instant = now, from: WarningLevel = WarningLevel.YELLOW, on: Boolean = true
+        active: City = newYork, followed: List<City> = listOf(milano), at: Instant = now, from: WarningLevel = WarningLevel.YELLOW, on: Boolean = true
     ) = runBlocking {
         UsAlertsStep(context).run(
-            active, listOf(milano),
+            active, followed,
             NotificationSettings(officialWarnings = on, officialWarningsFrom = from), notifiers, now = at
         )
     }
@@ -143,7 +145,8 @@ class UsAlertsStepTest {
         answer = null
         run(at = now.plus(Duration.ofHours(2)))
         assertEquals(now, held().getValue(newYork.cacheKey).checkedAt)
-        assertEquals(0, notifiers.withdrawn)
+        // What it held still stands there: nothing to take away.
+        assertEquals(listOf("High Wind Watch"), notifiers.standing[newYork])
     }
 
     @Test
@@ -162,12 +165,54 @@ class UsAlertsStepTest {
         run()
         answer = """{"features":[]}"""
         run(at = now.plus(Duration.ofHours(1)))
-        assertEquals(1, notifiers.withdrawn)
+        assertEquals(emptyList<String>(), notifiers.standing[newYork])
+    }
+
+    @Test
+    fun `one alert withdrawn of two - nothing new to say, and what is left is handed on`() {
+        val fog = WIND.replace("High Wind Watch", "Dense Fog Advisory").replace("HW.A.0001", "FG.Y.0002").replace("urn:1", "urn:2")
+        answer = WIND.removeSuffix("]}") + "," + fog.removePrefix("""{"features":[""")
+        run()
+        // Just told: the shade may not have it yet, and is left alone.
+        assertNull(notifiers.standing.getValue(newYork))
+        answer = fog
+        run(at = now.plus(Duration.ofHours(1)))
+        assertEquals(1, notifiers.said.size)
+        assertEquals(listOf("Dense Fog Advisory"), notifiers.standing[newYork])
+    }
+
+    @Test
+    fun `a place that is not the active one any more is still looked after, a removed one is let go`() {
+        run()
+        answer = """{"features":[]}"""
+        run(active = milano, followed = listOf(newYork), at = now.plus(Duration.ofHours(1)))
+        assertEquals(mapOf(newYork to emptyList<String>()), notifiers.standing)
+        run(active = milano, at = now.plus(Duration.ofHours(2)))
+        assertTrue(notifiers.standing.isEmpty())
+        assertEquals(1, notifiers.said.size)
+    }
+
+    @Test
+    fun `an answer not read whole takes nothing away`() {
+        run()
+        answer = """{"features":[{"properties":{"event":"Tornado Warning","status":"Actual","category":"Met"}}]}"""
+        run(at = now.plus(Duration.ofHours(1)))
+        assertTrue(held().getValue(newYork.cacheKey).unread)
+        assertNull(notifiers.standing.getValue(newYork))
+    }
+
+    @Test
+    fun `the position on a saved place is one look and two notifications to keep`() {
+        val here = newYork.copy(id = GpsCityId)
+        run(active = here, followed = listOf(newYork))
+        assertEquals(1, asked.size)
+        assertEquals(setOf(here, newYork), notifiers.standing.keys)
     }
 
     private class Notifiers : SyncNotifiers {
         val said = mutableListOf<List<String>>()
-        var withdrawn = 0
+        /** What the last run handed on for the shade, place by place; null leaves a place's as it is. */
+        var standing = emptyMap<City, List<String>?>()
         var posts = true
         override fun notificationsEnabled() = true
         override fun notifyAlert(
@@ -186,8 +231,8 @@ class UsAlertsStepTest {
             said += alerts.map { it.event }
             return posts
         }
-        override fun withdrawUsAlerts(city: City) {
-            withdrawn++
+        override fun refreshUsAlerts(places: List<Pair<City, List<UsAlert>?>>, now: Instant) {
+            standing = places.associate { (city, alerts) -> city to alerts?.map { it.event } }
         }
     }
 

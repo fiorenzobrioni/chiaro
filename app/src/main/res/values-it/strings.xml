@@ -261,6 +261,8 @@
     <string name="radar_how_heavy">%1$s, a tratti forte</string>
     <string name="radar_sentence">%1$s · %2$s</string>
     <string name="radar_credit">Radar-DPC, Protezione Civile, CC BY-SA 4.0</string>
+    <!-- Il loro sito, nel browser: l'Italia intera, lo stesso dato (27 dic 2026). -->
+    <string name="radar_site_open">Apri la mappa della Protezione Civile</string>
     <string name="radar_open">Mostra l\'immagine del radar</string>
     <string name="radar_within">Entro %1$d km</string>
     <string name="radar_ring">%d km</string>
@@ -733,9 +735,9 @@
     <string name="guide_today_rain_title">Sta per piovere?</string>
     <string name="guide_today_rain_body">Lo dicono in tre: la frase in cima, le probabilità ora per ora con la loro barra, e nei dettagli quanti millimetri sono previsti oggi e per quante ore.</string>
     <string name="guide_today_radar_title">Sta piovendo adesso?</string>
-    <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con un\'immagine di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi e i widget dicono pioggia, anche quando la previsione non l\'aveva. Nella nostra prova su 24 aeroporti ha avuto ragione sette volte su dieci e ha visto sette piogge su dieci; la pioviggine fine è quella che sente meno. Dove il radar non vede, o non risponde, parla la previsione come prima. In fondo a Oggi trovi l\'ora dell\'immagine, oppure che il radar manca.</string>
+    <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con dati di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi e i widget dicono pioggia, anche quando la previsione non l\'aveva. Nella nostra prova su 24 aeroporti ha avuto ragione sette volte su dieci e ha visto sette piogge su dieci; la pioviggine fine è quella che sente meno. Dove il radar non vede, o non risponde, parla la previsione come prima. In fondo a Oggi trovi l\'ora di quei dati, oppure che il radar manca.</string>
     <string name="guide_today_around_title">Pioggia nei dintorni</string>
-    <string name="guide_today_around_body">Quando il radar vede pioggia entro 25 km, o entro 75 se ne è attesa nelle prossime due ore, Oggi ne mostra una piccola immagine sopra le ore, con la distanza e la direzione. Toccala per vederla intera, entro 25 o 75 km: se è un rovescio o un fronte si capisce a colpo d\'occhio. È la pioggia di pochi minuti fa, non una previsione: quella vicina non sempre arriva.</string>
+    <string name="guide_today_around_body">Quando il radar vede pioggia entro 25 km, o entro 75 se ne è attesa nelle prossime due ore, Oggi ne mostra una piccola immagine sopra le ore, con la distanza e la direzione. Toccala per vederla intera, entro 25 o 75 km: se è un rovescio o un fronte si capisce a colpo d\'occhio. È la pioggia di pochi minuti fa, non una previsione: quella vicina non sempre arriva. In fondo alla pagina si apre, nel browser, la mappa della Protezione Civile: tutta l\'Italia, con le ultime tre ore da rivedere.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>
     <string name="guide_today_nowcast_body">Nel Nord Italia (fino a Firenze e Ancona), in Svizzera, Austria, Germania, Slovenia, Repubblica Ceca e negli Stati Uniti la previsione è calcolata anche ogni quarto d\'ora. Se sta per cadere qualcosa, sopra le ore compare una scheda con una barra per quarto: toccala per leggerli a parole. È un modello, non un radar: l\'inizio e la fine possono spostarsi anche di un\'ora, e a volte non cade niente. Per questo la frase in cima dice «entro un\'ora» e non i minuti.</string>
     <string name="guide_today_fresh_title">Quanto sono freschi i numeri</string>
@@ -1826,6 +1828,9 @@
     <string name="us_alert_open_ended">fino a nuovo avviso</string>
     <string name="us_alert_none">Nessuna allerta in vigore</string>
     <string name="us_alert_unread">Allerte non leggibili</string>
+    <string name="us_alert_unread_some">Altre allerte non sono leggibili</string>
+    <string name="us_alert_sheet_unread_all">C\'è almeno un\'allerta per questo luogo che non è stato possibile leggere. Si trova su weather.gov.</string>
+    <string name="us_alert_sheet_unread_some">C\'è almeno un\'altra allerta per questo luogo che non è stato possibile leggere. Si trova su weather.gov.</string>
     <string name="us_alert_stale">Allerte non aggiornate</string>
     <string name="us_alert_sheet_title">Allerte per %1$s</string>
     <string name="us_alert_meaning">«Allerta» (warning) chiede di agire subito, «preallerta» (watch) di tenersi pronti, «attenzione» (advisory) di essere prudenti.</string>
@@ -1989,7 +1994,7 @@
          spezzati lì, dove la riga non ci sta. -->
     <string name="today_updated_at">Aggiornato alle %1$s</string>
     <string name="today_data_source">dati Open-Meteo</string>
-    <string name="today_radar_source">Radar della Protezione Civile, immagine delle %1$s</string>
+    <string name="today_radar_source">Radar della Protezione Civile, dati delle %1$s</string>
     <string name="today_radar_unavailable">Radar della Protezione Civile non disponibile</string>
     <string name="today_radar_blind">Radar della Protezione Civile, luogo non coperto</string>
     <string name="today_radar_paused">Radar in pausa per il risparmio energetico</string>

@@ -24,7 +24,6 @@ import com.callbackdev.chiaro.domain.WeatherFreshness
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.isUnnamed
 import com.callbackdev.chiaro.domain.settings.UnitSettings
-import com.callbackdev.chiaro.domain.RadarAbsence
 import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.warnings.UsAlertEngine
@@ -107,6 +106,8 @@ class TodayViewModel(
     private val usReadings: kotlinx.coroutines.flow.Flow<Map<String, UsAlertReading>>? = null,
     /** The radar's last image at a place, where there is one (27 dic 2026); it keeps its own pace. */
     private val radarAt: (suspend (city: City, now: java.time.Instant, rainExpected: Boolean) -> RadarLook?)? = null,
+    /** The last look anybody had at a place, with nothing asked: what the cards on the home screen read. */
+    private val radarLast: (suspend (city: City) -> RadarLook?)? = null,
     private val clock: Clock = Clock.systemUTC(),
     private val powerSave: PowerSaveState = PowerSaveState.Off,
     /** The reader's rules, for the rows of the day they hold on (15 ott 2026). */
@@ -390,7 +391,9 @@ class TodayViewModel(
                         )
                         if (built is TodayUiState.Content) {
                             speaksOfRain = built.speaksOfRain
-                            built.copy(elsewhereKm = elsewhereKm, usCheckedAt = usReading?.checkedAt)
+                            built.copy(
+                                elsewhereKm = elsewhereKm, usCheckedAt = usReading?.checkedAt, usUnread = usReading?.unread == true
+                            )
                         } else built
                     }
                 )
@@ -493,11 +496,13 @@ class TodayViewModel(
                 val ask = radarAt ?: return
                 if (!RadarNow.covers(city) || looking?.isActive == true) return
                 val saving = !userAsked && powerSave.isOn()
-                // An image still good is kept under battery saver; without one the page says why.
-                if (saving && radar != null && RadarNow.absence(radar, clock.instant()) != RadarAbsence.UNAVAILABLE) return
                 looking = launch {
-                    val seen = if (saving) RadarLook.Paused
-                    else runCatching { ask(city, clock.instant(), speaksOfRain) }.getOrDefault(RadarLook.NoAnswer)
+                    // Under battery saver nothing is asked, and an image still good is read: the page's own or the job's,
+                    // which is the one the cards say. Without one the page says why.
+                    val seen = if (saving) {
+                        val last = runCatching { radarLast?.invoke(city) }.getOrNull()
+                        RadarNow.newest(clock.instant(), radar, last) ?: RadarLook.Paused
+                    } else runCatching { ask(city, clock.instant(), speaksOfRain) }.getOrDefault(RadarLook.NoAnswer)
                     if (seen != radar) push { radar = seen }
                 }
             }
@@ -649,6 +654,7 @@ class TodayViewModel(
                     awareness = ServiceLocator.awarenessReader(app),
                     usReadings = ServiceLocator.usAlertStore(app).readings,
                     radarAt = { city, now, rainExpected -> RadarRefresh.look(app, city, now, rainExpected) },
+                    radarLast = { city -> ServiceLocator.radarSource(app).last(city) },
                     powerSave = PowerSaveState.of(app),
                     ruleStore = ServiceLocator.ruleStore(app),
                     gpsRefix = ServiceLocator.gpsRefix(app)

@@ -19,6 +19,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -101,7 +102,48 @@ class UsAlertTextTest {
         val lines = extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString().lines()
         assertTrue(lines[0], lines[0].startsWith("Allerta: tornado, fino alle"))
         assertEquals(listOf("NWS New York NY", "", "Stay indoors."), lines.drop(2))
-        UsAlertNotifier.withdraw(context, city)
-        assertTrue(shadowOf(manager).allNotifications.isEmpty())
+    }
+
+    private val manager = context.getSystemService(NotificationManager::class.java)
+    private val newYork = City(5128581, "New York", null, null, Coordinates(40.71, -74.0), "America/New_York", countryCode = "US")
+    private fun shade() = shadowOf(manager).allNotifications
+
+    @Test
+    fun `what is in the shade follows the service, without a sound and only for what it said`() {
+        val tornado = alert("Tornado Warning")
+        val wind = alert("Wind Advisory")
+        assertTrue(UsAlertNotifier.notify(context, newYork, listOf(tornado, wind), now))
+        val posted = shade().single()
+        // The same: not written again.
+        UsAlertNotifier.refresh(context, listOf(newYork to listOf(tornado, wind)), now)
+        assertSame(posted, shade().single())
+        // Not read: it stays.
+        UsAlertNotifier.refresh(context, listOf(newYork to null), now)
+        assertSame(posted, shade().single())
+        // The tornado's withdrawn, and a flood nobody has told yet: news is not a rewrite's to say.
+        UsAlertNotifier.refresh(context, listOf(newYork to listOf(wind, alert("Flood Watch"))), now)
+        val left = shade().single()
+        assertEquals("Attenzione: vento · New York", left.extras.getString(Notification.EXTRA_TITLE))
+        assertEquals(posted.`when`, left.`when`)
+        assertTrue(left.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
+        // Its hours move, and it says the new ones.
+        UsAlertNotifier.refresh(context, listOf(newYork to listOf(wind.copy(ends = Instant.parse("2026-12-28T02:00:00Z")))), now)
+        assertTrue(shade().single().extras.getString(Notification.EXTRA_TEXT)!!.contains("21:00"))
+        UsAlertNotifier.refresh(context, listOf(newYork to emptyList()), now)
+        assertTrue(shade().isEmpty())
+    }
+
+    @Test
+    fun `a place no longer followed takes its notification away, one the reader dismissed does not come back`() {
+        val boston = newYork.copy(id = 7, name = "Boston")
+        val wind = alert("Wind Advisory")
+        UsAlertNotifier.notify(context, newYork, listOf(wind), now)
+        UsAlertNotifier.notify(context, boston, listOf(wind), now)
+        UsAlertNotifier.refresh(context, listOf(boston to listOf(wind)), now)
+        assertEquals("Attenzione: vento · Boston", shade().single().extras.getString(Notification.EXTRA_TITLE))
+        UsAlertNotifier.refresh(context, listOf(boston to listOf(wind), newYork to listOf(wind)), now)
+        assertEquals(1, shade().size)
+        UsAlertNotifier.refresh(context, emptyList(), now)
+        assertTrue(shade().isEmpty())
     }
 }

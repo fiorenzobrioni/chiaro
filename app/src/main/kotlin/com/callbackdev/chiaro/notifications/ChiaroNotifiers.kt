@@ -72,5 +72,6 @@ class ChiaroNotifiers(private val context: Context) : SyncNotifiers {
     override fun notifyUsAlerts(city: City, alerts: List<UsAlert>, now: Instant): Boolean =
         UsAlertNotifier.notify(context, city, alerts, now)
 
-    override fun withdrawUsAlerts(city: City) = UsAlertNotifier.withdraw(context, city)
+    override fun refreshUsAlerts(places: List<Pair<City, List<UsAlert>?>>, now: Instant) =
+        UsAlertNotifier.refresh(context, places, now)
 }

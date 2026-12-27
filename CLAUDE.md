@@ -206,7 +206,9 @@ ordinary run rewrites an image. Standing rules (committente, 25 set 2026):
   feed, as on 14-15 Dec 2026, the pictures have no air and no pollen. The recorder says both.
 - **A scene is one more real recording**, for the picture that is of another moment
   (`--scene golden`, the golden hour of the foldable; `app/src/test/resources/readme/<scene>/`,
-  `MilanGoldenHour`). Never a later hour drawn from the morning's recording where the page
+  `MilanGoldenHour`; `--scene rain --place Pisa`, 27 Dec 2026, the radar's page, with the radar's image whole beside the
+  forecast of the same moment, `RainScene`). A scene of the rain is of the city where it rains that day, and the README
+  names it; every other picture stays Milan's. Never a later hour drawn from the morning's recording where the page
   shows: it would carry the recording's age as the app's.
 - The widgets are drawn too (`widgets.png`, `widget-window.png`): Glance composes each
   one into the `RemoteViews` a launcher receives, applied to a real view and drawn through
@@ -355,12 +357,14 @@ says why a value is what it is, not which sister has it too.
   last word (warning red, watch orange, everything else yellow); what is for people at sea is dropped,
   an unknown weather event is shown under the service's own name. It **fails closed**: an entry that
   does not read makes the reading «not readable», and «no alerts» is said only of a whole look under
-  two hours old. An update is the same event (the VTEC's number), so an alert rings once. One look an
+  two hours old. An update is the same event (the VTEC's number, with the year it was first read in: a flood
+  does not ring again on 1 January), so an alert rings once. **A cancelled alert is still served among the ones
+  in force**, and not always as a «Cancel» message: the VTEC's action says it (`UsAlertEngine.isClosed`). One look an
   hour in the shared job and one every ten minutes on a page: a tornado warning can be missed, and
   the sheet, the guide and the README say so. The monthly probe checks the feed (`tools/probe_nws.py`).
 - **The hero's rain is the radar's, in Italy** (27 Dec 2026, the committente; `RadarNow`, `RadarSource`, `docs/STATES.md` §5
   and §11). Whether it rains *now* is read from the Protezione Civile's Radar-DPC (product SRI, public API, CC BY-SA 4.0:
-  whose it is and the image's hour at Today's foot, the license in Settings). The rule is the measured one, 0.5 mm/h within 5 km in an image 25
+  whose it is and its data's hour at Today's foot, never «immagine» there: on a dry day the page has none; the license in Settings). The rule is the measured one, 0.5 mm/h within 5 km in an image 25
   minutes old at most, and changes only with a new measurement. It touches the now, on Today **and on the widgets, which read the same look** (`RadarRefresh` is the one road to it:
   a page and a card that disagree is a defect), and nothing else; it never cancels a
   thunderstorm or a freezing rain, keeps an hour of looks in the cache directory, and is **an addition, never a dependency**: anything missing or unknown is no radar.

@@ -1,0 +1,24 @@
+{
+ "results": [
+  {
+   "id": 3170647,
+   "name": "Pisa",
+   "latitude": 43.70853,
+   "longitude": 10.4036,
+   "elevation": 4.0,
+   "feature_code": "PPLA2",
+   "country_code": "IT",
+   "admin1_id": 3165361,
+   "admin2_id": 3170646,
+   "admin3_id": 6542122,
+   "timezone": "Europe/Rome",
+   "population": 109960,
+   "country_id": 3175395,
+   "country": "Italy",
+   "admin1": "Tuscany",
+   "admin2": "Province of Pisa",
+   "admin3": "Pisa"
+  }
+ ],
+ "generationtime_ms": 0.122193
+}

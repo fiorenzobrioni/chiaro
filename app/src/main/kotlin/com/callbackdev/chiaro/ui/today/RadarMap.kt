@@ -1,6 +1,7 @@
 package com.callbackdev.chiaro.ui.today
 
 import android.content.Context
+import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -32,6 +33,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -68,7 +70,9 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.data.radar.RadarSource
 import com.callbackdev.chiaro.domain.NowcastEngine
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarAround
@@ -124,9 +128,10 @@ data class RadarView(val area: RadarArea, val around: RadarAround) {
 internal fun radarTitleRes(tempC: Double): Int =
     if (tempC <= WeatherStateEngine.RAIN_SNOW_C + SNOW_MARGIN_C) R.string.radar_title_cold else R.string.radar_title
 
-/** «A 12 km, verso ovest», or «Piove qui» under a hero that says so. */
+/** «A 12 km, verso ovest», or «Piove qui» under a hero that says so where the radar sees it too: over a storm that
+ * is the forecast's alone the image has no rain on the place, and its nearest is what the card says. */
 internal fun radarWhere(context: Context, around: RadarAround, heroCode: Int): String =
-    if (WmoCode.isPrecipitation(heroCode)) {
+    if (around.here && WmoCode.isPrecipitation(heroCode)) {
         context.getString(
             with(HeadlineText) {
                 Headline.Falling.of(heroCode).pick(R.string.radar_here_rain, R.string.radar_here_snow, R.string.radar_here_mixed)
@@ -244,7 +249,20 @@ internal fun RadarPage(
             stringResource(R.string.radar_note, LocalDateTime.ofInstant(view.area.at, zone).format(timeFmt)),
             style = MaterialTheme.typography.bodyMedium
         )
-        Text(stringResource(R.string.radar_credit), style = MaterialTheme.typography.bodySmall, color = quiet)
+        // Whose the image is and, under it, the way to theirs: the whole country and the hours before, which this page
+        // leaves to them. Last, as on the sheets of the warnings.
+        Column {
+            Text(stringResource(R.string.radar_credit), style = MaterialTheme.typography.bodySmall, color = quiet)
+            TextButton(
+                onClick = {
+                    // No browser: nothing happens, which beats a crash.
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, RadarSource.SITE_URL.toUri())) }
+                },
+                modifier = Modifier.padding(top = 4.dp)
+            ) {
+                Text(stringResource(R.string.radar_site_open))
+            }
+        }
     }
 }
 

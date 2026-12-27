@@ -28,9 +28,10 @@ What is waiting for the next one is under "Unreleased" in [CHANGELOG.md](./CHANG
 Chiaro answers the question people actually have: is it worth going outside, and when. It
 opens on a computed sky and one sentence ("Umbrella around 17:00, until about 19:00"), with
 the numbers underneath, and every number says what to do with it: UV 8 is "burns in about 15
-minutes, cover up", not an 8. At night the sky is the real one: the stars in front of you
-facing south (north, south of the equator), drawn where they stand, the Milky Way where it
-crosses, as faint as the moon leaves it, and the moon with its true phase and tilt.
+minutes, cover up", not an 8. In Italy the weather radar says whether it is raining right now, and
+shows the rain nearby: how far, on which side. At night the sky is the real one: the stars in
+front of you facing south (north, south of the equator), drawn where they stand, the Milky Way
+where it crosses, as faint as the moon leaves it, and the moon with its true phase and tilt.
 
 Around the forecast: an agenda of the sky (golden hour, dark window, moon, planets, meteor
 peaks) with a verdict on each moment, the whole night sky to explore with a finger, alerts
@@ -51,6 +52,8 @@ it fetched, and says how old that data is.
 </table>
 
 <p align="center"><img src="docs/screenshots/today-night.png" width="384" alt="Today at 19:00 in the dark theme: a night of broken cloud over Milan, the moon a day before full low among the clouds, then 7 degrees, Mostly clear and what the air feels like, tonight's low and tomorrow's high (the day's high and low are behind it by then), the line that says it is estimated from the forecast, the sentence about tomorrow and the daylight ribbon with its dot past sunset"><br><sub><b>At night</b>: the stars that are there, the moon as it looks</sub></p>
+
+<p align="center"><img src="docs/screenshots/today-radar.png" width="300" alt="Rain nearby, the page of the weather radar around Pisa: the line that says it is raining here, scattered and heavy in places, then the image within 25 kilometres, with the rain in three blues, light, moderate and heavy, a heavy shower over Livorno and a smaller one beside the place, the coast, the towns of Viareggio, Lucca, Cascina and Livorno and two rings at 10 and 20 kilometres; under it the two distances, 25 and 75 kilometres, the legend, the hour of the image with the line that says it shows where it is raining and not where it will, the source, Radar-DPC of the Protezione Civile, and the button that opens their map"><br><sub><b>Rain nearby</b>, in Italy: what the radar sees around the place, here a shower the forecast did not have</sub></p>
 
 <p align="center"><img src="docs/screenshots/today-foldable.png" width="520" alt="Today on an open foldable at the golden hour: the tabs on a rail at the left, a clear sky going from violet to orange across the whole page, the sun low and a thin moon beside it, with the temperature, the sky's word and what the air feels like, the day's high and low, its sentence (the next rain on Thursday, ground frost tonight) and the daylight ribbon with its mark just before sunset over the left half, then two panes under it, the next hours and the rest of the day on the left, the week on the right"><br><sub><b>On a foldable or a tablet</b>, at the golden hour: the sky across the page, today on the left, the week on the right</sub></p>
 
@@ -74,9 +77,10 @@ it fetched, and says how old that data is.
 
 <p align="center"><img src="docs/screenshots/notification-summary.png" width="300" alt="The morning summary for Milan opened in the notification shade, on a light and on a dark shade: the day's sentence, the rest of the day's temperature as a curve with its high and low over the ribbon of the day's light, then the temperature now, the UV, the wind, the sunset with the light gained or lost on yesterday, and the air quality, each with what it means"><br><sub><b>The morning summary</b>, opened</sub></p>
 
-Drawn by the app's own screens from real data for Milan (recorded Open-Meteo forecasts and a
-Protezione Civile bulletin), in English (the app also speaks Italian). The day and the hour of
-a recording are chosen for what they show; what the provider answered is never edited. The
+Drawn by the app's own screens from real data for Milan, and for Pisa where the radar needed rain
+(recorded Open-Meteo forecasts, a Protezione Civile bulletin and an image of its radar), in English
+(the app also speaks Italian). The day and the hour of a recording, and the city of the rain, are
+chosen for what they show; what the provider answered is never edited. The
 phone's status bar and the launcher are not in the pictures. The command that redraws them is
 in [Build](#build).
 
@@ -91,7 +95,7 @@ in [Build](#build).
 - 🔭 **Explore the sky**: the night on the whole screen, from the horizon to straight overhead. Drag it, pinch it, change the hour or the night. Tap the moon, a planet or a star to read what it is, where it stands and when it rises and sets. A list says what is worth seeing, the constellations are traced and named, and the sky follows the phone when you point it.
 - 🔔 **Sky reminders**: a bell on any moment, quiet when clouds will hide it.
 - 🚨 **Official warnings**: in Italy, the Protezione Civile bulletin, located by where a place is, offline too. Under it, the Aeronautica Militare's levels for the region (fog, wind, snow, heat, cold), said as what they are: a level for a whole region, not the official alert. In the United States, the National Weather Service's alerts at the place, each with its own hours and its own text. Chiaro looks about once an hour, so a tornado warning can arrive late: keep the phone's emergency alerts on.
-- 📡 **Is it raining now?** In Italy the Protezione Civile's radar answers, with an image about ten minutes old, and the forecast speaks where the radar cannot see. When there is rain nearby, Today shows its image: how far, on which side, a shower or a front.
+- 📡 **Is it raining now?** In Italy the Protezione Civile's radar answers, with data about ten minutes old, and the forecast speaks where the radar cannot see. When there is rain nearby, Today shows the radar's image of it: how far, on which side, a shower or a front, within 25 or 75 km. Its page opens the Protezione Civile's own map, for the whole of Italy. The widgets say the same rain.
 - ⚠️ **Alerts**: four ready-made switches, plus your own rules written as sentences: what to watch (now, the next hours, today or tomorrow, the millimetres that will fall included), the hours they may ring in, where they hold (the place you have open, or one saved place whatever you are looking at), and whether each one is true right now.
 - 📍 **Places**: saved places side by side, search as you type, optional coarse location.
 - 🏠 **Three widgets**: At a glance (the next hours and days as it grows), In words, and The window (the sky of this hour with the moon and the stars where they stand, and the moments you follow under it), each configured on its own: the sky, a plain card or one of seven colours, flat or with a finish (Glow, Glass, Aurora).
@@ -113,7 +117,9 @@ in [Build](#build).
 
 ## The data
 
-[Open-Meteo](https://open-meteo.com/): free, **no API key, no account**.
+The forecast is [Open-Meteo](https://open-meteo.com/)'s. The radar and the official warnings
+are read from the public feeds of who issues them, the Aeronautica Militare's levels through
+MeteoAlarm. All of it is free, **with no API key and no account**.
 
 | What | Source |
 |---|---|
@@ -122,7 +128,7 @@ in [Build](#build).
 | The cloud of every hour, the average of three models *(the one Open-Meteo picks for the place, ECMWF and Met Office)* | Open-Meteo Forecast API |
 | Air quality, pollen *(Europe only)* | Open-Meteo Air Quality API |
 | Place search | Open-Meteo Geocoding API |
-| Rain right now *(Italy only)* | Radar-DPC, Dipartimento della Protezione Civile |
+| Rain right now, and the image of the rain nearby *(Italy only)* | Radar-DPC, Dipartimento della Protezione Civile |
 | Official warnings *(Italy only)* | Dipartimento della Protezione Civile |
 | Official warnings *(United States only)* | National Weather Service |
 | Intensity levels by region *(Italy only)* | Servizio Meteorologico dell'Aeronautica Militare, through MeteoAlarm |
@@ -161,15 +167,16 @@ are in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Roadmap
 
-Nothing is scheduled. Two things are being considered, with no date:
+Next, with no date: **the last hour of the radar in motion**, on the page of the rain nearby, to see
+which way it is going. Two more things are being considered:
 
 - **Official warnings in the rest of Europe**, from MeteoAlarm. In Italy the alert stays the
   Protezione Civile's.
 - **Chiaro's weather for other apps**, through the weather broadcast Gadgetbridge listens to,
   off by default ([#72](https://github.com/fiorenzobrioni/chiaro/issues/72)).
 
-Out of scope on purpose: radar and satellite maps to browse, tides, aurora, Wear OS, a second
-provider. The plan, with every decision and its reason, is in [PLANNING.md](./PLANNING.md) (the closed periods in [docs/planning](./docs/planning/README.md)).
+Out of scope on purpose: radar and satellite maps to browse (the radar's image is the rain around
+your place, not a map of the country), tides, aurora, Wear OS, a second forecast provider. The plan, with every decision and its reason, is in [PLANNING.md](./PLANNING.md) (the closed periods in [docs/planning](./docs/planning/README.md)).
 
 ## Build
 
@@ -198,7 +205,7 @@ README screenshots:
 
 - **Kotlin** 2.4, **Jetpack Compose** with Material 3, Gradle 9.8 and AGP 9.5, minSdk **33**
   (Android 13), compile SDK **37.2**, target SDK **37**
-- **Retrofit**, **OkHttp** and **kotlinx.serialization** (Open-Meteo), **Room** (the update
+- **Retrofit**, **OkHttp** and **kotlinx.serialization** (Open-Meteo, the radar, the warnings), **Room** (the update
   history), **DataStore** (settings, places, rules), **WorkManager** (the one periodic job),
   **Glance** (the widgets)
 - **Coroutines** and **Flow**, a hand-rolled `ServiceLocator` instead of a DI framework,
@@ -209,7 +216,8 @@ README screenshots:
   contrast) are tests too
 
 ```text
-Compose UI → ViewModel → :core:data (repository, stores) → Open-Meteo, Room, DataStore
+Compose UI → ViewModel → :core:data (repository, stores) → Open-Meteo, the radar and
+                      │                                    the warnings, Room, DataStore
                       ↘ :core:domain (pure engines: states, alerts, rules, astronomy)
 ```
 
@@ -224,7 +232,7 @@ chiaro/
 │       └── ui/             # theme, components, shell and one package per screen
 ├── core/
 │   ├── domain/             # pure Kotlin: states, alerts, rules, astronomy, the weather model
-│   ├── data/               # Open-Meteo client, mapper, Room, DataStore
+│   ├── data/               # Open-Meteo client, mapper, radar, official warnings, Room, DataStore
 │   └── sync/               # the one periodic job
 ├── docs/                   # STATES.md, the closed periods of the plan, the README screenshots
 ├── tools/                  # icon drawing, palette generators, the provider's probes, the

@@ -54,6 +54,13 @@ il suo «Aggiornato 6 ore fa»: si registra quel momento, in una cartella dentro
 principale, e solo l'immagine che ne ha bisogno la legge.
 
     python3 tools/record_readme_data.py --scene golden
+
+**La scena della pioggia** (committente, 27 dic 2026) e' della citta' in cui piove quel giorno, non per
+forza Milano: `--place`, e il README dice quale. Con la previsione registra `radar.tif`, l'ultima
+immagine del radar della Protezione Civile intera, com'e' servita (CC BY-SA 4.0): l'app ne legge solo le
+righe che le servono, e il test gliele da' allo stesso modo.
+
+    python3 tools/record_readme_data.py --scene rain --place Pisa
 """
 
 import argparse
@@ -74,7 +81,13 @@ APIS = ROOT / "core/data/src/main/kotlin/com/callbackdev/chiaro/data/remote/Open
 OUT = ROOT / "app/src/test/resources/readme"
 
 PLACE = "Milan"
+#: La scena che porta con se' l'immagine del radar.
+RAIN = "rain"
 LANGUAGE = "en"
+
+RADAR = "https://radar-api.protezionecivile.it"
+#: La piattaforma chiede la sua stessa origine in ogni richiesta (`RadarSource`).
+RADAR_ORIGIN = "https://radar.protezionecivile.it"
 
 DPC_LATEST = (
     "https://raw.githubusercontent.com/pcm-dpc/"
@@ -125,6 +138,20 @@ def get(url: str, params: dict | None = None, attempts: int = 3) -> bytes:
     raise AssertionError("unreachable")
 
 
+def radar() -> tuple[bytes, datetime]:
+    """L'ultima immagine del radar (prodotto SRI) e di quando e', per la stessa strada dell'app."""
+    def ask(path: str, body: dict | None = None) -> dict:
+        request = urllib.request.Request(
+            f"{RADAR}/{path}", data=json.dumps(body).encode() if body else None,
+            headers={"Origin": RADAR_ORIGIN, "Content-Type": "application/json", "User-Agent": "chiaro-readme-recorder"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read())
+
+    stamp = ask("findLastProductByType?type=SRI")["lastProducts"][0]["time"]
+    url = ask("downloadProduct", {"productType": "SRI", "productDate": stamp})["url"]
+    return get(url), datetime.fromtimestamp(stamp / 1000, timezone.utc)
+
+
 def pretty(raw: bytes) -> str:
     return json.dumps(json.loads(raw), ensure_ascii=False, indent=1) + "\n"
 
@@ -135,11 +162,14 @@ def main() -> int:
         "--scene",
         metavar="NOME",
         help="registra una scena (una cartella dentro quella principale) invece della "
-        "registrazione principale: golden, l'ora dorata del pieghevole",
+        "registrazione principale: golden, l'ora dorata del pieghevole; rain, la pioggia col radar",
     )
+    parser.add_argument("--place", metavar="CITTA'", default=PLACE, help="la citta' di una scena, in inglese; senza, Milano")
     args = parser.parse_args()
     if args.scene is not None and not re.fullmatch(r"[a-z][a-z0-9-]*", args.scene):
         sys.exit("the scene's name is a folder's: lowercase letters, digits and dashes")
+    if args.scene is None and args.place != PLACE:
+        sys.exit("the main recording is Milan's, and some thirty tests read it: --place is a scene's")
     out = OUT / args.scene if args.scene else OUT
 
     source = APIS.read_text(encoding="utf-8")
@@ -165,7 +195,7 @@ def main() -> int:
 
     geocoding = get(
         "https://geocoding-api.open-meteo.com/v1/search",
-        {"name": PLACE, "language": LANGUAGE, "count": 1, "format": "json"},
+        {"name": args.place, "language": LANGUAGE, "count": 1, "format": "json"},
     )
     place = json.loads(geocoding)["results"][0]
     lat, lon = place["latitude"], place["longitude"]
@@ -202,6 +232,8 @@ def main() -> int:
         },
     )
 
+    image, image_at = radar() if args.scene == RAIN else (None, None)
+
     with zipfile.ZipFile(io.BytesIO(get(DPC_LATEST))) as archive:
         caps = [n for n in archive.namelist() if re.fullmatch(r"(.*/)?Cap_\d{8}_\d{4}\.xml", n)]
         if not caps:
@@ -214,12 +246,16 @@ def main() -> int:
     (out / "air-quality.json").write_text(pretty(air), encoding="utf-8")
     (out / "witnesses.json").write_text(pretty(witnesses), encoding="utf-8")
     (out / "bulletin.xml").write_bytes(bulletin)
+    if image is not None:
+        (out / "radar.tif").write_bytes(image)
+    moment = {} if image_at is None else {"radarAt": image_at.isoformat().replace("+00:00", "Z")}
     (out / "recording.json").write_text(
         json.dumps(
             {
                 "fetchedAt": fetched_at.isoformat().replace("+00:00", "Z"),
                 "place": place["name"],
                 "bulletin": Path(caps[0]).name,
+                **moment,
             },
             indent=1,
         )

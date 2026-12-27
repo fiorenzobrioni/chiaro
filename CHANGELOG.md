@@ -87,12 +87,12 @@ sections are a normal size and live here alone.
 
 ### New
 
-- **Is it raining now? In Italy the radar answers.** The top of Today reads the Protezione Civile's radar, an image about
+- **Is it raining now? In Italy the radar answers.** The top of Today reads the Protezione Civile's radar, data about
   ten minutes old: a rain the forecast missed is said, and one that is not there is not. On 24 airports it saw 72% of the
   rains against 55% before. The widgets say the same. Where the radar cannot see or does not answer, the forecast speaks as it did, and
   the foot of the page says so.
 - **Rain nearby, seen by the radar.** When it rains within 25 km of a place in Italy, or within 75 with rain expected in the next two hours, Today shows the radar's image with how
-  far it is and on which side. A tap opens it whole, within 25 or 75 km, with borders and towns.
+  far it is and on which side. A tap opens it whole, within 25 or 75 km, with borders and towns. At its foot, the way to the Protezione Civile's own map, for the whole of Italy.
 - **Official warnings in the United States.** For a place there Chiaro shows the National Weather Service's
   alerts, on Today, on Alerts, in the day's sentence and as a notification: advisory, watch or warning, each
   with its own hours and the service's own text. It looks about once an hour, so keep the phone's emergency

@@ -156,7 +156,11 @@ class TodayViewModelPushTest {
         main.close()
     }
 
-    private fun viewModel(saving: Boolean = false, radarAt: (suspend (City, Instant, Boolean) -> RadarLook?)? = null): TodayViewModel {
+    private fun viewModel(
+        saving: Boolean = false,
+        radarLast: (suspend (City) -> RadarLook?)? = null,
+        radarAt: (suspend (City, Instant, Boolean) -> RadarLook?)? = null
+    ): TodayViewModel {
         val clock = Clock.fixed(now, ZoneOffset.UTC)
         return TodayViewModel(
             repository = WeatherRepository(
@@ -175,6 +179,7 @@ class TodayViewModelPushTest {
             },
             awareness = AwarenessReader(warningStore) { index },
             radarAt = radarAt,
+            radarLast = radarLast,
             powerSave = PowerSaveState { saving },
             clock = clock
         ).also { viewModels += it }
@@ -227,6 +232,25 @@ class TodayViewModelPushTest {
         assertNull(without.report.current.radar)
         val saving = hero(viewModel(saving = true) { _, _, _ -> error("never asked") })
         assertEquals(RadarAbsence.PAUSED, withTimeout(20_000) { saving.first { it.radarAbsence != null } }.radarAbsence)
+    }
+
+    /** 27 dic 2026: the cards read the job's last look, and Today under battery saver said it was not raining. */
+    @Test
+    fun `under battery saver the page reads the look the cards read, and asks nothing`() = runBlocking {
+        cityStore.add(milan)
+        fun page(last: RadarLook?) = viewModel(saving = true, radarLast = { last }) { _, _, _ -> error("never asked") }
+            .stateFor(PlacePage.Saved(milan)).filterIsInstance<TodayUiState.Content>()
+        val wet = withTimeout(20_000) {
+            page(RadarLook.Seen(RadarSight(now.minusSeconds(600), 3.0, 3.0))).first { it.report.current.radar != null || it.radarAbsence != null }
+        }
+        assertTrue(WmoCode.isPrecipitation(wet.report.current.condition.wmoCode))
+        assertNull(wet.radarAbsence)
+        // One too old says nothing on a card either: the page says why it has no newer one.
+        val old = withTimeout(20_000) {
+            page(RadarLook.Seen(RadarSight(now.minusSeconds(1_600), 3.0, 3.0))).first { it.radarAbsence != null }
+        }
+        assertEquals(RadarAbsence.PAUSED, old.radarAbsence)
+        assertNull(old.report.current.radar)
     }
 
     private companion object {

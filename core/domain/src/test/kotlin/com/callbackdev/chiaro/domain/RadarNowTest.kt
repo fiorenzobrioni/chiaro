@@ -101,6 +101,21 @@ class RadarNowTest {
         assertFalse(WmoCode.isPrecipitation(words.first()!!))
     }
 
+    @Test
+    fun `with nothing asked, the newest image in hand answers`() {
+        val old = RadarLook.Seen(sight(0.0, minutesAgo = 20))
+        val new = RadarLook.Seen(sight(3.0, minutesAgo = 10))
+        val blind = RadarLook.Blind(now.minus(Duration.ofMinutes(5)))
+        assertEquals(new, RadarNow.newest(now, old, new))
+        assertEquals(new, RadarNow.newest(now, new, old))
+        assertEquals(blind, RadarNow.newest(now, new, blind))
+        assertEquals(new, RadarNow.newest(now, RadarLook.Paused, new))
+        assertNull(RadarNow.newest(now, null, RadarLook.NoAnswer, RadarLook.Paused, RadarLook.Seen(sight(3.0, minutesAgo = 26))))
+        // One image twice: the page's own, which has the surroundings too, comes first.
+        val whole = RadarLook.Seen(new.sight, RadarArea(new.sight.at, 5, FloatArray(25), 0.0, 0.0, -2.5, 2.5))
+        assertSame(whole, RadarNow.newest(now, whole, new))
+    }
+
     /** Dry quarters under a rain only the radar has are a forecast that missed it, not a rain about to stop. */
     @Test
     fun `the quarters do not say it is about to stop`() {
