@@ -1,18 +1,30 @@
 package com.callbackdev.chiaro.readme
 
+import android.app.Application
 import android.content.Context
+import android.content.Intent
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
+import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.RadarReading
 import com.callbackdev.chiaro.domain.WmoCode
+import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.today.Headline
+import com.callbackdev.chiaro.ui.today.RadarPage
+import java.time.format.DateTimeFormatter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 /**
  * A whole image of the radar and the forecast of the same moment, through the app's own road (27 dic 2026): Pisa,
@@ -20,6 +32,9 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class RainSceneTest {
+
+    @get:Rule
+    val compose = createComposeRule()
 
     private val app: Context = ApplicationProvider.getApplicationContext()
 
@@ -35,6 +50,24 @@ class RainSceneTest {
         assertTrue(view.around.here)
         assertTrue(view.area.hasRain())
         assertTrue((0 until view.area.size).any { row -> (0 until view.area.size).any { view.area.rainAt(row, it) > RadarNow.WET_MM_PER_HOUR * 20 } })
+    }
+
+    /** 27 dic 2026: the way to the platform's own map, on the rain the app reads and with no place in the address. */
+    @Test
+    fun `the page's foot opens the whole of Italy, and says nothing of where the reader is`() {
+        val state = RainScene.today(app)
+        compose.setContent {
+            ChiaroTheme(dynamicColor = false) {
+                RadarPage(
+                    checkNotNull(state.radarView), "Rain nearby", state.report.current.condition.wmoCode, state.zone,
+                    DateTimeFormatter.ofPattern("HH:mm")
+                )
+            }
+        }
+        compose.onNodeWithText(app.getString(R.string.radar_site_open)).performScrollTo().performClick()
+        val opened = shadowOf(app as Application).nextStartedActivity
+        assertEquals(Intent.ACTION_VIEW, opened.action)
+        assertEquals("https://radar.protezionecivile.it/?productType=SRI", opened.dataString)
     }
 
     @Test

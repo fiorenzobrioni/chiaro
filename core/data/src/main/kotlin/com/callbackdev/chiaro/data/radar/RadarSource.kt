@@ -202,6 +202,13 @@ class RadarSource(
         private const val ORIGIN = "https://radar.protezionecivile.it"
         private const val PRODUCT = "SRI"
 
+        /**
+         * The platform's own page, where the radar's page sends whoever wants the whole of Italy (27 dic 2026). By itself it
+         * opens on the reflectivity, in dBZ; this opens it on the rain the app reads, so that the two say one thing. With no
+         * place in it: the page starts on the whole country, and the reader's place stays on the phone.
+         */
+        const val SITE_URL = "$ORIGIN/?productType=$PRODUCT"
+
         /** The images' own pace. */
         val PACE: Duration = Duration.ofMinutes(5)
 

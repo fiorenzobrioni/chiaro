@@ -87,6 +87,7 @@ trova più.
 - **Dal 10 al 12 dic 2026**, senza una fase: l'ambiente di compilazione al livello del giorno (Gradle 9.8, AGP 9.5, Kotlin 2.4, le librerie, Robolectric e targetSdk 37), Material 3 1.5, le icone di Chiaro al posto della famiglia di prima (PR #225), «A colpo d'occhio» di una riga, e «Gelo stamattina» (PR #226). Tutto nell'archivio 22 (`docs/planning/22-dicembre-10-12.md`), da «La CI che cade e passa al rilancio» a «Gelo stamattina: «adesso» è il numero dell'hero». Restano le prove sul telefono di quei giorni e la causa del crash nativo dei test di debug.
 - **Dal 12 al 15 dic 2026**, senza una fase: il gelo della sera che gela già e la nebbia prima del gelo (PR #227-#229), la review della frase del giorno con il suo piano portato in fondo, le card la sera e la percepita accanto alla parola del cielo (PR #230), la review del README con l'aria del riepilogo (PR #231) e la 2.1.0. Tutto nell'archivio 23 (`docs/planning/23-verso-2.1.0.md`), da «Gelo stanotte: la sera che gela già» a «La 2.1.0». Restano le prove sul telefono di quei giorni.
 - **Dal 15 al 27 dic 2026**, senza una fase: l'aria a zero, le review di Oggi, delle altre schermate, delle icone e delle frasi, e le regole riscritte con le loro misure (PR #249). Tutto nell'archivio 24 (`docs/planning/24-dicembre-15-27.md`).
+- **La prossima cosa da fare** (committente, 27 dic 2026): **l'ultima ora del radar in movimento**, sulla pagina «Pioggia nei dintorni». Decisa e non cominciata; il come è in coda al registro, «L'ultima ora del radar in movimento: il piano».
 - **Da decidere: se e quando** (dal 16 nov 2026). Non è una fase attiva e non è lavoro da fare: sono le funzioni che il committente non ha ancora deciso se fare, tutte o alcune, né quando. Stanno in fondo ad «Aperto», sotto il loro titolo; nessuna si comincia senza il suo via, e una che parte torna fra le caselle con la sua fase o il suo step.
 
 ## Aperto
@@ -94,6 +95,8 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
+- [ ] **La prossima: l'ultima ora del radar in movimento** («L'ultima ora del radar in movimento: il piano», 27 dic 2026): tre passi, R-A i dati, R-B la
+  pagina, R-C i testi e i documenti.
 - [ ] **Il cielo d'inverno contro il satellite.** La regola 6 è misurata su ottobre soltanto:
   l'archivio del satellite di Open-Meteo parte da febbraio 2026. Rilanciare
   `tools/measure_against_metar.py` su dicembre–gennaio 2026-27 e rileggere STATES §11 (archivio 07,
@@ -979,7 +982,7 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   contro la finestra; la riga in fondo con l'ora dell'immagine; **da rete mobile, da Wi-Fi e dall'estero** (il 22 nov il servizio aveva risposto
   «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire.
 - [ ] **La pioggia nei dintorni, sul telefono** («L'immagine del radar nei dintorni», 27 dic 2026): la scheda sotto le prossime due ore, il foglio nei
-  due temi, lo zoom fra 25 e 75 km, un luogo di mare e uno di confine, un carattere grande. (L'immagine per il README è fatta: «Le parole del
+  due temi, lo zoom fra 25 e 75 km, un luogo di mare e uno di confine, un carattere grande, il collegamento alla mappa della Protezione Civile. (L'immagine per il README è fatta: «Le parole del
   radar, la sua immagine e il README», 27 dic 2026.)
 - [ ] **Le allerte degli Stati Uniti, sul telefono e dal vivo** («Le allerte del National Weather
   Service», 27 dic 2026): un luogo negli Stati Uniti con un'allerta in vigore: la scheda su Oggi, il
@@ -1359,3 +1362,64 @@ telefono vero, con un'allerta che il servizio ritira.
 citavano solo Open-Meteo; l'introduzione non diceva il radar; «fuori di proposito» ora distingue le mappe da sfogliare dalla pioggia intorno al luogo; `licenses/README.md` diceva
 che l'app non mostra immagini del radar.
 **Lasciato**: nei dettagli di Milano manca la riga del radar, perché la registrazione è del 23 novembre. Rifarla cambia ogni immagine e una trentina di test: si farà con la prossima.
+
+## Il collegamento alla mappa della Protezione Civile (committente, 27 dic 2026)
+
+**La richiesta.** «Sì, aggiungi il collegamento alla mappa ufficiale. Progetta bene questa implementazione anche nei testi.»
+
+- **Dove**: in fondo alla pagina «Pioggia nei dintorni», sotto di chi è l'immagine, come nei fogli delle allerte. Non sulla scheda né in fondo a Oggi: chi lo cerca ha già
+  aperto l'immagine e ne vuole di più.
+- **Che cosa apre**: `radar.protezionecivile.it/?productType=SRI`. Aperto da un telefono, il sito parte dalla riflettività (VMI, in dBZ), un'altra immagine dello stesso
+  momento: a chi arriva dalla nostra pagina sembrerebbe smentirla. Il parametro l'ha il sito stesso, e apre la pioggia in mm/h che Chiaro legge.
+- **Il luogo resta sul telefono**: il sito si apre su tutta l'Italia, e l'indirizzo non dice dove si trova chi legge. La riga della privacy non cambia.
+- **Le parole**: «Apri la mappa della Protezione Civile», «Open the Protezione Civile map». Dice di chi è e che si esce; nessuna riga in più sulla pagina. Che cosa ci si trova,
+  tutta l'Italia e le ultime tre ore da rivedere, lo dice la guida; in inglese anche che il sito è in italiano.
+
+**Verificato**: il sito aperto in un browser da telefono, con e senza parametro; un test tocca il collegamento e legge l'indirizzo; l'immagine del README ridisegnata e guardata.
+
+## L'ultima ora del radar in movimento: il piano (committente, 27 dic 2026)
+
+**La richiesta.** «L'animazione mettila in planning come prossima cosa da implementare. Metti le tue raccomandazioni di come farla.» **Decisa, non cominciata.** Cambia
+«nessuna animazione» (VISION §3.2) e «no past frames» (§12.5).
+
+**La domanda a cui risponde**: da che parte va. L'immagine ferma dice dov'è la pioggia, e la distanza da sola inganna: entro 10 km arriva entro un'ora il 32% delle volte («I 25 km della
+scheda, controllati»). Il movimento lo mostra senza che l'app prometta niente, perché è tutto già successo.
+
+**Quanto costa, misurato il 27 dic 2026** (sette immagini, una ogni dieci minuti, le righe entro 75 km):
+
+| | dati | richieste | tempo |
+|---|---:|---:|---:|
+| Pisa, una alla volta | 478 KB | 29 | 13 s |
+| Udine, tre alla volta | 969 KB | 29 | 5 s |
+
+Nessun errore in queste due corse; lo stesso giorno, con cinque richieste insieme, qualche 503. A immagine sono quattro richieste: l'indirizzo, l'intestazione, l'indice (12 KB) e le righe.
+
+**Le raccomandazioni.**
+- **Solo sulla pagina, e solo se chiesta.** La pagina si apre ferma sull'ultima immagine, come ora; un tasto fa partire l'ora. Niente sulla scheda, sulle card o nel lavoro periodico:
+  un mega non si spende per chi non l'ha chiesto. Col risparmio energetico il tasto c'è, perché toccarlo è chiederlo, come tirare giù la pagina.
+- **Un'ora, sette immagini, una ogni dieci minuti.** Ogni cinque costerebbe il doppio; a 50 km/h una pioggia fa 8 km in dieci minuti, otto quadrati, e il movimento si legge. Più indietro
+  dell'ora non serve alla domanda, e c'è la loro mappa.
+- **Un giro, poi si ferma sull'ultima.** Dalla più vecchia, circa mezzo secondo l'una, un secondo e mezzo sull'ultima. Nessun giro infinito: si ripete toccando. Sotto l'immagine, una barra
+  con sette tacche da scorrere col dito, che si fermano sulle immagini e mai in mezzo.
+- **L'ora di ogni immagine sempre in vista**, grande e a cifre fisse, sulla pagina e non nel disegno. La frase in cima («Piove qui», distanza e lato) resta quella dell'ultima immagine e non
+  cambia mentre scorre: è la risposta di adesso.
+- **Niente fra un'immagine e l'altra.** Un taglio netto: una pioggia disegnata a metà strada non l'ha vista nessuno. Per lo stesso motivo niente freccia, niente «in arrivo», niente
+  fotogrammi dopo l'ultimo. Una direzione a parole sarebbe un'affermazione nuova sul tempo: solo con una misura sua, e non in questo passo.
+- **Quel che manca si vede.** Un'immagine che non arriva lascia la sua tacca vuota, e non si ripete la precedente sotto un'altra ora. Con meno di quattro su sette non si parte, e la pagina dice
+  che le immagini di prima non sono arrivate. I quadrati che il radar non vede cambiano da un'immagine all'altra: si disegnano per ciascuna.
+- **Il movimento ridotto** (`reducedMotion`): il tasto non c'è, resta la barra. TalkBack: la barra dice l'ora dell'immagine e se in quella piove sul luogo.
+- **La rete**: `RadarSource.hour(city, now)`, un flusso che dà le immagini man mano, sulla stessa `ask` che cade quando chi chiede se ne va: chiuso il foglio, finite le richieste. L'ultima è già in
+  mano. Due alla volta, non cinque; una riprova sola dopo un errore. In memoria soltanto, legate alla pagina aperta: niente su disco.
+- **La memoria**: un'immagine disegnata a otto pixel il chilometro pesa 5,8 MB, sette 41. In movimento quattro pixel, 1,5 MB l'una; ferma, otto come ora.
+- **Il mosaico non sta sempre fermo**: `RadarArea` porta il suo angolo, e ogni immagine si disegna con il proprio.
+
+**I passi.**
+- **R-A, i dati**: `RadarHour` in `:core:domain` (le immagini in ordine, i buchi, quando basta per partire) e `RadarSource.hour`, con i test su pezzi veri: un'ora intera, un buco, un 503, il foglio
+  chiuso a metà.
+- **R-B, la pagina**: il tasto, la barra, l'ora; chiaro e scuro, carattere grande, pieghevole, movimento ridotto; guardata su un'ora d'archivio con un fronte e su una di rovesci.
+- **R-C, i testi e i documenti**: guida, DESIGN §8.3d, VISION, README, CHANGELOG. L'immagine del README resta ferma.
+
+**Prima di cominciare**: la pagina di oggi vista sul telefono in un giorno di pioggia, da rete mobile, e la risposta della Protezione Civile sui limiti d'uso (la richiesta è ancora da spedire, in «Aperto»):
+29 richieste a tocco sono la cosa da chiedere.
+**È fatta quando**: parte entro 5 secondi su Wi-Fi, sta sotto 1 MB, un'immagine mancante si vede come tale, e chiusa la pagina non resta né una richiesta né un file.
+**Nessuna misura contro gli aeroporti**: non afferma niente di nuovo sul tempo, mostra immagini vere con la loro ora.

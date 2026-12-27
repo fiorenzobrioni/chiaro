@@ -2760,6 +2760,10 @@ and what it is are the guide's.
   Over it the borders of the regions and the coast in `outline`, two rings with their kilometres, the largest towns that fit (nine at most, a halo of the ground
   around each name), and the place: the ribbon's own mark, a disc in a dark ring, with no hue, which is the rain's.
 - **In cold air** (3 °C and under) the title is «Pioggia o neve nei dintorni»: the radar measures the water, not what it is.
+- **The way to their map**, last on the page under the credit, a text button as on the warnings' sheets: «Apri la mappa della Protezione Civile». The label says
+  whose it is and not «di più»: it leaves the app. It opens `radar.protezionecivile.it` on the rain in mm/h, the data this page draws (by itself the site opens on the
+  reflectivity, in dBZ, another image of the same moment), on the whole of Italy, and its address never says the place. What is there, the country and the last three
+  hours, is in the guide and not on the page.
 - TalkBack reads the card's two lines and the page's sentence; the image says only what it is.
 
 **8.4 TimelineRow** — the rest of the day (VISION §5.2.4), **a group of segments** (§8.0, 15
