@@ -87,6 +87,8 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **The chance of rain of today and tomorrow is the day's.** It was the rainiest hour's, and a day can get wet in any
+  of its hours: where the forecast puts rain in the day it is now higher. Checked on 4 672 days at 26 airports.
 - **A wet day opens on its rain.** The sentence of a day of the week says what falls first and then the sky,
   «Rain in the evening, mostly clear before that», in three parts at the most.
 - **The widgets say the next rain.** On a quiet day «Clear, rain tomorrow» stands where «Clear» repeated the icon.

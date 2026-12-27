@@ -961,6 +961,8 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   qualcosa che cercava; con TalkBack, un capitolo si apre e si chiude.
 - [x] **I minori della review, in seconda passata** («La review delle icone e delle frasi», 26 dic 2026). Fatti lo stesso
   giorno («I minori della review»).
+- [ ] **La percentuale di oggi e domani, sul telefono** (in coda al registro, «Le probabilità si possono combinare», 27 dic 2026): un
+  giorno con un'ora bagnata, la riga più alta della sua striscia; e una nuvola con una percentuale alta accanto, se si capisce.
 - [ ] **Le frasi nuove sul telefono** (stessa sezione, 26 dic 2026): la card «Sereno, pioggia domani», la riga di oggi di
   notte, una sera prima di un temporale, una pioggia con la pausa; il temporale con il sole e il segno del vento sulla riga.
 - [x] **«Qualche goccia» deve suonare?** («I minori della review», 26 dic 2026). No, deciso lo stesso giorno («Le poche gocce
@@ -982,6 +984,10 @@ alcune, né quando. Niente qui si comincia senza il suo via.
   Fase 14; archivio 07, «Fase 14 — Il motore contro i motori premium», e archivio 08, «14.12
   resta in attesa», 28 ott 2026). Aspettava una base di lettori in Europa; dal 16 nov 2026 non
   è più uno step di una fase.
+- **La temperatura della media di tre modelli, dal quarto giorno, una grandezza per volta** (dal 27 dic 2026, il registro,
+  «Le probabilità si possono combinare»). Sugli archivi la massima migliora in sei fette su sei (3–16%), la minima in
+  cinque e peggiora dell'8% nell'estate della pianura padana. Da decidere su un periodo mai guardato, con il margine
+  scritto prima e la striscia oraria che resta d'accordo con la massima. **Cambia** la chiusura della 18.2 (archivio 17).
 Uscite da questa lista il 6 dic 2026, il giorno dopo esserci entrate: **l'ora bagnata del modello
 fuori dalla pianura padana** e **il quarto d'ora dell'hero nella pianura padana**, rimisurate e
 decise (archivio 20, «I rovesci possibili, e il quarto d'ora dell'hero lasciato com'è», 6 dic 2026).
@@ -1821,3 +1827,22 @@ dell'1% e costa 0,4 chiamate.
 - (a) il Brier su «cade qualcosa in un'ora o più» scende di almeno il 3% sull'insieme;
 - (b) nessuna delle quattro fette (stagione, pianura padana o altrove) sale di più di 0,003;
 - (c) nei giorni con un'ora bagnata, detto e visto distano al più 5 punti.
+
+### L'esito: entra
+
+Quattro fette su quattro migliorano, 4 672 giorni (la tabella in STATES §11, «The day's chance»):
+
+- (a) il Brier scende del 5,9% (0,1144 → 0,1076): **sì**;
+- (b) nessuna fetta sale: **sì**;
+- (c) nei 1 507 giorni con un'ora bagnata detto 92%, visto 91% (prima diceva 83%): **sì**.
+
+**Dove non guadagna**, scritto in STATES: sulla pioggia di due ore o più il punteggio è pari, e in pianura padana in
+primavera e d'estate peggiora; oggi dopo le 21 dice un po' troppo. **Un costo visivo**: le nuvole con il 50% o più accanto passano da
+300 a 424 giorni su 4 770, e piove come prima, il 67% delle volte.
+
+- **Il codice**: `RestOfDay.chancePct` con `near`, solo la riga di oggi e di domani. Ore, icona, notifiche, riassunti e
+  regole del lettore leggono i numeri di prima.
+- **Deviazione**: il download è passato a un runner (`Measure day chance`), perché l'indirizzo del container condiviso
+  aveva finito le chiamate del giorno. Nessuna richiesta in più nell'app: 9.1 chiamate a fetch.
+
+**Verificato**: test nuovi sulla regola e sul terzo giorno; la suite intera e il lint; due immagini del README rifatte e guardate (domani 93% → 97%). **Non visto qui**: la settimana su un telefono.

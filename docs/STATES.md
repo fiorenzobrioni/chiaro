@@ -1393,6 +1393,33 @@ something falling from six on, in two reports or more:
 **The cost**: 73 days lose the icon of a rain or a storm that did come from six on; their sentence says the
 night's. 97 lose one that did not.
 
+**The day's chance** (27 Dec 2026, the committente; §6, «The near day's chance»;
+`analyze_against_metar.py --day-chance`). The row's number, on its hours from six on, against something
+falling at the airport in one of them or more, on the first day of every run. The form was chosen on the
+three archives (4 770 days) and the criterion written before the other two periods were downloaded
+(`tools/measure_day_chance.py`: February to May and 26 Oct to 24 Dec 2026, 26 airports, 4 672 days):
+
+| | Days | Brier, the highest hour | With the model's vote |
+|---|---:|---:|---:|
+| The three archives it was chosen on | 4 770 | 0.1174 | 0.1108 |
+| **The two periods nobody had looked at** | 4 672 | 0.1144 | **0.1076** (−5.9%) |
+| February to May, Po valley / elsewhere | 840 / 2 278 | 0.0721 / 0.1256 | 0.0695 / 0.1202 |
+| 26 Oct to 24 Dec, Po valley / elsewhere | 420 / 1 134 | 0.0519 / 0.1463 | 0.0471 / 0.1329 |
+
+On the 1 507 days with a wet hour it said 83% and says 92%, and 91% saw rain.
+
+- **Today and tomorrow alone.** Per lead day, how often a day the model gives 0.1 mm to in some hour saw
+  rain: 79, 78, 62, 61, 59, 51, 51% in the Po valley from day 1 to day 7 (summer 70, 69, 49%), 88, 87, 79,
+  77, 74, 69, 66% elsewhere. The provider keeps no chance per lead day, so the combination itself is measured
+  on the first day; tomorrow takes it because the vote is as good there.
+- **The rain of IFS and UKMO as further votes: not taken.** With the same floor they add under 1% to the
+  score, for 0.4 calls a fetch.
+- **Where it does not gain**: against rain in two hours or more the score is level (0.0974 → 0.0977), worse in
+  the Po valley's spring and summer (0.0734 → 0.0788, 0.0915 → 0.0966): the number is the chance that
+  something falls, not of a wet day. On today's row from 21:00 on it says a little too much (88% for 83% seen).
+- **More skies wear a high number**: of the 4 770 days, the ones whose hours do not earn a wet icon and whose
+  chance is a half or more go from 300 to 424, and as many as before of them saw rain (67%).
+
 **The sentences after the review** (26 Dec 2026, the committente). The app's own engine on the same
 archives read at 07:20, 13:20 and 18:20 with a week ahead of them (4 216 days, 12 648 readings, the day's own
 forecast; no quarters, no gusts, the feels-like rebuilt from air, humidity and wind), before and after the
