@@ -37,13 +37,18 @@ on:
   workflow_dispatch:
     inputs:
       record:
-        description: 'Record Milan now, before drawing (main: before 12:00 in Milan)'
+        description: 'Record now, before drawing (main: before 12:00 in Milan; rain: where it rains, with the radar)'
         type: choice
         default: nothing
         options:
           - nothing
           - main
           - golden
+          - rain
+      place:
+        description: 'The city of the rain scene, in English'
+        required: false
+        default: Milan
 
 permissions:
   contents: read
@@ -95,13 +100,16 @@ jobs:
 
       # Before the drawing, and uploaded before it too: the moment is the one thing that
       # cannot be had again, and a picture that fails to draw must not lose it.
-      - name: Record Milan now
+      - name: Record now
         if: github.event_name == 'workflow_dispatch' && inputs.record != 'nothing'
         env:
           RECORD: ${{ inputs.record }}
+          PLACE: ${{ inputs.place }}
         run: |
           if [ "$RECORD" = "main" ]; then
             python3 tools/record_readme_data.py
+          elif [ "$RECORD" = "rain" ]; then
+            python3 tools/record_readme_data.py --scene rain --place "$PLACE"
           else
             python3 tools/record_readme_data.py --scene "$RECORD"
           fi
