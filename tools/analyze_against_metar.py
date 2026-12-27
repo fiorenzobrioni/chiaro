@@ -4068,7 +4068,73 @@ def nowcast_timing_report(data):
     print()
 
 
+DAY_CHANCE_FLOOR = 20  # WeatherStateEngine.PROBABLE_PCT
+DAY_CHANCE_MIN_HOURS = 14
+
+
+def day_chance(top, wet_hour):
+    """`DayChance.of`: halfway between the highest hour and a certainty where the model has a wet
+    hour, the highest hour elsewhere. In percent, as the app rounds it."""
+    return int((top + 100) / 2 + 0.5) if wet_hour else top
+
+
+def day_chance_report(data):
+    """The day's chance (27 dic 2026, STATES §6): the highest hour's, as the row printed it, against
+    the same with the model's own wet hour as a second vote. On the row's hours, from six to
+    midnight on the place's clock, the first day of every run; the truth is something falling at
+    the airport in one hour of them or more (two or more is printed and does not decide)."""
+    rows = []
+    for st in data["stations"]:
+        prob = (st.get("probability") or {}).get("hourly", {})
+        if not prob:
+            continue
+        zone = zone_of(st["icao"])
+        h = st["forecast"]["hourly"]
+        times = [dt.datetime.strptime(t, "%Y-%m-%dT%H:%M") for t in h["time"]]
+        chance = dict(zip(prob["time"], prob["precipitation_probability"]))
+        mm = h["precipitation_best_match"]
+        seen = collections.defaultdict(list)
+        for t, o in observations(st["metar"]):
+            seen[t.replace(minute=0, second=0)].append(o["precip"])
+        days = collections.defaultdict(list)
+        for i in range(len(times) - 1):
+            local = times[i].replace(tzinfo=dt.timezone.utc).astimezone(zone)
+            if local.hour >= 6:
+                days[local.date()].append((chance.get(h["time"][i + 1]), mm[i + 1], seen.get(times[i])))
+        for hours in days.values():
+            told = [any(s) for _, _, s in hours if s]
+            if len(hours) < 18 or len(told) < DAY_CHANCE_MIN_HOURS or any(c is None or a is None for c, a, _ in hours):
+                continue
+            top = max(c for c, _, _ in hours)
+            wet_hour = any(c >= DAY_CHANCE_FLOOR and a >= 0.1 - 1e-9 for c, a, _ in hours)
+            rows.append((st["period"], blend_group(st["icao"]), top, day_chance(top, wet_hour), wet_hour, sum(told)))
+
+    def brier(rs, k, hours):
+        return sum((r[k] / 100 - (r[5] >= hours)) ** 2 for r in rs) / len(rs)
+
+    print("| periodo | gruppo | giorni | Brier, la massima | con l'ora bagnata | in due ore o piu' |")
+    print("|---|---|---:|---:|---:|---:|")
+    slices = [(p, g) for p in dict.fromkeys(r[0] for r in rows) for g in ("pianura padana", "altrove")] + [("tutti", "")]
+    for p, g in slices:
+        rs = rows if p == "tutti" else [r for r in rows if r[:2] == (p, g)]
+        if rs:
+            print(f"| {p} | {g} | {len(rs)} | {brier(rs, 2, 1):.4f} | {brier(rs, 3, 1):.4f} | "
+                  f"{brier(rs, 2, 2):.4f} -> {brier(rs, 3, 2):.4f} |")
+    print("\n| percentuale detta | la massima: giorni, visto | con l'ora bagnata: giorni, visto |\n|---|---:|---:|")
+    for a, b in ((0, 20), (20, 40), (40, 60), (60, 80), (80, 101)):
+        cells = []
+        for k in (2, 3):
+            rs = [r for r in rows if a <= r[k] < b]
+            cells.append(f"{len(rs)}, {sum(r[5] >= 1 for r in rs) / max(1, len(rs)):.0%}")
+        print(f"| {a}-{min(b, 100)}% | " + " | ".join(cells) + " |")
+    lifted = [r for r in rows if r[4]]
+    if lifted:
+        print(f"\nGiorni con un'ora bagnata: {len(lifted)}; detto in media {sum(r[2] for r in lifted) / len(lifted):.0f}% "
+              f"prima, {sum(r[3] for r in lifted) / len(lifted):.0f}% dopo; visto {sum(r[5] >= 1 for r in lifted) / len(lifted):.0%}\n")
+
+
 REPORTS = {
+    "--day-chance": day_chance_report,
     "--early-fog": early_fog_report,
     "--hazard-hours": hazard_hours_report,
     "--frost-ladder": frost_ladder_report,

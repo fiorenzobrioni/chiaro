@@ -1782,3 +1782,38 @@ sezione sopra.
 
 **Verificato**: test aggiornati sulla notifica e sui disegni; le immagini del README rifatte e uguali; la suite intera e il lint.
 Nessuna richiesta in più: 9.1 chiamate a fetch.
+
+## Le probabilità si possono combinare, e una fetta non blocca tutto (committente, 27 dic 2026)
+
+**La richiesta.** Una review delle regole con l'occhio di un meteorologo, poi: «vorrei ritoccare anche il codice per
+renderlo aderente all'adeguamento delle regole». Due regole cambiano.
+
+**1. Il divieto di media vale per le quantità, non per le probabilità.** Il motivo scritto («la media di due piogge è una
+pioviggine che nessun modello ha previsto») è dei millimetri. **Cambia** la decisione 2 della Fase 18 (archivio 17) e la
+riga di `CLAUDE.md`: una probabilità si può combinare, con la sua misura, come ogni altro numero.
+
+**2. Una fetta che peggiora non chiude da sola uno step.** La media della temperatura (18.2) è uscita per la sola minima
+estiva in pianura padana. Il criterio si scrive **per grandezza**, con un **margine di peggioramento tollerato** deciso
+prima dei numeri («Le misure», in testa a questo file). Non riapre la 18.2: sceglierne ora un pezzo sugli stessi dati è
+quel che la regola vieta. Il suo passo è in «Da decidere».
+
+### La percentuale del giorno: il criterio, scritto prima dei dati
+
+La riga della settimana stampa la più alta delle ore dalle sei. Il giorno può bagnarsi in una qualunque delle sue ore:
+la più alta è il minimo di quel che può essere, non la stima. Sui tre archivi già visti (4 770 giorni) dice 52% dov'era
+scritto 20-40%.
+
+**La regola**: se fra quelle ore una è bagnata per il modello (≥ 0,1 mm a ≥ 20%, la regola 3 di STATES), la percentuale
+è a metà fra la più alta e 100: l'ensemble è un voto, il modello di casa l'altro. Altrimenti resta la più alta. **Solo oggi
+e domani**: quell'ora vede pioggia nel 79% e nel 78% dei giorni in pianura padana al giorno 1 e 2, poi nel 62% (49%
+d'estate); altrove 88%, 87%, 79%.
+
+**Scartata sugli stessi archivi**: la pioggia di IFS e UKMO come voti in più. Con lo stesso pavimento guadagna meno
+dell'1% e costa 0,4 chiamate.
+
+**Il criterio**, su due stagioni che nessuno ha guardato (1 feb – 31 mag e 26 ott – 24 dic 2026, 26 aeroporti,
+`tools/measure_day_chance.py`, ~335 chiamate, pochi minuti). Entra se:
+
+- (a) il Brier su «cade qualcosa in un'ora o più» scende di almeno il 3% sull'insieme;
+- (b) nessuna delle quattro fette (stagione, pianura padana o altrove) sale di più di 0,003;
+- (c) nei giorni con un'ora bagnata, detto e visto distano al più 5 punti.
