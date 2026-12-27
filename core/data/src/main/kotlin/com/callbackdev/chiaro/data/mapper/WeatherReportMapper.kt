@@ -9,6 +9,7 @@ import com.callbackdev.chiaro.data.remote.dto.ForecastResponseDto
 import com.callbackdev.chiaro.data.remote.dto.HourlyDto
 import com.callbackdev.chiaro.data.remote.dto.Minutely15Dto
 import com.callbackdev.chiaro.data.remote.dto.WitnessResponseDto
+import com.callbackdev.chiaro.data.remote.dto.WitnessedBestDto
 import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.CurrentEstimate
 import com.callbackdev.chiaro.domain.DayLabel
@@ -186,12 +187,14 @@ object WeatherReportMapper {
         cacheStatus: CacheStatus,
         /** The other model families that vote on the states; null, and best_match is alone. */
         witnesses: WitnessResponseDto? = null,
-        /** Today's pollen by the hour; null, and the report has no pollen. */
+        /** `best_match` as it was when [witnesses] were asked; null when they came with [forecast]. */
+        witnessedBest: WitnessedBestDto? = null,
+        /** The pollen by the hour; null, and the report has no pollen. */
         pollenHours: AirQualityHourlyDto? = null
     ): WeatherReport {
         // The witnesses are read off the response as served: their copy test compares their
         // cloud with `best_match`'s own, before the mean below replaces it.
-        val voters = Witnesses.of(witnesses, forecast.hourly, forecast.utcOffsetSeconds)
+        val voters = Witnesses.of(witnesses, forecast.hourly, forecast.utcOffsetSeconds, witnessedBest)
         val (sky, cloudsFromModels) = forecast.withMeanSky(voters)
         return report(city, sky, voters, airQuality, fetchedAt, cacheStatus, pollenHours, cloudsFromModels)
     }

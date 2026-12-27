@@ -2,6 +2,7 @@ package com.callbackdev.chiaro.data.mapper
 
 import com.callbackdev.chiaro.data.remote.dto.HourlyDto
 import com.callbackdev.chiaro.data.remote.dto.WitnessResponseDto
+import com.callbackdev.chiaro.data.remote.dto.WitnessedBestDto
 import com.callbackdev.chiaro.domain.ModelMean
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -88,6 +89,16 @@ class WitnessesTest {
         val at = Witnesses.of(r, best()).at(instant = 10)
         assertEquals(1, at.size)
         assertEquals(300.0, at.single().visibilityM)
+    }
+
+    /** 27 dic 2026: the witnesses are asked every three hours, `best_match` at every fetch. */
+    @Test
+    fun `a witness that was best_match when it was asked is still left out by the next run`() {
+        val r = response(columns = witness("ecmwf_ifs", { 10.0 + it * 0.1 }) + witness(ukmo, { 12.0 }))
+        val next = best(temperature = { 10.4 + it * 0.1 }, cloud = { 60 })
+        // Against the forecast of now the same model's older run looks like another one, and votes.
+        assertEquals(2, Witnesses.of(r, next).at(instant = 10).size)
+        assertEquals(1, Witnesses.of(r, next, witnessed = WitnessedBestDto.of(best())).at(instant = 10).size)
     }
 
     @Test

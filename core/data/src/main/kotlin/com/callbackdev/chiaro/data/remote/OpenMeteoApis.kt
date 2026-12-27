@@ -305,7 +305,9 @@ interface OpenMeteoWitnessApi {
          * free tier's arithmetic; 1.6 with four variables until 22 nov 2026, 1.2 with three
          * models until 27 Oct 2026). With the forecast's 5.3 and the air's 1, a fetch weighs
          * 9.1 of the 10 000 free calls a day per address (`tools/probe_provider.py` prints the
-         * sum; 7.9 until 22 nov 2026, 8.4 until 17 nov 2026, 7.8 until 19 nov 2026).
+         * sum; 7.9 until 22 nov 2026, 8.4 until 17 nov 2026, 7.8 until 19 nov 2026). Asked every
+         * three hours since 27 dic 2026 (`WeatherRepository.WITNESSES_TTL`): 6.3 the fetches in
+         * between, 7.2 on average for a job set for every hour.
          */
         const val HOURLY_VARIABLES =
             "temperature_2m,cloud_cover,visibility,relative_humidity_2m," +

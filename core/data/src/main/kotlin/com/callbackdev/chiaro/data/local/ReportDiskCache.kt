@@ -7,6 +7,7 @@ import com.callbackdev.chiaro.data.remote.OpenMeteoForecastApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoWitnessApi
 import com.callbackdev.chiaro.data.remote.dto.ForecastResponseDto
 import com.callbackdev.chiaro.data.remote.dto.WitnessResponseDto
+import com.callbackdev.chiaro.data.remote.dto.WitnessedBestDto
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -47,6 +48,12 @@ class ReportDiskCache(private val dir: File, private val json: Json) {
          * the network: without them the vote would change its mind on a cold start.
          */
         val witnesses: WitnessResponseDto? = null,
+        /** When [witnesses] were asked (27 dic 2026): they are asked every three hours, not at every
+         * fetch, and an entry can hold older ones than its forecast. Null in an entry from before,
+         * whose witnesses came with it. */
+        val witnessesAtEpochMs: Long? = null,
+        /** `best_match` as it was then, for the copy test; null when they came with [forecast]. */
+        val witnessedBest: WitnessedBestDto? = null,
         /** Today's pollen by the hour (17 nov 2026), fetched with [airQuality]; null in an
          * entry from before, which then maps with no pollen until the next fetch. */
         val pollenHours: AirQualityHourlyDto? = null

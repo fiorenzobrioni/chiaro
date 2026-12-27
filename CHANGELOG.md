@@ -92,6 +92,8 @@ sections are a normal size and live here alone.
 
 ### Changed
 
+- **Lighter updates.** The models that confirm the fog and the sky are asked every three hours instead of at every
+  update, and when they do not answer the last ones stand in. A fifth less traffic for the free service Chiaro relies on.
 - **A heat that lasts no longer rings every day.** The notification comes when it begins, every three days while it
   lasts, and when it reaches a feels-like of 38°. Today still says it every day.
 - **Fog on the way is a possibility**, «Fog possible this evening»: it comes less than one time in two. The fog you

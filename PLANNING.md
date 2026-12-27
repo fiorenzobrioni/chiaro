@@ -1990,3 +1990,23 @@ radar dove vede e l'app altrove; con 0,1, 0,2, 0,5 e 1 mm/h, sul pixel, su 3 e s
 
 Si stampano senza decidere: quanto spesso il radar non vede il luogo; la pioviggine che non sente; e la stessa immagine letta come
 previsione a 30 e 60 minuti contro i quarti dell'app, che è la domanda di R3.
+
+## I testimoni ogni tre ore (committente, 27 dic 2026)
+
+**La richiesta.** «Intanto procedi con i testimoni ogni tre ore», il punto 2 della review; la loro pioggia ne era già uscita («Le
+probabilità si possono combinare»).
+
+- **Perché**: IFS e UKMO hanno una corsa ogni sei ore, e a ogni aggiornamento pesavano 2,8 chiamate su 9,1. Il limite gratuito è
+  per indirizzo, e dietro un operatore mobile l'indirizzo è di molti.
+- **Il peso**: 9,1 l'aggiornamento che li chiede, **6,3 quelli in mezzo, 7,2 in media** con un lavoro ogni ora. Un luogo passa da circa 218
+  a 174 chiamate al giorno, un quinto in meno.
+- **La trappola, evitata**: l'app riconosce un testimone che è `best_match` stesso dai numeri uguali. Con un `best_match` nuovo e i
+  testimoni di prima non sarebbero più uguali, e a Londra o a Oslo quel modello avrebbe votato due volte. Accanto ai testimoni si tiene
+  il `best_match` con cui sono arrivati (`WitnessedBestDto`), e il confronto legge quello.
+- **Deviazioni, in meglio**: chiesti di nuovo subito quando non coprono le ore della previsione (il giorno dopo, il cambio dell'ora);
+  tenuti fino a sei ore se la risposta non arriva, dove prima un'ora senza risposta era senza nebbia. Due ore e tre quarti, non tre,
+  perché un lavoro ogni ora non aspetti la quarta.
+- **Non misurato**: KNMI ha una corsa ogni ora, e il suo voto può essere più vecchio di tre. Nessun archivio tiene una corsa per età.
+
+**Verificato**: cinque test nuovi (il doppio voto, la cadenza, il `best_match` tenuto, le ore che non coincidono, la risposta che manca).
+**Non visto qui**: un telefono.

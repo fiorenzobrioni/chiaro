@@ -390,9 +390,11 @@ says why a value is what it is, not which sister has it too.
   variables and `weeks / 2` beyond two — with no SLA, and its maintainer refused API keys
   for the free tier on 18 Oct 2026 (#2219) after the Central-Europe overload of #2220.
   Hence: every request the app sends carries its weight in calls in a comment beside its
-  variable list (today: forecast 5.3, witnesses 2.8, air 1 — 9.1 a fetch, measured by
+  variable list (today: forecast 5.3, witnesses 2.8, air 1 — 9.1 a fetch that asks them all, 6.3 the ones between,
+  since the witnesses are asked every three hours, 27 Dec 2026: 7.2 on average for an hourly job; measured by
   the probe, the air at 1 with nine variables since 15 Dec 2026 as with eight; 7.9 until the witnesses' cloud layers came in on 22 Nov 2026 for the sky of
-  three models, 7.8 until `cape` on 19 Nov 2026); a new request or variable writes the new sum in `PLANNING.md`; no scheduled
+  three models, 7.8 until `cape` on 19 Nov 2026). Witnesses read again are read **with the `best_match`
+  they were asked beside** (`WitnessedBestDto`), or a witness that is `best_match` itself would vote twice; a new request or variable writes the new sum in `PLANNING.md`; no scheduled
   fetch is pinned to the full hour (the provider drops requests at XX:00 under load). The
   measurement APIs (Ensemble, Historical Forecast, Previous Runs, Single Runs, Satellite
   Radiation) are in the free tier too, not paid ones (open-meteo.com/en/pricing and

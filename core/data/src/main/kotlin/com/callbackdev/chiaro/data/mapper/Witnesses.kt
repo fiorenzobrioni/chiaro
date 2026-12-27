@@ -3,6 +3,7 @@ package com.callbackdev.chiaro.data.mapper
 import com.callbackdev.chiaro.data.remote.OpenMeteoWitnessApi
 import com.callbackdev.chiaro.data.remote.dto.HourlyDto
 import com.callbackdev.chiaro.data.remote.dto.WitnessResponseDto
+import com.callbackdev.chiaro.data.remote.dto.WitnessedBestDto
 import com.callbackdev.chiaro.domain.ModelMean
 import com.callbackdev.chiaro.domain.WeatherStateEngine
 import kotlin.math.abs
@@ -32,7 +33,10 @@ import kotlin.math.roundToInt
  * `best_match` served, kept here from [of]: once the mean has replaced the hour's cloud, a
  * copy would no longer look like one.
  */
-internal class Witnesses private constructor(private val best: HourlyDto?, private val models: List<Series>) {
+internal class Witnesses private constructor(private val best: Best?, private val models: List<Series>) {
+
+    /** `best_match`'s numbers of the copy test, on the forecast's hours. */
+    private class Best(val temperatureC: List<Double?>, val cloudCoverPct: List<Int?>)
 
     private class Series(
         val model: String,
@@ -82,7 +86,7 @@ internal class Witnesses private constructor(private val best: HourlyDto?, priva
      * least [SAME_MIN_HOURS] with both numbers, and the temperature and the cloud
      * equal within what a rounding leaves.
      */
-    private fun Series.copies(best: HourlyDto, at: Int): Boolean =
+    private fun Series.copies(best: Best, at: Int): Boolean =
         sameAround(at) { k ->
             val t = temperatureC.getOrNull(k) ?: return@sameAround null
             val c = cloudCoverPct.getOrNull(k) ?: return@sameAround null
@@ -133,8 +137,16 @@ internal class Witnesses private constructor(private val best: HourlyDto?, priva
          * sit on the wrong row until the next fetch. No vote is the answer the engine already
          * has a road for; a vote an hour late is not. An offset nobody recorded (a cache entry
          * from before either field was read) is compared with nothing, as before.
+         *
+         * [witnessed] is `best_match` as it was when [dto] was asked, which is what the copy test
+         * reads (27 dic 2026); null is an answer that came with [best] itself.
          */
-        fun of(dto: WitnessResponseDto?, best: HourlyDto, bestOffsetSeconds: Int? = null): Witnesses {
+        fun of(
+            dto: WitnessResponseDto?,
+            best: HourlyDto,
+            bestOffsetSeconds: Int? = null,
+            witnessed: WitnessedBestDto? = null
+        ): Witnesses {
             dto ?: return NONE
             val theirs = dto.utcOffsetSeconds
             if (theirs != null && bestOffsetSeconds != null && theirs != bestOffsetSeconds) return NONE
@@ -156,7 +168,14 @@ internal class Witnesses private constructor(private val best: HourlyDto?, priva
                     cloudHighPct = column("cloud_cover_high", model).orEmpty()
                 )
             }
-            return Witnesses(best, models)
+            val then = witnessed?.let { w ->
+                val at = w.time.withIndex().associate { (i, t) -> t to i }
+                Best(
+                    best.time.map { t -> at[t]?.let(w.temperatureC::getOrNull) },
+                    best.time.map { t -> at[t]?.let(w.cloudCoverPct::getOrNull) }
+                )
+            }
+            return Witnesses(then ?: Best(best.temperatureC, best.cloudCoverPct), models)
         }
     }
 }

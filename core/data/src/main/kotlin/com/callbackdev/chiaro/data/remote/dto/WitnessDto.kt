@@ -33,3 +33,21 @@ data class WitnessResponseDto(
     fun series(variable: String, model: String): List<Double?>? =
         (hourly["${variable}_$model"] as? JsonArray)?.map { (it as? JsonPrimitive)?.doubleOrNull }
 }
+
+/**
+ * What `best_match` said of the witnesses' hours when they were asked (27 dic 2026): its
+ * temperature and its cloud, the two numbers a witness that is `best_match` itself is recognised
+ * by. The witnesses are asked every three hours and the forecast at every fetch, so against the
+ * forecast of now the older run of the same model would no longer look like it, and it would vote
+ * twice (`Witnesses.copies`).
+ */
+@Serializable
+data class WitnessedBestDto(
+    val time: List<String>,
+    val temperatureC: List<Double?>,
+    val cloudCoverPct: List<Int?>
+) {
+    companion object {
+        fun of(best: HourlyDto) = WitnessedBestDto(best.time, best.temperatureC, best.cloudCoverPct)
+    }
+}

@@ -1758,7 +1758,7 @@ the autumn.
 
 ## 12. The witnesses
 
-Since 26 Oct 2026 every fetch asks Open-Meteo, beside the forecast, for the same hours from
+Since 26 Oct 2026 the app asks Open-Meteo, beside the forecast, for the same hours from
 other model families (`OpenMeteoWitnessApi`): since 27 Oct 2026 ECMWF's IFS at 9 km, the Met
 Office's global 10 km, and the HARMONIE-AROME Europe of KNMI and of DMI at 5.5 km (NOAA's GFS
 until then: its visibility is right in 5% of the fogs seen, §11, and it left when the two
@@ -1808,10 +1808,23 @@ screen, inside a mean measured against the satellite. Every other number on scre
   network's did, and an entry fetched with another list of witnesses is not a fresh hit
   (`ReportDiskCache.CURRENT_REQUEST`): the vote never changes its mind between a fetch and a
   re-read.
+- **Asked every three hours, not at every fetch** (27 Dec 2026, the committente;
+  `WeatherRepository.WITNESSES_TTL`). The two global ones have a new run every six hours, DMI every three,
+  KNMI every hour: at every fetch they were 2.8 calls of its 9.1 to hear mostly the same answer. In between the
+  held ones are read again. Three things keep the vote what it was:
+  - **the copy test reads the `best_match` they came with** (`WitnessedBestDto`), not the forecast of now: over
+    London or Oslo a newer run of the same model no longer has the same numbers, and it would have voted twice
+    on the fog and counted double in the sky;
+  - held ones that are not on the forecast's hours (the day after, a clock change) are asked again at once;
+  - an answer that does not come leaves the held ones for up to six hours, one run of the global models. Until
+    then a failed request was an hour with no fog and the sky of one model.
+
+  What it gives up is not measured: KNMI's vote may be three hours older, and no archive keeps a run by its age.
 - **What it costs**: 3.3 KB gzipped beside the forecast's 4.5 KB with three models (26 Oct 2026,
   Lissone), 17.8 KB raw with four over Milan; for Open-Meteo's count, 16 variables from four
   models over 7 days weigh **1.6 calls** a fetch (1.2 with three), and a fetch 7.9: forecast
-  5.3, witnesses 1.6, air 1 (19 Nov 2026, with `cape`; 7.8 from 17 Nov 2026, 8.4 until then,
+  5.3, witnesses 1.6, air 1 (2.8 and 9.1 since 22 Nov 2026, with the layers of the cloud; 6.3 when the
+  witnesses are held and 7.2 on average since 27 Dec 2026; 19 Nov 2026, with `cape`; 7.8 from 17 Nov 2026, 8.4 until then,
   with the six pollutants nothing read, `current.is_day` and `precipitation_hours`).
 - **What they may say on screen**: nothing. The vote ends in a state (rule 5). A word about
   their agreement on a far day was measured in 14.10 (28 Oct 2026, PLANNING «14.10»): on
