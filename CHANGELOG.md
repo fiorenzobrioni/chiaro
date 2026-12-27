@@ -91,7 +91,7 @@ sections are a normal size and live here alone.
   ten minutes old: a rain the forecast missed is said, and one that is not there is not. On 24 airports it saw 72% of the
   rains against 55% before. The widgets say the same. Where the radar cannot see or does not answer, the forecast speaks as it did, and
   the foot of the page says so.
-- **Rain nearby, seen by the radar.** When it rains within 25 km of a place in Italy, Today shows the radar's image with how
+- **Rain nearby, seen by the radar.** When it rains within 25 km of a place in Italy, or within 75 with rain expected in the next two hours, Today shows the radar's image with how
   far it is and on which side. A tap opens it whole, within 25 or 75 km, with borders and towns.
 - **Official warnings in the United States.** For a place there Chiaro shows the National Weather Service's
   alerts, on Today, on Alerts, in the day's sentence and as a notification: advisory, watch or warning, each

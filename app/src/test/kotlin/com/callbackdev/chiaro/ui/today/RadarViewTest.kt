@@ -9,9 +9,15 @@ import com.callbackdev.chiaro.domain.NowcastEngine
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarAround
 import com.callbackdev.chiaro.domain.WmoCode
+import com.callbackdev.chiaro.domain.model.HourlyForecast
+import com.callbackdev.chiaro.domain.model.WeatherCondition
+import com.callbackdev.chiaro.domain.sample.sampleWeatherReport
 import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -48,6 +54,34 @@ class RadarViewTest {
         assertNull(RadarView.of(shower(-70, 65), expected = true))
         // One lone square is as often a hill's echo.
         assertNull(RadarView.of(area { e, n -> if (e == 5 && n == 5) 9f else 0f }, expected = true))
+    }
+
+    /** South of Florence and Ancona no model computes the quarter: the umbrella's hour asks the same question. */
+    @Test
+    fun `an umbrella within two hours opens the wider image, a later one and a few drops do not`() {
+        val now = Instant.parse("2026-12-27T12:10:00Z")
+        fun speaks(startsAt: Int, chance: Int = 80, mm: Double = 2.0): Boolean {
+            val report = sampleWeatherReport().let { sample ->
+                sample.copy(
+                    current = sample.current.copy(condition = WeatherCondition(WmoCode.OVERCAST.code)),
+                    hourly = (12..22).map { h ->
+                        val at = Instant.parse("2026-12-27T%02d:00:00Z".format(h))
+                        val wet = h == startsAt
+                        HourlyForecast(
+                            LocalDateTime.ofInstant(at, ZoneOffset.UTC), at, 12.0,
+                            WeatherCondition(if (wet) WmoCode.RAIN_SLIGHT.code else WmoCode.OVERCAST.code),
+                            if (wet) chance else 5, cloudCoverPct = 90, precipMm = if (wet) mm else 0.0
+                        )
+                    }
+                )
+            }
+            return speaksOfRain(null, report, now)
+        }
+        assertTrue(speaks(startsAt = 12))
+        assertTrue(speaks(startsAt = 14))
+        assertFalse(speaks(startsAt = 15))
+        assertFalse(speaks(startsAt = 14, chance = 60))
+        assertFalse(speaks(startsAt = 14, mm = 0.3))
     }
 
     @Test

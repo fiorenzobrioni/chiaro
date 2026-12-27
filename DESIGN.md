@@ -2742,7 +2742,8 @@ a quarter or two. Only that (17 ott 2026): the three paragraphs that stood there
 and what it is are the guide's.
 
 **8.3d Rain nearby** (27 dic 2026, the committente) — «Pioggia nei dintorni», the radar's image around the place. In Italy, and
-**only with rain to look at**: within 25 km, or anywhere within 75 on a page that already speaks of rain. A dry map is a card with nothing on it.
+**only with rain to look at**: within 25 km, or anywhere within 75 on a page that already speaks of rain: falling now, in the next two
+  hours' quarters, or an umbrella's hour that starts within two hours. A dry map is a card with nothing on it.
   25 km was put to the measurement's own data (24 airports, fifteen months): with the nearest rain within 10 km it arrives within two hours 42% of the time, at 10-20 km 21%, at
   20-30 11%, at 30-50 5%. The card would stand 18% of the time at 20 km, 24% at 30, 34% at 50.
 - **Its place**: under the next two hours and above the hours. The quarters answer *when*, which is the first question of who sees rain, the image

@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.ui.today
 
+import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.DayPart
 import com.callbackdev.chiaro.domain.MorningFrost
 import com.callbackdev.chiaro.domain.NowcastEngine
@@ -132,8 +133,8 @@ sealed interface TodayUiState {
          */
         val tonight: Tonight.Range? = null
     ) : TodayUiState {
-        /** Rain now or in the next two hours (27 dic 2026): the radar's image is then worth its whole width. */
-        val speaksOfRain: Boolean get() = speaksOfRain(nowcast, report)
+        /** Rain now or in the next two hours, the umbrella's included (27 dic 2026): the radar's image is then worth its whole width. */
+        val speaksOfRain: Boolean get() = speaksOfRain(nowcast, report, nowAt)
     }
 }
 
@@ -459,7 +460,7 @@ object TodayStateBuilder {
                 ?.let {
                     RadarView.of(
                         it.area,
-                        expected = speaksOfRain(nowcast, trimmed)
+                        expected = speaksOfRain(nowcast, trimmed, now)
                     )
                 },
             nowcast = nowcast?.takeIf { it.wet },
@@ -958,6 +959,15 @@ object TodayStateBuilder {
     }
 }
 
-/** The page has rain in it: falling now, or in the quarters ahead. */
-private fun speaksOfRain(nowcast: NowcastEngine.Reading?, report: WeatherReport): Boolean =
-    nowcast?.wet == true || com.callbackdev.chiaro.domain.WmoCode.isPrecipitation(report.current.condition.wmoCode)
+/**
+ * The page has rain in it: falling now, in the quarters ahead, or an umbrella's hour that starts within two
+ * hours (the committente, 27 dic 2026). The last is the same question where no model computes the quarter,
+ * south of Florence and Ancona. Two hours and not the day: of a rain at seven in the evening the radar of
+ * noon says nothing. Read on the hours and not on the sentence, which a warning may have taken.
+ */
+internal fun speaksOfRain(nowcast: NowcastEngine.Reading?, report: WeatherReport, now: Instant): Boolean =
+    nowcast?.wet == true || com.callbackdev.chiaro.domain.WmoCode.isPrecipitation(report.current.condition.wmoCode) ||
+        report.hourly.any {
+            it.at.plus(Duration.ofHours(1)).isAfter(now) && !it.at.isAfter(now.plus(NowcastEngine.WINDOW)) &&
+                AlertEngine.isUmbrella(it) && !AlertEngine.isFewDrops(report.hourly, it)
+        }

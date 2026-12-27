@@ -1296,3 +1296,7 @@ I dati restano in `tools/measurements/radar-soon.json.gz` (`analyze_against_meta
 
 Oltre i 25–30 km la pioggia quasi non arriva, e la scheda starebbe lì un terzo del tempo a dirlo. La percentuale del tempo conta anche i quadrati isolati, che l'app
 scarta: la vera è un po' più bassa. Il caso in cui più lontano serve ha già la sua regola: se la pagina parla di pioggia, bastano 75 km.
+
+**Estesa all'ombrello entro due ore** (committente, lo stesso giorno: «sì, estendila all'ombrello entro due ore»). «La pagina parla di pioggia» al Nord comprendeva le prossime due ore,
+al Centro-Sud no, solo perché lì nessun modello calcola il quarto d'ora. Ora vale anche l'ora da ombrello che comincia entro due ore, letta sulle ore e non sulla frase, che
+un'allerta può aver preso. Non oltre: di una pioggia delle 19 il radar di mezzogiorno non dice niente.

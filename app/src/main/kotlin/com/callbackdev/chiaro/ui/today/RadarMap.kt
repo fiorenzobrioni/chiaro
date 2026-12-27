@@ -109,7 +109,7 @@ data class RadarView(val area: RadarArea, val around: RadarAround) {
 
         /**
          * The section, or null: rain within [NEAR_KM], or anywhere in the image on a page that already speaks of rain
-         * ([expected]), whose reader is asking where it is. A dry map is a card with nothing on it.
+         * ([expected]: now, or within two hours), whose reader is asking where it is. A dry map is a card with nothing on it.
          */
         fun of(area: RadarArea?, expected: Boolean): RadarView? {
             val around = area?.let(RadarAround::of) ?: return null
