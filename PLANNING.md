@@ -1880,3 +1880,33 @@ misurato**: quanto il modello sbagli a tre giorni, perché dei pollini il provid
 **Verificato**: test nuovi sulla nebbia nelle due frasi, sul gelo accanto, sui pollini per giorno e sulla riga; due test che
 affermavano la nebbia di domani come un fatto, aggiornati; la suite intera (2 684, nessuno fallito) e il lint; le immagini del README
 rifatte e uguali; la richiesta dell'aria provata dal vivo a Milano. **Non visto qui**: un telefono, e una stagione di polline.
+
+## Le raffiche e il caldo: la misura (committente, 27 dic 2026)
+
+**La richiesta.** «Sì, parti così. La misura se ritieni che sia corretta approvala tu e lanciala.» Sono i due pericoli che
+suonano con una soglia che ha una fonte (14.6 e 14.7, archivio 08) e nessuna verifica: quella misura contava le notifiche.
+
+**I dati** (`tools/measure_gales_heat.py`, workflow `Measure gales and heat`, ~4 000 chiamate su un runner, meno di un'ora):
+
+- **le raffiche** di `best_match`, il giorno 1 e quel che si diceva il giorno prima, in 41 aeroporti (i 26 di sempre e 15
+  dove il vento conta, Trieste, Genova, Olbia, Trapani, Marsiglia) e in 14 stazioni di MeteoSwiss; ott 2025 – apr 2026
+  per scegliere, giu – 24 dic 2026 per controllare;
+- **il caldo** nelle 27 città dei bollettini del Ministero della Salute, tre estati: per ora solo la previsione.
+
+### I criteri, scritti prima dei numeri
+
+**Le raffiche**, per giorno del luogo: detto è una raffica alla soglia (70 km/h), visto è una raffica di 70 km/h. Il METAR
+guarda dieci minuti ogni trenta e vede meno: la sua soglia è 70 per **k**, il rapporto mediano fra il massimo del METAR e quello
+di MeteoSwiss a Zurigo e a Ginevra nei giorni da 50 km/h in su. **k si calcola per primo**, e non dalle previsioni.
+
+- (a) **un fatto o una possibilità**: se i giorni detti sono visti meno di 6 volte su 10, la frase e la notifica dicono
+  «possibili raffiche»; lo stesso, da sé, per il giorno prima («domani»);
+- (b) **la soglia** cambia solo se un'altra fra 60 e 100 alza il CSI di almeno 0,03 nel primo periodo **e** nel secondo, e in
+  nessuna fetta (Italia, resto d'Europa, Svizzera) lo abbassa di più di 0,02;
+- (c) **il numero**: se la raffica detta è fuori da quella vista di più del 15% (mediana, sui giorni detti), «fino a» si rivede.
+
+**Il caldo**, per giorno e città: la verità è il livello 2 o 3 del bollettino. Candidate: la percepita da 33 a 40 per due ore; la
+stessa al secondo giorno di fila; la stessa con una notte che non scende sotto 20, 22 o 24 °C; la temperatura media del giorno.
+Si sceglie sul 2024 e il 2025 e si controlla sul 2026. Entra se il CSI sale di almeno 0,05 e nessuna fetta (nord, centro, sud e
+isole) lo perde di più di 0,05. **I bollettini mancano ancora**: il sito del Ministero respinge gli accessi automatici, e
+l'archivio in CSV di onData sta in un repository che la sessione non può leggere. Senza, la regola del caldo non si tocca.

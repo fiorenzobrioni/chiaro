@@ -1,0 +1,50 @@
+# The gales and the heat of «Maltempo» against what was seen (PLANNING, «Le raffiche e il caldo»).
+#
+# Runs tools/measure_gales_heat.py on a runner, whose address has its own share of Open-Meteo's
+# free calls (~4 000), and commits the two files to the branch that asked
+# for them, under tools/measurements/. By a push that touches the script or this file, or by hand.
+# A station already in a file is not asked for again. It never builds or ships anything.
+name: Measure gales and heat
+
+on:
+  push:
+    # Branches only, like Measure frost: a tag's commit cannot be pushed back.
+    branches:
+      - "**"
+    paths:
+      - tools/measure_gales_heat.py
+      - .github/workflows/measure-gales-heat.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: measure-gales-heat-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download the gales, then the heat
+        run: python3 tools/measure_gales_heat.py
+
+      # Committed even when an airport failed: the next run asks for the missing ones alone.
+      - name: Commit the measurement to this branch
+        if: always() && github.ref_type == 'branch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/measurements
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+          else
+            git commit -m "Measurement of the gales and the heat, $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
