@@ -4618,7 +4618,8 @@ own, in the state the radar gives (`docs/STATES.md` §5); the sentence of a rain
 vede il radar», with no end to it; the rain tile's line under a dry day is then «La previsione non aveva la pioggia di adesso»,
 where «Niente ombrello oggi» would contradict the hero. The page's foot names the radar in **one line more of its own paragraph**, in the register of the line over it
 (the committente, 27 dic 2026, from the phone: a second paragraph with the license in it stood badly, and «Pioggia di adesso: …» read as rain falling):
-«Aggiornato alle 14:32 / Dati Open-Meteo, nuvole da più modelli / Radar della Protezione Civile, immagine delle 14:35». Where the radar
+«Aggiornato alle 14:32 / Dati Open-Meteo, nuvole da più modelli / Radar della Protezione Civile, dati delle 14:35» («dati» and never «immagine» here: on a dry day the page has no image, and
+a reader looked for one; the word is the radar page's, §8.3d). Where the radar
 should have spoken and did not, the same line says so: «… non disponibile» (no answer, or an image over 25 minutes old), «…, luogo non
 coperto», «Radar in pausa per il risparmio energetico» (only with no look under 25 minutes old in the app: the cards' is the page's too). One line each on a phone; no colour, nothing before the first look, nothing abroad.
 The license is with the others, in Settings → «Dati e crediti».

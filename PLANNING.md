@@ -979,8 +979,8 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   contro la finestra; la riga in fondo con l'ora dell'immagine; **da rete mobile, da Wi-Fi e dall'estero** (il 22 nov il servizio aveva risposto
   «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire.
 - [ ] **La pioggia nei dintorni, sul telefono** («L'immagine del radar nei dintorni», 27 dic 2026): la scheda sotto le prossime due ore, il foglio nei
-  due temi, lo zoom fra 25 e 75 km, un luogo di mare e uno di confine, un carattere grande; e un'immagine per il README in un giorno di pioggia, da una
-  registrazione vera (il registratore non salva ancora il radar).
+  due temi, lo zoom fra 25 e 75 km, un luogo di mare e uno di confine, un carattere grande. (L'immagine per il README è fatta: «Le parole del
+  radar, la sua immagine e il README», 27 dic 2026.)
 - [ ] **Le allerte degli Stati Uniti, sul telefono e dal vivo** («Le allerte del National Weather
   Service», 27 dic 2026): un luogo negli Stati Uniti con un'allerta in vigore: la scheda su Oggi, il
   foglio col testo del servizio, la risposta in Avvisi, la frase del giorno con un watch o un warning,
@@ -1340,3 +1340,22 @@ prende il posto dell'archivio. Le altre completano il file che c'è, e un merge 
 
 **Verificato**: un test per ogni correzione (la guardia degli script delle misure, provata a mano), la suite intera e il lint. **Non visto qui**: la notifica riscritta su un
 telefono vero, con un'allerta che il servizio ritira.
+
+## Le parole del radar, la sua immagine e il README (committente, 27 dic 2026)
+
+**Tre richieste**, dal telefono (Trieste, un giorno senza pioggia), approvate prima di farle.
+
+**«Dati delle», non «immagine delle».** In fondo a Oggi la riga diceva «immagine delle 16:50», e chi leggeva cercava un'immagine che senza pioggia non c'è. Ora:
+«Radar della Protezione Civile, dati delle 16:50». Lo stesso nella guida. «Immagine» resta alla pagina del radar, che si apre solo quando l'immagine c'è.
+
+**L'immagine del radar nel README** (`today-radar.png`): la pagina «Pioggia nei dintorni» di Pisa, alle 18:00 di oggi.
+- **La città è quella in cui pioveva**: a Milano no, e aspettarla non aveva una data. Il committente ha scelto così. Le altre immagini restano di Milano, e il README lo dice.
+- **Una scena vera** (`--scene rain --place Pisa`, `RainScene`): la previsione e l'immagine del radar dello stesso momento, il file intero com'è servito (540 KB), letto dal
+  lettore dell'app a pezzi. Registrata su un runner (`readme-screenshots.yml`, voce `rain`): Open-Meteo qui rispondeva 429.
+- **È anche il caso per cui il radar c'è**: ogni ora della sera data asciutta, e un rovescio sulla città. Un test ordinario lo tiene (`RainSceneTest`).
+- Si apre a 25 km, la distanza che la pagina sceglie da sola con la pioggia così vicina.
+
+**Il README riletto contro l'app.** Le sedici immagini ridisegnate sono uguali al byte. Corretto quel che era rimasto a prima del radar e delle allerte americane: «The data» e lo schema
+citavano solo Open-Meteo; l'introduzione non diceva il radar; «fuori di proposito» ora distingue le mappe da sfogliare dalla pioggia intorno al luogo; `licenses/README.md` diceva
+che l'app non mostra immagini del radar.
+**Lasciato**: nei dettagli di Milano manca la riga del radar, perché la registrazione è del 23 novembre. Rifarla cambia ogni immagine e una trentina di test: si farà con la prossima.

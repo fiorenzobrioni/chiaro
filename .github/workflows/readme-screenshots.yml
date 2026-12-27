@@ -18,7 +18,7 @@
 # are chosen for what they show (CLAUDE.md, «The day is chosen, the data are not»), and the
 # clear morning or the golden hour does not wait for somebody to be at a machine with the
 # repository: `record` runs `tools/record_readme_data.py` here, at that moment, for the main
-# recording or for a scene, and the recording is uploaded beside the pictures drawn from it.
+# recording or for a scene (the rain's with the city where it rains and the radar's image), and the recording is uploaded beside the pictures drawn from it.
 # Nothing is committed here either: the recording is looked at like the pictures are.
 #
 # By hand from the Actions tab, on any branch; and on a push that touches this file, so that

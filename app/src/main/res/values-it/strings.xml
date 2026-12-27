@@ -733,7 +733,7 @@
     <string name="guide_today_rain_title">Sta per piovere?</string>
     <string name="guide_today_rain_body">Lo dicono in tre: la frase in cima, le probabilità ora per ora con la loro barra, e nei dettagli quanti millimetri sono previsti oggi e per quante ore.</string>
     <string name="guide_today_radar_title">Sta piovendo adesso?</string>
-    <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con un\'immagine di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi e i widget dicono pioggia, anche quando la previsione non l\'aveva. Nella nostra prova su 24 aeroporti ha avuto ragione sette volte su dieci e ha visto sette piogge su dieci; la pioviggine fine è quella che sente meno. Dove il radar non vede, o non risponde, parla la previsione come prima. In fondo a Oggi trovi l\'ora dell\'immagine, oppure che il radar manca.</string>
+    <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con dati di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi e i widget dicono pioggia, anche quando la previsione non l\'aveva. Nella nostra prova su 24 aeroporti ha avuto ragione sette volte su dieci e ha visto sette piogge su dieci; la pioviggine fine è quella che sente meno. Dove il radar non vede, o non risponde, parla la previsione come prima. In fondo a Oggi trovi l\'ora di quei dati, oppure che il radar manca.</string>
     <string name="guide_today_around_title">Pioggia nei dintorni</string>
     <string name="guide_today_around_body">Quando il radar vede pioggia entro 25 km, o entro 75 se ne è attesa nelle prossime due ore, Oggi ne mostra una piccola immagine sopra le ore, con la distanza e la direzione. Toccala per vederla intera, entro 25 o 75 km: se è un rovescio o un fronte si capisce a colpo d\'occhio. È la pioggia di pochi minuti fa, non una previsione: quella vicina non sempre arriva.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>
@@ -1992,7 +1992,7 @@
          spezzati lì, dove la riga non ci sta. -->
     <string name="today_updated_at">Aggiornato alle %1$s</string>
     <string name="today_data_source">dati Open-Meteo</string>
-    <string name="today_radar_source">Radar della Protezione Civile, immagine delle %1$s</string>
+    <string name="today_radar_source">Radar della Protezione Civile, dati delle %1$s</string>
     <string name="today_radar_unavailable">Radar della Protezione Civile non disponibile</string>
     <string name="today_radar_blind">Radar della Protezione Civile, luogo non coperto</string>
     <string name="today_radar_paused">Radar in pausa per il risparmio energetico</string>

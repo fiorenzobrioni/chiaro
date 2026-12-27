@@ -5,6 +5,7 @@ import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.data.AppSettings
 import com.callbackdev.chiaro.data.SkySubscription
 import com.callbackdev.chiaro.data.mapper.WeatherReportMapper
+import com.callbackdev.chiaro.data.radar.RadarSource
 import com.callbackdev.chiaro.data.remote.dto.AirQualityResponseDto
 import com.callbackdev.chiaro.data.remote.dto.ForecastResponseDto
 import com.callbackdev.chiaro.data.remote.dto.GeocodingResponseDto
@@ -13,6 +14,7 @@ import com.callbackdev.chiaro.data.warnings.CapParser
 import com.callbackdev.chiaro.data.warnings.DpcBulletinSource
 import com.callbackdev.chiaro.data.warnings.PlaceWarningState
 import com.callbackdev.chiaro.data.warnings.WarningZoneAssets
+import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.model.CacheStatus
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.Coordinates
@@ -40,9 +42,15 @@ import com.callbackdev.chiaro.widget.WidgetModel
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 
 /**
  * Milan as Open-Meteo and the Protezione Civile served it, recorded by
@@ -85,6 +93,29 @@ internal open class Recording(private val folder: String) {
 
     /** The moment every screen is drawn at. */
     val now: Instant = fetchedAt.plus(Duration.ofMinutes(5))
+
+    /**
+     * The Protezione Civile's radar at the place, in a recording that has its image ([RainScene], 27 dic 2026): the
+     * whole file as it was served, handed to the app's own reader by the pieces it asks for. Null in the others,
+     * whose moment had none recorded, and the pages are then drawn as before the first look.
+     */
+    private val radar: RadarLook? by lazy {
+        val image = javaClass.getResource("/$folder/radar.tif")?.readBytes() ?: return@lazy null
+        val at = Instant.parse(json.parseToJsonElement(text("recording.json")).jsonObject.getValue("radarAt").jsonPrimitive.content)
+        val served = Interceptor { chain ->
+            val request = chain.request()
+            val range = request.header("Range")?.removePrefix("bytes=")?.split("-")
+            val body = when {
+                range != null -> image.copyOfRange(range[0].toInt(), range[1].toIntOrNull()?.plus(1) ?: image.size)
+                "findLast" in request.url.encodedPath -> """{"lastProducts":[{"time":${at.toEpochMilli()}}]}""".toByteArray()
+                else -> """{"url":"https://images.test/sri.tif"}""".toByteArray()
+            }
+            Response.Builder().request(request).protocol(Protocol.HTTP_1_1).message("-")
+                .code(if (range != null) 206 else 200).body(body.toResponseBody()).build()
+        }
+        val source = RadarSource(OkHttpClient.Builder().addInterceptor(served).build())
+        runBlocking { source.at(city, now, withArea = true, rainExpected = true) }
+    }
 
     val settings = AppSettings()
 
@@ -144,7 +175,8 @@ internal open class Recording(private val folder: String) {
             warnings = graded,
             // The same two rules the Alerts picture shows: a reader who made them sees them on
             // the day they hold.
-            rules = rules
+            rules = rules,
+            radar = radar
         )
         return checkNotNull(state as? TodayUiState.Content) {
             "the recording no longer covers its own moment: re-run tools/record_readme_data.py"
@@ -265,3 +297,10 @@ internal object MilanRecording : Recording(MainFolder) {
  * ago», which is the recording's age and not the app's.
  */
 internal object MilanGoldenHour : Recording("$MainFolder/golden")
+
+/**
+ * The scene of the rain (the committente, 27 dic 2026): the one recording that is not Milan's, because the radar's
+ * picture needs rain around the place and that day it rained elsewhere. The forecast and the radar's image are of
+ * the same moment, and the README names the city.
+ */
+internal object RainScene : Recording("$MainFolder/rain")
