@@ -1876,3 +1876,7 @@ giorni lo decide l'ora della corsa: alle 9 del 27 dic il quarto aveva 2 ore su 2
 media e non si scrive. **Peso invariato**: nove variabili, i giorni non pesano fino a quattordici; 9.1 chiamate a fetch. **Non
 misurato**: quanto il modello sbagli a tre giorni, perché dei pollini il provider non tiene le corse passate.
 **Non fatto**: la qualità dell'aria dei prossimi giorni, che chiede il monossido ora per ora come testimone e un decimo di chiamata.
+
+**Verificato**: test nuovi sulla nebbia nelle due frasi, sul gelo accanto, sui pollini per giorno e sulla riga; due test che
+affermavano la nebbia di domani come un fatto, aggiornati; la suite intera (2 684, nessuno fallito) e il lint; le immagini del README
+rifatte e uguali; la richiesta dell'aria provata dal vivo a Milano. **Non visto qui**: un telefono, e una stagione di polline.
