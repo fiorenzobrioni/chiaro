@@ -35,7 +35,11 @@ trova più.
     scritte nel registro, nell'archivio o nella storia del ramo;
   - **quanto grandi**: la domanda che decide e solo quella, un periodo se uno basta, il costo in
     chiamate e minuti scritto prima di lanciare. Una misura grande si propone al committente, non si
-    lancia.
+    lancia;
+  - **il criterio** (27 dic 2026, «Le probabilità si possono combinare»): scritto prima dei numeri,
+    **una grandezza per volta** (la massima non aspetta la minima), con il **margine di peggioramento
+    tollerato** in una fetta. Una fetta appena peggiore non chiude da sola quel che migliora altrove;
+    una grandezza che non passa non si ritaglia sugli stessi dati: serve un periodo mai guardato.
 
 ## Stato
 

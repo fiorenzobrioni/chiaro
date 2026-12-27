@@ -280,7 +280,8 @@ data class WeekDay(
     /** What the row draws, and names to a screen reader: the day from six on (26 dic 2026,
      * [com.callbackdev.chiaro.domain.RestOfDay.icon]). [forecast]'s own state keeps the night. */
     val icon: WeatherCondition = forecast.condition,
-    /** The chance the row prints, of the hours [icon] reads (26 dic 2026,
+    /** The chance the row prints, of the hours [icon] reads and, today and tomorrow, with the
+     * model's own wet hour as a second vote (26 and 27 dic 2026,
      * [com.callbackdev.chiaro.domain.RestOfDay.chancePct]). */
     val chancePct: Int? = forecast.precipPct,
     /** Whether the row draws [icon]'s night (26 dic 2026): today's, once the hours it reads are all
@@ -913,7 +914,10 @@ object TodayStateBuilder {
             freeze = frostNight?.airFreezes == true,
             icon = RestOfDay.icon(hours.map { it.hour }) { night[it.at] != true }
                 ?.let(::WeatherCondition) ?: forecast.condition,
-            chancePct = RestOfDay.chancePct(forecast, hours.map { it.hour }),
+            // Today and tomorrow, where the model's own wet hour has a vote (27 dic 2026).
+            chancePct = RestOfDay.chancePct(
+                forecast, hours.map { it.hour }, near = !day.date.isAfter(local.toLocalDate().plusDays(1))
+            ),
             night = day.date == local.toLocalDate() &&
                 hours.filter { DayPart.of(it.hour.time) != DayPart.NIGHT }.let { left -> left.isNotEmpty() && left.all { it.night } },
             open = RestOfDay.open(hours.map { it.hour }) { night[it.at] != true },

@@ -258,6 +258,17 @@ class TodayStateBuilderTest {
         assertEquals(10, tomorrow.chancePct)
     }
 
+    /** 27 dic 2026: the model's wet hour has a vote today and tomorrow, and none from the third day. */
+    @Test
+    fun `a wet hour lifts the chance of today and tomorrow alone`() {
+        val at = date.atTime(12, 10)
+        val wet = report(at, hours = 72).let { r ->
+            r.copy(hourly = r.hourly.map { if (it.time.hour == 15) it.copy(precipMm = 0.4, precipChancePct = 30) else it })
+        }
+        val week = (TodayStateBuilder.build(milan, wet, at.atZone(zone).toInstant(), 60, false, null) as TodayUiState.Content).week
+        assertEquals(listOf(65, 65, 30), week.take(3).map { it.chancePct })
+    }
+
     @Test
     fun `the evening hours carry where they end`() {
         val nowLocal = LocalDateTime.of(2026, 9, 2, 12, 30)

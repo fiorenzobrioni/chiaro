@@ -120,8 +120,14 @@ The full system is `DESIGN.md`; these are the rules that get broken by accident.
   changed to make a screen agree, never a guess. A combination is a rule like a state's:
   written down with its reason, its measurement against observations and the slice where it
   does not hold, tested, and named where the page says where its data come from.
-  Precipitation amounts and probabilities are never averaged: the mean of two rains is a
-  drizzle no model forecast.
+  Precipitation **amounts** are never averaged: the mean of two rains is a drizzle no model
+  forecast. **Probabilities may be combined** (27 Dec 2026, the committente; until then they were
+  under the same ban, for a reason that is the amounts'), under the rule above like any number:
+  the day's chance, today and tomorrow, is the ensemble's highest hour and the model's own wet
+  hour, a vote each (`docs/STATES.md` §6).
+  A combination's criterion is written **before its numbers, per quantity, with the worsening it
+  tolerates in a slice** (27 Dec 2026): one slice a little worse does not by itself keep out what
+  is better everywhere else, and what fails is not cut to the slices that pass on the same data.
   An estimate on screen says it is one. A **state** may read several models — that is what the witnesses
   are for: fog is two models' votes, filtered by the mean of their humidities without the
   highest and the lowest (17 Nov 2026) — and what it reads from them reaches a screen as a

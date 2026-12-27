@@ -126,10 +126,12 @@ in [Build](#build).
 
 The icon and the word of each hour are Chiaro's own reading of the forecast's physical fields
 (amounts, probability, temperature, visibility, humidity, clouds by layer), checked against what
-airports, satellites and ground stations actually saw. The numbers on screen are the model's, with one exception
-measured to be worth it: the cloud of each hour is the average of three models, because against
+airports, satellites and ground stations actually saw. The numbers on screen are the model's, with two exceptions
+measured to be worth it. The cloud of each hour is the average of three models, because against
 the satellite it is closer to the sky people saw than any one of them (right in 84% of the summer's
-daylight hours, against 77% for the model alone).
+daylight hours, against 77% for the model alone). The chance of rain of today and tomorrow is a little
+higher than their rainiest hour's when the model does put rain in the day: a day can get wet in
+any of its hours.
 
 ## Install
 

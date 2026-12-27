@@ -11,8 +11,8 @@ model's, or a combination of models measured to be closer to what happens than t
 replaces, written down in its own section with its measurement and the slice where it does not
 hold: since 22 Nov 2026 **the hour's cloud is the mean of three models** (rule 6, §11 «The sky
 of three models»); the temperature from the second day was measured the same day and left out,
-its summer low in the Po valley worse. Amounts and
-probabilities are never combined. The engine reads the numbers and returns one state, which may
+its summer low in the Po valley worse. Amounts are never combined; a probability may be, and since
+27 Dec 2026 the chance of today's and tomorrow's row is (§6, «The near day's chance»). The engine reads the numbers and returns one state, which may
 differ from the provider's `weather_code`.
 
 **Changing a rule** means changing it here, in the code and in its test, in the same change,
@@ -420,7 +420,19 @@ night is the sentence's first clause. Measured in §11, «The icon from six on»
 highest from six on. For a few hours that day it stayed the whole day's, the night's only mark on the
 closed row, and a sun wore «90%»: of 382 days ahead whose icon was a sky and whose chance was a half
 or more, 139 took it from the hours before six alone. The day's own chance keeps its night, for the
-summaries and the rules. **Today's row draws the icon's night** once every hour it reads is dark
+summaries and the rules.
+
+**The near day's chance** (27 Dec 2026, the committente, `RestOfDay.chancePct`, `near`): a day can get
+wet in any of its hours, so the highest of them is the least the day can be, and printed as the day's it
+said 20–40% of days that saw rain one time in two. On **today's and tomorrow's** row, where one of those
+hours is wet by rule 3 (0.1 mm or more at 20% or more, the same hour), the chance is **halfway between
+the highest hour and 100**: the ensemble has one vote, the model that rains the other. Never under the
+highest hour, so the row never says less than its own strip. With no such hour, and from the third day,
+it is the highest hour as before: the model's own wet hour is as right about tomorrow as about today,
+and much less from there (§11, «The day's chance»). The row alone: the hours, the icon, the
+notifications, the summaries and the reader's rules keep the provider's numbers.
+
+**Today's row draws the icon's night** once every hour it reads is dark
 (`WeekDay.night`), in the week and on the widgets: until then a clear evening wore a sun, on 853 of the
 1 462 evenings already dark at 18:20.
 
