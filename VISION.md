@@ -124,8 +124,8 @@ accounts and tracking, that works offline with the last data it managed to fetch
 
 ### 3.2 What Chiaro is not
 
-- Not a radar/satellite app. Open-Meteo has no imagery and Chiaro does not pretend otherwise.
-  (Radar is the single most requested weather feature that this product will not have; §12.)
+- Not a radar/satellite app: no map, no animation (§12). Since 27 dic 2026 the radar answers one question, in
+  Italy: whether it is raining now.
 - Not a social app. No sharing feed, no photo uploads, no community reports.
 - Not an astronomy app. The sky section plans the naked-eye sky; seeing, transparency, Bortle
   ratings and telescope talk stay out.
@@ -1193,6 +1193,9 @@ civil-protection instruction is a sentence nobody signed.
   reader's regions when something did. The host sees at most the region of a place. In the United
   States the National Weather Service (`api.weather.gov`, public domain, 27 dic 2026): one request an
   hour a place, 230 bytes when there is nothing; it sees the place, rounded to about a kilometre.
+- **The radar, in Italy** (§12.5, 27 dic 2026): the Protezione Civile's Radar-DPC, product SRI, free and without a key,
+  CC BY-SA 4.0. Five small requests every five minutes at most, with Today on screen; the service sees a strip of an
+  image asked for, five kilometres high and as wide as Italy, never a place.
 - **Privacy**: no account, no analytics, no crash reporting that leaves the device without consent,
   no advertising ID, coarse location only and only when the reader turns it on. The privacy policy
   fits in a paragraph, and that paragraph is a feature on the store page.
@@ -1282,6 +1285,13 @@ The first is settled and recorded here with its reason, as the series does. The 
    Chiaro does not have, a palette that is not Chiaro's, and it covers one country. The committente
    chose to build nothing and change nothing for now; the numbers are in `PLANNING.md` (Fase 11,
    «Le misure») so the decision, when it comes, starts from facts.
+   **Decided 27 dic 2026 (the committente): «is it raining now», in Italy, and no map.** Measured first
+   (`docs/STATES.md` §11): on the hero's now the radar is right 70% of the times against 59%, and sees 72% of the
+   rains against 55%. The source is the platform's public API, whose documentation is written for third-party
+   applications too and whose products are CC BY-SA 4.0, commercial use included, with «Radar-DPC» credited. A place costs
+   about 15 KB, read by bytes from a 480 KB image, only while Today is open. An addition, never a dependency: when it
+   does not answer, the hero is the model's.
+
 6. **Monetization.** Free with no ads is assumed. If that ever changes, the honest form is a paid
    version, never an ad slot or a subscription wall in front of data that is free upstream.
 7. **Whether the two editions cross-link** on the store, and how much of the earlier app's story to tell on

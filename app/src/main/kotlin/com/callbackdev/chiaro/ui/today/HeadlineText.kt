@@ -134,6 +134,9 @@ object HeadlineText {
             // The quarters (17 ott 2026): the same sentence in both registers, though no card
             // asks for it — the widgets pass no reading — because a card that one day does
             // must not get a second wording of the same fact.
+            is Headline.RadarRain -> context.getString(
+                headline.falling.pick(R.string.headline_radar_rain, R.string.headline_radar_snow, R.string.headline_radar_mixed)
+            )
             is Headline.NextRain -> nextRain(context, headline, ::t)
             is Headline.WetNow -> wetNow(context, headline, ::t, brief, locale)
             is Headline.DangerAhead -> dangerAhead(context, headline, units, locale, brief)

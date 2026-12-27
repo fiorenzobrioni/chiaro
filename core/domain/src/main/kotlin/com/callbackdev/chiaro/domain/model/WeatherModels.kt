@@ -179,7 +179,10 @@ data class CurrentConditions(
      * suggestion 3). Set by [com.callbackdev.chiaro.domain.CurrentEstimate], never by the
      * mapper; every surface that prints it says so (DESIGN §1.1).
      */
-    val estimated: Boolean = false
+    val estimated: Boolean = false,
+    /** The radar's word on whether it rains now, where one was read (27 dic 2026). Set by
+     * [com.callbackdev.chiaro.domain.RadarNow], never by the mapper: it is not in the cache. */
+    val radar: com.callbackdev.chiaro.domain.RadarReading? = null
 )
 
 /**

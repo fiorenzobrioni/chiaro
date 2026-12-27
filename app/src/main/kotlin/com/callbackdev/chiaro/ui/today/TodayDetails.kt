@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.BoxWithConstraints
 import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.domain.RadarReading
 import com.callbackdev.chiaro.domain.AmountBacking
 import com.callbackdev.chiaro.domain.DayAmounts
 import com.callbackdev.chiaro.domain.WeatherStateEngine
@@ -105,7 +106,13 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
                     label = R.string.metric_rain,
                     value = Formats.millimetres(mm, locale),
                     // The day's reading, as the open day's facts (5 dic 2026, [DayAmounts]).
-                    meaning = WeatherText.rainMeaning(mm, DayAmounts.rain(today), icy = (today.fallHours?.ice ?: 0) > 0),
+                    // Under the rain of now that only the radar has (27 dic 2026), «no umbrella
+                    // today» would be the page contradicting itself: the amount is the forecast's.
+                    meaning = if (current.radar?.effect == RadarReading.Effect.RAIN && WeatherText.rainBand(mm) < 2) {
+                        R.string.rain_meaning_missed
+                    } else {
+                        WeatherText.rainMeaning(mm, DayAmounts.rain(today), icy = (today.fallHours?.ice ?: 0) > 0)
+                    },
                     track = rainTrack(WeatherText.rainBand(mm), WeatherText.RAIN_BANDS, none = Formats.printsZero(mm)),
                     note = listOfNotNull(
                         hours?.let {

@@ -403,6 +403,7 @@
     <string name="metric_snow">Snow today</string>
     <string name="metric_cloud">Clouds</string>
     <string name="rain_meaning_none">No umbrella today</string>
+    <string name="rain_meaning_missed">The forecast didn\'t have the rain of now</string>
     <string name="rain_meaning_ice">May freeze on the ground: take care</string>
     <string name="rain_meaning_drops">A few drops, nothing serious</string>
     <string name="rain_meaning_umbrella">Take an umbrella</string>
@@ -695,7 +696,7 @@
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_headline">No account, no ads, no tracking</string>
     <string name="settings_privacy_summary">Chiaro has no server of its own: your places, alerts and settings are kept on your phone.</string>
-    <string name="settings_privacy_body">Open-Meteo only gets the place you ask the weather for, or search for, rounded to about a kilometre when it is your position; the official warnings bulletin comes from the Protezione Civile\'s GitHub repository, with no place attached; the Aeronautica Militare\'s levels come from MeteoAlarm, which sees at most the region of your places in Italy; the National Weather Service gets your places in the United States, rounded the same way, and only those. No identifier.\n\nAndroid\'s backup, if it is on, keeps an encrypted copy of your places, alerts and settings in your Google account.</string>
+    <string name="settings_privacy_body">Open-Meteo only gets the place you ask the weather for, or search for, rounded to about a kilometre when it is your position; the official warnings bulletin comes from the Protezione Civile\'s GitHub repository, with no place attached; the Aeronautica Militare\'s levels come from MeteoAlarm, which sees at most the region of your places in Italy; the National Weather Service gets your places in the United States, rounded the same way, and only those; Today\'s rain in Italy comes from the Protezione Civile\'s radar, which is asked for a strip of its image and never for the place. No identifier.\n\nAndroid\'s backup, if it is on, keeps an encrypted copy of your places, alerts and settings in your Google account.</string>
     <string name="settings_reset">Restore default settings</string>
     <string name="settings_reset_dialog_title">Restore default settings?</string>
     <string name="settings_reset_dialog_body">Everything goes back to how it was at first launch: units, appearance, update frequency, sky reminders and the alerts\' switches, official warnings included. Alerts you had turned off come back on. Your places, the alerts you wrote and the moments you follow are not affected.</string>
@@ -731,6 +732,8 @@
     <string name="guide_today_headline_body">Under the big number is what is worth knowing before it happens: an umbrella around five, a thunderstorm, frost tonight. Until the warmest hour it is about the day, after it about the night and tomorrow. On a quiet day it says when the next rain is due and when it will be warmest. Above the sentence are the day\'s high and low; from sunset, tonight\'s low and tomorrow\'s high. Freezing rain is water that turns to ice the moment it touches the ground: a little is enough to slip on.</string>
     <string name="guide_today_rain_title">Is it about to rain?</string>
     <string name="guide_today_rain_body">Three places answer that: the sentence at the top, the chances hour by hour with their bars, and in the details how many millimetres are expected today and over how many hours.</string>
+    <string name="guide_today_radar_title">Is it raining now?</string>
+    <string name="guide_today_radar_body">In Italy the Protezione Civile\'s radar answers, with an image about ten minutes old: if it sees rain within a couple of kilometres, the top of Today says rain, even when the forecast did not have it. In our test on 24 airports it was right seven times in ten and saw seven rains in ten; it hears a fine drizzle least. Where the radar cannot see, or does not answer, the forecast speaks as before. The page\'s foot says the hour of the image.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>
     <string name="guide_today_nowcast_body">In northern Italy (down to Florence and Ancona), Switzerland, Austria, Germany, Slovenia, the Czech Republic and the United States, the forecast is also computed every quarter of an hour. When something is about to fall, a card with a bar per quarter appears above the hours: tap it to read them in words. It is a model, not a radar: a start or an end can move by as much as an hour, and sometimes nothing falls. That is why the sentence at the top says «within the hour» and not the minutes.</string>
     <string name="guide_today_fresh_title">How fresh the numbers are</string>
@@ -2013,6 +2016,10 @@
          there, where the line does not fit. -->
     <string name="today_updated_at">Updated at %1$s</string>
     <string name="today_data_source">Open-Meteo data</string>
+    <string name="today_radar_source">Rain right now: radar image of %1$s, Radar-DPC, Protezione Civile, CC BY-SA 4.0</string>
+    <string name="headline_radar_rain">It\'s raining: the radar sees it</string>
+    <string name="headline_radar_snow">It\'s snowing: the radar sees it</string>
+    <string name="headline_radar_mixed">Rain and snow are falling: the radar sees them</string>
     <string name="today_data_source_clouds">Open-Meteo data, clouds from several models</string>
 
     <!-- The home widgets (Fase 8) -->

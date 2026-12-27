@@ -11,6 +11,7 @@ import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.WeatherReport
 import com.callbackdev.chiaro.domain.sky.SkyAlmanac
+import com.callbackdev.chiaro.domain.RadarReading
 import com.callbackdev.chiaro.domain.warnings.AwarenessHazard
 import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
@@ -120,6 +121,12 @@ sealed interface Headline {
      * 2026): the [Official] of there, on the same rung. An advisory stays on its card, as a yellow.
      */
     data class UsOfficial(val alerts: List<UsAlert>, val today: Boolean) : Headline
+
+    /**
+     * It rains, the radar says so and the forecast of this hour does not have it (27 dic 2026): the
+     * fact alone. When it stops nobody can say, least of all the model that did not see it begin.
+     */
+    data class RadarRain(val falling: Falling) : Headline
 
     /**
      * The next two hours, a quarter of an hour at a time (17 ott 2026): rain about to start,
@@ -701,6 +708,11 @@ object HeadlineEngine {
         official?.let { return it }
         usOfficial?.let { return it }
         regional?.let { return it }
+
+        // Before the quarters and the hours, which are dry under it: their «smette» would be of a rain they never had.
+        val missed = report.current.radar?.effect == RadarReading.Effect.RAIN && nextRain?.wetNow != true &&
+            !WmoCode.isPrecipitation(hours.first().condition.wmoCode)
+        if (missed) return Headline.RadarRain(Headline.Falling.of(report.current.condition.wmoCode))
 
         nextRain?.let { return it.copy(returnsAt = returnAfter(it, ahead, now)) }
 

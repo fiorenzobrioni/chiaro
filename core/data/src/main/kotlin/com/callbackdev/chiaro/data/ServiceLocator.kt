@@ -13,6 +13,7 @@ import com.callbackdev.chiaro.data.remote.OpenMeteoAirQualityApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoForecastApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoWitnessApi
 import com.callbackdev.chiaro.data.remote.OpenMeteoGeocodingApi
+import com.callbackdev.chiaro.data.radar.RadarSource
 import com.callbackdev.chiaro.data.warnings.AwarenessReader
 import com.callbackdev.chiaro.data.warnings.AwarenessSource
 import com.callbackdev.chiaro.data.warnings.DpcBulletinSource
@@ -104,6 +105,15 @@ object ServiceLocator {
 
     @Volatile
     private var usAlertStore: UsAlertStore? = null
+
+    @Volatile
+    private var radarSource: RadarSource? = null
+
+    /** The Protezione Civile's radar, for Today's now at a place in Italy (27 dic 2026). */
+    fun radarSource(context: Context): RadarSource =
+        radarSource ?: synchronized(this) {
+            radarSource ?: RadarSource(okHttp()).also { radarSource = it }
+        }
 
     /** The National Weather Service's alerts, for places in the United States (27 dic 2026). */
     fun usAlertSource(context: Context): UsAlertSource =

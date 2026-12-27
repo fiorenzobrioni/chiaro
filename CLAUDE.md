@@ -358,6 +358,13 @@ says why a value is what it is, not which sister has it too.
   two hours old. An update is the same event (the VTEC's number), so an alert rings once. One look an
   hour in the shared job and one every ten minutes on a page: a tornado warning can be missed, and
   the sheet, the guide and the README say so. The monthly probe checks the feed (`tools/probe_nws.py`).
+- **The hero's rain is the radar's, in Italy** (27 Dec 2026, the committente; `RadarNow`, `RadarSource`, `docs/STATES.md` §5
+  and §11). Whether it rains *now* is read from the Protezione Civile's Radar-DPC (product SRI, public API, CC BY-SA 4.0:
+  the credit «Radar-DPC» with the image's hour stays at Today's foot). The rule is the measured one, 0.5 mm/h within 5 km in an image 25
+  minutes old at most, and changes only with a new measurement. It touches the hero's now and nothing else, never cancels a
+  thunderstorm or a freezing rain, is never written to disk, and is **an addition, never a dependency**: anything missing or unknown is no radar.
+  About 15 KB a look, by byte ranges, every five minutes at most and only with Today open. The monthly probe checks the file's shape
+  (`tools/probe_radar.py`).
 - **The engines are tested, and they are Chiaro's.** They came from the earlier app and have been
   this app's own since 23 set 2026: change them here, with their tests, for what Chiaro
   needs. There is no upstream to keep in step with and no shared core to extract.

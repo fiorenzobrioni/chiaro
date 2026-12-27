@@ -16,6 +16,7 @@ import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
 import com.callbackdev.chiaro.domain.zone
 import com.callbackdev.chiaro.domain.warnings.WarningHazard
+import com.callbackdev.chiaro.domain.RadarReading
 import com.callbackdev.chiaro.domain.warnings.UsAlert
 import com.callbackdev.chiaro.domain.warnings.UsAlertEngine
 import com.callbackdev.chiaro.domain.warnings.UsHazard
@@ -1309,6 +1310,23 @@ class HeadlineEngineTest {
         assertEquals(AlertEngine.SevereBucket.SNOW, headline.bucket)
         assertFalse(headline.ongoing)
         assertEquals(now.plusHours(2), headline.at)
+    }
+
+    /** 27 dic 2026: a rain the forecast did not have is said as the fact it is, with no end to it. */
+    @Test
+    fun `a rain only the radar has is said by the radar, unless this hour has it too`() {
+        fun seen(report: WeatherReport) = report.copy(
+            current = report.current.copy(
+                condition = rain, radar = RadarReading(now.atZone(rome).toInstant(), RadarReading.Effect.RAIN)
+            )
+        )
+        assertEquals(
+            Headline.RadarRain(Headline.Falling.RAIN),
+            HeadlineEngine.headline(seen(report(clear at 5, clear at 5, rain at 80)), now)
+        )
+        assertTrue(HeadlineEngine.headline(seen(report(rain at 80, rain at 80, clear at 5)), now) is Headline.WetNow)
+        // A danger ahead still comes first.
+        assertTrue(HeadlineEngine.headline(seen(report(clear at 5, storm at 90)), now) is Headline.Severe)
     }
 
     private fun usAlert(event: String, inHours: Long, zone: java.time.ZoneId = report(quiet()).zone()) = UsAlert(

@@ -1007,6 +1007,7 @@ internal fun ContentState(
  */
 @Composable
 internal fun DataFooter(content: TodayUiState.Content, timeFmt: DateTimeFormatter) {
+    val radar = content.report.current.radar
     val locale = currentLocale()
     val updated = stringResource(
         R.string.today_updated_at,
@@ -1020,19 +1021,30 @@ internal fun DataFooter(content: TodayUiState.Content, timeFmt: DateTimeFormatte
     // several models the line is 360-400dp at 12sp, past a phone's 328-380, and the paragraph's
     // own wrap left «modelli» or «più modelli» alone under it. When the line does not fit, the
     // time stands on its own and the source under it, with a capital as a line's first word.
-    FittingText(
-        candidates = listOf(
-            "$updated · $source",
-            "$updated\n${source.replaceFirstChar { it.titlecase(locale) }}"
-        ),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        // On the page's margin, like the Sky's footnote (review of Today, 15 ott 2026): a
-        // centred line was the one thing on the paper not standing on the 16dp column.
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp)
-    )
+    Column {
+        FittingText(
+            candidates = listOf(
+                "$updated · $source",
+                "$updated\n${source.replaceFirstChar { it.titlecase(locale) }}"
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // On the page's margin, like the Sky's footnote (review of Today, 15 ott 2026): a
+            // centred line was the one thing on the paper not standing on the 16dp column.
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = if (radar == null) 16.dp else 0.dp)
+        )
+        // The radar's credit, which its license asks for, with the hour of its image (27 dic 2026).
+        if (radar != null) {
+            Text(
+                text = stringResource(R.string.today_radar_source, LocalDateTime.ofInstant(radar.at, content.zone).format(timeFmt)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp)
+            )
+        }
+    }
 }
 
 /**

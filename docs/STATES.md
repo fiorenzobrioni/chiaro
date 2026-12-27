@@ -272,6 +272,14 @@ on the provider's code, as the app did before the engine:
 
 ## 5. The present and the quarter of an hour
 
+- **The radar first, in Italy** (27 Dec 2026, `RadarNow`; measured in §11, «Raining now»). Whether something falls now is
+  the Protezione Civile's radar's to say where it sees the place: it does when the heaviest of the 5 km around it is 0.5 mm/h or
+  more in an image 25 minutes old at most, it does not when it is less. A rain the block did not have takes its strength
+  from the place's own square (0.5 mm/h at least) and its phase from the temperature; a rain the radar does not see leaves the sky of the
+  cloud. Where the two agree the block keeps its state, and **a thunderstorm or a freezing rain of the block is not taken
+  away**: the bar was measured on whether something falls, and a freezing drizzle is what a radar hears least. Only the hero's now: no
+  hour, no day, no widget, no notification reads it. Quarters that are dry under a rain only the radar has are not «about to stop», and the
+  sentence says the fact with no end to it.
 - **The current block** passes through the same engine. Its amounts cover 15 minutes
   (`interval` 900) and are brought to the hour before the thresholds, with **the probability
   of the hour its quarter falls in** (17 Nov 2026), as every quarter of the next two hours has
@@ -1758,7 +1766,7 @@ the autumn.
 
 ### Raining now: the radar against the hero (27 Dec 2026)
 
-Not in the app: a measurement that passed and waits for a live source. The Protezione Civile's radar
+In the app since the same day (§5). The Protezione Civile's radar
 mosaic (IT-DPC-SRI, 1 km, an image 10 or 20 minutes old as on a phone) against the hero's own «it is
 raining», at 24 Italian airports, 196 235 METARs of June–August and October–December 2025. The rule (the
 strongest rain within 5 km from 0.5 mm/h, the app where the radar does not see) was chosen on four months and
@@ -1766,7 +1774,7 @@ checked on August and December: CSI **0.55 against 0.40**, right 70% against 59%
 against 55%. In August the hero sees 35% of the rains under way, the radar 83%. It does not help in the Po
 valley's December (0.52 against 0.56), whose drizzle it hears about one time in four. Read as a forecast the same image
 is ahead at 30 minutes (0.50 against 0.40) and level at 60 (0.42). `tools/measure_radar.py`,
-`analyze_against_metar.py --radar`; `PLANNING.md`, «Il radar: R1, il risultato».
+`analyze_against_metar.py --radar`; `PLANNING.md`, «Il radar: R1, il risultato». Snow was too little to judge (18 reports, 17 seen).
 
 ## 12. The witnesses
 

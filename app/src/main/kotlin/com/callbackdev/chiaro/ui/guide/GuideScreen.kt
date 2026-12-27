@@ -175,6 +175,10 @@ private fun GuideContent(onOpenSkyGuide: () -> Unit, modifier: Modifier = Modifi
             )
             // The quarters (17 ott 2026): where they are read and what the card says.
             Feature(
+                stringResource(R.string.guide_today_radar_title),
+                stringResource(R.string.guide_today_radar_body)
+            )
+            Feature(
                 stringResource(R.string.guide_today_nowcast_title),
                 stringResource(R.string.guide_today_nowcast_body)
             )

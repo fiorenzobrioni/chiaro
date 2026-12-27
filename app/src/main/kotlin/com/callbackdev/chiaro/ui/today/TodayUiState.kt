@@ -347,7 +347,10 @@ object TodayStateBuilder {
          * it is an orange or a red. The widgets pass none.
          */
         awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null,
-        usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert> = emptyList()
+        usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert> = emptyList(),
+        /** What the radar saw at the place (27 dic 2026). The widgets pass none: a card is drawn
+         * once an hour, and an image is of ten minutes ago. */
+        radar: com.callbackdev.chiaro.domain.RadarSight? = null
     ): TodayUiState {
         val zone = placeZone(report, city)
         // The report as every screen reads it for now (`WeatherNow`, 15.1, 28 Oct 2026): the
@@ -355,7 +358,9 @@ object TodayStateBuilder {
         // `CurrentEstimate`), then the hours and the days gone dropped; nothing left about the
         // present is the empty state. The widgets build through here too, and inherit it; the
         // Alerts cards read the same preparation, so the two pages answer one way.
-        val trimmed = WeatherNow.prepare(report, now) ?: return TodayUiState.Empty(city, userRefreshing, error)
+        val prepared = WeatherNow.prepare(report, now) ?: return TodayUiState.Empty(city, userRefreshing, error)
+        // Everything under the hero that reads the now reads this one: the sky, the sentence, the quarters.
+        val trimmed = com.callbackdev.chiaro.domain.RadarNow.apply(prepared, radar, now)
         val local = LocalDateTime.ofInstant(now, zone)
         val coords = report.location.coordinates
         val sunAltitude = AstronomyEngine.sunAltitude(now, coords)

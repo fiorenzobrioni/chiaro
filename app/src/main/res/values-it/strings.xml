@@ -390,6 +390,7 @@
     <string name="metric_snow">Neve oggi</string>
     <string name="metric_cloud">Nuvole</string>
     <string name="rain_meaning_none">Niente ombrello oggi</string>
+    <string name="rain_meaning_missed">La previsione non aveva la pioggia di adesso</string>
     <string name="rain_meaning_ice">Può gelare a terra: prudenza</string>
     <string name="rain_meaning_drops">Qualche goccia, niente di serio</string>
     <string name="rain_meaning_umbrella">Serve l\'ombrello</string>
@@ -673,7 +674,7 @@
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_headline">Niente account, pubblicità o tracciamento</string>
     <string name="settings_privacy_summary">Chiaro non ha un server suo: luoghi, avvisi e impostazioni li tiene il telefono.</string>
-    <string name="settings_privacy_body">A Open-Meteo va solo il luogo di cui chiedi il meteo, o che cerchi, arrotondato a circa un chilometro se è la tua posizione; il bollettino delle allerte ufficiali arriva dal repository GitHub della Protezione Civile, senza alcun luogo; i livelli dell\'Aeronautica Militare da MeteoAlarm, che vede al più la regione dei tuoi luoghi in Italia; al National Weather Service vanno i soli luoghi negli Stati Uniti, arrotondati allo stesso modo. Nessun identificativo.\n\nIl backup di Android, se attivo, tiene nel tuo account Google una copia cifrata di luoghi, avvisi e impostazioni.</string>
+    <string name="settings_privacy_body">A Open-Meteo va solo il luogo di cui chiedi il meteo, o che cerchi, arrotondato a circa un chilometro se è la tua posizione; il bollettino delle allerte ufficiali arriva dal repository GitHub della Protezione Civile, senza alcun luogo; i livelli dell\'Aeronautica Militare da MeteoAlarm, che vede al più la regione dei tuoi luoghi in Italia; al National Weather Service vanno i soli luoghi negli Stati Uniti, arrotondati allo stesso modo; la pioggia di adesso in Italia viene dal radar della Protezione Civile, a cui si chiede una striscia dell\'immagine e mai il luogo. Nessun identificativo.\n\nIl backup di Android, se attivo, tiene nel tuo account Google una copia cifrata di luoghi, avvisi e impostazioni.</string>
     <string name="settings_reset">Ripristina le impostazioni predefinite</string>
     <string name="settings_reset_dialog_title">Ripristinare le impostazioni predefinite?</string>
     <string name="settings_reset_dialog_body">Tutto torna come al primo avvio: unità, aspetto, frequenza di aggiornamento, promemoria del cielo e gli interruttori degli avvisi, comprese le allerte ufficiali. Gli avvisi che avevi spento si riaccendono. I tuoi luoghi, gli avvisi che hai scritto e i momenti che segui non vengono toccati.</string>
@@ -709,6 +710,8 @@
     <string name="guide_today_headline_body">Sotto il numero grande c\'è quello che conviene sapere prima che succeda: l\'ombrello verso le cinque, un temporale, il gelo di stanotte. Fino all\'ora più calda parla della giornata, dopo della notte e di domani. Nei giorni tranquilli dice quando è attesa la prossima pioggia e quando farà più caldo. Sopra la frase ci sono la massima e la minima; dal tramonto, la minima di stanotte e la massima di domani. «Pioggia che gela», il gelicidio, è acqua che diventa ghiaccio appena tocca terra: ne basta poca per scivolare.</string>
     <string name="guide_today_rain_title">Sta per piovere?</string>
     <string name="guide_today_rain_body">Lo dicono in tre: la frase in cima, le probabilità ora per ora con la loro barra, e nei dettagli quanti millimetri sono previsti oggi e per quante ore.</string>
+    <string name="guide_today_radar_title">Sta piovendo adesso?</string>
+    <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con un\'immagine di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi dice pioggia, anche quando la previsione non l\'aveva. Nella nostra prova su 24 aeroporti ha avuto ragione sette volte su dieci e ha visto sette piogge su dieci; la pioviggine fine è quella che sente meno. Dove il radar non vede, o non risponde, parla la previsione come prima. In fondo alla pagina c\'è l\'ora dell\'immagine.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>
     <string name="guide_today_nowcast_body">Nel Nord Italia (fino a Firenze e Ancona), in Svizzera, Austria, Germania, Slovenia, Repubblica Ceca e negli Stati Uniti la previsione è calcolata anche ogni quarto d\'ora. Se sta per cadere qualcosa, sopra le ore compare una scheda con una barra per quarto: toccala per leggerli a parole. È un modello, non un radar: l\'inizio e la fine possono spostarsi anche di un\'ora, e a volte non cade niente. Per questo la frase in cima dice «entro un\'ora» e non i minuti.</string>
     <string name="guide_today_fresh_title">Quanto sono freschi i numeri</string>
@@ -1957,6 +1960,10 @@
          spezzati lì, dove la riga non ci sta. -->
     <string name="today_updated_at">Aggiornato alle %1$s</string>
     <string name="today_data_source">dati Open-Meteo</string>
+    <string name="today_radar_source">Pioggia di adesso: immagine radar delle %1$s, Radar-DPC, Protezione Civile, CC BY-SA 4.0</string>
+    <string name="headline_radar_rain">Sta piovendo: lo vede il radar</string>
+    <string name="headline_radar_snow">Sta nevicando: lo vede il radar</string>
+    <string name="headline_radar_mixed">Pioggia mista a neve: la vede il radar</string>
     <string name="today_data_source_clouds">dati Open-Meteo, nuvole da più modelli</string>
 
     <!-- I widget della home (Fase 8) -->
