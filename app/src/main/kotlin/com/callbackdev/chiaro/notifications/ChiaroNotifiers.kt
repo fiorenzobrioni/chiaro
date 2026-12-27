@@ -11,6 +11,7 @@ import com.callbackdev.chiaro.domain.warnings.AwarenessNotification
 import com.callbackdev.chiaro.domain.warnings.AwarenessStanding
 import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
+import com.callbackdev.chiaro.domain.warnings.UsAlert
 import com.callbackdev.chiaro.domain.warnings.WarningNotification
 import com.callbackdev.chiaro.sync.SyncNotifiers
 import java.time.Instant
@@ -34,8 +35,9 @@ class ChiaroNotifiers(private val context: Context) : SyncNotifiers {
         report: WeatherReport,
         units: UnitSettings,
         warnings: PlaceWarnings?,
-        awareness: PlaceAwareness?
-    ): Boolean = AlertNotifier.notify(context, alert, report, units, warnings, awareness)
+        awareness: PlaceAwareness?,
+        usAlerts: List<UsAlert>
+    ): Boolean = AlertNotifier.notify(context, alert, report, units, warnings, awareness, usAlerts = usAlerts)
 
     override fun notifyRule(
         trigger: RuleTrigger,
@@ -66,4 +68,9 @@ class ChiaroNotifiers(private val context: Context) : SyncNotifiers {
 
     override fun refreshAwareness(regions: Map<String, AwarenessStanding>, now: Instant) =
         AwarenessNotifier.refresh(context, regions, now)
+
+    override fun notifyUsAlerts(city: City, alerts: List<UsAlert>, now: Instant): Boolean =
+        UsAlertNotifier.notify(context, city, alerts, now)
+
+    override fun withdrawUsAlerts(city: City) = UsAlertNotifier.withdraw(context, city)
 }

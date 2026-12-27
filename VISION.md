@@ -1190,7 +1190,9 @@ civil-protection instruction is a sentence nobody signed.
   Militare's intensity levels by region, a second voice with its own model and its own row (§5.2,
   §12.8). One look an hour at most, inside the same periodic job and only with a place in Italy:
   one request when nothing changed, the feed (11 KB) and a 4 KB document per new entry of the
-  reader's regions when something did. The host sees at most the region of a place.
+  reader's regions when something did. The host sees at most the region of a place. In the United
+  States the National Weather Service (`api.weather.gov`, public domain, 27 dic 2026): one request an
+  hour a place, 230 bytes when there is nothing; it sees the place, rounded to about a kilometre.
 - **Privacy**: no account, no analytics, no crash reporting that leaves the device without consent,
   no advertising ID, coarse location only and only when the reader turns it on. The privacy policy
   fits in a paragraph, and that paragraph is a feature on the store page.
@@ -1325,6 +1327,15 @@ The first is settled and recorded here with its reason, as the series does. The 
    regions is checked against MeteoAlarm's own geocode list and against the app's bundled zones.
    Italy only; the rest of Europe stays where §12.9 and `PLANNING.md` left it. Not measured yet:
    how often a yellow is on and how often the airports agree with it (Fase 20, step 20.5).
+
+   **Changed 27 dic 2026 (the committente): the United States, from the National Weather
+   Service.** It is the authority there, as the Protezione Civile is in Italy, so its alerts are the
+   official warning of the place and take the same surfaces and the same switch. What sank layer two
+   cannot happen here: the service is asked for a point and does the geometry itself, so there is no
+   area of ours to fail to match, and a look that failed, is old or could not be read whole is said
+   as that. It has a model of its own (`UsAlert`): events with a start and an end, not levels by day.
+   The cost, stated in the app: one look an hour cannot promise a tornado warning, which lives half
+   an hour, and the sheet, the guide and the README send to the phone's own emergency alerts.
 
 9. **Global warnings — examined 11 set 2026, and the answer is that MeteoAlarm is not the thing
    to replace.** Two WMO properties were weighed while Fase 12 was on the bench.

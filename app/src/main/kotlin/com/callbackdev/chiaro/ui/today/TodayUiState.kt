@@ -102,6 +102,11 @@ sealed interface TodayUiState {
          * with nothing ahead. A second voice beside [warnings], never merged with it.
          */
         val awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null,
+        /** The National Weather Service's alerts in force or ahead, for a place in the United
+         * States (27 dic 2026), the highest class first; empty where there is none to draw. */
+        val usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert> = emptyList(),
+        /** When the service was last read for them: the sheet's age. Filled by the ViewModel. */
+        val usCheckedAt: Instant? = null,
         /**
          * The next two hours a quarter at a time (17 ott 2026), only when something falls in
          * them: the section is not drawn for a dry window, and is never drawn where the app
@@ -341,7 +346,8 @@ object TodayStateBuilder {
          * holds them now: the row under the hero, and since 20.3 a step of the sentence when
          * it is an orange or a red. The widgets pass none.
          */
-        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null
+        awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null,
+        usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert> = emptyList()
     ): TodayUiState {
         val zone = placeZone(report, city)
         // The report as every screen reads it for now (`WeatherNow`, 15.1, 28 Oct 2026): the
@@ -404,13 +410,15 @@ object TodayStateBuilder {
                 trimmed, local, graded,
                 nextRain = HeadlineEngine.nextRain(nowcast, zone, trimmed.current.condition.wmoCode),
                 awareness = awareness,
-                tonightLowC = tonight?.lowC
+                tonightLowC = tonight?.lowC,
+                usAlerts = usAlerts
             ) ?: HeadlineEngine.calm(
                 trimmed, local, yesterdayHighC,
                 tomorrowShown = tonight != null,
                 todayRow = todaySentence(week, local),
                 warnings = graded,
-                awareness = awareness
+                awareness = awareness,
+                usAlerts = usAlerts
             ),
             strip = trimmed.hourly.drop(1).take(STRIP_HOURS).map { stripHour(it, zone, coords) },
             timeline = timeline(
@@ -430,6 +438,7 @@ object TodayStateBuilder {
             error = error,
             warnings = graded,
             awareness = awareness,
+            usAlerts = usAlerts,
             nowcast = nowcast?.takeIf { it.wet },
             tonight = tonight
         )

@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.callbackdev.chiaro.data.warnings.PlaceWarningState
+import com.callbackdev.chiaro.domain.warnings.UsAlertAnswer
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import com.callbackdev.chiaro.ui.theme.forText
@@ -33,6 +34,10 @@ import com.callbackdev.chiaro.ui.warnings.WarningText.colors
  */
 internal fun warningInBar(state: PlaceWarningState): WarningLevel? =
     (state as? PlaceWarningState.Current)?.warnings?.maxLevel?.takeIf { it != WarningLevel.NONE }
+
+/** The same of the National Weather Service's answer (27 dic 2026). */
+internal fun warningInBar(answer: UsAlertAnswer): WarningLevel? =
+    (answer as? UsAlertAnswer.Read)?.alerts?.firstOrNull()?.level
 
 /**
  * Whether the hero's answer has gone under the bar (pure, `AlertInBarTest`): its middle has

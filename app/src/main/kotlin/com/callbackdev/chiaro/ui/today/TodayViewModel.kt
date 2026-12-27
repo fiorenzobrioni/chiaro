@@ -23,6 +23,8 @@ import com.callbackdev.chiaro.domain.WeatherFreshness
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.isUnnamed
 import com.callbackdev.chiaro.domain.settings.UnitSettings
+import com.callbackdev.chiaro.domain.warnings.UsAlertEngine
+import com.callbackdev.chiaro.domain.warnings.UsAlertReading
 import com.callbackdev.chiaro.domain.warnings.WarningZone
 import com.callbackdev.chiaro.domain.warnings.AwarenessFetchPolicy
 import com.callbackdev.chiaro.ui.places.GpsError
@@ -96,6 +98,8 @@ class TodayViewModel(
     private val fetchWarnings: (suspend (force: Boolean) -> Unit)? = null,
     /** The Aeronautica Militare's awareness levels (Fase 20); [fetchWarnings] asks for them too. */
     private val awareness: com.callbackdev.chiaro.data.warnings.AwarenessReader? = null,
+    /** The National Weather Service's alerts as last read, by place (27 dic 2026). */
+    private val usReadings: kotlinx.coroutines.flow.Flow<Map<String, UsAlertReading>>? = null,
     private val clock: Clock = Clock.systemUTC(),
     private val powerSave: PowerSaveState = PowerSaveState.Off,
     /** The reader's rules, for the rows of the day they hold on (15 ott 2026). */
@@ -333,6 +337,7 @@ class TodayViewModel(
             var awarenessFeed: com.callbackdev.chiaro.domain.warnings.AwarenessFeed? = null
             var placeAwareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null
             var region: String? = null
+            var usReading: UsAlertReading? = null
             var regionResolved = false
             // On the position page, how far the reader is from [city] while the place they
             // reached waits for its weather (20 ott 2026); and whether one is waiting.
@@ -368,10 +373,12 @@ class TodayViewModel(
                             (warningState as? PlaceWarningState.Current)?.warnings,
                             yesterdayHighC,
                             rules,
-                            awareness = placeAwareness
+                            awareness = placeAwareness,
+                            // Read at the minute of the build: an alert ends at its own hour.
+                            usAlerts = usReading?.let { UsAlertEngine.live(it, clock.instant()) }.orEmpty()
                         )
                         if (built is TodayUiState.Content) {
-                            built.copy(elsewhereKm = elsewhereKm)
+                            built.copy(elsewhereKm = elsewhereKm, usCheckedAt = usReading?.checkedAt)
                         } else built
                     }
                 )
@@ -505,6 +512,11 @@ class TodayViewModel(
                     }
                 }
             }
+            usReadings?.takeIf { UsAlertEngine.covers(city) }?.let { readings ->
+                launch {
+                    readings.map { it[city.cacheKey] }.distinctUntilChanged().collect { push { usReading = it } }
+                }
+            }
             // The reader's rules (15 ott 2026): a row of the day for each one that is on.
             // Re-read when the rules move. The master switch over them all, which emptied
             // the list, went with 15.6 (28 Oct 2026): a rule's own switch is the whole of it.
@@ -603,6 +615,7 @@ class TodayViewModel(
                     warnings = ServiceLocator.warningReader(app),
                     fetchWarnings = { force -> WarningRefresh.run(app, force) },
                     awareness = ServiceLocator.awarenessReader(app),
+                    usReadings = ServiceLocator.usAlertStore(app).readings,
                     powerSave = PowerSaveState.of(app),
                     ruleStore = ServiceLocator.ruleStore(app),
                     gpsRefix = ServiceLocator.gpsRefix(app)

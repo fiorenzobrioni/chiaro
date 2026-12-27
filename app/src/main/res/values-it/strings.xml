@@ -582,7 +582,7 @@
     <!-- Primo avvio, le notifiche: la domanda in parole prima che la chieda il sistema.
          Quel che nomina è quel che un'installazione nuova ha acceso. -->
     <string name="first_run_notify_title">Attiva gli avvisi</string>
-    <string name="first_run_notify_body">Il riepilogo del mattino e della sera, il maltempo, la pioggia in arrivo e, in Italia, le allerte ufficiali sono già accesi. Android chiede il tuo permesso per mostrarli.</string>
+    <string name="first_run_notify_body">Il riepilogo del mattino e della sera, il maltempo, la pioggia in arrivo e, in Italia e negli Stati Uniti, le allerte ufficiali sono già accesi. Android chiede il tuo permesso per mostrarli.</string>
     <string name="first_run_notify_where">Puoi cambiare idea quando vuoi, dalla schermata Avvisi.</string>
 
     <!-- La riparazione che resta (DESIGN 8.14): disegnata su Avvisi e su Cielo ogni
@@ -673,7 +673,7 @@
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_headline">Niente account, pubblicità o tracciamento</string>
     <string name="settings_privacy_summary">Chiaro non ha un server suo: luoghi, avvisi e impostazioni li tiene il telefono.</string>
-    <string name="settings_privacy_body">A Open-Meteo va solo il luogo di cui chiedi il meteo, o che cerchi, arrotondato a circa un chilometro se è la tua posizione; il bollettino delle allerte ufficiali arriva dal repository GitHub della Protezione Civile, senza alcun luogo; i livelli dell\'Aeronautica Militare da MeteoAlarm, che vede al più la regione dei tuoi luoghi in Italia. Nessun identificativo.\n\nIl backup di Android, se attivo, tiene nel tuo account Google una copia cifrata di luoghi, avvisi e impostazioni.</string>
+    <string name="settings_privacy_body">A Open-Meteo va solo il luogo di cui chiedi il meteo, o che cerchi, arrotondato a circa un chilometro se è la tua posizione; il bollettino delle allerte ufficiali arriva dal repository GitHub della Protezione Civile, senza alcun luogo; i livelli dell\'Aeronautica Militare da MeteoAlarm, che vede al più la regione dei tuoi luoghi in Italia; al National Weather Service vanno i soli luoghi negli Stati Uniti, arrotondati allo stesso modo. Nessun identificativo.\n\nIl backup di Android, se attivo, tiene nel tuo account Google una copia cifrata di luoghi, avvisi e impostazioni.</string>
     <string name="settings_reset">Ripristina le impostazioni predefinite</string>
     <string name="settings_reset_dialog_title">Ripristinare le impostazioni predefinite?</string>
     <string name="settings_reset_dialog_body">Tutto torna come al primo avvio: unità, aspetto, frequenza di aggiornamento, promemoria del cielo e gli interruttori degli avvisi, comprese le allerte ufficiali. Gli avvisi che avevi spento si riaccendono. I tuoi luoghi, gli avvisi che hai scritto e i momenti che segui non vengono toccati.</string>
@@ -768,12 +768,15 @@
     <string name="guide_alerts_battery_title">Quanto costa</string>
     <string name="guide_alerts_battery_body">Niente in più: i controlli viaggiano sull\'aggiornamento del meteo, al ritmo scelto nelle impostazioni. Un avviso su un altro dei tuoi luoghi aggiunge allo stesso giro l\'aggiornamento di quel luogo.</string>
     <string name="guide_alerts_official_title">Le allerte ufficiali</string>
-    <string name="guide_alerts_official_body">In Italia fa fede il Dipartimento della Protezione Civile. Ogni pomeriggio, di solito entro le %1$s, valuta ciascuna zona di allerta per oggi e per domani: rischio idraulico, rischio idrogeologico e temporali, su quattro livelli, nessuno, giallo, arancione e rosso. Chiaro legge il bollettino della zona in cui cade il tuo luogo, e ne cita le parole senza tradurle. «Avvisami delle allerte» suona dal livello che scegli, giallo o arancione, mai più di una volta per bollettino. Fuori dall\'Italia non compare nulla, perché nessuno ha valutato quei luoghi.</string>
+    <string name="guide_alerts_official_body">In Italia fa fede il Dipartimento della Protezione Civile. Ogni pomeriggio, di solito entro le %1$s, valuta ciascuna zona di allerta per oggi e per domani: rischio idraulico, rischio idrogeologico e temporali, su quattro livelli, nessuno, giallo, arancione e rosso. Chiaro legge il bollettino della zona in cui cade il tuo luogo, e ne cita le parole senza tradurle. «Avvisami delle allerte» suona dal livello che scegli, giallo o arancione, mai più di una volta per bollettino. Fuori dall\'Italia e dagli Stati Uniti non compare nulla, perché Chiaro non ha un\'autorità da citare.</string>
     <string name="guide_alerts_official_credit">Fonte: Dipartimento della Protezione Civile, CC BY 4.0.</string>
     <string name="settings_credit_warnings">Allerte ufficiali</string>
     <string name="settings_credit_warnings_note">Dipartimento della Protezione Civile, CC BY 4.0</string>
     <string name="settings_credit_awareness">Fenomeni intensi</string>
     <string name="settings_credit_awareness_note">Aeronautica Militare, tramite MeteoAlarm</string>
+    <string name="guide_alerts_us_title">Le allerte negli Stati Uniti</string>
+    <string name="guide_alerts_us_body">Per i luoghi negli Stati Uniti Chiaro legge le allerte del National Weather Service sul tuo luogo: «attenzione» (advisory) chiede di essere prudenti, «preallerta» (watch) di tenersi pronti, «allerta» (warning) di agire subito. Ognuna ha i suoi orari e il testo intero del servizio, in inglese. Gli avvisi per chi è in mare restano fuori. «Avvisami delle allerte» suona una volta per allerta, dall\'attenzione o dalla preallerta.\n\nChiaro controlla circa una volta l\'ora. L\'allerta per un tornado o una piena improvvisa può durare meno, quindi può arrivare tardi o sfuggire: tieni accesi gli avvisi di emergenza del telefono.</string>
+    <string name="guide_alerts_us_credit">Fonte: National Weather Service, weather.gov.</string>
     <string name="guide_alerts_awareness_title">I livelli dell\'Aeronautica Militare</string>
     <string name="guide_alerts_awareness_body">Per i luoghi in Italia Chiaro legge anche i livelli che il Servizio Meteorologico dell\'Aeronautica Militare pubblica su MeteoAlarm: vento, neve e ghiaccio, temporali, nebbia, caldo e freddo intensi. Valgono per l\'intera regione e dicono quanto sarà intenso il fenomeno, non che cosa farà al territorio: non sono l\'allerta ufficiale, che resta quella della Protezione Civile. Se Chiaro non riesce a leggere una segnalazione, lo dice invece di tacere. «Avvisami dei fenomeni intensi» manda una notifica per fenomeno e per giorno, dal giallo o dall\'arancione; il giallo arriva senza suono, e di notte nessuna suona. Un arancione o un rosso diventa anche la frase della giornata, se la previsione del luogo non ha un\'ora più grave da dire.</string>
     <string name="guide_alerts_awareness_credit">Fonte: Servizio Meteorologico dell\'Aeronautica Militare, tramite MeteoAlarm (EUMETNET). Sono possibili ritardi tra questa app e il sito www.meteoalarm.org: per le informazioni più aggiornate consulta www.meteoalarm.org.</string>
@@ -1780,8 +1783,49 @@
     <string name="warning_card_stale_detail">L\'ultimo risale a %1$s · il prossimo esce di solito entro le %2$s</string>
     <string name="warning_card_waiting">Ancora nessun bollettino</string>
     <string name="warning_card_waiting_detail">Il primo arriva con il prossimo aggiornamento.</string>
-    <string name="warning_card_unavailable">Le allerte ufficiali sono disponibili per i luoghi in Italia</string>
-    <string name="warning_card_unavailable_detail">Le emette il Dipartimento della Protezione Civile, che valuta il solo territorio italiano.</string>
+    <!-- The National Weather Service's alerts (27 dic 2026), for places in the United States. In
+         English its own names are printed and the hazards here are not; us_alert_language says which. -->
+    <string name="us_alert_language">it</string>
+    <string name="us_alert_issuer">National Weather Service</string>
+    <string name="us_alert_warning">Allerta</string>
+    <string name="us_alert_watch">Preallerta</string>
+    <string name="us_alert_advisory">Attenzione</string>
+    <string name="us_alert_name">%1$s: %2$s</string>
+    <string name="us_alert_open_ended">fino a nuovo avviso</string>
+    <string name="us_alert_none">Nessuna allerta in vigore</string>
+    <string name="us_alert_unread">Allerte non leggibili</string>
+    <string name="us_alert_stale">Allerte non aggiornate</string>
+    <string name="us_alert_sheet_title">Allerte per %1$s</string>
+    <string name="us_alert_meaning">«Allerta» (warning) chiede di agire subito, «preallerta» (watch) di tenersi pronti, «attenzione» (advisory) di essere prudenti.</string>
+    <string name="us_alert_delay">Chiaro controlla circa una volta l\'ora: l\'allerta per un tornado o una piena improvvisa può arrivare tardi o sfuggire. Tieni accesi gli avvisi di emergenza del telefono.</string>
+    <string name="us_alert_open">Apri weather.gov</string>
+    <string name="us_alert_switch_desc">Quando Chiaro ne trova una nuova per il tuo luogo, circa una volta l\'ora.</string>
+    <string name="headline_us_alert_today">%1$s, oggi</string>
+    <string name="headline_us_alert_tomorrow">%1$s, domani</string>
+    <string name="us_hazard_tornado">tornado</string>
+    <string name="us_hazard_hurricane">uragano</string>
+    <string name="us_hazard_tropical_storm">tempesta tropicale</string>
+    <string name="us_hazard_storm_surge">mareggiata da tempesta</string>
+    <string name="us_hazard_tsunami">tsunami</string>
+    <string name="us_hazard_thunderstorm">temporali forti</string>
+    <string name="us_hazard_flash_flood">piene improvvise</string>
+    <string name="us_hazard_coastal_flood">inondazione costiera</string>
+    <string name="us_hazard_flood">inondazioni</string>
+    <string name="us_hazard_ice">gelicidio</string>
+    <string name="us_hazard_freezing_fog">nebbia che ghiaccia</string>
+    <string name="us_hazard_snow">neve e inverno</string>
+    <string name="us_hazard_avalanche">valanghe</string>
+    <string name="us_hazard_wind">vento</string>
+    <string name="us_hazard_heat">caldo</string>
+    <string name="us_hazard_cold">freddo intenso</string>
+    <string name="us_hazard_frost">gelate</string>
+    <string name="us_hazard_fog">nebbia fitta</string>
+    <string name="us_hazard_fire">pericolo di incendi</string>
+    <string name="us_hazard_dust">polvere</string>
+    <string name="us_hazard_air">qualità dell\'aria</string>
+    <string name="us_hazard_surf">mare mosso a riva</string>
+    <string name="warning_card_unavailable">Le allerte ufficiali sono disponibili per i luoghi in Italia e negli Stati Uniti</string>
+    <string name="warning_card_unavailable_detail">Le emettono il Dipartimento della Protezione Civile e il National Weather Service, ciascuno per il proprio Paese.</string>
     <string name="warning_switch_title">Avvisami delle allerte</string>
     <string name="warning_switch_desc">Appena esce il bollettino, per la tua zona.</string>
     <string name="warning_from_title">Avvisami da</string>

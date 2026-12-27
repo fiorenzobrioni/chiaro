@@ -31,6 +31,9 @@ dell'Aeronautica Militare (`probe_meteoalarm.py`, nel campo `awareness` del JSON
 tabella dell'app e che qualche CAP porti ancora i due numeri da cui l'app legge livello e
 fenomeno. Anche quello fa scattare la sentinella; un feed senza voci no, e' una risposta.
 
+**Dal 27 dic 2026 guarda anche il quarto**, le allerte del National Weather Service per i luoghi
+negli Stati Uniti (`probe_nws.py`, campo `nws`): i campi che l'app legge, le tre classi, il VTEC.
+
 Il peso in chiamate delle richieste dell'app sta nella tabella: Open-Meteo conta una chiamata ogni
 dieci variabili e ogni due settimane per luogo (pagina dei prezzi), per indirizzo e per
 applicazione, senza chiave: e' il vincolo scritto in CLAUDE.md.
@@ -58,6 +61,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import probe_dpc  # noqa: E402  (accanto a questo file: il bollettino della Protezione Civile)
+import probe_nws  # noqa: E402  (le allerte degli Stati Uniti)
 import probe_meteoalarm  # noqa: E402  (accanto a questo file: i livelli dell'Aeronautica Militare)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -476,6 +480,9 @@ def main():
     print("Feed MeteoAlarm…", end=" ", flush=True)
     awareness = probe_meteoalarm.probe()
     print("ok" if "error" not in awareness else "fallito")
+    print("Allerte NWS…", end=" ", flush=True)
+    nws = probe_nws.probe()
+    print("ok" if "error" not in nws else "fallito")
     result = {
         "date": today,
         "forecast_days": int(k["FORECAST_DAYS"]),
@@ -487,6 +494,7 @@ def main():
         "cities": cities,
         "bulletin": bulletin,
         "awareness": awareness,
+        "nws": nws,
     }
     # Il bollettino e il feed dei livelli non si confrontano con la sonda precedente: le loro
     # regole sono assolute (c'e', e' di oggi o di ieri, si legge), quindi scattano anche con
@@ -494,6 +502,7 @@ def main():
     trips = [] if args.no_sentinel else sentinel(previous_probe(out_path), result)
     trips += probe_dpc.trips(bulletin)
     trips += probe_meteoalarm.trips(awareness)
+    trips += probe_nws.trips(nws)
     result["sentinel"] = trips
     os.makedirs(OUT_DIR, exist_ok=True)
     with io.open(out_path, "w", encoding="utf-8", newline="\n") as f:
@@ -509,6 +518,7 @@ def main():
              w["witnesses"]["calls"], w["air_quality"]["calls"], w["per_fetch"]))
     print(probe_dpc.line(bulletin))
     print(probe_meteoalarm.line(awareness))
+    print(probe_nws.line(nws))
     print("Scritto %s" % os.path.relpath(out_path, ROOT))
     if trips:
         print()

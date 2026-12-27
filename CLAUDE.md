@@ -348,6 +348,16 @@ says why a value is what it is, not which sister has it too.
   only from the CAP's `awareness_level` and `awareness_type` numbers, never from the Atom's
   prose. One look an hour at most, in the shared job, and only with a place in Italy
   (`PLANNING.md`, «Fase 20»; DESIGN §8.13b).
+- **In the United States the official alert is the National Weather Service's** (27 Dec 2026, the
+  committente). `UsAlert*` is a model of its own, because the service answers for a point with events
+  that have their own hours, not with a level a zone and a day; it takes the surfaces, the switch and
+  the channels of the Protezione Civile's, and a place has one of the two. The class is the event's
+  last word (warning red, watch orange, everything else yellow); what is for people at sea is dropped,
+  an unknown weather event is shown under the service's own name. It **fails closed**: an entry that
+  does not read makes the reading «not readable», and «no alerts» is said only of a whole look under
+  two hours old. An update is the same event (the VTEC's number), so an alert rings once. One look an
+  hour in the shared job and one every ten minutes on a page: a tornado warning can be missed, and
+  the sheet, the guide and the README say so. The monthly probe checks the feed (`tools/probe_nws.py`).
 - **The engines are tested, and they are Chiaro's.** They came from the earlier app and have been
   this app's own since 23 set 2026: change them here, with their tests, for what Chiaro
   needs. There is no upstream to keep in step with and no shared core to extract.

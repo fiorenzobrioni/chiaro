@@ -319,7 +319,8 @@ class AwarenessStepTest {
         override fun notificationsEnabled() = true
         override fun notifyAlert(
             alert: Alert, report: WeatherReport, units: UnitSettings, warnings: PlaceWarnings?,
-            awareness: PlaceAwareness?
+            awareness: PlaceAwareness?,
+            usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert>
         ) = true
         override fun notifyRule(
             trigger: RuleTrigger, cityLabel: String, report: WeatherReport,

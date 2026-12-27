@@ -87,6 +87,10 @@ sections are a normal size and live here alone.
 
 ### New
 
+- **Official warnings in the United States.** For a place there Chiaro shows the National Weather Service's
+  alerts, on Today, on Alerts, in the day's sentence and as a notification: advisory, watch or warning, each
+  with its own hours and the service's own text. It looks about once an hour, so keep the phone's emergency
+  alerts on for tornadoes and flash floods.
 - **The pollen of the days ahead.** An open day of the week says how much and which, «High pollen: grass and
   trees», from moderate up: today and the two or three days after it, for places in Europe.
 

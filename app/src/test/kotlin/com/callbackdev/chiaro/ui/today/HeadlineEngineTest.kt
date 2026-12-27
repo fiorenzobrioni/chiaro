@@ -16,6 +16,9 @@ import com.callbackdev.chiaro.domain.warnings.PlaceAwareness
 import com.callbackdev.chiaro.domain.warnings.PlaceWarnings
 import com.callbackdev.chiaro.domain.zone
 import com.callbackdev.chiaro.domain.warnings.WarningHazard
+import com.callbackdev.chiaro.domain.warnings.UsAlert
+import com.callbackdev.chiaro.domain.warnings.UsAlertEngine
+import com.callbackdev.chiaro.domain.warnings.UsHazard
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.domain.warnings.WarningZone
 import java.time.LocalDateTime
@@ -1306,6 +1309,30 @@ class HeadlineEngineTest {
         assertEquals(AlertEngine.SevereBucket.SNOW, headline.bucket)
         assertFalse(headline.ongoing)
         assertEquals(now.plusHours(2), headline.at)
+    }
+
+    private fun usAlert(event: String, inHours: Long, zone: java.time.ZoneId = report(quiet()).zone()) = UsAlert(
+        key = event, event = event, kind = UsAlertEngine.kindOf(event), hazard = UsHazard.of(event),
+        onset = now.plusHours(inHours).atZone(zone).toInstant(), ends = now.plusHours(inHours + 6).atZone(zone).toInstant(),
+        expires = now.plusHours(inHours + 6).atZone(zone).toInstant(), sent = now.atZone(zone).toInstant(),
+        office = null, description = null, instruction = null
+    )
+
+    /** 27 dic 2026: the National Weather Service's stands on the rung of the Protezione Civile's. */
+    @Test
+    fun `a warning or a watch of today leads, an advisory only silences the dry spell`() {
+        val stormy = report(clear at 5, storm at 90, clear at 10)
+        fun said(vararg alerts: UsAlert, of: WeatherReport = stormy) = HeadlineEngine.headline(of, now, usAlerts = alerts.toList())
+        val both = said(usAlert("High Wind Watch", 1), usAlert("Tornado Warning", 0)) as Headline.UsOfficial
+        assertEquals(listOf("Tornado Warning"), both.alerts.map { it.event })
+        assertTrue(both.today)
+        assertTrue(said(usAlert("High Wind Watch", 24)) is Headline.Severe)
+        assertFalse((said(usAlert("High Wind Watch", 24), of = report(quiet())) as Headline.UsOfficial).today)
+        assertTrue(said(usAlert("High Wind Watch", 72), of = report(quiet())) !is Headline.UsOfficial)
+        assertTrue(said(usAlert("Flood Advisory", 0), of = report(quiet())) !is Headline.UsOfficial)
+        val zone = report(quiet()).zone()
+        assertTrue(HeadlineEngine.wetWarningToday(null, null, now, zone, listOf(usAlert("Flood Advisory", 0))))
+        assertFalse(HeadlineEngine.wetWarningToday(null, null, now, zone, listOf(usAlert("Dense Fog Advisory", 0))))
     }
 
     /** 13 dic 2026: tomorrow's warning came first and left today's storm unsaid. */

@@ -9,6 +9,7 @@ import com.callbackdev.chiaro.domain.NowcastEngine
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.warnings.AwarenessText
+import com.callbackdev.chiaro.ui.warnings.UsAlertText
 import com.callbackdev.chiaro.ui.warnings.WarningText
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -77,6 +78,16 @@ object HeadlineText {
                         phrase,
                         hazards
                     )
+                }
+            }
+            // The National Weather Service's (27 dic 2026): the same two registers.
+            is Headline.UsOfficial -> {
+                val names = UsAlertText.names(context, headline.alerts).take(2)
+                    .joinToString(context.getString(R.string.warning_hazard_join))
+                when {
+                    !headline.today -> context.getString(R.string.headline_us_alert_tomorrow, names)
+                    brief -> names
+                    else -> context.getString(R.string.headline_us_alert_today, names)
                 }
             }
             // The Aeronautica Militare's orange or red (20.3): the region first, because the

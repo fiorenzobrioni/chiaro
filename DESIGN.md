@@ -4573,6 +4573,21 @@ says "Nessun fenomeno intenso segnalato per la regione." in place of the list.
   is the place's alert (`warningSlot`), and a yellow level, which is never in the sentence, is
   never on a card. The issuer is not on the card; it is on the row under the hero, a tap away.
 
+**8.13c UsAlertBanner** and **UsAlertSheet** (27 dic 2026) — the National Weather Service's alerts,
+for a place in the United States, where 8.13 stands for one in Italy: a place has one of the two.
+- **The class is the colour**: a warning red, a watch orange, an advisory yellow, on the levels'
+  pairs (§2.3), with the word always there. A statement, an outlook, an «Air Quality Alert» are the lowest.
+- **The words**: in English the service's own name, «High Wind Watch»; in Italian the class and the
+  hazard, «Preallerta: vento, inondazioni», a class said once. A name the app has no word for stays
+  the service's in both. Never «Livello», which is the Aeronautica Militare's.
+- **The banner**: every alert ahead, the highest class first, over the first one's hours and the
+  issuer. Two alerts break between them, never inside a name.
+- **The sheet**: each alert on its colour with its hours, the service's name and office, its text
+  whole and in English (only its line breaks, set at 69 letters for a printer, are joined); then what
+  the three classes ask, and that Chiaro looks about once an hour and may miss a short warning.
+- **Alerts** says every state: in force, none, not up to date (a look over two hours old), not
+  readable. The sentence of the day takes a warning or a watch on the Protezione Civile's rung.
+
 **8.14 NotificationsOffCard** (21 set 2026) — the one card in the kit that is about the app
 rather than about the weather: the screen is promising a notification the phone will not
 deliver, and says so. It wears the app's card corner, 28dp, with 20dp of inner air (§6, 15 ott

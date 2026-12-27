@@ -18,6 +18,8 @@ import com.callbackdev.chiaro.data.warnings.AwarenessSource
 import com.callbackdev.chiaro.data.warnings.DpcBulletinSource
 import com.callbackdev.chiaro.data.warnings.OfficialWarningReader
 import com.callbackdev.chiaro.data.warnings.OfficialWarningStore
+import com.callbackdev.chiaro.data.warnings.UsAlertSource
+import com.callbackdev.chiaro.data.warnings.UsAlertStore
 import com.callbackdev.chiaro.data.warnings.WarningSource
 import com.callbackdev.chiaro.data.warnings.WarningZoneAssets
 import com.callbackdev.chiaro.domain.model.City
@@ -96,6 +98,23 @@ object ServiceLocator {
 
     @Volatile
     private var awarenessReader: AwarenessReader? = null
+
+    @Volatile
+    private var usAlertSource: UsAlertSource? = null
+
+    @Volatile
+    private var usAlertStore: UsAlertStore? = null
+
+    /** The National Weather Service's alerts, for places in the United States (27 dic 2026). */
+    fun usAlertSource(context: Context): UsAlertSource =
+        usAlertSource ?: synchronized(this) {
+            usAlertSource ?: UsAlertSource(okHttp()).also { usAlertSource = it }
+        }
+
+    fun usAlertStore(context: Context): UsAlertStore =
+        usAlertStore ?: synchronized(this) {
+            usAlertStore ?: UsAlertStore.create(context.applicationContext, json).also { usAlertStore = it }
+        }
 
     /** The Aeronautica Militare's awareness levels, from MeteoAlarm (Fase 20). */
     fun awarenessSource(context: Context): AwarenessSource =
@@ -262,7 +281,9 @@ object ServiceLocator {
         warningStore: OfficialWarningStore? = null,
         warningZoneIndex: WarningZoneIndex? = null,
         warningSource: WarningSource? = null,
-        awarenessSource: AwarenessSource? = null
+        awarenessSource: AwarenessSource? = null,
+        usAlertSource: UsAlertSource? = null,
+        usAlertStore: UsAlertStore? = null
     ) {
         this.repository = repository
         this.cityStore = cityStore
@@ -281,6 +302,9 @@ object ServiceLocator {
         // awareness feed is unreachable for it unless it hands one in, never the real host.
         this.awarenessSource = awarenessSource ?: warningSource?.let { AwarenessSource(unreachable()) }
         this.awarenessReader = null
+        // Unreachable for a test unless it hands one in, like the feed above.
+        this.usAlertSource = usAlertSource ?: warningSource?.let { UsAlertSource(unreachable()) }
+        this.usAlertStore = usAlertStore
         // Built over the stores above: one left from a previous test holds its stores.
         this.gpsRefix = null
     }

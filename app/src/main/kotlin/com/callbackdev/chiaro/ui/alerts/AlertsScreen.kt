@@ -149,6 +149,7 @@ import com.callbackdev.chiaro.domain.rules.RuleWindow
 import com.callbackdev.chiaro.domain.rules.RuleWindowKind
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.domain.warnings.AwarenessAnswer
+import com.callbackdev.chiaro.domain.warnings.UsAlertAnswer
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.ui.places.PlacesSheet
 import com.callbackdev.chiaro.ui.places.PlacesViewModel
@@ -156,6 +157,8 @@ import com.callbackdev.chiaro.ui.warnings.WarningText
 import com.callbackdev.chiaro.ui.warnings.AwarenessSheet
 import com.callbackdev.chiaro.ui.warnings.AwarenessText
 import com.callbackdev.chiaro.ui.warnings.LevelSign
+import com.callbackdev.chiaro.ui.warnings.UsAlertSheet
+import com.callbackdev.chiaro.ui.warnings.UsAlertText
 import com.callbackdev.chiaro.ui.warnings.WarningSheet
 import com.callbackdev.chiaro.ui.format.Formats
 import com.callbackdev.chiaro.ui.format.LocalClock
@@ -293,7 +296,7 @@ internal fun AlertsScreen(
                 // reader down among their own rules still has it in sight. Nothing on a quiet
                 // day ([warningInBar]).
                 var answerGone by remember { mutableStateOf(false) }
-                val levelInBar = (state as? AlertsUiState.Content)?.let { warningInBar(it.warnings) }
+                val levelInBar = (state as? AlertsUiState.Content)?.let { warningInBar(it.usAlerts) ?: warningInBar(it.warnings) }
                 if (placeName != null) {
                     PlaceHeader(
                         title = placeName,
@@ -413,6 +416,18 @@ private fun AlertsContent(
         WarningSheet(
             warnings = current.warnings,
             today = placeToday,
+            timeFmt = issuedFmt,
+            onDismiss = { warningSheetOpen = false }
+        )
+    }
+    val usAnswer = content.usAlerts
+    if (warningSheetOpen && usAnswer is UsAlertAnswer.Read) {
+        UsAlertSheet(
+            place = content.placeName.orEmpty(),
+            alerts = usAnswer.alerts,
+            checkedAt = usAnswer.checkedAt,
+            now = clock.instant(),
+            zone = content.zone,
             timeFmt = issuedFmt,
             onDismiss = { warningSheetOpen = false }
         )
@@ -563,7 +578,10 @@ private fun AlertsContent(
                         title = stringResource(R.string.warning_switch_title),
                         hours = hoursRange(BulletinFrom, BulletinTo)
                             .takeIf { bulletinPossible(content.warnings) },
-                        description = stringResource(R.string.warning_switch_desc),
+                        description = stringResource(
+                            if (content.usAlerts == UsAlertAnswer.NotCovered) R.string.warning_switch_desc
+                            else R.string.us_alert_switch_desc
+                        ),
                         checked = content.notifications.officialWarnings,
                         // Silenced when every channel it can post on is: the orange-and-red
                         // one, and the yellow one while the switch starts from yellow.
@@ -577,7 +595,11 @@ private fun AlertsContent(
                     add {
                         WarningFromRow(
                             from = content.notifications.officialWarningsFrom,
-                            onChange = actions.setOfficialWarningsFrom
+                            onChange = actions.setOfficialWarningsFrom,
+                            yellowRes = if (content.usAlerts == UsAlertAnswer.NotCovered) R.string.warning_from_yellow
+                            else R.string.us_alert_advisory,
+                            orangeRes = if (content.usAlerts == UsAlertAnswer.NotCovered) R.string.warning_from_orange
+                            else R.string.us_alert_watch
                         )
                     }
                 }
@@ -927,12 +949,16 @@ private fun AlertsHero(
         Box(
             modifier = Modifier.onGloballyPositioned { onAnswerPlaced(it.positionInRoot().y, it.size.height) }
         ) {
-            WarningAnswer(
-                state = content.warnings,
-                today = today,
-                timeFmt = timeFmt,
-                onOpenSheet = onOpenSheet
-            )
+            if (content.usAlerts != UsAlertAnswer.NotCovered) {
+                UsAlertAnswerBlock(content.usAlerts, nowInstant, today, content.zone, timeFmt, onOpenSheet)
+            } else {
+                WarningAnswer(
+                    state = content.warnings,
+                    today = today,
+                    timeFmt = timeFmt,
+                    onOpenSheet = onOpenSheet
+                )
+            }
         }
         // The second voice (20.2), under the alert's and never in its place: every state of
         // it but «not in Italy», which the answer above has already said.
@@ -1063,6 +1089,66 @@ private fun WarningAnswer(
 }
 
 /**
+ * The National Weather Service's answer, for a place in the United States (27 dic 2026): where
+ * [WarningAnswer] stands for Italy, in its skeleton. «No alerts» is said only of a look that was
+ * whole and is recent: a failed or an old one says that instead.
+ */
+@Composable
+private fun UsAlertAnswerBlock(
+    answer: UsAlertAnswer,
+    now: java.time.Instant,
+    today: LocalDate,
+    zone: java.time.ZoneId,
+    timeFmt: DateTimeFormatter,
+    onOpen: () -> Unit
+) {
+    val context = LocalContext.current
+    val locale = currentLocale()
+    val issuer = stringResource(R.string.us_alert_issuer)
+    val read = answer as? UsAlertAnswer.Read
+    if (read == null) {
+        QuietAnswer(stringResource(R.string.awareness_answer_waiting), stringResource(R.string.awareness_answer_waiting_detail), issuer)
+        return
+    }
+    val lastLook = stringResource(
+        R.string.awareness_answer_last_look, AwarenessText.at(context, read.checkedAt, today, zone, timeFmt, locale)
+    )
+    val first = read.alerts.firstOrNull()
+    when {
+        first != null -> {
+            val palette = first.level.colors
+            AnswerBlock(
+                mark = { Icon(painterResource(ChiaroIcons.warningMarkRes()), null, tint = palette.ink, modifier = Modifier.size(24.dp)) },
+                label = issuer,
+                answer = UsAlertText.sentence(context, read.alerts),
+                lines = listOf(
+                    AnswerLine(
+                        UsAlertText.whenPhrase(context, first, now, zone, timeFmt, locale).replaceFirstChar { it.titlecase(locale) },
+                        MaterialTheme.typography.titleMedium
+                    ),
+                    AnswerLine(lastLook, MaterialTheme.typography.bodyMedium)
+                ),
+                ink = palette.ink,
+                labelInk = palette.ink,
+                ground = palette.container,
+                onClick = onOpen
+            )
+        }
+        read.unread -> QuietAnswer(stringResource(R.string.us_alert_unread), lastLook, issuer)
+        read.stale -> QuietAnswer(stringResource(R.string.us_alert_stale), lastLook, issuer)
+        else -> AnswerBlock(
+            mark = { Icon(Icons.Outlined.CheckCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp)) },
+            label = issuer,
+            answer = stringResource(R.string.us_alert_none),
+            lines = listOf(AnswerLine(lastLook, MaterialTheme.typography.bodyMedium)),
+            ink = MaterialTheme.colorScheme.onSurface,
+            labelInk = MaterialTheme.colorScheme.onSurfaceVariant,
+            onClick = onOpen
+        )
+    }
+}
+
+/**
  * The Aeronautica Militare's levels for the place's region, as the head's second answer
  * (Fase 20.2, DESIGN §8.13b): the skeleton of [WarningAnswer], one size down. The label says
  * whose voice it is and of which region, the answer is `titleMedium` and never
@@ -1168,12 +1254,12 @@ private class AnswerLine(val text: String, val style: androidx.compose.ui.text.T
  * reason in the quiet ink, under the label of what is missing. Not a warning colour for the
  * absence of a warning, and no chevron: there is no bulletin behind it to open. */
 @Composable
-private fun QuietAnswer(title: String, detail: String) {
+private fun QuietAnswer(title: String, detail: String, label: String = stringResource(R.string.alerts_group_warnings)) {
     AnswerBlock(
         mark = {
             Icon(Icons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
         },
-        label = stringResource(R.string.alerts_group_warnings),
+        label = label,
         answer = title,
         answerStyle = MaterialTheme.typography.titleMedium,
         lines = listOf(AnswerLine(detail, MaterialTheme.typography.bodyMedium)),

@@ -1477,3 +1477,43 @@ per nome e leggere dal punto giusto. Il registro del periodo corrente non c'è: 
   - L1515: Come è stato verificato
   - L1521: Che cosa questa versione pubblica senza una prova sul telefono
   - L1534: Il tag
+
+## [24-dicembre-15-27.md](24-dicembre-15-27.md): PLANNING, archivio 24: 15-27 dicembre 2026: la 2.1.0 pubblicata, l'aria a zero, le review di Oggi e delle altre schermate, le icone e le frasi, e le regole riscritte con le loro misure
+
+- L14: La 2.1.0 pubblicata (committente, 15 dic 2026)
+- L40: L'aria a zero: il feed vuoto non è uno zero (committente, 15 dic 2026)
+- L122: Le immagini del README: il giorno si sceglie, i dati no (committente, 15 dic 2026)
+- L192: L'app d'origine non è più chiamata per nome (committente, 17 dic 2026)
+- L215: La nebbia a Cavenago, dopo il 30 novembre (committente, 20 dic 2026)
+- L239: Il riquadro che dice «Nebbia», e i voti di quella sera (committente, 21 dic 2026)
+- L269: Gli sfondi dei widget senza bande (committente, 22 dic 2026)
+- L300: La review dell'app: otto difetti, corretti con i loro test (committente, 23 dic 2026)
+- L351: La review del cielo disegnato, dei widget e della guida (committente, 23 dic 2026)
+- L411: La review grafica di Oggi: il primo passaggio (committente, 24 dic 2026)
+- L448: La review grafica di Oggi: il secondo passaggio (committente, 24 dic 2026)
+- L469: La review grafica delle altre schermate: le correzioni (committente, 25 dic 2026)
+- L493: La review grafica delle altre schermate: il secondo passaggio (committente, 25 dic 2026)
+- L511: I testi lunghi e i quattro fogli mai visti (committente, 25 dic 2026)
+- L528: La guida a capitoli e la freccia verso l'esterno (committente, 25 dic 2026)
+- L545: Un'ora sola, una temperatura sola (committente, 25 dic 2026)
+- L560: Un nome solo per la pioviggine gelata, e gli altri «da X a X» (committente, 25 dic 2026)
+- L575: Un pericolo, un nome (committente, 25 dic 2026)
+- L592: Il backup detto nella riga della privacy, e solo cifrato (committente, 26 dic 2026)
+- L612: La pioggia che gela, e la notte per prima (committente, 26 dic 2026)
+- L637: La nebbia del primo mattino (committente, 26 dic 2026)
+- L662: L'icona del giorno e un'ora sola (committente, 26 dic 2026)
+- L689: La review dell'icona e della frase del giorno (committente, 26 dic 2026)
+- L722: La review delle icone e delle frasi, contro le app premium (committente, 26 dic 2026)
+- L763: I minori della review (committente, 26 dic 2026)
+- L788: Le poche gocce tacciono, e la pioggia con il sole (committente, 26 dic 2026)
+- L802: Le probabilità si possono combinare, e una fetta non blocca tutto (committente, 27 dic 2026)
+  - L816: La percentuale del giorno: il criterio, scritto prima dei dati
+  - L837: L'esito: entra
+- L856: La nebbia è una possibilità, e i pollini dei prossimi giorni (committente, 27 dic 2026)
+- L887: Le raffiche e il caldo: la misura (committente, 27 dic 2026)
+  - L899: I criteri, scritti prima dei numeri
+  - L917: L'esito: le raffiche restano come sono, il caldo aspetta
+- L936: Il caldo contro i bollettini (committente, 27 dic 2026)
+- L967: Il radar: R1, la misura (committente, 27 dic 2026)
+  - L980: Il criterio, scritto prima dei numeri
+- L993: I testimoni ogni tre ore (committente, 27 dic 2026)

@@ -91,6 +91,8 @@ import com.callbackdev.chiaro.ui.theme.SkyPalette
 import com.callbackdev.chiaro.ui.theme.reducedMotion
 import com.callbackdev.chiaro.ui.warnings.AwarenessBanner
 import com.callbackdev.chiaro.ui.warnings.AwarenessSheet
+import com.callbackdev.chiaro.ui.warnings.UsAlertBanner
+import com.callbackdev.chiaro.ui.warnings.UsAlertSheet
 import com.callbackdev.chiaro.ui.warnings.WarningBanner
 import com.callbackdev.chiaro.ui.warnings.WarningSheet
 import java.time.LocalDateTime
@@ -597,6 +599,19 @@ internal fun ContentState(
         }
     }
 
+    // The National Weather Service's (27 dic 2026), hoisted for the same reason.
+    var usAlertSheetOpen by rememberSaveable { mutableStateOf(false) }
+    if (usAlertSheetOpen && content.usAlerts.isNotEmpty()) {
+        UsAlertSheet(
+            place = content.city.name,
+            alerts = content.usAlerts,
+            checkedAt = content.usCheckedAt,
+            now = content.now.atZone(content.zone).toInstant(),
+            zone = content.zone,
+            timeFmt = timeFmt,
+            onDismiss = { usAlertSheetOpen = false }
+        )
+    }
     // The awareness' sheet (Fase 20), hoisted for the same reason.
     var awarenessSheetOpen by rememberSaveable { mutableStateOf(false) }
     content.awareness?.let { awareness ->
@@ -700,7 +715,7 @@ internal fun ContentState(
         // pushed down by nothing. With a chip, a banner or the guide card in between, it
         // keeps a section's air to stand apart from them.
         val opensThePaper = content.error == null && !content.isStale &&
-            content.warnings == null && content.awareness == null && guideCardVisible != true
+            content.warnings == null && content.awareness == null && content.usAlerts.isEmpty() && guideCardVisible != true
         val firstTitleTop = if (opensThePaper) ItemGap else SectionGap
         val restOfDay: @Composable () -> Unit = {
             RestOfDay(content, timeFmt, units, onOpenRainbow = { rainbowItem = it }) { item, job ->
@@ -808,6 +823,21 @@ internal fun ContentState(
                             today = content.now.toLocalDate(),
                             timeFmt = timeFmt,
                             onOpen = { warningSheetOpen = true },
+                            modifier = Modifier.padding(start = 16.dp, top = ItemGap, end = 16.dp)
+                        )
+                    }
+                }
+            }
+            // The National Weather Service's alerts, in the same place: a place has one of the two.
+            if (content.usAlerts.isNotEmpty()) {
+                item {
+                    Box(paper) {
+                        UsAlertBanner(
+                            alerts = content.usAlerts,
+                            now = content.now.atZone(content.zone).toInstant(),
+                            zone = content.zone,
+                            timeFmt = timeFmt,
+                            onOpen = { usAlertSheetOpen = true },
                             modifier = Modifier.padding(start = 16.dp, top = ItemGap, end = 16.dp)
                         )
                     }

@@ -596,7 +596,7 @@
     <!-- First run, the notifications: the question in words before the system puts it
          in a dialog. What it names is what a fresh install has switched on. -->
     <string name="first_run_notify_title">Turn on the alerts</string>
-    <string name="first_run_notify_body">The morning and evening summaries, severe weather, rain on the way and, in Italy, the official warnings are already switched on. Android asks for your permission to show them.</string>
+    <string name="first_run_notify_body">The morning and evening summaries, severe weather, rain on the way and, in Italy and the United States, the official warnings are already switched on. Android asks for your permission to show them.</string>
     <string name="first_run_notify_where">You can change your mind at any time, from Alerts.</string>
 
     <!-- The standing repair (DESIGN 8.14): drawn on Alerts and on Sky whenever
@@ -695,7 +695,7 @@
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_headline">No account, no ads, no tracking</string>
     <string name="settings_privacy_summary">Chiaro has no server of its own: your places, alerts and settings are kept on your phone.</string>
-    <string name="settings_privacy_body">Open-Meteo only gets the place you ask the weather for, or search for, rounded to about a kilometre when it is your position; the official warnings bulletin comes from the Protezione Civile\'s GitHub repository, with no place attached; the Aeronautica Militare\'s levels come from MeteoAlarm, which sees at most the region of your places in Italy. No identifier.\n\nAndroid\'s backup, if it is on, keeps an encrypted copy of your places, alerts and settings in your Google account.</string>
+    <string name="settings_privacy_body">Open-Meteo only gets the place you ask the weather for, or search for, rounded to about a kilometre when it is your position; the official warnings bulletin comes from the Protezione Civile\'s GitHub repository, with no place attached; the Aeronautica Militare\'s levels come from MeteoAlarm, which sees at most the region of your places in Italy; the National Weather Service gets your places in the United States, rounded the same way, and only those. No identifier.\n\nAndroid\'s backup, if it is on, keeps an encrypted copy of your places, alerts and settings in your Google account.</string>
     <string name="settings_reset">Restore default settings</string>
     <string name="settings_reset_dialog_title">Restore default settings?</string>
     <string name="settings_reset_dialog_body">Everything goes back to how it was at first launch: units, appearance, update frequency, sky reminders and the alerts\' switches, official warnings included. Alerts you had turned off come back on. Your places, the alerts you wrote and the moments you follow are not affected.</string>
@@ -790,12 +790,15 @@
     <string name="guide_alerts_battery_title">What it costs</string>
     <string name="guide_alerts_battery_body">Nothing extra: the checks ride the weather update, at the rhythm you chose in the settings. An alert on another of your places adds that place\'s update to the same round.</string>
     <string name="guide_alerts_official_title">Official warnings</string>
-    <string name="guide_alerts_official_body">In Italy the authority is the Dipartimento della Protezione Civile. Every afternoon, usually by %1$s, it grades each of its warning zones for the day and the next: hydraulic risk, hydrogeological risk and thunderstorms, on four levels, none, yellow, orange and red. Chiaro reads the bulletin for the zone your place falls in, and quotes its words untranslated. “Notify me of warnings” rings from the level you choose, yellow or orange, never more than once per bulletin. Nothing is shown outside Italy, because nobody has graded those places.</string>
+    <string name="guide_alerts_official_body">In Italy the authority is the Dipartimento della Protezione Civile. Every afternoon, usually by %1$s, it grades each of its warning zones for the day and the next: hydraulic risk, hydrogeological risk and thunderstorms, on four levels, none, yellow, orange and red. Chiaro reads the bulletin for the zone your place falls in, and quotes its words untranslated. “Notify me of warnings” rings from the level you choose, yellow or orange, never more than once per bulletin. Outside Italy and the United States nothing is shown, because Chiaro has no authority to quote there.</string>
     <string name="guide_alerts_official_credit">Source: Dipartimento della Protezione Civile, CC BY 4.0.</string>
     <string name="settings_credit_warnings">Official warnings</string>
     <string name="settings_credit_warnings_note">Dipartimento della Protezione Civile, CC BY 4.0</string>
     <string name="settings_credit_awareness">Intense weather</string>
     <string name="settings_credit_awareness_note">Aeronautica Militare, via MeteoAlarm</string>
+    <string name="guide_alerts_us_title">Alerts in the United States</string>
+    <string name="guide_alerts_us_body">For places in the United States Chiaro reads the National Weather Service\'s alerts at your place: an advisory asks you to be careful, a watch to be ready, a warning to act now. Each keeps its own name, its own hours and the service\'s full text. Notices for people at sea are left out. “Notify me of warnings” rings once per alert, from the advisory or from the watch.\n\nChiaro checks about once an hour. A tornado or a flash flood warning can last less than that, so it can arrive late or be missed: keep your phone\'s emergency alerts on.</string>
+    <string name="guide_alerts_us_credit">Source: National Weather Service, weather.gov.</string>
     <string name="guide_alerts_awareness_title">The Aeronautica Militare\'s levels</string>
     <string name="guide_alerts_awareness_body">For places in Italy Chiaro also reads the levels the Italian Air Force\'s Meteorological Service publishes on MeteoAlarm: wind, snow and ice, thunderstorms, fog, extreme heat and cold. They cover a whole region and say how intense the phenomenon will be, not what it will do to the ground: they are not the official alert, which stays the Protezione Civile\'s. If Chiaro cannot read a notice, it says so instead of staying silent. “Tell me about intense weather” sends one notification per phenomenon and day, from yellow or from orange; a yellow arrives without a sound, and at night none rings. An orange or a red also becomes the day\'s sentence, if the place\'s own forecast has no worse hour to tell.</string>
     <string name="guide_alerts_awareness_credit">Source: Italian Air Force Meteorological Service (Aeronautica Militare), via MeteoAlarm (EUMETNET). Time delays between this app and the www.meteoalarm.org website are possible: for the most up-to-date awareness information, please refer to www.meteoalarm.org.</string>
@@ -1822,8 +1825,49 @@
     <string name="warning_card_stale_detail">The last one is from %1$s · the next usually comes out by %2$s</string>
     <string name="warning_card_waiting">No bulletin yet</string>
     <string name="warning_card_waiting_detail">The first one arrives with the next update.</string>
-    <string name="warning_card_unavailable">Official warnings are available for places in Italy</string>
-    <string name="warning_card_unavailable_detail">They are issued by the Dipartimento della Protezione Civile, which grades Italian territory only.</string>
+    <!-- The National Weather Service's alerts (27 dic 2026), for places in the United States. In
+         English its own names are printed and the hazards here are not; us_alert_language says which. -->
+    <string name="us_alert_language">en</string>
+    <string name="us_alert_issuer">National Weather Service</string>
+    <string name="us_alert_warning">Warning</string>
+    <string name="us_alert_watch">Watch</string>
+    <string name="us_alert_advisory">Advisory</string>
+    <string name="us_alert_name">%1$s: %2$s</string>
+    <string name="us_alert_open_ended">until further notice</string>
+    <string name="us_alert_none">No alerts in force</string>
+    <string name="us_alert_unread">Alerts could not be read</string>
+    <string name="us_alert_stale">Alerts not up to date</string>
+    <string name="us_alert_sheet_title">Alerts for %1$s</string>
+    <string name="us_alert_meaning">A warning asks you to act now, a watch to be ready, an advisory to be careful.</string>
+    <string name="us_alert_delay">Chiaro checks about once an hour: a tornado or a flash flood warning can arrive late or be missed. Keep your phone\'s emergency alerts on.</string>
+    <string name="us_alert_open">Open weather.gov</string>
+    <string name="us_alert_switch_desc">When Chiaro finds a new one for your place, about once an hour.</string>
+    <string name="headline_us_alert_today">%1$s, today</string>
+    <string name="headline_us_alert_tomorrow">%1$s, tomorrow</string>
+    <string name="us_hazard_tornado">tornado</string>
+    <string name="us_hazard_hurricane">hurricane</string>
+    <string name="us_hazard_tropical_storm">tropical storm</string>
+    <string name="us_hazard_storm_surge">storm surge</string>
+    <string name="us_hazard_tsunami">tsunami</string>
+    <string name="us_hazard_thunderstorm">thunderstorms</string>
+    <string name="us_hazard_flash_flood">flash floods</string>
+    <string name="us_hazard_coastal_flood">coastal flooding</string>
+    <string name="us_hazard_flood">flooding</string>
+    <string name="us_hazard_ice">ice</string>
+    <string name="us_hazard_freezing_fog">freezing fog</string>
+    <string name="us_hazard_snow">snow</string>
+    <string name="us_hazard_avalanche">avalanches</string>
+    <string name="us_hazard_wind">high wind</string>
+    <string name="us_hazard_heat">heat</string>
+    <string name="us_hazard_cold">extreme cold</string>
+    <string name="us_hazard_frost">frost</string>
+    <string name="us_hazard_fog">dense fog</string>
+    <string name="us_hazard_fire">fire danger</string>
+    <string name="us_hazard_dust">dust</string>
+    <string name="us_hazard_air">air quality</string>
+    <string name="us_hazard_surf">surf</string>
+    <string name="warning_card_unavailable">Official warnings are available for places in Italy and the United States</string>
+    <string name="warning_card_unavailable_detail">They come from the Dipartimento della Protezione Civile and the National Weather Service, each for its own country.</string>
     <string name="warning_switch_title">Notify me of warnings</string>
     <string name="warning_switch_desc">As soon as the bulletin is out, for your zone.</string>
     <string name="warning_from_title">Notify me from</string>
