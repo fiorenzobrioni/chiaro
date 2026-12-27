@@ -1281,3 +1281,18 @@ mesi mai guardati (269 582 momenti asciutti, 8 190 annunci di pioggia entro un'o
 - **Una cosa imparata**: senza annuncio, con la pioggia entro 10 km, arriva entro un'ora 24 volte su 100. Conferma che la scheda non deve dire «in arrivo».
 
 I dati restano in `tools/measurements/radar-soon.json.gz` (`analyze_against_metar.py --radar-soon`).
+
+## I 25 km della scheda, controllati (committente, 27 dic 2026)
+
+**La domanda.** «25 km pensi siano sufficienti come soglia per visualizzare l'immagine?» **Sì, restano**, e ora con i numeri: erano una scelta mia. Sui dati di
+`radar-soon.json.gz`, luoghi asciutti, la pioggia più vicina e quanto spesso arriva:
+
+| la più vicina | entro un'ora | entro due ore | la scheda comparirebbe |
+|---|---:|---:|---:|
+| fino a 10 km | 32% | 42% | 12% del tempo |
+| 10–20 km | 12% | 21% | 18% |
+| 20–30 km | 5% | 11% | 24% |
+| 30–50 km | 2% | 5% | 34% |
+
+Oltre i 25–30 km la pioggia quasi non arriva, e la scheda starebbe lì un terzo del tempo a dirlo. La percentuale del tempo conta anche i quadrati isolati, che l'app
+scarta: la vera è un po' più bassa. Il caso in cui più lontano serve ha già la sua regola: se la pagina parla di pioggia, bastano 75 km.
