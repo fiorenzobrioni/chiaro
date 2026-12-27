@@ -961,8 +961,8 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   qualcosa che cercava; con TalkBack, un capitolo si apre e si chiude.
 - [x] **I minori della review, in seconda passata** («La review delle icone e delle frasi», 26 dic 2026). Fatti lo stesso
   giorno («I minori della review»).
-- [ ] **Il caldo contro i bollettini del Ministero** (in coda al registro, «Le raffiche e il caldo: la misura», 27 dic 2026): la previsione
-  di 27 città e tre estati c'è (`heat-cities.json.gz`), mancano i livelli. Il criterio è scritto. Prima dell'estate 2027.
+- [ ] **Il caldo con la soglia del luogo** (in coda al registro, «Il caldo contro i bollettini», 27 dic 2026): 35 °C valgono poco
+  sulle coste del Sud e mancano il rischio in collina. Una soglia che conosca l'estate del luogo, da provare sull'estate 2027.
 - [ ] **La notifica del caldo, ogni giorno di una serie o all'inizio** (stessa sezione): a Roma suona un giorno su due. Da decidere.
 - [ ] **I pollini dei prossimi giorni, dal vivo** (in coda al registro, «La nebbia è una possibilità, e i pollini dei prossimi giorni»,
   27 dic 2026): da febbraio, con l'ontano, la riga nei giorni aperti e d'accordo con il riquadro di oggi.
@@ -1911,7 +1911,7 @@ di MeteoSwiss a Zurigo e a Ginevra nei giorni da 50 km/h in su. **k si calcola p
 **Il caldo**, per giorno e città: la verità è il livello 2 o 3 del bollettino. Candidate: la percepita da 33 a 40 per due ore; la
 stessa al secondo giorno di fila; la stessa con una notte che non scende sotto 20, 22 o 24 °C; la temperatura media del giorno.
 Si sceglie sul 2024 e il 2025 e si controlla sul 2026. Entra se il CSI sale di almeno 0,05 e nessuna fetta (nord, centro, sud e
-isole) lo perde di più di 0,05. **I bollettini mancano ancora**: il sito del Ministero respinge gli accessi automatici, e
+isole) lo perde di più di 0,05. **I bollettini mancano ancora** (arrivati lo stesso giorno, sotto): il sito del Ministero respinge gli accessi automatici, e
 l'archivio in CSV di onData sta in un repository che la sessione non può leggere. Senza, la regola del caldo non si tocca.
 
 ### L'esito: le raffiche restano come sono, il caldo aspetta
@@ -1932,3 +1932,27 @@ il 31%; l'85% sta in serie di tre giorni o più, e ogni giorno ha la sua notific
 quindi **la regola non si tocca**; se debba suonare ogni giorno di una serie è una scelta di prodotto, da decidere.
 
 **Niente cambia nell'app**: 9.1 chiamate a fetch, nessuna notifica diversa.
+
+## Il caldo contro i bollettini (committente, 27 dic 2026)
+
+**Da dove nasce.** La misura qui sopra aspettava i livelli del Ministero della Salute; il committente ha autorizzato la lettura
+dell'archivio di onData (CC-BY 4.0). L'estratto 2024–2026 sta in `tools/measurements/heat-bulletins.csv`, con la fonte in testa.
+
+**L'esito: la soglia resta 35 °C per due ore** (STATES §11, «The heat»). È la migliore delle 43 provate sugli anni di scelta (CSI
+0,49), e nel 2026 nessuna la supera dei 0,05 chiesti: la più alta fa 0,57 contro 0,56. Giusta il 63% delle volte, quindi un fatto;
+suona nell'84% dei giorni di livello 3. Il sospetto della review, che una soglia nata per l'indice del DWD non reggesse su questo, **è
+smentito dai numeri**; e la durata e la notte, che la review diceva mancanti, provate non aggiungono.
+
+**Dove non regge**: una soglia sola per tutte le città. Reggio Calabria 20% di giorni giusti, Messina 22%, Napoli 33%; Campobasso ne dice
+33 su 108. È il passo da fare su un'estate nuova, in «Aperto».
+
+**La notifica, ogni giorno o no**: da decidere, con questi numeri (27 città, tre estati; una serie a rischio è annunciata se suona in
+uno dei suoi giorni o il giorno prima):
+
+| La notifica suona | Per estate | Roma | Milano | Serie a rischio annunciate |
+|---|---:|---:|---:|---:|
+| ogni giorno (oggi) | 34 | 58 | 37 | 86% |
+| all'inizio, e quando passa 38 °C | 9 | 8 | 10 | 66% |
+| **lo stesso, con un richiamo ogni tre giorni** | 15 | 23 | 17 | **82%** |
+
+Proposta la terza: meno della metà delle notifiche per quattro punti di copertura. Non fatta, aspetta il committente.

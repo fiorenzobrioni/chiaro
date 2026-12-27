@@ -1471,10 +1471,29 @@ airport has both (Zürich, Geneva): 0.81 as the criterion had it, 0.83 to 0.89 w
 - **What it misses is the limit**: two gales in three, or more than one in two, come unsaid. In the Po valley it is
   weak both ways, on few days: 27 said, 10 seen (k 0.81), mostly a summer storm's gust on one point.
 
-**The heat has no verdict yet**: its truth, the Ministry of Health's bulletin levels, is not in the archives. What
-they say is how often it rings, a feels-like of 35 °C for two hours, on 27 cities and three summers (25 May to 20
-September): **29% of the days**, Rome 49% (57, 40 and 76 days a summer), Milan 31%, Bari 16%; 85% of those
-days are in spells of three or more.
+**The heat** (27 Dec 2026; `analyze_against_metar.py --heat`). A feels-like of 35 °C for two hours against the
+bulletin of the Ministry of Health, whose levels are set on each city's mortality: a day of level 2 or 3 in one of
+its 27 cities, 2024 and 2025 to choose (5 022 days), 2026 to check (3 186). The levels are onData's archive of the
+bulletins (CC-BY 4.0), a truth that is itself a forecast of up to two days.
+
+| Rule | 2024–25, CSI | 2026: said | Right | Of the days at risk | CSI |
+|---|---:|---:|---:|---:|---:|
+| **35 °C for two hours (the app's)** | **0.49** | 40% | 63% | 83% | 0.56 |
+| 34 °C, the second day in a row | 0.48 | 43% | 62% | 87% | 0.57 |
+| 35 °C, the second day in a row | 0.46 | 34% | 70% | 76% | 0.57 |
+| 36 °C | 0.44 | 30% | 73% | 71% | 0.56 |
+| 35 °C after a night of 20 °C or more | 0.42 | 37% | 63% | 76% | 0.52 |
+| A mean of the day of 27 °C | 0.41 | 46% | 55% | 83% | 0.50 |
+
+- **The bar stays 35, by its measure**: the best of the 43 tried on the years it was chosen on, and none beats it by
+  the 0.05 set beforehand on the third. The bar came from DWD's levels, written for another index; it holds here. It
+  rings on 5% of the days of level 0, 44% of level 1, 71% of level 2 and 84% of level 3.
+- **Where it does not hold**: one number for every city, where the risk is each city's own. On the southern coasts
+  most of what it says is a usual summer (Reggio Calabria right 20% of the time, Messina 22%, Catania 31%, Naples
+  33%), and in the hills it says too little (Campobasso 33 days of 108, Perugia 66 of 129). A bar that knows the
+  place's own summer is a rule to write and to check on a summer nobody has looked at.
+- **How often it rings**: 29% of the days of three summers (25 May to 20 September), Rome 49% (57, 40 and 76 days),
+  Milan 31%; 85% of those days are in spells of three or more.
 
 **The sentences after the review** (26 Dec 2026, the committente). The app's own engine on the same
 archives read at 07:20, 13:20 and 18:20 with a week ahead of them (4 216 days, 12 648 readings, the day's own

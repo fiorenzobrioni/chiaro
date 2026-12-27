@@ -4133,6 +4133,84 @@ def day_chance_report(data):
               f"prima, {sum(r[3] for r in lifted) / len(lifted):.0f}% dopo; visto {sum(r[5] >= 1 for r in lifted) / len(lifted):.0%}\n")
 
 
+HEAT_NORTH = {"Bologna", "Bolzano", "Brescia", "Genova", "Milano", "Torino", "Trieste", "Venezia", "Verona"}
+HEAT_CENTRE = {"Ancona", "Civitavecchia", "Firenze", "Frosinone", "Latina", "Perugia", "Rieti", "Roma", "Viterbo"}
+
+
+def heat_report(cities, bulletins):
+    """The heat's notification against the Ministry of Health's bulletin (PLANNING, «Le raffiche e il
+    caldo: la misura»): a day of level 2 or 3 in one of its 27 cities, against rules read off
+    `best_match`'s hours. Chosen on 2024 and 2025, checked on 2026."""
+    import csv
+    import zoneinfo
+    zone = zoneinfo.ZoneInfo("Europe/Rome")
+    with open(bulletins, encoding="utf-8") as f:
+        level = {(r["citta"], r["data"]): int(r["livello"]) for r in csv.DictReader(x for x in f if x[0] != "#")}
+    with gzip.open(cities, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    rows = []
+    for st in data["stations"]:
+        group = "nord" if st["id"] in HEAT_NORTH else "centro" if st["id"] in HEAT_CENTRE else "sud e isole"
+        for part in st["summers"]:
+            first = dt.datetime.fromisoformat(part["start"]).replace(tzinfo=dt.timezone.utc)
+            days = collections.defaultdict(list)
+            for i, (feels, t) in enumerate(zip(part["feels"], part["t"])):
+                at = (first + dt.timedelta(hours=i)).astimezone(zone)
+                days[at.date()].append((at.hour, feels, t))
+            before = 0.0
+            for day, hours in sorted(days.items()):
+                if len(hours) < 23:
+                    continue
+                second = sorted((f for _, f, _ in hours), reverse=True)[1]  # two hours at it or over
+                row = {"city": st["id"], "group": group, "year": day.year, "day": day, "second": second, "before": before,
+                       "night": min(t for h, _, t in hours if h < 9), "mean": sum(t for _, _, t in hours) / len(hours)}
+                before = second
+                row["level"] = level.get((st["id"], day.isoformat()))
+                if row["level"] is not None:
+                    rows.append(row)
+
+    rules = collections.OrderedDict()
+    for bar in range(33, 41):
+        rules[f"percepita {bar}"] = lambda r, b=bar: r["second"] >= b
+    for bar in range(33, 41):
+        rules[f"percepita {bar}, 2o giorno"] = lambda r, b=bar: r["second"] >= b and r["before"] >= b
+    for night in (20, 22, 24):
+        for bar in range(33, 39):
+            rules[f"percepita {bar}, notte {night}"] = lambda r, b=bar, n=night: r["second"] >= b and r["night"] >= n
+    for bar in range(23, 32):
+        rules[f"media {bar}"] = lambda r, b=bar: r["mean"] >= b
+
+    def score(rs, rule):
+        said = [r for r in rs if rule(r)]
+        hit, real = sum(r["level"] >= 2 for r in said), sum(r["level"] >= 2 for r in rs)
+        return len(said), hit, real, hit / max(1, len(said) + real - hit)
+
+    learn, check = [r for r in rows if r["year"] < 2026], [r for r in rows if r["year"] == 2026]
+    print(f"{len(learn)} giorni-citta' per scegliere, {len(check)} per controllare\n")
+    print("| regola | 2024-25: CSI | 2026: detti | giusti | presi | CSI | nord | centro | sud e isole |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    best = sorted(rules, key=lambda name: -score(learn, rules[name])[3])
+    shown = ["percepita 35"] + [name for name in best[:8] if name != "percepita 35"]
+    shown += [next(n for n in best if n.startswith(kind) and tail(n)) for kind, tail in (
+        ("percepita", lambda n: "," not in n), ("percepita", lambda n: "2o" in n), ("media", lambda n: True))]
+    for name in dict.fromkeys(shown):
+        rule = rules[name]
+        said, hit, real, csi = score(check, rule)
+        print(f"| {name} | {score(learn, rule)[3]:.2f} | {said / len(check):.0%} | {hit / max(1, said):.0%} | {hit / real:.0%} | {csi:.2f} | "
+              + " | ".join(f"{score([r for r in check if r['group'] == g], rule)[3]:.2f}" for g in ("nord", "centro", "sud e isole")) + " |")
+    print("\nLa regola di oggi (percepita 35 per due ore), per livello del bollettino: quante volte suona\n")
+    today = rules["percepita 35"]
+    for lv in range(4):
+        rs = [r for r in rows if r["level"] == lv]
+        print(f"  livello {lv}: {sum(map(today, rs)) / len(rs):.0%} di {len(rs)}")
+    print("\nPer citta', la regola di oggi, tre estati: giorni a livello 2-3, detti, giusti, e la percepita che li separa meglio\n")
+    for city in dict.fromkeys(r["city"] for r in rows):
+        rs = [r for r in rows if r["city"] == city]
+        said, hit, real, csi = score(rs, today)
+        top = max(range(30, 42), key=lambda b: score(rs, lambda r: r["second"] >= b)[3])
+        print(f"  {city:<17}{real:>4}{said:>5}{hit / max(1, said):>6.0%}  CSI {csi:.2f}   {top}: {score(rs, lambda r: r['second'] >= top)[3]:.2f}")
+    print()
+
+
 GALE_KPH = 70.0  # AlertEngine.WIND_GUST_KPH
 GALE_PAIRS = (("LSZH", "KLO"), ("LSGG", "GVE"))  # an airport's METAR beside its MeteoSwiss station
 
@@ -4306,6 +4384,9 @@ REPORTS = {
 
 
 def main(paths):
+    if paths and paths[0] == "--heat":
+        heat_report(paths[1], paths[2])
+        return
     if paths and paths[0] == "--gales":
         gales_report(paths[1], float(paths[2]) if len(paths) > 2 else None)
         return
