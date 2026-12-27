@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.callbackdev.chiaro.sync.RadarRefresh
 import com.callbackdev.chiaro.sync.WarningRefresh
 import com.callbackdev.chiaro.data.ActiveSource
 import com.callbackdev.chiaro.data.CityStore
@@ -644,7 +645,7 @@ class TodayViewModel(
                     fetchWarnings = { force -> WarningRefresh.run(app, force) },
                     awareness = ServiceLocator.awarenessReader(app),
                     usReadings = ServiceLocator.usAlertStore(app).readings,
-                    radarAt = ServiceLocator.radarSource(app)::at,
+                    radarAt = { city, now -> RadarRefresh.look(app, city, now) },
                     powerSave = PowerSaveState.of(app),
                     ruleStore = ServiceLocator.ruleStore(app),
                     gpsRefix = ServiceLocator.gpsRefix(app)

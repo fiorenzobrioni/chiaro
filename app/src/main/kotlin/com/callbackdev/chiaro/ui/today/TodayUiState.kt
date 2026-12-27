@@ -351,8 +351,7 @@ object TodayStateBuilder {
          */
         awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null,
         usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert> = emptyList(),
-        /** What a look at the radar found at the place (27 dic 2026). The widgets pass none: a card is drawn
-         * once an hour, and an image is of ten minutes ago. */
+        /** The last look at the radar at the place (27 dic 2026), the same for the page and the cards. */
         radar: com.callbackdev.chiaro.domain.RadarLook? = null
     ): TodayUiState {
         val zone = placeZone(report, city)

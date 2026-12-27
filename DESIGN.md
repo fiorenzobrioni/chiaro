@@ -4591,11 +4591,16 @@ for a place in the United States, where 8.13 stands for one in Italy: a place ha
 **8.13d The radar on Today** (27 dic 2026): no new surface. The word, the drawing, the sky and the «Now» cell are the hero's
 own, in the state the radar gives (`docs/STATES.md` §5); the sentence of a rain the forecast did not have is «Sta piovendo: lo
 vede il radar», with no end to it; the rain tile's line under a dry day is then «La previsione non aveva la pioggia di adesso»,
-where «Niente ombrello oggi» would contradict the hero. The credit its license asks for is a line of its own at the page's foot,
-with the hour of the image, on every page whose now the radar has read, a dry one included. Where it should have spoken and did not,
-the same line says so and why, in as many words as fit one line: «Radar non disponibile: vale la previsione» (no answer, or an image over 25
-minutes old), «Il radar ora non vede questo luogo: …», «Radar in pausa (risparmio energetico): …». Never above the fold and never a
-colour: the page is as good as it was before the radar. Nothing before the first look, and nothing abroad.
+where «Niente ombrello oggi» would contradict the hero. The page's foot names the radar in **one line more of its own paragraph**, in the register of the line over it
+(the committente, 27 dic 2026, from the phone: a second paragraph with the license in it stood badly, and «Pioggia di adesso: …» read as rain falling):
+«Aggiornato alle 14:32 / Dati Open-Meteo, nuvole da più modelli / Radar della Protezione Civile, immagine delle 14:35». Where the radar
+should have spoken and did not, the same line says so: «… non disponibile» (no answer, or an image over 25 minutes old), «…, luogo non
+coperto», «Radar in pausa per il risparmio energetico». One line each on a phone; no colour, nothing before the first look, nothing abroad.
+The license is with the others, in Settings → «Dati e crediti».
+
+**The cards say what the page says** (same day, the committente: «deve esserci coerenza altrimenti non si capisce chi mente»). They read the same
+look, in the brief register: «Sta piovendo». A look that changes the radar's word paints them again at once; when the image grows old, the alarm that
+already ends a sentence asks for a new one where the radar had changed the card's now.
 
 **8.14 NotificationsOffCard** (21 set 2026) — the one card in the kit that is about the app
 rather than about the weather: the screen is promising a notification the phone will not

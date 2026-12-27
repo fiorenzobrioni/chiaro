@@ -14,6 +14,10 @@ not ours:
 Weather data comes from [Open-Meteo](https://open-meteo.com), which is free for
 non-commercial use under CC BY 4.0 and needs no API key.
 
+The rain of now, in Italy, is read from the Protezione Civile's
+[Radar-DPC](https://dpc-radar.readthedocs.io/it/latest/) platform, CC BY-SA 4.0: the app says whether it rains at a place and shows no image of it.
+The alerts of places in the United States are the [National Weather Service](https://www.weather.gov)'s, in the public domain.
+
 The stars the sky draws are the Yale Bright Star Catalogue, 5th edition (Hoffleit & Warren
 1991), which is in the public domain and asks for nothing: `tools/gen_bright_stars.py` says
 where it is read from.

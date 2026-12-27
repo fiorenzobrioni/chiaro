@@ -711,7 +711,7 @@
     <string name="guide_today_rain_title">Sta per piovere?</string>
     <string name="guide_today_rain_body">Lo dicono in tre: la frase in cima, le probabilità ora per ora con la loro barra, e nei dettagli quanti millimetri sono previsti oggi e per quante ore.</string>
     <string name="guide_today_radar_title">Sta piovendo adesso?</string>
-    <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con un\'immagine di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi dice pioggia, anche quando la previsione non l\'aveva. Nella nostra prova su 24 aeroporti ha avuto ragione sette volte su dieci e ha visto sette piogge su dieci; la pioviggine fine è quella che sente meno. Dove il radar non vede, o non risponde, parla la previsione come prima. In fondo alla pagina c\'è l\'ora dell\'immagine, o che il radar manca.</string>
+    <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con un\'immagine di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi e i widget dicono pioggia, anche quando la previsione non l\'aveva. Nella nostra prova su 24 aeroporti ha avuto ragione sette volte su dieci e ha visto sette piogge su dieci; la pioviggine fine è quella che sente meno. Dove il radar non vede, o non risponde, parla la previsione come prima. In fondo a Oggi trovi l\'ora dell\'immagine, oppure che il radar manca.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>
     <string name="guide_today_nowcast_body">Nel Nord Italia (fino a Firenze e Ancona), in Svizzera, Austria, Germania, Slovenia, Repubblica Ceca e negli Stati Uniti la previsione è calcolata anche ogni quarto d\'ora. Se sta per cadere qualcosa, sopra le ore compare una scheda con una barra per quarto: toccala per leggerli a parole. È un modello, non un radar: l\'inizio e la fine possono spostarsi anche di un\'ora, e a volte non cade niente. Per questo la frase in cima dice «entro un\'ora» e non i minuti.</string>
     <string name="guide_today_fresh_title">Quanto sono freschi i numeri</string>
@@ -775,6 +775,9 @@
     <string name="guide_alerts_official_credit">Fonte: Dipartimento della Protezione Civile, CC BY 4.0.</string>
     <string name="settings_credit_warnings">Allerte ufficiali</string>
     <string name="settings_credit_warnings_note">Dipartimento della Protezione Civile, CC BY 4.0</string>
+    <string name="settings_credit_radar">Radar della pioggia</string>
+    <string name="settings_credit_radar_note">Radar-DPC, Dipartimento della Protezione Civile, CC BY-SA 4.0</string>
+    <string name="settings_credit_us_alerts">Allerte negli Stati Uniti</string>
     <string name="settings_credit_awareness">Fenomeni intensi</string>
     <string name="settings_credit_awareness_note">Aeronautica Militare, tramite MeteoAlarm</string>
     <string name="guide_alerts_us_title">Le allerte negli Stati Uniti</string>
@@ -1960,11 +1963,14 @@
          spezzati lì, dove la riga non ci sta. -->
     <string name="today_updated_at">Aggiornato alle %1$s</string>
     <string name="today_data_source">dati Open-Meteo</string>
-    <string name="today_radar_source">Pioggia di adesso: immagine radar delle %1$s, Radar-DPC, Protezione Civile, CC BY-SA 4.0</string>
-    <string name="today_radar_unavailable">Radar non disponibile: vale la previsione</string>
-    <string name="today_radar_blind">Il radar ora non vede questo luogo: vale la previsione</string>
-    <string name="today_radar_paused">Radar in pausa (risparmio energetico): vale la previsione</string>
+    <string name="today_radar_source">Radar della Protezione Civile, immagine delle %1$s</string>
+    <string name="today_radar_unavailable">Radar della Protezione Civile non disponibile</string>
+    <string name="today_radar_blind">Radar della Protezione Civile, luogo non coperto</string>
+    <string name="today_radar_paused">Radar in pausa per il risparmio energetico</string>
     <string name="headline_radar_rain">Sta piovendo: lo vede il radar</string>
+    <string name="headline_radar_rain_brief">Sta piovendo</string>
+    <string name="headline_radar_snow_brief">Sta nevicando</string>
+    <string name="headline_radar_mixed_brief">Pioggia mista a neve</string>
     <string name="headline_radar_snow">Sta nevicando: lo vede il radar</string>
     <string name="headline_radar_mixed">Pioggia mista a neve: la vede il radar</string>
     <string name="today_data_source_clouds">dati Open-Meteo, nuvole da più modelli</string>

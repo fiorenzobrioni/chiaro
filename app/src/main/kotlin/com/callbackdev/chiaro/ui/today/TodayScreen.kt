@@ -1008,8 +1008,8 @@ internal fun ContentState(
  */
 @Composable
 internal fun DataFooter(content: TodayUiState.Content, timeFmt: DateTimeFormatter) {
-    // The radar's credit, which its license asks for, with the hour of its image; or, where it should
-    // have spoken and did not, that the rain of now is the forecast's, and why (27 dic 2026).
+    // The radar's line, where there is one (27 dic 2026): whose it is and of when, in the register of the line
+    // over it, or that it is missing and why. Its license is with the others, in Settings (the committente).
     val radar = content.report.current.radar?.let {
         stringResource(R.string.today_radar_source, LocalDateTime.ofInstant(it.at, content.zone).format(timeFmt))
     } ?: content.radarAbsence?.let {
@@ -1034,29 +1034,22 @@ internal fun DataFooter(content: TodayUiState.Content, timeFmt: DateTimeFormatte
     // several models the line is 360-400dp at 12sp, past a phone's 328-380, and the paragraph's
     // own wrap left «modelli» or «più modelli» alone under it. When the line does not fit, the
     // time stands on its own and the source under it, with a capital as a line's first word.
-    Column {
-        FittingText(
-            candidates = listOf(
-                "$updated · $source",
-                "$updated\n${source.replaceFirstChar { it.titlecase(locale) }}"
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            // On the page's margin, like the Sky's footnote (review of Today, 15 ott 2026): a
-            // centred line was the one thing on the paper not standing on the 16dp column.
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = if (radar == null) 16.dp else 0.dp)
-        )
-        if (radar != null) {
-            Text(
-                text = radar,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp)
-            )
-        }
-    }
+    val stacked = "$updated\n${source.replaceFirstChar { it.titlecase(locale) }}"
+    FittingText(
+        // The radar is one line more of the same paragraph, never a second one under it.
+        candidates = listOfNotNull(
+            "$updated · $source".takeIf { radar == null },
+            radar?.let { "$updated · $source\n$it" },
+            radar?.let { "$stacked\n$it" } ?: stacked
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        // On the page's margin, like the Sky's footnote (review of Today, 15 ott 2026): a
+        // centred line was the one thing on the paper not standing on the 16dp column.
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp)
+    )
 }
 
 /**

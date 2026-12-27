@@ -135,7 +135,10 @@ object HeadlineText {
             // asks for it — the widgets pass no reading — because a card that one day does
             // must not get a second wording of the same fact.
             is Headline.RadarRain -> context.getString(
-                headline.falling.pick(R.string.headline_radar_rain, R.string.headline_radar_snow, R.string.headline_radar_mixed)
+                // A card has room for the fact, and the page a tap away for who says it.
+                if (brief) headline.falling.pick(
+                    R.string.headline_radar_rain_brief, R.string.headline_radar_snow_brief, R.string.headline_radar_mixed_brief
+                ) else headline.falling.pick(R.string.headline_radar_rain, R.string.headline_radar_snow, R.string.headline_radar_mixed)
             )
             is Headline.NextRain -> nextRain(context, headline, ::t)
             is Headline.WetNow -> wetNow(context, headline, ::t, brief, locale)

@@ -1195,7 +1195,8 @@ civil-protection instruction is a sentence nobody signed.
   hour a place, 230 bytes when there is nothing; it sees the place, rounded to about a kilometre.
 - **The radar, in Italy** (§12.5, 27 dic 2026): the Protezione Civile's Radar-DPC, product SRI, free and without a key,
   CC BY-SA 4.0. Five small requests every five minutes at most, with Today on screen; the service sees a strip of an
-  image asked for, five kilometres high and as wide as Italy, never a place.
+  image asked for, five kilometres high and as wide as Italy, never a place. Where a card stands on an Italian place the periodic job
+  looks too, once a run.
 - **Privacy**: no account, no analytics, no crash reporting that leaves the device without consent,
   no advertising ID, coarse location only and only when the reader turns it on. The privacy policy
   fits in a paragraph, and that paragraph is a feature on the store page.

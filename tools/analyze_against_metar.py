@@ -4245,6 +4245,130 @@ def radar_report(path):
     print()
 
 
+def radar_soon_report(path):
+    """«Rain within the hour»: what the app announces against what the radar sees around the place
+    (PLANNING, «La pioggia tra poco: la misura»). Chosen on June-August and October-December 2025, checked on
+    January-May and September 2025 and June-August 2024."""
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    radii = data["radii"]
+    rows = []
+    for period in data["periods"]:
+        first = dt.datetime.fromisoformat(period["start"])
+        check = period["start"] not in ("2025-06-01", "2025-10-01")
+        for st in period["stations"]:
+            north = st["lat"] >= 43.6  # NowcastCoverage: here the app reads the quarters
+            mm, chance, quarter = st["hour_mm"], st["chance"], st["quarter_mm"]
+
+            def falls(i):
+                """The hour that ENDS at slot i is wet for the engine: 0.1 mm at 20%, or at no chance said."""
+                return 0 <= i < len(mm) and mm[i] is not None and mm[i] >= 0.1 - 1e-9 and (chance[i] is None or chance[i] >= 20)
+
+            def umbrella(i):
+                """AlertEngine.isUmbrella and not isFewDrops: 70%, in a spell of 1 mm or of three hours."""
+                if not falls(i) or chance[i] is None or chance[i] < 70:
+                    return False
+                lo = hi = i
+                while falls(lo - 1) or falls(lo - 2):
+                    lo -= 1 if falls(lo - 1) else 2
+                while falls(hi + 1) or falls(hi + 2):
+                    hi += 1 if falls(hi + 1) else 2
+                spell = [k for k in range(lo, hi + 1) if falls(k)]
+                return sum(mm[k] for k in spell) >= 1.0 - 1e-9 or len(spell) >= 3
+
+            def starts_in(at):
+                """Minutes to the rain the app announces, 0 when its slot is under way; None when there is none within two hours."""
+                gone = (at - first).total_seconds() / 60
+                if north:
+                    for q in range(int(gone // 15) + 1, int(gone // 15) + 10):  # the quarter that ends at slot q
+                        if q < len(quarter) and quarter[q] is not None and quarter[q] * 4 >= 0.1 - 1e-9:
+                            c = chance[-(-q // 4)] if -(-q // 4) < len(chance) else None
+                            if c is None or c >= 20:
+                                return max(0.0, (q - 1) * 15 - gone)
+                    return None
+                for i in range(int(gone // 60) + 1, int(gone // 60) + 4):
+                    if umbrella(i):
+                        return max(0.0, (i - 1) * 60 - gone)
+                return None
+
+            seen = {}
+            for valid, wx, recent in st["metar"]:
+                tokens = [] if wx in (None, "", "null", "M") else [t for t in wx.split() if not t.startswith(("VC", "RE"))]
+                seen[parse_time(valid)] = (any(p in t for t in tokens for p in PRECIP_TOKENS), bool(recent))
+            times = sorted(seen)
+            for at in times:
+                k = int((at - dt.timedelta(minutes=RADAR_LATENCY_MIN + data["minutes"][0]) - first).total_seconds() // 1800)
+                if not 0 <= k < len(st["radar"]) or st["radar"][k] is None:
+                    continue
+                reach, peaks = st["radar"][k][0], st["radar"][k][1:]
+                if peaks[0] >= 0.5:  # it rains now, by RadarNow: nothing is announced
+                    continue
+                arrived, whole = {}, True
+                for ahead in (30, 60, 120):
+                    after = times[bisect.bisect_right(times, at):bisect.bisect_right(times, at + dt.timedelta(minutes=ahead + 5))]
+                    whole = whole and bool(after) and after[-1] >= at + dt.timedelta(minutes=ahead - 10)
+                    arrived[ahead] = any(seen[t][0] or seen[t][1] for t in after)
+                if not whole:
+                    continue
+                rows.append((check, north, at.month in (6, 7, 8), starts_in(at), reach, peaks, arrived, at.year))
+
+    def quiet(r, i, bar):
+        """Nothing around the place, by a radar that sees it all."""
+        return r[4] >= radii[i] and (r[5][i] or 0.0) < bar
+
+    def soon(r):
+        return r[3] is not None and r[3] <= 60
+
+    def tell(rs, i, bar):
+        said = [r for r in rs if soon(r)]
+        off = [r for r in said if quiet(r, i, bar)]
+        left = [r for r in said if not quiet(r, i, bar)]
+        came, lost = sum(r[6][60] for r in said), sum(r[6][60] for r in off)
+        return {"detti": len(said), "tolti": len(off), "quota": len(off) / max(1, len(said)), "prima": came / max(1, len(said)),
+                "tolti_veri": lost / max(1, len(off)), "restano": (came - lost) / max(1, len(left)), "persi": lost / max(1, came)}
+
+    learn, check = [r for r in rows if not r[0]], [r for r in rows if r[0]]
+    print(f"{len(learn)} momenti asciutti per scegliere, {len(check)} per controllare\n\nLe regole nei mesi di scelta:")
+    rules = [(i, bar) for i in range(1, len(radii)) for bar in (0.1, 0.2, 0.5, 1.0)]
+    announced = [r for r in learn if soon(r)]
+    scored = {rule: tell(announced, *rule) for rule in rules}
+    for (i, bar), v in scored.items():
+        ok = v["persi"] <= 0.20 and v["tolti_veri"] <= 0.20
+        print(f"  niente entro {radii[i]:>2} km da {bar} mm/h: toglie {v['quota']:.0%}, di cui arrivate {v['tolti_veri']:.0%}; "
+              f"piogge perse {v['persi']:.0%}; restano giusti {v['restano']:.0%} (prima {v['prima']:.0%}){'  *' if ok else ''}")
+    able = [rule for rule in rules if scored[rule]["persi"] <= 0.20 and scored[rule]["tolti_veri"] <= 0.20]
+    if not able:
+        print("\nNessuna regola sta nei due limiti: non entra.")
+        return
+    i, bar = max(able, key=lambda rule: scored[rule]["quota"])
+    print(f"\nScelta: niente entro {radii[i]} km da {bar} mm/h\n\n| mesi di controllo | annunci | tolti | arrivate fra i tolti | restano giusti | prima | piogge perse |"
+          "\n|---|---:|---:|---:|---:|---:|---:|")
+    slices = [("tutti", lambda r: True), ("Nord, i quarti d'ora", lambda r: r[1]), ("Centro-Sud, le ore", lambda r: not r[1]),
+              ("estate 2024", lambda r: r[2]), ("resto dell'anno", lambda r: not r[2])]
+    result = {}
+    for name, of in slices:
+        v = result[name] = tell([r for r in check if of(r)], i, bar)
+        print(f"| {name} | {v['detti']} | {v['tolti']} ({v['quota']:.0%}) | {v['tolti_veri']:.0%} | {v['restano']:.0%} | {v['prima']:.0%} | {v['persi']:.0%} |")
+    whole = result["tutti"]
+    tests = {
+        "(a) i tolti si avverano al piu' il 20%": whole["tolti_veri"] <= 0.20,
+        "(a) e al piu' il 25% in ogni fetta con 100 tolti": all(v["tolti_veri"] <= 0.25 for v in result.values() if v["tolti"] >= 100),
+        "(b) i restanti hanno ragione 10 punti in piu'": whole["restano"] - whole["prima"] >= 0.10,
+        "(c) piogge perse al piu' il 25%": whole["persi"] <= 0.25,
+        "(d) toglie almeno un annuncio su quattro": whole["quota"] >= 0.25,
+    }
+    print()
+    for name, passed in tests.items():
+        print(f"  {'si' if passed else 'NO'}  {name}")
+    print("\nPASSA" if all(tests.values()) else "\nNON PASSA")
+    print("\nMesi di controllo, quando arriva (30 / 60 / 120 minuti):")
+    for name, of in (("annuncio tolto", lambda r: soon(r) and quiet(r, i, bar)), ("annuncio che resta", lambda r: soon(r) and not quiet(r, i, bar)),
+                     ("nessun annuncio, niente intorno", lambda r: not soon(r) and quiet(r, i, bar)),
+                     ("nessun annuncio, pioggia entro 10 km", lambda r: not soon(r) and (r[5][radii.index(10)] or 0) >= 0.5)):
+        rs = [r for r in check if of(r)]
+        print(f"  {name:<38}{len(rs):>7}  " + " / ".join(f"{sum(r[6][a] for r in rs) / max(1, len(rs)):.0%}" for a in (30, 60, 120)))
+
+
 HEAT_NORTH = {"Bologna", "Bolzano", "Brescia", "Genova", "Milano", "Torino", "Trieste", "Venezia", "Verona"}
 HEAT_CENTRE = {"Ancona", "Civitavecchia", "Firenze", "Frosinone", "Latina", "Perugia", "Rieti", "Roma", "Viterbo"}
 
@@ -4524,6 +4648,9 @@ REPORTS = {
 
 
 def main(paths):
+    if paths and paths[0] == "--radar-soon":
+        radar_soon_report(paths[1])
+        return
     if paths and paths[0] == "--radar":
         radar_report(paths[1])
         return

@@ -360,10 +360,12 @@ says why a value is what it is, not which sister has it too.
   the sheet, the guide and the README say so. The monthly probe checks the feed (`tools/probe_nws.py`).
 - **The hero's rain is the radar's, in Italy** (27 Dec 2026, the committente; `RadarNow`, `RadarSource`, `docs/STATES.md` §5
   and §11). Whether it rains *now* is read from the Protezione Civile's Radar-DPC (product SRI, public API, CC BY-SA 4.0:
-  the credit «Radar-DPC» with the image's hour stays at Today's foot). The rule is the measured one, 0.5 mm/h within 5 km in an image 25
-  minutes old at most, and changes only with a new measurement. It touches the hero's now and nothing else, never cancels a
-  thunderstorm or a freezing rain, is never written to disk, and is **an addition, never a dependency**: anything missing or unknown is no radar.
-  About 15 KB a look, by byte ranges, every five minutes at most and only with Today open. The monthly probe checks the file's shape
+  whose it is and the image's hour at Today's foot, the license in Settings). The rule is the measured one, 0.5 mm/h within 5 km in an image 25
+  minutes old at most, and changes only with a new measurement. It touches the now, on Today **and on the widgets, which read the same look** (`RadarRefresh` is the one road to it:
+  a page and a card that disagree is a defect), and nothing else; it never cancels a
+  thunderstorm or a freezing rain, keeps an hour of looks in the cache directory, and is **an addition, never a dependency**: anything missing or unknown is no radar.
+  About 15 KB a look, by byte ranges, every five minutes at most with Today open, once a job for the places a card is on, and again when an image that changed a
+  card's now grows old. The monthly probe checks the file's shape
   (`tools/probe_radar.py`).
 - **The engines are tested, and they are Chiaro's.** They came from the earlier app and have been
   this app's own since 23 set 2026: change them here, with their tests, for what Chiaro

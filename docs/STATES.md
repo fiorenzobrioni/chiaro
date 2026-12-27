@@ -277,8 +277,8 @@ on the provider's code, as the app did before the engine:
   more in an image 25 minutes old at most, it does not when it is less. A rain the block did not have takes its strength
   from the place's own square (0.5 mm/h at least) and its phase from the temperature; a rain the radar does not see leaves the sky of the
   cloud. Where the two agree the block keeps its state, and **a thunderstorm or a freezing rain of the block is not taken
-  away**: the bar was measured on whether something falls, and a freezing drizzle is what a radar hears least. Only the hero's now: no
-  hour, no day, no widget, no notification reads it. Quarters that are dry under a rain only the radar has are not «about to stop», and the
+  away**: the bar was measured on whether something falls, and a freezing drizzle is what a radar hears least. Only the now, on Today and
+  on the widgets, which read the same look: no hour, no day, no notification. Quarters that are dry under a rain only the radar has are not «about to stop», and the
   sentence says the fact with no end to it.
 - **The current block** passes through the same engine. Its amounts cover 15 minutes
   (`interval` 900) and are brought to the hour before the thresholds, with **the probability

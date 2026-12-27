@@ -4,12 +4,14 @@ import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.model.City
+import java.io.File
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -29,15 +31,42 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * rows, asked for by their bytes. Two small requests say which image is the last and where it is.
  *
  * **An addition, never a dependency**: whatever does not arrive or does not read is null, and the hero
- * stays the model's. Nothing is written to disk: an image is old in twenty-five minutes.
+ * stays the model's.
+ *
+ * **One look for the whole app**: Today and the cards on the home screen read the same one ([last]),
+ * so that the two cannot tell two stories of one minute. It is kept in the app's cache directory,
+ * because a card is often drawn by a process that has just started; what is older than [KEPT] goes at the next look.
  */
 class RadarSource(
     private val client: OkHttpClient,
-    private val baseUrl: String = BASE_URL
+    private val baseUrl: String = BASE_URL,
+    /** Where the looks outlive the process; null keeps them in memory alone. */
+    private val file: File? = null
 ) {
-    private class Held(val askedAt: Instant, val look: RadarLook)
+    @Serializable
+    private data class Held(
+        val askedAtMs: Long,
+        /** When the image is of; null where nothing answered. */
+        val imageAtMs: Long? = null,
+        val hereMmPerHour: Double? = null,
+        /** Null where the image does not see the place. */
+        val nearMmPerHour: Double? = null
+    ) {
+        val look: RadarLook
+            get() = when {
+                imageAtMs == null -> RadarLook.NoAnswer
+                nearMmPerHour == null -> RadarLook.Blind(Instant.ofEpochMilli(imageAtMs))
+                else -> RadarLook.Seen(RadarSight(Instant.ofEpochMilli(imageAtMs), hereMmPerHour, nearMmPerHour))
+            }
+    }
 
-    private val held = ConcurrentHashMap<String, Held>()
+    private val held: ConcurrentHashMap<String, Held> by lazy {
+        val kept = runCatching { file?.takeIf { it.exists() }?.readText()?.let { Json.decodeFromString<Map<String, Held>>(it) } }
+        ConcurrentHashMap(kept.getOrNull().orEmpty())
+    }
+
+    /** The last look at [city], whatever its age and with nothing asked: whoever reads it judges it. */
+    suspend fun last(city: City): RadarLook? = withContext(Dispatchers.IO) { held[city.cacheKey]?.look }
 
     /**
      * The look at [city], null abroad, asked again only when the last ask is [PACE] old, failed or
@@ -46,12 +75,30 @@ class RadarSource(
      */
     suspend fun at(city: City, now: Instant): RadarLook? {
         if (!RadarNow.covers(city)) return null
-        held[city.cacheKey]?.let { if (Duration.between(it.askedAt, now).abs() < PACE) return it.look }
-        val fresh = withContext(Dispatchers.IO) { look(city.coordinates.lat, city.coordinates.lon) }
-        val look = fresh ?: held[city.cacheKey]?.look ?: RadarLook.NoAnswer
-        if (held.size >= MAX_PLACES) held.clear()
-        held[city.cacheKey] = Held(now, look)
-        return look
+        return withContext(Dispatchers.IO) {
+            val before = held[city.cacheKey]
+            if (before != null && Duration.between(Instant.ofEpochMilli(before.askedAtMs), now).abs() < PACE) return@withContext before.look
+            val after = when (val fresh = look(city.coordinates.lat, city.coordinates.lon)) {
+                is RadarLook.Seen -> Held(now.toEpochMilli(), fresh.sight.at.toEpochMilli(), fresh.sight.hereMmPerHour, fresh.sight.nearMmPerHour)
+                is RadarLook.Blind -> Held(now.toEpochMilli(), fresh.at.toEpochMilli())
+                else -> before?.copy(askedAtMs = now.toEpochMilli()) ?: Held(now.toEpochMilli())
+            }
+            held[city.cacheKey] = after
+            keep(now)
+            after.look
+        }
+    }
+
+    /** The looks still worth something, written whole beside the old ones and moved over them. */
+    @Synchronized
+    private fun keep(now: Instant) {
+        held.values.removeIf { Duration.between(Instant.ofEpochMilli(it.askedAtMs), now).abs() > KEPT }
+        val file = file ?: return
+        runCatching {
+            val fresh = File(file.path + ".new")
+            fresh.writeText(Json.encodeToString(held.toMap()))
+            fresh.renameTo(file)
+        }
     }
 
     private fun look(lat: Double, lon: Double): RadarLook? = try {
@@ -108,6 +155,7 @@ class RadarSource(
         /** The images' own pace. */
         val PACE: Duration = Duration.ofMinutes(5)
 
-        private const val MAX_PLACES = 16
+        /** Past this a look is of no use to anybody. */
+        val KEPT: Duration = Duration.ofHours(1)
     }
 }

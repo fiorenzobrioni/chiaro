@@ -199,6 +199,9 @@ class WeatherSyncWorker(
                 }
             }
 
+        // The radar under the cards' now (27 dic 2026), after their forecasts: the same look Today reads.
+        runCatching { RadarRefresh.forCards(context, city) }
+
         // The receiver arms the next sky reminder when one fires; this is the safety
         // net — an alarm lost to a force-stop comes back at the next fetch of the active
         // place, whose sky the reminders are about.

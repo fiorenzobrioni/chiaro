@@ -243,6 +243,24 @@ internal fun CreditsScreen(font: AppFont, onBack: () -> Unit) {
                     )
                 },
                 {
+                    // The radar (27 dic 2026): CC BY-SA 4.0 asks for the source and the license, and the page
+                    // it opens has both; Today's foot names whose the image is, where it is met.
+                    ValueRow(
+                        label = stringResource(R.string.settings_credit_radar),
+                        value = stringResource(R.string.settings_credit_radar_note),
+                        onClick = { openUrl(context, "https://dpc-radar.readthedocs.io/it/latest/") },
+                        external = true
+                    )
+                },
+                {
+                    ValueRow(
+                        label = stringResource(R.string.settings_credit_us_alerts),
+                        value = stringResource(R.string.us_alert_issuer),
+                        onClick = { openUrl(context, "https://www.weather.gov") },
+                        external = true
+                    )
+                },
+                {
                     // The Aeronautica Militare's levels (Fase 20): MeteoAlarm's terms ask for
                     // the issuer and the network to be named, here and where one is met.
                     ValueRow(

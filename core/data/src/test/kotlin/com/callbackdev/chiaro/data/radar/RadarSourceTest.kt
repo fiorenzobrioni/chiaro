@@ -4,6 +4,7 @@ import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.Coordinates
+import java.io.File
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
@@ -35,7 +36,8 @@ class RadarSourceTest {
 
     private fun piece(name: String) = checkNotNull(javaClass.getResourceAsStream("/radar/$name")).use { it.readBytes() }
 
-    private val source = RadarSource(
+    private val file = File.createTempFile("radar", ".json").apply { delete(); deleteOnExit() }
+    private val client =
         OkHttpClient.Builder().addInterceptor(
             Interceptor { chain ->
                 if (!answers) throw IOException("off")
@@ -56,7 +58,7 @@ class RadarSourceTest {
                     .body(bytes.toResponseBody()).build()
             }
         ).build()
-    )
+    private val source = RadarSource(client, file = file)
 
     /** The place at the centre of a square of row 340: the plane's formulas turned back by steps. */
     private fun place(column: Int, country: String = "IT"): City {
@@ -131,6 +133,26 @@ class RadarSourceTest {
         assertNotNull(at(city, now.plus(Duration.ofMinutes(6))))
         answers = false
         assertEquals(stamp, at(city, now.plus(Duration.ofMinutes(12)))!!.at)
+    }
+
+    /** A card is often drawn by a process that has just started: the look is the one the page read. */
+    @Test
+    fun `the last look outlives the process, and leaves within the hour`() {
+        val wet = place(172)
+        val blind = place(5)
+        look(wet)
+        look(blind)
+        val another = RadarSource(client, file = file)
+        asked.clear()
+        assertEquals(look(wet), runBlocking { another.last(wet) })
+        assertEquals(RadarLook.Blind(stamp), runBlocking { another.last(blind) })
+        assertNull(runBlocking { another.last(place(58)) })
+        assertTrue(asked.isEmpty())
+        runBlocking { another.at(place(58), now.plus(Duration.ofMinutes(61))) }
+        assertNull(runBlocking { RadarSource(client, file = file).last(wet) })
+        // A file that does not read is no look, never a crash.
+        file.writeText("{broken")
+        assertNull(runBlocking { RadarSource(client, file = file).last(wet) })
     }
 
     @Test

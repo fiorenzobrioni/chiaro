@@ -109,10 +109,10 @@ object ServiceLocator {
     @Volatile
     private var radarSource: RadarSource? = null
 
-    /** The Protezione Civile's radar, for Today's now at a place in Italy (27 dic 2026). */
+    /** The Protezione Civile's radar, for the now of Today and of the cards in Italy (27 dic 2026). */
     fun radarSource(context: Context): RadarSource =
         radarSource ?: synchronized(this) {
-            radarSource ?: RadarSource(okHttp()).also { radarSource = it }
+            radarSource ?: RadarSource(okHttp(), file = java.io.File(context.applicationContext.cacheDir, "radar.json")).also { radarSource = it }
         }
 
     /** The National Weather Service's alerts, for places in the United States (27 dic 2026). */
@@ -293,7 +293,8 @@ object ServiceLocator {
         warningSource: WarningSource? = null,
         awarenessSource: AwarenessSource? = null,
         usAlertSource: UsAlertSource? = null,
-        usAlertStore: UsAlertStore? = null
+        usAlertStore: UsAlertStore? = null,
+        radarSource: RadarSource? = null
     ) {
         this.repository = repository
         this.cityStore = cityStore
@@ -315,6 +316,7 @@ object ServiceLocator {
         // Unreachable for a test unless it hands one in, like the feed above.
         this.usAlertSource = usAlertSource ?: warningSource?.let { UsAlertSource(unreachable()) }
         this.usAlertStore = usAlertStore
+        this.radarSource = radarSource ?: RadarSource(unreachable())
         // Built over the stores above: one left from a previous test holds its stores.
         this.gpsRefix = null
     }

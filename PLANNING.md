@@ -1218,3 +1218,28 @@ Se nel 2024 la probabilità non è archiviata, quell'estate conta per i soli qua
 30 e i 120 minuti, e quanto spesso arriva senza annuncio una pioggia che il radar vede vicina.
 
 **Il costo**: ~22 000 immagini d'archivio e ~800 chiamate a Open-Meteo, da un runner. Workflow `Measure radar soon`.
+
+## La riga del radar rifatta, e i widget che dicono lo stesso (committente, 27 dic 2026)
+
+**Dal telefono**, la prima prova vera: a Belluno, su Wi-Fi, il radar arriva e la sua ora è giusta. E quattro osservazioni, tutte accolte.
+
+- **La licenza va nelle impostazioni**, con le altre: riga «Radar della pioggia», che apre la pagina della piattaforma con i suoi termini. La CC BY-SA
+  ammette l'attribuzione «in qualunque modo ragionevole»; in fondo a Oggi resta di chi è il radar. Mancava anche il National Weather Service: aggiunto.
+- **La riga in fondo stava male**: due righe di un secondo paragrafo, con un altro spazio. Ora è una riga in più dello stesso, nel suo registro.
+- **«Pioggia di adesso» sembrava dire che piove.** Ora la riga dice solo un fatto, come «nuvole da più modelli»: «Radar della Protezione Civile, immagine
+  delle 14:35». Scartata «pioggia dal radar»: la pioggia delle ore viene da Open-Meteo, e sarebbe stata falsa.
+- **Il widget diceva «Ombrello verso le 16:00» mentre Oggi diceva «Sta piovendo».** Corregge «Il radar nell'app», che lasciava fuori le card dicendo
+  «ognuno è vero alla sua ora»: chi guarda vede due risposte alla stessa domanda.
+
+**Come le card seguono il radar.**
+- **Uno sguardo solo per tutta l'app** (`RadarSource.last`), tenuto un'ora nella cache: una card è spesso disegnata da un processo appena nato.
+- **Quando la parola cambia, si ridisegnano subito** (`RadarRefresh`), chiunque abbia guardato, la pagina o il lavoro periodico.
+- **Il lavoro periodico guarda il radar** per i luoghi delle card in Italia: circa 15 KB a giro, e niente se non c'è una card.
+- **Quando l'immagine invecchia**, 25 minuti, l'allarme che già ridisegna le frasi scadute la richiede, ma solo dove radar e previsione erano in
+  disaccordo: una pioggia che dura non torna nuvola. A schermo spento non sveglia niente; col risparmio energetico non chiede.
+- **Quel che resta**: una card può non sapere di una pioggia cominciata dopo l'ultimo giro del lavoro, un'ora di solito. Aprendo l'app si
+  corregge da sola. Guardare più spesso in sottofondo costerebbe la batteria.
+
+**Verificato**: lo stesso sguardo dà la stessa parola a pagina e card; la card torna alla previsione al minuto in cui l'immagine scade; il lavoro non chiede
+niente senza card e non ridisegna se la parola è la stessa; lo sguardo resta dopo la morte del processo; le righe del piede guardate in italiano e in inglese.
+**Da provare sul telefono**: una pioggia con la card sulla schermata.

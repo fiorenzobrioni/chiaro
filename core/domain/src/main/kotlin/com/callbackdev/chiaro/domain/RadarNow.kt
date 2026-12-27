@@ -83,6 +83,10 @@ object RadarNow {
         RadarLook.Paused -> RadarAbsence.PAUSED
     }
 
+    /** Whether it rains at the place by [look], or null where it has no word on [now]. */
+    fun wet(look: RadarLook?, now: Instant): Boolean? = (look as? RadarLook.Seen)
+        ?.takeUnless { isOld(it.sight.at, now) }?.let { it.sight.nearMmPerHour >= WET_MM_PER_HOUR }
+
     private fun isOld(at: Instant, now: Instant): Boolean = Duration.between(at, now) > MAX_AGE
 
     /** [report], already prepared for [now] ([WeatherNow]), with the radar's word on its conditions. */
