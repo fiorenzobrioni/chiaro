@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
@@ -35,6 +36,8 @@ import androidx.compose.ui.unit.dp
  *
  * [fillHeight] makes the sheet that tall whatever its content, for a page that grows while it
  * is open (a search answering under the field) and must not jump as it does.
+ *
+ * [handleTrim] is taken from the air under the handle, for a page whose first line stands there.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,12 +45,21 @@ fun ChiaroSheet(
     onDismissRequest: () -> Unit,
     sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     fillHeight: Boolean = false,
+    handleTrim: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val reserve = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + SheetTopGap
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
+        dragHandle = {
+            BottomSheetDefaults.DragHandle(
+                Modifier.layout { measurable, constraints ->
+                    val handle = measurable.measure(constraints)
+                    layout(handle.width, (handle.height - handleTrim.roundToPx()).coerceAtLeast(0)) { handle.place(0, 0) }
+                }
+            )
+        },
         contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom) }
     ) {
         Column(modifier = Modifier.sheetRoom(reserve, fillHeight), content = content)

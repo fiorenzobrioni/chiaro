@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -343,12 +344,13 @@ class RadarMotionTest {
     private var here by mutableStateOf<RadarHere?>(null)
     private var asking by mutableStateOf(false)
     private var retried = 0
+    private var place by mutableStateOf<String?>(null)
 
     @androidx.compose.runtime.Composable
     private fun Sheet(whole: Boolean) = ChiaroTheme(dynamicColor = false) {
         val time = DateTimeFormatter.ofPattern("HH:mm")
         if (whole) RadarSheet(
-            here, asking, "Pioggia nei dintorni", WmoCode.RAIN_SLIGHT.code, false, ZoneOffset.UTC, time, { flowOf(answer(it)) }, { retried++ }, {}
+            here, asking, "Pioggia nei dintorni", WmoCode.RAIN_SLIGHT.code, false, ZoneOffset.UTC, time, { flowOf(answer(it)) }, { retried++ }, {}, place
         ) else RadarSheetContent(
             here, asking, "Pioggia nei dintorni", WmoCode.RAIN_SLIGHT.code, false, ZoneOffset.UTC, time, { flowOf(answer(it)) }, { retried++ }
         )
@@ -365,6 +367,25 @@ class RadarMotionTest {
         compose.waitForIdle()
         val button = compose.onNodeWithText(context.getString(R.string.radar_hour_show)).fetchSemanticsNode()
         assertTrue("${button.positionInWindow}", button.positionInWindow.y + button.size.height < 832 * 2)
+    }
+
+    /** The committente, 28 dic 2026: the place's name over the title, and nothing else moved nor made smaller for it. */
+    @Test
+    @Config(qualifiers = "it-rIT-w384dp-h832dp-xhdpi")
+    fun `the place's name stands over the title and moves nothing`() {
+        here = seen()
+        compose.activity.setContent { Sheet(whole = true) }
+        compose.waitForIdle()
+        fun stand(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().let { it.positionInWindow to it.size }
+        val words = listOf("Pioggia nei dintorni", "L'ultima ora", "Entro 25 km")
+        fun map() = compose.onNodeWithContentDescription("Immagine del radar", substring = true).fetchSemanticsNode()
+            .let { it.positionInWindow to it.size }
+        val before = words.map(::stand) + map()
+        place = "Anterselva di Sotto"
+        compose.waitForIdle()
+        assertEquals(before, words.map(::stand) + map())
+        val (at, size) = stand("Anterselva di Sotto")
+        assertTrue(at.y + size.height <= before.first().first.y)
     }
 
     /** The rain that goes, and the radar that falls silent, leave the page to the reader. */

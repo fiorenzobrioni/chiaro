@@ -696,6 +696,7 @@ internal fun ContentState(
         }
         RadarSheet(
             here = content.radarHere,
+            place = title,
             asking = content.radarAsking,
             cold = radarCold(content.report.current.tempC),
             onRetry = { radar.onRetry(content.city) },

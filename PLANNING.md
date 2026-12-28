@@ -1493,7 +1493,10 @@ dettagli, sempre (DESIGN §8.3d).
 - **Le righe del radar che manca lasciano il piè di pagina** (cambia «La riga del radar rifatta»): le dice la riga del radar, che sta subito sopra e può anche riprovare. In fondo resta di chi sono i dati e di quando.
 - Un disegno nuovo nella famiglia, `radar`: sono 92.
 
+**Il nome del luogo sopra il titolo della pagina** (committente, lo stesso giorno, dopo averla provata sul telefono): il foglio intero copre quello in cima a Oggi. Non sulla mappa: al centro serve la pioggia. Sta nell'aria sotto la maniglia,
+e niente si sposta né si rimpicciolisce (un test lo tiene).
+
 **Lasciato com'è**: un'ora, sette immagini, ogni dieci minuti, fino a un temporale vero; l'altezza della scheda, che era fra le opinioni e non fra i difetti.
 
 **Verificato**: un test per ogni difetto, più la riga in ogni suo stato, la pagina che aspetta, non risponde e resta asciutta, i 25 km che non diventano 75; la suite intera, il lint e la versione minimizzata; scheda, riga e pagina guardate
-in chiaro e in scuro. **Non visto qui**: un telefono. Un test della PR 251 («chi smette di guardare lascia cadere la richiesta») è caduto una volta sotto carico, per una corsa sua: ora aspetta che la richiesta lenta sia partita.
+in chiaro e in scuro. Sul telefono l'ha provata il committente, con un cielo asciutto. Un test della PR 251 («chi smette di guardare lascia cadere la richiesta») è caduto una volta sotto carico, per una corsa sua: ora aspetta che la richiesta lenta sia partita.

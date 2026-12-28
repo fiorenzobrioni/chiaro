@@ -80,6 +80,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -319,20 +320,22 @@ internal fun radarRowLines(context: Context, here: RadarHere, heroCode: Int, col
 @Composable
 internal fun RadarSheet(
     here: RadarHere?, asking: Boolean, title: String, heroCode: Int, cold: Boolean, zone: ZoneId, timeFmt: DateTimeFormatter,
-    hourOf: (RadarHour) -> Flow<RadarHour>, onRetry: () -> Unit, onDismiss: () -> Unit
+    hourOf: (RadarHour) -> Flow<RadarHour>, onRetry: () -> Unit, onDismiss: () -> Unit, place: String? = null
 ) {
     ChiaroSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(
             initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
-        )
-    ) { RadarSheetContent(here, asking, title, heroCode, cold, zone, timeFmt, hourOf, onRetry) }
+        ),
+        // The place's line stands in the air the handle leaves under it: nothing of the page moves down for it.
+        handleTrim = if (place == null) 0.dp else PlaceLineRoom
+    ) { RadarSheetContent(here, asking, title, heroCode, cold, zone, timeFmt, hourOf, onRetry, place) }
 }
 
 @Composable
 internal fun RadarSheetContent(
     here: RadarHere?, asking: Boolean, title: String, heroCode: Int, cold: Boolean, zone: ZoneId, timeFmt: DateTimeFormatter,
-    hourOf: (RadarHour) -> Flow<RadarHour>, onRetry: () -> Unit
+    hourOf: (RadarHour) -> Flow<RadarHour>, onRetry: () -> Unit, place: String? = null
 ) {
     val kept = retain { mutableStateOf<RadarView?>(null) }
     val fresh = here?.view
@@ -340,20 +343,37 @@ internal fun RadarSheetContent(
     val view = fresh ?: kept.value
     val absence = here?.absence?.takeUnless { asking || it == RadarAbsence.PAUSED }
     if (view != null) {
-        RadarPage(view, title, heroCode, zone, timeFmt, hourOf, cold = cold, absence = absence.takeIf { fresh == null })
+        RadarPage(view, title, heroCode, zone, timeFmt, hourOf, cold = cold, absence = absence.takeIf { fresh == null }, place = place)
     } else {
-        RadarNoImage(title, waiting = here == null || asking || here.absence == RadarAbsence.PAUSED, absence, onRetry)
+        RadarNoImage(title, waiting = here == null || asking || here.absence == RadarAbsence.PAUSED, absence, onRetry, place)
+    }
+}
+
+/**
+ * The page's title, and over it whose surroundings these are (committente, 28 dic 2026): the sheet covers the name at Today's top, and on the
+ * map the middle keeps to the rain. Small and quiet, on one line: a long name in the title would take a second one from the image.
+ */
+@Composable
+private fun RadarTitle(title: String, place: String?) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(top = if (place == null) 8.dp else 0.dp)) {
+        place?.let {
+            Text(
+                it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+        }
+        Text(title, style = MaterialTheme.typography.headlineSmall)
     }
 }
 
 /** The page with nothing to draw: the image's own room, with the words in it, so that the image comes where they were. */
 @Composable
-private fun RadarNoImage(title: String, waiting: Boolean, absence: RadarAbsence?, onRetry: () -> Unit) {
+private fun RadarNoImage(title: String, waiting: Boolean, absence: RadarAbsence?, onRetry: () -> Unit, place: String?) {
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
     ) {
-        Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 8.dp))
+        RadarTitle(title, place)
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -402,6 +422,8 @@ internal fun RadarPage(
     cold: Boolean = false,
     /** Why the radar has no word now, over the last image it gave. */
     absence: RadarAbsence? = null,
+    /** The place's name, as Today's top says it. */
+    place: String? = null,
     motion: RadarMotion = retain { RadarMotion(view) },
     initialReachKm: Int = if ((view.around.nearestKm ?: WIDE_KM) <= RadarView.NEAR_KM / 2) RadarView.NEAR_KM else WIDE_KM
 ) {
@@ -424,8 +446,8 @@ internal fun RadarPage(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 8.dp)) {
-            Text(title, style = MaterialTheme.typography.headlineSmall)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            RadarTitle(title, place)
             // Broken between the two, never at the dot, where a large type leaves no room for one line.
             FittingText(
                 if (how == null) listOf(where)
@@ -820,5 +842,7 @@ private const val CARD_DETAIL = 3
 private const val MAX_TOWNS = 9
 private const val OWN_TOWN_KM = 4.0
 private val ThumbSide = 128.dp
+/** The place's line, 20dp, and the 2 under it, less the 8 that stand over the title without it. */
+private val PlaceLineRoom = 14.dp
 private val MapMax = 480.dp
 private val PlaceRing = 6.dp

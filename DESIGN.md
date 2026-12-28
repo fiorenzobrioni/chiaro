@@ -2761,6 +2761,8 @@ and what it is are the guide's.
 - **The page** (a sheet, like the quarters'): the image as wide as the page, 480dp at the most, **two distances, 25 and 75 km**, as chips. Two and not a pinch: a square is a
   kilometre, 7dp at 25 km, and closer there is nothing more to see; 75 km is about an hour of a moving rain. Both are one picture, so the change is a zoom on the place and never a
   wait. It opens on 25 where the rain is within 12 km, else on 75. Where only the near rows are in hand «Entro 75 km» is off until the others come: what was not read is never drawn dry.
+- **The place's name over the title** (28 dic 2026, the committente), `labelLarge` in `onSurfaceVariant`, one line: the sheet covers the one at Today's top. Not on the map, whose middle is for the rain on the place. It stands in the
+  air under the sheet's handle, 14dp of it, so that nothing under it moves and the image is as large as it was.
 - **It opens whole, and only the reader closes it** (28 dic 2026): at half height the image was cut and the way to the last hour was under the screen's foot. When the rain goes the page says «Nessuna pioggia vista entro 75 km», and when the
   radar falls silent «Il radar non risponde» over the last image, which keeps its hour. With no image yet, its room holds «Arriva l'immagine…» or why there is none, with «Riprova»: a plain ground, with no borders on it, that nobody
   takes for a dry map.
