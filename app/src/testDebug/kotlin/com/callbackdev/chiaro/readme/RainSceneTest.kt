@@ -4,6 +4,9 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
@@ -21,8 +24,12 @@ import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.settings.UnitSettings
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.today.Headline
+import com.callbackdev.chiaro.ui.today.RadarAsks
+import com.callbackdev.chiaro.ui.today.RadarHere
 import com.callbackdev.chiaro.ui.today.RadarPage
+import com.callbackdev.chiaro.ui.today.RadarView
 import com.callbackdev.chiaro.ui.today.TodayPage
+import com.callbackdev.chiaro.ui.today.TodayUiState
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
@@ -91,7 +98,7 @@ class RainSceneTest {
                     state = state, title = state.city.name, isGps = false, dots = null, units = UnitSettings(), locating = false,
                     guideCardVisible = false, onRefresh = {}, onOpenPlaces = {}, onOpenSettings = {}, onOpenGuide = {},
                     onDismissGuideCard = {}, isCurrent = true, onCanvasBehindBar = {},
-                    radarHour = { city, hour -> asked += city to hour; flowOf(hour.settle()) }
+                    radar = RadarAsks(hour = { city, hour -> asked += city to hour; flowOf(hour.settle()) })
                 )
             }
         }
@@ -111,7 +118,47 @@ class RainSceneTest {
         val state = MilanRecording.today(app)
         assertNull(state.report.current.radar)
         assertNull(state.radarView)
-        assertNull(state.radarAbsence)
+        assertNull(state.radarHere)
         assertNotNull(state.headline)
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun Today(state: TodayUiState.Content, radar: RadarAsks = RadarAsks()) = ChiaroTheme(dynamicColor = false) {
+        TodayPage(
+            state = state, title = state.city.name, isGps = false, dots = null, units = UnitSettings(), locating = false,
+            guideCardVisible = false, onRefresh = {}, onOpenPlaces = {}, onOpenSettings = {}, onOpenGuide = {},
+            onDismissGuideCard = {}, isCurrent = true, onCanvasBehindBar = {}, radar = radar
+        )
+    }
+
+    /** 28 dic 2026: with no rain nearby there is no card, and the row under the details still opens the radar. */
+    @Test
+    fun `on a dry day the row under the details opens the radar's page, which asks for the whole image`() {
+        val rain = RainScene.today(app)
+        val dry = com.callbackdev.chiaro.domain.RadarArea(rain.radarView!!.area.at, 51, FloatArray(51 * 51), 0.5, -0.5, -25.0, 25.0)
+        val state = rain.copy(radarView = null, radarHere = RadarHere(null, RadarView.whatever(dry), wet = false))
+        val pages = mutableListOf<Boolean>()
+        compose.setContent { Today(state, RadarAsks(onPage = { _, open -> pages += open })) }
+        val row = app.getString(R.string.radar_row_title)
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(row))
+        compose.onNodeWithText(row).performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(true), pages)
+        compose.onNodeWithText(app.getString(R.string.radar_hour_show)).assertExists()
+    }
+
+    /** 28 dic 2026: the card that came in over the reader pushed down what they were reading. */
+    @Test
+    fun `a section that comes in above does not move the page`() {
+        val state = RainScene.today(app)
+        var shown by mutableStateOf(state.copy(radarView = null))
+        compose.setContent { Today(shown) }
+        val title = app.getString(R.string.section_details)
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(title))
+        compose.waitForIdle()
+        val before = compose.onNodeWithText(title).fetchSemanticsNode().positionInRoot.y
+        shown = state
+        compose.waitForIdle()
+        assertEquals(before, compose.onNodeWithText(title).fetchSemanticsNode().positionInRoot.y, 1f)
     }
 }

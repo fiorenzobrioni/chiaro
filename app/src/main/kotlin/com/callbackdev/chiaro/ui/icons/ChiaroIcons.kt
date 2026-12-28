@@ -372,6 +372,9 @@ object ChiaroIcons {
      */
     val pressure: ImageVector @Composable get() = drawn(R.drawable.ch_pressure)
 
+    /** The radar's dial (28 dic 2026): the last row of Today's details. */
+    val radar: ImageVector @Composable get() = drawn(R.drawable.ch_radar)
+
     /** The thermometer, not the drop (4 set 2026): the dew point and the humidity sit one
      * under the other in the details grid, and as two drops they were one drawing twice.
      * A dew point is a temperature, so it gets the instrument that reads one; the drop stays

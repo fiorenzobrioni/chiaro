@@ -268,7 +268,7 @@ it is the only dependency in this document that code cannot satisfy.
 
 **Decided twice.** The first option was taken in Fase 2: Meteocons (MIT), with the drawings it
 lacked composed from its own. On 11 Dec 2026 the third was (the committente, on a board of the
-whole set): **the family is the app's own**, 89 drawings (91 since 26 Dec 2026) in its three source colours, one
+whole set): **the family is the app's own**, 89 drawings (92 since 28 Dec 2026) in its three source colours, one
 variant, still, drawn by a script, and Meteocons left the repo the same day. DESIGN §13.1 has
 the family and its measurements.
 
@@ -1294,7 +1294,7 @@ The first is settled and recorded here with its reason, as the series does. The 
    about 15 KB for a card and 25 to 135 for the page, read by bytes from a 480 KB image. An addition, never a dependency: when it
    does not answer, the hero is the model's.
    **And the image, the same day** (the committente): where it rains around the place, at 25 and 75 km, drawn by the app on borders it already had
-   (DESIGN §8.3d), only when there is rain. It stays short of a map: nothing to browse, no past frames, no forecast drawn as if it were seen.
+   (DESIGN §8.3d), over the hours only when there is rain, and since 28 dic 2026 always a tap away in the last row of the details. It stays short of a map: nothing to browse, no past frames, no forecast drawn as if it were seen.
    **And the last hour, the same day** (the committente), which changes «no past frames»: on that page and when it is asked for, seven images in ten-minute steps, played once. Eighteen requests and 300 to 800 KB. It still says
    nothing of what comes next.
 

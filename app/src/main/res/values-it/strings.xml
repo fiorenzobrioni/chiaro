@@ -260,6 +260,20 @@
     <string name="radar_how_moderate">%1$s, a tratti moderata</string>
     <string name="radar_how_heavy">%1$s, a tratti forte</string>
     <string name="radar_sentence">%1$s · %2$s</string>
+    <!-- La riga del radar in fondo ai dettagli, e la sua pagina quando non ha pioggia o immagine (28 dic 2026). -->
+    <string name="radar_row_title">Radar della pioggia</string>
+    <string name="radar_none">Nessuna pioggia vista entro %1$d km</string>
+    <string name="radar_none_cold">Nessuna pioggia o neve vista entro %1$d km</string>
+    <string name="radar_none_here">Nessuna pioggia vista qui</string>
+    <string name="radar_none_here_cold">Nessuna pioggia o neve vista qui</string>
+    <string name="radar_row_unavailable">Non risponde</string>
+    <string name="radar_row_blind">Non copre questo luogo</string>
+    <string name="radar_row_paused">In pausa per il risparmio energetico</string>
+    <string name="radar_row_retry">Tocca per riprovare</string>
+    <string name="radar_row_ask">Tocca per guardarlo adesso</string>
+    <string name="radar_page_waiting">Arriva l\'immagine…</string>
+    <string name="radar_page_unavailable">Il radar non risponde</string>
+    <string name="radar_page_blind">Il radar non copre questo luogo</string>
     <string name="radar_credit">Radar-DPC, Protezione Civile, CC BY-SA 4.0</string>
     <!-- Il loro sito, nel browser: l'Italia intera, lo stesso dato (27 dic 2026). -->
     <string name="radar_site_open">Apri la mappa della Protezione Civile</string>
@@ -752,9 +766,9 @@
     <string name="guide_today_rain_title">Sta per piovere?</string>
     <string name="guide_today_rain_body">Lo dicono in tre: la frase in cima, le probabilità ora per ora con la loro barra, e nei dettagli quanti millimetri sono previsti oggi e per quante ore.</string>
     <string name="guide_today_radar_title">Sta piovendo adesso?</string>
-    <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con dati di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi e i widget dicono pioggia, anche quando la previsione non l\'aveva. Nella nostra prova su 24 aeroporti ha avuto ragione sette volte su dieci e ha visto sette piogge su dieci; la pioviggine fine è quella che sente meno. Dove il radar non vede, o non risponde, parla la previsione come prima. In fondo a Oggi trovi l\'ora di quei dati, oppure che il radar manca.</string>
+    <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con dati di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi e i widget dicono pioggia, anche quando la previsione non l\'aveva. Nella nostra prova su 24 aeroporti ha avuto ragione sette volte su dieci e ha visto sette piogge su dieci; la pioviggine fine è quella che sente meno. Dove il radar non vede, o non risponde, parla la previsione come prima. In fondo a Oggi trovi l\'ora di quei dati; se il radar manca lo dice l\'ultima riga dei dettagli.</string>
     <string name="guide_today_around_title">Pioggia nei dintorni</string>
-    <string name="guide_today_around_body">Quando il radar vede pioggia entro 25 km, o entro 75 se ne è attesa nelle prossime due ore, Oggi ne mostra una piccola immagine sopra le ore, con la distanza e la direzione. Toccala per vederla intera, entro 25 o 75 km: se è un rovescio o un fronte si capisce a colpo d\'occhio. È la pioggia di pochi minuti fa, non una previsione: quella vicina non sempre arriva. In fondo alla pagina si apre, nel browser, la mappa della Protezione Civile: tutta l\'Italia, con le ultime tre ore da rivedere.</string>
+    <string name="guide_today_around_body">Quando il radar vede pioggia entro 25 km, o entro 75 se piove già o ne è attesa nelle prossime due ore, Oggi ne mostra una piccola immagine sopra le ore, con la distanza e la direzione. Toccala per vederla intera, entro 25 o 75 km: se è un rovescio o un fronte si capisce a colpo d\'occhio. È la pioggia di pochi minuti fa, non una previsione: quella vicina non sempre arriva. L\'ultima riga dei dettagli, «Radar della pioggia», c\'è con ogni tempo: dice se il radar vede pioggia, se non ne vede o se non risponde, e apre la stessa pagina. In fondo alla pagina si apre, nel browser, la mappa della Protezione Civile: tutta l\'Italia, con le ultime tre ore da rivedere.</string>
     <string name="guide_today_hour_title">Da che parte va la pioggia</string>
     <string name="guide_today_hour_body">Nella pagina del radar «L\'ultima ora» fa scorrere le immagini dell\'ultima ora, una ogni dieci minuti, una volta sola e poi si ferma; con i punti sotto l\'immagine le scorri a mano. Mostra dov\'è stata la pioggia, non dove sarà: per strada può crescere, indebolirsi o finire. Un punto vuoto è un\'immagine non arrivata. Le immagini si scaricano solo quando le chiedi, meno di un megabyte in tutto.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>
@@ -770,7 +784,7 @@
     <string name="guide_today_week_body">Sette giorni su un\'unica scala di temperatura: la stessa lunghezza di barra vuol dire la stessa cosa su ogni riga. L\'icona e la probabilità di pioggia vanno dalle 6 a mezzanotte, la notte è nella frase del giorno; il segno del vento sotto l\'icona è una burrasca; oggi sono delle ore che restano, la barra è di tutto il giorno. Oggi e domani la probabilità può superare quella di ogni singola ora: il giorno può bagnarsi in una qualunque. Tocca un giorno e si apre: com\'è fatto, le sue ore, e solo i numeri che quel giorno dicono qualcosa, i pollini per i primi giorni, dove ci sono. «Possibile qualche temporale» vuol dire aria instabile in un\'ora di pioggia: il temporale arriva circa un giorno su due, e la scritta non fa suonare niente.</string>
     <string name="guide_today_week_caption">Un esempio: oggi chiuso, domani aperto. La barra va dalla minima alla massima, e il pallino è la temperatura di adesso. Nel nastro l\'azzurro è il sereno, il grigio le nuvole, le estremità tenui la notte; i trattini sotto sono le ore di pioggia o di neve.</string>
     <string name="guide_today_details_title">I dettagli</string>
-    <string name="guide_today_details_body">Pioggia, vento, nuvole, umidità, pressione, UV, qualità dell\'aria e pollini, ognuno con la riga che dice cosa farne; la neve e la visibilità solo con la neve e con la nebbia. L\'aria segue l\'indice europeo per i luoghi in Europa, i pollini le soglie di ciascuna specie. Il giorno in cui un numero conta davvero il suo riquadro si distingue; quasi sempre nessuno.</string>
+    <string name="guide_today_details_body">Pioggia, vento, nuvole, umidità, pressione, UV, qualità dell\'aria e pollini, ognuno con la riga che dice cosa farne; la neve e la visibilità solo con la neve e con la nebbia. L\'aria segue l\'indice europeo per i luoghi in Europa, i pollini le soglie di ciascuna specie. Il giorno in cui un numero conta davvero il suo riquadro si distingue; quasi sempre nessuno. In Italia l\'ultima riga è il radar della pioggia.</string>
     <string name="guide_today_details_caption">Un esempio: due dettagli, ognuno con la riga che dice cosa farne.</string>
     <string name="guide_today_places_title">Più di un luogo</string>
     <string name="guide_today_places_body">Scorri di lato per passare da un luogo all\'altro. Se non è quello in cui ti trovi, l\'intestazione dice che giorno e che ora sono lì.</string>
@@ -2014,9 +2028,6 @@
     <string name="today_updated_at">Aggiornato alle %1$s</string>
     <string name="today_data_source">dati Open-Meteo</string>
     <string name="today_radar_source">Radar della Protezione Civile, dati delle %1$s</string>
-    <string name="today_radar_unavailable">Radar della Protezione Civile non disponibile</string>
-    <string name="today_radar_blind">Radar della Protezione Civile, luogo non coperto</string>
-    <string name="today_radar_paused">Radar in pausa per il risparmio energetico</string>
     <string name="headline_radar_rain">Sta piovendo: lo vede il radar</string>
     <string name="headline_radar_rain_brief">Sta piovendo</string>
     <string name="headline_radar_snow_brief">Sta nevicando</string>

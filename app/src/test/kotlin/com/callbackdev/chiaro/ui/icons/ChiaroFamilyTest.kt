@@ -112,7 +112,7 @@ class ChiaroFamilyTest {
 
     @Test
     fun `the two grounds hold the same drawings, and no file is outside the table`() {
-        assertEquals(91, ChiaroFamily.byName.size)
+        assertEquals(92, ChiaroFamily.byName.size)
         assertEquals(30, ChiaroFamily.conditions.size)
         assertTrue(ChiaroFamily.byName.keys.containsAll(ChiaroFamily.conditions))
         assertEquals(ChiaroFamily.byName.values.toSet(), ChiaroFamily.darkOf.keys)
@@ -163,7 +163,7 @@ class ChiaroFamilyTest {
         val offenders = mutableListOf<String>()
         sets.forEach { (prefix, grounds) ->
             val set = files(prefix)
-            assertEquals("the $prefix* set is not whole: run tools/draw_icons.py", 91, set.size)
+            assertEquals("the $prefix* set is not whole: run tools/draw_icons.py", 92, set.size)
             set.forEach { file ->
                 val uv = file.name.removePrefix(prefix).startsWith("uv")
                 val moon = file.name.removePrefix(prefix).startsWith("moon_")

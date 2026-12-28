@@ -75,16 +75,24 @@ class RadarHourTest {
 
     /** The page left open: ten minutes on, the hour ends on the new image and the oldest leaves. */
     @Test
-    fun `it goes on with the next image, and with no other`() {
+    fun `it goes on with the next image, and a step lost is a hole`() {
         val whole = hour(10, 20, 30, 40, 50, 60)
         val next = whole.next(area(last + RadarHour.STEP))!!
         assertEquals(last + RadarHour.STEP, next.last.at)
         assertEquals(last - Duration.ofMinutes(50), next.frames.first().at)
         assertTrue(next.moves)
         assertNull(whole.next(area(last + Duration.ofMinutes(5))))
-        assertNull(whole.next(area(last + Duration.ofMinutes(20))))
+        assertNull(whole.next(area(last + Duration.ofMinutes(15))))
+        assertNull(whole.next(area(last)))
         assertNull(whole.next(area(last + RadarHour.STEP, east = 9.5)))
         assertNull(RadarHour.endingOn(area(last)).next(area(last + RadarHour.STEP)))
+        val late = whole.next(area(last + Duration.ofMinutes(20)))!!
+        assertEquals(last - Duration.ofMinutes(40), late.frames.first().at)
+        assertEquals(Frame.Missing(last + Duration.ofMinutes(10)), late.frames[5])
+        assertEquals(1, late.missing)
+        // Four images of it are the least that moves.
+        assertEquals(4, whole.next(area(last + Duration.ofMinutes(40)))!!.frames.count { it is Frame.Seen })
+        assertNull(whole.next(area(last + Duration.ofMinutes(50))))
     }
 
     /** Where the radar does not see the place, no rain is not a dry place. */

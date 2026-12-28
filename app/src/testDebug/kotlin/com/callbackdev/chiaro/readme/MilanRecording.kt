@@ -114,7 +114,7 @@ internal open class Recording(private val folder: String) {
                 .code(if (range != null) 206 else 200).body(body.toResponseBody()).build()
         }
         val source = RadarSource(OkHttpClient.Builder().addInterceptor(served).build())
-        runBlocking { source.at(city, now, withArea = true, rainExpected = true) }
+        runBlocking { source.at(city, now, withArea = true, whole = true) }
     }
 
     val settings = AppSettings()

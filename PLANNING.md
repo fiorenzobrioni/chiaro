@@ -88,6 +88,7 @@ trova più.
 - **Dal 12 al 15 dic 2026**, senza una fase: il gelo della sera che gela già e la nebbia prima del gelo (PR #227-#229), la review della frase del giorno con il suo piano portato in fondo, le card la sera e la percepita accanto alla parola del cielo (PR #230), la review del README con l'aria del riepilogo (PR #231) e la 2.1.0. Tutto nell'archivio 23 (`docs/planning/23-verso-2.1.0.md`), da «Gelo stanotte: la sera che gela già» a «La 2.1.0». Restano le prove sul telefono di quei giorni.
 - **Dal 15 al 27 dic 2026**, senza una fase: l'aria a zero, le review di Oggi, delle altre schermate, delle icone e delle frasi, e le regole riscritte con le loro misure (PR #249). Tutto nell'archivio 24 (`docs/planning/24-dicembre-15-27.md`).
 - **L'ultima ora del radar in movimento** (committente, 27 dic 2026): decisa e fatta lo stesso giorno, sulla pagina «Pioggia nei dintorni» («L'ultima ora del radar in movimento: fatta»). Restano le prove sul telefono.
+- **La review della PR #251 e la riga del radar** (committente, 28 dic 2026): i difetti corretti e il radar sempre a un tocco, in fondo ai dettagli («La review della PR 251»). Restano le prove sul telefono.
 - **Da decidere: se e quando** (dal 16 nov 2026). Non è una fase attiva e non è lavoro da fare: sono le funzioni che il committente non ha ancora deciso se fare, tutte o alcune, né quando. Stanno in fondo ad «Aperto», sotto il loro titolo; nessuna si comincia senza il suo via, e una che parte torna fra le caselle con la sua fase o il suo step.
 
 ## Aperto
@@ -96,7 +97,7 @@ Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui,
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
 - [x] **L'ultima ora del radar in movimento** («L'ultima ora del radar in movimento: il piano», 27 dic 2026). Fatta lo stesso giorno («L'ultima ora del radar in
-  movimento: fatta»). **Da provare sul telefono**: il giro con una pioggia vera, da Wi-Fi e da rete mobile; il dito sui punti; il pieghevole aperto a metà giro; TalkBack.
+  movimento: fatta»). **Provato dal committente il 28 dic 2026** con una pioggia vera, a Giarre: il giro va bene. **Da provare sul telefono**: da Wi-Fi e da rete mobile; il dito sui punti; il pieghevole aperto a metà giro; TalkBack.
 - [ ] **Il cielo d'inverno contro il satellite.** La regola 6 è misurata su ottobre soltanto:
   l'archivio del satellite di Open-Meteo parte da febbraio 2026. Rilanciare
   `tools/measure_against_metar.py` su dicembre–gennaio 2026-27 e rileggere STATES §11 (archivio 07,
@@ -981,6 +982,8 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **La pioggia dal radar, sul telefono e dal vivo** («Il radar nell'app», 27 dic 2026): un giorno di pioggia in Italia, la cima di Oggi
   contro la finestra; la riga in fondo con l'ora dell'immagine; **da rete mobile, da Wi-Fi e dall'estero** (il 22 nov il servizio aveva risposto
   «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire: con l'ultima ora in movimento, le 18 richieste a tocco sono la cosa da chiedere.
+- [ ] **La riga del radar e il foglio intero, sul telefono** («La review della PR 251», 28 dic 2026): **provate dal committente lo stesso giorno** la riga e la pagina con un cielo asciutto, a Milano, e la scheda con la pioggia, a Giarre. Restano: «Riprova» senza rete, il ritorno
+  all'app dopo un minuto con il foglio aperto, una pioggia entro 5 km sulla scheda. **E dopo un temporale vero**, d'estate: se a dieci minuti le celle saltano, passare a cinque (36 richieste, fino a 1,6 MB).
 - [ ] **La pioggia nei dintorni, sul telefono** («L'immagine del radar nei dintorni», 27 dic 2026): la scheda sotto le prossime due ore, il foglio nei
   due temi, lo zoom fra 25 e 75 km, un luogo di mare e uno di confine, un carattere grande, il collegamento alla mappa della Protezione Civile. (L'immagine per il README è fatta: «Le parole del
   radar, la sua immagine e il README», 27 dic 2026.)
@@ -1464,3 +1467,39 @@ committente ha dato il via, e restano in «Aperto».
 della pagina (il giro una volta sola, il buco saltato, il dito, i passi di TalkBack, il movimento ridotto, la pagina chiusa, il telefono girato, da Oggi al tocco con il luogo giusto); la suite intera, il lint e la
 versione minimizzata; la sonda dal vivo; la pagina guardata in chiaro, in scuro, col carattere a 1,3 e a 2.
 **Non visto qui**: un telefono, una rete mobile, TalkBack dal vivo.
+
+## La review della PR 251, e il radar sempre a un tocco (committente, 28 dic 2026)
+
+**La richiesta.** Una review della PR 251 già in `main`, sei opinioni e una domanda: la scheda del radar solo con la pioggia o sempre? Poi: «difetti e voce fissa», e «riga di testo o card come quelle dei dettagli?».
+
+**I difetti, provati uno per uno prima di correggerli.**
+- **Il foglio si apriva a metà.** Su uno schermo da 832 dp «L'ultima ora» stava a 912 e l'immagine era tagliata. Ora si apre intero, come Luoghi e Avvisi.
+- **Tornando all'app dopo cinque secondi il radar ripartiva da niente**: l'hero passava da pioggia a sereno finché la risposta non arrivava, la scheda spariva, il foglio si chiudeva con l'ora scaricata. L'ultimo sguardo ora vive
+  quanto il ViewModel, e a freddo Oggi parte da quello delle card, se ha meno di 25 minuti.
+- **Il segno del luogo copriva la pioggia più vicina.** Da Anterselva, sul telefono: «A 4 km», e il primo azzurro disegnato era a 7,8. Sulla scheda da 150 km l'alone ne copriva 8. La scheda ora ha la distanza con cui si apre la
+  pagina (25 km se la pioggia è entro 12), con un anello che dice la scala, e il segno è un anello aperto.
+- **Il foglio si chiudeva da solo** quando la pioggia usciva dai 25 km (cambia «L'immagine del radar nei dintorni»). Ora lo chiude solo chi legge.
+- **Un dito sul giro poteva finire su un'altra immagine**: il giro, in attesa, non ricontrollava di essere stato fermato.
+- **Un passo perso buttava via l'ora** (cambia «Se il passo si perde, la pagina torna ferma sull'ultima»): ora è un buco. La frase e le ore si contano sempre dall'ultima immagine che c'è, non da quella su cui finisce l'ora in
+  mano, e «Ultima immagine» non resta più indietro di cinque minuti.
+- **La mappa restava vuota un attimo** a ogni immagine nuova, e **la pagina saltava** quando una scheda compariva sopra chi leggeva: la lista ora ha le chiavi.
+- **Un quadrato isolato si disegnava e non si diceva**: sotto «nessuna pioggia vista» sarebbe stata una contraddizione. Ora vale la stessa regola per le due cose.
+
+**La voce fissa.** Né sempre in alto né solo con la pioggia: una mappa vuota ogni giorno è rumore, e la sola assenza non dice se è asciutto o se il radar manca. La sezione sopra le ore resta com'era; in più l'ultima riga dei
+dettagli, sempre (DESIGN §8.3d).
+- **Una card larga, non una tessera e non una riga di testo.** Le tessere sono un numero e che cosa farne, e non si toccano: una sola che si apre sarebbe un'eccezione che nessuno indovina, e la decima lascerebbe la griglia dispari. Il testo
+  sulla carta è il registro del piè di pagina, e non sembra una cosa da toccare. Un segmento della stessa griglia, largo quanto lei e con la freccia, sta con i dettagli e dice che si apre.
+- **Il costo di un giorno asciutto non cambia**: i 25 km che si leggevano già. I 75 si chiedono aprendo la pagina, e fino ad allora «Entro 75 km» è spento.
+- **Le righe del radar che manca lasciano il piè di pagina** (cambia «La riga del radar rifatta»): le dice la riga del radar, che sta subito sopra e può anche riprovare. In fondo resta di chi sono i dati e di quando.
+- Un disegno nuovo nella famiglia, `radar`: sono 92.
+
+**Il nome del luogo sopra il titolo della pagina** (committente, lo stesso giorno, dopo averla provata sul telefono): il foglio intero copre quello in cima a Oggi. Non sulla mappa: al centro serve la pioggia. Sta nell'aria sotto la maniglia,
+e niente si sposta né si rimpicciolisce (un test lo tiene).
+
+**Lasciato com'è**: un'ora, sette immagini, ogni dieci minuti, fino a un temporale vero; l'altezza della scheda, che era fra le opinioni e non fra i difetti.
+
+**Verificato**: un test per ogni difetto, più la riga in ogni suo stato, la pagina che aspetta, non risponde e resta asciutta, i 25 km che non diventano 75; la suite intera, il lint e la versione minimizzata; scheda, riga e pagina guardate
+in chiaro e in scuro. Sul telefono l'ha provata il committente, con un cielo asciutto. Un test della PR 251 («chi smette di guardare lascia cadere la richiesta») è caduto una volta sotto carico, per una corsa sua: ora aspetta che la richiesta lenta sia partita.
+
+**Un'ora o un'ora e mezza?** (committente, lo stesso giorno, prima della prova con la pioggia): resta un'ora. A 50 km/h sono già 50 km, e un rovescio di novanta minuti fa spesso non c'è più; il limite è il salto fra due
+immagini, non la durata. Se un temporale vero andrà a scatti, prima i cinque minuti (13 immagini, 36 richieste).

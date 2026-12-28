@@ -61,9 +61,18 @@ data class RadarHour(val frames: List<Frame>) {
     /** The same hour asked again: only what did not arrive. */
     fun again(): RadarHour = RadarHour(frames.map { if (it is Frame.Missing) Frame.Waiting(it.at) else it })
 
-    /** The hour one image later, when [area] is the next one: everything in it is already in hand. Null when it is not. */
-    fun next(area: RadarArea): RadarHour? =
-        if (settled && area.at == last.at + STEP && area.isAround(last)) RadarHour(frames.drop(1) + Frame.Seen(area)) else null
+    /**
+     * The hour that ends on [area], an image one or more steps on, with what is already in hand; a step that was lost on the way is a
+     * hole like any other (28 dic 2026: until then one lost step threw the hour away). Null where [area] is not on one of its steps or is of
+     * another place, and where too little would be left to see something move.
+     */
+    fun next(area: RadarArea): RadarHour? {
+        val minutes = Duration.between(last.at, area.at).toMinutes()
+        val steps = (minutes / STEP.toMinutes()).toInt()
+        if (!settled || !area.isAround(last) || steps !in 1 until COUNT || last.at + STEP.multipliedBy(steps.toLong()) != area.at) return null
+        val lost = (1 until steps).map { Frame.Missing(last.at + STEP.multipliedBy(it.toLong())) }
+        return RadarHour(frames.drop(steps) + lost + Frame.Seen(area)).takeIf { it.moves }
+    }
 
     companion object {
         /**

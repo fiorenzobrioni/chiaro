@@ -54,6 +54,24 @@ class RadarArea(
 
     fun isWet(row: Int, column: Int): Boolean = rainAt(row, column) >= RadarNow.WET_MM_PER_HOUR
 
+    /** Whether the two are of one place, as wide as each other or not. */
+    fun isOfPlace(other: RadarArea): Boolean = placeEast == other.placeEast && placeNorth == other.placeNorth
+
+    /**
+     * Whether a wet square is a rain to speak of and to draw: one lone square is an echo of a hill or of a plane as often as it is a
+     * shower. In the five kilometres around the place every one counts, because there the hero's own rule reads it. The words
+     * have had this rule since 27 dic 2026 and the picture since the day after: under «no rain seen» a speck was the page contradicting itself.
+     */
+    fun isRain(row: Int, column: Int): Boolean {
+        if (!isWet(row, column)) return false
+        if (row in reachKm - 2..reachKm + 2 && column in reachKm - 2..reachKm + 2) return true
+        var beside = 0
+        for (r in row - 1..row + 1) for (c in column - 1..column + 1) {
+            if ((r != row || c != column) && r in 0 until size && c in 0 until size && isWet(r, c)) beside++
+        }
+        return beside >= 2
+    }
+
     /** Two looks at one image from one place are one: the page is not drawn again for them. */
     override fun equals(other: Any?): Boolean = other is RadarArea && at == other.at && isAround(other) &&
         rain.contentEquals(other.rain)
@@ -101,7 +119,7 @@ data class RadarAround(
                 // The image is a square and its distances are round: a corner is further than what it says it shows.
                 if (away > area.reachKm || !area.isSeen(row, column)) continue
                 seen++
-                if (!area.isWet(row, column) || !hasCompany(area, row, column)) continue
+                if (!area.isRain(row, column)) continue
                 wet++
                 when (intensityOf(area.rainAt(row, column).toDouble())) {
                     NowcastEngine.Intensity.HEAVY -> { heavy++; moderate++ }
@@ -129,15 +147,6 @@ data class RadarAround(
                 },
                 here = area.rainsHere()
             )
-        }
-
-        /** One lone square is an echo of a hill or of a plane as often as it is a shower. */
-        private fun hasCompany(area: RadarArea, row: Int, column: Int): Boolean {
-            var beside = 0
-            for (r in row - 1..row + 1) for (c in column - 1..column + 1) {
-                if ((r != row || c != column) && r in 0 until area.size && c in 0 until area.size && area.isWet(r, c)) beside++
-            }
-            return beside >= 2
         }
 
         /** The ladder every rain of the app climbs (the AMS's: light under 2.5 mm/h, heavy from 7.6). */

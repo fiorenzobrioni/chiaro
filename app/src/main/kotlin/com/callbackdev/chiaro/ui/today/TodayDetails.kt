@@ -78,7 +78,7 @@ internal const val DayGustMarginKph = 5.0
  *   "grass" does.
  */
 @Composable
-internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale: Locale) {
+internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale: Locale, onOpenRadar: () -> Unit = {}) {
     val report = content.report
     val current = report.current
     val today = report.daily.firstOrNull()
@@ -363,6 +363,8 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
         BoxWithConstraints {
         val perRow = if (reflow) 1 else detailsPerRow(tiles.size, maxWidth)
         val rows = tiles.chunked(perRow)
+        // The radar's row closes the grid where there is a radar (28 dic 2026): a segment of the same block.
+        val shapeRows = rows.size + if (content.radarHere != null) 1 else 0
         // One group, as the Sky's and Alerts' rows are (review of Today, 15 ott 2026,
         // committente): the tiles are segments of a grid 2dp apart, the grid's four outer
         // corners round and every corner where two tiles meet tight, so the details read
@@ -389,7 +391,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
                             note = tile.note,
                             mark = tile.mark,
                             notable = tile.kind == notable,
-                            shape = gridSegmentShape(rowIndex, rows.size, colIndex, rowTiles.size),
+                            shape = gridSegmentShape(rowIndex, shapeRows, colIndex, rowTiles.size),
                             // As tall as what the row holds (9 nov 2026), the pair still one
                             // height: until then every row stood at least as tall as the
                             // tallest tile a day draws, 160dp, and a row of two short tiles
@@ -398,6 +400,12 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
                         )
                     }
                 }
+            }
+            content.radarHere?.let {
+                RadarRow(
+                    it, current.condition.wmoCode, cold = radarCold(current.tempC),
+                    shape = gridSegmentShape(rows.size, shapeRows, 0, 1), onOpen = onOpenRadar
+                )
             }
         }
         }

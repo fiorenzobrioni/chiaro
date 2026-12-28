@@ -3,7 +3,7 @@ package com.callbackdev.chiaro.ui.icons
 import com.callbackdev.chiaro.R
 
 /**
- * Chiaro's own weather icons: the 91 drawings of the family, each drawn twice.
+ * Chiaro's own weather icons: the 92 drawings of the family, each drawn twice.
  *
  * **Written by `tools/draw_icons.py`, never edited by hand**: the head of the tool says what
  * the family is and why. A drawing is named by its `ch_*` file, the one for a light ground;
@@ -65,6 +65,7 @@ internal object ChiaroFamily {
         R.drawable.ch_visibility to R.drawable.chn_visibility,
         R.drawable.ch_air to R.drawable.chn_air,
         R.drawable.ch_pollen to R.drawable.chn_pollen,
+        R.drawable.ch_radar to R.drawable.chn_radar,
         R.drawable.ch_pollen_grass_low to R.drawable.chn_pollen_grass_low,
         R.drawable.ch_pollen_grass_moderate to R.drawable.chn_pollen_grass_moderate,
         R.drawable.ch_pollen_grass_high to R.drawable.chn_pollen_grass_high,
@@ -160,6 +161,7 @@ internal object ChiaroFamily {
         "visibility" to R.drawable.ch_visibility,
         "air" to R.drawable.ch_air,
         "pollen" to R.drawable.ch_pollen,
+        "radar" to R.drawable.ch_radar,
         "pollen-grass-low" to R.drawable.ch_pollen_grass_low,
         "pollen-grass-moderate" to R.drawable.ch_pollen_grass_moderate,
         "pollen-grass-high" to R.drawable.ch_pollen_grass_high,
