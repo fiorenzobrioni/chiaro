@@ -26,19 +26,24 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
@@ -54,6 +59,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -63,14 +69,17 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -78,20 +87,24 @@ import androidx.core.net.toUri
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.data.radar.RadarSource
 import com.callbackdev.chiaro.domain.NowcastEngine
+import com.callbackdev.chiaro.domain.RadarAbsence
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarAround
 import com.callbackdev.chiaro.domain.RadarHour
+import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.WeatherStateEngine
 import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.ui.components.ChiaroSheet
 import com.callbackdev.chiaro.ui.components.FittingText
 import com.callbackdev.chiaro.ui.format.currentLocale
+import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import com.callbackdev.chiaro.ui.sky.SkyText
 import com.callbackdev.chiaro.ui.theme.CardCorner
 import com.callbackdev.chiaro.ui.theme.ChiaroColors
 import com.callbackdev.chiaro.ui.theme.ChiaroMotion
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
+import com.callbackdev.chiaro.ui.theme.forText
 import com.callbackdev.chiaro.ui.theme.reducedMotion
 import java.time.Instant
 import java.time.LocalDateTime
@@ -116,18 +129,46 @@ import kotlinx.serialization.json.jsonPrimitive
  * sentence cannot show, how far and on which side, a shower or a front; its page is the image itself at two distances.
  */
 data class RadarView(val area: RadarArea, val around: RadarAround) {
+    /** The distance that shows the nearest rain best, of the ones the image has: on the card and as the page opens. */
+    val bestKm: Int get() = if ((around.nearestKm ?: WIDE_KM) <= NEAR_KM / 2) NEAR_KM else minOf(WIDE_KM, area.reachKm)
+
     companion object {
         /** The closer of the image's two distances, and how near a rain has to be to open the section. */
         const val NEAR_KM = 25
+
+        /** The image whatever it shows, no rain included. */
+        fun whatever(area: RadarArea): RadarView = RadarView(area, RadarAround.of(area))
 
         /**
          * The section, or null: rain within [NEAR_KM], or anywhere in the image on a page that already speaks of rain
          * ([expected]: now, or within two hours), whose reader is asking where it is. A dry map is a card with nothing on it.
          */
         fun of(area: RadarArea?, expected: Boolean): RadarView? {
-            val around = area?.let(RadarAround::of) ?: return null
-            val nearest = around.nearestKm ?: return null
-            return if (nearest <= NEAR_KM || expected) RadarView(area, around) else null
+            val view = area?.let(::whatever) ?: return null
+            val nearest = view.around.nearestKm ?: return null
+            return if (nearest <= NEAR_KM || expected) view else null
+        }
+    }
+}
+
+/**
+ * The radar at a place where there is one, whatever it says (28 dic 2026): what the last row of the details reads and what the radar's
+ * page opens on, so that with a dry sky, or with no radar, the reader is told which of the two it is.
+ *
+ * @property absence why it has no word, or null.
+ * @property view the image, where the look had one: the cards' look has none.
+ * @property wet whether it rains at the place by the hero's own rule.
+ */
+data class RadarHere(val absence: RadarAbsence?, val view: RadarView?, val wet: Boolean) {
+    companion object {
+        /** Null before the first look, and abroad. */
+        fun of(look: RadarLook?, now: Instant): RadarHere? {
+            if (look == null) return null
+            val seen = (look as? RadarLook.Seen)?.takeIf { RadarNow.absence(look, now) == null }
+            return RadarHere(
+                RadarNow.absence(look, now), seen?.area?.let(RadarView::whatever),
+                wet = (seen?.sight?.nearMmPerHour ?: 0.0) >= RadarNow.WET_MM_PER_HOUR
+            )
         }
     }
 }
@@ -135,23 +176,36 @@ data class RadarView(val area: RadarArea, val around: RadarAround) {
 /** What falls may be snow where the air at the place is this cold: the radar measures the water alone. */
 @StringRes
 internal fun radarTitleRes(tempC: Double): Int =
-    if (tempC <= WeatherStateEngine.RAIN_SNOW_C + SNOW_MARGIN_C) R.string.radar_title_cold else R.string.radar_title
+    if (radarCold(tempC)) R.string.radar_title_cold else R.string.radar_title
+
+internal fun radarCold(tempC: Double): Boolean = tempC <= WeatherStateEngine.RAIN_SNOW_C + SNOW_MARGIN_C
+
+/** «Nessuna pioggia vista entro 25 km»: seen, because the finest does not show, and within as far as the image goes. */
+internal fun radarNone(context: Context, reachKm: Int, cold: Boolean): String =
+    context.getString(if (cold) R.string.radar_none_cold else R.string.radar_none, reachKm)
+
+/** The image in its two lines, or in one where it has no rain: «A 4 km, verso est» and «Isolata, debole». */
+internal fun radarLines(context: Context, view: RadarView, heroCode: Int, cold: Boolean): Pair<String, String?> =
+    if (view.around.nearestKm == null) radarNone(context, view.area.reachKm, cold) to null
+    else radarWhere(context, view.around, heroCode) to radarHow(context, view.around)
 
 /** «A 12 km, verso ovest», or «Piove qui» under a hero that says so where the radar sees it too: over a storm that
  * is the forecast's alone the image has no rain on the place, and its nearest is what the card says. */
 internal fun radarWhere(context: Context, around: RadarAround, heroCode: Int): String =
     if (around.here && WmoCode.isPrecipitation(heroCode)) {
-        context.getString(
-            with(HeadlineText) {
-                Headline.Falling.of(heroCode).pick(R.string.radar_here_rain, R.string.radar_here_snow, R.string.radar_here_mixed)
-            }
-        )
+        radarFallsHere(context, heroCode)
     } else {
         context.getString(
             R.string.radar_away, maxOf(1, around.nearestKm ?: 1),
             context.getString(SkyText.bearingRes((around.bearing ?: 0).toDouble()))
         )
     }
+
+private fun radarFallsHere(context: Context, heroCode: Int): String = context.getString(
+    with(HeadlineText) {
+        Headline.Falling.of(heroCode).pick(R.string.radar_here_rain, R.string.radar_here_snow, R.string.radar_here_mixed)
+    }
+)
 
 /** «Sparsa, a tratti forte». */
 internal fun radarHow(context: Context, around: RadarAround): String = context.getString(
@@ -183,13 +237,14 @@ internal fun RadarCard(view: RadarView, heroCode: Int, onOpen: () -> Unit) {
             .clickable(onClickLabel = stringResource(R.string.radar_open), onClick = onOpen)
             .height(IntrinsicSize.Min)
     ) {
+        // At the distance the page opens on (28 dic 2026): at seventy-five kilometres a rain four away stood under the place's own mark.
         RadarMap(
-            view.area, rememberRadarPicture(view.area, CARD_DETAIL), reachKm = WIDE_KM, detailed = false,
+            view.area, rememberRadarPicture(view.area, CARD_DETAIL), reachKm = view.bestKm, detailed = false,
             modifier = Modifier.size(ThumbSide).clearAndSetSemantics { }
         )
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.weight(1f).padding(16.dp)
+            modifier = Modifier.weight(1f).padding(start = 16.dp, top = 16.dp, bottom = 16.dp)
         ) {
             Text(radarWhere(context, view.around, heroCode), style = MaterialTheme.typography.titleMedium)
             Text(
@@ -197,17 +252,142 @@ internal fun RadarCard(view: RadarView, heroCode: Int, onOpen: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        OpensMark()
     }
 }
 
-/** The section's page: the image at the reader's distance, its legend, and what it does not say. */
+/** What a card that opens a page ends with, as the warnings' do; TalkBack has the action's own words. */
+@Composable
+private fun OpensMark() {
+    Icon(
+        Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp)
+    )
+}
+
+/**
+ * The radar's fixed place on Today (committente, 28 dic 2026; DESIGN §8.3d): the last row of the details, as wide as the grid and on
+ * its ground, whatever the weather. The section over the hours comes with the rain and goes with it; this one stays, says in a
+ * line what the radar sees or why it does not, and opens the same page. A row and not a tile: a tile is a number and what to do with it, and
+ * opens nothing.
+ */
+@Composable
+internal fun RadarRow(here: RadarHere, heroCode: Int, cold: Boolean, shape: Shape, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val (line, note) = radarRowLines(context, here, heroCode, cold)
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(onClickLabel = stringResource(R.string.radar_open), onClick = onOpen)
+            .padding(start = 16.dp, top = 16.dp, bottom = 16.dp)
+    ) {
+        Column(Modifier.weight(1f)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(ChiaroIcons.radar, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(24.dp.forText()))
+                Text(stringResource(R.string.radar_row_title), style = MaterialTheme.typography.labelLarge, color = quiet)
+            }
+            Text(line, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet, modifier = Modifier.padding(top = 2.dp)) }
+        }
+        OpensMark()
+    }
+}
+
+/** What the row says: the image's own two lines, or that there is no rain as far as it was read, or why there is no radar. */
+internal fun radarRowLines(context: Context, here: RadarHere, heroCode: Int, cold: Boolean): Pair<String, String?> = when (here.absence) {
+    RadarAbsence.UNAVAILABLE -> context.getString(R.string.radar_row_unavailable) to context.getString(R.string.radar_row_retry)
+    RadarAbsence.BLIND -> context.getString(R.string.radar_row_blind) to null
+    RadarAbsence.PAUSED -> context.getString(R.string.radar_row_paused) to context.getString(R.string.radar_row_ask)
+    null -> when {
+        here.view != null -> radarLines(context, here.view, heroCode, cold)
+        // The cards' look reads the place alone: it is all that is said.
+        here.wet && WmoCode.isPrecipitation(heroCode) -> radarFallsHere(context, heroCode) to null
+        else -> context.getString(if (cold) R.string.radar_none_here_cold else R.string.radar_none_here) to null
+    }
+}
+
+/**
+ * The radar's page: the image at the reader's distance, its legend, and what it does not say. It opens whole (28 dic 2026: at half height
+ * the way to the last hour was under the screen's foot, and the image was cut), and stays for as long as the reader does: the rain that goes
+ * and a radar that falls silent leave the last image under its own hour and say so. With no image yet, it waits for one or says that it did not come.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RadarSheet(
-    view: RadarView, title: String, heroCode: Int, zone: ZoneId, timeFmt: DateTimeFormatter, hourOf: (RadarHour) -> Flow<RadarHour>,
-    onDismiss: () -> Unit
+    here: RadarHere?, asking: Boolean, title: String, heroCode: Int, cold: Boolean, zone: ZoneId, timeFmt: DateTimeFormatter,
+    hourOf: (RadarHour) -> Flow<RadarHour>, onRetry: () -> Unit, onDismiss: () -> Unit
 ) {
-    ChiaroSheet(onDismissRequest = onDismiss) { RadarPage(view, title, heroCode, zone, timeFmt, hourOf) }
+    ChiaroSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+        )
+    ) { RadarSheetContent(here, asking, title, heroCode, cold, zone, timeFmt, hourOf, onRetry) }
+}
+
+@Composable
+internal fun RadarSheetContent(
+    here: RadarHere?, asking: Boolean, title: String, heroCode: Int, cold: Boolean, zone: ZoneId, timeFmt: DateTimeFormatter,
+    hourOf: (RadarHour) -> Flow<RadarHour>, onRetry: () -> Unit
+) {
+    val kept = retain { mutableStateOf<RadarView?>(null) }
+    val fresh = here?.view
+    LaunchedEffect(fresh) { if (fresh != null) kept.value = fresh }
+    val view = fresh ?: kept.value
+    val absence = here?.absence?.takeUnless { asking || it == RadarAbsence.PAUSED }
+    if (view != null) {
+        RadarPage(view, title, heroCode, zone, timeFmt, hourOf, cold = cold, absence = absence.takeIf { fresh == null })
+    } else {
+        RadarNoImage(title, waiting = here == null || asking || here.absence == RadarAbsence.PAUSED, absence, onRetry)
+    }
+}
+
+/** The page with nothing to draw: the image's own room, with the words in it, so that the image comes where they were. */
+@Composable
+private fun RadarNoImage(title: String, waiting: Boolean, absence: RadarAbsence?, onRetry: () -> Unit) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
+    ) {
+        Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 8.dp))
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .widthIn(max = MapMax)
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(RoundedCornerShape(CardCorner))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(24.dp)
+            ) {
+                Text(
+                    stringResource(
+                        when {
+                            waiting -> R.string.radar_page_waiting
+                            absence == RadarAbsence.BLIND -> R.string.radar_page_blind
+                            else -> R.string.radar_page_unavailable
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
+                // A place the radar does not cover is not covered a moment later either.
+                if (!waiting && absence != RadarAbsence.BLIND) {
+                    FilledTonalButton(onClick = onRetry) { Text(stringResource(R.string.error_retry)) }
+                }
+            }
+        }
+        RadarCredit()
+    }
 }
 
 /** It opens still, on the last image; [hourOf] brings the ones before it when the reader asks to see them move ([RadarMotion]). */
@@ -219,18 +399,25 @@ internal fun RadarPage(
     zone: ZoneId,
     timeFmt: DateTimeFormatter,
     hourOf: (RadarHour) -> Flow<RadarHour>,
+    cold: Boolean = false,
+    /** Why the radar has no word now, over the last image it gave. */
+    absence: RadarAbsence? = null,
     motion: RadarMotion = retain { RadarMotion(view) },
     initialReachKm: Int = if ((view.around.nearestKm ?: WIDE_KM) <= RadarView.NEAR_KM / 2) RadarView.NEAR_KM else WIDE_KM
 ) {
     LaunchedEffect(view) { motion.follow(view) }
     val context = LocalContext.current
     val reduced = reducedMotion()
-    var reachKm by rememberSaveable { mutableIntStateOf(initialReachKm) }
-    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    var wanted by rememberSaveable { mutableIntStateOf(initialReachKm) }
+    // Never past the image: where only the near rows have come, what is beyond them is not dry.
+    val reachKm = minOf(wanted, motion.area.reachKm)
     val locale = currentLocale()
     // The sentence is the last image's and stays while the hour goes by: it answers for now.
-    val where = radarWhere(context, motion.view.around, heroCode)
-    val how = radarHow(context, motion.view.around)
+    val (where, how) = when (absence) {
+        null -> radarLines(context, motion.latest, heroCode, cold)
+        RadarAbsence.BLIND -> stringResource(R.string.radar_page_blind) to null
+        else -> stringResource(R.string.radar_page_unavailable) to null
+    }
     val timeOf = { at: Instant -> LocalDateTime.ofInstant(at, zone).format(timeFmt) }
     val picture = rememberRadarPictures(motion)
     Column(
@@ -241,7 +428,8 @@ internal fun RadarPage(
             Text(title, style = MaterialTheme.typography.headlineSmall)
             // Broken between the two, never at the dot, where a large type leaves no room for one line.
             FittingText(
-                listOf(stringResource(R.string.radar_sentence, where, how.replaceFirstChar { it.lowercase(locale) }), "$where\n$how"),
+                if (how == null) listOf(where)
+                else listOf(stringResource(R.string.radar_sentence, where, how.replaceFirstChar { it.lowercase(locale) }), "$where\n$how"),
                 style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface
             )
         }
@@ -265,34 +453,46 @@ internal fun RadarPage(
             modifier = Modifier.fillMaxWidth()
         ) {
             listOf(RadarView.NEAR_KM, WIDE_KM).forEach { km ->
-                DistanceChip(km, selected = km == reachKm) { reachKm = km }
+                DistanceChip(km, selected = km == reachKm, enabled = km <= motion.area.reachKm) { wanted = km }
             }
         }
         // Of the whole hour once it is there, so that the legend does not come and go with the images.
         val seen = motion.hour?.takeIf { it.settled }?.let { hour -> hour.frames.indices.mapNotNull(hour::areaAt) } ?: listOf(motion.view.area)
         RadarLegend(blind = seen.any { it.hasBlind })
         Text(stringResource(R.string.radar_note), style = MaterialTheme.typography.bodyMedium)
-        // Whose the image is and, under it, the way to theirs: the whole country and the hours before, which this page
-        // leaves to them. Last, as on the sheets of the warnings.
-        Column {
-            Text(stringResource(R.string.radar_credit), style = MaterialTheme.typography.bodySmall, color = quiet)
-            TextButton(
-                onClick = {
-                    // No browser: nothing happens, which beats a crash.
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, RadarSource.SITE_URL.toUri())) }
-                },
-                modifier = Modifier.padding(top = 4.dp)
-            ) {
-                Text(stringResource(R.string.radar_site_open))
-            }
+        RadarCredit()
+    }
+}
+
+/**
+ * Whose the image is and, under it, the way to theirs: the whole country and the hours before, which this page leaves to them. Last, as on
+ * the sheets of the warnings.
+ */
+@Composable
+private fun RadarCredit() {
+    val context = LocalContext.current
+    Column {
+        Text(
+            stringResource(R.string.radar_credit), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        TextButton(
+            onClick = {
+                // No browser: nothing happens, which beats a crash.
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, RadarSource.SITE_URL.toUri())) }
+            },
+            modifier = Modifier.padding(top = 4.dp)
+        ) {
+            Text(stringResource(R.string.radar_site_open))
         }
     }
 }
 
 @Composable
-private fun DistanceChip(km: Int, selected: Boolean, onClick: () -> Unit) {
+private fun DistanceChip(km: Int, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
     FilterChip(
         selected = selected,
+        enabled = enabled,
         onClick = onClick,
         label = { Text(stringResource(R.string.radar_within, km), softWrap = false) },
         leadingIcon = if (selected) {
@@ -346,14 +546,20 @@ internal fun ChiaroColors.radarBand(intensity: NowcastEngine.Intensity): Color =
 @Composable
 private fun blindColor(): Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
 
-/** [area]'s rain in the theme's colours, made off the main thread; null while it is. */
+/** An image drawn, and the image it is of, which says where on the map it goes. */
+internal class RadarPicture(val area: RadarArea, val bitmap: ImageBitmap)
+
+/**
+ * [area]'s rain in the theme's colours, made off the main thread. While the next one is made the one before it stays, of the same place
+ * (28 dic 2026: at every new image the map was dry for as long as the drawing took); null when there is none.
+ */
 @Composable
-internal fun rememberRadarPicture(area: RadarArea, detail: Int): ImageBitmap? {
+internal fun rememberRadarPicture(area: RadarArea, detail: Int): RadarPicture? {
     val inks = radarInks()
-    val made by produceState<Pair<RadarArea, ImageBitmap>?>(null, area, inks, detail) {
-        value = area to withContext(Dispatchers.Default) { inks.draw(area, detail) }
+    val made by produceState<RadarPicture?>(null, area, inks, detail) {
+        value = RadarPicture(area, withContext(Dispatchers.Default) { inks.draw(area, detail) })
     }
-    return made?.takeIf { it.first == area }?.second
+    return made?.takeIf { it.area.isOfPlace(area) }
 }
 
 /**
@@ -362,30 +568,31 @@ internal fun rememberRadarPicture(area: RadarArea, detail: Int): ImageBitmap? {
  * at the page's own. A picture is only ever the one of its own hour: the lap waits for the next to be drawn.
  */
 @Composable
-private fun rememberRadarPictures(motion: RadarMotion): ImageBitmap? {
+private fun rememberRadarPictures(motion: RadarMotion): RadarPicture? {
     val inks = radarInks()
-    val drawn = remember(inks) { mutableStateMapOf<RadarArea, ImageBitmap>() }
+    val drawn = remember(inks) { mutableStateMapOf<RadarArea, RadarPicture>() }
     val hour = motion.hour
     LaunchedEffect(hour, drawn) {
         val areas = hour?.let { it.frames.indices.mapNotNull(it::areaAt) }.orEmpty()
         drawn.keys.retainAll(areas.toSet())
-        areas.forEach { area -> if (area !in drawn) drawn[area] = withContext(Dispatchers.Default) { inks.draw(area, MOTION_DETAIL) } }
+        areas.forEach { area -> if (area !in drawn) drawn[area] = RadarPicture(area, withContext(Dispatchers.Default) { inks.draw(area, MOTION_DETAIL) }) }
     }
     LaunchedEffect(motion.playing, drawn) {
         if (motion.playing) motion.lap { area -> snapshotFlow { area in drawn }.first { it } }
     }
     val last = rememberRadarPicture(motion.view.area, PAGE_DETAIL)
     val area = motion.area
-    val still by produceState<Pair<RadarArea, ImageBitmap>?>(null, area, motion.playing, inks) {
+    val still by produceState<RadarPicture?>(null, area, motion.playing, inks) {
         if (motion.playing || area == motion.view.area) {
             value = null
         } else {
             // Not for the images a finger only crosses.
             delay(STILL_AFTER_MS)
-            value = area to withContext(Dispatchers.Default) { inks.draw(area, PAGE_DETAIL) }
+            value = RadarPicture(area, withContext(Dispatchers.Default) { inks.draw(area, PAGE_DETAIL) })
         }
     }
-    return if (area == motion.view.area) last ?: drawn[area] else still?.takeIf { it.first == area }?.second ?: drawn[area]
+    return if (area == motion.view.area) last?.takeIf { it.area == area } ?: drawn[area] ?: last
+    else still?.takeIf { it.area == area } ?: drawn[area]
 }
 
 /** The rain's colours in the theme, one thing to key a picture on. */
@@ -405,7 +612,7 @@ private fun radarInks(): RadarInks {
  * never another picture.
  */
 @Composable
-internal fun RadarMap(area: RadarArea, image: ImageBitmap?, reachKm: Int, detailed: Boolean, modifier: Modifier = Modifier) {
+internal fun RadarMap(area: RadarArea, picture: RadarPicture?, reachKm: Int, detailed: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val ground = scheme.surfaceContainerHigh
@@ -423,11 +630,11 @@ internal fun RadarMap(area: RadarArea, image: ImageBitmap?, reachKm: Int, detail
         fun at(east: Double, north: Double) =
             Offset(centre.x + ((east - area.placeEast) * scale).toFloat(), centre.y - ((north - area.placeNorth) * scale).toFloat())
         clipRect {
-            image?.let {
-                val corner = at(area.west, area.north)
-                val side = (area.size * scale).toInt()
+            picture?.let {
+                val corner = at(it.area.west, it.area.north)
+                val side = (it.area.size * scale).toInt()
                 drawImage(
-                    it, dstOffset = IntOffset(corner.x.toInt(), corner.y.toInt()), dstSize = IntSize(side, side),
+                    it.bitmap, dstOffset = IntOffset(corner.x.toInt(), corner.y.toInt()), dstSize = IntSize(side, side),
                     filterQuality = FilterQuality.Medium
                 )
             }
@@ -442,23 +649,26 @@ internal fun RadarMap(area: RadarArea, image: ImageBitmap?, reachKm: Int, detail
                 }
                 if (near) drawPath(path, scheme.outline, style = line)
             }
-            val taken = mutableListOf(Rect(centre, PlaceRing.toPx() + 4.dp.toPx()))
+            val taken = mutableListOf(Rect(centre, PlaceRing.toPx() + 7.dp.toPx()))
+            // One ring on the card, whose picture is of two scales: it says which.
+            rings(reachKm).let { if (detailed) it else it.take(1) }.forEach { km ->
+                val radius = km * scale
+                drawCircle(scheme.outlineVariant, radius, centre, style = Stroke(1.dp.toPx()))
+                val text = measurer.measure(ringText.format(km), ringStyle)
+                val corner = Offset(centre.x - text.size.width / 2f, centre.y - radius - text.size.height / 2f)
+                label(text, corner, ground)
+                taken += Rect(corner, androidx.compose.ui.geometry.Size(text.size.width.toFloat(), text.size.height.toFloat()))
+            }
             if (detailed) {
-                rings(reachKm).forEach { km ->
-                    val radius = km * scale
-                    drawCircle(scheme.outlineVariant, radius, centre, style = Stroke(1.dp.toPx()))
-                    val text = measurer.measure(ringText.format(km), ringStyle)
-                    val corner = Offset(centre.x - text.size.width / 2f, centre.y - radius - text.size.height / 2f)
-                    label(text, corner, ground)
-                    taken += Rect(corner, androidx.compose.ui.geometry.Size(text.size.width.toFloat(), text.size.height.toFloat()))
-                }
                 towns(land, area, reachKm, italian, measurer, townStyle, ground, scheme.onSurface, taken, ::at)
             }
-            // The place: the day's ribbon's own mark, a pale disc in a dark ring, and no hue, which is the rain's.
-            val dot = (if (detailed) PlaceDot else PlaceDot * 0.8f).toPx()
-            drawCircle(ground, dot + 3.dp.toPx(), centre)
-            drawCircle(scheme.onSurface, dot + 1.dp.toPx(), centre)
-            drawCircle(ground, dot - 1.5.dp.toPx(), centre)
+            // The place: a dark ring with a thin edge of the ground around it, and no hue, which is the rain's. Open in the middle (28 dic
+            // 2026): it was the ribbon's pale disc, and with its halo it hid the rain that matters most, the one on the place.
+            val ring = (if (detailed) PlaceRing else PlaceRing * 0.75f).toPx()
+            val ink = 2.dp.toPx()
+            val edge = 1.25.dp.toPx()
+            drawCircle(ground, ring + edge / 2, centre, style = Stroke(edge))
+            drawCircle(scheme.onSurface, ring - ink / 2, centre, style = Stroke(ink))
         }
     }
 }
@@ -510,7 +720,9 @@ internal fun radarBitmap(area: RadarArea, bands: List<Color>, edge: Color, blind
     val side = area.size * detail
     // The square root brings a cloudburst and a light rain near enough for what lies between them to mean something.
     val root = FloatArray(area.size * area.size) { i ->
-        area.rainAt(i / area.size, i % area.size).let { if (it.isNaN()) 0f else sqrt(it) }
+        val rain = area.rainAt(i / area.size, i % area.size)
+        // A lone wet square is not drawn, as it is not said ([RadarArea.isRain]).
+        if (rain.isNaN() || area.isWet(i / area.size, i % area.size) && !area.isRain(i / area.size, i % area.size)) 0f else sqrt(rain)
     }
     val steps = floatArrayOf(
         sqrt(RadarNow.WET_MM_PER_HOUR.toFloat()), sqrt(RadarAround.LIGHT_MAX.toFloat()), sqrt(RadarAround.MODERATE_MAX.toFloat())
@@ -609,5 +821,4 @@ private const val MAX_TOWNS = 9
 private const val OWN_TOWN_KM = 4.0
 private val ThumbSide = 128.dp
 private val MapMax = 480.dp
-private val PlaceDot = 5.dp
-private val PlaceRing = 9.dp
+private val PlaceRing = 6.dp

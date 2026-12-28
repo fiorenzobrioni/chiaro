@@ -110,11 +110,13 @@ sealed interface TodayUiState {
         val usCheckedAt: Instant? = null,
         /** Something in the service's answer could not be read: said, with alerts in [usAlerts] or with none. */
         val usUnread: Boolean = false,
-        /** Why the rain of now is the forecast's in a place of the radar's (27 dic 2026); null where
-         * the radar spoke, where there is none, and before the first look. */
-        val radarAbsence: com.callbackdev.chiaro.domain.RadarAbsence? = null,
-        /** The radar's image around the place, when it has rain to show (27 dic 2026, [RadarView.of]). */
+        /** The radar's image around the place, when it has rain to show (27 dic 2026, [RadarView.of]): the section over the hours. */
         val radarView: RadarView? = null,
+        /** The same place's radar, rain or not (28 dic 2026): the last row of the details, and what its page opens on. Null
+         * abroad and before the first look. */
+        val radarHere: RadarHere? = null,
+        /** The reader is waiting for the radar's answer, on its page. Filled by the ViewModel. */
+        val radarAsking: Boolean = false,
         /**
          * The next two hours a quarter at a time (17 ott 2026), only when something falls in
          * them: the section is not drawn for a dry window, and is never drawn where the app
@@ -459,7 +461,6 @@ object TodayStateBuilder {
             warnings = graded,
             awareness = awareness,
             usAlerts = usAlerts,
-            radarAbsence = com.callbackdev.chiaro.domain.RadarNow.absence(radar, now),
             radarView = (radar as? com.callbackdev.chiaro.domain.RadarLook.Seen)
                 ?.takeIf { trimmed.current.radar != null }
                 ?.let {
@@ -468,6 +469,7 @@ object TodayStateBuilder {
                         expected = speaksOfRain(nowcast, trimmed, now)
                     )
                 },
+            radarHere = RadarHere.of(radar, now),
             nowcast = nowcast?.takeIf { it.wet },
             tonight = tonight
         )

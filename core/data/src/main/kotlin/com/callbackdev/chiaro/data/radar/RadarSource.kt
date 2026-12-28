@@ -84,8 +84,13 @@ class RadarSource(
 
     private val areas = ConcurrentHashMap<String, RadarArea>()
 
-    /** The ask that wanted the image too, so that one that failed is not made again at every minute. */
-    private val areaAsked = ConcurrentHashMap<String, Long>()
+    /** The last ask that wanted the image too, and how wide, so that one that failed is not made again at every minute. */
+    private data class AreaAsk(val askedAtMs: Long, val whole: Boolean)
+
+    private val areaAsked = ConcurrentHashMap<String, AreaAsk>()
+
+    /** The places whose last ask brought less than was asked for: a reader who asks again is not made to wait for the pace. */
+    private val fellShort: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     /** The last look at [city], whatever its age and with nothing asked: whoever reads it judges it. */
     suspend fun last(city: City): RadarLook? = withContext(Dispatchers.IO) { held[city.cacheKey]?.look }
@@ -95,30 +100,46 @@ class RadarSource(
      * not: an image comes every five minutes, and a service that does not answer is not asked every
      * minute. A look that fails keeps the image in hand, whose age is judged by who reads it.
      *
-     * [withArea] is the page's ask, for the image of [AREA_REACH] kilometres around: first the rows of
-     * [NEAR_REACH], and the others only when there is rain in those or the page already speaks of rain
-     * ([rainExpected]). Measured on 27 dic 2026: 25 to 50 KB with a dry sky around, 50 to 135 with the whole image. It
-     * is kept in memory alone.
+     * [withArea] is the page's ask, for the image around: the rows of [NEAR_REACH] kilometres, and those of [AREA_REACH] only when
+     * there is rain in the first ones, or at once when the page wants them all ([whole]: it speaks of rain, or the radar's own page
+     * is open). What comes back says how wide it is: a dry image of twenty-five kilometres is an answer too (28 dic 2026, for
+     * the row under the details), and never one of seventy-five. Measured on 27 dic 2026: 25 to 50 KB with a dry sky around, 50 to 135
+     * with the whole image. It is kept in memory alone.
+     *
+     * [insist] is a reader's own tap: an ask that failed is made again at once, and one that did not is still not repeated.
      */
-    suspend fun at(city: City, now: Instant, withArea: Boolean = false, rainExpected: Boolean = false): RadarLook? {
+    suspend fun at(
+        city: City, now: Instant, withArea: Boolean = false, whole: Boolean = false, insist: Boolean = false
+    ): RadarLook? {
         if (!RadarNow.covers(city)) return null
+        val key = city.cacheKey
         return withContext(Dispatchers.IO) {
-            val before = held[city.cacheKey]
+            val before = held[key]
             if (before != null && Duration.between(Instant.ofEpochMilli(before.askedAtMs), now).abs() < PACE &&
-                (!withArea || before.nearMmPerHour == null || areas.containsKey(city.cacheKey) || areaAsked[city.cacheKey] == before.askedAtMs)
+                !(insist && key in fellShort) && (!withArea || answers(key, before, whole))
             ) return@withContext withArea(city, before.look)
-            val fresh = look(city.coordinates.lat, city.coordinates.lon, withArea, rainExpected)
-            if (fresh is RadarLook.Seen) fresh.area?.let { areas[city.cacheKey] = it } ?: areas.remove(city.cacheKey)
+            val fresh = look(city.coordinates.lat, city.coordinates.lon, withArea, whole)
+            if (fresh is RadarLook.Seen) fresh.area?.let { areas[key] = it } ?: areas.remove(key)
+            val short = fresh == null || whole && fresh is RadarLook.Seen && fresh.area == null
+            if (short) fellShort += key else fellShort -= key
             val after = when (fresh) {
                 is RadarLook.Seen -> Held(now.toEpochMilli(), fresh.sight.at.toEpochMilli(), fresh.sight.hereMmPerHour, fresh.sight.nearMmPerHour)
                 is RadarLook.Blind -> Held(now.toEpochMilli(), fresh.at.toEpochMilli())
                 else -> before?.copy(askedAtMs = now.toEpochMilli()) ?: Held(now.toEpochMilli())
             }
-            held[city.cacheKey] = after
-            if (withArea) areaAsked[city.cacheKey] = after.askedAtMs
+            held[key] = after
+            if (withArea) areaAsked[key] = AreaAsk(after.askedAtMs, whole)
             keep(now)
             withArea(city, after.look)
         }
+    }
+
+    /** Whether the ask of [before] is the answer to one that wants the image too: it was made for it, or there is nothing to draw. */
+    private fun answers(key: String, before: Held, whole: Boolean): Boolean {
+        if (before.imageAtMs != null && before.nearMmPerHour == null) return true
+        val asked = areaAsked[key]?.takeIf { it.askedAtMs == before.askedAtMs }
+        val reach = areas[key]?.takeIf { it.at.toEpochMilli() == before.imageAtMs }?.reachKm ?: 0
+        return if (whole) asked?.whole == true || reach >= AREA_REACH else asked != null || reach > 0
     }
 
     /** The image in hand, when it is the one [look] speaks of. */
@@ -131,6 +152,7 @@ class RadarSource(
         held.values.removeIf { Duration.between(Instant.ofEpochMilli(it.askedAtMs), now).abs() > KEPT }
         areas.keys.retainAll(held.keys)
         areaAsked.keys.retainAll(held.keys)
+        fellShort.retainAll(held.keys)
         val file = file ?: return
         runCatching {
             val fresh = File(file.path + ".new")
@@ -181,8 +203,8 @@ class RadarSource(
         return null
     }
 
-    private suspend fun look(lat: Double, lon: Double, withArea: Boolean, rainExpected: Boolean): RadarLook? =
-        quietly { read(lat, lon, withArea, rainExpected) }
+    private suspend fun look(lat: Double, lon: Double, withArea: Boolean, whole: Boolean): RadarLook? =
+        quietly { read(lat, lon, withArea, whole) }
 
     /** What does not arrive, or does not read, is null. */
     private inline fun <T> quietly(read: () -> T?): T? = try {
@@ -195,8 +217,8 @@ class RadarSource(
         null
     }
 
-    private suspend fun read(lat: Double, lon: Double, withArea: Boolean, rainExpected: Boolean): RadarLook? {
-        val reach = if (withArea) NEAR_REACH else RadarImage.REACH
+    private suspend fun read(lat: Double, lon: Double, withArea: Boolean, whole: Boolean): RadarLook? {
+        val reach = if (!withArea) RadarImage.REACH else if (whole) AREA_REACH else NEAR_REACH
         val stamp = lastImage() ?: return null
         val url = productOf(stamp)?.url ?: return null
         val image = imageAt(url) ?: return null
@@ -208,22 +230,28 @@ class RadarSource(
             RadarImage.Cells.Unseen -> RadarLook.Blind(Instant.ofEpochMilli(stamp))
             is RadarImage.Cells.Seen -> RadarLook.Seen(
                 RadarSight(Instant.ofEpochMilli(stamp), cells.here, cells.near),
-                if (withArea) area(image, url, bytes, rows, row, column, lat, lon, Instant.ofEpochMilli(stamp), rainExpected) else null
+                if (withArea) area(image, url, bytes, rows, row, column, lat, lon, Instant.ofEpochMilli(stamp), reach) else null
             )
         }
     }
 
-    /** The whole image when it is worth its bytes: the rows above and below the ones already in hand. */
+    /**
+     * The image in hand, [reach] kilometres wide, or the whole one when it is worth its bytes: the rows above and below the ones already
+     * here. When those do not arrive it is the one in hand, which is true as far as it goes.
+     */
     private suspend fun area(
         image: RadarImage, url: String, near: ByteArray, nearRows: IntRange, row: Int, column: Int, lat: Double, lon: Double,
-        at: Instant, rainExpected: Boolean
+        at: Instant, reach: Int
     ): RadarArea? {
-        val rains = image.area(near, row, column, NEAR_REACH, lat, lon, at)?.hasRain() == true
-        if (!rains && !rainExpected) return null
-        val all = image.bytesAround(row, AREA_REACH) ?: return null
-        val above = if (all.first < nearRows.first) bytes(url, "${all.first}-${nearRows.first - 1}") ?: return null else ByteArray(0)
-        val below = if (all.last > nearRows.last) bytes(url, "${nearRows.last + 1}-${all.last}") ?: return null else ByteArray(0)
-        return image.area(above + near + below, row, column, AREA_REACH, lat, lon, at)
+        val inHand = image.area(near, row, column, reach, lat, lon, at) ?: return null
+        if (reach == AREA_REACH || !inHand.hasRain()) return inHand
+        val wide = quietly {
+            val all = image.bytesAround(row, AREA_REACH) ?: return@quietly null
+            val above = if (all.first < nearRows.first) bytes(url, "${all.first}-${nearRows.first - 1}") ?: return@quietly null else ByteArray(0)
+            val below = if (all.last > nearRows.last) bytes(url, "${nearRows.last + 1}-${all.last}") ?: return@quietly null else ByteArray(0)
+            image.area(above + near + below, row, column, AREA_REACH, lat, lon, at)
+        }
+        return wide ?: inHand
     }
 
     private suspend fun lastImage(): Long? = text(api("findLastProductByType?type=$PRODUCT").build())?.let {

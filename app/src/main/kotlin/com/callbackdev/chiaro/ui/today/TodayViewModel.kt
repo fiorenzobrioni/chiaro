@@ -105,8 +105,8 @@ class TodayViewModel(
     private val awareness: com.callbackdev.chiaro.data.warnings.AwarenessReader? = null,
     /** The National Weather Service's alerts as last read, by place (27 dic 2026). */
     private val usReadings: kotlinx.coroutines.flow.Flow<Map<String, UsAlertReading>>? = null,
-    /** The radar's last image at a place, where there is one (27 dic 2026); it keeps its own pace. */
-    private val radarAt: (suspend (city: City, now: java.time.Instant, rainExpected: Boolean) -> RadarLook?)? = null,
+    /** The radar's last image at a place, where there is one (27 dic 2026), whole or as near as it needs to be; it keeps its own pace, but for a reader who insists. */
+    private val radarAt: (suspend (city: City, now: java.time.Instant, whole: Boolean, insist: Boolean) -> RadarLook?)? = null,
     /** The last look anybody had at a place, with nothing asked: what the cards on the home screen read. */
     private val radarLast: (suspend (city: City) -> RadarLook?)? = null,
     /** The hour before that image, for the radar's page and only when the reader asks for it. */
@@ -132,6 +132,29 @@ class TodayViewModel(
     /** The images of [hour] still to come at [city], asked for as long as somebody collects them. Under battery saver too: a tap is an ask. */
     fun radarHour(city: City, hour: RadarHour): kotlinx.coroutines.flow.Flow<RadarHour> =
         radarHourOf?.invoke(city, hour) ?: kotlinx.coroutines.flow.flowOf(hour.settle())
+
+    /**
+     * The last look at the radar of each place, for as long as this object lives (28 dic 2026). A page's flow stops five seconds after the
+     * reader leaves it, and it started again with none: for the time of an answer the top went from the radar's rain back to the forecast's
+     * clear sky, the card left the page and came back, and the radar's own page closed with the hour it had downloaded.
+     */
+    private val radarLooks = java.util.concurrent.ConcurrentHashMap<String, RadarLook>()
+
+    /** The place whose radar page is open: it is then asked for whole, whatever the weather. */
+    private val radarPage = MutableStateFlow<String?>(null)
+
+    /** Counts the readers' own asks from that page («Riprova»), so that each is one. */
+    private val radarAgain = MutableSharedFlow<String>(extraBufferCapacity = 4)
+
+    /** The radar's page of [city] was opened or closed. */
+    fun radarPageOpen(city: City, open: Boolean) {
+        if (open) radarPage.value = city.cacheKey else radarPage.compareAndSet(city.cacheKey, null)
+    }
+
+    /** The reader asked for the image again, on the radar's page. */
+    fun radarRetry(city: City) {
+        radarAgain.tryEmit(city.cacheKey)
+    }
 
     private val pageStates = mutableMapOf<String, StateFlow<TodayUiState>>()
 
@@ -353,7 +376,13 @@ class TodayViewModel(
             var placeAwareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null
             var region: String? = null
             var usReading: UsAlertReading? = null
-            var radar: RadarLook? = null
+            // The look of before, while it is young enough to be judged, or the one the cards read: the page opens on the
+            // radar's word and not on the forecast's until the radar answers.
+            var radar: RadarLook? = if (!RadarNow.covers(city)) null else RadarNow.newest(
+                clock.instant(), radarLooks[city.cacheKey], runCatching { radarLast?.invoke(city) }.getOrNull()
+            )
+            // A reader is waiting for the radar, on its own page.
+            var radarAsking = false
             // Whether the page as last built has rain now or in the next two hours: its reader is asking where it is.
             var speaksOfRain = false
             var regionResolved = false
@@ -399,6 +428,7 @@ class TodayViewModel(
                         if (built is TodayUiState.Content) {
                             speaksOfRain = built.speaksOfRain
                             built.copy(
+                                radarAsking = radarAsking,
                                 elsewhereKm = elsewhereKm, usCheckedAt = usReading?.checkedAt, usUnread = usReading?.unread == true
                             )
                         } else built
@@ -499,18 +529,30 @@ class TodayViewModel(
             // battery saver. It is asked at every tick and answers from memory until its pace is up.
             // On its own, and one at a time: a slow answer must not hold the minute tick.
             var looking: Job? = null
-            fun refreshRadar(userAsked: Boolean) {
+            fun refreshRadar(userAsked: Boolean, insist: Boolean = false) {
                 val ask = radarAt ?: return
-                if (!RadarNow.covers(city) || looking?.isActive == true) return
+                if (!RadarNow.covers(city)) return
+                // One at a time, and a reader's tap waits its turn: the look under way may be of the near rows alone.
+                val before = looking?.takeIf { it.isActive }
+                if (before != null && !insist) return
                 val saving = !userAsked && powerSave.isOn()
                 looking = launch {
+                    if (insist) push { radarAsking = true }
+                    before?.join()
                     // Under battery saver nothing is asked, and an image still good is read: the page's own or the job's,
                     // which is the one the cards say. Without one the page says why.
                     val seen = if (saving) {
                         val last = runCatching { radarLast?.invoke(city) }.getOrNull()
                         RadarNow.newest(clock.instant(), radar, last) ?: RadarLook.Paused
-                    } else runCatching { ask(city, clock.instant(), speaksOfRain) }.getOrDefault(RadarLook.NoAnswer)
-                    if (seen != radar) push { radar = seen }
+                    } else {
+                        val whole = speaksOfRain || radarPage.value == city.cacheKey
+                        runCatching { ask(city, clock.instant(), whole, insist) }.getOrDefault(RadarLook.NoAnswer)
+                    }
+                    if (seen != null) radarLooks[city.cacheKey] = seen
+                    if (seen != radar || insist) push {
+                        radar = seen
+                        radarAsking = false
+                    }
                 }
             }
 
@@ -579,6 +621,10 @@ class TodayViewModel(
             }
             launch { fetch(userAsked = false) }
             refreshRadar(userAsked = false)
+            // The radar's own page, opened (or found open on the way back to the app) and asked again by hand. A tap is an ask:
+            // battery saver does not postpone it.
+            launch { radarPage.collect { if (it == city.cacheKey) refreshRadar(userAsked = true, insist = true) } }
+            launch { radarAgain.collect { if (it == city.cacheKey) refreshRadar(userAsked = true, insist = true) } }
             // When the page last asked for the official documents: the tick asks again every
             // ten minutes while the page stays open (20.6), because MeteoAlarm's terms ask
             // for the levels on screen to be at most that far behind the site. The steps'
@@ -660,7 +706,7 @@ class TodayViewModel(
                     fetchWarnings = { force -> WarningRefresh.run(app, force) },
                     awareness = ServiceLocator.awarenessReader(app),
                     usReadings = ServiceLocator.usAlertStore(app).readings,
-                    radarAt = { city, now, rainExpected -> RadarRefresh.look(app, city, now, rainExpected) },
+                    radarAt = { city, now, whole, insist -> RadarRefresh.look(app, city, now, whole, insist) },
                     radarLast = { city -> ServiceLocator.radarSource(app).last(city) },
                     radarHourOf = { city, hour -> ServiceLocator.radarSource(app).hour(city, hour) },
                     powerSave = PowerSaveState.of(app),

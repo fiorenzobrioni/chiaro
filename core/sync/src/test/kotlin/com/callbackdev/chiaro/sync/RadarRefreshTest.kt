@@ -171,11 +171,33 @@ class RadarRefreshTest {
     @Test
     fun `the whole image is asked for when it has something to show`() {
         rain = 0f
-        fun look(at: Instant, expected: Boolean) = runBlocking { RadarRefresh.look(context, wet, at, expected) } as RadarLook.Seen
-        assertNull(look(now, expected = false).area)
+        fun look(at: Instant, whole: Boolean) = runBlocking { RadarRefresh.look(context, wet, at, whole) } as RadarLook.Seen
+        // The near rows are an answer of their own (28 dic 2026), and say how far they go.
+        assertEquals(51, look(now, whole = false).area!!.size)
         assertEquals(5, asked)
-        assertEquals(151, look(now.plus(Duration.ofMinutes(5)), expected = true).area!!.size)
-        assertEquals(11, asked)
+        // Whole from the start it is one piece, and inside the pace it is asked for only where the one in hand is narrower.
+        assertEquals(151, look(now.plus(Duration.ofMinutes(1)), whole = true).area!!.size)
+        assertEquals(9, asked)
+        assertEquals(151, look(now.plus(Duration.ofMinutes(2)), whole = true).area!!.size)
+        assertEquals(151, look(now.plus(Duration.ofMinutes(2)), whole = false).area!!.size)
+        assertEquals(9, asked)
+    }
+
+    /** A tap on «Riprova»: what failed is asked for again at once, and what did not is not. */
+    @Test
+    fun `a reader who insists does not wait for the pace of an ask that failed`() {
+        fun look(minutes: Long, insist: Boolean) =
+            runBlocking { RadarRefresh.look(context, wet, now.plus(Duration.ofMinutes(minutes)), whole = true, insist = insist) }
+        answers = false
+        assertEquals(RadarLook.NoAnswer, look(0, insist = false))
+        answers = true
+        val failed = asked
+        assertEquals(RadarLook.NoAnswer, look(1, insist = false))
+        assertEquals(failed, asked)
+        assertTrue(look(1, insist = true) is RadarLook.Seen)
+        val done = asked
+        look(2, insist = true)
+        assertEquals(done, asked)
     }
 
     private fun waitFor(paints: Int) {

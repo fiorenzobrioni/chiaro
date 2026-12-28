@@ -89,7 +89,11 @@ import kotlinx.coroutines.launch
 @Stable
 internal class RadarMotion(view: RadarView) : RetainObserver {
 
-    /** What the page speaks of: the last image, or the one the hour in hand ends on. */
+    /** The last image there is: what the sentence speaks of, and what an image's age is counted from. */
+    var latest by mutableStateOf(view)
+        private set
+
+    /** The image the page stands on: the last, or the one the hour in hand ends on, which may be five minutes behind it. */
     var view by mutableStateOf(view)
         private set
 
@@ -131,6 +135,7 @@ internal class RadarMotion(view: RadarView) : RetainObserver {
     fun forget() {
         asking?.cancel()
         hour = null
+        view = latest
         index = LAST
         playing = false
     }
@@ -165,34 +170,40 @@ internal class RadarMotion(view: RadarView) : RetainObserver {
             }
             if (started) delay(if (index == hour.from(0)) FIRST_MS else IMAGE_MS)
             hour.areaAt(next)?.let { drawn(it) }
-            // The hour moved on by a step meanwhile ([follow]): what was the next image has another place in it.
-            if (this.hour !== hour) continue
+            // Stopped meanwhile, by the button or by a finger on another image, which this one must not take the page from
+            // (28 dic 2026: the composition hears of it a frame later); or the hour moved on by a step ([follow]), and
+            // what was the next image has another place in it.
+            if (!playing || this.hour !== hour) continue
             started = true
             index = next
         }
     }
 
     /**
-     * A new image has come while the page was open. With no hour asked for, the page goes to it. An hour is of one image every ten
-     * minutes and the radar of one every five: the one in between is let go by, and at the next the hour moves on by a step with
-     * nothing to download, under the image the reader is looking at. Past that, or at another place, it is still again.
+     * A new image has come while the page was open, or a wider one of the same moment. With no hour asked for, the page goes to it. An hour
+     * is of one image every ten minutes and the radar of one every five: the one in between is let go by, the page saying how far
+     * behind it stands, and at a step the hour moves on with nothing to download, under the image the reader is looking at. A step
+     * lost on the way does not throw it away ([RadarHour.next]); half an hour with no step does, and so does another place.
      */
     fun follow(fresh: RadarView) {
-        if (fresh == view) return
+        if (fresh == latest) return
+        val same = fresh.area.isOfPlace(latest.area)
+        // An older image, or a narrower one of the same moment, has nothing to add to the one in hand.
+        if (same && (fresh.area.at < latest.area.at || fresh.area.at == latest.area.at && fresh.area.size < latest.area.size)) return
+        latest = fresh
         val held = hour?.takeUnless { failed }
-        if (held != null && fresh.area.isAround(held.last)) {
-            val newer = Duration.between(held.last.at, fresh.area.at)
-            if (!newer.isNegative && newer < RadarHour.STEP) return
-            val next = held.takeIf { it.moves }?.next(fresh.area)
+        if (same && held != null && fresh.area.size <= held.last.size) {
+            val next = held.next(fresh.area)
             if (next != null) {
+                val steps = (Duration.between(held.last.at, fresh.area.at).toMinutes() / RadarHour.STEP.toMinutes()).toInt()
                 hour = next
                 view = fresh
-                if (index != LAST) index = next.nearest(maxOf(0, index - 1))
+                if (index != LAST) index = next.nearest(maxOf(0, index - steps))
                 return
             }
+            if (Duration.between(held.last.at, fresh.area.at) < HELD) return
         }
         forget()
-        view = fresh
     }
 
     override fun onRetained() = Unit
@@ -203,6 +214,9 @@ internal class RadarMotion(view: RadarView) : RetainObserver {
 
     companion object {
         const val LAST = RadarHour.COUNT - 1
+
+        /** Past this without a step to go on with, an hour is of another moment than the page's sentence. */
+        val HELD: Duration = Duration.ofMinutes(30)
 
         const val IMAGE_MS = 500L
         const val FIRST_MS = 1_000L
@@ -233,10 +247,10 @@ internal fun RadarHourControls(motion: RadarMotion, timeOf: (Instant) -> String,
     }
 }
 
-/** «16:20» over «30 minuti prima»: the image's own hour, and how far back it is from the last. */
+/** «16:20» over «30 minuti prima»: the image's own hour, and how far back it is from the last there is, which an hour kept open may not have. */
 @Composable
 private fun ImageHour(motion: RadarMotion, timeOf: (Instant) -> String, modifier: Modifier = Modifier) {
-    val before = Duration.between(motion.area.at, motion.view.area.at).toMinutes().toInt()
+    val before = Duration.between(motion.area.at, motion.latest.area.at).toMinutes().toInt()
     Column(modifier) {
         Text(timeOf(motion.area.at), style = MaterialTheme.typography.titleLarge.tabular())
         val told = motion.loading || motion.failed

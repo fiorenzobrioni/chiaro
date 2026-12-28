@@ -39,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -89,8 +90,8 @@ import com.callbackdev.chiaro.ui.sky.LookTarget
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.theme.SkyPalette
 import com.callbackdev.chiaro.ui.theme.reducedMotion
-import com.callbackdev.chiaro.domain.RadarAbsence
 import com.callbackdev.chiaro.domain.RadarHour
+import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.ui.warnings.AwarenessBanner
 import com.callbackdev.chiaro.ui.warnings.AwarenessSheet
@@ -158,7 +159,9 @@ fun TodayRoute(
                 onOpenSettings = onOpenSettings,
                 onOpenGuide = openGuideFromCard,
                 onDismissGuideCard = todayViewModel::dismissGuideCard,
-                radarHour = todayViewModel::radarHour
+                radar = remember(todayViewModel) {
+                    RadarAsks(todayViewModel::radarHour, todayViewModel::radarPageOpen, todayViewModel::radarRetry)
+                }
             )
         }
     }
@@ -167,8 +170,15 @@ fun TodayRoute(
     }
 }
 
-/** A page with nobody to ask: the hour's earlier images do not arrive, and the radar's page says so. */
-private val NoRadarHour: (City, RadarHour) -> Flow<RadarHour> = { _, hour -> flowOf(hour.settle()) }
+/**
+ * What the radar's page asks for: the images of the hour before, to be looked at whole while it is open, and to be asked again. By itself, a
+ * page with nobody to ask: the hour's earlier images do not arrive, and the page says so.
+ */
+internal class RadarAsks(
+    val hour: (City, RadarHour) -> Flow<RadarHour> = { _, hour -> flowOf(hour.settle()) },
+    val onPage: (city: City, open: Boolean) -> Unit = { _, _ -> },
+    val onRetry: (City) -> Unit = {}
+)
 
 /**
  * The pager between places (VISION §5.1): one page per saved place, plus the device
@@ -196,7 +206,7 @@ internal fun PagedToday(
     onOpenSettings: () -> Unit,
     onOpenGuide: () -> Unit,
     onDismissGuideCard: () -> Unit,
-    radarHour: (City, RadarHour) -> Flow<RadarHour> = NoRadarHour
+    radar: RadarAsks = RadarAsks()
 ) {
     val pages by rememberUpdatedState(model.pages)
     val activeIndex by rememberUpdatedState(model.activeIndex)
@@ -302,7 +312,7 @@ internal fun PagedToday(
                     onDismissGuideCard = onDismissGuideCard,
                     isCurrent = index == pagerState.currentPage,
                     onCanvasBehindBar = { canvasBehindBar = it },
-                    radarHour = radarHour
+                    radar = radar
                 )
             }
             }
@@ -411,14 +421,14 @@ internal fun TodayPage(
     onDismissGuideCard: () -> Unit,
     isCurrent: Boolean,
     onCanvasBehindBar: (Boolean) -> Unit,
-    radarHour: (City, RadarHour) -> Flow<RadarHour> = NoRadarHour
+    radar: RadarAsks = RadarAsks()
 ) {
     when (state) {
         is TodayUiState.Content ->
             ContentState(
                 state, title, isGps, dots, units, locating, guideCardVisible,
                 onRefresh, onOpenPlaces, onOpenSettings, onOpenGuide,
-                onDismissGuideCard, isCurrent, onCanvasBehindBar, radarHour
+                onDismissGuideCard, isCurrent, onCanvasBehindBar, radar
             )
         else -> Column(modifier = Modifier.fillMaxSize().padding(start = LocalRailInset.current)) {
             PlaceHeader(
@@ -487,7 +497,7 @@ internal fun ContentState(
     onDismissGuideCard: () -> Unit,
     isCurrent: Boolean,
     onCanvasBehindBar: (Boolean) -> Unit,
-    radarHour: (City, RadarHour) -> Flow<RadarHour> = NoRadarHour
+    radar: RadarAsks = RadarAsks()
 ) {
     val locale = currentLocale()
     val is24h = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
@@ -675,18 +685,25 @@ internal fun ContentState(
         )
     }
 
-    // The radar's page (27 dic 2026), hoisted like the quarters', and closed for good when its rain has gone.
+    // The radar's page (27 dic 2026), hoisted like the quarters'. Only the reader closes it (28 dic 2026): it closed itself when the
+    // rain left the twenty-five kilometres, under the finger that was moving through the hour.
     var radarOpen by rememberSaveable { mutableStateOf(false) }
     val radarView = content.radarView
-    LaunchedEffect(radarView == null) { if (radarView == null) radarOpen = false }
-    if (radarOpen && radarView != null) {
+    if (radarOpen && RadarNow.covers(content.city)) key(content.city.cacheKey) {
+        DisposableEffect(Unit) {
+            radar.onPage(content.city, true)
+            onDispose { radar.onPage(content.city, false) }
+        }
         RadarSheet(
-            view = radarView,
+            here = content.radarHere,
+            asking = content.radarAsking,
+            cold = radarCold(content.report.current.tempC),
+            onRetry = { radar.onRetry(content.city) },
             title = stringResource(radarTitleRes(content.report.current.tempC)),
             heroCode = content.report.current.condition.wmoCode,
             zone = content.zone,
             timeFmt = timeFmt,
-            hourOf = { hour -> radarHour(content.city, hour) },
+            hourOf = { hour -> radar.hour(content.city, hour) },
             onDismiss = { radarOpen = false }
         )
     }
@@ -818,7 +835,7 @@ internal fun ContentState(
             modifier = Modifier.fillMaxSize().onSizeChanged { pageWidth = it.width },
             contentPadding = PaddingValues(bottom = LocalPageFoot.current)
         ) {
-            item {
+            item(key = "hero") {
                 CanvasHeader(
                     content, skyGradient, units, timeFmt, locale, headerHeight, figure,
                     columns = columns,
@@ -827,10 +844,10 @@ internal fun ContentState(
             }
 
             if (content.error != null) {
-                item { Box(paper.padding(top = ItemGap)) { ErrorBanner(content.error, onRefresh) } }
+                item(key = "error") { Box(paper.padding(top = ItemGap)) { ErrorBanner(content.error, onRefresh) } }
             }
             if (content.isStale) {
-                item {
+                item(key = "freshness") {
                     Box(paper) {
                         FreshnessChip(
                             age = freshnessAge(content.lastSync),
@@ -844,7 +861,7 @@ internal fun ContentState(
             // said with the age, which it qualifies, because the pin by the name reads
             // «you are here» and the numbers must not be taken for the new place's.
             content.elsewhereKm?.let { km ->
-                item {
+                item(key = "elsewhere") {
                     Box(paper) {
                         ElsewhereNote(
                             km = km,
@@ -859,7 +876,7 @@ internal fun ContentState(
             // content rather than annotating the sky. Never drawn for a green day —
             // `warnings` is null there — and never drawn as an error.
             content.warnings?.let { warning ->
-                item {
+                item(key = "warning") {
                     Box(paper) {
                         WarningBanner(
                             warnings = warning,
@@ -876,7 +893,7 @@ internal fun ContentState(
             }
             // The National Weather Service's alerts, in the same place: a place has one of the two.
             if (content.drawsUsAlerts) {
-                item {
+                item(key = "us-alert") {
                     Box(paper) {
                         UsAlertBanner(
                             alerts = content.usAlerts,
@@ -892,7 +909,7 @@ internal fun ContentState(
             // The Aeronautica Militare's awareness for the region (Fase 20, DESIGN §8.13b):
             // under the Protezione Civile's banner, which is the official voice and leads.
             content.awareness?.let { awareness ->
-                item {
+                item(key = "awareness") {
                     Box(paper) {
                         AwarenessBanner(
                             awareness = awareness,
@@ -909,7 +926,7 @@ internal fun ContentState(
             // and null both draw nothing - a card that flashed while the store was
             // still answering would be shown to everyone and dismissed by nobody.
             if (guideCardVisible == true) {
-                item {
+                item(key = "guide") {
                     Box(paper.padding(top = ItemGap)) {
                         GuideCard(onOpen = onOpenGuide, onDismiss = onDismissGuideCard)
                     }
@@ -919,7 +936,7 @@ internal fun ContentState(
             if (columns.twoPanes) {
                 // The panes are one item: two columns of a lazy list cannot scroll as one
                 // page, and a wide page holds both of them in a screen or two anyway.
-                item {
+                item(key = "panes") {
                     Row(paper) {
                         Column(Modifier.weight(1f)) {
                             nextRainTitle()
@@ -946,32 +963,32 @@ internal fun ContentState(
                 // were the tallest thing on it and left the other a screen of empty paper;
                 // across, the grid takes three or four tiles a row at a phone's tile width,
                 // and the two panes above come out about as tall as each other.
-                item { Box(paper) { SectionTitle(stringResource(R.string.section_details)) } }
-                item { Box(paper) { Details(content, units, locale) } }
-                item { Box(paper) { DataFooter(content, timeFmt) } }
+                item(key = "details-title") { Box(paper) { SectionTitle(stringResource(R.string.section_details)) } }
+                item(key = "details") { Box(paper) { Details(content, units, locale, onOpenRadar = { radarOpen = true }) } }
+                item(key = "foot") { Box(paper) { DataFooter(content, timeFmt) } }
                 return@LazyColumn
             }
 
             if (nowcast != null) {
-                item { Box(paper) { nextRainTitle() } }
-                item { Box(paper) { nextRainCard() } }
+                item(key = "quarters-title") { Box(paper) { nextRainTitle() } }
+                item(key = "quarters") { Box(paper) { nextRainCard() } }
             }
             if (radarView != null) {
-                item { Box(paper) { radarTitle() } }
-                item { Box(paper) { radarCard() } }
+                item(key = "radar-title") { Box(paper) { radarTitle() } }
+                item(key = "radar") { Box(paper) { radarCard() } }
             }
-            item {
+            item(key = "hours-title") {
                 Box(paper) { SectionTitle(stringResource(R.string.section_next_hours), top = hoursTitleTop) }
             }
-            item { Box(paper) { NextHours(content, units, is24h, timeFmt, locale) } }
+            item(key = "hours") { Box(paper) { NextHours(content, units, is24h, timeFmt, locale) } }
 
             if (content.timeline.isNotEmpty()) {
-                item { Box(paper) { SectionTitle(stringResource(R.string.section_rest_of_day)) } }
-                item { Box(paper) { restOfDay() } }
+                item(key = "day-title") { Box(paper) { SectionTitle(stringResource(R.string.section_rest_of_day)) } }
+                item(key = "day") { Box(paper) { restOfDay() } }
             }
 
             if (content.week.isNotEmpty()) {
-                item { Box(paper) { weekTitle(SectionGap) } }
+                item(key = "week-title") { Box(paper) { weekTitle(SectionGap) } }
                 weekRows(
                     content = content,
                     units = units,
@@ -983,9 +1000,9 @@ internal fun ContentState(
                 )
             }
 
-            item { Box(paper) { SectionTitle(stringResource(R.string.section_details)) } }
-            item { Box(paper) { Details(content, units, locale) } }
-            item { Box(paper) { DataFooter(content, timeFmt) } }
+            item(key = "details-title") { Box(paper) { SectionTitle(stringResource(R.string.section_details)) } }
+            item(key = "details") { Box(paper) { Details(content, units, locale, onOpenRadar = { radarOpen = true }) } }
+            item(key = "foot") { Box(paper) { DataFooter(content, timeFmt) } }
         }
 
         // After the list so it stands over it, inside the pull box so the refresh
@@ -1060,17 +1077,10 @@ internal fun ContentState(
 @Composable
 internal fun DataFooter(content: TodayUiState.Content, timeFmt: DateTimeFormatter) {
     // The radar's line, where there is one (27 dic 2026): whose it is and of when, in the register of the line
-    // over it, or that it is missing and why. Its license is with the others, in Settings (the committente).
+    // over it. That it is missing, and why, is the radar's own row's, right over this foot (28 dic 2026). Its license is with the
+    // others, in Settings (the committente).
     val radar = content.report.current.radar?.let {
         stringResource(R.string.today_radar_source, LocalDateTime.ofInstant(it.at, content.zone).format(timeFmt))
-    } ?: content.radarAbsence?.let {
-        stringResource(
-            when (it) {
-                RadarAbsence.UNAVAILABLE -> R.string.today_radar_unavailable
-                RadarAbsence.BLIND -> R.string.today_radar_blind
-                RadarAbsence.PAUSED -> R.string.today_radar_paused
-            }
-        )
     }
     val locale = currentLocale()
     val updated = stringResource(

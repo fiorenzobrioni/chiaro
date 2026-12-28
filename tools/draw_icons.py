@@ -623,7 +623,7 @@ def snowflake():
 
 def marks():
     """The marks of the metrics, of the Sky and of the moon: the board's 37, the graded ones
-    it asked to derive, and the two it left to draw."""
+    it asked to derive, the two it left to draw, and the radar's."""
     out = {
         "wind": sign("M10 25H35a5.5 5.5 0 1 0-5.5-5.5M10 35H47a5.5 5.5 0 1 1-5.5 5.5M10 45H27a5 5 0 1 1-5 5", "wind"),
         "humidity": drop(),
@@ -642,6 +642,9 @@ def marks():
         "visibility": sign("M12 21H44M20 29.5H52M12 38H48M22 46.5H46"),
         "air": disc(19, 47, 6, "cloud", "cloud") + disc(30, 34, 8.5, "cloud", "cloud") + disc(45, 21, 10.5, "cloud", "cloud"),
         "pollen": alone(flower(), ALONE_SMALL),
+        # Not on the board (28 Dec 2026): the radar's dial, the gauge's own disc with a ring, the beam and a rain on it.
+        "radar": (disc(32, 32, 19, "cloud", "cloud") + [shape(circle(32, 32, 10), contour="cloud", width=2)]
+                  + sign("M32 32L44.5 21.5", "rain") + spot(32, 32, 2.8, "rain") + spot(23.5, 38, 3.6, "rain")),
     })
     for plant, draw in (("grass", grass), ("tree", tree), ("weed", sprig)):
         for level, word in enumerate(("low", "moderate", "high", "very-high"), start=1):

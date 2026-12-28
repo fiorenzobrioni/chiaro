@@ -8,6 +8,7 @@ import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.NowcastEngine
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarAround
+import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.WmoCode
@@ -157,5 +158,50 @@ class RadarViewTest {
     @Test
     fun `every band is a word too`() {
         assertEquals(3, NowcastEngine.Intensity.entries.map { context.getString(bandRes(it)) }.toSet().size)
+    }
+
+    /** 28 dic 2026, from the phone: «A 4 km», and the picture's own mark stood on it. */
+    @Test
+    fun `a near rain is shown from near, and only as far as the image goes`() {
+        assertEquals(25, RadarView.whatever(shower(3, 0)).bestKm)
+        assertEquals(75, RadarView.whatever(shower(20, 0)).bestKm)
+        assertEquals(75, RadarView.whatever(area { _, _ -> 0f }).bestKm)
+        assertEquals(25, RadarView.whatever(RadarArea(Instant.EPOCH, 51, FloatArray(51 * 51), 0.5, -0.5, -25.0, 25.0)).bestKm)
+    }
+
+    /** A speck under «no rain seen» would be the page contradicting itself; around the place it is the hero's rain, and stands. */
+    @Test
+    fun `a lone square is neither said nor drawn, but at the place`() {
+        val color = Color(0xFF111111)
+        fun drawn(area: RadarArea) = radarBitmap(area, List(3) { color }, color, Color.Red, detail = 3).toPixelMap()
+            .let { map -> (0 until map.width).any { x -> (0 until map.height).any { map[x, it] == color } } }
+        val far = area { e, n -> if (e == 5 && n == 5) 9f else 0f }
+        assertNull(RadarView.whatever(far).around.nearestKm)
+        assertFalse(drawn(far))
+        val here = area { e, n -> if (e == 1 && n == 1) 9f else 0f }
+        assertEquals(1, RadarView.whatever(here).around.nearestKm)
+        assertTrue(drawn(here))
+    }
+
+    /** The row under the details (28 dic 2026): what the radar sees, how far it looked, or why it says nothing. */
+    @Test
+    fun `the radar's row says what it sees, or why it does not`() {
+        val now = Instant.EPOCH.plusSeconds(600)
+        fun said(look: RadarLook?, hero: WmoCode = WmoCode.OVERCAST, cold: Boolean = false) =
+            RadarHere.of(look, now)?.let { radarRowLines(context, it, hero.code, cold) }
+        fun look(area: RadarArea?, near: Double = 0.0) = RadarLook.Seen(RadarSight(Instant.EPOCH, near, near), area)
+        assertNull(said(null))
+        assertEquals("A 4 km, verso est" to "Isolata, a tratti moderata", said(look(shower(4, -1))))
+        assertEquals("Piove qui" to "Isolata, a tratti moderata", said(look(shower(0, 0), 3.0), WmoCode.RAIN_SLIGHT))
+        assertEquals("Nessuna pioggia vista entro 75 km" to null, said(look(area { _, _ -> 0f })))
+        val near = RadarArea(Instant.EPOCH, 51, FloatArray(51 * 51), 0.5, -0.5, -25.0, 25.0)
+        assertEquals("Nessuna pioggia o neve vista entro 25 km" to null, said(look(near), cold = true))
+        // The cards' look has no image: it speaks of the place alone.
+        assertEquals("Nessuna pioggia vista qui" to null, said(look(null)))
+        assertEquals("Nevica qui" to null, said(look(null, 3.0), WmoCode.SNOW_SLIGHT))
+        assertEquals("Non risponde", said(RadarLook.NoAnswer)!!.first)
+        assertEquals("Non copre questo luogo", said(RadarLook.Blind(Instant.EPOCH))!!.first)
+        assertEquals("In pausa per il risparmio energetico", said(RadarLook.Paused)!!.first)
+        assertEquals("Non risponde", RadarHere.of(look(near), now.plusSeconds(3_600))!!.let { radarRowLines(context, it, 3, false).first })
     }
 }

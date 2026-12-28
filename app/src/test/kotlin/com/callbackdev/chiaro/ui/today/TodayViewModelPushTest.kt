@@ -159,7 +159,7 @@ class TodayViewModelPushTest {
     private fun viewModel(
         saving: Boolean = false,
         radarLast: (suspend (City) -> RadarLook?)? = null,
-        radarAt: (suspend (City, Instant, Boolean) -> RadarLook?)? = null
+        radarAt: (suspend (City, Instant, Boolean, Boolean) -> RadarLook?)? = null
     ): TodayViewModel {
         val clock = Clock.fixed(now, ZoneOffset.UTC)
         return TodayViewModel(
@@ -223,38 +223,89 @@ class TodayViewModelPushTest {
     fun `the radar's rain reaches the hero, and a radar that fails leaves the forecast`() = runBlocking {
         cityStore.add(milan)
         fun hero(vm: TodayViewModel) = vm.stateFor(PlacePage.Saved(milan)).filterIsInstance<TodayUiState.Content>()
-        val seen = hero(viewModel { _, at, _ -> delay(300); RadarLook.Seen(RadarSight(at.minusSeconds(600), 3.0, 3.0)) })
+        val seen = hero(viewModel { _, at, _, _ -> delay(300); RadarLook.Seen(RadarSight(at.minusSeconds(600), 3.0, 3.0)) })
         val wet = withTimeout(20_000) { seen.first { it.report.current.radar != null } }
         assertTrue(WmoCode.isPrecipitation(wet.report.current.condition.wmoCode))
-        val failing = hero(viewModel { _, _, _ -> throw IOException("off") })
-        val without = withTimeout(20_000) { failing.first { it.radarAbsence != null } }
-        assertEquals(RadarAbsence.UNAVAILABLE, without.radarAbsence)
+        val failing = hero(viewModel { _, _, _, _ -> throw IOException("off") })
+        val without = withTimeout(20_000) { failing.first { it.radarHere?.absence != null } }
+        assertEquals(RadarAbsence.UNAVAILABLE, without.radarHere?.absence)
         assertNull(without.report.current.radar)
-        val saving = hero(viewModel(saving = true) { _, _, _ -> error("never asked") })
-        assertEquals(RadarAbsence.PAUSED, withTimeout(20_000) { saving.first { it.radarAbsence != null } }.radarAbsence)
+        val saving = hero(viewModel(saving = true) { _, _, _, _ -> error("never asked") })
+        assertEquals(RadarAbsence.PAUSED, withTimeout(20_000) { saving.first { it.radarHere?.absence != null } }.radarHere?.absence)
     }
 
     /** 27 dic 2026: the cards read the job's last look, and Today under battery saver said it was not raining. */
     @Test
     fun `under battery saver the page reads the look the cards read, and asks nothing`() = runBlocking {
         cityStore.add(milan)
-        fun page(last: RadarLook?) = viewModel(saving = true, radarLast = { last }) { _, _, _ -> error("never asked") }
+        fun page(last: RadarLook?) = viewModel(saving = true, radarLast = { last }) { _, _, _, _ -> error("never asked") }
             .stateFor(PlacePage.Saved(milan)).filterIsInstance<TodayUiState.Content>()
         val wet = withTimeout(20_000) {
-            page(RadarLook.Seen(RadarSight(now.minusSeconds(600), 3.0, 3.0))).first { it.report.current.radar != null || it.radarAbsence != null }
+            page(RadarLook.Seen(RadarSight(now.minusSeconds(600), 3.0, 3.0))).first { it.report.current.radar != null || it.radarHere?.absence != null }
         }
         assertTrue(WmoCode.isPrecipitation(wet.report.current.condition.wmoCode))
-        assertNull(wet.radarAbsence)
+        assertNull(wet.radarHere?.absence)
         // One too old says nothing on a card either: the page says why it has no newer one.
         val old = withTimeout(20_000) {
-            page(RadarLook.Seen(RadarSight(now.minusSeconds(1_600), 3.0, 3.0))).first { it.radarAbsence != null }
+            page(RadarLook.Seen(RadarSight(now.minusSeconds(1_600), 3.0, 3.0))).first { it.radarHere?.absence != null }
         }
-        assertEquals(RadarAbsence.PAUSED, old.radarAbsence)
+        assertEquals(RadarAbsence.PAUSED, old.radarHere?.absence)
         assertNull(old.report.current.radar)
     }
 
     private companion object {
         /** Two returns in eight lost the row before the fix: sixteen leave little to chance. */
         const val ROUNDS = 16
+    }
+
+    private val around = com.callbackdev.chiaro.domain.RadarArea(
+        now.minusSeconds(600), 151, FloatArray(151 * 151) { 3f }, 0.5, -0.5, -75.0, 75.0
+    )
+
+    /** 28 dic 2026: past five seconds the flow starts again, and the page went back to the forecast's sky until the radar had answered. */
+    @Test
+    fun `coming back to Today finds the radar's rain where it was`() = runBlocking {
+        cityStore.add(milan)
+        var looks = 0
+        val page = viewModel { _, _, _, _ ->
+            if (looks++ > 0) delay(700)
+            RadarLook.Seen(RadarSight(now.minusSeconds(600), 3.0, 3.0), around)
+        }.stateFor(PlacePage.Saved(milan))
+        withTimeout(20_000) { page.filterIsInstance<TodayUiState.Content>().first { it.radarView != null } }
+        delay(6_000)
+        val seen = java.util.concurrent.CopyOnWriteArrayList<TodayUiState.Content>()
+        val watching = launch(Dispatchers.Default) { page.filterIsInstance<TodayUiState.Content>().collect { seen += it } }
+        delay(2_000)
+        watching.cancel()
+        assertEquals(2, looks)
+        assertTrue(seen.isNotEmpty())
+        assertTrue(seen.all { it.radarView != null && WmoCode.isPrecipitation(it.report.current.condition.wmoCode) })
+    }
+
+    /** The radar's own page wants the whole image, whatever the weather, and says when it is waiting for it. */
+    @Test
+    fun `the radar's page opened asks for the whole image, and again when the reader does`() = runBlocking {
+        cityStore.add(milan)
+        val asks = java.util.concurrent.CopyOnWriteArrayList<Pair<Boolean, Boolean>>()
+        val model = viewModel(saving = true) { _, _, whole, insist ->
+            asks += whole to insist
+            delay(200)
+            if (asks.size == 1) RadarLook.NoAnswer else RadarLook.Seen(RadarSight(now.minusSeconds(600), 3.0, 3.0), around)
+        }
+        val page = model.stateFor(PlacePage.Saved(milan))
+        val watching = launch(Dispatchers.Default) { page.collect {} }
+        val content = page.filterIsInstance<TodayUiState.Content>()
+        // Battery saver: nothing is asked until the reader does.
+        assertEquals(RadarAbsence.PAUSED, withTimeout(20_000) { content.first { it.radarHere != null } }.radarHere!!.absence)
+        assertTrue(asks.isEmpty())
+        model.radarPageOpen(milan, true)
+        withTimeout(20_000) { content.first { it.radarAsking } }
+        assertEquals(RadarAbsence.UNAVAILABLE, withTimeout(20_000) { content.first { !it.radarAsking } }.radarHere!!.absence)
+        model.radarRetry(milan)
+        val here = withTimeout(20_000) { content.first { !it.radarAsking && it.radarHere?.view != null } }.radarHere!!
+        assertNull(here.absence)
+        assertTrue(here.wet)
+        assertEquals(listOf(true to true, true to true), asks.toList())
+        watching.cancel()
     }
 }

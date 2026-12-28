@@ -2748,17 +2748,28 @@ and what it is are the guide's.
   20-30 11%, at 30-50 5%. The card would stand 18% of the time at 20 km, 24% at 30, 34% at 50.
 - **Its place**: under the next two hours and above the hours. The quarters answer *when*, which is the first question of who sees rain, the image
   *where*, which is the second; with no quarters it is the paper's first section. The title's hint carries the image's hour, as the quarters' says «Ogni 15 minuti».
-- **The card** (`CardCorner`, `surfaceContainer`): the image small on the left, 128dp to the edges, still and without words; beside it what it says, the
+- **And a place that is always there** (28 dic 2026, the committente; `RadarRow`): **the last row of the details**, in every Italian place and in every weather. The section above comes and goes with the
+  rain, and its absence said nothing: dry, or no radar? The row says which, in one line under the eyebrow «Radar della pioggia» (the family's `radar`, 24dp): the card's own two lines where there is rain,
+  «Nessuna pioggia vista entro 25 km» where there is none («vista»: the finest does not show; and as far as it was read, never further), «Nessuna pioggia vista qui» where only the cards' look is in hand,
+  «Non risponde · Tocca per riprovare», «Non copre questo luogo», «In pausa per il risparmio energetico · Tocca per guardarlo adesso». A tap opens the same page. It is a segment of the grid, on its ground, at its
+  2dp and closing its corners, **as wide as the grid and with the chevron of what opens**: not a tile, because a tile is a number with what to do about it and opens nothing, and not a line of text on the
+  paper, which is the foot's register and does not look like something to touch. The 75 km are asked for only on a page that speaks of rain or with the radar's page open: a dry day costs what it cost.
+- **The card** (`CardCorner`, `surfaceContainer`): the image small on the left, 128dp to the edges, still, **at the distance its page opens on** (28 dic 2026: always at 75 km, a rain four away was under the place's own mark), with
+  one ring that says the scale, 10 or 25 km; at its end the chevron of the warnings' cards; beside the image what it says, the
   distance and the side («A 6 km, verso sud-est», «Piove qui» under a hero that says so where the radar sees it too: over a storm that is the forecast's alone it says the nearest rain) over how much and how hard («Sparsa, a tratti forte»): a shower or a front.
   Never «in arrivo»: rain nearby came within the hour one time in two at best (`PLANNING.md`).
 - **The page** (a sheet, like the quarters'): the image as wide as the page, 480dp at the most, **two distances, 25 and 75 km**, as chips. Two and not a pinch: a square is a
   kilometre, 7dp at 25 km, and closer there is nothing more to see; 75 km is about an hour of a moving rain. Both are one picture, so the change is a zoom on the place and never a
-  wait. It opens on 25 where the rain is within 12 km, else on 75.
+  wait. It opens on 25 where the rain is within 12 km, else on 75. Where only the near rows are in hand «Entro 75 km» is off until the others come: what was not read is never drawn dry.
+- **It opens whole, and only the reader closes it** (28 dic 2026): at half height the image was cut and the way to the last hour was under the screen's foot. When the rain goes the page says «Nessuna pioggia vista entro 75 km», and when the
+  radar falls silent «Il radar non risponde» over the last image, which keeps its hour. With no image yet, its room holds «Arriva l'immagine…» or why there is none, with «Riprova»: a plain ground, with no borders on it, that nobody
+  takes for a dry map.
 - **The drawing**: the app's own, no map service. The rain in the three bands of the quarters' chart, **one hue**, at the 45, 75 and 100% stops of the rain ramp: areas that touch
   part by 1.4:1 at the least, and a rim at 90% clears 3:1 on `surfaceContainerHigh` (`PaletteContrastTest`). Between the squares' centres the rain is interpolated, so
   a shower has a shape. Under 0.5 mm/h nothing is drawn, the hero's own bar; a square the radar does not see is `outlineVariant`, named in the legend, never dry ground.
   Over it the borders of the regions and the coast in `outline`, two rings with their kilometres, the largest towns that fit (nine at most, a halo of the ground
-  around each name), and the place: the ribbon's own mark, a disc in a dark ring, with no hue, which is the rain's.
+  around each name), and the place: a dark ring of 6dp (4.5 on the card) with 1.25dp of the ground around it, and no hue, which is the rain's. Open in the middle since 28 dic 2026: it was the ribbon's pale disc, whose halo hid 8 km of
+  rain on the card, the nearest. A lone wet square is not drawn, as it was already not said (`RadarArea.isRain`), but within the five kilometres of the hero's rule. While a new image is drawn the one before it stays.
 - **The last hour in motion** (27 dic 2026, the committente; `RadarHour`, `RadarMotion`). It answers *which way*, which a still image leaves to a guess. Under the image,
   always there: the hour of the image on it (`titleLarge`, tabular) over how far back it is («Ultima immagine», «30 minuti prima»), a tonal button, and a **track with seven ticks**, 48dp tall and as
   wide as the image, a tick every ten minutes. The track stands from the start with its ticks faint, so that asking for the hour moves nothing on the page: a sheet that grew by a
@@ -2771,7 +2782,8 @@ and what it is are the guide's.
   - **What is missing is seen**: an empty ring in `outline`, passed over by the lap and by the finger. With fewer than four images of seven nothing plays and the line says «Immagini non arrivate».
   - **By hand**: a drag or a tap goes to the nearest image there is, with a tick under the finger (`SegmentTick`); the arrow keys and TalkBack's steps go to the next one, and TalkBack hears the image's hour and whether something falls on
     the place, or that the radar does not see it. With the system's animations off the hour is downloaded and does not play: the track is the way through it.
-  - **Turned or unfolded**, the page keeps the images and where it stands (`retain`). Left open, the image five minutes on is let go by and at ten the hour moves by a step, under the same image.
+  - **Turned or unfolded**, the page keeps the images and where it stands (`retain`). Left open, the image five minutes on is let go by and at ten the hour moves by a step, under the same image; a step lost on the way is a hole,
+    and half an hour without one puts the page back on the last image. The sentence is always the last image's there is, and every hour is counted from that one: «5 minuti prima» where the hour in hand stands behind it (28 dic 2026).
   - **The picture**: four pixels a kilometre in motion, 1.5 MB each, and the page's eight on the last image and wherever the reader stops.
 - **In cold air** (3 °C and under) the title is «Pioggia o neve nei dintorni»: the radar measures the water, not what it is.
 - **The way to their map**, last on the page under the credit, a text button as on the warnings' sheets: «Apri la mappa della Protezione Civile». The label says
@@ -4638,8 +4650,8 @@ where «Niente ombrello oggi» would contradict the hero. The page's foot names 
 (the committente, 27 dic 2026, from the phone: a second paragraph with the license in it stood badly, and «Pioggia di adesso: …» read as rain falling):
 «Aggiornato alle 14:32 / Dati Open-Meteo, nuvole da più modelli / Radar della Protezione Civile, dati delle 14:35» («dati» and never «immagine» here: on a dry day the page has no image, and
 a reader looked for one; the word is the radar page's, §8.3d). Where the radar
-should have spoken and did not, the same line says so: «… non disponibile» (no answer, or an image over 25 minutes old), «…, luogo non
-coperto», «Radar in pausa per il risparmio energetico» (only with no look under 25 minutes old in the app: the cards' is the page's too). One line each on a phone; no colour, nothing before the first look, nothing abroad.
+should have spoken and did not, the foot has no line for it: since 28 dic 2026 the radar's own row, right over it, says so and offers to ask again (§8.3d): no answer, or an image over 25 minutes old; a place not covered; the battery
+saver (only with no look under 25 minutes old in the app: the cards' is the page's too). No colour, nothing before the first look, nothing abroad.
 The license is with the others, in Settings → «Dati e crediti».
 
 **The cards say what the page says** (same day, the committente: «deve esserci coerenza altrimenti non si capisce chi mente»). They read the same
@@ -5303,7 +5315,7 @@ only a person can say a cloud looks like a cloud.
 
 1. ~~The icon family~~ — **Chiaro's own since 11 Dec 2026**, drawn by `tools/draw_icons.py`
    (the committente, on a board of the whole set: the 28 conditions tried on a phone that day,
-   then the rest). 91 drawings: the conditions (and, since 26 Dec 2026, the storm of an open
+   then the rest). 92 drawings (the radar's dial since 28 Dec 2026): the conditions (and, since 26 Dec 2026, the storm of an open
    day, with its rain and without: the showers' sky with the storm's cloud and lightning), the marks of the metrics with the graded UV
    and pollens, the Sky's events, the moon's phases. Each is drawn twice, for a light ground
    (`ch_*`) and a dark one (`chn_*`), in **one variant** (no line and filled styles) and

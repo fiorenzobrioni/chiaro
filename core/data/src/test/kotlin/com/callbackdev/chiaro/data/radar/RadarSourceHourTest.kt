@@ -49,6 +49,7 @@ class RadarSourceHourTest {
 
     /** An hour whose file never ends arriving. */
     private var stalled: Instant? = null
+    private val stalling = CountDownLatch(1)
     private val dropped = CountDownLatch(1)
 
     private fun piece(name: String) = checkNotNull(javaClass.getResourceAsStream("/radar/$name")).use { it.readBytes() }
@@ -71,6 +72,7 @@ class RadarSourceHourTest {
             return answer(200, """{"bucket":"b","key":"$key","url":"https://images.test/$key"}""".toByteArray())
         }
         if (stalled?.let { keyHour.format(it) in path } == true) {
+            stalling.countDown()
             while (!chain.call().isCanceled()) Thread.sleep(5)
             dropped.countDown()
             throw IOException("Canceled")
@@ -79,7 +81,11 @@ class RadarSourceHourTest {
             "0-7" -> answer(206, byteArrayOf(0x49, 0x49, 0x2A, 0, 0x44, 0x1D, 0x07, 0))
             "466244-" -> answer(206, directory)
             "-11814" -> answer(206, directory, "bytes 466244-478057/478058")
-            "219662-221286" -> answer(206, rows)
+            "219662-221286" -> {
+                // No other image is whole before the stalled one is on its way: on a slow machine it was dropped before it was asked for.
+                if (stalled != null) stalling.await(5, TimeUnit.SECONDS)
+                answer(206, rows)
+            }
             else -> answer(416, ByteArray(0))
         }
     }

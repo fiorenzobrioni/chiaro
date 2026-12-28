@@ -12,6 +12,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -272,16 +274,28 @@ class RadarMotionTest {
         val under = open.area
         open.follow(minutes(5))
         assertEquals(last, open.view.area.at)
+        // What the sentence speaks of is the last there is, and the hour is counted from it.
+        assertEquals(minutes(5), open.latest)
         open.follow(minutes(10))
         assertEquals(last + Duration.ofMinutes(10), open.view.area.at)
         assertEquals(open.view.area, open.hour!!.last)
         // The image under the finger is the same one, a step further back.
         assertEquals(under, open.area)
         assertEquals(2, open.index)
-        // A step missed: there is no hour to go on with.
+        // A step missed: the hour waits for one it can go on with, and what was lost is a hole.
         open.follow(minutes(25))
+        assertEquals(under, open.area)
+        open.follow(minutes(30))
+        assertEquals(minutes(30).area, open.hour!!.last)
+        assertEquals(1, open.hour!!.missing)
+        assertEquals(under, open.area)
+        // An image older than the one in hand, or a narrower one of its moment, is nothing new.
+        open.follow(minutes(5))
+        assertEquals(minutes(30), open.latest)
+        // Half an hour with no step to go on with, and it is still again.
+        open.follow(minutes(65))
         assertNull(open.hour)
-        assertEquals(minutes(25).area, open.area)
+        assertEquals(minutes(65).area, open.area)
 
         val failed = RadarMotion(view()).apply { ask({ flowOf(it.settle()) }, play = false) }
         assertTrue(failed.failed)
@@ -311,5 +325,100 @@ class RadarMotionTest {
         assertEquals(0, imageAt(30f, 320f, 10f))
         assertEquals(1, imageAt(40f, 320f, 10f))
         assertEquals(6, imageAt(400f, 320f, 10f))
+    }
+
+    /** 28 dic 2026: a finger on the fifth image in the middle of the lap ended on the third, where the lap was going. */
+    @Test
+    fun `the lap does not take the page from under a finger`() = runBlocking {
+        val motion = RadarMotion(view()).apply { ask({ flowOf(answer(it)) }, play = true) }
+        val lap = launch { motion.lap { } }
+        kotlinx.coroutines.delay(1_200)
+        motion.goTo(4)
+        kotlinx.coroutines.delay(700)
+        assertEquals(4, motion.index)
+        assertFalse(motion.playing)
+        lap.cancel()
+    }
+
+    private var here by mutableStateOf<RadarHere?>(null)
+    private var asking by mutableStateOf(false)
+    private var retried = 0
+
+    @androidx.compose.runtime.Composable
+    private fun Sheet(whole: Boolean) = ChiaroTheme(dynamicColor = false) {
+        val time = DateTimeFormatter.ofPattern("HH:mm")
+        if (whole) RadarSheet(
+            here, asking, "Pioggia nei dintorni", WmoCode.RAIN_SLIGHT.code, false, ZoneOffset.UTC, time, { flowOf(answer(it)) }, { retried++ }, {}
+        ) else RadarSheetContent(
+            here, asking, "Pioggia nei dintorni", WmoCode.RAIN_SLIGHT.code, false, ZoneOffset.UTC, time, { flowOf(answer(it)) }, { retried++ }
+        )
+    }
+
+    private fun seen(at: Instant = last, area: RadarArea = area(at)) = RadarHere(null, RadarView.whatever(area), wet = area.rainsHere())
+
+    /** 28 dic 2026: it opened at half height, and the way to the hour was under the screen's foot. */
+    @Test
+    @Config(qualifiers = "it-rIT-w384dp-h832dp-xhdpi")
+    fun `the page opens whole, with the way to the hour on it`() {
+        here = seen()
+        compose.activity.setContent { Sheet(whole = true) }
+        compose.waitForIdle()
+        val button = compose.onNodeWithText(context.getString(R.string.radar_hour_show)).fetchSemanticsNode()
+        assertTrue("${button.positionInWindow}", button.positionInWindow.y + button.size.height < 832 * 2)
+    }
+
+    /** The rain that goes, and the radar that falls silent, leave the page to the reader. */
+    @Test
+    fun `the page stays when its rain has gone, and when the radar has`() {
+        here = seen()
+        compose.activity.setContent { Sheet(whole = false) }
+        compose.waitForIdle()
+        assertTrue(has("Piove qui · isolata, a tratti moderata"))
+        val dry = last + Duration.ofMinutes(5)
+        here = seen(area = RadarArea(dry, 151, FloatArray(151 * 151), 0.5, -0.5, -75.0, 75.0))
+        compose.waitForIdle()
+        assertTrue(has("Nessuna pioggia vista entro 75 km"))
+        assertTrue(has("16:55"))
+        here = RadarHere(com.callbackdev.chiaro.domain.RadarAbsence.UNAVAILABLE, null, wet = false)
+        compose.waitForIdle()
+        assertTrue(has(R.string.radar_page_unavailable))
+        assertTrue(has("16:55"))
+    }
+
+    /** Where only the near rows are in hand the page does not draw a dry country around them. */
+    @Test
+    fun `a dry image of twenty-five kilometres is not one of seventy-five`() {
+        here = seen(area = RadarArea(last, 51, FloatArray(51 * 51), 0.5, -0.5, -25.0, 25.0))
+        asking = true
+        compose.activity.setContent { Sheet(whole = false) }
+        compose.waitForIdle()
+        assertTrue(has("Nessuna pioggia vista entro 25 km"))
+        compose.onNodeWithText("Entro 75 km").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Entro 25 km").assertIsSelected()
+        here = seen(area = RadarArea(last, 151, FloatArray(151 * 151), 0.5, -0.5, -75.0, 75.0))
+        asking = false
+        compose.waitForIdle()
+        assertTrue(has("Nessuna pioggia vista entro 75 km"))
+        compose.onNodeWithText("Entro 75 km").assertIsSelected()
+    }
+
+    @Test
+    fun `with no image the page waits for one, and then says why there is none`() {
+        asking = true
+        compose.activity.setContent { Sheet(whole = false) }
+        compose.waitForIdle()
+        assertTrue(has(R.string.radar_page_waiting))
+        assertFalse(has(R.string.error_retry))
+        here = RadarHere(com.callbackdev.chiaro.domain.RadarAbsence.UNAVAILABLE, null, wet = false)
+        asking = false
+        compose.waitForIdle()
+        assertTrue(has(R.string.radar_page_unavailable))
+        tap(R.string.error_retry)
+        assertEquals(1, retried)
+        here = RadarHere(com.callbackdev.chiaro.domain.RadarAbsence.BLIND, null, wet = false)
+        compose.waitForIdle()
+        assertTrue(has(R.string.radar_page_blind))
+        assertFalse(has(R.string.error_retry))
+        assertTrue(has(R.string.radar_site_open))
     }
 }
