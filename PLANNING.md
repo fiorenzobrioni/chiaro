@@ -97,7 +97,7 @@ Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui,
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
 - [x] **L'ultima ora del radar in movimento** («L'ultima ora del radar in movimento: il piano», 27 dic 2026). Fatta lo stesso giorno («L'ultima ora del radar in
-  movimento: fatta»). **Da provare sul telefono**: il giro con una pioggia vera, da Wi-Fi e da rete mobile; il dito sui punti; il pieghevole aperto a metà giro; TalkBack.
+  movimento: fatta»). **Provato dal committente il 28 dic 2026** con una pioggia vera, a Giarre: il giro va bene. **Da provare sul telefono**: da Wi-Fi e da rete mobile; il dito sui punti; il pieghevole aperto a metà giro; TalkBack.
 - [ ] **Il cielo d'inverno contro il satellite.** La regola 6 è misurata su ottobre soltanto:
   l'archivio del satellite di Open-Meteo parte da febbraio 2026. Rilanciare
   `tools/measure_against_metar.py` su dicembre–gennaio 2026-27 e rileggere STATES §11 (archivio 07,
@@ -982,7 +982,7 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **La pioggia dal radar, sul telefono e dal vivo** («Il radar nell'app», 27 dic 2026): un giorno di pioggia in Italia, la cima di Oggi
   contro la finestra; la riga in fondo con l'ora dell'immagine; **da rete mobile, da Wi-Fi e dall'estero** (il 22 nov il servizio aveva risposto
   «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire: con l'ultima ora in movimento, le 18 richieste a tocco sono la cosa da chiedere.
-- [ ] **La riga del radar e il foglio intero, sul telefono** («La review della PR 251», 28 dic 2026): la riga in un giorno asciutto, i 75 km che arrivano aprendo il foglio, «Riprova» senza rete, il ritorno
+- [ ] **La riga del radar e il foglio intero, sul telefono** («La review della PR 251», 28 dic 2026): **provate dal committente lo stesso giorno** la riga e la pagina con un cielo asciutto, a Milano, e la scheda con la pioggia, a Giarre. Restano: «Riprova» senza rete, il ritorno
   all'app dopo un minuto con il foglio aperto, una pioggia entro 5 km sulla scheda. **E dopo un temporale vero**, d'estate: se a dieci minuti le celle saltano, passare a cinque (36 richieste, fino a 1,6 MB).
 - [ ] **La pioggia nei dintorni, sul telefono** («L'immagine del radar nei dintorni», 27 dic 2026): la scheda sotto le prossime due ore, il foglio nei
   due temi, lo zoom fra 25 e 75 km, un luogo di mare e uno di confine, un carattere grande, il collegamento alla mappa della Protezione Civile. (L'immagine per il README è fatta: «Le parole del
@@ -1500,3 +1500,6 @@ e niente si sposta né si rimpicciolisce (un test lo tiene).
 
 **Verificato**: un test per ogni difetto, più la riga in ogni suo stato, la pagina che aspetta, non risponde e resta asciutta, i 25 km che non diventano 75; la suite intera, il lint e la versione minimizzata; scheda, riga e pagina guardate
 in chiaro e in scuro. Sul telefono l'ha provata il committente, con un cielo asciutto. Un test della PR 251 («chi smette di guardare lascia cadere la richiesta») è caduto una volta sotto carico, per una corsa sua: ora aspetta che la richiesta lenta sia partita.
+
+**Un'ora o un'ora e mezza?** (committente, lo stesso giorno, prima della prova con la pioggia): resta un'ora. A 50 km/h sono già 50 km, e un rovescio di novanta minuti fa spesso non c'è più; il limite è il salto fra due
+immagini, non la durata. Se un temporale vero andrà a scatti, prima i cinque minuti (13 immagini, 36 richieste).
