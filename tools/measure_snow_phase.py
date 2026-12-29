@@ -229,6 +229,32 @@ def analyze():
         new = sum((line_at(place, k[2]) or 0) <= peaks[(k[0], k[1])] for k, place in cases)
         print(f"\n{title}: {len(cases)}; «Pioggia o neve» oggi {percent(now / max(1, len(cases)))}, con la quota neve {percent(new / max(1, len(cases)))}")
 
+    titles(stations, learn, check)
+
+
+def titles(stations, learn, check):
+    """Il titolo letto dove il radar vede pioggia, e non sulla cima piu' alta intorno: quella regola direbbe «o neve» quasi sempre. **Guardato dopo i
+    primi numeri** (29 dic 2026), e percio' detto nei due periodi separati. In media fra le stazioni con almeno 20 rapporti di quel che cadeva."""
+    def cold(row):
+        temps = stations[row[0]]["places"][row[1]]["temp"]
+        return row[3] < len(temps) and temps[row[3]] is not None and temps[row[3]] <= 3
+    rules = [("oggi: 3 gradi nel luogo", cold)]
+    for under in (0, 200, 300, 400):
+        rules.append((f"terreno da {under} m sotto la quota neve", lambda row, under=under: row[5] >= -under))
+        rules.append((f"  l'una o l'altra, {under} m", lambda row, under=under: row[5] >= -under or cold(row)))
+    for title, part in (("ottobre-dicembre", learn), ("gennaio-aprile", check)):
+        print(f"\nil titolo, {title}")
+        for name, rule in rules:
+            def share(seen, said):
+                cells = collections.defaultdict(lambda: [0, 0])
+                for row in part:
+                    if row[4] == seen:
+                        cells[row[0]][0] += 1
+                        cells[row[0]][1] += rule(row) == said
+                shares = [hit / all_ for all_, hit in cells.values() if all_ >= 20]
+                return sum(shares) / len(shares)
+            print(f"  {name:42} «Pioggia» sulla neve {percent(share(2, False))}, «o neve» sulla pioggia {percent(share(0, True))}")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])

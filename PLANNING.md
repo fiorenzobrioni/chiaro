@@ -96,8 +96,8 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
-- [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). Resta la neve:
-  la misura è pronta e **aspetta il via del committente** («Pioggia o neve sulla mappa: il piano della misura»). **Da provare sul telefono**: la pioggia vera di giorno e di notte, lo zoom fra le due distanze, l'ultima ora che scorre, il selettore nell'angolo.
+- [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). La neve
+  sulla mappa **non entra**: la misura ha detto no («Pioggia o neve sulla mappa: il risultato»). Resta il titolo, che oggi sbaglia e **aspetta il via del committente**. **Da provare sul telefono**: la pioggia vera di giorno e di notte, lo zoom fra le due distanze, l'ultima ora che scorre, il selettore nell'angolo.
 - [x] **L'ultima ora del radar in movimento** («L'ultima ora del radar in movimento: il piano», 27 dic 2026). Fatta lo stesso giorno («L'ultima ora del radar in
   movimento: fatta»). **Provato dal committente il 28 dic 2026** con una pioggia vera, a Giarre: il giro va bene. **Da provare sul telefono**: da Wi-Fi e da rete mobile; il dito sui punti; il pieghevole aperto a metà giro; TalkBack.
 - [ ] **Il cielo d'inverno contro il satellite.** La regola 6 è misurata su ottobre soltanto:
@@ -1612,3 +1612,29 @@ una fetta può scendere all'80, almeno il 70% dei casi con un verdetto; la fasci
 **Limiti già noti**: in quota le stazioni sono poche (cinque sopra i 1 000 metri) e Samedan da sola ha quasi metà delle nevi, perciò si fa la media fra stazioni e non fra rapporti; in montagna il radar vede peggio, e questa misura non lo dice.
 
 **Stato**: strumento scritto, l'analisi collaudata su dati finti con la risposta nota, lo scaricamento provato su una stazione (l'indirizzo di questo ambiente ha finito la quota di Open-Meteo). **Non lanciata.**
+
+## Pioggia o neve sulla mappa: il risultato (29 dic 2026)
+
+**Lanciata dal committente** lo stesso giorno, su un runner; tutte e diciassette le stazioni hanno risposto, 249 episodi di neve, 56 482 confronti fra un rapporto e un luogo che lo giudica. L'archivio è `tools/measurements/snow-phase-2025-10-01-2026-04-30.json.gz`, i numeri si rifanno con `--analyze`.
+
+**La mappa: no.** La pioggia è detta bene, la neve no. In media fra le stazioni:
+
+| fascia | neve giusta, ott-dic | gen-apr | pioggia giusta | con un verdetto |
+|---|---:|---:|---:|---:|
+| ±100 m | 51% | 49% | 95-96% | 92-94% |
+| ±200 m | 67% | 51% | 95-96% | 87-91% |
+| ±300 m | 78% | 81% | 96% | 82-88% |
+| ±400 m | 85% | 82% | 97% | 77-84% |
+
+Il criterio chiedeva 90, e 80 in ogni fetta. Nessuna fascia ci arriva, e fra 400 e 1 500 metri la neve è giusta il 70% delle volte al meglio. In pianura, dove la quota prevista scende fin quasi a terra, si sarebbe detta neve su una pioggia quattro volte su cinque (±100 m).
+**Non si ritaglia**: entro 40 km dal luogo la fascia di 300 metri sarebbe buona (97% e 94%), ma è una fetta scelta dopo aver visto i numeri. Se un giorno servisse, vuole un inverno mai guardato. La mappa resta di un colore solo.
+
+**Il titolo: oggi sbaglia quasi una volta su due.** Con la neve su una stazione dei dintorni dice «Pioggia» il 47% delle volte (ott-dic) e il 40% (gen-apr). La regola scritta nel piano, la quota neve contro la cima più alta entro 75 km, toglie tutte le bugie ma dice «o neve» anche nell'88% delle ore di sola pioggia: d'inverno, sempre.
+**Una regola migliore, guardata dopo i primi numeri**, e quindi detta come tale: «Pioggia o neve» quando il luogo ha 3 °C o meno, come oggi, **oppure quando il radar vede pioggia su un terreno che sta sopra la quota neve o fino a 300 metri sotto**.
+
+| il titolo | «Pioggia» sulla neve, ott-dic | gen-apr | «o neve» sulla pioggia, ott-dic | gen-apr |
+|---|---:|---:|---:|---:|
+| oggi | 47% | 40% | 6% | 9% |
+| la regola nuova | 12% | 8% | 19% | 34% |
+
+Le bugie scendono a un quarto e a un quinto, nei due periodi, dove il criterio ne chiedeva la metà. Il prezzo è un titolo vago più spesso: vago, non falso. Usa la quota neve e il terreno che l'app ha già, nessuna richiesta in più. **Non fatta: aspetta il via.**
