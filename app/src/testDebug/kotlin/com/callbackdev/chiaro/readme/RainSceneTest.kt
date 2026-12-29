@@ -16,9 +16,12 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.R
+import com.callbackdev.chiaro.data.radar.RadarSource
 import com.callbackdev.chiaro.domain.RadarHour
+import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.RadarReading
+import com.callbackdev.chiaro.domain.RadarRoad
 import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.settings.UnitSettings
@@ -30,9 +33,15 @@ import com.callbackdev.chiaro.ui.today.RadarPage
 import com.callbackdev.chiaro.ui.today.RadarView
 import com.callbackdev.chiaro.ui.today.TodayPage
 import com.callbackdev.chiaro.ui.today.TodayUiState
+import com.callbackdev.chiaro.ui.today.radarLines
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -41,6 +50,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.Shadows.shadowOf
 
 /**
@@ -48,6 +58,7 @@ import org.robolectric.Shadows.shadowOf
  * dry for every model at 18:00 with a shower on it. The README's radar picture stands on this.
  */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RainSceneTest {
 
     @get:Rule
@@ -160,5 +171,46 @@ class RainSceneTest {
         shown = state
         compose.waitForIdle()
         assertEquals(before, compose.onNodeWithText(title).fetchSemanticsNode().positionInRoot.y, 1f)
+    }
+
+    /**
+     * The reserve (29 dic 2026): the service down, and the same moment read from the files its site was drawn from
+     * (`readme/rain/site`, as they were served). The page says the same and draws the same, but for the rounding, and says whence.
+     */
+    @Test
+    fun `with the service down the page is the same, from the files of the site`() {
+        val view = checkNotNull(RainScene.today(app).radarView)
+        val down = OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            val tile = Regex("/SRI/2026/12/27/1650/7/(\\d+)/(\\d+)/sri.webp").matchEntire(request.url.encodedPath)?.destructured
+                ?.let { (x, y) -> javaClass.getResource("/readme/rain/site/$x-$y.webp")?.readBytes() }
+            Response.Builder().request(request).protocol(Protocol.HTTP_1_1).message("-").code(if (tile != null) 200 else 503)
+                .body((tile ?: ByteArray(0)).toResponseBody()).build()
+        }.build()
+        val look = runBlocking { RadarSource(down).at(RainScene.city, view.area.at.plusSeconds(500), withArea = true, whole = true) }
+        val site = checkNotNull((look as RadarLook.Seen).area)
+        assertEquals(RadarRoad.SITE, site.road)
+        assertEquals(RadarRoad.SERVICE, view.area.road)
+        assertTrue(site.isAround(view.area))
+        val wetCode = WmoCode.RAIN_SLIGHT.code
+        assertEquals(radarLines(app, view, wetCode, cold = false), radarLines(app, RadarView.whatever(site), wetCode, cold = false))
+        val squares = (0 until site.size).flatMap { row -> (0 until site.size).map { view.area.rainAt(row, it) to site.rainAt(row, it) } }
+        assertTrue(squares.all { (one, other) -> one.isNaN() == other.isNaN() })
+        // Within half a step where the rain is even, and further on the sides of a shower, which the site's files smooth a little.
+        val off = squares.filter { it.first >= 0.5f }.map { (one, other) -> kotlin.math.abs(one - other) }.sorted()
+        assertTrue("${off.size}", off.size > 1_000)
+        assertTrue("${off[off.size / 2]} ${off[off.size * 9 / 10]}", off[off.size / 2] <= 0.2f && off[off.size * 9 / 10] <= 0.8f)
+
+        var shown by mutableStateOf(view)
+        compose.setContent {
+            ChiaroTheme(dynamicColor = false) {
+                RadarPage(shown, "Rain nearby", wetCode, java.time.ZoneOffset.UTC, DateTimeFormatter.ofPattern("HH:mm"), hourOf = { emptyFlow() })
+            }
+        }
+        compose.onNodeWithText(app.getString(R.string.radar_road_service), substring = true).performScrollTo().assertExists()
+        shown = RadarView.whatever(site)
+        compose.waitForIdle()
+        compose.onNodeWithText(app.getString(R.string.radar_road_site), substring = true).assertExists()
+        compose.onNodeWithText(app.getString(R.string.radar_road_service), substring = true).assertDoesNotExist()
     }
 }

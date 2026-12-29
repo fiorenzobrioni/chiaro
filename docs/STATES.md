@@ -278,7 +278,8 @@ on the provider's code, as the app did before the engine:
   from the place's own square (0.5 mm/h at least) and its phase from the temperature; a rain the radar does not see leaves the sky of the
   cloud. Where the two agree the block keeps its state, and **a thunderstorm or a freezing rain of the block is not taken
   away**: the bar was measured on whether something falls, and a freezing drizzle is what a radar hears least. Only the now, on Today and
-  on the widgets, which read the same look: no hour, no day, no notification. Quarters that are dry under a rain only the radar has are not «about to stop», and the
+  on the widgets, which read the same look: no hour, no day, no notification. When the Protezione Civile's service does not answer the same image is read from
+  the files of its site (29 Dec 2026, `RadarTiles`), whose steps of 0.4 mm/h put the bar at 0.59 (§11). Quarters that are dry under a rain only the radar has are not «about to stop», and the
   sentence says the fact with no end to it.
 - **The current block** passes through the same engine. Its amounts cover 15 minutes
   (`interval` 900) and are brought to the hour before the thresholds, with **the probability
@@ -1775,6 +1776,12 @@ against 55%. In August the hero sees 35% of the rains under way, the radar 83%. 
 valley's December (0.52 against 0.56), whose drizzle it hears about one time in four. Read as a forecast the same image
 is ahead at 30 minutes (0.50 against 0.40) and level at 60 (0.42). `tools/measure_radar.py`,
 `analyze_against_metar.py --radar`; `PLANNING.md`, «Il radar: R1, il risultato». Snow was too little to judge (18 reports, 17 seen).
+
+**By the reserve** (29 Dec 2026): the files of the platform's own site hold the same rain in steps of 100/255 mm/h, so the bar of 0.5 falls on 0.59. The criterion,
+written first: in the months of control still ahead of the app alone, both in what is right and in what is seen. It is: right **72%** and seen **69%** against 59% and
+55%, CSI 0.54 (the service's image 70%, 72%, 0.55), ahead in every slice but the same one, the Po valley's December (0.50 against 0.56, the service's 0.52). The measurement rounds the
+archive's image and does not smooth it as the files do on the sides of a shower; on the one image had by both roads (27 Dec 2026, 16:50 UTC, the whole of Italy) the two say the same of
+99.4% of the squares, and where they differ it is the service that has a rain of 0.5 to 0.6.
 
 ### Rain within the hour, against the radar around the place (27 Dec 2026)
 

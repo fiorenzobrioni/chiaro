@@ -1,29 +1,31 @@
 package com.callbackdev.chiaro.data.radar
 
+import com.callbackdev.chiaro.domain.RadarAbsence
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarHour
 import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
+import com.callbackdev.chiaro.domain.RadarRoad
 import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.model.City
 import java.io.File
-import java.io.IOException
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
@@ -36,12 +38,14 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import okhttp3.Response
 
 /**
  * The last image of the Protezione Civile's radar at a place (27 dic 2026): the platform's public API
  * (dpc-radar.readthedocs.io, «REST API», written «for third-party applications» too), its product SRI,
  * the rain at the ground in mm/h, one image every five minutes, CC BY-SA 4.0, the source «Radar-DPC».
+ *
+ * **When it does not answer**, or its last image is too old to be used, the same image is read from the files of the platform's own site
+ * ([RadarTiles], 29 dic 2026). Whoever asks does not know the two apart but for [RadarArea.road], which the radar's page says.
  *
  * An image is 480 KB and a place needs about 15 of them: the directory at the file's end and five of its
  * rows, asked for by their bytes. Two small requests say which image is the last and where it is. The hour before it is
@@ -60,6 +64,8 @@ class RadarSource(
     /** Where the looks outlive the process; null keeps them in memory alone. */
     private val file: File? = null
 ) {
+    private val tiles = RadarTiles(client)
+
     @Serializable
     private data class Held(
         val askedAtMs: Long,
@@ -118,7 +124,9 @@ class RadarSource(
             if (before != null && Duration.between(Instant.ofEpochMilli(before.askedAtMs), now).abs() < PACE &&
                 !(insist && key in fellShort) && (!withArea || answers(key, before, whole))
             ) return@withContext withArea(city, before.look)
-            val fresh = look(city.coordinates.lat, city.coordinates.lon, withArea, whole)
+            // An image older than the one in hand is not a newer look: a service in trouble gave out one of six days before.
+            val fresh = look(city.coordinates.lat, city.coordinates.lon, withArea, whole, now)
+                ?.takeUnless { before?.imageAtMs != null && (it.imageAt?.toEpochMilli() ?: 0) < before.imageAtMs }
             if (fresh is RadarLook.Seen) fresh.area?.let { areas[key] = it } ?: areas.remove(key)
             val short = fresh == null || whole && fresh is RadarLook.Seen && fresh.area == null
             if (short) fellShort += key else fellShort -= key
@@ -164,57 +172,100 @@ class RadarSource(
     /**
      * The images of [hour] still to come, around [city] and as wide as its last one: the same hour given back every time one
      * arrives or is known not to. Only for who asked to see it move, on the radar's page (27 dic 2026): three requests an image,
-     * eighteen in all, and between 300 and 800 KB. [AT_ONCE] at a time, because with five together the service answered some with a
-     * 503. The newest first: what a network that drops leaves is then the stretch nearest to now. What has not arrived [within] that
-     * long is not waited for. In memory alone, and dropped with whoever collects it.
+     * thirty-six in all, and from half a megabyte to one and a half; from the site's files one to four an image, and a few KB.
+     * [AT_ONCE] at a time, because with five together the service answered some with a 503. The newest first: what a network that
+     * drops leaves is then the stretch nearest to now. What has not arrived [within] that long is not waited for. In memory alone, and
+     * dropped with whoever collects it.
      */
     fun hour(city: City, hour: RadarHour, within: Duration = HOUR_WAIT): Flow<RadarHour> = channelFlow {
         val turn = Semaphore(AT_ONCE)
+        // The page's own image came by the reserve, or the service has just failed: the others are asked of the site first.
+        val down = AtomicBoolean(hour.last.road == RadarRoad.SITE)
         val one = Mutex()
         var known = hour
         withTimeoutOrNull(within.toMillis()) {
-            for (frame in hour.frames.reversed()) if (frame is RadarHour.Frame.Waiting) launch {
-                val area = turn.withPermit { past(city, frame.at, hour.last.reachKm) }
-                one.withLock {
-                    known = known.with(area?.let(RadarHour.Frame::Seen) ?: RadarHour.Frame.Missing(frame.at))
-                    send(known)
+            for (frame in hour.frames.reversed()) if (frame is RadarHour.Frame.Waiting) {
+                // The turn is taken here and not in the coroutine: launched all together, they took it in any order.
+                turn.acquire()
+                launch {
+                    val area = try {
+                        past(city, frame.at, hour.last.reachKm, down)
+                    } finally {
+                        turn.release()
+                    }
+                    one.withLock {
+                        known = known.with(area?.let(RadarHour.Frame::Seen) ?: RadarHour.Frame.Missing(frame.at))
+                        send(known)
+                    }
                 }
             }
         }
         if (!known.settled) send(known.settle())
     }.flowOn(Dispatchers.IO)
 
-    /** The image of [at], or null: one more try after an error, none for an hour the service has no image of. */
-    private suspend fun past(city: City, at: Instant, reach: Int): RadarArea? {
+    /**
+     * The image of [at] by either road, or null: one more try of a road that failed, none of one that has no image of that hour. The
+     * service first, and the site first from when the service has failed ([down]).
+     */
+    private suspend fun past(city: City, at: Instant, reach: Int, down: AtomicBoolean): RadarArea? {
+        val (lat, lon) = city.coordinates
+        val roads = RadarRoad.entries.toMutableSet()
         repeat(2) { attempt ->
             if (attempt > 0) delay(RETRY_AFTER.toMillis())
-            quietly {
-                val product = productOf(at.toEpochMilli()) ?: return@quietly null
-                // Asked for an hour it has no image of, the service answers with the one before it, and no error (measured
-                // on 27 dic 2026): the file's own name says which image it is, and one of another hour is a hole.
-                if (!product.isOf(at)) return null
-                val image = imageAt(product.url) ?: return@quietly null
-                val (row, column) = image.cellOf(city.coordinates.lat, city.coordinates.lon) ?: return null
-                val rows = image.bytesAround(row, reach) ?: return@quietly null
-                val bytes = bytes(product.url, "${rows.first}-${rows.last}") ?: return@quietly null
-                image.area(bytes, row, column, reach, city.coordinates.lat, city.coordinates.lon, at)
-            }?.let { return it }
+            for (road in if (down.get()) listOf(RadarRoad.SITE, RadarRoad.SERVICE) else listOf(RadarRoad.SERVICE, RadarRoad.SITE)) {
+                if (road !in roads) continue
+                val found = if (road == RadarRoad.SERVICE) ofService(lat, lon, at, reach) else tiles.at(lat, lon, reach, at)
+                when (found) {
+                    is RadarFound.Image -> return found.area
+                    RadarFound.None -> roads -= road
+                    RadarFound.Failed -> if (road == RadarRoad.SERVICE) down.set(true)
+                }
+            }
+            if (roads.isEmpty()) return null
         }
         return null
     }
 
-    private suspend fun look(lat: Double, lon: Double, withArea: Boolean, whole: Boolean): RadarLook? =
-        quietly { read(lat, lon, withArea, whole) }
+    private suspend fun ofService(lat: Double, lon: Double, at: Instant, reach: Int): RadarFound = quietly {
+        val product = productOf(at.toEpochMilli()) ?: return@quietly null
+        // Asked for an hour it has no image of, the service answers with the one before it, and no error (measured
+        // on 27 dic 2026): the file's own name says which image it is, and one of another hour is a hole.
+        if (!product.isOf(at)) return RadarFound.None
+        val image = imageAt(product.url) ?: return@quietly null
+        val (row, column) = image.cellOf(lat, lon) ?: return RadarFound.None
+        val rows = image.bytesAround(row, reach) ?: return@quietly null
+        val bytes = bytes(product.url, "${rows.first}-${rows.last}") ?: return@quietly null
+        image.area(bytes, row, column, reach, lat, lon, at)?.let(RadarFound::Image)
+    } ?: RadarFound.Failed
 
-    /** What does not arrive, or does not read, is null. */
-    private inline fun <T> quietly(read: () -> T?): T? = try {
-        read()
-    } catch (_: IOException) {
-        null
-    } catch (_: IllegalArgumentException) {
-        null // an answer that is not the documented one
-    } catch (_: NoSuchElementException) {
-        null
+    /**
+     * The service's look and, where it has none worth using, the site's. A service that fails is left at once; one that is silent is given
+     * [PAGE_PATIENCE], and half of it for a card, whose alarm has five seconds in all, before the site is asked too. The site's
+     * image is then the one, and without it whatever the service still says.
+     */
+    private suspend fun look(lat: Double, lon: Double, withArea: Boolean, whole: Boolean, now: Instant): RadarLook? = coroutineScope {
+        val service = async { quietly { read(lat, lon, withArea, whole) } }
+        val patience = if (withArea) PAGE_PATIENCE else CARD_PATIENCE
+        val said = withTimeoutOrNull(patience.toMillis()) { service.await() }
+        if (said != null && RadarNow.absence(said, now) != RadarAbsence.UNAVAILABLE) {
+            said
+        } else {
+            val reserve = tiles.last(lat, lon, if (withArea) AREA_REACH else RadarImage.REACH, now)?.let { lookOf(it, withArea) }
+            if (reserve != null) service.cancel()
+            reserve ?: service.await()
+        }
+    }
+
+    private fun lookOf(area: RadarArea, withArea: Boolean): RadarLook = if (!area.seesPlace) RadarLook.Blind(area.at) else {
+        val near = area.reachKm - RadarImage.REACH..area.reachKm + RadarImage.REACH
+        RadarLook.Seen(
+            RadarSight(
+                area.at,
+                hereMmPerHour = area.rainAt(area.reachKm, area.reachKm).takeUnless { it.isNaN() }?.toDouble(),
+                nearMmPerHour = near.flatMap { row -> near.map { column -> area.rainAt(row, column) } }.filterNot { it.isNaN() }.max().toDouble()
+            ),
+            area.takeIf { withArea }
+        )
     }
 
     private suspend fun read(lat: Double, lon: Double, withArea: Boolean, whole: Boolean): RadarLook? {
@@ -277,7 +328,7 @@ class RadarSource(
      */
     private suspend fun imageAt(url: String): RadarImage? {
         directorySize?.let { size ->
-            val end = ask(ranged(url, "-$size")) { answer ->
+            val end = client.ask(ranged(url, "-$size")) { answer ->
                 val starts = answer.header("Content-Range")?.substringAfter("bytes ")?.substringBefore('-')?.toIntOrNull()
                 if (answer.code == 206 && starts != null) starts to answer.body.bytes() else null
             }
@@ -294,23 +345,13 @@ class RadarSource(
     /** The documentation asks for the platform's own `origin` in every request. */
     private fun api(path: String) = Request.Builder().url("$baseUrl/$path").header("Origin", ORIGIN)
 
-    private suspend fun text(request: Request): String? = ask(request) { if (it.isSuccessful) it.body.string() else null }
+    private suspend fun text(request: Request): String? = client.ask(request) { if (it.isSuccessful) it.body.string() else null }
 
     /** Only a partial answer is read: a server that ignored the range would send the whole image. */
     private suspend fun bytes(url: String, range: String): ByteArray? =
-        ask(ranged(url, range)) { if (it.code == 206) it.body.bytes() else null }
+        client.ask(ranged(url, range)) { if (it.code == 206) it.body.bytes() else null }
 
     private fun ranged(url: String, range: String) = Request.Builder().url(url).header("Range", "bytes=$range").build()
-
-    /**
-     * One request, dropped the moment who asked stops waiting. A blocking call hears no cancellation: on a network
-     * that stalls the cards' alarm, which has five seconds, waited for the client's thirty at every request.
-     */
-    private suspend fun <T> ask(request: Request, read: (Response) -> T): T = suspendCancellableCoroutine { waiting ->
-        val call = client.newCall(request)
-        waiting.invokeOnCancellation { call.cancel() }
-        waiting.resumeWith(runCatching { call.execute().use(read) })
-    }
 
     companion object {
         const val BASE_URL = "https://radar-api.protezionecivile.it"
@@ -336,8 +377,12 @@ class RadarSource(
         /** The images of the hour asked for together. */
         private const val AT_ONCE = 2
 
-        /** Past this whoever is waiting is told: a network that has not carried 800 KB in thirty seconds is not carrying them. */
-        val HOUR_WAIT: Duration = Duration.ofSeconds(30)
+        /** How long the service may be silent before the site is asked too. It answers in 0.7 to 3 seconds; its 503s of 28 dic 2026 in one or two. */
+        private val PAGE_PATIENCE: Duration = Duration.ofSeconds(4)
+        private val CARD_PATIENCE: Duration = Duration.ofSeconds(2)
+
+        /** Past this whoever is waiting is told: a network that has not carried a megabyte and a half by then is not carrying it. */
+        val HOUR_WAIT: Duration = Duration.ofSeconds(45)
 
         private val RETRY_AFTER: Duration = Duration.ofSeconds(1)
 

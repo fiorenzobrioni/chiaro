@@ -4217,6 +4217,11 @@ def radar_report(path):
         print(f"  {name:<44}{v['csi']:.3f}  giusti {v['giusti']:.0%}  presi {v['presi']:.0%}")
     best = order[0]
     alone = next(n for n in order if n.startswith("radar, ") and "app" not in n)
+    # The files of the platform's own site (29 dic 2026), the reserve when the service does not answer: the same rain in
+    # steps of 100/255 mm/h, so that the bar of 0.5 falls on the second step, 0.59. Read here, never chosen here.
+    site = "i file del sito, app dove non vede"
+    step = 100 / 255
+    rules[site] = lambda r: r[3] if wet(r[2], "max5", 0) is None else round(r[2][fields["max5"]] / step) * step >= 0.5
     print(f"\nScelta: {best}\n\n| mesi di controllo | rapporti | piove | regola | giusti | presi | CSI | HSS |\n|---|---:|---:|---|---:|---:|---:|---:|")
     slices = [("tutti", lambda r: True), ("pianura padana", lambda r: r[1] == "pianura padana"), ("resto d'Italia", lambda r: r[1] != "pianura padana"),
               ("agosto", lambda r: r[0] == 8), ("dicembre", lambda r: r[0] == 12),
@@ -4224,7 +4229,7 @@ def radar_report(path):
               ("pianura padana, dicembre", lambda r: r[0] == 12 and r[1] == "pianura padana")]
     for name, of in slices:
         rs = [r for r in check if of(r)]
-        for rule in dict.fromkeys(("l'app (l'hero)", best, alone)):
+        for rule in dict.fromkeys(("l'app (l'hero)", best, alone, site)):
             v = score(rs, rules[rule])
             print(f"| {name} | {len(rs)} | {v['visti']} | {rule} | {v['giusti']:.0%} | {v['presi']:.0%} | {v['csi']:.2f} | {v['hss']:.2f} |")
     print("\nLa pioggia che il radar sente, tutti i mesi: pioviggine sola / il resto")

@@ -94,6 +94,7 @@ import com.callbackdev.chiaro.domain.RadarAround
 import com.callbackdev.chiaro.domain.RadarHour
 import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
+import com.callbackdev.chiaro.domain.RadarRoad
 import com.callbackdev.chiaro.domain.WeatherStateEngine
 import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.ui.components.ChiaroSheet
@@ -482,20 +483,28 @@ internal fun RadarPage(
         val seen = motion.hour?.takeIf { it.settled }?.let { hour -> hour.frames.indices.mapNotNull(hour::areaAt) } ?: listOf(motion.view.area)
         RadarLegend(blind = seen.any { it.hasBlind })
         Text(stringResource(R.string.radar_note), style = MaterialTheme.typography.bodyMedium)
-        RadarCredit()
+        RadarCredit(motion.area.road)
     }
 }
 
+/** By which of their roads the image on the page came ([RadarRoad]): in words, because «API» is nobody's but who writes one. */
+@StringRes
+private fun roadRes(road: RadarRoad): Int = when (road) {
+    RadarRoad.SERVICE -> R.string.radar_road_service
+    RadarRoad.SITE -> R.string.radar_road_site
+}
+
 /**
- * Whose the image is and, under it, the way to theirs: the whole country and the hours before, which this page leaves to them. Last, as on
+ * Whose the image is, by which road it came and, under it, the way to theirs: the whole country and the hours before, which this page leaves to them. Last, as on
  * the sheets of the warnings.
  */
 @Composable
-private fun RadarCredit() {
+private fun RadarCredit(road: RadarRoad? = null) {
     val context = LocalContext.current
     Column {
         Text(
-            stringResource(R.string.radar_credit), style = MaterialTheme.typography.bodySmall,
+            listOfNotNull(stringResource(R.string.radar_credit), road?.let { stringResource(roadRes(it)) }).joinToString("\n"),
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         TextButton(
@@ -586,7 +595,7 @@ internal fun rememberRadarPicture(area: RadarArea, detail: Int): RadarPicture? {
 
 /**
  * The picture of the image [motion] is on, and the lap that turns them. In motion each is drawn once, as its image arrives, at
- * half the detail (1.5 MB instead of 5.8: seven of them are held together); the last one, and any other the reader stops on,
+ * half the detail (1.5 MB instead of 5.8: thirteen of them are held together); the last one, and any other the reader stops on,
  * at the page's own. A picture is only ever the one of its own hour: the lap waits for the next to be drawn.
  */
 @Composable

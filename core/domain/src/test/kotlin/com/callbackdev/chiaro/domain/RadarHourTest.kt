@@ -26,24 +26,24 @@ class RadarHourTest {
     }
 
     @Test
-    fun `seven images, one every ten minutes, and the last is the one in hand`() {
+    fun `thirteen images, one every five minutes, and the last is the one in hand`() {
         val asked = RadarHour.endingOn(area(last))
         assertEquals(
-            listOf("15:50", "16:00", "16:10", "16:20", "16:30", "16:40", "16:50"),
+            listOf("15:50", "15:55", "16:00", "16:05", "16:10", "16:15", "16:20", "16:25", "16:30", "16:35", "16:40", "16:45", "16:50"),
             asked.frames.map { it.at.toString().substring(11, 16) }
         )
         assertFalse(asked.settled)
         assertFalse(asked.moves)
-        assertEquals(6, asked.from(0))
+        assertEquals(12, asked.from(0))
         assertEquals(last, asked.last.at)
     }
 
     @Test
-    fun `it moves with four images, and not before every one of them is known`() {
-        assertTrue(hour(10, 20, 60).moves)
-        assertFalse(hour(10, 20).moves)
-        assertTrue(hour(10, 20).settled)
-        assertEquals(3, hour(10, 20, 60).missing)
+    fun `it moves with seven images, and not before every one of them is known`() {
+        assertTrue(hour(5, 10, 15, 20, 25, 60).moves)
+        assertFalse(hour(5, 10, 15, 20, 25).moves)
+        assertTrue(hour(5, 10, 15, 20, 25).settled)
+        assertEquals(6, hour(5, 10, 15, 20, 25, 60).missing)
         val almost = RadarHour.endingOn(area(last)).let { asked -> asked.frames.drop(1).dropLast(1).fold(asked) { h, f -> h.with(Frame.Seen(area(f.at))) } }
         assertFalse(almost.moves)
     }
@@ -51,48 +51,49 @@ class RadarHourTest {
     /** An image that did not arrive is passed over, never shown under its own hour with another's rain. */
     @Test
     fun `a hole is jumped, and a finger over it goes to an image`() {
-        val holed = hour(10, 40, 50)
-        assertEquals(1, holed.from(0))
-        assertEquals(5, holed.from(3))
-        assertNull(holed.from(7))
+        // Images 2, 4, 11 and the last.
+        val holed = hour(5, 40, 50)
+        assertEquals(2, holed.from(0))
+        assertEquals(11, holed.from(5))
+        assertNull(holed.from(13))
         assertNull(holed.areaAt(3))
-        assertEquals(1, holed.nearest(0))
-        assertEquals(2, holed.nearest(3))
-        assertEquals(5, holed.nearest(4))
+        assertEquals(2, holed.nearest(0))
+        assertEquals(4, holed.nearest(7))
+        assertEquals(11, holed.nearest(8))
         // A step of a screen reader goes on to the next one, and stops at the ends.
-        assertEquals(5, holed.beside(2, forward = true))
-        assertEquals(2, holed.beside(5, forward = false))
-        assertEquals(1, holed.beside(1, forward = false))
-        assertEquals(6, holed.beside(6, forward = true))
+        assertEquals(11, holed.beside(4, forward = true))
+        assertEquals(4, holed.beside(11, forward = false))
+        assertEquals(2, holed.beside(2, forward = false))
+        assertEquals(12, holed.beside(12, forward = true))
     }
 
     @Test
     fun `asked again, it asks for the holes alone`() {
-        val again = hour(10, 20).again()
-        assertEquals(4, again.frames.count { it is Frame.Waiting })
-        assertEquals(last - Duration.ofMinutes(10), again.areaAt(5)!!.at)
+        val again = hour(5, 10).again()
+        assertEquals(10, again.frames.count { it is Frame.Waiting })
+        assertEquals(last - Duration.ofMinutes(5), again.areaAt(11)!!.at)
     }
 
-    /** The page left open: ten minutes on, the hour ends on the new image and the oldest leaves. */
+    /** The page left open: five minutes on, the hour ends on the new image and the oldest leaves. */
     @Test
     fun `it goes on with the next image, and a step lost is a hole`() {
-        val whole = hour(10, 20, 30, 40, 50, 60)
+        val whole = hour(*IntArray(12) { (it + 1) * 5 })
         val next = whole.next(area(last + RadarHour.STEP))!!
         assertEquals(last + RadarHour.STEP, next.last.at)
-        assertEquals(last - Duration.ofMinutes(50), next.frames.first().at)
+        assertEquals(last - Duration.ofMinutes(55), next.frames.first().at)
         assertTrue(next.moves)
-        assertNull(whole.next(area(last + Duration.ofMinutes(5))))
-        assertNull(whole.next(area(last + Duration.ofMinutes(15))))
+        assertNull(whole.next(area(last + Duration.ofMinutes(3))))
+        assertNull(whole.next(area(last + Duration.ofMinutes(8))))
         assertNull(whole.next(area(last)))
         assertNull(whole.next(area(last + RadarHour.STEP, east = 9.5)))
         assertNull(RadarHour.endingOn(area(last)).next(area(last + RadarHour.STEP)))
-        val late = whole.next(area(last + Duration.ofMinutes(20)))!!
-        assertEquals(last - Duration.ofMinutes(40), late.frames.first().at)
-        assertEquals(Frame.Missing(last + Duration.ofMinutes(10)), late.frames[5])
+        val late = whole.next(area(last + Duration.ofMinutes(10)))!!
+        assertEquals(last - Duration.ofMinutes(50), late.frames.first().at)
+        assertEquals(Frame.Missing(last + Duration.ofMinutes(5)), late.frames[11])
         assertEquals(1, late.missing)
-        // Four images of it are the least that moves.
-        assertEquals(4, whole.next(area(last + Duration.ofMinutes(40)))!!.frames.count { it is Frame.Seen })
-        assertNull(whole.next(area(last + Duration.ofMinutes(50))))
+        // Seven images of it are the least that moves.
+        assertEquals(7, whole.next(area(last + Duration.ofMinutes(35)))!!.frames.count { it is Frame.Seen })
+        assertNull(whole.next(area(last + Duration.ofMinutes(40))))
     }
 
     /** Where the radar does not see the place, no rain is not a dry place. */

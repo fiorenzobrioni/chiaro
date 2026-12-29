@@ -235,5 +235,34 @@ internal class RadarImage private constructor(
                 (0.5 + (5 - t + 9 * c + 4 * c * c) * d2 / 24 + (61 - 58 * t + t * t + 600 * c - 330 * second) * d2 * d2 / 720)
             return x to y
         }
+
+        /** Back from the plane to latitude and longitude, in degrees (Snyder, 1987, 8-17 to 8-25, 3-24 and 3-26). */
+        fun unproject(x: Double, y: Double): Pair<Double, Double> {
+            val a = 6_378_137.0
+            val f = 1 / 298.257223563
+            val e2 = f * (2 - f)
+            val second = e2 / (1 - e2)
+            val p0 = Math.toRadians(LAT_0)
+            val quarter = 1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 * e2 * e2 / 256
+            val m0 = a * (
+                quarter * p0 - (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * e2 * e2 * e2 / 1024) * sin(2 * p0) +
+                    (15 * e2 * e2 / 256 + 45 * e2 * e2 * e2 / 1024) * sin(4 * p0) - (35 * e2 * e2 * e2 / 3072) * sin(6 * p0)
+                )
+            val mu = (m0 + y) / (a * quarter)
+            val e1 = (1 - sqrt(1 - e2)) / (1 + sqrt(1 - e2))
+            val foot = mu + (3 * e1 / 2 - 27 * e1 * e1 * e1 / 32) * sin(2 * mu) + (21 * e1 * e1 / 16 - 55 * e1 * e1 * e1 * e1 / 32) * sin(4 * mu) +
+                (151 * e1 * e1 * e1 / 96) * sin(6 * mu)
+            val bend = 1 - e2 * sin(foot) * sin(foot)
+            val n = a / sqrt(bend)
+            val r = a * (1 - e2) / (bend * sqrt(bend))
+            val t = tan(foot) * tan(foot)
+            val c = second * cos(foot) * cos(foot)
+            val d = x / n
+            val d2 = d * d
+            val lat = foot - n * tan(foot) / r * d2 *
+                (0.5 - (5 + 3 * t + 10 * c - 4 * c * c - 9 * second) * d2 / 24 + (61 + 90 * t + 298 * c + 45 * t * t - 252 * second - 3 * c * c) * d2 * d2 / 720)
+            val lon = d * (1 - (1 + 2 * t + c) * d2 / 6 + (5 - 2 * c + 28 * t - 3 * c * c + 8 * second + 24 * t * t) * d2 * d2 / 120) / cos(foot)
+            return Math.toDegrees(lat) to LON_0 + Math.toDegrees(lon)
+        }
     }
 }

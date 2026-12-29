@@ -76,14 +76,14 @@ data class RadarHour(val frames: List<Frame>) {
 
     companion object {
         /**
-         * Ten minutes and not the radar's five, which would cost twice as much: at 50 km/h a rain moves 8 km between two images,
-         * eight squares, and the eye joins them.
+         * The radar's own five minutes (committente, 29 dic 2026; ten until then, for half the bytes). What moves is smoother: on 499 cores of
+         * heavy rain of the summer of 2025 31% had left where they stood after ten minutes, and 12% after five.
          */
-        val STEP: Duration = Duration.ofMinutes(10)
+        val STEP: Duration = Duration.ofMinutes(5)
 
-        const val COUNT = 7
+        const val COUNT = 13
 
-        const val ENOUGH = 4
+        const val ENOUGH = 7
 
         /** The hour that ends on [last], with everything before it still to ask. */
         fun endingOn(last: RadarArea): RadarHour = RadarHour(
