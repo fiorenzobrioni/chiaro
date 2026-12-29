@@ -259,6 +259,11 @@
     <string name="radar_how_light">%1$s, debole</string>
     <string name="radar_how_moderate">%1$s, a tratti moderata</string>
     <string name="radar_how_heavy">%1$s, a tratti forte</string>
+    <string name="radar_how_very_heavy">%1$s, a tratti molto forte</string>
+    <string name="radar_band_very_heavy">molto forte</string>
+    <string name="radar_band_from">da %1$s</string>
+    <string name="radar_band_from_rate">da %1$s mm/h</string>
+    <string name="radar_band_desc">%1$s, da %2$s mm/h</string>
     <string name="radar_sentence">%1$s · %2$s</string>
     <!-- La riga del radar in fondo ai dettagli, e la sua pagina quando non ha pioggia o immagine (28 dic 2026). -->
     <string name="radar_row_title">Radar della pioggia</string>
@@ -771,7 +776,7 @@
     <string name="guide_today_radar_title">Sta piovendo adesso?</string>
     <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con dati di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi e i widget dicono pioggia, anche quando la previsione non l\'aveva. Nella nostra prova su 24 aeroporti ha avuto ragione sette volte su dieci e ha visto sette piogge su dieci; la pioviggine fine è quella che sente meno. Dove il radar non vede, o non risponde, parla la previsione come prima. In fondo a Oggi trovi l\'ora di quei dati; se il radar manca lo dice l\'ultima riga dei dettagli.</string>
     <string name="guide_today_around_title">Pioggia nei dintorni</string>
-    <string name="guide_today_around_body">Quando il radar vede pioggia entro 25 km, o entro 75 se piove già o ne è attesa nelle prossime due ore, Oggi ne mostra una piccola immagine sopra le ore, con la distanza e la direzione. Toccala per vederla intera, entro 25 o 75 km: se è un rovescio o un fronte si capisce a colpo d\'occhio. È la pioggia di pochi minuti fa, non una previsione: quella vicina non sempre arriva. L\'ultima riga dei dettagli, «Radar della pioggia», c\'è con ogni tempo: dice se il radar vede pioggia, se non ne vede o se non risponde, e apre la stessa pagina. In fondo alla pagina si apre, nel browser, la mappa della Protezione Civile: tutta l\'Italia, con le ultime tre ore da rivedere.</string>
+    <string name="guide_today_around_body">Quando il radar vede pioggia entro 25 km, o entro 75 se piove già o ne è attesa nelle prossime due ore, Oggi ne mostra una piccola immagine sopra le ore, con la distanza e la direzione. Toccala per vederla intera, entro 25 o 75 km: se è un rovescio o un fronte si capisce a colpo d\'occhio, e il blu dice quanto cade forte, fino a «molto forte», da 30 millimetri all\'ora. È la pioggia di pochi minuti fa, non una previsione: quella vicina non sempre arriva. L\'ultima riga dei dettagli, «Radar della pioggia», c\'è con ogni tempo: dice se il radar vede pioggia, se non ne vede o se non risponde, e apre la stessa pagina. In fondo alla pagina si apre, nel browser, la mappa della Protezione Civile: tutta l\'Italia, con le ultime tre ore da rivedere.</string>
     <string name="guide_today_hour_title">Da che parte va la pioggia</string>
     <string name="guide_today_hour_body">Nella pagina del radar «L\'ultima ora» fa scorrere le immagini dell\'ultima ora, una ogni cinque minuti, una volta sola e poi si ferma; con i punti sotto l\'immagine le scorri a mano. Mostra dov\'è stata la pioggia, non dove sarà: per strada può crescere, indebolirsi o finire. Un punto vuoto è un\'immagine non arrivata. Le immagini si scaricano solo quando le chiedi, circa un megabyte in tutto. In fondo alla pagina, in piccolo, c\'è da dove arriva l\'immagine: dal servizio dati della Protezione Civile o, quando quello non risponde, dal suo sito. È lo stesso radar, con valori un po\' più arrotondati.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>

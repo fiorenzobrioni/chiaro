@@ -96,8 +96,8 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
-- [ ] **La mappa del radar, le altre due fasi** («Il fondo della mappa del radar», 29 dic 2026). Il fondo è fatto. Restano la pioggia (bordi netti, la quarta intensità con la soglia da confermare, 30 mm/h nella proposta, la legenda
-  con i numeri sotto la mappa, le distanze sulla mappa) e la neve, dopo una misura. **Da provare sul telefono**: il fondo di giorno e di notte, lo zoom fra le due distanze, l'ultima ora che scorre.
+- [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). Resta la neve,
+  dopo una misura. **Da provare sul telefono**: la pioggia vera di giorno e di notte, lo zoom fra le due distanze, l'ultima ora che scorre, il selettore nell'angolo.
 - [x] **L'ultima ora del radar in movimento** («L'ultima ora del radar in movimento: il piano», 27 dic 2026). Fatta lo stesso giorno («L'ultima ora del radar in
   movimento: fatta»). **Provato dal committente il 28 dic 2026** con una pioggia vera, a Giarre: il giro va bene. **Da provare sul telefono**: da Wi-Fi e da rete mobile; il dito sui punti; il pieghevole aperto a metà giro; TalkBack.
 - [ ] **Il cielo d'inverno contro il satellite.** La regola 6 è misurata su ottobre soltanto:
@@ -1571,4 +1571,21 @@ gli elenchi. Con un radar europeo si rilancia sul suo piano, e allora si decide 
 
 **Verificato**: i test del fondo (tutto il paese, i nomi dei mari, il ritaglio, una sola preparazione per scheda e pagina), i contrasti in chiaro e in scuro nelle due palette; quattordici luoghi guardati nelle due distanze e nei due temi, disegnati dall'app;
 la suite intera (2 837 test), il lint, la versione minimizzata, lo strumento che riscrive gli stessi file. La suite ha trovato un blocco vero: il fondo si prepara una volta sola dietro un lucchetto, e una pagina che spariva a metà lo lasciava chiuso
-per tutte. Ora il lucchetto non dipende da chi chiede, e un test lo tiene. **Non visto qui**: un telefono.
+per tutte. Ora il lucchetto non dipende da chi chiede, e un test lo tiene. **Provato dal committente** sul telefono lo stesso giorno, a Cavenago.
+
+## La pioggia sulla mappa del radar (committente, 29 dic 2026)
+
+**La richiesta.** Dopo aver provato il fondo sul telefono: «la nuova mappa è molto bella… procedi con la seconda fase: la pioggia».
+
+**Che cosa cambia** (DESIGN §8.3d):
+- **Quattro intensità.** «Forte» cominciava a 7,6 mm/h e non finiva: nell'immagine del 27 dicembre un nucleo da 35 vicino a Livorno aveva il colore di una pioggia da 8. La quarta, «molto forte», parte da **30 mm/h** (la soglia della proposta, dove si usa dire nubifragio) ed è **solo del radar** (`RadarBand`):
+  vede un chilometro quadrato e cinque minuti, dove l'ora di una previsione è una media. Il grafico dei quarti d'ora e le frasi della previsione restano a tre. Nella frase della pagina («sparsa, a tratti molto forte») bastano tre quadrati e un centesimo della pioggia, la metà di «forte»: un nubifragio è piccolo per natura.
+- **Contorni e non un'immagine** (`RadarRain`). Prima la pioggia era un disegno a otto pixel per chilometro, ingrandito: gli scalini si vedevano. Ora è una linea attorno ai quadrati che arrivano a ogni soglia, netta a qualunque densità e durante lo zoom. **Non inventa niente**: la curva passa per il valore di ogni quadrato e non va mai oltre
+  quello dei vicini, e un test lo controlla su immagini a caso. Nove millisecondi a immagine, e non servono più due qualità, una per il movimento e una da fermo.
+- **I blu della mappa** sono suoi, gli stessi nelle due palette, come il fondo; un decimo della terra passa attraverso.
+- **La scala sotto la mappa**, con i numeri. Era una fila di tre quadratini sotto i comandi dell'ora.
+- **Le distanze sulla mappa**, nell'angolo in basso a destra. La prima stesura copriva a Pisa proprio il nucleo più forte: l'ho rimpicciolita. Copre comunque un angolo, e se dà fastidio torna sotto.
+
+**Dallo schermo del committente**: attorno a Cavenago **mancava Bergamo**. Il nome del Lago d'Iseo si scriveva prima e, con un carattere un po' grande, non le lasciava posto. Ora prima le città, poi mari e laghi, poi i paesi, e un nome ha otto posti attorno al suo punto invece di quattro (`RadarNames`, provato con tre grandezze di carattere).
+
+**Verificato**: la suite intera (2 846 test), il lint, la versione minimizzata; i contrasti nei due temi con la terra che passa attraverso; le pagine di quattro luoghi alle due distanze, di giorno e di notte, con il carattere da 1 a 2; il dito sul selettore, che è alto 34 dp e ne prende 48. **Non visto qui**: una pioggia vera sul telefono.

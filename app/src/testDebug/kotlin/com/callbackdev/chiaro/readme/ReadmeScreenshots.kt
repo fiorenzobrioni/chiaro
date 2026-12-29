@@ -277,8 +277,11 @@ class ReadmeScreenshots {
         }
         // The map's picture is made off the main thread.
         compose.waitUntil(20_000) { RadarGround.held != null }
-        Thread.sleep(1_500)
-        compose.waitForIdle()
+        // Each round gives the page what was made in the one before: the rain, the land, its colours.
+        repeat(10) {
+            Thread.sleep(200)
+            compose.waitForIdle()
+        }
         val end = compose.onNodeWithTag("radar").fetchSemanticsNode().boundsInRoot.bottom.toInt()
         val whole = renderWindow()
         saveBitmap("today-radar", Bitmap.createBitmap(whole, 0, 0, whole.width, minOf(end, whole.height)))

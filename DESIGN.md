@@ -268,8 +268,8 @@ three level pairs above, never this one.
 
 **The land under the radar** (29 dic 2026, the committente; `MapColors`, `ui/theme/`): the one set of colours that is **the same in both dresses and under any wallpaper**, one for light and
 one for dark. A map is learned once, and a sea that took the hue of a photograph would not be one. All of it is quiet, because the rain on it is the saturated thing: the plain a grey green, the
-hills and the peaks towards ivory, the water a greyed blue (`#BCCFDB`, at night `#0F1A24`) that no band of the rain comes near. Measured on the five grounds (plain, hill, peak, shore, open water), in the two dresses: the
-rain's rim at 3.1:1 at the least, a town's name and the kilometres at 4.7, a sea's name on its water at 4.9, the coast on the plain 2.5. The water parts from the plain by tone alone 1.35:1 by day and 1.25 by night:
+hills and the peaks towards ivory, the water a greyed blue (`#BCCFDB`, at night `#0F1A24`) that no band of the rain comes near. Measured on the five grounds (plain, hill, peak, shore, open water): the
+rain's rim at 3.4:1 at the least, two bands side by side 1.4 with the land that comes through them, a town's name and the kilometres at 4.7, a sea's name on its water at 4.9, the coast on the plain 2.5. The water parts from the plain by tone alone 1.35:1 by day and 1.25 by night:
 the edge and the shape say the rest, and a stronger sea would take the rain's place (`PaletteContrastTest`).
 
 ### 2.5 The second dress
@@ -2764,7 +2764,7 @@ and what it is are the guide's.
   one ring that says the scale, 10 or 25 km; at its end the chevron of the warnings' cards; beside the image what it says, the
   distance and the side («A 6 km, verso sud-est», «Piove qui» under a hero that says so where the radar sees it too: over a storm that is the forecast's alone it says the nearest rain) over how much and how hard («Sparsa, a tratti forte»): a shower or a front.
   Never «in arrivo»: rain nearby came within the hour one time in two at best (`PLANNING.md`).
-- **The page** (a sheet, like the quarters'): the image as wide as the page, 480dp at the most, **two distances, 25 and 75 km**, as chips. Two and not a pinch: a square is a
+- **The page** (a sheet, like the quarters'): the image as wide as the page, 480dp at the most, **two distances, 25 and 75 km**, on its lower right corner (29 dic 2026; chips under the hour's controls until then): two words in a pill 34dp tall, small because what it covers is rain, and no name goes under it. Two and not a pinch: a square is a
   kilometre, 7dp at 25 km, and closer there is nothing more to see; 75 km is about an hour of a moving rain. Both are one picture, so the change is a zoom on the place and never a
   wait. It opens on 25 where the rain is within 12 km, else on 75. Where only the near rows are in hand «Entro 75 km» is off until the others come: what was not read is never drawn dry.
 - **The place's name over the title** (28 dic 2026, the committente), `labelLarge` in `onSurfaceVariant`, one line: the sheet covers the one at Today's top. Not on the map, whose middle is for the rain on the place. It stands in the
@@ -2777,13 +2777,16 @@ and what it is are the guide's.
   country's longer and heavier; the rings, open where their kilometres are written; the names. Under the rain the coast and the rivers stay, faint: over a storm the reader still knows where they are. All of it is in the app and needs no network,
   its colours are §2.3's, and it is as quiet as it can be while still a map: **the rain is the loudest thing on it**, and a change that makes the land louder is wrong.
   - **The names**: a city heavier than a town (from 30 000 people at 25 km, 60 000 at 75), nine and eleven at the most, 36dp apart, down to 7 000 people. Seas and lakes in italic, in the water's own ink: a sea in open water, as near the place as it can be; a lake
-    from 10 km² at 25 km, 35 at 75. A name never touches another, nor the edge.
+    from 10 km² at 25 km, 35 at 75. The cities are written first, then the waters, then the towns: Lake Iseo's name had left no room for Bergamo's, on the committente's phone. A name never touches another, nor the edge.
   - **What the radar does not see is striped**: the grey it was, on a map that has a sea, would be one more water. The legend's square too.
   - **The card** has the relief, the waters and the great rivers, and neither borders nor names: at 128dp they would be scratches.
-- **The drawing**: the app's own, no map service. The rain in the three bands of the quarters' chart, **one hue**, at the 45, 75 and 100% stops of the rain ramp: areas that touch
-  part by 1.4:1 at the least, and a rim at 96% (90 until 29 dic 2026) clears 3:1 on every ground of the map (`PaletteContrastTest`). Between the squares' centres the rain is interpolated, so
-  a shower has a shape. Under 0.5 mm/h nothing is drawn, the hero's own bar; a square the radar does not see is named in the legend, never dry ground.
-  In the middle the place: a dark ring of 6dp (4.5 on the card) with 1.25dp of the ground around it, and no hue, which is the rain's. Open in the middle since 28 dic 2026: it was the ribbon's pale disc, whose halo hid 8 km of
+- **The rain** (29 dic 2026, the committente; `RadarRain`, `RadarBand`): the app's own drawing, no map service. **Four bands of one blue**, from 0.5, 2.5, 7.6 and 30 mm/h: the first three are every rain's of the app, the fourth the radar's own, because a heavy that
+  begins at 7.6 and never ends drew a cloudburst as any heavy rain. It deepens with the rain by day and brightens with it by night (`MapColors.rain`, §2.3). The bands are **shapes and not a picture**: a line around the squares that reach each value, through every square's own and never past two
+  neighbours', so a shower is round, its edge is sharp at any density and through the zoom, and what is drawn is what was seen. A rim of 1.2dp says where the rain ends. A tenth of the land comes through, enough for its shape and not for its colours.
+  Under 0.5 mm/h nothing is drawn, the hero's own bar; a square the radar does not see is named under the scale, never dry ground.
+- **The scale**, right under the map (it was a row of three swatches under the hour's controls, with no number): a step for each band, its name and where it begins, the unit once on the last. Where the words do not fit whole, with a larger type, the steps stand two and two, or one under the other. A second line names the
+  stripes, where there are some. «A tratti molto forte» needs three squares and a hundredth of the rain, half of heavy's share: a cloudburst is small by nature.
+- **In the middle, the place**: a dark ring of 6dp (4.5 on the card) with 1.25dp of the ground around it, and no hue, which is the rain's. Open in the middle since 28 dic 2026: it was the ribbon's pale disc, whose halo hid 8 km of
   rain on the card, the nearest. A lone wet square is not drawn, as it was already not said (`RadarArea.isRain`), but within the five kilometres of the hero's rule. While a new image is drawn the one before it stays.
 - **The last hour in motion** (27 dic 2026, the committente; `RadarHour`, `RadarMotion`). It answers *which way*, which a still image leaves to a guess. Under the image,
   always there: the hour of the image on it (`titleLarge`, tabular) over how far back it is («Ultima immagine», «30 minuti prima»), a tonal button, and a **track with thirteen ticks**, 48dp tall and as
@@ -2799,7 +2802,7 @@ and what it is are the guide's.
     the place, or that the radar does not see it. With the system's animations off the hour is downloaded and does not play: the track is the way through it.
   - **Turned or unfolded**, the page keeps the images and where it stands (`retain`). Left open, the hour moves by a step with each new image, under the one being looked at; a step lost on the way is a hole,
     and with too little left to move the page goes back to the last image. The sentence is always the last image's there is, and every hour is counted from that one: «5 minuti prima» where the hour in hand stands behind it (28 dic 2026).
-  - **The picture**: four pixels a kilometre in motion, 1.5 MB each, and the page's eight on the last image and wherever the reader stops.
+  - **The shapes**: each image's are made once, as it arrives, in about ten milliseconds, and are the same in motion and still (29 dic 2026: they were pictures, coarser in motion to weigh less).
 - **In cold air** (3 °C and under) the title is «Pioggia o neve nei dintorni»: the radar measures the water, not what it is.
 - **By which road the image came** (29 dic 2026, the committente), a line more of the credit, `bodySmall`: «Immagine dal loro servizio dati», or «Immagine dal loro sito, di riserva» when the service does not answer
   (`RadarRoad`). In words and not «API» and «sito»: the first is nobody's but who writes one. Of the image on the map, so in an hour that came by both it changes with them. Here and nowhere else: on Today the two are one radar, and

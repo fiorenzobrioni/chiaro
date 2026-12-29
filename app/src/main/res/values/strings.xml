@@ -268,6 +268,11 @@
     <string name="radar_how_light">%1$s, light</string>
     <string name="radar_how_moderate">%1$s, moderate in places</string>
     <string name="radar_how_heavy">%1$s, heavy in places</string>
+    <string name="radar_how_very_heavy">%1$s, very heavy in places</string>
+    <string name="radar_band_very_heavy">very heavy</string>
+    <string name="radar_band_from">from %1$s</string>
+    <string name="radar_band_from_rate">from %1$s mm/h</string>
+    <string name="radar_band_desc">%1$s, from %2$s mm/h</string>
     <string name="radar_sentence">%1$s · %2$s</string>
     <!-- The radar's row at the foot of the details, and its page with no rain or no image (28 Dec 2026). -->
     <string name="radar_row_title">Rain radar</string>
@@ -794,7 +799,7 @@
     <string name="guide_today_radar_title">Is it raining now?</string>
     <string name="guide_today_radar_body">In Italy the Protezione Civile\'s radar answers, with data about ten minutes old: if it sees rain within a couple of kilometres, the top of Today and the widgets say rain, even when the forecast did not have it. In our test on 24 airports it was right seven times in ten and saw seven rains in ten; it hears a fine drizzle least. Where the radar cannot see, or does not answer, the forecast speaks as before. The foot of Today says the hour of that data; when the radar is missing, the last row of the details says so.</string>
     <string name="guide_today_around_title">Rain nearby</string>
-    <string name="guide_today_around_body">When the radar sees rain within 25 km, or within 75 if it is already raining or some is expected in the next two hours, Today shows a small image of it above the hours, with how far it is and on which side. Tap it to see it whole, within 25 or 75 km: whether it is a shower or a front is seen at a glance. It is the rain of a few minutes ago, not a forecast: what is near does not always arrive. The last row of the details, «Rain radar», is there in any weather: it says whether the radar sees rain, sees none or is not answering, and opens the same page. At the foot of the page the Protezione Civile\'s own map opens in the browser, in Italian: the whole of Italy, with the last three hours to play back.</string>
+    <string name="guide_today_around_body">When the radar sees rain within 25 km, or within 75 if it is already raining or some is expected in the next two hours, Today shows a small image of it above the hours, with how far it is and on which side. Tap it to see it whole, within 25 or 75 km: whether it is a shower or a front is seen at a glance, and the blue says how hard it falls, up to «very heavy», from 30 millimetres an hour. It is the rain of a few minutes ago, not a forecast: what is near does not always arrive. The last row of the details, «Rain radar», is there in any weather: it says whether the radar sees rain, sees none or is not answering, and opens the same page. At the foot of the page the Protezione Civile\'s own map opens in the browser, in Italian: the whole of Italy, with the last three hours to play back.</string>
     <string name="guide_today_hour_title">Which way the rain is going</string>
     <string name="guide_today_hour_body">On the radar\'s page «The last hour» plays the images of the last hour, one every five minutes, once and then it stops; the dots under the image move through them by hand. It shows where the rain has been, not where it will be: on the way it can grow, weaken or end. An empty dot is an image that did not arrive. The images are downloaded only when you ask for them, about a megabyte in all. At the foot of the page, in small type, is where the image comes from: the Protezione Civile\'s data service or, when that does not answer, its website. It is the same radar, with values rounded a little more.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>

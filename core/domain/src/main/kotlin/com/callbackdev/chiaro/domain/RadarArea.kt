@@ -89,6 +89,23 @@ class RadarArea(
     override fun hashCode(): Int = 31 * at.hashCode() + size
 }
 
+/**
+ * How hard a square's rain falls. The first three are the ladder every rain of the app climbs (the AMS's: light under 2.5 mm/h, heavy
+ * from 7.6); the fourth is the radar's own (29 dic 2026, the committente): it sees a square kilometre and five minutes where a forecast's
+ * hour is a mean, so its heavy had no top and a cloudburst was drawn as any heavy rain. Thirty millimetres an hour is where «nubifragio» is
+ * commonly said to begin.
+ */
+enum class RadarBand(val fromMmPerHour: Double) {
+    LIGHT(RadarNow.WET_MM_PER_HOUR),
+    MODERATE(WeatherStateEngine.RAIN_LIGHT_MAX_MM),
+    HEAVY(WeatherStateEngine.RAIN_MODERATE_MAX_MM),
+    VERY_HEAVY(30.0);
+
+    companion object {
+        fun of(mmPerHour: Double): RadarBand = entries.last { it == LIGHT || mmPerHour >= it.fromMmPerHour }
+    }
+}
+
 /** The image in words: how far the rain is and on which side, how much of it there is, how hard it falls. */
 data class RadarAround(
     /** Whole kilometres to the nearest rain, null where there is none in the image. */
@@ -96,7 +113,7 @@ data class RadarAround(
     /** From the place towards it, degrees from the north. */
     val bearing: Int?,
     val extent: Extent,
-    val peak: NowcastEngine.Intensity,
+    val peak: RadarBand,
     /** Whether the radar sees it rain at the place itself ([RadarArea.rainsHere]). */
     val here: Boolean
 ) {
@@ -113,6 +130,8 @@ data class RadarAround(
         /** A band names the rain only where it is a part of it, never for one square. */
         private const val MODERATE_SHARE = 0.10
         private const val HEAVY_SHARE = 0.02
+        /** A cloudburst is small by nature: half of heavy's share, and as many squares. */
+        private const val VERY_HEAVY_SHARE = 0.01
         private const val HEAVY_SQUARES = 3
 
         fun of(area: RadarArea): RadarAround {
@@ -120,8 +139,7 @@ data class RadarAround(
             var towards = 0.0
             var wet = 0
             var seen = 0
-            var moderate = 0
-            var heavy = 0
+            val atLeast = IntArray(RadarBand.entries.size)
             for (row in 0 until area.size) for (column in 0 until area.size) {
                 val east = area.west + column + 0.5 - area.placeEast
                 val north = area.north - row - 0.5 - area.placeNorth
@@ -131,11 +149,7 @@ data class RadarAround(
                 seen++
                 if (!area.isRain(row, column)) continue
                 wet++
-                when (intensityOf(area.rainAt(row, column).toDouble())) {
-                    NowcastEngine.Intensity.HEAVY -> { heavy++; moderate++ }
-                    NowcastEngine.Intensity.MODERATE -> moderate++
-                    NowcastEngine.Intensity.LIGHT -> Unit
-                }
+                for (band in 0..RadarBand.of(area.rainAt(row, column).toDouble()).ordinal) atLeast[band]++
                 if (away < nearest) {
                     nearest = away
                     towards = Math.toDegrees(atan2(east, north))
@@ -150,23 +164,17 @@ data class RadarAround(
                     share >= SCATTERED_SHARE -> Extent.SCATTERED
                     else -> Extent.ISOLATED
                 },
-                peak = when {
-                    heavy >= HEAVY_SQUARES && heavy >= wet * HEAVY_SHARE -> NowcastEngine.Intensity.HEAVY
-                    moderate > 0 && moderate >= wet * MODERATE_SHARE -> NowcastEngine.Intensity.MODERATE
-                    else -> NowcastEngine.Intensity.LIGHT
+                peak = RadarBand.entries.last { band ->
+                    val squares = atLeast[band.ordinal]
+                    when (band) {
+                        RadarBand.VERY_HEAVY -> squares >= HEAVY_SQUARES && squares >= wet * VERY_HEAVY_SHARE
+                        RadarBand.HEAVY -> squares >= HEAVY_SQUARES && squares >= wet * HEAVY_SHARE
+                        RadarBand.MODERATE -> squares > 0 && squares >= wet * MODERATE_SHARE
+                        RadarBand.LIGHT -> true
+                    }
                 },
                 here = area.rainsHere()
             )
         }
-
-        /** The ladder every rain of the app climbs (the AMS's: light under 2.5 mm/h, heavy from 7.6). */
-        fun intensityOf(mmPerHour: Double): NowcastEngine.Intensity = when {
-            mmPerHour < LIGHT_MAX -> NowcastEngine.Intensity.LIGHT
-            mmPerHour < MODERATE_MAX -> NowcastEngine.Intensity.MODERATE
-            else -> NowcastEngine.Intensity.HEAVY
-        }
-
-        const val LIGHT_MAX = WeatherStateEngine.RAIN_LIGHT_MAX_MM
-        const val MODERATE_MAX = WeatherStateEngine.RAIN_MODERATE_MAX_MM
     }
 }
