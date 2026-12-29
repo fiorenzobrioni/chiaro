@@ -30,7 +30,7 @@ class RadarSourceTest {
     private val stamp = Instant.parse("2026-12-27T11:10:00Z")
     private val directory = piece("directory.bin")
     private val rows = piece("rows.bin")
-    private val asked = mutableListOf<String>()
+    private val asked = java.util.concurrent.CopyOnWriteArrayList<String>()
     private var answers = true
     private var partial = 206
     private var body: String? = null

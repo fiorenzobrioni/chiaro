@@ -19,11 +19,18 @@ data class RadarSight(val at: Instant, val hereMmPerHour: Double?, val nearMmPer
 /** What a look at the radar found at a place where there is one: the page says which (27 dic 2026). */
 sealed interface RadarLook {
 
+    /** Of when the image is; null where there is none. */
+    val imageAt: Instant? get() = null
+
     /** [area] is the image around the place, only where the page asked for it. */
-    data class Seen(val sight: RadarSight, val area: RadarArea? = null) : RadarLook
+    data class Seen(val sight: RadarSight, val area: RadarArea? = null) : RadarLook {
+        override val imageAt: Instant get() = sight.at
+    }
 
     /** The image is there and does not see the place: too far, behind a mountain, a radar switched off. */
-    data class Blind(val at: Instant) : RadarLook
+    data class Blind(val at: Instant) : RadarLook {
+        override val imageAt: Instant get() = at
+    }
 
     /** No answer, or one that could not be read. */
     data object NoAnswer : RadarLook
@@ -91,13 +98,7 @@ object RadarNow {
      */
     fun newest(now: Instant, vararg looks: RadarLook?): RadarLook? = looks.filterNotNull()
         .filter { absence(it, now).let { why -> why == null || why == RadarAbsence.BLIND } }
-        .maxByOrNull { look ->
-            when (look) {
-                is RadarLook.Seen -> look.sight.at
-                is RadarLook.Blind -> look.at
-                RadarLook.NoAnswer, RadarLook.Paused -> Instant.MIN
-            }
-        }
+        .maxByOrNull { it.imageAt ?: Instant.MIN }
 
     /**
      * What [look] would have a card say: nothing (null), no rain, or a rain of its strength, as the state the engine

@@ -62,6 +62,8 @@ class RadarSourceHourTest {
         fun answer(code: Int, bytes: ByteArray, contentRange: String? = null) = Response.Builder().request(request)
             .protocol(Protocol.HTTP_1_1).code(code).message("-").apply { contentRange?.let { header("Content-Range", it) } }
             .body(bytes.toResponseBody()).build()
+        // The site's files, the reserve, have none of these hours: what is counted here is the service alone.
+        if (path.endsWith(".webp")) return answer(403, ByteArray(0)).also { asked.removeIf { it.endsWith(".webp") } }
         if ("findLast" in path) return answer(200, """{"lastProducts":[{"time":${stamp.toEpochMilli()}}]}""".toByteArray())
         if ("downloadProduct" in path) {
             val body = Buffer().also { request.body!!.writeTo(it) }.readUtf8()
@@ -123,20 +125,26 @@ class RadarSourceHourTest {
     private fun askedOf(at: Instant) = asked.count { keyHour.format(at) in it }
 
     @Test
-    fun `a whole hour is six images of three requests each, two at a time`() {
+    fun `a whole hour is twelve images of three requests each, two at a time`() {
         assertTrue(runBlocking { source.at(city, now) } is RadarLook.Seen)
         asked.clear()
         together.set(0)
         val said = runBlocking { source.hour(city, ending).toList() }
-        assertEquals(6, said.size)
-        assertEquals((1..6).toList(), said.map { hour -> hour.frames.count { it is Frame.Seen } - 1 })
+        assertEquals(12, said.size)
+        assertEquals((1..12).toList(), said.map { hour -> hour.frames.count { it is Frame.Seen } - 1 })
         val hour = said.last()
         assertTrue(hour.moves)
         assertEquals(0, hour.missing)
-        assertEquals(18, asked.size)
+        assertEquals(36, asked.size)
         assertTrue("${together.get()} at once", together.get() <= 2)
+        // The newest first: what a network that drops leaves is the stretch nearest to now. Two at a time, so that when one starts at
+        // the most one of those before it has still to.
+        val files = (1..12).map { "/SRI/${keyHour.format(ago(it * 5L))}.tif" }
+        val order = asked.map { it.substringBefore(' ') }.filter { it in files }.distinct().map(files::indexOf)
+        assertEquals(12, order.size)
+        assertTrue("$order", order.withIndex().all { (turn, image) -> image <= turn + 1 })
         // Each on its own hour, in order, and read like the last one.
-        assertEquals((6 downTo 0).map { ago(it * 10L) }, hour.frames.indices.map { hour.areaAt(it)!!.at })
+        assertEquals((12 downTo 0).map { ago(it * 5L) }, hour.frames.indices.map { hour.areaAt(it)!!.at })
         assertEquals(3.56f, hour.areaAt(0)!!.rainAt(2, 2), 0.001f)
         assertEquals(ending.last, hour.last)
     }
@@ -146,11 +154,10 @@ class RadarSourceHourTest {
     fun `an hour with no image is a hole, not the image before it, and is not asked twice`() {
         absent += ago(30)
         val hour = known()
-        assertEquals(Frame.Missing(ago(30)), hour.frames[3])
+        assertEquals(Frame.Missing(ago(30)), hour.frames[6])
         assertEquals(1, hour.missing)
         assertTrue(hour.moves)
-        assertEquals(6, asked.count { "downloadProduct" in it })
-        assertEquals(0, askedOf(ago(35)))
+        assertEquals(12, asked.count { "downloadProduct" in it })
     }
 
     @Test
@@ -158,9 +165,9 @@ class RadarSourceHourTest {
         refused[ago(20)] = 1
         refused[ago(40)] = 9
         val hour = known()
-        assertEquals(ago(20), hour.areaAt(4)!!.at)
-        assertEquals(Frame.Missing(ago(40)), hour.frames[2])
-        assertEquals(8, asked.count { "downloadProduct" in it })
+        assertEquals(ago(20), hour.areaAt(8)!!.at)
+        assertEquals(Frame.Missing(ago(40)), hour.frames[4])
+        assertEquals(14, asked.count { "downloadProduct" in it })
         // The reader who asks again pays for that one alone.
         refused.clear()
         asked.clear()
@@ -171,7 +178,7 @@ class RadarSourceHourTest {
 
     @Test
     fun `nothing that answers is an hour that does not move`() {
-        (1..6).forEach { refused[ago(it * 10L)] = 9 }
+        (1..12).forEach { refused[ago(it * 5L)] = 9 }
         val hour = known()
         assertTrue(hour.settled)
         assertTrue(!hour.moves)
@@ -195,7 +202,7 @@ class RadarSourceHourTest {
         stalled = ago(10)
         val hour = runBlocking { source.hour(city, ending, within = Duration.ofSeconds(1)).toList().last() }
         assertTrue(hour.settled)
-        assertEquals(Frame.Missing(ago(10)), hour.frames[5])
+        assertEquals(Frame.Missing(ago(10)), hour.frames[10])
         assertEquals(1, hour.missing)
         assertTrue(hour.moves)
     }

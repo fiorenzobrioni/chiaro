@@ -5,6 +5,15 @@ import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
+/** By which of the Protezione Civile's two roads an image came: the same radar, the same moment (29 dic 2026). */
+enum class RadarRoad {
+    /** The service it offers to other applications, with the rain as it was written. */
+    SERVICE,
+
+    /** The files its own site is drawn from, the reserve: the rain in steps of 0.4 mm/h. */
+    SITE
+}
+
 /**
  * The radar's image around a place (27 dic 2026): [size] by [size] squares of a kilometre, the place in the
  * middle one, the first row the northernmost. In the mosaic's own plane, kilometres east and north of its
@@ -20,7 +29,8 @@ class RadarArea(
     val placeNorth: Double,
     /** The north-west corner of the first square. */
     val west: Double,
-    val north: Double
+    val north: Double,
+    val road: RadarRoad = RadarRoad.SERVICE
 ) {
     init {
         require(rain.size == size * size)

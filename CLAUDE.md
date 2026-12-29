@@ -369,10 +369,12 @@ says why a value is what it is, not which sister has it too.
   a page and a card that disagree is a defect), and nothing else; it never cancels a
   thunderstorm or a freezing rain, keeps an hour of looks in the cache directory, and is **an addition, never a dependency**: anything missing or unknown is no radar.
   About 15 KB a look for a card, by byte ranges, every five minutes at most with Today open, once a job for the places a card is on, and again when an image that changed a
-  card's now grows old. The monthly probe checks the file's shape
-  (`tools/probe_radar.py`). **The image around the place** (`RadarView`, DESIGN §8.3d) is a section over the hours only with rain to show, and never says «in arrivo»; since 28 Dec 2026 its page is always reached from the last row of the details (`RadarRow`), which
+  card's now grows old. **When the service does not answer, or its last image is too old, the same image is read from the files of the platform's own site** (`RadarTiles`, 29 Dec 2026, the committente,
+  after more than a day of 503s with the images being made as always): a WebP whose red is the rain, 0 to 100 mm/h in 255 steps, onto the service's own squares, so that nobody past `RadarSource` knows the two apart but for
+  `RadarArea.road`, which the radar's page says in small type. It is not a documented road, so it is a reserve and never the first, a file of another shape is no image, and a missing one is «not covered», never dry.
+  The monthly probe checks both files' shapes (`tools/probe_radar.py`). **The image around the place** (`RadarView`, DESIGN §8.3d) is a section over the hours only with rain to show, and never says «in arrivo»; since 28 Dec 2026 its page is always reached from the last row of the details (`RadarRow`), which
   says what the radar sees as far as it was read, or why it says nothing;
-  its **last hour in motion** (`RadarHour`, `RadarMotion`) is downloaded only on a tap, eighteen requests, 300 to 800 KB, two images at a time: real images with their own hour, a clean cut between two, nothing after the last. Asked for an hour
+  its **last hour in motion** (`RadarHour`, `RadarMotion`) is downloaded only on a tap, thirteen images in steps of five minutes (29 Dec 2026), thirty-six requests, about a megabyte, two images at a time: real images with their own hour, a clean cut between two, nothing after the last. Asked for an hour
   it has no image of, the platform answers with **the image before it and no error**: the hour is read in the file's name (`key`), and another's is a hole, never shown under the hour asked for;
   the page reads 25 km of rows first, 25 to 50 KB, and the whole 75 only with rain in them or on the page, or with the radar's own page open, 50 to 135, and `radar_map_it.json` under it is `tools/gen_radar_map.py`'s output, never edited by hand.
 - **The engines are tested, and they are Chiaro's.** They came from the earlier app and have been

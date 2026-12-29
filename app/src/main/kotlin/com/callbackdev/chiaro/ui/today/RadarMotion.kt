@@ -93,7 +93,7 @@ internal class RadarMotion(view: RadarView) : RetainObserver {
     var latest by mutableStateOf(view)
         private set
 
-    /** The image the page stands on: the last, or the one the hour in hand ends on, which may be five minutes behind it. */
+    /** The image the page stands on: the last, or the one the hour in hand ends on, which may be behind it. */
     var view by mutableStateOf(view)
         private set
 
@@ -181,9 +181,9 @@ internal class RadarMotion(view: RadarView) : RetainObserver {
 
     /**
      * A new image has come while the page was open, or a wider one of the same moment. With no hour asked for, the page goes to it. An hour
-     * is of one image every ten minutes and the radar of one every five: the one in between is let go by, the page saying how far
-     * behind it stands, and at a step the hour moves on with nothing to download, under the image the reader is looking at. A step
-     * lost on the way does not throw it away ([RadarHour.next]); half an hour with no step does, and so does another place.
+     * moves on by a step with nothing to download, under the image the reader is looking at. A step lost on the way does not throw it
+     * away ([RadarHour.next]). While it is still arriving it waits, the page saying how far behind it stands; half an hour behind,
+     * or at another place, the page is still again.
      */
     fun follow(fresh: RadarView) {
         if (fresh == latest) return
@@ -218,13 +218,14 @@ internal class RadarMotion(view: RadarView) : RetainObserver {
         /** Past this without a step to go on with, an hour is of another moment than the page's sentence. */
         val HELD: Duration = Duration.ofMinutes(30)
 
-        const val IMAGE_MS = 500L
+        /** Thirteen images in four seconds and a half; seven of them had half a second each. */
+        const val IMAGE_MS = 300L
         const val FIRST_MS = 1_000L
     }
 }
 
 /**
- * Under the image: its hour, always there, and the way to see it move. The track with its seven ticks stands from the start, so
+ * Under the image: its hour, always there, and the way to see it move. The track with its ticks stands from the start, so
  * that nothing on the page moves when the hour is asked for: its ticks fill as the images arrive, and that is all the waiting
  * there is to see.
  */
@@ -299,7 +300,7 @@ private fun HourButton(motion: RadarMotion, reduced: Boolean, onAsk: () -> Unit)
 }
 
 /**
- * The hour as seven ticks and a mark that stands on one of them, never between two. A tick is full when its image is there, faint
+ * The hour as thirteen ticks and a mark that stands on one of them, never between two. A tick is full when its image is there, faint
  * until it is, and an empty ring when it did not come; the finger goes to the nearest there is. Touched before the hour has been
  * asked for, it asks.
  */

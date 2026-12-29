@@ -982,6 +982,10 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [ ] **La pioggia dal radar, sul telefono e dal vivo** («Il radar nell'app», 27 dic 2026): un giorno di pioggia in Italia, la cima di Oggi
   contro la finestra; la riga in fondo con l'ora dell'immagine; **da rete mobile, da Wi-Fi e dall'estero** (il 22 nov il servizio aveva risposto
   «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire: con l'ultima ora in movimento, le 18 richieste a tocco sono la cosa da chiedere.
+- [ ] **Il radar di riserva e l'ora a cinque minuti, sul telefono** («Il radar di riserva: i file del sito», 29 dic 2026): la mappa e i widget con il servizio fermo, la scritta in fondo alla pagina, il giro di tredici immagini. E quando il
+  servizio riparte: che la scritta torni «servizio dati», e quanto pesa e quanto ci mette l'ora con le 36 richieste, che oggi è una stima (il doppio delle 18 misurate il 27 dic).
+- [ ] **Da decidere: il radar fuori dall'Italia** (29 dic 2026). OPERA, la rete dei servizi meteo europei, dà la pioggia in mm/h ogni quarto d'ora, 2 km, senza chiave e documentata (`s3.r1.cloud.eumetsat.int/openradar-24h`, CC BY 4.0), con
+  l'archivio dal 2012 per misurarla. Non copre l'Italia (0% di Campania e Calabria, 3% del Lazio): per l'estero, non per noi.
 - [ ] **La riga del radar e il foglio intero, sul telefono** («La review della PR 251», 28 dic 2026): **provate dal committente lo stesso giorno** la riga e la pagina con un cielo asciutto, a Milano, e la scheda con la pioggia, a Giarre. Restano: «Riprova» senza rete, il ritorno
   all'app dopo un minuto con il foglio aperto, una pioggia entro 5 km sulla scheda. **E dopo un temporale vero**, d'estate: se a dieci minuti le celle saltano, passare a cinque (36 richieste, fino a 1,6 MB).
 - [ ] **La pioggia nei dintorni, sul telefono** («L'immagine del radar nei dintorni», 27 dic 2026): la scheda sotto le prossime due ore, il foglio nei
@@ -1503,3 +1507,33 @@ in chiaro e in scuro. Sul telefono l'ha provata il committente, con un cielo asc
 
 **Un'ora o un'ora e mezza?** (committente, lo stesso giorno, prima della prova con la pioggia): resta un'ora. A 50 km/h sono già 50 km, e un rovescio di novanta minuti fa spesso non c'è più; il limite è il salto fra due
 immagini, non la durata. Se un temporale vero andrà a scatti, prima i cinque minuti (13 immagini, 36 richieste).
+
+## Il radar di riserva: i file del sito, e l'ora a cinque minuti (committente, 29 dic 2026)
+
+**Il guasto.** Dalla tarda mattina del 28 dic 2026 il servizio della Protezione Civile dà 503: l'ultima immagine dichiarata resta quella delle 10:10 UTC (una volta è stata del 22), i link già dati sono scaduti. Le immagini intanto
+nascono come sempre: il sito le mostra, il WebSocket le annuncia, ArcoDataHub vede fermo tutto quel che passa dal servizio. Il telefono, il PC del committente e questo ambiente ricevono lo stesso errore.
+
+**La richiesta.** Prima «vorrei fare soluzioni documentate», e aspettare; poi, dopo un giorno: «vorrei implementare questa soluzione come riserva, un lavoro pulito e preciso», con scritto in piccolo da dove arrivano i dati, e
+l'animazione ogni cinque minuti da entrambe le strade.
+
+**I file del sito** (`RadarTiles`). `…/SRI/AAAA/MM/GG/HHMM/7/x/y/sri.webp`, i riquadri della mappa del web, 256 per 256: sembrano immagini e sono dati, il rosso è la pioggia da 0 a 100 mm/h (lo dice il codice del sito, `srcMin:0,srcMax:100`),
+il trasparente è dove il radar non vede.
+- **Non è una strada documentata per le altre app**: la documentazione chiama pubblico quell'archivio per un altro file, e dice che il sito si disegna da riquadri WebP, non dove né come si leggono. Per questo è la riserva e mai la prima, un file
+  di forma diversa non è un'immagine, e la sonda mensile ne guarda uno.
+- **Regolari**: 288 immagini su 288 in un giorno di guasto, pronte da 7,2 a 7,6 minuti dopo la loro ora, tutti i riquadri insieme. Restano due settimane. Un'immagine di un luogo è uno, due o quattro file, pochi KB.
+- **Sugli stessi quadrati del servizio**: chi disegna e chi legge non sa distinguerle. Misurate sull'unica immagine avuta per le due strade (27 dic, 16:50 UTC): stessa copertura, nessuno sfasamento, metà dei quadrati bagnati di Pisa entro 0,16 mm/h e
+  il 90% entro 0,7. L'arrotondamento è 0,2; il resto è sui fianchi dei rovesci, che i file smussano.
+- **«Piove adesso» regge** (il criterio scritto prima: ancora meglio della sola previsione, in quel che dice e in quel che vede): 72% e 69% contro 59% e 55% (`docs/STATES.md` §11).
+
+**Come si passa dall'una all'altra.** Prima il servizio, sempre. Se dà errore, o la sua ultima immagine ha più di 25 minuti, subito il sito; se tace, dopo quattro secondi per la pagina e due per una card, che ne ha cinque in tutto. Al giro dopo si riprova
+il servizio: quando riparte, si torna da soli. L'ora in movimento segue la strada della sua ultima immagine, e se il servizio cade a metà passa al sito senza chiedergli dodici volte. Un'immagine più vecchia di quella in mano non la sostituisce.
+
+**La scritta** (DESIGN §8.3d): in fondo alla pagina del radar, una riga in più del credito. Non «API» e «sito»: la prima è gergo.
+
+**L'ora ogni cinque minuti** (cambia «Un'ora o un'ora e mezza?» e «L'ultima ora del radar in movimento: il piano»): tredici immagini, 36 richieste, circa un megabyte dal servizio e pochi KB dal sito. Tre decimi di secondo l'una, il giro dura quattro secondi e
+mezzo. I nuclei di pioggia forte che non toccano più dov'erano prima passano dal 31% al 12% (499 celle dell'estate 2025): era già leggibile a dieci, ora scorre.
+
+**Trovato scrivendola**: le immagini dell'ora dovevano arrivare «prima le più recenti», e l'ordine non era garantito. Ora sì.
+
+**Verificato**: i test della riserva su un file vero contro l'immagine del servizio dello stesso momento, dei passaggi fra le due strade (errore, silenzio, immagine vecchia, caduta a metà dell'ora), dei file che mancano o non sono quelli; la pagina di Pisa
+uguale dalle due strade; la suite intera, il lint, la versione minimizzata; e il codice dell'app dal vivo, con il servizio fermo. **Non visto qui**: un telefono, e l'ora a cinque minuti dal servizio.

@@ -2773,21 +2773,24 @@ and what it is are the guide's.
   around each name), and the place: a dark ring of 6dp (4.5 on the card) with 1.25dp of the ground around it, and no hue, which is the rain's. Open in the middle since 28 dic 2026: it was the ribbon's pale disc, whose halo hid 8 km of
   rain on the card, the nearest. A lone wet square is not drawn, as it was already not said (`RadarArea.isRain`), but within the five kilometres of the hero's rule. While a new image is drawn the one before it stays.
 - **The last hour in motion** (27 dic 2026, the committente; `RadarHour`, `RadarMotion`). It answers *which way*, which a still image leaves to a guess. Under the image,
-  always there: the hour of the image on it (`titleLarge`, tabular) over how far back it is («Ultima immagine», «30 minuti prima»), a tonal button, and a **track with seven ticks**, 48dp tall and as
-  wide as the image, a tick every ten minutes. The track stands from the start with its ticks faint, so that asking for the hour moves nothing on the page: a sheet that grew by a
+  always there: the hour of the image on it (`titleLarge`, tabular) over how far back it is («Ultima immagine», «30 minuti prima»), a tonal button, and a **track with thirteen ticks**, 48dp tall and as
+  wide as the image, a tick every five minutes (seven every ten until 29 dic 2026: the committente, for a motion that flows). The track stands from the start with its ticks faint, so that asking for the hour moves nothing on the page: a sheet that grew by a
   track lifted the image from under the finger.
-  - **Asked for, never offered by itself**: the page opens still. «L'ultima ora» (or a touch on the track) downloads six images, and the ticks filling are all the waiting there is to see: no spinner. The button is always the one
+  - **Asked for, never offered by itself**: the page opens still. «L'ultima ora» (or a touch on the track) downloads twelve images, and the ticks filling are all the waiting there is to see: no spinner. The button is always the one
     thing a tap does now: «Annulla», «Pausa», «Riprendi», «Rivedi», «Riprova».
-  - **One lap**, half a second an image and a second on the oldest, where the eye takes in that the page has gone back an hour; it stops on the last. Never a loop.
+  - **One lap**, three tenths of a second an image and a second on the oldest, four and a half in all, where the eye takes in that the page has gone back an hour; it stops on the last. Never a loop.
   - **A clean cut** between two images and a mark that stands on a tick, never between two: nobody has seen the rain half way. No arrow, no «in arrivo», nothing after the last image. The sentence at the top stays the last image's: it
     answers for now.
-  - **What is missing is seen**: an empty ring in `outline`, passed over by the lap and by the finger. With fewer than four images of seven nothing plays and the line says «Immagini non arrivate».
+  - **What is missing is seen**: an empty ring in `outline`, passed over by the lap and by the finger. With fewer than seven images of thirteen nothing plays and the line says «Immagini non arrivate».
   - **By hand**: a drag or a tap goes to the nearest image there is, with a tick under the finger (`SegmentTick`); the arrow keys and TalkBack's steps go to the next one, and TalkBack hears the image's hour and whether something falls on
     the place, or that the radar does not see it. With the system's animations off the hour is downloaded and does not play: the track is the way through it.
-  - **Turned or unfolded**, the page keeps the images and where it stands (`retain`). Left open, the image five minutes on is let go by and at ten the hour moves by a step, under the same image; a step lost on the way is a hole,
-    and half an hour without one puts the page back on the last image. The sentence is always the last image's there is, and every hour is counted from that one: «5 minuti prima» where the hour in hand stands behind it (28 dic 2026).
+  - **Turned or unfolded**, the page keeps the images and where it stands (`retain`). Left open, the hour moves by a step with each new image, under the one being looked at; a step lost on the way is a hole,
+    and with too little left to move the page goes back to the last image. The sentence is always the last image's there is, and every hour is counted from that one: «5 minuti prima» where the hour in hand stands behind it (28 dic 2026).
   - **The picture**: four pixels a kilometre in motion, 1.5 MB each, and the page's eight on the last image and wherever the reader stops.
 - **In cold air** (3 °C and under) the title is «Pioggia o neve nei dintorni»: the radar measures the water, not what it is.
+- **By which road the image came** (29 dic 2026, the committente), a line more of the credit, `bodySmall`: «Immagine dal loro servizio dati», or «Immagine dal loro sito, di riserva» when the service does not answer
+  (`RadarRoad`). In words and not «API» and «sito»: the first is nobody's but who writes one. Of the image on the map, so in an hour that came by both it changes with them. Here and nowhere else: on Today the two are one radar, and
+  nothing the reader does changes with it.
 - **The way to their map**, last on the page under the credit, a text button as on the warnings' sheets: «Apri la mappa della Protezione Civile». The label says
   whose it is and not «di più»: it leaves the app. It opens `radar.protezionecivile.it` on the rain in mm/h, the data this page draws (by itself the site opens on the
   reflectivity, in dBZ, another image of the same moment), on the whole of Italy, and its address never says the place. What is there, the country and the last three
