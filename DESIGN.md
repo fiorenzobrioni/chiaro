@@ -2803,10 +2803,11 @@ and what it is are the guide's.
   - **Turned or unfolded**, the page keeps the images and where it stands (`retain`). Left open, the hour moves by a step with each new image, under the one being looked at; a step lost on the way is a hole,
     and with too little left to move the page goes back to the last image. The sentence is always the last image's there is, and every hour is counted from that one: «5 minuti prima» where the hour in hand stands behind it (28 dic 2026).
   - **The shapes**: each image's are made once, as it arrives, in about ten milliseconds, and are the same in motion and still (29 dic 2026: they were pictures, coarser in motion to weigh less).
-- **In cold air** (3 °C and under) the title is «Pioggia o neve nei dintorni»: the radar measures the water, not what it is.
-- **By which road the image came** (29 dic 2026, the committente), a line more of the credit, `bodySmall`: «Immagine dal loro servizio dati», or «Immagine dal loro sito, di riserva» when the service does not answer
-  (`RadarRoad`). In words and not «API» and «sito»: the first is nobody's but who writes one. Of the image on the map, so in an hour that came by both it changes with them. Here and nowhere else: on Today the two are one radar, and
-  nothing the reader does changes with it.
+- **«Pioggia o neve nei dintorni»** (`RadarSnow`, 29 dic 2026) in air of 3 °C and under at the place, **or with rain on a ground less than 300 m under the snow line of the hour**, or over it. Until then the place's air alone, and the title speaks of what is around it: it said «rain» of a snow
+  nearby 40 to 47% of the times, now 8 to 12% (seventeen stations, a winter; `PLANNING.md`). Never «neve» alone, and no colour of its own on the map: measured, it was right eight times in ten at best, and a colour is a statement. It comes with the image and never a moment after. «Nessuna pioggia o neve» is still
+  of the place's air, because there is no rain to look under.
+- **The foot is two lines of names** (29 dic 2026, the committente), `bodySmall`: «Radar-DPC, Protezione Civile» and «Mappa: Copernicus e GeoNames». The licences and the notices are in Settings, whose rows say «Mappa del radar». By which road the image came is said **only when it is not the usual one**: «· dal sito», on the first
+  line. Two lines left the page that day: «Il radar mostra dove piove, non dove pioverà…», which the hour under the image and the scale's «da 0,5» already say to whoever comes back, and is the guide's for who comes the first time; and «Immagine dal loro servizio dati», which was said on every ordinary day.
 - **The way to their map**, last on the page under the credit, a text button as on the warnings' sheets: «Apri la mappa della Protezione Civile». The label says
   whose it is and not «di più»: it leaves the app. It opens `radar.protezionecivile.it` on the rain in mm/h, the data this page draws (by itself the site opens on the
   reflectivity, in dBZ, another image of the same moment), on the whole of Italy, and its address never says the place. What is there, the country and the last three

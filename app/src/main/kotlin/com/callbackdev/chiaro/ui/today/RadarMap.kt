@@ -107,7 +107,7 @@ import com.callbackdev.chiaro.domain.RadarHour
 import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.RadarRoad
-import com.callbackdev.chiaro.domain.WeatherStateEngine
+import com.callbackdev.chiaro.domain.RadarSnow
 import com.callbackdev.chiaro.domain.WmoCode
 import com.callbackdev.chiaro.ui.components.ChiaroSheet
 import com.callbackdev.chiaro.ui.components.FittingText
@@ -181,12 +181,9 @@ data class RadarHere(val absence: RadarAbsence?, val view: RadarView?, val wet: 
     }
 }
 
-/** What falls may be snow where the air at the place is this cold: the radar measures the water alone. */
+/** The section's and the page's title: what falls around the place may be snow, or not ([RadarSnow.maybe]). */
 @StringRes
-internal fun radarTitleRes(tempC: Double): Int =
-    if (radarCold(tempC)) R.string.radar_title_cold else R.string.radar_title
-
-internal fun radarCold(tempC: Double): Boolean = tempC <= WeatherStateEngine.RAIN_SNOW_C + SNOW_MARGIN_C
+internal fun radarTitleRes(maySnow: Boolean): Int = if (maySnow) R.string.radar_title_cold else R.string.radar_title
 
 /** «Nessuna pioggia vista entro 25 km»: seen, because the finest does not show, and within as far as the image goes. */
 internal fun radarNone(context: Context, reachKm: Int, cold: Boolean): String =
@@ -485,21 +482,14 @@ internal fun RadarPage(
             motion, timeOf, onAsk = { motion.ask(hourOf, play = !reduced) },
             modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = MapMax)
         )
-        Text(stringResource(R.string.radar_note), style = MaterialTheme.typography.bodyMedium)
         RadarCredit(motion.area.road)
     }
 }
 
-/** By which of their roads the image on the page came ([RadarRoad]): in words, because «API» is nobody's but who writes one. */
-@StringRes
-private fun roadRes(road: RadarRoad): Int = when (road) {
-    RadarRoad.SERVICE -> R.string.radar_road_service
-    RadarRoad.SITE -> R.string.radar_road_site
-}
-
 /**
- * Whose the image is, by which road it came and, under it, the way to theirs: the whole country and the hours before, which this page leaves to them. Last, as on
- * the sheets of the warnings.
+ * Whose the image and the map under it are and, under that, the way to theirs: the whole country and the hours before, which this page leaves to them. Last, as on
+ * the sheets of the warnings. The names alone (29 dic 2026, the committente): the licences and the notices are the credits' in Settings. By which road the
+ * image came is said only when it is not the usual one ([RadarRoad]).
  */
 @Composable
 private fun RadarCredit(road: RadarRoad? = null) {
@@ -507,9 +497,10 @@ private fun RadarCredit(road: RadarRoad? = null) {
     Column {
         Text(
             // With no image there is no map either, and nobody to thank for it.
-            (listOf(stringResource(R.string.radar_credit)) + road?.let {
-                listOf(stringResource(roadRes(it)), stringResource(R.string.radar_map_credit))
-            }.orEmpty()).joinToString("\n"),
+            listOfNotNull(
+                stringResource(if (road == RadarRoad.SITE) R.string.radar_credit_site else R.string.radar_credit),
+                road?.let { stringResource(R.string.radar_map_credit) }
+            ).joinToString("\n"),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -888,7 +879,6 @@ private fun rings(reachKm: Int): List<Int> = if (reachKm <= RadarView.NEAR_KM) l
 /** The wider of the two distances: the whole image ([com.callbackdev.chiaro.data.radar.RadarSource.AREA_REACH]). */
 internal const val WIDE_KM = 75
 
-private const val SNOW_MARGIN_C = 2.0
 private const val RING_ALPHA = 0.4f
 private const val UNSEEN_TINT = 0.12f
 /** Enough for the land's shape to come through, and too little for its colours to change the rain's. */

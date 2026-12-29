@@ -97,7 +97,7 @@ Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui,
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
 - [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). La neve
-  sulla mappa **non entra**: la misura ha detto no («Pioggia o neve sulla mappa: il risultato»). Resta il titolo, che oggi sbaglia e **aspetta il via del committente**. **Da provare sul telefono**: la pioggia vera di giorno e di notte, lo zoom fra le due distanze, l'ultima ora che scorre, il selettore nell'angolo.
+  sulla mappa **non entra**: la misura ha detto no («Pioggia o neve sulla mappa: il risultato»). Il titolo è corretto («Il titolo del radar e il piede della pagina»). **Da vedere sul telefono**: un titolo «Pioggia o neve» con la pioggia sulle montagne. **Da provare sul telefono**: la pioggia vera di giorno e di notte, lo zoom fra le due distanze, l'ultima ora che scorre, il selettore nell'angolo.
 - [x] **L'ultima ora del radar in movimento** («L'ultima ora del radar in movimento: il piano», 27 dic 2026). Fatta lo stesso giorno («L'ultima ora del radar in
   movimento: fatta»). **Provato dal committente il 28 dic 2026** con una pioggia vera, a Giarre: il giro va bene. **Da provare sul telefono**: da Wi-Fi e da rete mobile; il dito sui punti; il pieghevole aperto a metà giro; TalkBack.
 - [ ] **Il cielo d'inverno contro il satellite.** La regola 6 è misurata su ottobre soltanto:
@@ -1638,3 +1638,17 @@ Il criterio chiedeva 90, e 80 in ogni fetta. Nessuna fascia ci arriva, e fra 400
 | la regola nuova | 12% | 8% | 19% | 34% |
 
 Le bugie scendono a un quarto e a un quinto, nei due periodi, dove il criterio ne chiedeva la metà. Il prezzo è un titolo vago più spesso: vago, non falso. Usa la quota neve e il terreno che l'app ha già, nessuna richiesta in più. **Non fatta: aspetta il via.**
+
+## Il titolo del radar e il piede della pagina (committente, 29 dic 2026)
+
+**Il titolo.** «Sì, procedi con la correzione del titolo», con il parere di non colorare la neve sulla mappa. La regola è quella della misura (`RadarSnow`): «Pioggia o neve nei dintorni» con 3 °C o meno nel luogo, o quando il radar vede pioggia su un terreno sopra la quota neve dell'ora o fino a 300 metri sotto. Il terreno è quello del fondo della mappa, un
+chilometro di media; si guarda il terzo quadrato più alto dove piove, perché uno o due dicono poco di dove sta la pioggia. La quota è dell'ora più vicina, come nella misura. Nessuna richiesta in più. Senza quota o senza terreno resta la regola di prima. Il titolo arriva insieme all'immagine, e un radar che tace non lo cambia.
+**Differenza dalla misura, detta**: là un rapporto era di una stazione sola, qui basta un rovescio in quota fra molti in pianura; il titolo sarà quindi vago un po' più spesso del 19-34% misurato, e bugiardo un po' meno.
+
+**Il piede.** Le domande del committente dopo averlo visto sul telefono, e che cosa si è fatto:
+- «Il radar mostra dove piove…» era necessaria? **No, tolta.** Dopo la prima volta è rumore: l'ora dell'immagine dice che è il passato, la scala dice da quanta pioggia si vede, la guida lo spiega per esteso.
+- «Immagine dal loro sito, di riserva»: ora non si dice niente quando risponde il servizio, e «· dal sito» sulla riga del radar quando l'immagine viene da lì.
+- La licenza nella riga: **tolta**. La CC BY-SA chiede il nome, la licenza e il modo di arrivarci, in un modo ragionevole per il mezzo: sono in Impostazioni. Il nome resta accanto all'immagine. Alla riga delle Impostazioni si è aggiunto «Immagini ridisegnate da Chiaro», perché la licenza vuole anche che si dica che sono modificate.
+- La riga della mappa resta, più corta e senza «DEM», che è gergo. La sua licenza **c'era già** nelle Impostazioni, ma sotto un'etichetta che non nominava Copernicus: ora le due righe cominciano con «Mappa del radar».
+
+**Verificato**: le prove della regola, del terreno vero (le Alpi sopra i 2 000 metri, la pianura sotto i 400), del titolo che arriva con l'immagine e del piede per le due strade; la pagina riguardata. La suite intera è in corso al momento di questa riga.

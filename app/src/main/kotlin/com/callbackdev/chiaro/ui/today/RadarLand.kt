@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import com.callbackdev.chiaro.domain.RadarArea
+import com.callbackdev.chiaro.domain.RadarSnow
 import com.callbackdev.chiaro.ui.theme.MapColors
 import kotlin.math.abs
 import kotlin.math.floor
@@ -241,6 +242,19 @@ internal class RadarGround private constructor(
                 held?.takeIf { it.isOf(area) } ?: RadarLand.load(context)?.let { land ->
                     runCatching { of(context, land, area.placeEast, area.placeNorth) }.getOrNull()
                 }?.also { held = it }
+            }
+        }
+
+        /** How high the ground is under the highest of [area]'s rain, in metres; null with no rain, and where the files do not read. */
+        suspend fun highestRain(context: Context, area: RadarArea): Double? {
+            if (!area.hasRain()) return null
+            val land = RadarLand.load(context) ?: return null
+            return withContext(Dispatchers.Default) {
+                runCatching {
+                    val height = held?.takeIf { it.isOf(area) }?.height
+                        ?: read(context, "radar_height_it.webp", land.frame, land.frame.coarse, area.placeEast, area.placeNorth, 0)
+                    RadarSnow.highestRain(area) { east, north -> height.at(east, north) * land.frame.metres }
+                }.getOrNull()
             }
         }
 

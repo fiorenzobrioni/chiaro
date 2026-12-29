@@ -92,6 +92,7 @@ import com.callbackdev.chiaro.ui.theme.SkyPalette
 import com.callbackdev.chiaro.ui.theme.reducedMotion
 import com.callbackdev.chiaro.domain.RadarHour
 import com.callbackdev.chiaro.domain.RadarNow
+import com.callbackdev.chiaro.domain.RadarSnow
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.ui.warnings.AwarenessBanner
 import com.callbackdev.chiaro.ui.warnings.AwarenessSheet
@@ -698,9 +699,9 @@ internal fun ContentState(
             here = content.radarHere,
             place = title,
             asking = content.radarAsking,
-            cold = radarCold(content.report.current.tempC),
+            cold = RadarSnow.isCold(content.report.current.tempC),
             onRetry = { radar.onRetry(content.city) },
-            title = stringResource(radarTitleRes(content.report.current.tempC)),
+            title = stringResource(radarTitleRes(content.radarMaySnow)),
             heroCode = content.report.current.condition.wmoCode,
             zone = content.zone,
             timeFmt = timeFmt,
@@ -816,7 +817,7 @@ internal fun ContentState(
         val radarTitle: @Composable () -> Unit = {
             radarView?.let {
                 SectionTitle(
-                    stringResource(radarTitleRes(content.report.current.tempC)),
+                    stringResource(radarTitleRes(content.radarMaySnow)),
                     top = if (nowcast != null) SectionGap else firstTitleTop,
                     hint = stringResource(
                         R.string.radar_hint, LocalDateTime.ofInstant(it.area.at, content.zone).format(timeFmt)

@@ -92,10 +92,10 @@ sections are a normal size and live here alone.
   rains against 55% before. The widgets say the same. Where the radar cannot see or does not answer, the forecast speaks as it did, and
   the last row of the details says so.
 - **Rain nearby, seen by the radar.** When it rains within 25 km of a place in Italy, or within 75 with rain expected in the next two hours, Today shows the radar's image with how
-  far it is and on which side. A tap opens it whole, within 25 or 75 km, on a map of Chiaro's own: mountains, sea, lakes and rivers with their names, borders and towns, by day and by night, with nothing more to download. The rain is in four blues, from light to very heavy (30 mm/h and more), with the number each begins at. At its foot, the way to the Protezione Civile's own map, for the whole of Italy.
+  far it is and on which side. A tap opens it whole, within 25 or 75 km, on a map of Chiaro's own: mountains, sea, lakes and rivers with their names, borders and towns, by day and by night, with nothing more to download. The rain is in four blues, from light to very heavy (30 mm/h and more), with the number each begins at. The title says «rain or snow» when it falls on ground near the snow line, not only when it is cold at your place. At its foot, the way to the Protezione Civile's own map, for the whole of Italy.
 - **The radar is always there.** The last row of Today's details says how far around no rain is seen, or that the radar is not answering, and opens its image in any weather.
 - **A second road to the radar.** When the Protezione Civile's data service does not answer, the same radar is read from the files of its website, on Today and on the widgets. The foot of the radar's
-  page says in small type which of the two the image came from.
+  page says so in small type.
 - **Which way the rain is going.** On the radar's page, «The last hour» plays the images of the hour before, one every five minutes, once and then it stops. A finger on the dots moves through them. They are
   downloaded only when asked for, about a megabyte in all, and an image that did not arrive leaves its dot empty. It shows where the rain has been, never where it will be.
 - **Official warnings in the United States.** For a place there Chiaro shows the National Weather Service's

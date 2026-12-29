@@ -115,6 +115,8 @@ sealed interface TodayUiState {
         /** The same place's radar, rain or not (28 dic 2026): the last row of the details, and what its page opens on. Null
          * abroad and before the first look. */
         val radarHere: RadarHere? = null,
+        /** What the radar sees around the place may be snow (29 dic 2026, [com.callbackdev.chiaro.domain.RadarSnow]): its title says so. */
+        val radarMaySnow: Boolean = false,
         /** The reader is waiting for the radar's answer, on its page. Filled by the ViewModel. */
         val radarAsking: Boolean = false,
         /**
@@ -365,7 +367,9 @@ object TodayStateBuilder {
         awareness: com.callbackdev.chiaro.domain.warnings.PlaceAwareness? = null,
         usAlerts: List<com.callbackdev.chiaro.domain.warnings.UsAlert> = emptyList(),
         /** The last look at the radar at the place (27 dic 2026), the same for the page and the cards. */
-        radar: com.callbackdev.chiaro.domain.RadarLook? = null
+        radar: com.callbackdev.chiaro.domain.RadarLook? = null,
+        /** How high the ground is under the highest of its rain, in metres ([RadarGround.highestRain]); the widgets, that have no title, pass none. */
+        highestRainM: Double? = null
     ): TodayUiState {
         val zone = placeZone(report, city)
         // The report as every screen reads it for now (`WeatherNow`, 15.1, 28 Oct 2026): the
@@ -470,6 +474,9 @@ object TodayStateBuilder {
                     )
                 },
             radarHere = RadarHere.of(radar, now),
+            radarMaySnow = com.callbackdev.chiaro.domain.RadarSnow.let {
+                it.maybe(trimmed.current.tempC, highestRainM, it.lineAt(trimmed.hourly, now))
+            },
             nowcast = nowcast?.takeIf { it.wet },
             tonight = tonight
         )

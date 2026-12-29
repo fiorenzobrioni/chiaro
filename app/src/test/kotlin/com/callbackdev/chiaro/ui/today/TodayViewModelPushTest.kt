@@ -33,6 +33,7 @@ import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.domain.warnings.WarningZoneIndex
 import com.callbackdev.chiaro.data.PowerSaveState
 import com.callbackdev.chiaro.domain.RadarAbsence
+import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.WmoCode
@@ -158,10 +159,12 @@ class TodayViewModelPushTest {
 
     private fun viewModel(
         saving: Boolean = false,
+        at: Instant = now,
         radarLast: (suspend (City) -> RadarLook?)? = null,
+        radarHeight: (suspend (RadarArea) -> Double?)? = null,
         radarAt: (suspend (City, Instant, Boolean, Boolean) -> RadarLook?)? = null
     ): TodayViewModel {
-        val clock = Clock.fixed(now, ZoneOffset.UTC)
+        val clock = Clock.fixed(at, ZoneOffset.UTC)
         return TodayViewModel(
             repository = WeatherRepository(
                 forecastApi = Recorded, airQualityApi = NoAirQuality, geocodingApi = NoGeocoding,
@@ -180,6 +183,7 @@ class TodayViewModelPushTest {
             awareness = AwarenessReader(warningStore) { index },
             radarAt = radarAt,
             radarLast = radarLast,
+            radarHeight = radarHeight,
             powerSave = PowerSaveState { saving },
             clock = clock
         ).also { viewModels += it }
@@ -258,7 +262,7 @@ class TodayViewModelPushTest {
         const val ROUNDS = 16
     }
 
-    private val around = com.callbackdev.chiaro.domain.RadarArea(
+    private val around = RadarArea(
         now.minusSeconds(600), 151, FloatArray(151 * 151) { 3f }, 0.5, -0.5, -75.0, 75.0
     )
 
@@ -280,6 +284,35 @@ class TodayViewModelPushTest {
         assertEquals(2, looks)
         assertTrue(seen.isNotEmpty())
         assertTrue(seen.all { it.radarView != null && WmoCode.isPrecipitation(it.report.current.condition.wmoCode) })
+    }
+
+    /** 29 dic 2026: «rain or snow» comes with its image, never a moment after it, and a radar that falls silent does not take it back. */
+    @Test
+    fun `what the ground under the rain says is told with the image`() = runBlocking {
+        cityStore.add(milan)
+        // The recording's own morning: the hour of now has its snow line, at some 1 500 m.
+        val at = Instant.parse("2026-11-23T10:15:00Z")
+        val look = RadarLook.Seen(RadarSight(at.minusSeconds(600), 3.0, 3.0), RadarArea(at.minusSeconds(600), 151, FloatArray(151 * 151) { 3f }, 0.5, -0.5, -75.0, 75.0))
+        var silent = false
+        val model = viewModel(at = at, radarHeight = { delay(300); 9_000.0 }) { _, _, _, _ ->
+            if (silent) RadarLook.NoAnswer else look
+        }
+        val content = model.stateFor(PlacePage.Saved(milan)).filterIsInstance<TodayUiState.Content>()
+        val seen = java.util.concurrent.CopyOnWriteArrayList<TodayUiState.Content>()
+        val watching = launch(Dispatchers.Default) { content.collect { seen += it } }
+        withTimeout(20_000) { content.first { it.radarView != null } }
+        silent = true
+        model.radarRetry(milan)
+        withTimeout(20_000) { content.first { it.radarHere?.absence != null } }
+        delay(300)
+        watching.cancel()
+        assertTrue(seen.filter { it.radarView != null || it.radarHere?.absence != null }.all { it.radarMaySnow })
+        assertTrue(seen.any { it.radarHere?.absence != null })
+        // A plain under the rain, and the place's mild air: a rain.
+        val low = viewModel(at = at, radarHeight = { 0.0 }) { _, _, _, _ -> look }
+            .stateFor(PlacePage.Saved(milan)).filterIsInstance<TodayUiState.Content>()
+        val rain = withTimeout(20_000) { low.first { it.radarView != null } }
+        assertEquals(com.callbackdev.chiaro.domain.RadarSnow.isCold(rain.report.current.tempC), rain.radarMaySnow)
     }
 
     /** The radar's own page wants the whole image, whatever the weather, and says when it is waiting for it. */

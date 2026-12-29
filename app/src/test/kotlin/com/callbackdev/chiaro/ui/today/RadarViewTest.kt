@@ -115,9 +115,9 @@ class RadarViewTest {
     }
 
     @Test
-    fun `cold air may be snow, and the title says so`() {
-        assertEquals(R.string.radar_title, radarTitleRes(3.1))
-        assertEquals(R.string.radar_title_cold, radarTitleRes(3.0))
+    fun `what may be snow is in the title`() {
+        assertEquals("Pioggia nei dintorni", context.getString(radarTitleRes(maySnow = false)))
+        assertEquals("Pioggia o neve nei dintorni", context.getString(radarTitleRes(maySnow = true)))
     }
 
     @Test

@@ -268,7 +268,7 @@ class ReadmeScreenshots {
                 Box(Modifier.padding(top = 16.dp)) {
                     Box(Modifier.testTag("radar")) {
                         RadarPage(
-                            view, stringResource(radarTitleRes(state.report.current.tempC)), state.report.current.condition.wmoCode,
+                            view, stringResource(radarTitleRes(state.radarMaySnow)), state.report.current.condition.wmoCode,
                             state.zone, DateTimeFormatter.ofPattern("HH:mm"), hourOf = { emptyFlow() }, place = state.city.name
                         )
                     }

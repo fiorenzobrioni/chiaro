@@ -128,6 +128,23 @@ class RadarLandTest {
 
     private fun area(name: String) = town(name).let { RadarArea(Instant.EPOCH, 51, FloatArray(51 * 51), it.east, it.north, it.east - 25, it.north + 25) }
 
+    /** The ground under the rain, for the title: where the rain is, on the map's own heights. */
+    @Test
+    fun `the rain on the Alps is higher than the one on the plain`() = runBlocking {
+        val at = area("Bergamo")
+        fun rain(north: IntRange) = RadarArea(
+            Instant.EPOCH, 151, FloatArray(151 * 151) { if (75 - it / 151 in north && it % 151 in 60..90) 2f else 0f },
+            at.placeEast, at.placeNorth, at.placeEast - 75.5, at.placeNorth + 75.5
+        )
+        val plain = checkNotNull(RadarGround.highestRain(context, rain(-40..-10)))
+        val alps = checkNotNull(RadarGround.highestRain(context, rain(35..50)))
+        assertTrue("$plain $alps", plain < 400 && alps > 2_000)
+        assertNull(RadarGround.highestRain(context, rain(200..201)))
+        // The same from the land already made for the page.
+        checkNotNull(RadarGround.around(context, at))
+        assertEquals(alps, checkNotNull(RadarGround.highestRain(context, rain(35..50))), 1.0)
+    }
+
     /** A page closed while its land was being made, and its thread with it: the next page still has its own. The first draft waited forever. */
     @Test
     fun `who goes away half way leaves the land to the others`() {

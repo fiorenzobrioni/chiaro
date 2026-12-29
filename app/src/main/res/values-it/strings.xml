@@ -279,10 +279,9 @@
     <string name="radar_page_waiting">Arriva l\'immagine…</string>
     <string name="radar_page_unavailable">Il radar non risponde</string>
     <string name="radar_page_blind">Il radar non copre questo luogo</string>
-    <string name="radar_credit">Radar-DPC, Protezione Civile, CC BY-SA 4.0</string>
-    <string name="radar_map_credit">Mappa da Copernicus DEM e GeoNames</string>
-    <string name="radar_road_service">Immagine dal loro servizio dati</string>
-    <string name="radar_road_site">Immagine dal loro sito, di riserva</string>
+    <string name="radar_credit">Radar-DPC, Protezione Civile</string>
+    <string name="radar_map_credit">Mappa: Copernicus e GeoNames</string>
+    <string name="radar_credit_site">Radar-DPC, Protezione Civile · dal sito</string>
     <!-- Il loro sito, nel browser: l'Italia intera, lo stesso dato (27 dic 2026). -->
     <string name="radar_site_open">Apri la mappa della Protezione Civile</string>
     <string name="radar_open">Mostra l\'immagine del radar</string>
@@ -290,7 +289,6 @@
     <string name="radar_ring">%d km</string>
     <string name="radar_unseen">Zona non coperta</string>
     <string name="radar_image_desc">Immagine del radar delle %1$s, entro %2$d km dal luogo</string>
-    <string name="radar_note">Il radar mostra dove piove, non dove pioverà. La pioggia più fine non si vede.</string>
     <string name="radar_hour_show">L\'ultima ora</string>
     <string name="radar_hour_pause">Pausa</string>
     <string name="radar_hour_replay">Rivedi</string>
@@ -776,9 +774,9 @@
     <string name="guide_today_radar_title">Sta piovendo adesso?</string>
     <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con dati di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi e i widget dicono pioggia, anche quando la previsione non l\'aveva. Nella nostra prova su 24 aeroporti ha avuto ragione sette volte su dieci e ha visto sette piogge su dieci; la pioviggine fine è quella che sente meno. Dove il radar non vede, o non risponde, parla la previsione come prima. In fondo a Oggi trovi l\'ora di quei dati; se il radar manca lo dice l\'ultima riga dei dettagli.</string>
     <string name="guide_today_around_title">Pioggia nei dintorni</string>
-    <string name="guide_today_around_body">Quando il radar vede pioggia entro 25 km, o entro 75 se piove già o ne è attesa nelle prossime due ore, Oggi ne mostra una piccola immagine sopra le ore, con la distanza e la direzione. Toccala per vederla intera, entro 25 o 75 km: se è un rovescio o un fronte si capisce a colpo d\'occhio, e il blu dice quanto cade forte, fino a «molto forte», da 30 millimetri all\'ora. È la pioggia di pochi minuti fa, non una previsione: quella vicina non sempre arriva. L\'ultima riga dei dettagli, «Radar della pioggia», c\'è con ogni tempo: dice se il radar vede pioggia, se non ne vede o se non risponde, e apre la stessa pagina. In fondo alla pagina si apre, nel browser, la mappa della Protezione Civile: tutta l\'Italia, con le ultime tre ore da rivedere.</string>
+    <string name="guide_today_around_body">Quando il radar vede pioggia entro 25 km, o entro 75 se piove già o ne è attesa nelle prossime due ore, Oggi ne mostra una piccola immagine sopra le ore, con la distanza e la direzione. Toccala per vederla intera, entro 25 o 75 km: se è un rovescio o un fronte si capisce a colpo d\'occhio, e il blu dice quanto cade forte, fino a «molto forte», da 30 millimetri all\'ora. È la pioggia di pochi minuti fa, non una previsione: quella vicina non sempre arriva. Il radar misura l\'acqua e non se è pioggia o neve: il titolo dice «pioggia o neve» quando nel luogo fa freddo, o quando piove su un terreno vicino alla quota neve o più in alto. L\'ultima riga dei dettagli, «Radar della pioggia», c\'è con ogni tempo: dice se il radar vede pioggia, se non ne vede o se non risponde, e apre la stessa pagina. In fondo alla pagina si apre, nel browser, la mappa della Protezione Civile: tutta l\'Italia, con le ultime tre ore da rivedere.</string>
     <string name="guide_today_hour_title">Da che parte va la pioggia</string>
-    <string name="guide_today_hour_body">Nella pagina del radar «L\'ultima ora» fa scorrere le immagini dell\'ultima ora, una ogni cinque minuti, una volta sola e poi si ferma; con i punti sotto l\'immagine le scorri a mano. Mostra dov\'è stata la pioggia, non dove sarà: per strada può crescere, indebolirsi o finire. Un punto vuoto è un\'immagine non arrivata. Le immagini si scaricano solo quando le chiedi, circa un megabyte in tutto. In fondo alla pagina, in piccolo, c\'è da dove arriva l\'immagine: dal servizio dati della Protezione Civile o, quando quello non risponde, dal suo sito. È lo stesso radar, con valori un po\' più arrotondati.</string>
+    <string name="guide_today_hour_body">Nella pagina del radar «L\'ultima ora» fa scorrere le immagini dell\'ultima ora, una ogni cinque minuti, una volta sola e poi si ferma; con i punti sotto l\'immagine le scorri a mano. Mostra dov\'è stata la pioggia, non dove sarà: per strada può crescere, indebolirsi o finire. Un punto vuoto è un\'immagine non arrivata. Le immagini si scaricano solo quando le chiedi, circa un megabyte in tutto. Se in fondo alla pagina leggi «dal sito», il servizio dati della Protezione Civile non rispondeva e l\'immagine arriva dal suo sito: è lo stesso radar, con valori un po\' più arrotondati.</string>
     <string name="guide_today_nowcast_title">Le prossime due ore</string>
     <string name="guide_today_nowcast_body">Nel Nord Italia (fino a Firenze e Ancona), in Svizzera, Austria, Germania, Slovenia, Repubblica Ceca e negli Stati Uniti la previsione è calcolata anche ogni quarto d\'ora. Se sta per cadere qualcosa, sopra le ore compare una scheda con una barra per quarto: toccala per leggerli a parole. È un modello, non un radar: l\'inizio e la fine possono spostarsi anche di un\'ora, e a volte non cade niente. Per questo la frase in cima dice «entro un\'ora» e non i minuti.</string>
     <string name="guide_today_fresh_title">Quanto sono freschi i numeri</string>
@@ -843,10 +841,10 @@
     <string name="settings_credit_warnings">Allerte ufficiali</string>
     <string name="settings_credit_warnings_note">Dipartimento della Protezione Civile, CC BY 4.0</string>
     <string name="settings_credit_radar">Radar della pioggia</string>
-    <string name="settings_credit_radar_note">Radar-DPC, Dipartimento della Protezione Civile, CC BY-SA 4.0</string>
-    <string name="settings_credit_map">Mappa sotto il radar</string>
+    <string name="settings_credit_radar_note">Radar-DPC, Dipartimento della Protezione Civile, CC BY-SA 4.0. Immagini ridisegnate da Chiaro</string>
+    <string name="settings_credit_map">Mappa del radar: città e confini</string>
     <string name="settings_credit_map_note">Confini della Protezione Civile (CC BY 4.0) e di Natural Earth, città di GeoNames (CC BY 4.0)</string>
-    <string name="settings_credit_terrain">Terreno, acque e fiumi sotto il radar</string>
+    <string name="settings_credit_terrain">Mappa del radar: rilievo e acque (Copernicus)</string>
     <string name="settings_credit_terrain_note">Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Le organizzazioni responsabili del programma Copernicus, per legge o per delega, non rispondono di alcun uso del Copernicus WorldDEM-90.</string>
     <string name="settings_credit_us_alerts">Allerte negli Stati Uniti</string>
     <string name="settings_credit_awareness">Fenomeni intensi</string>
