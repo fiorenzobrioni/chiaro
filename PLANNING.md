@@ -96,8 +96,8 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
-- [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). Resta la neve,
-  dopo una misura. **Da provare sul telefono**: la pioggia vera di giorno e di notte, lo zoom fra le due distanze, l'ultima ora che scorre, il selettore nell'angolo.
+- [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). Resta la neve:
+  la misura è pronta e **aspetta il via del committente** («Pioggia o neve sulla mappa: il piano della misura»). **Da provare sul telefono**: la pioggia vera di giorno e di notte, lo zoom fra le due distanze, l'ultima ora che scorre, il selettore nell'angolo.
 - [x] **L'ultima ora del radar in movimento** («L'ultima ora del radar in movimento: il piano», 27 dic 2026). Fatta lo stesso giorno («L'ultima ora del radar in
   movimento: fatta»). **Provato dal committente il 28 dic 2026** con una pioggia vera, a Giarre: il giro va bene. **Da provare sul telefono**: da Wi-Fi e da rete mobile; il dito sui punti; il pieghevole aperto a metà giro; TalkBack.
 - [ ] **Il cielo d'inverno contro il satellite.** La regola 6 è misurata su ottobre soltanto:
@@ -1589,3 +1589,26 @@ per tutte. Ora il lucchetto non dipende da chi chiede, e un test lo tiene. **Pro
 **Dallo schermo del committente**: attorno a Cavenago **mancava Bergamo**. Il nome del Lago d'Iseo si scriveva prima e, con un carattere un po' grande, non le lasciava posto. Ora prima le città, poi mari e laghi, poi i paesi, e un nome ha otto posti attorno al suo punto invece di quattro (`RadarNames`, provato con tre grandezze di carattere).
 
 **Verificato**: la suite intera (2 846 test), il lint, la versione minimizzata; i contrasti nei due temi con la terra che passa attraverso; le pagine di quattro luoghi alle due distanze, di giorno e di notte, con il carattere da 1 a 2; il dito sul selettore, che è alto 34 dp e ne prende 48. **Non visto qui**: una pioggia vera sul telefono.
+
+## Pioggia o neve sulla mappa: il piano della misura (committente, 29 dic 2026)
+
+**La richiesta.** «Prepara la misura. Ma prima dimmi onestamente se ritieni utile aggiungere la dicitura neve o se lasciare pioggia o neve. Altre app premium cosa fanno? Con che logica esce ora?»
+
+**Come fa oggi, dal codice.** Il titolo dice «Pioggia o neve nei dintorni» se **nel luogo aperto** ci sono 3 °C o meno, altrimenti «Pioggia»; non dice mai solo «neve». «Nevica qui» esiste, ed è del luogo: la fase è della previsione se già prevedeva, altrimenti neve da 1 °C in giù. La mappa è sempre blu.
+**Il difetto**: i 3 gradi sono del luogo e il titolo parla dei dintorni. A Cavenago con 6 gradi e la neve sulle Prealpi, dentro i 75 km, dice «Pioggia».
+
+**Le altre app** (lette il 29 dic 2026): nessuna di quelle verificate la misura, tutte la stimano. Windy mette fiocchi sul radar: solo negli Stati Uniti vengono dai radar, altrove dalla previsione ECMWF, e i suoi utenti si lamentano di neve segnata dove piove. RainViewer colora a parte quella che «probabilmente» è neve. MeteoSvizzera, secondo chi ne legge i dati,
+distingue la neve solo nelle immagini previste e mai in quelle misurate. Apple e AccuWeather non si sono potute verificare. Il radar della Protezione Civile non ha un prodotto che la dica.
+
+**Il parere.** Sulla mappa ha valore per chi sta in montagna o la guarda, d'inverno; per gli altri quasi mai. Si può fare meglio della media, perché l'app ha già la quota neve di ogni ora e, dal fondo della mappa, la quota del terreno. Ma una neve sbagliata costa più di un «pioggia o neve» vago: entra solo se misurata, sempre con la sua fascia incerta e detta stima.
+Il titolo invece va corretto comunque, se la misura conferma quanto sbaglia.
+
+**La regola in prova.** Sopra la quota neve del luogo aperto neve, sotto pioggia, e in una fascia intorno «pioggia o neve». Nessuna richiesta in più nell'app.
+
+**La misura** (`tools/measure_snow_phase.py`): diciassette stazioni da 12 a 2 129 metri che nel periodo hanno riportato neve (dodici sotto i 600 metri, quattro oltre confine), ottobre 2025 - aprile 2026, ognuna giudicata dal suo punto e da due a quattro luoghi dell'app fino a 75 km, come farebbe la mappa. **Il criterio sta in testa allo strumento, scritto prima dei numeri**: «neve» e «pioggia» giuste almeno il 90% delle volte,
+una fetta può scendere all'80, almeno il 70% dei casi con un verdetto; la fascia si sceglie su ottobre-dicembre e si verifica su gennaio-aprile. Se non passa non si ritaglia, e la mappa resta di un colore solo. Seconda domanda sugli stessi dati: il titolo, che entra se le sue bugie almeno si dimezzano.
+**Costo**: circa 1 200 chiamate a Open-Meteo, un quarto d'ora su un runner, nessuna immagine del radar.
+
+**Limiti già noti**: in quota le stazioni sono poche (cinque sopra i 1 000 metri) e Samedan da sola ha quasi metà delle nevi, perciò si fa la media fra stazioni e non fra rapporti; in montagna il radar vede peggio, e questa misura non lo dice.
+
+**Stato**: strumento scritto, l'analisi collaudata su dati finti con la risposta nota, lo scaricamento provato su una stazione (l'indirizzo di questo ambiente ha finito la quota di Open-Meteo). **Non lanciata.**
