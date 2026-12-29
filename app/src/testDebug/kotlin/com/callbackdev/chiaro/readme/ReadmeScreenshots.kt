@@ -82,7 +82,7 @@ import com.callbackdev.chiaro.ui.sky.nightDate
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
-import com.callbackdev.chiaro.ui.today.RadarLand
+import com.callbackdev.chiaro.ui.today.RadarGround
 import com.callbackdev.chiaro.ui.today.RadarPage
 import com.callbackdev.chiaro.ui.today.TodayPage
 import com.callbackdev.chiaro.ui.today.radarTitleRes
@@ -276,7 +276,7 @@ class ReadmeScreenshots {
             }
         }
         // The map's picture is made off the main thread.
-        compose.waitUntil(20_000) { RadarLand.held != null }
+        compose.waitUntil(20_000) { RadarGround.held != null }
         Thread.sleep(1_500)
         compose.waitForIdle()
         val end = compose.onNodeWithTag("radar").fetchSemanticsNode().boundsInRoot.bottom.toInt()

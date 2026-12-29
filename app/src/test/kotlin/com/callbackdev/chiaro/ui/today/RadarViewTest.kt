@@ -18,7 +18,6 @@ import com.callbackdev.chiaro.domain.sample.sampleWeatherReport
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -125,34 +124,22 @@ class RadarViewTest {
     }
 
     @Test
-    fun `the picture has the three bands, a rim, and squares nobody sees`() {
+    fun `the picture has the three bands and a rim, and the squares nobody sees are apart`() {
         val bands = listOf(Color(0xFF111111), Color(0xFF222222), Color(0xFF333333))
         val rim = Color(0xFF444444)
-        val blind = Color(0xFF555555)
-        val image = radarBitmap(
-            area { e, _ -> if (e < -40) Float.NaN else if (e < 0) 0f else if (e < 25) 1f else if (e < 50) 4f else 12f },
-            bands, rim, blind, detail = 3
-        ).toPixelMap()
+        val seen = area { e, _ -> if (e < -40) Float.NaN else if (e < 0) 0f else if (e < 25) 1f else if (e < 50) 4f else 12f }
+        val image = radarBitmap(seen, bands, rim, detail = 3).toPixelMap()
         fun at(east: Int) = image[(east + 75) * 3 + 1, 75 * 3 + 1]
-        assertEquals(blind, at(-60))
+        assertEquals(Color.Transparent, at(-60))
         assertEquals(Color.Transparent, at(-20))
         assertEquals(bands[0], at(12))
         assertEquals(bands[1], at(37))
         assertEquals(bands[2], at(65))
         assertTrue((0 until image.width).any { image[it, 75 * 3 + 1] == rim })
-    }
-
-    @Test
-    fun `the map under it reads, the largest towns first and by both names`() {
-        val land = checkNotNull(runBlocking { RadarLand.load(context) })
-        assertTrue(land.lines.size > 20)
-        assertEquals("Roma", land.towns.first().name)
-        assertEquals("Rome", land.towns.first().english)
-        // In the mosaic's own plane: Milan is 259 km west and 390 north of its origin (RadarImage.project).
-        val milan = land.towns.first { it.name == "Milano" }
-        assertEquals(-258.9, milan.east, 1.0)
-        assertEquals(390.2, milan.north, 1.0)
-        assertTrue(land.towns.none { it.name == "Lingotto" })
+        val unseen = checkNotNull(unseenBitmap(seen)).toPixelMap()
+        assertEquals(1f, unseen[75 - 41, 75].alpha)
+        assertEquals(0f, unseen[75 - 40, 75].alpha)
+        assertNull(unseenBitmap(area { _, _ -> 0f }))
     }
 
     @Test
@@ -173,7 +160,7 @@ class RadarViewTest {
     @Test
     fun `a lone square is neither said nor drawn, but at the place`() {
         val color = Color(0xFF111111)
-        fun drawn(area: RadarArea) = radarBitmap(area, List(3) { color }, color, Color.Red, detail = 3).toPixelMap()
+        fun drawn(area: RadarArea) = radarBitmap(area, List(3) { color }, color, detail = 3).toPixelMap()
             .let { map -> (0 until map.width).any { x -> (0 until map.height).any { map[x, it] == color } } }
         val far = area { e, n -> if (e == 5 && n == 5) 9f else 0f }
         assertNull(RadarView.whatever(far).around.nearestKm)

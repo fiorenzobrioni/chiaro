@@ -275,6 +275,7 @@
     <string name="radar_page_unavailable">Il radar non risponde</string>
     <string name="radar_page_blind">Il radar non copre questo luogo</string>
     <string name="radar_credit">Radar-DPC, Protezione Civile, CC BY-SA 4.0</string>
+    <string name="radar_map_credit">Mappa da Copernicus DEM e GeoNames</string>
     <string name="radar_road_service">Immagine dal loro servizio dati</string>
     <string name="radar_road_site">Immagine dal loro sito, di riserva</string>
     <!-- Il loro sito, nel browser: l'Italia intera, lo stesso dato (27 dic 2026). -->
@@ -839,7 +840,9 @@
     <string name="settings_credit_radar">Radar della pioggia</string>
     <string name="settings_credit_radar_note">Radar-DPC, Dipartimento della Protezione Civile, CC BY-SA 4.0</string>
     <string name="settings_credit_map">Mappa sotto il radar</string>
-    <string name="settings_credit_map_note">Confini della Protezione Civile, città di GeoNames, entrambi CC BY 4.0</string>
+    <string name="settings_credit_map_note">Confini della Protezione Civile (CC BY 4.0) e di Natural Earth, città di GeoNames (CC BY 4.0)</string>
+    <string name="settings_credit_terrain">Terreno, acque e fiumi sotto il radar</string>
+    <string name="settings_credit_terrain_note">Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Le organizzazioni responsabili del programma Copernicus, per legge o per delega, non rispondono di alcun uso del Copernicus WorldDEM-90.</string>
     <string name="settings_credit_us_alerts">Allerte negli Stati Uniti</string>
     <string name="settings_credit_awareness">Fenomeni intensi</string>
     <string name="settings_credit_awareness_note">Aeronautica Militare, tramite MeteoAlarm</string>

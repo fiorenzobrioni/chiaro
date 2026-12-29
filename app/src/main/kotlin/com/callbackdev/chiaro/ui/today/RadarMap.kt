@@ -14,10 +14,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,19 +51,27 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -78,12 +84,15 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.core.net.toUri
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.data.radar.RadarSource
@@ -106,12 +115,14 @@ import com.callbackdev.chiaro.ui.theme.CardCorner
 import com.callbackdev.chiaro.ui.theme.ChiaroColors
 import com.callbackdev.chiaro.ui.theme.ChiaroMotion
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
+import com.callbackdev.chiaro.ui.theme.MapColors
 import com.callbackdev.chiaro.ui.theme.forText
 import com.callbackdev.chiaro.ui.theme.reducedMotion
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlin.math.asin
 import kotlin.math.hypot
 import kotlin.math.sqrt
 import kotlinx.coroutines.Dispatchers
@@ -119,11 +130,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * «Pioggia nei dintorni» (committente, 27 dic 2026; DESIGN §8.3d): the radar's image around the place, drawn by
@@ -503,7 +509,10 @@ private fun RadarCredit(road: RadarRoad? = null) {
     val context = LocalContext.current
     Column {
         Text(
-            listOfNotNull(stringResource(R.string.radar_credit), road?.let { stringResource(roadRes(it)) }).joinToString("\n"),
+            // With no image there is no map either, and nobody to thank for it.
+            (listOf(stringResource(R.string.radar_credit)) + road?.let {
+                listOf(stringResource(roadRes(it)), stringResource(R.string.radar_map_credit))
+            }.orEmpty()).joinToString("\n"),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -537,7 +546,7 @@ private fun DistanceChip(km: Int, selected: Boolean, enabled: Boolean, onClick: 
 private fun RadarLegend(blind: Boolean) {
     val colors = ChiaroTheme.colors
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
-    val hidden = blindColor()
+    val unseen = ChiaroTheme.map.unseen
     val locale = currentLocale()
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
@@ -545,10 +554,15 @@ private fun RadarLegend(blind: Boolean) {
         modifier = Modifier.fillMaxWidth()
     ) {
         val bands = NowcastEngine.Intensity.entries.map { stringResource(bandRes(it)) to colors.radarBand(it) }
-        val all = if (blind) bands + (stringResource(R.string.radar_unseen) to hidden) else bands
+        val all = if (blind) bands + (stringResource(R.string.radar_unseen) to null) else bands
         all.forEach { (name, color) ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(color))
+                Box(
+                    Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).then(
+                        if (color != null) Modifier.background(color)
+                        else Modifier.drawBehind { drawRect(unseen, alpha = UNSEEN_TINT); stripes(unseen) }
+                    )
+                )
                 Text(name.replaceFirstChar { it.titlecase(locale) }, style = MaterialTheme.typography.labelMedium, color = ink)
             }
         }
@@ -569,16 +583,13 @@ internal object RadarColors {
         }
     )
 
-    fun ChiaroColors.rim(): Color = rainAt(90)
+    fun ChiaroColors.rim(): Color = rainAt(96)
 }
 
 internal fun ChiaroColors.radarBand(intensity: NowcastEngine.Intensity): Color = with(RadarColors) { band(intensity) }
 
-@Composable
-private fun blindColor(): Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
-
 /** An image drawn, and the image it is of, which says where on the map it goes. */
-internal class RadarPicture(val area: RadarArea, val bitmap: ImageBitmap)
+internal class RadarPicture(val area: RadarArea, val bitmap: ImageBitmap, val unseen: ImageBitmap?)
 
 /**
  * [area]'s rain in the theme's colours, made off the main thread. While the next one is made the one before it stays, of the same place
@@ -588,7 +599,7 @@ internal class RadarPicture(val area: RadarArea, val bitmap: ImageBitmap)
 internal fun rememberRadarPicture(area: RadarArea, detail: Int): RadarPicture? {
     val inks = radarInks()
     val made by produceState<RadarPicture?>(null, area, inks, detail) {
-        value = RadarPicture(area, withContext(Dispatchers.Default) { inks.draw(area, detail) })
+        value = withContext(Dispatchers.Default) { inks.draw(area, detail) }
     }
     return made?.takeIf { it.area.isOfPlace(area) }
 }
@@ -606,7 +617,7 @@ private fun rememberRadarPictures(motion: RadarMotion): RadarPicture? {
     LaunchedEffect(hour, drawn) {
         val areas = hour?.let { it.frames.indices.mapNotNull(it::areaAt) }.orEmpty()
         drawn.keys.retainAll(areas.toSet())
-        areas.forEach { area -> if (area !in drawn) drawn[area] = RadarPicture(area, withContext(Dispatchers.Default) { inks.draw(area, MOTION_DETAIL) }) }
+        areas.forEach { area -> if (area !in drawn) drawn[area] = withContext(Dispatchers.Default) { inks.draw(area, MOTION_DETAIL) } }
     }
     LaunchedEffect(motion.playing, drawn) {
         if (motion.playing) motion.lap { area -> snapshotFlow { area in drawn }.first { it } }
@@ -619,7 +630,7 @@ private fun rememberRadarPictures(motion: RadarMotion): RadarPicture? {
         } else {
             // Not for the images a finger only crosses.
             delay(STILL_AFTER_MS)
-            value = RadarPicture(area, withContext(Dispatchers.Default) { inks.draw(area, PAGE_DETAIL) })
+            value = withContext(Dispatchers.Default) { inks.draw(area, PAGE_DETAIL) }
         }
     }
     return if (area == motion.view.area) last?.takeIf { it.area == area } ?: drawn[area] ?: last
@@ -627,81 +638,188 @@ private fun rememberRadarPictures(motion: RadarMotion): RadarPicture? {
 }
 
 /** The rain's colours in the theme, one thing to key a picture on. */
-private data class RadarInks(val bands: List<Color>, val edge: Color, val blind: Color) {
-    fun draw(area: RadarArea, detail: Int): ImageBitmap = radarBitmap(area, bands, edge, blind, detail)
+private data class RadarInks(val bands: List<Color>, val edge: Color) {
+    fun draw(area: RadarArea, detail: Int) = RadarPicture(area, radarBitmap(area, bands, edge, detail), unseenBitmap(area))
 }
 
 @Composable
 private fun radarInks(): RadarInks {
     val colors = ChiaroTheme.colors
-    return RadarInks(NowcastEngine.Intensity.entries.map { colors.radarBand(it) }, with(RadarColors) { colors.rim() }, blindColor())
+    return RadarInks(NowcastEngine.Intensity.entries.map { colors.radarBand(it) }, with(RadarColors) { colors.rim() })
+}
+
+/** The land under [area] in the theme's colours; null until it is made, and where its files do not read. */
+@Composable
+internal fun rememberRadarGround(area: RadarArea): Pair<RadarGround, RadarGround.Picture>? {
+    val context = LocalContext.current
+    val colors = ChiaroTheme.map
+    val made by produceState(RadarGroundShelf.held(area, colors), area.placeEast, area.placeNorth, colors) {
+        value = RadarGroundShelf.held(area, colors) ?: RadarGround.around(context, area)?.let { ground ->
+            withContext(Dispatchers.Default) { ground to ground.paint(colors) }
+        }?.also { RadarGroundShelf.last = it }
+    }
+    return made?.takeIf { (ground, picture) -> ground.isOf(area) && picture.colors == colors }
+}
+
+/** The last ground drawn: the page opens on the one its card has under the finger, not on a plain that fills a moment later. */
+private object RadarGroundShelf {
+    @Volatile
+    var last: Pair<RadarGround, RadarGround.Picture>? = null
+
+    fun held(area: RadarArea, colors: MapColors) = last?.takeIf { (ground, picture) -> ground.isOf(area) && picture.colors == colors }
 }
 
 /**
- * The image drawn: the rain in its three bands, the regions' borders and the coast over it, the place in the middle with
- * rings that say the distance, and on the page the names of the towns. Changing distance is a zoom on the place,
- * never another picture.
+ * The image drawn: the land with its relief, its waters and its rivers ([RadarGround]), the rain in its three bands over it, and over the
+ * rain what tells the reader where they are: the borders, the place in the middle with rings that say the distance, and on the page
+ * the names of towns, seas and lakes. Changing distance is a zoom on the place, never another picture.
  */
 @Composable
 internal fun RadarMap(area: RadarArea, picture: RadarPicture?, reachKm: Int, detailed: Boolean, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val scheme = MaterialTheme.colorScheme
-    val ground = scheme.surfaceContainerHigh
-    val land by produceState<RadarLand?>(RadarLand.held) { value = RadarLand.load(context) }
-    val reduced = reducedMotion()
-    val reach by animateFloatAsState(reachKm.toFloat(), ChiaroMotion.spatial(reduced), label = "radar reach")
+    val colors = ChiaroTheme.map
+    val land = rememberRadarGround(area)
+    val reach by animateFloatAsState(reachKm.toFloat(), ChiaroMotion.spatial(reducedMotion()), label = "radar reach")
     val measurer = rememberTextMeasurer()
-    val townStyle = MaterialTheme.typography.labelSmall.copy(color = scheme.onSurface)
-    val ringStyle = MaterialTheme.typography.labelSmall.copy(color = scheme.onSurfaceVariant)
+    val type = MaterialTheme.typography
+    val styles = remember(type, colors) {
+        MapStyles(
+            city = type.labelLarge.copy(color = colors.ink, fontWeight = FontWeight.SemiBold),
+            town = type.labelMedium.copy(color = colors.ink),
+            water = type.labelMedium.copy(color = colors.waterInk, fontStyle = FontStyle.Italic, textAlign = TextAlign.Center),
+            ring = type.labelSmall.copy(color = colors.ring)
+        )
+    }
     val italian = currentLocale().language == "it"
     val ringText = stringResource(R.string.radar_ring)
-    Canvas(modifier.background(ground)) {
+    Canvas(modifier.background(colors.plain)) {
         val scale = size.minDimension / (2 * reach)
-        val centre = Offset(size.width / 2, size.height / 2)
-        fun at(east: Double, north: Double) =
-            Offset(centre.x + ((east - area.placeEast) * scale).toFloat(), centre.y - ((north - area.placeNorth) * scale).toFloat())
+        val near = reachKm <= RadarView.NEAR_KM
         clipRect {
-            picture?.let {
-                val corner = at(it.area.west, it.area.north)
-                val side = (it.area.size * scale).toInt()
-                drawImage(
-                    it.bitmap, dstOffset = IntOffset(corner.x.toInt(), corner.y.toInt()), dstSize = IntSize(side, side),
-                    filterQuality = FilterQuality.Medium
-                )
-            }
-            val line = Stroke(width = (if (detailed) 1.25.dp else 0.75.dp).toPx(), join = StrokeJoin.Round)
-            land?.lines?.forEach { points ->
-                val path = Path()
-                var near = false
-                for (i in 0 until points.size / 2) {
-                    val p = at(points[2 * i] / 10.0, points[2 * i + 1] / 10.0)
-                    if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
-                    near = near || (p.x in -size.width..2 * size.width && p.y in -size.height..2 * size.height)
-                }
-                if (near) drawPath(path, scheme.outline, style = line)
-            }
-            val taken = mutableListOf(Rect(centre, PlaceRing.toPx() + 7.dp.toPx()))
+            land?.let { (ground, painted) -> ground(ground, painted, scale, near, detailed) }
+            picture?.let { rain(it, area, land?.first, colors, scale, near, detailed) }
+            if (detailed) land?.let { (ground, _) -> borders(ground, colors, scale) }
+            val taken = mutableListOf(Rect(center, PlaceRing.toPx() + 7.dp.toPx()))
             // One ring on the card, whose picture is of two scales: it says which.
             rings(reachKm).let { if (detailed) it else it.take(1) }.forEach { km ->
-                val radius = km * scale
-                drawCircle(scheme.outlineVariant, radius, centre, style = Stroke(1.dp.toPx()))
-                val text = measurer.measure(ringText.format(km), ringStyle)
-                val corner = Offset(centre.x - text.size.width / 2f, centre.y - radius - text.size.height / 2f)
-                label(text, corner, ground)
-                taken += Rect(corner, androidx.compose.ui.geometry.Size(text.size.width.toFloat(), text.size.height.toFloat()))
+                taken += ring(measurer.measure(ringText.format(km), styles.ring), km * scale, colors)
             }
-            if (detailed) {
-                towns(land, area, reachKm, italian, measurer, townStyle, ground, scheme.onSurface, taken, ::at)
-            }
+            if (detailed) land?.let { (ground, _) -> names(ground, reachKm, scale, italian, measurer, styles, colors, taken) }
             // The place: a dark ring with a thin edge of the ground around it, and no hue, which is the rain's. Open in the middle (28 dic
             // 2026): it was the ribbon's pale disc, and with its halo it hid the rain that matters most, the one on the place.
             val ring = (if (detailed) PlaceRing else PlaceRing * 0.75f).toPx()
             val ink = 2.dp.toPx()
             val edge = 1.25.dp.toPx()
-            drawCircle(ground, ring + edge / 2, centre, style = Stroke(edge))
-            drawCircle(scheme.onSurface, ring - ink / 2, centre, style = Stroke(ink))
+            drawCircle(colors.halo, ring + edge / 2, center, style = Stroke(edge))
+            drawCircle(colors.ink, ring - ink / 2, center, style = Stroke(ink))
         }
     }
+}
+
+private class MapStyles(val city: TextStyle, val town: TextStyle, val water: TextStyle, val ring: TextStyle)
+
+/** What [draw]s in kilometres from the place, at [scale] pixels each: a stroke's width is divided by it. */
+private inline fun DrawScope.inKm(scale: Float, draw: DrawScope.() -> Unit) = withTransform({
+    translate(center.x, center.y)
+    scale(scale, scale, Offset.Zero)
+}, draw)
+
+private fun RadarGround.waters(near: Boolean): Path = if (near) waters else largeWaters
+
+/** The rivers' widths, the great ones first; the smallest only from near, and never on the card. */
+private fun riverWidths(near: Boolean, detailed: Boolean): List<Float> = when {
+    near && detailed -> listOf(2.6f, 1.8f, 1.1f)
+    near || detailed -> listOf(1.7f, 1.1f, 0f)
+    else -> listOf(1.2f, 0.8f, 0f)
+}
+
+private fun coastWidth(detailed: Boolean) = if (detailed) 0.9f else 0.6f
+
+private fun DrawScope.rivers(ground: RadarGround, color: Color, scale: Float, near: Boolean, detailed: Boolean, mode: BlendMode = BlendMode.SrcOver) =
+    ground.rivers.zip(riverWidths(near, detailed)).forEach { (path, width) ->
+        if (width > 0) drawPath(
+            path, color, style = Stroke(width.dp.toPx() / scale, cap = StrokeCap.Round, join = StrokeJoin.Round), blendMode = mode
+        )
+    }
+
+private fun DrawScope.ground(ground: RadarGround, painted: RadarGround.Picture, scale: Float, near: Boolean, detailed: Boolean) {
+    val tile = painted.land
+    withTransform({
+        translate(center.x + tile.x * scale, center.y + tile.y * scale)
+        scale(tile.kmPerPixel * scale, tile.kmPerPixel * scale, Offset.Zero)
+    }) { drawImage(tile.image, filterQuality = FilterQuality.Medium) }
+    inKm(scale) {
+        // Before the lakes, which a river crosses under.
+        rivers(ground, painted.colors.river, scale, near, detailed)
+        drawPath(ground.waters(near), painted.water)
+        drawPath(ground.waters(near), painted.colors.coast, style = Stroke(coastWidth(detailed).dp.toPx() / scale, join = StrokeJoin.Round))
+    }
+}
+
+/** The rain, with the coast and the rivers still faintly there under it, and stripes over what the radar does not see. */
+private fun DrawScope.rain(
+    picture: RadarPicture, area: RadarArea, ground: RadarGround?, colors: MapColors, scale: Float, near: Boolean, detailed: Boolean
+) {
+    val corner = Offset(
+        center.x + ((picture.area.west - area.placeEast) * scale).toFloat(), center.y - ((picture.area.north - area.placeNorth) * scale).toFloat()
+    )
+    val at = IntOffset(corner.x.toInt(), corner.y.toInt())
+    val side = (picture.area.size * scale).toInt()
+    inLayer {
+        drawImage(picture.bitmap, dstOffset = at, dstSize = IntSize(side, side), filterQuality = FilterQuality.Medium)
+        if (ground != null) inKm(scale) {
+            rivers(ground, colors.underRain, scale, near, detailed, BlendMode.SrcAtop)
+            drawPath(
+                ground.waters(near), colors.underRain, style = Stroke(coastWidth(detailed).dp.toPx() / scale, join = StrokeJoin.Round),
+                blendMode = BlendMode.SrcAtop
+            )
+        }
+    }
+    picture.unseen?.let { unseen ->
+        inLayer {
+            drawRect(colors.unseen, alpha = UNSEEN_TINT)
+            stripes(colors.unseen)
+            drawImage(unseen, dstOffset = at, dstSize = IntSize(side, side), filterQuality = FilterQuality.Low, blendMode = BlendMode.DstIn)
+        }
+    }
+}
+
+private inline fun DrawScope.inLayer(draw: DrawScope.() -> Unit) {
+    drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint())
+    draw()
+    drawContext.canvas.restore()
+}
+
+/** The convention for «no data here»: a flat grey, on a map that has a sea, would be one more water. */
+internal fun DrawScope.stripes(color: Color) {
+    val step = 7.dp.toPx()
+    var x = -size.height
+    while (x < size.width) {
+        drawLine(color, Offset(x, size.height), Offset(x + size.height, 0f), strokeWidth = 1.dp.toPx(), alpha = STRIPE_ALPHA)
+        x += step
+    }
+}
+
+/** The borders, dashed so that none is taken for a road or a shore: a country's longer and heavier. */
+private fun DrawScope.borders(ground: RadarGround, colors: MapColors, scale: Float) = inKm(scale) {
+    fun dashed(width: Float, on: Float, off: Float) = Stroke(
+        width.dp.toPx() / scale, join = StrokeJoin.Round,
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(on.dp.toPx() / scale, off.dp.toPx() / scale))
+    )
+    drawPath(ground.regions, colors.border, style = dashed(1f, 4f, 3f))
+    drawPath(ground.countries, colors.border, style = dashed(1.5f, 8f, 3f))
+}
+
+/** A ring open at its top, where its kilometres are written: a line through a word is a word struck out. */
+private fun DrawScope.ring(text: TextLayoutResult, radius: Float, colors: MapColors): Rect {
+    val half = text.size.width / 2f + 4.dp.toPx()
+    val gap = Math.toDegrees(asin((half / radius).coerceAtMost(1f)).toDouble()).toFloat()
+    drawArc(
+        colors.ring.copy(alpha = RING_ALPHA), startAngle = 270 + gap, sweepAngle = 360 - 2 * gap, useCenter = false,
+        topLeft = center - Offset(radius, radius), size = Size(2 * radius, 2 * radius), style = Stroke(1.dp.toPx())
+    )
+    val corner = Offset(center.x - text.size.width / 2f, center.y - radius - text.size.height / 2f)
+    label(text, corner, colors.halo)
+    return Rect(corner, text.size.toSize())
 }
 
 /** Words on the image keep the ground around their letters: a name over a heavy rain is still read. */
@@ -711,33 +829,71 @@ private fun DrawScope.label(text: TextLayoutResult, corner: Offset, ground: Colo
     drawText(text, color = text.layoutInput.style.color, topLeft = corner, drawStyle = Fill)
 }
 
-/** The largest towns that fit, a name never over another nor cut by the edge; the place's own is the dot. */
-private fun DrawScope.towns(
-    land: RadarLand?, area: RadarArea, reachKm: Int, italian: Boolean, measurer: TextMeasurer, style: TextStyle, ground: Color,
-    ink: Color, taken: MutableList<Rect>, at: (Double, Double) -> Offset
+/** The names, a name never over another nor cut by the edge: the waters first, that have one place to be, then the largest towns that fit. */
+private fun DrawScope.names(
+    ground: RadarGround, reachKm: Int, scale: Float, italian: Boolean, measurer: TextMeasurer, styles: MapStyles, colors: MapColors,
+    taken: MutableList<Rect>
 ) {
-    var drawn = 0
+    val near = reachKm <= RadarView.NEAR_KM
+    val margin = 3.dp.toPx()
     val bounds = Rect(Offset.Zero, size)
-    for (town in land?.towns.orEmpty()) {
-        if (drawn == MAX_TOWNS) break
-        val away = hypot(town.east - area.placeEast, town.north - area.placeNorth)
-        if (away > reachKm * 1.4 || away < OWN_TOWN_KM) continue
+    fun free(box: Rect) = bounds.contains(box.topLeft) && bounds.contains(box.bottomRight) && taken.none { it.overlaps(box) }
+    fun at(east: Double, north: Double) =
+        Offset(center.x + ((east - ground.east) * scale).toFloat(), center.y - ((north - ground.north) * scale).toFloat())
+
+    val written = mutableSetOf<RadarLand.Name>()
+    // A lake is named where its water is, and the name may reach over the shore: on two lines it seldom does.
+    ground.lakes.filter { it.sizeKm2 >= if (near) LAKE_NEAR_KM2 else LAKE_WIDE_KM2 }.forEach { lake ->
+        val text = measurer.measure(lake.name.said(italian).replaceFirst(LAST_SPACE, "\n"), styles.water)
+        val box = Rect(at(lake.east, lake.north) - text.size.toSize().center, text.size.toSize())
+        if (free(box)) {
+            label(text, box.topLeft, colors.waterHalo)
+            taken += box.inflate(margin)
+        }
+    }
+    // A sea is named in open water, whole on it; where there is much of it, as near the place as it can.
+    val step = size.minDimension / SEA_STEPS
+    val spots = (1 until SEA_STEPS).flatMap { r -> (1 until SEA_STEPS).map { c -> Offset(c * step, r * step) } }
+        .map { it to ground.offshoreKm(((it.x - center.x) / scale).toDouble(), ((it.y - center.y) / scale).toDouble()) }
+        .filter { it.second > 0 }
+        .sortedWith(compareByDescending<Pair<Offset, Double>> { minOf(it.second, reachKm * OPEN_WATER) }.thenBy { (it.first - center).getDistance() })
+    for ((spot, _) in spots) {
+        val name = ground.seaAt(((spot.x - center.x) / scale).toDouble(), ((spot.y - center.y) / scale).toDouble()) ?: continue
+        if (name in written) continue
+        val text = measurer.measure(name.said(italian), styles.water)
+        val box = Rect(spot - text.size.toSize().center, text.size.toSize())
+        val afloat = listOf(box.topLeft, box.topRight, box.bottomLeft, box.bottomRight).all {
+            ground.offshoreKm(((it.x - center.x) / scale).toDouble(), ((it.y - center.y) / scale).toDouble()) * scale >= 6.dp.toPx()
+        }
+        if (!afloat || !free(box.inflate(2 * margin))) continue
+        label(text, box.topLeft, colors.waterHalo)
+        taken += box.inflate(margin)
+        written += name
+    }
+    var left = if (near) TOWNS_NEAR else TOWNS_WIDE
+    val drawn = mutableListOf<Offset>()
+    val (gap, dot) = 6.dp.toPx() to 5.dp.toPx()
+    for (town in ground.towns) {
+        if (left == 0) break
+        if (hypot(town.east - ground.east, town.north - ground.north) < if (near) OWN_TOWN_NEAR_KM else OWN_TOWN_WIDE_KM) continue
         val spot = at(town.east, town.north)
-        val text = measurer.measure(if (italian) town.name else town.english, style)
-        val gap = 5.dp.toPx()
-        val width = text.size.width.toFloat()
-        val height = text.size.height.toFloat()
+        val mark = Rect(spot, dot)
+        if (!free(mark) || drawn.any { (it - spot).getDistance() < TownsApart.toPx() }) continue
+        val city = town.people >= if (near) CITY_NEAR else CITY_WIDE
+        val text = measurer.measure(town.name.said(italian), if (city) styles.city else styles.town)
+        val (width, height) = text.size.width.toFloat() to text.size.height.toFloat()
         val corner = listOf(
-            Offset(spot.x + gap, spot.y - height / 2), Offset(spot.x - gap - width, spot.y - height / 2)
-        ).firstOrNull { c ->
-            val box = Rect(c, androidx.compose.ui.geometry.Size(width, height)).inflate(3.dp.toPx())
-            bounds.contains(box.topLeft) && bounds.contains(box.bottomRight) && taken.none { it.overlaps(box) }
-        } ?: continue
-        drawCircle(ground, 3.dp.toPx(), spot)
-        drawCircle(ink, 2.dp.toPx(), spot)
-        label(text, corner, ground)
-        taken += Rect(corner, androidx.compose.ui.geometry.Size(width, height)).inflate(3.dp.toPx())
-        drawn++
+            Offset(spot.x + gap, spot.y - height / 2), Offset(spot.x - gap - width, spot.y - height / 2),
+            Offset(spot.x - width / 2, spot.y - gap - height), Offset(spot.x - width / 2, spot.y + gap)
+        ).firstOrNull { free(Rect(it, Size(width, height)).inflate(margin)) } ?: continue
+        val radius = (if (city) 2.6.dp else 2.dp).toPx()
+        drawCircle(colors.halo, radius + 1.2.dp.toPx(), spot)
+        drawCircle(colors.ink, radius, spot)
+        label(text, corner, colors.halo)
+        taken += Rect(corner, Size(width, height)).inflate(margin)
+        taken += mark
+        drawn += spot
+        left--
     }
 }
 
@@ -745,9 +901,9 @@ private fun rings(reachKm: Int): List<Int> = if (reachKm <= RadarView.NEAR_KM) l
 
 /**
  * The squares as a picture: [detail] pixels a kilometre, the rain between two squares' centres read between their values, so that
- * a band has a shape and not a staircase; its outer edge in [edge], the one that clears 3:1 on the ground. A square the radar does not see stays one, never a dry one.
+ * a band has a shape and not a staircase; its outer edge in [edge], the one that clears 3:1 on the ground. What the radar does not see is [unseenBitmap]'s.
  */
-internal fun radarBitmap(area: RadarArea, bands: List<Color>, edge: Color, blind: Color, detail: Int): ImageBitmap {
+internal fun radarBitmap(area: RadarArea, bands: List<Color>, edge: Color, detail: Int): ImageBitmap {
     val side = area.size * detail
     // The square root brings a cloudburst and a light rain near enough for what lies between them to mean something.
     val root = FloatArray(area.size * area.size) { i ->
@@ -775,24 +931,21 @@ internal fun radarBitmap(area: RadarArea, bands: List<Color>, edge: Color, blind
                 value >= steps[2] -> 3
                 value >= steps[1] -> 2
                 value >= steps[0] -> 1
-                area.isSeen(y / detail, x / detail) -> 0
-                else -> -1
+                else -> 0
             }
         }
     }
     val fill = IntArray(3) { bands[it].toArgb() }
     val rim = edge.toArgb()
-    val unseen = blind.toArgb()
     val pixels = IntArray(side * side) { p ->
         when (val b = band[p].toInt()) {
             0 -> 0
-            -1 -> unseen
             else -> {
                 val x = p % side
                 val y = p / side
                 val outer = b == 1 && (
-                    x > 0 && band[p - 1] <= 0 || x < side - 1 && band[p + 1] <= 0 ||
-                        y > 0 && band[p - side] <= 0 || y < side - 1 && band[p + side] <= 0
+                    x > 0 && band[p - 1] == ZERO || x < side - 1 && band[p + 1] == ZERO ||
+                        y > 0 && band[p - side] == ZERO || y < side - 1 && band[p + side] == ZERO
                     )
                 if (outer) rim else fill[b - 1]
             }
@@ -801,42 +954,11 @@ internal fun radarBitmap(area: RadarArea, bands: List<Color>, edge: Color, blind
     return android.graphics.Bitmap.createBitmap(pixels, side, side, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
 }
 
-/** What is under the rain: `radar_map_it.json`, written by `tools/gen_radar_map.py` in the mosaic's own plane. */
-internal class RadarLand(
-    /** East and north, one after the other, tenths of a kilometre. */
-    val lines: List<IntArray>,
-    /** The largest first. */
-    val towns: List<Town>
-) {
-    class Town(val name: String, val english: String, val east: Double, val north: Double)
-
-    companion object {
-        @Volatile
-        var held: RadarLand? = null
-            private set
-
-        /** Read once, off the main thread; null when it does not read, and the rain is drawn without it. */
-        suspend fun load(context: Context): RadarLand? = held ?: withContext(Dispatchers.IO) {
-            runCatching {
-                val root = Json.parseToJsonElement(context.assets.open("radar_map_it.json").use { it.readBytes().decodeToString() }).jsonObject
-                RadarLand(
-                    lines = root.getValue("lines").jsonArray.map { line ->
-                        val points = IntArray(line.jsonArray.size) { line.jsonArray[it].jsonPrimitive.int }
-                        for (i in 2 until points.size) points[i] += points[i - 2]
-                        points
-                    },
-                    towns = root.getValue("towns").jsonArray.map { row ->
-                        val town = row.jsonArray
-                        val name = town[0].jsonPrimitive.content
-                        Town(
-                            name, town.getOrNull(4)?.jsonPrimitive?.content ?: name,
-                            town[1].jsonPrimitive.int / 10.0, town[2].jsonPrimitive.int / 10.0
-                        )
-                    }
-                )
-            }.getOrNull()?.also { held = it }
-        }
-    }
+/** Where the radar does not see, a pixel a square: the shape of the stripes. Null where it sees everything. */
+internal fun unseenBitmap(area: RadarArea): ImageBitmap? {
+    if (!area.hasBlind) return null
+    val pixels = IntArray(area.size * area.size) { if (area.isSeen(it / area.size, it % area.size)) 0 else -1 }
+    return android.graphics.Bitmap.createBitmap(pixels, area.size, area.size, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
 }
 
 /** The wider of the two distances: the whole image ([com.callbackdev.chiaro.data.radar.RadarSource.AREA_REACH]). */
@@ -848,8 +970,25 @@ private const val PAGE_DETAIL = 8
 private const val MOTION_DETAIL = 4
 private const val STILL_AFTER_MS = 150L
 private const val CARD_DETAIL = 3
-private const val MAX_TOWNS = 9
-private const val OWN_TOWN_KM = 4.0
+private const val ZERO: Byte = 0
+/** How many towns at the most at the two distances, how large one is to be a city, and how near the place it is the place's own. */
+private const val TOWNS_NEAR = 9
+private const val TOWNS_WIDE = 11
+private const val CITY_NEAR = 30_000
+private const val CITY_WIDE = 60_000
+private const val OWN_TOWN_NEAR_KM = 4.0
+private const val OWN_TOWN_WIDE_KM = 9.0
+private val TownsApart = 36.dp
+/** The smallest lake that is named, in square kilometres. */
+private const val LAKE_NEAR_KM2 = 10.0
+private const val LAKE_WIDE_KM2 = 35.0
+private val LAST_SPACE = Regex(" (?=\\S+$)")
+private const val SEA_STEPS = 20
+/** Open enough, as a share of the distance shown: past it a spot is no better for being farther from the shore. */
+private const val OPEN_WATER = 0.2
+private const val RING_ALPHA = 0.4f
+private const val UNSEEN_TINT = 0.12f
+private const val STRIPE_ALPHA = 0.5f
 private val ThumbSide = 128.dp
 /** The place's line, 20dp, and the 2 under it, less the 8 that stand over the title without it. */
 private val PlaceLineRoom = 14.dp

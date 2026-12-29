@@ -96,6 +96,8 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
+- [ ] **La mappa del radar, le altre due fasi** («Il fondo della mappa del radar», 29 dic 2026). Il fondo è fatto. Restano la pioggia (bordi netti, la quarta intensità con la soglia da confermare, 30 mm/h nella proposta, la legenda
+  con i numeri sotto la mappa, le distanze sulla mappa) e la neve, dopo una misura. **Da provare sul telefono**: il fondo di giorno e di notte, lo zoom fra le due distanze, l'ultima ora che scorre.
 - [x] **L'ultima ora del radar in movimento** («L'ultima ora del radar in movimento: il piano», 27 dic 2026). Fatta lo stesso giorno («L'ultima ora del radar in
   movimento: fatta»). **Provato dal committente il 28 dic 2026** con una pioggia vera, a Giarre: il giro va bene. **Da provare sul telefono**: da Wi-Fi e da rete mobile; il dito sui punti; il pieghevole aperto a metà giro; TalkBack.
 - [ ] **Il cielo d'inverno contro il satellite.** La regola 6 è misurata su ottobre soltanto:
@@ -1537,3 +1539,36 @@ mezzo. I nuclei di pioggia forte che non toccano più dov'erano prima passano da
 
 **Verificato**: i test della riserva su un file vero contro l'immagine del servizio dello stesso momento, dei passaggi fra le due strade (errore, silenzio, immagine vecchia, caduta a metà dell'ora), dei file che mancano o non sono quelli; la pagina di Pisa
 uguale dalle due strade; la suite intera, il lint, la versione minimizzata; e il codice dell'app dal vivo, con il servizio fermo. **Non visto qui**: un telefono, e l'ora a cinque minuti dal servizio.
+
+## Il fondo della mappa del radar (committente, 29 dic 2026)
+
+**La richiesta.** Prima una review da designer di mappe meteo («ora è abbastanza semplice e piatta… mare e laghi non si distinguono»), con una proposta e un'anteprima; poi: «la accetto completamente… parti con la prima fase: il
+fondo… meglio dare precedenza all'aspetto visivo». Le fasi approvate: **il fondo** (questa), **la pioggia** (bordi netti a ogni densità, una quarta intensità, la legenda con i numeri sotto la mappa, le distanze sulla mappa),
+**la neve** (solo dopo una misura: il radar misura l'acqua).
+
+**Che cosa non andava.** Un colore solo per terra e acqua, la costa con lo stesso tratto dei confini, e quei confini semplificati a mezzo chilometro; a Venezia la laguna non c'era, a Salò mancava il Garda e la pioggia accanto ne
+prendeva il posto. Nessun rilievo, i nomi tutti uguali.
+
+**Che cosa c'è ora** (DESIGN §8.3d e §2.3): rilievo, mari, laghi e fiumi, confini tratteggiati solo sulla terra, i nomi con un peso e quelli delle acque in corsivo, le strisce dove il radar non vede; di giorno e di notte, sulla pagina e sulla
+scheda. Colori suoi, gli stessi nelle due palette e sotto qualunque sfondo. La pioggia è quella di prima: solo il bordo è un po' più scuro (dal 90 al 96% della scala), perché sul mare scendeva a 2,7:1.
+
+**Le fonti, lette prima di usarle.**
+- **Copernicus DEM GLO-90**: un modello solo per quote, coste, laghi e fiumi. La licenza aperta permette di modificare e distribuire, e detta la frase da mostrare e un'avvertenza: sono nelle Impostazioni, in `licenses/` e nel README. Il PDF
+  dentro i file scaricati è un altro, della serie ristretta.
+- **HydroRIVERS, scartato**: gratis, ma chiede un registro con nome e indirizzo di ogni utente. **I fiumi sono calcolati dal terreno**: dove scende l'acqua di almeno 300 km². Il satellite ne vede il letto a tratti; i tratti si uniscono e si scavano, perché in pianura
+  argini e case li tengono più alti dei campi.
+- **Il peso**: 1,25 MB (il rilievo 0,94), non il mezzo megabyte stimato nella proposta. A 500 metri sarebbe un terzo, ma a 25 km un quadrato è alto dieci pixel: vale la precedenza data all'aspetto. Nessuna richiesta in più.
+
+**Trovato guardando**, luogo per luogo, e non dai numeri:
+- **l'Arno passava cinque chilometri a sud di Pisa**, nello Scolmatore. Ora lo strumento ha venti punti dove un fiume passa di sicuro, da Torino a Capua, e si ferma se uno se ne scosta di un chilometro;
+- **nel Salento e sulle Murge c'erano fiumi che non ci sono**: è terra carsica, e lì non se ne disegnano;
+- **quartieri scambiati per comuni lontani** (San Lorenzo, Parella, La Maddalena vicino a Cagliari): alcuni erano già nella mappa di prima. Un nome vale solo dentro la zona di allerta del suo comune;
+- **mezza Italia senza fondo**: un WebP si ritaglia solo da un pixel pari, e da uno dispari il decodificatore ne dà uno in più. Un test ora prepara il fondo in tutto il paese, Lampedusa compresa.
+
+**L'Europa intera?** (committente, durante il lavoro: «valuta se prevedere già il fondo dell'intera Europa nel caso implemento in futuro un provider di radar»). **Non ora, ma è pronta la strada.** Sarebbe un'area circa dieci volte più grande, parecchi megabyte in ogni telefono che
+nessuno leggerebbe, e nel piano geografico del radar italiano, che un radar europeo non userebbe: andrebbe rifatto comunque. Quel che serve c'è: dove stanno le immagini e quanto sono fini è scritto nel file e non nel codice, e lo strumento ha in cima l'area, il piano e
+gli elenchi. Con un radar europeo si rilancia sul suo piano, e allora si decide se spezzarlo in riquadri o scaricarlo. L'app cambierebbe soltanto nello scegliere il file.
+
+**Verificato**: i test del fondo (tutto il paese, i nomi dei mari, il ritaglio, una sola preparazione per scheda e pagina), i contrasti in chiaro e in scuro nelle due palette; quattordici luoghi guardati nelle due distanze e nei due temi, disegnati dall'app;
+la suite intera (2 837 test), il lint, la versione minimizzata, lo strumento che riscrive gli stessi file. La suite ha trovato un blocco vero: il fondo si prepara una volta sola dietro un lucchetto, e una pagina che spariva a metà lo lasciava chiuso
+per tutte. Ora il lucchetto non dipende da chi chiede, e un test lo tiene. **Non visto qui**: un telefono.

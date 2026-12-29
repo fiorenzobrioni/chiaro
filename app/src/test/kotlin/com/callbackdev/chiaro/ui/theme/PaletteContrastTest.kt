@@ -312,6 +312,31 @@ class PaletteContrastTest {
         }
     }
 
+    /** The land under the radar (29 dic 2026): quiet, and still every word and every edge on it clears its bar, in rain and out of it. */
+    @Test
+    fun `on the radar's map the rain's rim, the names and the marks read on every ground`() {
+        dresses.flatMap { (dress, palette) ->
+            listOf(
+                Triple("$dress light", palette.lightColors, LightMapColors), Triple("$dress dark", palette.darkColors, DarkMapColors)
+            )
+        }.forEach { (name, colors, map) ->
+            val land = listOf("plain" to map.plain, "hill" to map.hill, "peak" to map.peak)
+            val grounds = land + listOf("shore" to map.shore, "water" to map.water)
+            val rim = with(com.callbackdev.chiaro.ui.today.RadarColors) { colors.rim() }
+            grounds.forEach { (ground, color) ->
+                assertAtLeast(3.0, rim, color, "$name: the rain's rim on the $ground")
+                assertAtLeast(4.5, map.ink, color, "$name: a town's name on the $ground")
+                assertAtLeast(4.5, map.ring, color, "$name: the kilometres on the $ground")
+            }
+            assertAtLeast(4.5, map.ink, map.halo, "$name: a name in its halo")
+            assertAtLeast(4.5, map.waterInk, map.waterHalo, "$name: a sea's name in its halo")
+            listOf(map.shore, map.water).forEach { assertAtLeast(4.5, map.waterInk, it, "$name: a sea's name on it") }
+            // The sea is told by its edge as by its tone, which stays quiet for the rain's sake.
+            land.forEach { (ground, color) -> assertAtLeast(1.2, map.water, color, "$name: the water beside the $ground") }
+            assertAtLeast(2.5, map.coast, map.plain, "$name: the coast on the plain")
+        }
+    }
+
     @Test
     fun `a printed probability reads at every value, zero included`() {
         // The bug this ramp exists for: the FILL ramp is a fill, and painting a figure

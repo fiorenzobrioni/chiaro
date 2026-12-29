@@ -376,7 +376,7 @@ says why a value is what it is, not which sister has it too.
   says what the radar sees as far as it was read, or why it says nothing;
   its **last hour in motion** (`RadarHour`, `RadarMotion`) is downloaded only on a tap, thirteen images in steps of five minutes (29 Dec 2026), thirty-six requests, about a megabyte, two images at a time: real images with their own hour, a clean cut between two, nothing after the last. Asked for an hour
   it has no image of, the platform answers with **the image before it and no error**: the hour is read in the file's name (`key`), and another's is a hole, never shown under the hour asked for;
-  the page reads 25 km of rows first, 25 to 50 KB, and the whole 75 only with rain in them or on the page, or with the radar's own page open, 50 to 135, and `radar_map_it.json` under it is `tools/gen_radar_map.py`'s output, never edited by hand.
+  the page reads 25 km of rows first, 25 to 50 KB, and the whole 75 only with rain in them or on the page, or with the radar's own page open, 50 to 135, and the land under it (`radar_map_it.json` and the three `radar_*_it.webp`, 29 dic 2026: relief, waters, rivers, borders, names) is `tools/gen_radar_map.py`'s output, never edited by hand: the tool checks that each river passes where it does. Where the pictures stand is written in the file, so another radar's land is another run; the colours are `MapColors`, the same in both dresses, and the rain stays the loudest thing on the map (DESIGN §2.3, §8.3d).
 - **The engines are tested, and they are Chiaro's.** They came from the earlier app and have been
   this app's own since 23 set 2026: change them here, with their tests, for what Chiaro
   needs. There is no upstream to keep in step with and no shared core to extract.

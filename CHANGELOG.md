@@ -92,7 +92,7 @@ sections are a normal size and live here alone.
   rains against 55% before. The widgets say the same. Where the radar cannot see or does not answer, the forecast speaks as it did, and
   the last row of the details says so.
 - **Rain nearby, seen by the radar.** When it rains within 25 km of a place in Italy, or within 75 with rain expected in the next two hours, Today shows the radar's image with how
-  far it is and on which side. A tap opens it whole, within 25 or 75 km, with borders and towns. At its foot, the way to the Protezione Civile's own map, for the whole of Italy.
+  far it is and on which side. A tap opens it whole, within 25 or 75 km, on a map of Chiaro's own: mountains, sea, lakes and rivers with their names, borders and towns, by day and by night, with nothing more to download. At its foot, the way to the Protezione Civile's own map, for the whole of Italy.
 - **The radar is always there.** The last row of Today's details says how far around no rain is seen, or that the radar is not answering, and opens its image in any weather.
 - **A second road to the radar.** When the Protezione Civile's data service does not answer, the same radar is read from the files of its website, on Today and on the widgets. The foot of the radar's
   page says in small type which of the two the image came from.

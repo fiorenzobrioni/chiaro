@@ -266,6 +266,12 @@ light and the darkest in dark. Humidity is water and draws on the rain fill ramp
 overloads the word, so: an official *warning* is an authority grading a day and wears the
 three level pairs above, never this one.
 
+**The land under the radar** (29 dic 2026, the committente; `MapColors`, `ui/theme/`): the one set of colours that is **the same in both dresses and under any wallpaper**, one for light and
+one for dark. A map is learned once, and a sea that took the hue of a photograph would not be one. All of it is quiet, because the rain on it is the saturated thing: the plain a grey green, the
+hills and the peaks towards ivory, the water a greyed blue (`#BCCFDB`, at night `#0F1A24`) that no band of the rain comes near. Measured on the five grounds (plain, hill, peak, shore, open water), in the two dresses: the
+rain's rim at 3.1:1 at the least, a town's name and the kilometres at 4.7, a sea's name on its water at 4.9, the coast on the plain 2.5. The water parts from the plain by tone alone 1.35:1 by day and 1.25 by night:
+the edge and the shape say the rest, and a stronger sea would take the rain's place (`PaletteContrastTest`).
+
 ### 2.5 The second dress
 
 Chiaro ships **two** generated palettes and the reader picks one in Settings. `PAPER` is
@@ -2766,11 +2772,18 @@ and what it is are the guide's.
 - **It opens whole, and only the reader closes it** (28 dic 2026): at half height the image was cut and the way to the last hour was under the screen's foot. When the rain goes the page says «Nessuna pioggia vista entro 75 km», and when the
   radar falls silent «Il radar non risponde» over the last image, which keeps its hour. With no image yet, its room holds «Arriva l'immagine…» or why there is none, with «Riprova»: a plain ground, with no borders on it, that nobody
   takes for a dry map.
+- **The land** (29 dic 2026, the committente; `RadarGround`): until then one flat ground with the borders and the coast in the same line, on which nobody could tell the sea from the plain, and a rain beside Garda looked like the
+  lake that was not drawn. Now, from the bottom: the relief, lit from the upper left as the icons are; the rivers; seas and lakes, paler near the shore, with their edge; the rain; the borders, dashed and only on land, a
+  country's longer and heavier; the rings, open where their kilometres are written; the names. Under the rain the coast and the rivers stay, faint: over a storm the reader still knows where they are. All of it is in the app and needs no network,
+  its colours are §2.3's, and it is as quiet as it can be while still a map: **the rain is the loudest thing on it**, and a change that makes the land louder is wrong.
+  - **The names**: a city heavier than a town (from 30 000 people at 25 km, 60 000 at 75), nine and eleven at the most, 36dp apart, down to 7 000 people. Seas and lakes in italic, in the water's own ink: a sea in open water, as near the place as it can be; a lake
+    from 10 km² at 25 km, 35 at 75. A name never touches another, nor the edge.
+  - **What the radar does not see is striped**: the grey it was, on a map that has a sea, would be one more water. The legend's square too.
+  - **The card** has the relief, the waters and the great rivers, and neither borders nor names: at 128dp they would be scratches.
 - **The drawing**: the app's own, no map service. The rain in the three bands of the quarters' chart, **one hue**, at the 45, 75 and 100% stops of the rain ramp: areas that touch
-  part by 1.4:1 at the least, and a rim at 90% clears 3:1 on `surfaceContainerHigh` (`PaletteContrastTest`). Between the squares' centres the rain is interpolated, so
-  a shower has a shape. Under 0.5 mm/h nothing is drawn, the hero's own bar; a square the radar does not see is `outlineVariant`, named in the legend, never dry ground.
-  Over it the borders of the regions and the coast in `outline`, two rings with their kilometres, the largest towns that fit (nine at most, a halo of the ground
-  around each name), and the place: a dark ring of 6dp (4.5 on the card) with 1.25dp of the ground around it, and no hue, which is the rain's. Open in the middle since 28 dic 2026: it was the ribbon's pale disc, whose halo hid 8 km of
+  part by 1.4:1 at the least, and a rim at 96% (90 until 29 dic 2026) clears 3:1 on every ground of the map (`PaletteContrastTest`). Between the squares' centres the rain is interpolated, so
+  a shower has a shape. Under 0.5 mm/h nothing is drawn, the hero's own bar; a square the radar does not see is named in the legend, never dry ground.
+  In the middle the place: a dark ring of 6dp (4.5 on the card) with 1.25dp of the ground around it, and no hue, which is the rain's. Open in the middle since 28 dic 2026: it was the ribbon's pale disc, whose halo hid 8 km of
   rain on the card, the nearest. A lone wet square is not drawn, as it was already not said (`RadarArea.isRain`), but within the five kilometres of the hero's rule. While a new image is drawn the one before it stays.
 - **The last hour in motion** (27 dic 2026, the committente; `RadarHour`, `RadarMotion`). It answers *which way*, which a still image leaves to a guess. Under the image,
   always there: the hour of the image on it (`titleLarge`, tabular) over how far back it is («Ultima immagine», «30 minuti prima»), a tonal button, and a **track with thirteen ticks**, 48dp tall and as
