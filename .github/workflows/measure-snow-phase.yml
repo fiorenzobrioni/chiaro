@@ -8,6 +8,10 @@ name: Measure snow phase
 
 on:
   workflow_dispatch:
+  # The one run asked for on 29 Dec 2026, on the branch that wrote it: taken away as soon as it has started.
+  push:
+    branches: [claude/determined-lovelace-it4beo]
+    paths: [.github/workflows/measure-snow-phase.yml]
 
 permissions:
   contents: write
