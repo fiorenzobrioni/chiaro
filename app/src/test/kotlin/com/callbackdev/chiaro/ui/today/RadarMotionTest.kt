@@ -19,6 +19,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.click
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -381,7 +383,7 @@ class RadarMotionTest {
         compose.activity.setContent { Sheet(whole = true) }
         compose.waitForIdle()
         fun stand(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().let { it.positionInWindow to it.size }
-        val words = listOf("Pioggia nei dintorni", "L'ultima ora", "Entro 25 km")
+        val words = listOf("Pioggia nei dintorni", "L'ultima ora", "16:50")
         fun map() = compose.onNodeWithContentDescription("Immagine del radar", substring = true).fetchSemanticsNode()
             .let { it.positionInWindow to it.size }
         val before = words.map(::stand) + map()
@@ -418,13 +420,31 @@ class RadarMotionTest {
         compose.activity.setContent { Sheet(whole = false) }
         compose.waitForIdle()
         assertTrue(has("Nessuna pioggia vista entro 25 km"))
-        compose.onNodeWithText("Entro 75 km").performScrollTo().assertIsNotEnabled()
-        compose.onNodeWithText("Entro 25 km").assertIsSelected()
+        compose.onNodeWithContentDescription("Entro 75 km").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Entro 25 km").assertIsSelected()
         here = seen(area = RadarArea(last, 151, FloatArray(151 * 151), 0.5, -0.5, -75.0, 75.0))
         asking = false
         compose.waitForIdle()
         assertTrue(has("Nessuna pioggia vista entro 75 km"))
-        compose.onNodeWithText("Entro 75 km").assertIsSelected()
+        compose.onNodeWithContentDescription("Entro 75 km").assertIsSelected()
+    }
+
+    /** Small on the map (29 dic 2026), because what it covers is rain; not small for the finger, which has seven dp more above it and below. */
+    @Test
+    fun `the distances take a finger a little off them`() {
+        here = seen()
+        compose.activity.setContent { Sheet(whole = false) }
+        compose.waitForIdle()
+        fun touch(km: Int, off: Int) = compose.onNodeWithContentDescription("Entro $km km").performTouchInput {
+            click(androidx.compose.ui.geometry.Offset(width / 2f, if (off < 0) off.dp.toPx() else height + off.dp.toPx()))
+        }
+        compose.onNodeWithContentDescription("Entro 25 km").assertIsSelected()
+        touch(75, off = -6)
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Entro 75 km").assertIsSelected()
+        touch(25, off = 6)
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Entro 25 km").assertIsSelected()
     }
 
     @Test

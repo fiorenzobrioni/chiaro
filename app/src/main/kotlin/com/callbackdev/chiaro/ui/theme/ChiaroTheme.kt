@@ -59,6 +59,7 @@ fun ChiaroTheme(
         LocalAppPalette provides palette,
         LocalChiaroColors provides dress.colors(darkTheme),
         LocalSkyPalette provides dress.sky,
+        LocalMapColors provides if (darkTheme) DarkMapColors else LightMapColors,
         // The two roles Material has no slot for, in the family [font] names: the
         // Typography below carries the other fifteen.
         LocalChiaroType provides chiaroType(font),

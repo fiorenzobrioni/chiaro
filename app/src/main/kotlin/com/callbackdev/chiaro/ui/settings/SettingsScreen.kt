@@ -262,6 +262,16 @@ internal fun CreditsScreen(font: AppFont, onBack: () -> Unit) {
                     )
                 },
                 {
+                    // The relief, the coasts and the rivers under it (29 dic 2026). The licence dictates the notice word for word, and asks for
+                    // the disclaimer beside it, in any language.
+                    ValueRow(
+                        label = stringResource(R.string.settings_credit_terrain),
+                        value = stringResource(R.string.settings_credit_terrain_note),
+                        onClick = { openUrl(context, "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM") },
+                        external = true
+                    )
+                },
+                {
                     ValueRow(
                         label = stringResource(R.string.settings_credit_us_alerts),
                         value = stringResource(R.string.us_alert_issuer),

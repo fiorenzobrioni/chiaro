@@ -96,6 +96,8 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
+- [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). La neve
+  sulla mappa **non entra**: la misura ha detto no («Pioggia o neve sulla mappa: il risultato»). Il titolo è corretto («Il titolo del radar e il piede della pagina»). **Provato dal committente** sul telefono lo stesso giorno, con un cielo asciutto: tutto bene. **Resta da vedere dal vero**, alla prima occasione: il titolo «Pioggia o neve» con la pioggia sulle montagne, e la pioggia nei quattro blu.
 - [x] **L'ultima ora del radar in movimento** («L'ultima ora del radar in movimento: il piano», 27 dic 2026). Fatta lo stesso giorno («L'ultima ora del radar in
   movimento: fatta»). **Provato dal committente il 28 dic 2026** con una pioggia vera, a Giarre: il giro va bene. **Da provare sul telefono**: da Wi-Fi e da rete mobile; il dito sui punti; il pieghevole aperto a metà giro; TalkBack.
 - [ ] **Il cielo d'inverno contro il satellite.** La regola 6 è misurata su ottobre soltanto:
@@ -1537,3 +1539,116 @@ mezzo. I nuclei di pioggia forte che non toccano più dov'erano prima passano da
 
 **Verificato**: i test della riserva su un file vero contro l'immagine del servizio dello stesso momento, dei passaggi fra le due strade (errore, silenzio, immagine vecchia, caduta a metà dell'ora), dei file che mancano o non sono quelli; la pagina di Pisa
 uguale dalle due strade; la suite intera, il lint, la versione minimizzata; e il codice dell'app dal vivo, con il servizio fermo. **Non visto qui**: un telefono, e l'ora a cinque minuti dal servizio.
+
+## Il fondo della mappa del radar (committente, 29 dic 2026)
+
+**La richiesta.** Prima una review da designer di mappe meteo («ora è abbastanza semplice e piatta… mare e laghi non si distinguono»), con una proposta e un'anteprima; poi: «la accetto completamente… parti con la prima fase: il
+fondo… meglio dare precedenza all'aspetto visivo». Le fasi approvate: **il fondo** (questa), **la pioggia** (bordi netti a ogni densità, una quarta intensità, la legenda con i numeri sotto la mappa, le distanze sulla mappa),
+**la neve** (solo dopo una misura: il radar misura l'acqua).
+
+**Che cosa non andava.** Un colore solo per terra e acqua, la costa con lo stesso tratto dei confini, e quei confini semplificati a mezzo chilometro; a Venezia la laguna non c'era, a Salò mancava il Garda e la pioggia accanto ne
+prendeva il posto. Nessun rilievo, i nomi tutti uguali.
+
+**Che cosa c'è ora** (DESIGN §8.3d e §2.3): rilievo, mari, laghi e fiumi, confini tratteggiati solo sulla terra, i nomi con un peso e quelli delle acque in corsivo, le strisce dove il radar non vede; di giorno e di notte, sulla pagina e sulla
+scheda. Colori suoi, gli stessi nelle due palette e sotto qualunque sfondo. La pioggia è quella di prima: solo il bordo è un po' più scuro (dal 90 al 96% della scala), perché sul mare scendeva a 2,7:1.
+
+**Le fonti, lette prima di usarle.**
+- **Copernicus DEM GLO-90**: un modello solo per quote, coste, laghi e fiumi. La licenza aperta permette di modificare e distribuire, e detta la frase da mostrare e un'avvertenza: sono nelle Impostazioni, in `licenses/` e nel README. Il PDF
+  dentro i file scaricati è un altro, della serie ristretta.
+- **HydroRIVERS, scartato**: gratis, ma chiede un registro con nome e indirizzo di ogni utente. **I fiumi sono calcolati dal terreno**: dove scende l'acqua di almeno 300 km². Il satellite ne vede il letto a tratti; i tratti si uniscono e si scavano, perché in pianura
+  argini e case li tengono più alti dei campi.
+- **Il peso**: 1,25 MB (il rilievo 0,94), non il mezzo megabyte stimato nella proposta. A 500 metri sarebbe un terzo, ma a 25 km un quadrato è alto dieci pixel: vale la precedenza data all'aspetto. Nessuna richiesta in più.
+
+**Trovato guardando**, luogo per luogo, e non dai numeri:
+- **l'Arno passava cinque chilometri a sud di Pisa**, nello Scolmatore. Ora lo strumento ha venti punti dove un fiume passa di sicuro, da Torino a Capua, e si ferma se uno se ne scosta di un chilometro;
+- **nel Salento e sulle Murge c'erano fiumi che non ci sono**: è terra carsica, e lì non se ne disegnano;
+- **quartieri scambiati per comuni lontani** (San Lorenzo, Parella, La Maddalena vicino a Cagliari): alcuni erano già nella mappa di prima. Un nome vale solo dentro la zona di allerta del suo comune;
+- **mezza Italia senza fondo**: un WebP si ritaglia solo da un pixel pari, e da uno dispari il decodificatore ne dà uno in più. Un test ora prepara il fondo in tutto il paese, Lampedusa compresa.
+
+**L'Europa intera?** (committente, durante il lavoro: «valuta se prevedere già il fondo dell'intera Europa nel caso implemento in futuro un provider di radar»). **Non ora, ma è pronta la strada.** Sarebbe un'area circa dieci volte più grande, parecchi megabyte in ogni telefono che
+nessuno leggerebbe, e nel piano geografico del radar italiano, che un radar europeo non userebbe: andrebbe rifatto comunque. Quel che serve c'è: dove stanno le immagini e quanto sono fini è scritto nel file e non nel codice, e lo strumento ha in cima l'area, il piano e
+gli elenchi. Con un radar europeo si rilancia sul suo piano, e allora si decide se spezzarlo in riquadri o scaricarlo. L'app cambierebbe soltanto nello scegliere il file.
+
+**Verificato**: i test del fondo (tutto il paese, i nomi dei mari, il ritaglio, una sola preparazione per scheda e pagina), i contrasti in chiaro e in scuro nelle due palette; quattordici luoghi guardati nelle due distanze e nei due temi, disegnati dall'app;
+la suite intera (2 837 test), il lint, la versione minimizzata, lo strumento che riscrive gli stessi file. La suite ha trovato un blocco vero: il fondo si prepara una volta sola dietro un lucchetto, e una pagina che spariva a metà lo lasciava chiuso
+per tutte. Ora il lucchetto non dipende da chi chiede, e un test lo tiene. **Provato dal committente** sul telefono lo stesso giorno, a Cavenago.
+
+## La pioggia sulla mappa del radar (committente, 29 dic 2026)
+
+**La richiesta.** Dopo aver provato il fondo sul telefono: «la nuova mappa è molto bella… procedi con la seconda fase: la pioggia».
+
+**Che cosa cambia** (DESIGN §8.3d):
+- **Quattro intensità.** «Forte» cominciava a 7,6 mm/h e non finiva: nell'immagine del 27 dicembre un nucleo da 35 vicino a Livorno aveva il colore di una pioggia da 8. La quarta, «molto forte», parte da **30 mm/h** (la soglia della proposta, dove si usa dire nubifragio) ed è **solo del radar** (`RadarBand`):
+  vede un chilometro quadrato e cinque minuti, dove l'ora di una previsione è una media. Il grafico dei quarti d'ora e le frasi della previsione restano a tre. Nella frase della pagina («sparsa, a tratti molto forte») bastano tre quadrati e un centesimo della pioggia, la metà di «forte»: un nubifragio è piccolo per natura.
+- **Contorni e non un'immagine** (`RadarRain`). Prima la pioggia era un disegno a otto pixel per chilometro, ingrandito: gli scalini si vedevano. Ora è una linea attorno ai quadrati che arrivano a ogni soglia, netta a qualunque densità e durante lo zoom. **Non inventa niente**: la curva passa per il valore di ogni quadrato e non va mai oltre
+  quello dei vicini, e un test lo controlla su immagini a caso. Nove millisecondi a immagine, e non servono più due qualità, una per il movimento e una da fermo.
+- **I blu della mappa** sono suoi, gli stessi nelle due palette, come il fondo; un decimo della terra passa attraverso.
+- **La scala sotto la mappa**, con i numeri. Era una fila di tre quadratini sotto i comandi dell'ora.
+- **Le distanze sulla mappa**, nell'angolo in basso a destra. La prima stesura copriva a Pisa proprio il nucleo più forte: l'ho rimpicciolita. Copre comunque un angolo, e se dà fastidio torna sotto.
+
+**Dallo schermo del committente**: attorno a Cavenago **mancava Bergamo**. Il nome del Lago d'Iseo si scriveva prima e, con un carattere un po' grande, non le lasciava posto. Ora prima le città, poi mari e laghi, poi i paesi, e un nome ha otto posti attorno al suo punto invece di quattro (`RadarNames`, provato con tre grandezze di carattere).
+
+**Verificato**: la suite intera (2 846 test), il lint, la versione minimizzata; i contrasti nei due temi con la terra che passa attraverso; le pagine di quattro luoghi alle due distanze, di giorno e di notte, con il carattere da 1 a 2; il dito sul selettore, che è alto 34 dp e ne prende 48. **Non visto qui**: una pioggia vera sul telefono.
+
+## Pioggia o neve sulla mappa: il piano della misura (committente, 29 dic 2026)
+
+**La richiesta.** «Prepara la misura. Ma prima dimmi onestamente se ritieni utile aggiungere la dicitura neve o se lasciare pioggia o neve. Altre app premium cosa fanno? Con che logica esce ora?»
+
+**Come fa oggi, dal codice.** Il titolo dice «Pioggia o neve nei dintorni» se **nel luogo aperto** ci sono 3 °C o meno, altrimenti «Pioggia»; non dice mai solo «neve». «Nevica qui» esiste, ed è del luogo: la fase è della previsione se già prevedeva, altrimenti neve da 1 °C in giù. La mappa è sempre blu.
+**Il difetto**: i 3 gradi sono del luogo e il titolo parla dei dintorni. A Cavenago con 6 gradi e la neve sulle Prealpi, dentro i 75 km, dice «Pioggia».
+
+**Le altre app** (lette il 29 dic 2026): nessuna di quelle verificate la misura, tutte la stimano. Windy mette fiocchi sul radar: solo negli Stati Uniti vengono dai radar, altrove dalla previsione ECMWF, e i suoi utenti si lamentano di neve segnata dove piove. RainViewer colora a parte quella che «probabilmente» è neve. MeteoSvizzera, secondo chi ne legge i dati,
+distingue la neve solo nelle immagini previste e mai in quelle misurate. Apple e AccuWeather non si sono potute verificare. Il radar della Protezione Civile non ha un prodotto che la dica.
+
+**Il parere.** Sulla mappa ha valore per chi sta in montagna o la guarda, d'inverno; per gli altri quasi mai. Si può fare meglio della media, perché l'app ha già la quota neve di ogni ora e, dal fondo della mappa, la quota del terreno. Ma una neve sbagliata costa più di un «pioggia o neve» vago: entra solo se misurata, sempre con la sua fascia incerta e detta stima.
+Il titolo invece va corretto comunque, se la misura conferma quanto sbaglia.
+
+**La regola in prova.** Sopra la quota neve del luogo aperto neve, sotto pioggia, e in una fascia intorno «pioggia o neve». Nessuna richiesta in più nell'app.
+
+**La misura** (`tools/measure_snow_phase.py`): diciassette stazioni da 12 a 2 129 metri che nel periodo hanno riportato neve (dodici sotto i 600 metri, quattro oltre confine), ottobre 2025 - aprile 2026, ognuna giudicata dal suo punto e da due a quattro luoghi dell'app fino a 75 km, come farebbe la mappa. **Il criterio sta in testa allo strumento, scritto prima dei numeri**: «neve» e «pioggia» giuste almeno il 90% delle volte,
+una fetta può scendere all'80, almeno il 70% dei casi con un verdetto; la fascia si sceglie su ottobre-dicembre e si verifica su gennaio-aprile. Se non passa non si ritaglia, e la mappa resta di un colore solo. Seconda domanda sugli stessi dati: il titolo, che entra se le sue bugie almeno si dimezzano.
+**Costo**: circa 1 200 chiamate a Open-Meteo, un quarto d'ora su un runner, nessuna immagine del radar.
+
+**Limiti già noti**: in quota le stazioni sono poche (cinque sopra i 1 000 metri) e Samedan da sola ha quasi metà delle nevi, perciò si fa la media fra stazioni e non fra rapporti; in montagna il radar vede peggio, e questa misura non lo dice.
+
+**Stato**: strumento scritto, l'analisi collaudata su dati finti con la risposta nota, lo scaricamento provato su una stazione (l'indirizzo di questo ambiente ha finito la quota di Open-Meteo). **Non lanciata.**
+
+## Pioggia o neve sulla mappa: il risultato (29 dic 2026)
+
+**Lanciata dal committente** lo stesso giorno, su un runner; tutte e diciassette le stazioni hanno risposto, 249 episodi di neve, 56 482 confronti fra un rapporto e un luogo che lo giudica. L'archivio è `tools/measurements/snow-phase-2025-10-01-2026-04-30.json.gz`, i numeri si rifanno con `--analyze`.
+
+**La mappa: no.** La pioggia è detta bene, la neve no. In media fra le stazioni:
+
+| fascia | neve giusta, ott-dic | gen-apr | pioggia giusta | con un verdetto |
+|---|---:|---:|---:|---:|
+| ±100 m | 51% | 49% | 95-96% | 92-94% |
+| ±200 m | 67% | 51% | 95-96% | 87-91% |
+| ±300 m | 78% | 81% | 96% | 82-88% |
+| ±400 m | 85% | 82% | 97% | 77-84% |
+
+Il criterio chiedeva 90, e 80 in ogni fetta. Nessuna fascia ci arriva, e fra 400 e 1 500 metri la neve è giusta il 70% delle volte al meglio. In pianura, dove la quota prevista scende fin quasi a terra, si sarebbe detta neve su una pioggia quattro volte su cinque (±100 m).
+**Non si ritaglia**: entro 40 km dal luogo la fascia di 300 metri sarebbe buona (97% e 94%), ma è una fetta scelta dopo aver visto i numeri. Se un giorno servisse, vuole un inverno mai guardato. La mappa resta di un colore solo.
+
+**Il titolo: oggi sbaglia quasi una volta su due.** Con la neve su una stazione dei dintorni dice «Pioggia» il 47% delle volte (ott-dic) e il 40% (gen-apr). La regola scritta nel piano, la quota neve contro la cima più alta entro 75 km, toglie tutte le bugie ma dice «o neve» anche nell'88% delle ore di sola pioggia: d'inverno, sempre.
+**Una regola migliore, guardata dopo i primi numeri**, e quindi detta come tale: «Pioggia o neve» quando il luogo ha 3 °C o meno, come oggi, **oppure quando il radar vede pioggia su un terreno che sta sopra la quota neve o fino a 300 metri sotto**.
+
+| il titolo | «Pioggia» sulla neve, ott-dic | gen-apr | «o neve» sulla pioggia, ott-dic | gen-apr |
+|---|---:|---:|---:|---:|
+| oggi | 47% | 40% | 6% | 9% |
+| la regola nuova | 12% | 8% | 19% | 34% |
+
+Le bugie scendono a un quarto e a un quinto, nei due periodi, dove il criterio ne chiedeva la metà. Il prezzo è un titolo vago più spesso: vago, non falso. Usa la quota neve e il terreno che l'app ha già, nessuna richiesta in più. **Non fatta: aspetta il via.**
+
+## Il titolo del radar e il piede della pagina (committente, 29 dic 2026)
+
+**Il titolo.** «Sì, procedi con la correzione del titolo», con il parere di non colorare la neve sulla mappa. La regola è quella della misura (`RadarSnow`): «Pioggia o neve nei dintorni» con 3 °C o meno nel luogo, o quando il radar vede pioggia su un terreno sopra la quota neve dell'ora o fino a 300 metri sotto. Il terreno è quello del fondo della mappa, un
+chilometro di media; si guarda il terzo quadrato più alto dove piove, perché uno o due dicono poco di dove sta la pioggia. La quota è dell'ora più vicina, come nella misura. Nessuna richiesta in più. Senza quota o senza terreno resta la regola di prima. Il titolo arriva insieme all'immagine, e un radar che tace non lo cambia.
+**Differenza dalla misura, detta**: là un rapporto era di una stazione sola, qui basta un rovescio in quota fra molti in pianura; il titolo sarà quindi vago un po' più spesso del 19-34% misurato, e bugiardo un po' meno.
+
+**Il piede.** Le domande del committente dopo averlo visto sul telefono, e che cosa si è fatto:
+- «Il radar mostra dove piove…» era necessaria? **No, tolta.** Dopo la prima volta è rumore: l'ora dell'immagine dice che è il passato, la scala dice da quanta pioggia si vede, la guida lo spiega per esteso.
+- «Immagine dal loro sito, di riserva»: ora non si dice niente quando risponde il servizio, e «· dal sito» sulla riga del radar quando l'immagine viene da lì.
+- La licenza nella riga: **tolta**. La CC BY-SA chiede il nome, la licenza e il modo di arrivarci, in un modo ragionevole per il mezzo: sono in Impostazioni. Il nome resta accanto all'immagine. Alla riga delle Impostazioni si è aggiunto «Immagini ridisegnate da Chiaro», perché la licenza vuole anche che si dica che sono modificate.
+- La riga della mappa resta, più corta e senza «DEM», che è gergo. La sua licenza **c'era già** nelle Impostazioni, ma sotto un'etichetta che non nominava Copernicus: ora le due righe cominciano con «Mappa del radar».
+
+**Verificato**: le prove della regola, del terreno vero (le Alpi sopra i 2 000 metri, la pianura sotto i 400), del titolo che arriva con l'immagine e del piede per le due strade; la pagina riguardata. La suite intera (2 852 test), il lint e la versione minimizzata passano. **Non visto qui**: il titolo con una pioggia vera sulle montagne.

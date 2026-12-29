@@ -1,11 +1,8 @@
 package com.callbackdev.chiaro.ui.today
 
 import android.content.Context
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.R
-import com.callbackdev.chiaro.domain.NowcastEngine
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarAround
 import com.callbackdev.chiaro.domain.RadarLook
@@ -18,7 +15,6 @@ import com.callbackdev.chiaro.domain.sample.sampleWeatherReport
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -119,45 +115,23 @@ class RadarViewTest {
     }
 
     @Test
-    fun `cold air may be snow, and the title says so`() {
-        assertEquals(R.string.radar_title, radarTitleRes(3.1))
-        assertEquals(R.string.radar_title_cold, radarTitleRes(3.0))
+    fun `what may be snow is in the title`() {
+        assertEquals("Pioggia nei dintorni", context.getString(radarTitleRes(maySnow = false)))
+        assertEquals("Pioggia o neve nei dintorni", context.getString(radarTitleRes(maySnow = true)))
     }
 
     @Test
-    fun `the picture has the three bands, a rim, and squares nobody sees`() {
-        val bands = listOf(Color(0xFF111111), Color(0xFF222222), Color(0xFF333333))
-        val rim = Color(0xFF444444)
-        val blind = Color(0xFF555555)
-        val image = radarBitmap(
-            area { e, _ -> if (e < -40) Float.NaN else if (e < 0) 0f else if (e < 25) 1f else if (e < 50) 4f else 12f },
-            bands, rim, blind, detail = 3
-        ).toPixelMap()
-        fun at(east: Int) = image[(east + 75) * 3 + 1, 75 * 3 + 1]
-        assertEquals(blind, at(-60))
-        assertEquals(Color.Transparent, at(-20))
-        assertEquals(bands[0], at(12))
-        assertEquals(bands[1], at(37))
-        assertEquals(bands[2], at(65))
-        assertTrue((0 until image.width).any { image[it, 75 * 3 + 1] == rim })
-    }
-
-    @Test
-    fun `the map under it reads, the largest towns first and by both names`() {
-        val land = checkNotNull(runBlocking { RadarLand.load(context) })
-        assertTrue(land.lines.size > 20)
-        assertEquals("Roma", land.towns.first().name)
-        assertEquals("Rome", land.towns.first().english)
-        // In the mosaic's own plane: Milan is 259 km west and 390 north of its origin (RadarImage.project).
-        val milan = land.towns.first { it.name == "Milano" }
-        assertEquals(-258.9, milan.east, 1.0)
-        assertEquals(390.2, milan.north, 1.0)
-        assertTrue(land.towns.none { it.name == "Lingotto" })
-    }
-
-    @Test
-    fun `every band is a word too`() {
-        assertEquals(3, NowcastEngine.Intensity.entries.map { context.getString(bandRes(it)) }.toSet().size)
+    fun `every band is a word too, and a cloudburst has its own`() {
+        fun said(mm: Float, side: Int) = radarHow(
+            context,
+            RadarAround.of(area { e, n -> if (e in 10 until 10 + side && n in 10 until 10 + side) mm else if (e in -30..-1 && n in 0..9) 1f else 0f })
+        )
+        assertEquals("Isolata, debole", said(1f, 3))
+        assertEquals("Isolata, a tratti forte", said(8f, 3))
+        assertEquals("Isolata, a tratti forte", said(29.9f, 3))
+        // Four squares in three hundred are a cloudburst, and too few for a heavy rain.
+        assertEquals("Isolata, a tratti molto forte", said(30f, 2))
+        assertEquals("Isolata, debole", said(8f, 2))
     }
 
     /** 28 dic 2026, from the phone: «A 4 km», and the picture's own mark stood on it. */
@@ -172,9 +146,7 @@ class RadarViewTest {
     /** A speck under «no rain seen» would be the page contradicting itself; around the place it is the hero's rain, and stands. */
     @Test
     fun `a lone square is neither said nor drawn, but at the place`() {
-        val color = Color(0xFF111111)
-        fun drawn(area: RadarArea) = radarBitmap(area, List(3) { color }, color, Color.Red, detail = 3).toPixelMap()
-            .let { map -> (0 until map.width).any { x -> (0 until map.height).any { map[x, it] == color } } }
+        fun drawn(area: RadarArea) = rainRings(area).first().isNotEmpty()
         val far = area { e, n -> if (e == 5 && n == 5) 9f else 0f }
         assertNull(RadarView.whatever(far).around.nearestKm)
         assertFalse(drawn(far))

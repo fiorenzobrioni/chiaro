@@ -297,4 +297,8 @@ object ChiaroTheme {
      * it lives here and not in `colorScheme`: Material has no slot for a sky. */
     val sky: SkyPalette
         @Composable @ReadOnlyComposable get() = LocalSkyPalette.current
+
+    /** The ground under the radar's rain: [MapColors], the same in both dresses. */
+    val map: MapColors
+        @Composable @ReadOnlyComposable get() = LocalMapColors.current
 }

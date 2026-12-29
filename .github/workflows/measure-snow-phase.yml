@@ -1,0 +1,45 @@
+# «Rain or snow on the radar's map»: the snow line the app has against what the stations report
+# (PLANNING, «Pioggia o neve sulla mappa: il piano della misura»).
+#
+# Runs tools/measure_snow_phase.py on a runner, whose address has its own share of Open-Meteo's
+# free calls (~1 200), prints the numbers of the criterion written in it, and commits one file to the
+# branch that asked for it, under tools/measurements/. Started by hand. No radar image, no build.
+name: Measure snow phase
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: measure-snow-phase-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Read the forecasts and the reports
+        run: |
+          python3 -m venv /tmp/snow && /tmp/snow/bin/pip install --quiet geonamescache numpy pillow
+          /tmp/snow/bin/python tools/measure_snow_phase.py
+          /tmp/snow/bin/python tools/measure_snow_phase.py --analyze | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the measurement to this branch
+        if: github.ref_type == 'branch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/measurements
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+          else
+            git commit -m "Measurement of rain and snow, $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

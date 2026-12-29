@@ -111,6 +111,8 @@ class TodayViewModel(
     private val radarLast: (suspend (city: City) -> RadarLook?)? = null,
     /** The hour before that image, for the radar's page and only when the reader asks for it. */
     private val radarHourOf: ((city: City, hour: RadarHour) -> kotlinx.coroutines.flow.Flow<RadarHour>)? = null,
+    /** How high the ground is under the highest rain of an image, in metres: whether it may be snow is read on it (29 dic 2026). */
+    private val radarHeight: (suspend (area: com.callbackdev.chiaro.domain.RadarArea) -> Double?)? = null,
     private val clock: Clock = Clock.systemUTC(),
     private val powerSave: PowerSaveState = PowerSaveState.Off,
     /** The reader's rules, for the rows of the day they hold on (15 ott 2026). */
@@ -381,6 +383,12 @@ class TodayViewModel(
             var radar: RadarLook? = if (!RadarNow.covers(city)) null else RadarNow.newest(
                 clock.instant(), radarLooks[city.cacheKey], runCatching { radarLast?.invoke(city) }.getOrNull()
             )
+            // The ground under its rain, told with it: a title that changed a moment after the image would be read twice. A look with no
+            // image leaves the one before, because the page keeps that image too.
+            suspend fun heightOf(look: RadarLook?, before: Double?): Double? =
+                (look as? RadarLook.Seen)?.area?.let { area -> runCatching { radarHeight?.invoke(area) }.getOrNull() }
+                    ?: before.takeIf { (look as? RadarLook.Seen)?.area == null }
+            var highestRainM: Double? = heightOf(radar, null)
             // A reader is waiting for the radar, on its own page.
             var radarAsking = false
             // Whether the page as last built has rain now or in the next two hours: its reader is asking where it is.
@@ -423,7 +431,8 @@ class TodayViewModel(
                             awareness = placeAwareness,
                             // Read at the minute of the build: an alert ends at its own hour.
                             usAlerts = usReading?.let { UsAlertEngine.live(it, clock.instant()) }.orEmpty(),
-                            radar = radar
+                            radar = radar,
+                            highestRainM = highestRainM
                         )
                         if (built is TodayUiState.Content) {
                             speaksOfRain = built.speaksOfRain
@@ -549,8 +558,10 @@ class TodayViewModel(
                         runCatching { ask(city, clock.instant(), whole, insist) }.getOrDefault(RadarLook.NoAnswer)
                     }
                     if (seen != null) radarLooks[city.cacheKey] = seen
+                    val height = heightOf(seen, highestRainM)
                     if (seen != radar || insist) push {
                         radar = seen
+                        highestRainM = height
                         radarAsking = false
                     }
                 }
@@ -709,6 +720,7 @@ class TodayViewModel(
                     radarAt = { city, now, whole, insist -> RadarRefresh.look(app, city, now, whole, insist) },
                     radarLast = { city -> ServiceLocator.radarSource(app).last(city) },
                     radarHourOf = { city, hour -> ServiceLocator.radarSource(app).hour(city, hour) },
+                    radarHeight = { area -> RadarGround.highestRain(app, area) },
                     powerSave = PowerSaveState.of(app),
                     ruleStore = ServiceLocator.ruleStore(app),
                     gpsRefix = ServiceLocator.gpsRefix(app)

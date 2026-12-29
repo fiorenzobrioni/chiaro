@@ -33,6 +33,7 @@ import com.callbackdev.chiaro.ui.alerts.ruleReading
 import com.callbackdev.chiaro.domain.WeatherNow
 import com.callbackdev.chiaro.ui.sky.SkyStateBuilder
 import com.callbackdev.chiaro.ui.sky.SkyUiState
+import com.callbackdev.chiaro.ui.today.RadarGround
 import com.callbackdev.chiaro.ui.today.TodayStateBuilder
 import com.callbackdev.chiaro.ui.today.TodayUiState
 import com.callbackdev.chiaro.widget.WidgetData
@@ -176,7 +177,8 @@ internal open class Recording(private val folder: String) {
             // The same two rules the Alerts picture shows: a reader who made them sees them on
             // the day they hold.
             rules = rules,
-            radar = radar
+            radar = radar,
+            highestRainM = (radar as? RadarLook.Seen)?.area?.let { runBlocking { RadarGround.highestRain(context, it) } }
         )
         return checkNotNull(state as? TodayUiState.Content) {
             "the recording no longer covers its own moment: re-run tools/record_readme_data.py"

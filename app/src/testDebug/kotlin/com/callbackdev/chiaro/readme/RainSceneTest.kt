@@ -207,10 +207,10 @@ class RainSceneTest {
                 RadarPage(shown, "Rain nearby", wetCode, java.time.ZoneOffset.UTC, DateTimeFormatter.ofPattern("HH:mm"), hourOf = { emptyFlow() })
             }
         }
-        compose.onNodeWithText(app.getString(R.string.radar_road_service), substring = true).performScrollTo().assertExists()
+        val map = app.getString(R.string.radar_map_credit)
+        compose.onNodeWithText(app.getString(R.string.radar_credit) + "\n" + map).performScrollTo().assertExists()
         shown = RadarView.whatever(site)
         compose.waitForIdle()
-        compose.onNodeWithText(app.getString(R.string.radar_road_site), substring = true).assertExists()
-        compose.onNodeWithText(app.getString(R.string.radar_road_service), substring = true).assertDoesNotExist()
+        compose.onNodeWithText(app.getString(R.string.radar_credit_site) + "\n" + map).assertExists()
     }
 }

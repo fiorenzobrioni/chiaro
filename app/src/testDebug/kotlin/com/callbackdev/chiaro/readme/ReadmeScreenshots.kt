@@ -82,7 +82,7 @@ import com.callbackdev.chiaro.ui.sky.nightDate
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
-import com.callbackdev.chiaro.ui.today.RadarLand
+import com.callbackdev.chiaro.ui.today.RadarGround
 import com.callbackdev.chiaro.ui.today.RadarPage
 import com.callbackdev.chiaro.ui.today.TodayPage
 import com.callbackdev.chiaro.ui.today.radarTitleRes
@@ -268,7 +268,7 @@ class ReadmeScreenshots {
                 Box(Modifier.padding(top = 16.dp)) {
                     Box(Modifier.testTag("radar")) {
                         RadarPage(
-                            view, stringResource(radarTitleRes(state.report.current.tempC)), state.report.current.condition.wmoCode,
+                            view, stringResource(radarTitleRes(state.radarMaySnow)), state.report.current.condition.wmoCode,
                             state.zone, DateTimeFormatter.ofPattern("HH:mm"), hourOf = { emptyFlow() }, place = state.city.name
                         )
                     }
@@ -276,9 +276,12 @@ class ReadmeScreenshots {
             }
         }
         // The map's picture is made off the main thread.
-        compose.waitUntil(20_000) { RadarLand.held != null }
-        Thread.sleep(1_500)
-        compose.waitForIdle()
+        compose.waitUntil(20_000) { RadarGround.held != null }
+        // Each round gives the page what was made in the one before: the rain, the land, its colours.
+        repeat(10) {
+            Thread.sleep(200)
+            compose.waitForIdle()
+        }
         val end = compose.onNodeWithTag("radar").fetchSemanticsNode().boundsInRoot.bottom.toInt()
         val whole = renderWindow()
         saveBitmap("today-radar", Bitmap.createBitmap(whole, 0, 0, whole.width, minOf(end, whole.height)))

@@ -3,6 +3,7 @@ package com.callbackdev.chiaro.ui.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import com.callbackdev.chiaro.data.AppPalette
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.pow
@@ -295,20 +296,31 @@ class PaletteContrastTest {
         }
     }
 
-    /** The radar's image (27 dic 2026): areas that touch, so each part from the next, and a rim that parts from the ground. */
+    /** The land under the radar (29 dic 2026): quiet, and still every word and every edge on it clears its bar, in rain and out of it. */
     @Test
-    fun `the radar's bands part from each other and their rim from the ground`() {
-        dresses.flatMap { (dress, palette) ->
-            listOf(
-                Triple("$dress light", palette.lightColors, palette.lightScheme.surfaceContainerHigh),
-                Triple("$dress dark", palette.darkColors, palette.darkScheme.surfaceContainerHigh)
-            )
-        }.forEach { (name, colors, ground) ->
-            val bands = com.callbackdev.chiaro.domain.NowcastEngine.Intensity.entries.map {
-                with(com.callbackdev.chiaro.ui.today.RadarColors) { colors.band(it) }
+    fun `on the radar's map the rain, the names and the marks read on every ground`() {
+        // The one set for every dress: there is nothing of the dresses in it.
+        listOf("light" to LightMapColors, "dark" to DarkMapColors).forEach { (name, map) ->
+            val land = listOf("plain" to map.plain, "hill" to map.hill, "peak" to map.peak)
+            val grounds = land + listOf("shore" to map.shore, "water" to map.water)
+            assertEquals(com.callbackdev.chiaro.domain.RadarBand.entries.size, map.rain.size)
+            // Areas that touch, so each parts from the next, and the scale goes one way: away from the ground.
+            map.rain.zipWithNext().forEach { (a, b) -> assertTrue(contrast(a, map.plain) < contrast(b, map.plain)) }
+            grounds.forEach { (ground, color) ->
+                // As they are seen, with the breath of the ground that comes through them.
+                val rain = map.rain.map { it.copy(alpha = com.callbackdev.chiaro.ui.today.RAIN_ALPHA).compositeOver(color) }
+                rain.zipWithNext().forEach { (a, b) -> assertAtLeast(1.4, a, b, "$name: two bands side by side on the $ground") }
+                assertAtLeast(1.3, rain.first(), color, "$name: the lightest rain on the $ground")
+                assertAtLeast(3.4, map.rainRim, color, "$name: the rain's rim on the $ground")
+                assertAtLeast(4.5, map.ink, color, "$name: a town's name on the $ground")
+                assertAtLeast(4.5, map.ring, color, "$name: the kilometres on the $ground")
             }
-            bands.zipWithNext().forEach { (a, b) -> assertAtLeast(1.4, a, b, "$name: two bands side by side") }
-            assertAtLeast(3.0, with(com.callbackdev.chiaro.ui.today.RadarColors) { colors.rim() }, ground, "$name: the rim")
+            assertAtLeast(4.5, map.ink, map.halo, "$name: a name in its halo")
+            assertAtLeast(4.5, map.waterInk, map.waterHalo, "$name: a sea's name in its halo")
+            listOf(map.shore, map.water).forEach { assertAtLeast(4.5, map.waterInk, it, "$name: a sea's name on it") }
+            // The sea is told by its edge as by its tone, which stays quiet for the rain's sake.
+            land.forEach { (ground, color) -> assertAtLeast(1.2, map.water, color, "$name: the water beside the $ground") }
+            assertAtLeast(2.5, map.coast, map.plain, "$name: the coast on the plain")
         }
     }
 

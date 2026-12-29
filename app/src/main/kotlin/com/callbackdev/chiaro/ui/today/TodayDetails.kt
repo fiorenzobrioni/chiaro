@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.BoxWithConstraints
 import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.RadarReading
+import com.callbackdev.chiaro.domain.RadarSnow
 import com.callbackdev.chiaro.domain.AmountBacking
 import com.callbackdev.chiaro.domain.DayAmounts
 import com.callbackdev.chiaro.domain.WeatherStateEngine
@@ -403,7 +404,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
             }
             content.radarHere?.let {
                 RadarRow(
-                    it, current.condition.wmoCode, cold = radarCold(current.tempC),
+                    it, current.condition.wmoCode, cold = RadarSnow.isCold(current.tempC),
                     shape = gridSegmentShape(rows.size, shapeRows, 0, 1), onOpen = onOpenRadar
                 )
             }
