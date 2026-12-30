@@ -61,6 +61,9 @@ class AlertsManyAtOnceTest {
         "Coastal Flood Advisory", "High Surf Advisory", "Flood Advisory"
     )
 
+    /** Each with hours of its own, as they nearly always are. */
+    private val sevenApart = seven.mapIndexed { i, event -> alert(event, hours = 5L + i) }
+
     private fun page(alerts: List<UsAlert>, fontScale: Float = 1f) {
         val state = MilanRecording.alerts(ApplicationProvider.getApplicationContext()).copy(
             placeName = "San Francisco", warnings = PlaceWarningState.Unavailable, awareness = AwarenessAnswer.NotCovered,
@@ -155,8 +158,21 @@ class AlertsManyAtOnceTest {
     }
 
     @Test
-    fun `on Today alerts with other hours do not take the first one's`() =
-        todaySays(listOf(alert("High Wind Warning"), alert("Flood Watch", hours = 7)), "Ciascuna con i suoi orari · National Weather Service")
+    fun `on Today hours not everybody's carry the name of whose they are`() {
+        todaySays(sevenApart, "Allerta: vento, fino alle ")
+        val hours = drawn().map { it.second }.single { lines -> lines.any { "fino alle" in it } }
+        assertWhole(hours)
+        assertEquals("National Weather Service", hours.last())
+    }
+
+    @Test
+    fun `on Alerts too, over the classes under it`() {
+        page(sevenApart)
+        val texts = drawn().map { it.second.joinToString(" ") }
+        assertEquals("Allerta: vento, inondazione costiera, mare mosso a riva", texts[0])
+        assertTrue(texts[1], texts[1].startsWith("Allerta: vento, fino alle "))
+        assertEquals("Preallerta: inondazioni", texts[2])
+    }
 
     private companion object {
         val Known = setOf(

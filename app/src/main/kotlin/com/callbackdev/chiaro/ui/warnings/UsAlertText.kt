@@ -86,14 +86,18 @@ object UsAlertText {
         alerts.groupBy { it.kind }.values.sortedByDescending { it.first().level }
 
     /**
-     * When [alerts] hold, for a card that says them together: their hours where they share them, and
-     * otherwise that each has its own. The first one's hours under seven names read as everybody's
-     * (30 dic 2026).
+     * When [alerts] hold, for a surface that says them together: the hours they all share, else the
+     * first one's with its name, «Allerta: vento, fino a domani alle 01:00». Without the name they
+     * read as everybody's, and they are not: of 209 zones with more than one alert, one had them all
+     * at the same hours (30 dic 2026).
      */
-    fun sharedWhen(
+    fun leadWhen(
         context: Context, alerts: List<UsAlert>, now: Instant, zone: ZoneId, timeFmt: DateTimeFormatter, locale: Locale
-    ): String = alerts.map { whenPhrase(context, it, now, zone, timeFmt, locale) }.distinct().singleOrNull()
-        ?: context.getString(R.string.us_alert_own_hours)
+    ): String {
+        val hours = alerts.map { whenPhrase(context, it, now, zone, timeFmt, locale) }
+        return if (hours.distinct().size == 1) hours.first().replaceFirstChar { it.titlecase(locale) }
+        else "${name(context, alerts.first())}, ${hours.first()}"
+    }
 
     /**
      * The pieces of a name a line may break between, each kept whole: after the class and after a

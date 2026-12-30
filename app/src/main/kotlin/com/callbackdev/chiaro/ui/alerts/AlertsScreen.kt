@@ -1096,9 +1096,9 @@ private fun WarningAnswer(
  * [WarningAnswer] stands for Italy, in its skeleton. «No alerts» is said only of a look that was
  * whole and is recent: a failed or an old one says that instead.
  *
- * Seven alerts were in force at once on San Francisco, where the bulletin has three hazards at most: the highest class
- * alone is the answer, at its size, with its hours; the others stand under it, a class a line, at
- * `titleMedium` (30 dic 2026).
+ * Seven alerts were in force at once on San Francisco, where the bulletin has three hazards at most:
+ * the highest class alone is the answer, at its size, with its hours; the others stand under it, a
+ * class a line, at `titleMedium` (30 dic 2026).
  */
 @Composable
 private fun UsAlertAnswerBlock(
@@ -1126,16 +1126,14 @@ private fun UsAlertAnswerBlock(
             val palette = first.level.colors
             val classes = UsAlertText.byClass(read.alerts)
             val highest = classes.first()
+            val hours = UsAlertText.leadWhen(context, highest, now, zone, timeFmt, locale)
             AnswerBlock(
                 mark = { Icon(painterResource(ChiaroIcons.warningMarkRes()), null, tint = palette.ink, modifier = Modifier.size(24.dp)) },
                 label = issuer,
                 answer = UsAlertText.sentence(context, highest),
                 answerNames = UsAlertText.names(context, highest),
                 lines = listOf(
-                    AnswerLine(
-                        UsAlertText.sharedWhen(context, highest, now, zone, timeFmt, locale).replaceFirstChar { it.titlecase(locale) },
-                        MaterialTheme.typography.titleMedium
-                    )
+                    AnswerLine(hours, MaterialTheme.typography.titleMedium, listOf(hours), gap = 0.dp)
                 ) + classes.drop(1).map {
                     AnswerLine(UsAlertText.sentence(context, it), MaterialTheme.typography.titleMedium, UsAlertText.names(context, it))
                 } + listOfNotNull(
@@ -1263,8 +1261,13 @@ private fun AwarenessAnswerBlock(
     }
 }
 
-/** [names]: the alerts [text] says, when it is some, drawn by [UsAlertNames]. */
-private class AnswerLine(val text: String, val style: androidx.compose.ui.text.TextStyle, val names: List<String>? = null)
+/** [names]: the alerts [text] says, when it is some, drawn by [UsAlertNames], each class [gap] under the line before. */
+private class AnswerLine(
+    val text: String,
+    val style: androidx.compose.ui.text.TextStyle,
+    val names: List<String>? = null,
+    val gap: androidx.compose.ui.unit.Dp = 4.dp
+)
 
 /** The three states that are waiting on something, or have no zone: a fact and its
  * reason in the quiet ink, under the label of what is missing. Not a warning colour for the
@@ -1341,7 +1344,7 @@ private fun AnswerBlock(
         lines.forEach { line ->
             val lineInk = if (ground == Color.Transparent) MaterialTheme.colorScheme.onSurfaceVariant else ink
             if (line.names != null) {
-                UsAlertNames(line.names, style = line.style, color = lineInk, modifier = Modifier.padding(top = 4.dp, end = 8.dp))
+                UsAlertNames(line.names, style = line.style, color = lineInk, modifier = Modifier.padding(top = line.gap, end = 8.dp))
             } else {
                 Text(text = line.text, style = line.style, color = lineInk, modifier = Modifier.padding(end = 8.dp))
             }

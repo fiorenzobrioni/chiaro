@@ -14,7 +14,8 @@ import com.callbackdev.chiaro.ui.theme.balanced
  * The names of [UsAlertText.names] on a card (30 dic 2026): on one line with a dot between them where
  * it holds them all, else a line each, so no line starts with the dot. A name longer than its line
  * breaks between its [UsAlertText.pieces]; a piece wider than the line (a huge type size) breaks at
- * its words, since a space that may not break there would cut a word in two.
+ * its words, since a space that may not break there would cut a word in two. [UsAlertText.leadWhen]
+ * is drawn here too: its hours are a piece of their own, after the comma of the name.
  */
 @Composable
 internal fun UsAlertNames(names: List<String>, style: TextStyle, color: Color, modifier: Modifier = Modifier) {

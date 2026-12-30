@@ -1910,7 +1910,6 @@
     <string name="us_alert_advisory">Advisory</string>
     <string name="us_alert_name">%1$s: %2$s</string>
     <string name="us_alert_open_ended">until further notice</string>
-    <string name="us_alert_own_hours">Each with its own hours</string>
     <string name="us_alert_none">No alerts in force</string>
     <string name="us_alert_unread">Alerts could not be read</string>
     <string name="us_alert_unread_some">Other alerts could not be read</string>
