@@ -982,7 +982,6 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   tacciono, e la pioggia con il sole»).
 
 - [ ] **La pioviggine sulla mappa, sul telefono** («La pioviggine del radar: la fascia sulla mappa, e il risultato», 30 dic 2026): il velo di giorno e di notte, la scala in una riga, «se arriva a terra» sotto una pioviggine vera.
-- [ ] **Da decidere: la pioviggine del radar e Oggi nei mesi freddi** (30 dic 2026, stessa sezione): misurarla su un inverno mai guardato, o lasciare la regola com'è.
 - [ ] **La pioggia dal radar, sul telefono e dal vivo** («Il radar nell'app», 27 dic 2026): un giorno di pioggia in Italia, la cima di Oggi
   contro la finestra; la riga in fondo con l'ora dell'immagine; **da rete mobile, da Wi-Fi e dall'estero** (il 22 nov il servizio aveva risposto
   «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire: con l'ultima ora in movimento, le 18 richieste a tocco sono la cosa da chiedere.
@@ -1724,4 +1723,4 @@ Con meno di 100 casi in tutto non si decide.
   delle volte invece del 69%.
 - **Non si ritaglia** sugli stessi dati. Una regola per i mesi freddi vuole un inverno mai guardato: l'archivio del radar li ha.
 
-**Oggi e i widget non cambiano.** Se fare la misura sull'inverno, o cambiare lo stesso, lo decide il committente.
+**Oggi e i widget non cambiano** (committente, lo stesso giorno: «Direi di non modificare la regola a questo punto. Lasciamo solo la modifica alla mappa del radar»). La misura sui mesi freddi non si fa.
