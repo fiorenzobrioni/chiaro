@@ -1652,3 +1652,28 @@ chilometro di media; si guarda il terzo quadrato più alto dove piove, perché u
 - La riga della mappa resta, più corta e senza «DEM», che è gergo. La sua licenza **c'era già** nelle Impostazioni, ma sotto un'etichetta che non nominava Copernicus: ora le due righe cominciano con «Mappa del radar».
 
 **Verificato**: le prove della regola, del terreno vero (le Alpi sopra i 2 000 metri, la pianura sotto i 400), del titolo che arriva con l'immagine e del piede per le due strade; la pagina riguardata. La suite intera (2 852 test), il lint e la versione minimizzata passano. **Non visto qui**: il titolo con una pioggia vera sulle montagne.
+
+## Le allerte americane su Avvisi: una sola in grande (committente, 30 dic 2026)
+
+**La domanda**, con due schermate di San Francisco: il testo così grande su Avvisi è voluto? **La grandezza sì, l'effetto no.** È quella della
+risposta della pagina, la stessa della Protezione Civile; ma il bollettino ha tre rischi al massimo, e qui c'erano sette allerte in tre classi: sei righe
+a 24 sp, con un «·» a inizio riga e «mare mosso a / riva».
+
+**Che cosa si è fatto** («sistemala così e sistema anche gli a capo»):
+- In grande resta la classe più alta, con i suoi orari sotto; le altre a 16 sp, una classe per riga. Con una classe sola, e in Italia, non cambia niente.
+  Scartato il tutto a 16 sp come su Oggi: un'allerta rossa peserebbe meno di «Nessuna allerta in vigore».
+- **Gli orari**: prima erano quelli della prima allerta sotto il nome di tutte. Corretti due volte, sotto.
+- **Gli a capo**, su Avvisi e su Oggi: fra un'allerta e l'altra, dopo la classe o dopo una virgola, mai dentro un fenomeno. Col carattere molto grande, dove un
+  fenomeno non sta in una riga, si torna a spezzare fra le parole: uno spazio che non si spezza taglierebbe una parola a metà.
+
+**Verificato**: `AlertsManyAtOnceTest` legge gli a capo veri delle due schede, anche col carattere al 200%; la pagina guardata in italiano e in inglese, di giorno
+e di notte. **Non visto qui**: un telefono.
+
+**Gli orari, due volte** (committente, lo stesso giorno). La prima regola, su Avvisi e poi su Oggi («Correggi anche Oggi»), era l'orario comune, altrimenti
+«Ciascuna con i suoi orari». **Era sbagliata, e la review chiesta dal committente l'ha trovata**: scelta senza guardare i dati. Sulle allerte in vigore il 30 dic
+2026, zona per zona e con la frase che l'app scrive (terraferma, senza gli avvisi a poligono), gli orari erano gli stessi per tutte in **1 zona su 209** con più
+di un'allerta, e in 0 su 60 dove ne ha più d'una la classe più alta: Oggi non avrebbe più detto un'ora. E in 8 zone era la stessa allerta in due periodi, un
+nome solo sotto «ciascuna». Un giorno solo, con zone vicine che hanno le stesse allerte: basta per scartare la regola, non per una percentuale.
+- **La regola** (`leadWhen`): l'orario comune se c'è, altrimenti quello della prima **col suo nome**, «Allerta: vento, fino a domani alle 01:00», come la
+  notifica aperta diceva già.
+- **Anche la notifica chiusa**, che dal 27 dic aveva lo stesso difetto: tutte nel titolo, l'orario della prima sotto.

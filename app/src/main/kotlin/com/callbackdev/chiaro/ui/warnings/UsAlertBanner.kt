@@ -35,7 +35,6 @@ import com.callbackdev.chiaro.data.warnings.UsAlertSource
 import com.callbackdev.chiaro.domain.warnings.UsAlert
 import com.callbackdev.chiaro.domain.warnings.WarningLevel
 import com.callbackdev.chiaro.ui.components.ChiaroSheet
-import com.callbackdev.chiaro.ui.components.FittingText
 import com.callbackdev.chiaro.ui.format.currentLocale
 import com.callbackdev.chiaro.ui.icons.ChiaroIcons
 import com.callbackdev.chiaro.ui.theme.GroupCorner
@@ -48,7 +47,7 @@ import java.time.format.DateTimeFormatter
 /**
  * The National Weather Service's alerts on Today (27 dic 2026), in the place and the shape of the
  * Protezione Civile's [WarningBanner]: a place has one of the two. What is in force or ahead, the
- * highest class first and in its colour, then when, and who says it. Never drawn for none (§1.1):
+ * highest class first and in its colour, then when ([UsAlertText.leadWhen]), and who says it. Never drawn for none (§1.1):
  * Alerts is where an absence is an answer. With no alert to say, one that could not be read: the card is then
  * the Aeronautica's unread row, in `unknown` and with no class.
  */
@@ -67,11 +66,9 @@ fun UsAlertBanner(
     val palette = (first?.level ?: WarningLevel.NONE).colors
     val names = if (first == null) listOf(stringResource(R.string.us_alert_unread)) else UsAlertText.names(context, alerts)
     val headline = names.joinToString(" · ")
-    val whenever = first?.let {
-        UsAlertText.whenPhrase(context, it, now, zone, timeFmt, locale).replaceFirstChar { c -> c.titlecase(locale) }
-    }
     val issuer = stringResource(R.string.us_alert_issuer)
-    val detail = whenever?.let { stringResource(R.string.warning_banner_detail, it, issuer) } ?: issuer
+    val details = if (first == null) listOf(issuer) else listOf(UsAlertText.leadWhen(context, alerts, now, zone, timeFmt, locale), issuer)
+    val detail = details.joinToString(" · ")
     Surface(
         onClick = onOpen,
         color = palette.container,
@@ -94,15 +91,8 @@ fun UsAlertBanner(
                 modifier = Modifier.size(24.dp)
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
-                // Broken between two alerts, never inside a name, where one line does not hold them.
-                FittingText(
-                    listOf(headline, names.joinToString("\n")),
-                    style = MaterialTheme.typography.titleMedium, color = palette.ink
-                )
-                FittingText(
-                    listOfNotNull(detail, whenever?.let { stringResource(R.string.warning_banner_detail_stacked, it, issuer) }),
-                    style = MaterialTheme.typography.bodyMedium, color = palette.ink
-                )
+                UsAlertNames(names, style = MaterialTheme.typography.titleMedium, color = palette.ink)
+                UsAlertNames(details, style = MaterialTheme.typography.bodyMedium, color = palette.ink)
             }
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,

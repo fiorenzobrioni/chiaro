@@ -78,7 +78,7 @@ object UsAlertNotifier {
             .setSmallIcon(R.drawable.ic_stat_chiaro)
             .setColor(NotificationViews.accent(context))
             .setContentTitle(title(context, city, alerts))
-            .setContentText(line(context, city, first, now))
+            .setContentText(line(context, city, alerts, now))
             .setStyle(NotificationCompat.BigTextStyle().bigText(expanded(context, city, alerts, now)))
             .setContentIntent(OfficialWarningNotifier.openApp(context, OfficialWarningNotifier.legacyId(city)))
             .setAutoCancel(true)
@@ -103,30 +103,32 @@ object UsAlertNotifier {
     private fun endOf(alerts: List<UsAlert>): Instant = alerts.maxOf { it.ends ?: it.expires }
 
     private fun said(context: Context, city: City, alerts: List<UsAlert>, now: Instant): Int =
-        listOf(title(context, city, alerts), line(context, city, alerts.first(), now), expanded(context, city, alerts, now), endOf(alerts))
+        listOf(title(context, city, alerts), line(context, city, alerts, now), expanded(context, city, alerts, now), endOf(alerts))
             .hashCode()
 
     private fun title(context: Context, city: City, alerts: List<UsAlert>): String =
         context.getString(R.string.notif_warning_title, UsAlertText.sentence(context, alerts), city.name)
 
-    /** «Until 19:00 · National Weather Service». */
-    private fun line(context: Context, city: City, alert: UsAlert, now: Instant): String =
-        context.getString(R.string.warning_banner_detail, whenever(context, city, alert, now), context.getString(R.string.us_alert_issuer))
+    /** «Until 19:00 · National Weather Service», with the first alert's name where the title says others with other hours. */
+    private fun line(context: Context, city: City, alerts: List<UsAlert>, now: Instant): String = context.getString(
+        R.string.warning_banner_detail,
+        UsAlertText.leadWhen(context, alerts, now, zoneOf(city), OfficialWarningNotifier.clockFormat(context), Locale.getDefault()),
+        context.getString(R.string.us_alert_issuer)
+    )
 
     /**
      * Each alert with its hours, the source, and what the service says to do about the first: last,
      * because it is the one paragraph the shade may cut, and the sheet a tap away has it whole.
      */
     internal fun expanded(context: Context, city: City, alerts: List<UsAlert>, now: Instant): String = (
-        alerts.map { "${UsAlertText.name(context, it)}, ${whenever(context, city, it, now).replaceFirstChar(Char::lowercase)}" } +
+        alerts.map { "${UsAlertText.name(context, it)}, ${whenever(context, city, it, now)}" } +
             (alerts.first().office ?: context.getString(R.string.us_alert_issuer)) +
             listOfNotNull(alerts.first().instruction?.let { "\n" + UsAlertText.unwrapped(it) })
         ).joinToString("\n")
 
-    private fun whenever(context: Context, city: City, alert: UsAlert, now: Instant): String {
-        val zone = city.timezone?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.systemDefault()
-        val locale = Locale.getDefault()
-        return UsAlertText.whenPhrase(context, alert, now, zone, OfficialWarningNotifier.clockFormat(context), locale)
-            .replaceFirstChar { it.titlecase(locale) }
-    }
+    private fun whenever(context: Context, city: City, alert: UsAlert, now: Instant): String =
+        UsAlertText.whenPhrase(context, alert, now, zoneOf(city), OfficialWarningNotifier.clockFormat(context), Locale.getDefault())
+
+    private fun zoneOf(city: City): ZoneId =
+        city.timezone?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.systemDefault()
 }

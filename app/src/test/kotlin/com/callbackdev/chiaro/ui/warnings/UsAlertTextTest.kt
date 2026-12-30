@@ -73,6 +73,42 @@ class UsAlertTextTest {
         assertTrue(whenever(alert("High Wind Watch", "2026-12-28T15:00:00Z", "2026-12-29T00:00:00Z")).contains("10:00"))
     }
 
+    /** 30 dic 2026: the hours of the first of seven stood under all of them, with no name. */
+    @Test
+    fun `hours not everybody's carry the name of whose they are`() {
+        val wind = alert("High Wind Warning")
+        val surf = alert("High Surf Warning")
+        val later = Instant.parse("2026-12-28T02:00:00Z")
+        val classes = UsAlertText.byClass(listOf(wind, surf, alert("Flood Watch"), alert("Flood Advisory")))
+        assertEquals(listOf(2, 1, 1), classes.map { it.size })
+        fun say(alerts: List<UsAlert>) = UsAlertText.leadWhen(context, alerts, now, zone, clock, Locale.ITALIAN)
+        assertEquals("Fino alle 19:00", say(classes.first()))
+        assertEquals("Allerta: vento, fino alle 19:00", say(listOf(wind, surf.copy(ends = later))))
+        // The same alert for two stretches: the first one's, once.
+        assertEquals("Attenzione: gelate, fino alle 19:00", say(listOf(alert("Frost Advisory"), alert("Frost Advisory", onset = "2026-12-28T06:00:00Z"))))
+    }
+
+    @Test
+    fun `the closed notification says whose hours it gives`() {
+        fun text(vararg alerts: UsAlert): String {
+            UsAlertNotifier.notify(context, newYork, alerts.toList(), now)
+            return shade().single().extras.getString(Notification.EXTRA_TEXT)!!
+        }
+        assertEquals("Fino alle 19:00 · National Weather Service", text(alert("High Wind Watch"), alert("Flood Watch")))
+        assertEquals(
+            "Preallerta: vento, fino alle 19:00 · National Weather Service",
+            text(alert("High Wind Watch"), alert("Flood Watch", ends = "2026-12-28T02:00:00Z"))
+        )
+    }
+
+    @Test
+    fun `a name breaks after its class and after a comma`() {
+        assertEquals(
+            listOf("Allerta:", "vento,", "mare mosso a riva"), UsAlertText.pieces("Allerta: vento, mare mosso a riva")
+        )
+        assertEquals(listOf("Coastal Flood Warning"), UsAlertText.pieces("Coastal Flood Warning"))
+    }
+
     @Test
     fun `the sentence of the day, on the hero and on a card`() {
         fun say(brief: Boolean, today: Boolean) = HeadlineText.of(
