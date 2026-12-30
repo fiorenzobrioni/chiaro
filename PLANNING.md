@@ -981,6 +981,8 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [x] **«Qualche goccia» deve suonare?** (archivio 24, «I minori della review», 26 dic 2026). No, deciso lo stesso giorno (archivio 24, «Le poche gocce
   tacciono, e la pioggia con il sole»).
 
+- [ ] **La pioviggine sulla mappa, sul telefono** («La pioviggine del radar: la fascia sulla mappa, e il risultato», 30 dic 2026): il velo di giorno e di notte, la scala in una riga, «se arriva a terra» sotto una pioviggine vera.
+- [ ] **Da decidere: la pioviggine del radar e Oggi nei mesi freddi** (30 dic 2026, stessa sezione): misurarla su un inverno mai guardato, o lasciare la regola com'è.
 - [ ] **La pioggia dal radar, sul telefono e dal vivo** («Il radar nell'app», 27 dic 2026): un giorno di pioggia in Italia, la cima di Oggi
   contro la finestra; la riga in fondo con l'ora dell'immagine; **da rete mobile, da Wi-Fi e dall'estero** (il 22 nov il servizio aveva risposto
   «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire: con l'ultima ora in movimento, le 18 richieste a tocco sono la cosa da chiedere.
@@ -1697,3 +1699,29 @@ domanda: giugno-agosto 2024, gennaio-maggio e settembre 2025. Nessuna richiesta 
 - (c) il CSI di tutti i rapporti non scende, e quando l'app dice pioggia non ha ragione più di **2 punti** meno di oggi.
 
 Con meno di 100 casi in tutto non si decide.
+
+## La pioviggine del radar: la fascia sulla mappa, e il risultato (committente, 30 dic 2026)
+
+**La mappa: fatta.** «Molto debole», da 0,1 mm/h, è un velo del blu debole con un bordo sottile (`RadarBand.VERY_LIGHT`; DESIGN §8.3d). Corregge «La pioggia sulla mappa del radar» (29 dic 2026), che sotto
+0,5 non disegnava niente. Rifatta coi dati veri delle 19:05, la pagina di Novegro ha la pioviggine sul luogo e la forma che le dava Meteo & Radar.
+- **Sotto 0,1 no**: è un velo su un altro 38% di quell'immagine. E solo a blocchi, mai un quadrato solo o una fila.
+- **Le parole dicono quel che si vede**: «Molto debole qui, se arriva a terra», e sotto «Più forte a 38 km, verso nord». Dove il radar segna fra 0,1 e 0,5 entro 5 km cade davvero qualcosa una volta su cinque: «piove qui» sarebbe falso.
+- **La scheda su Oggi** si apre per la pioviggine solo se la pagina parla già di pioggia, ed entro 25 km. La riga in fondo ai dettagli la dice sempre.
+- **La scala** ha cinque gradini in una riga: il numero nudo sopra e il nome sotto.
+- **Quel che resta com'era**: la scritta «o neve» del titolo guarda la pioggia da 0,5 in su, come fu misurata.
+
+**La regola per Oggi: non passa** (305 822 rapporti; `--radar-drizzle`, tabella in STATES §11).
+
+| condizione | chiesto | trovato | |
+|---|---:|---:|---|
+| (a) nei casi cambiati cade qualcosa | 50% | 48% di 1 820 | no |
+| (b) in ogni fetta da 100 casi | 40% | 30% fuori dalla pianura, apr-set | no |
+| (c) il CSI non scende | 0,529 | 0,543 | sì |
+| (c) giusti, al più 2 punti meno | 69,0% | 67,2% | sì |
+
+- **In pianura padana d'inverno è buona**: 77% di 344 casi. Fuori dalla pianura, nei mesi caldi, sbaglia sette volte su dieci.
+- **Non renderebbe Oggi coerente con la mappa**: di 10 148 momenti con la pioviggine sul radar, in 8 328 (82%) anche il modello è asciutto, e lì non cambierebbe niente. Per essere sempre d'accordo Oggi dovrebbe dire pioggia da 0,1 in su: giusto il 52%
+  delle volte invece del 69%.
+- **Non si ritaglia** sugli stessi dati. Una regola per i mesi freddi vuole un inverno mai guardato: l'archivio del radar li ha.
+
+**Oggi e i widget non cambiano.** Se fare la misura sull'inverno, o cambiare lo stesso, lo decide il committente.

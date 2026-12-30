@@ -4374,6 +4374,85 @@ def radar_soon_report(path):
         print(f"  {name:<38}{len(rs):>7}  " + " / ".join(f"{sum(r[6][a] for r in rs) / max(1, len(rs)):.0%}" for a in (30, 60, 120)))
 
 
+def radar_drizzle_report(path):
+    """The radar between 0.1 and 0.5 mm/h around the place: does it take a rain away from the model, or say nothing? (PLANNING, «La
+    pioviggine del radar: il piano della misura»). One rule, chosen before; the months are the ones nobody had looked at."""
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    rows = []
+    for period in data["periods"]:
+        if period["start"] in ("2025-06-01", "2025-10-01"):
+            continue
+        first = dt.datetime.fromisoformat(period["start"])
+        for st in period["stations"]:
+            computed = st["lat"] >= 43.6  # NowcastCoverage, as in radar_report
+
+            def app(at):
+                q = int((at - first).total_seconds() // 900)
+                i = -(-q // 4)
+                if not 0 < q < len(st["quarter_mm"]) or i >= len(st["hour_mm"]):
+                    return None
+                mm = st["quarter_mm"][q] * 4 if computed and st["quarter_mm"][q] is not None else st["hour_mm"][i]
+                chance = st["chance"][i]
+                return None if mm is None else mm >= 0.1 - 1e-9 and (chance is None or chance >= 20)
+
+            for valid, wx, _ in st["metar"]:
+                at = parse_time(valid)
+                k = int((at - dt.timedelta(minutes=RADAR_LATENCY_MIN + data["minutes"][0]) - first).total_seconds() // 1800)
+                said = app(at)
+                if not 0 <= k < len(st["radar"]) or said is None:
+                    continue
+                tokens = [] if wx in (None, "", "null", "M") else [t for t in wx.split() if not t.startswith(("VC", "RE"))]
+                falls = any(p in t for t in tokens for p in PRECIP_TOKENS)
+                near = st["radar"][k] and st["radar"][k][1]  # within two squares each way: RadarNow's five by five
+                rows.append((st["id"] in PO_VALLEY, at.month in (10, 11, 12, 1, 2, 3), near, said, falls))
+
+    def between(low):
+        """Rain from 0.5, dry under [low], the model's word between the two and where the radar does not see."""
+        return lambda r: r[3] if r[2] is None or low <= r[2] < 0.5 else r[2] >= 0.5
+
+    step = 100 / 255
+    rules = collections.OrderedDict([
+        ("l'app sola", lambda r: r[3]), ("oggi", between(0.5)), ("la regola: fra 0.1 e 0.5 il modello", between(0.1)),
+        ("fra 0.2 e 0.5 il modello", between(0.2)), ("piove da 0.1 in su", lambda r: r[3] if r[2] is None else r[2] >= 0.1),
+        ("la regola, dai file del sito", lambda r: between(0.1)(r[:2] + (None if r[2] is None else round(r[2] / step) * step,) + r[3:]))])
+
+    def score(rs, rule):
+        a = sum(rule(r) and r[4] for r in rs)
+        b = sum(rule(r) and not r[4] for r in rs)
+        c = sum(not rule(r) and r[4] for r in rs)
+        return a / max(1, a + b), a / max(1, a + c), a / max(1, a + b + c)
+
+    slices = [("tutti", lambda r: True), ("pianura padana, gen-mar", lambda r: r[0] and r[1]), ("pianura padana, apr-set", lambda r: r[0] and not r[1]),
+              ("resto d'Italia, gen-mar", lambda r: not r[0] and r[1]), ("resto d'Italia, apr-set", lambda r: not r[0] and not r[1])]
+    print(f"{len(rows)} rapporti\n\n| | regola | giusti | presi | CSI |\n|---|---|---:|---:|---:|")
+    for name, of in slices:
+        rs = [r for r in rows if of(r)]
+        for rule, says in rules.items():
+            print(f"| {name} | {rule} | {{:.1%}} | {{:.1%}} | {{:.3f}} |".format(*score(rs, says)))
+    print("\nFra 0.1 e 0.5 mm/h, quante volte cade davvero qualcosa:\n\n| | col modello che ha pioggia (i casi che cambiano) | col modello asciutto |\n|---|---:|---:|")
+    share = {}
+    for name, of in slices:
+        cells = []
+        for model in (True, False):
+            rs = [r for r in rows if of(r) and r[2] is not None and 0.1 <= r[2] < 0.5 and r[3] == model]
+            hits = sum(r[4] for r in rs)
+            cells.append(f"{hits / max(1, len(rs)):.0%} di {len(rs)}")
+            if model:
+                share[name] = (hits / max(1, len(rs)), len(rs))
+        print(f"| {name} | " + " | ".join(cells) + " |")
+    dry = [r for r in rows if r[2] is not None and r[2] < 0.1 and r[3]]
+    print(f"\nSotto 0.1 col modello che ha pioggia: cade {sum(r[4] for r in dry) / max(1, len(dry)):.0%} di {len(dry)}")
+    now, then = score(rows, rules["oggi"]), score(rows, rules["la regola: fra 0.1 e 0.5 il modello"])
+    tests = {"(a) almeno il 50% dei casi cambiati": share["tutti"][0] >= 0.5,
+             "(b) almeno il 40% in ogni fetta da 100 casi": all(v >= 0.4 for v, n in share.values() if n >= 100),
+             "(c) il CSI non scende": then[2] >= now[2], "(c) giusti: al piu' 2 punti meno": now[0] - then[0] <= 0.02}
+    print()
+    for name, passed in tests.items():
+        print(f"  {'si' if passed else 'NO'}  {name}")
+    print("\nNON SI DECIDE" if share["tutti"][1] < 100 else "\nPASSA" if all(tests.values()) else "\nNON PASSA")
+
+
 HEAT_NORTH = {"Bologna", "Bolzano", "Brescia", "Genova", "Milano", "Torino", "Trieste", "Venezia", "Verona"}
 HEAT_CENTRE = {"Ancona", "Civitavecchia", "Firenze", "Frosinone", "Latina", "Perugia", "Rieti", "Roma", "Viterbo"}
 
@@ -4655,6 +4734,9 @@ REPORTS = {
 def main(paths):
     if paths and paths[0] == "--radar-soon":
         radar_soon_report(paths[1])
+        return
+    if paths and paths[0] == "--radar-drizzle":
+        radar_drizzle_report(paths[1])
         return
     if paths and paths[0] == "--radar":
         radar_report(paths[1])

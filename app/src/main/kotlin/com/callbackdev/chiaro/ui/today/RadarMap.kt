@@ -138,7 +138,10 @@ import kotlinx.coroutines.withContext
  */
 data class RadarView(val area: RadarArea, val around: RadarAround) {
     /** The distance that shows the nearest rain best, of the ones the image has: on the card and as the page opens. */
-    val bestKm: Int get() = if ((around.nearestKm ?: WIDE_KM) <= NEAR_KM / 2) NEAR_KM else minOf(WIDE_KM, area.reachKm)
+    val bestKm: Int get() = minOf(opensOn, area.reachKm)
+
+    /** The same as the page asks for it, before it knows how far its image goes. */
+    val opensOn: Int get() = if ((around.saidKm ?: WIDE_KM) <= NEAR_KM / 2) NEAR_KM else WIDE_KM
 
     companion object {
         /** The closer of the image's two distances, and how near a rain has to be to open the section. */
@@ -150,11 +153,14 @@ data class RadarView(val area: RadarArea, val around: RadarAround) {
         /**
          * The section, or null: rain within [NEAR_KM], or anywhere in the image on a page that already speaks of rain
          * ([expected]: now, or within two hours), whose reader is asking where it is. A dry map is a card with nothing on it.
+         * What is fainter than a rain opens it only on such a page, and near (30 dic 2026): there something falls about one time in
+         * two, on a page the forecast has dry one in seven.
          */
         fun of(area: RadarArea?, expected: Boolean): RadarView? {
             val view = area?.let(::whatever) ?: return null
-            val nearest = view.around.nearestKm ?: return null
-            return if (nearest <= NEAR_KM || expected) view else null
+            val nearest = view.around.nearestKm
+            val faint = view.around.faint?.km
+            return view.takeIf { if (expected) nearest != null || faint != null && faint <= NEAR_KM else nearest != null && nearest <= NEAR_KM }
         }
     }
 }
@@ -166,16 +172,18 @@ data class RadarView(val area: RadarArea, val around: RadarAround) {
  * @property absence why it has no word, or null.
  * @property view the image, where the look had one: the cards' look has none.
  * @property wet whether it rains at the place by the hero's own rule.
+ * @property faint whether there is something there that the rule does not call rain ([RadarBand.VERY_LIGHT]).
  */
-data class RadarHere(val absence: RadarAbsence?, val view: RadarView?, val wet: Boolean) {
+data class RadarHere(val absence: RadarAbsence?, val view: RadarView?, val wet: Boolean, val faint: Boolean = false) {
     companion object {
         /** Null before the first look, and abroad. */
         fun of(look: RadarLook?, now: Instant): RadarHere? {
             if (look == null) return null
             val seen = (look as? RadarLook.Seen)?.takeIf { RadarNow.absence(look, now) == null }
+            val near = seen?.sight?.nearMmPerHour ?: 0.0
+            val wet = near >= RadarNow.WET_MM_PER_HOUR
             return RadarHere(
-                RadarNow.absence(look, now), seen?.area?.let(RadarView::whatever),
-                wet = (seen?.sight?.nearMmPerHour ?: 0.0) >= RadarNow.WET_MM_PER_HOUR
+                RadarNow.absence(look, now), seen?.area?.let(RadarView::whatever), wet, faint = !wet && near >= RadarBand.VERY_LIGHT.fromMmPerHour
             )
         }
     }
@@ -189,10 +197,24 @@ internal fun radarTitleRes(maySnow: Boolean): Int = if (maySnow) R.string.radar_
 internal fun radarNone(context: Context, reachKm: Int, cold: Boolean): String =
     context.getString(if (cold) R.string.radar_none_cold else R.string.radar_none, reachKm)
 
-/** The image in its two lines, or in one where it has no rain: «A 4 km, verso est» and «Isolata, debole». */
-internal fun radarLines(context: Context, view: RadarView, heroCode: Int, cold: Boolean): Pair<String, String?> =
-    if (view.around.nearestKm == null) radarNone(context, view.area.reachKm, cold) to null
-    else radarWhere(context, view.around, heroCode) to radarHow(context, view.around)
+/**
+ * The image in its two lines, or in one: «A 4 km, verso est» and «Isolata, debole»; «Molto debole qui, se arriva a terra» and «Più forte a 38 km, verso
+ * nord» where the nearest is fainter than a rain (30 dic 2026). It says what is seen, never that it rains: one time in five something falls there.
+ */
+internal fun radarLines(context: Context, view: RadarView, heroCode: Int, cold: Boolean): Pair<String, String?> {
+    val around = view.around
+    val faint = around.faint?.takeIf { around.tellsFaint }
+    val nearest = around.nearestKm
+    return when {
+        faint != null -> (if (faint.here) context.getString(R.string.radar_faint_here) else radarAway(context, R.string.radar_faint_away, faint.km, faint.bearing)) to
+            nearest?.let { radarAway(context, R.string.radar_heavier_away, it, around.bearing ?: 0) }
+        nearest == null -> radarNone(context, view.area.reachKm, cold) to null
+        else -> radarWhere(context, around, heroCode) to radarHow(context, around)
+    }
+}
+
+private fun radarAway(context: Context, @StringRes words: Int, km: Int, bearing: Int): String =
+    context.getString(words, maxOf(1, km), context.getString(SkyText.bearingRes(bearing.toDouble())))
 
 /** «A 12 km, verso ovest», or «Piove qui» under a hero that says so where the radar sees it too: over a storm that
  * is the forecast's alone the image has no rain on the place, and its nearest is what the card says. */
@@ -200,10 +222,7 @@ internal fun radarWhere(context: Context, around: RadarAround, heroCode: Int): S
     if (around.here && WmoCode.isPrecipitation(heroCode)) {
         radarFallsHere(context, heroCode)
     } else {
-        context.getString(
-            R.string.radar_away, maxOf(1, around.nearestKm ?: 1),
-            context.getString(SkyText.bearingRes((around.bearing ?: 0).toDouble()))
-        )
+        radarAway(context, R.string.radar_away, around.nearestKm ?: 1, around.bearing ?: 0)
     }
 
 private fun radarFallsHere(context: Context, heroCode: Int): String = context.getString(
@@ -215,7 +234,7 @@ private fun radarFallsHere(context: Context, heroCode: Int): String = context.ge
 /** «Sparsa, a tratti forte». */
 internal fun radarHow(context: Context, around: RadarAround): String = context.getString(
     when (around.peak) {
-        RadarBand.LIGHT -> R.string.radar_how_light
+        RadarBand.VERY_LIGHT, RadarBand.LIGHT -> R.string.radar_how_light
         RadarBand.MODERATE -> R.string.radar_how_moderate
         RadarBand.HEAVY -> R.string.radar_how_heavy
         RadarBand.VERY_HEAVY -> R.string.radar_how_very_heavy
@@ -252,11 +271,10 @@ internal fun RadarCard(view: RadarView, heroCode: Int, onOpen: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.weight(1f).padding(start = 16.dp, top = 16.dp, bottom = 16.dp)
         ) {
-            Text(radarWhere(context, view.around, heroCode), style = MaterialTheme.typography.titleMedium)
-            Text(
-                radarHow(context, view.around),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            // With no rain at all the card is not there: the words for the cold are the page's.
+            val (where, how) = radarLines(context, view, heroCode, cold = false)
+            Text(where, style = MaterialTheme.typography.titleMedium)
+            how?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         OpensMark()
     }
@@ -312,6 +330,7 @@ internal fun radarRowLines(context: Context, here: RadarHere, heroCode: Int, col
         here.view != null -> radarLines(context, here.view, heroCode, cold)
         // The cards' look reads the place alone: it is all that is said.
         here.wet && WmoCode.isPrecipitation(heroCode) -> radarFallsHere(context, heroCode) to null
+        here.faint -> context.getString(R.string.radar_faint_here) to null
         else -> context.getString(if (cold) R.string.radar_none_here_cold else R.string.radar_none_here) to null
     }
 }
@@ -430,7 +449,7 @@ internal fun RadarPage(
     /** The place's name, as Today's top says it. */
     place: String? = null,
     motion: RadarMotion = retain { RadarMotion(view) },
-    initialReachKm: Int = if ((view.around.nearestKm ?: WIDE_KM) <= RadarView.NEAR_KM / 2) RadarView.NEAR_KM else WIDE_KM
+    initialReachKm: Int = view.opensOn
 ) {
     LaunchedEffect(view) { motion.follow(view) }
     val context = LocalContext.current
@@ -551,6 +570,7 @@ private fun DistanceSwitch(reachKm: Int, upTo: Int, onPick: (Int) -> Unit, modif
 
 @StringRes
 private fun bandName(band: RadarBand): Int = when (band) {
+    RadarBand.VERY_LIGHT -> R.string.radar_band_very_light
     RadarBand.LIGHT -> R.string.nowcast_band_light
     RadarBand.MODERATE -> R.string.nowcast_band_moderate
     RadarBand.HEAVY -> R.string.nowcast_band_heavy
@@ -558,8 +578,9 @@ private fun bandName(band: RadarBand): Int = when (band) {
 }
 
 /**
- * What the blues mean, right under the map: a step for each band, its name and where it begins; and the stripes, where there are some. Four steps side by
- * side where their words fit whole, else two and two, or one under the other: a name broken in half is what a larger type was not asked for.
+ * What the blues mean, right under the map: a step for each band, where it begins and its name; and the stripes, where there are some. Five steps side by
+ * side where their words fit whole, else two and two, or one under the other: a word broken in half is what a larger type was not asked for. The number
+ * comes first, bare, as on a ruler: it is where the step begins, and a name of two words takes two lines under it (30 dic 2026, with the fifth step).
  */
 @Composable
 internal fun RadarScale(blind: Boolean, modifier: Modifier = Modifier) {
@@ -572,16 +593,17 @@ internal fun RadarScale(blind: Boolean, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
     val names = RadarBand.entries.map { stringResource(bandName(it)).replaceFirstChar { c -> c.titlecase(locale) } }
     val numbers = RadarBand.entries.map { number.format(it.fromMmPerHour) }
-    // The unit once, on the last of a row of four: on each it would be the same word four times.
-    val short = numbers.mapIndexed { i, from -> stringResource(if (i == numbers.lastIndex) R.string.radar_band_from_rate else R.string.radar_band_from, from) }
+    // The unit once, on the last of the row: on each it would be the same word five times.
+    val short = numbers.mapIndexed { i, from -> if (i == numbers.lastIndex) stringResource(R.string.radar_band_rate, from) else from }
     val whole = numbers.map { stringResource(R.string.radar_band_from_rate, it) }
     val said = names.zip(numbers).map { (name, from) -> stringResource(R.string.radar_band_desc, name, from) }
-    fun wide(lines: List<String>) = with(density) {
+    fun wide(names: List<String>, lines: List<String>) = with(density) {
         maxOf(names.maxOf { measurer.measure(it, nameStyle).size.width }, lines.maxOf { measurer.measure(it, fromStyle).size.width }).toDp()
     }
+    val colors = RadarBand.entries.map { if (it == RadarBand.VERY_LIGHT) map.veil(map.plain) else map.rain[it.ordinal] }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier.fillMaxWidth()) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            if (wide(short) <= (maxWidth - StepGap * 3) / 4) {
+            if (wide(names.flatMap { it.split(' ') }, short) <= (maxWidth - StepGap * (names.size - 1)) / names.size) {
                 Row(horizontalArrangement = Arrangement.spacedBy(StepGap)) {
                     RadarBand.entries.forEach { band ->
                         val i = band.ordinal
@@ -590,16 +612,16 @@ internal fun RadarScale(blind: Boolean, modifier: Modifier = Modifier) {
                         Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = said[i] }) {
                             Box(
                                 Modifier.fillMaxWidth().height(10.dp)
-                                    .clip(RoundedCornerShape(topStart = first, bottomStart = first, topEnd = last, bottomEnd = last)).background(map.rain[i])
+                                    .clip(RoundedCornerShape(topStart = first, bottomStart = first, topEnd = last, bottomEnd = last)).background(colors[i])
                             )
                             Spacer(Modifier.height(6.dp))
+                            Text(short[i], style = fromStyle, color = quiet, softWrap = false)
                             Text(names[i], style = nameStyle)
-                            Text(short[i], style = fromStyle, color = quiet)
                         }
                     }
                 }
             } else {
-                val across = if (wide(whole) <= (maxWidth - 16.dp) / 2 - SwatchSide - 12.dp) 2 else 1
+                val across = if (wide(names, whole) <= (maxWidth - 16.dp) / 2 - SwatchSide - 12.dp) 2 else 1
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     names.indices.chunked(across).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -608,13 +630,15 @@ internal fun RadarScale(blind: Boolean, modifier: Modifier = Modifier) {
                                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = said[i] }
                                 ) {
-                                    Box(Modifier.size(SwatchSide).clip(RoundedCornerShape(6.dp)).background(map.rain[i]))
+                                    Box(Modifier.size(SwatchSide).clip(RoundedCornerShape(6.dp)).background(colors[i]))
                                     Column {
                                         Text(names[i], style = nameStyle)
                                         Text(whole[i], style = fromStyle, color = quiet)
                                     }
                                 }
                             }
+                            // The last one keeps to its column.
+                            if (row.size < across) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
@@ -688,7 +712,7 @@ private object RadarGroundShelf {
 }
 
 /**
- * The image drawn: the land with its relief, its waters and its rivers ([RadarGround]), the rain in its four bands over it, and over the
+ * The image drawn: the land with its relief, its waters and its rivers ([RadarGround]), the rain in its bands over it, and over the
  * rain what tells the reader where they are: the borders, the place in the middle with rings that say the distance, and on the page
  * the names of towns, seas and lakes. Changing distance is a zoom on the place, never another picture.
  */
@@ -794,11 +818,16 @@ private fun DrawScope.ground(ground: RadarGround, painted: RadarGround.Picture, 
     }
 }
 
-/** The rain, a breath of the land through it and the coast and the rivers faintly there, its rim around it, and stripes over what the radar does not see. */
+/** The faintest as a veil the land is seen under, with a thin edge; the rain, a breath of the land through it and the coast and the rivers faintly there, its rim around it, and stripes over what the radar does not see. */
 private fun DrawScope.rain(picture: RadarPicture, ground: RadarGround?, colors: MapColors, scale: Float, near: Boolean, detailed: Boolean) {
+    val veil = picture.rain[RadarBand.VERY_LIGHT.ordinal]
+    inKm(scale) {
+        drawPath(veil, colors.rain.first(), alpha = MapColors.VEIL_ALPHA)
+        drawPath(veil, colors.rainRim, style = Stroke((if (detailed) 0.8f else 0.5f).dp.toPx() / scale, join = StrokeJoin.Round))
+    }
     inLayer(RAIN_ALPHA) {
         inKm(scale) {
-            picture.rain.forEachIndexed { band, shape -> drawPath(shape, colors.rain[band]) }
+            picture.rain.forEachIndexed { band, shape -> if (band >= RadarBand.LIGHT.ordinal) drawPath(shape, colors.rain[band]) }
             if (ground != null) {
                 rivers(ground, colors.underRain, scale, near, detailed, BlendMode.SrcAtop)
                 drawPath(
@@ -809,7 +838,7 @@ private fun DrawScope.rain(picture: RadarPicture, ground: RadarGround?, colors: 
         }
     }
     inKm(scale) {
-        drawPath(picture.rain.first(), colors.rainRim, style = Stroke((if (detailed) 1.2f else 0.8f).dp.toPx() / scale, join = StrokeJoin.Round))
+        drawPath(picture.rain[RadarBand.LIGHT.ordinal], colors.rainRim, style = Stroke((if (detailed) 1.2f else 0.8f).dp.toPx() / scale, join = StrokeJoin.Round))
     }
     picture.unseen?.let { unseen ->
         val area = picture.area

@@ -10,10 +10,10 @@ class RadarBandTest {
     @Test
     fun `a band begins at its own number`() {
         assertEquals(
-            listOf(RadarBand.LIGHT, RadarBand.LIGHT, RadarBand.MODERATE, RadarBand.MODERATE, RadarBand.HEAVY, RadarBand.HEAVY, RadarBand.VERY_HEAVY),
-            listOf(0.5, 2.49, 2.5, 7.59, 7.6, 29.9, 30.0).map(RadarBand::of)
+            listOf(RadarBand.VERY_LIGHT, RadarBand.VERY_LIGHT, RadarBand.LIGHT, RadarBand.LIGHT, RadarBand.MODERATE, RadarBand.MODERATE, RadarBand.HEAVY, RadarBand.HEAVY, RadarBand.VERY_HEAVY),
+            listOf(0.1, 0.49, 0.5, 2.49, 2.5, 7.59, 7.6, 29.9, 30.0).map(RadarBand::of)
         )
-        assertEquals(listOf(0.5, 2.5, 7.6, 30.0), RadarBand.entries.map { it.fromMmPerHour })
+        assertEquals(listOf(0.1, 0.5, 2.5, 7.6, 30.0), RadarBand.entries.map { it.fromMmPerHour })
     }
 
     /** An image of a thousand wet squares, [hard] of them at [mm]. */

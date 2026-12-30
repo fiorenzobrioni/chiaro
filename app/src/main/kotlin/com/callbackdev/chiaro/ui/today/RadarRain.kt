@@ -26,6 +26,9 @@ private const val FINE = 4
 /** The squares repeated past the image's edge, so that a rain cut there does not end in sight with a shore of its own. */
 private const val BEYOND = 3
 
+/** The most a faint square is drawn as: a hair under the bar of the rain that is said. */
+private val JUST_FAINT = sqrt(RadarBand.LIGHT.fromMmPerHour.toFloat()) * 0.999f
+
 internal fun rainShapes(area: RadarArea): List<Path> = rainRings(area).map { rings ->
     Path().apply {
         fillType = PathFillType.EvenOdd
@@ -44,8 +47,13 @@ internal fun rainRings(area: RadarArea): List<List<FloatArray>> {
         val row = (i / side - BEYOND).coerceIn(0, area.size - 1)
         val column = (i % side - BEYOND).coerceIn(0, area.size - 1)
         val rain = area.rainAt(row, column)
-        // A lone wet square is not drawn, as it is not said ([RadarArea.isRain]).
-        if (rain.isNaN() || area.isWet(row, column) && !area.isRain(row, column)) 0f else sqrt(rain)
+        // A lone square is not drawn, as it is not said ([RadarArea.isRain]); within a fainter rain it is as faint as that.
+        when {
+            rain.isNaN() -> 0f
+            rain < RadarBand.VERY_LIGHT.fromMmPerHour || area.isRain(row, column) -> sqrt(rain)
+            area.isFaint(row, column) -> minOf(sqrt(rain), JUST_FAINT)
+            else -> 0f
+        }
     }
     val fine = (side - 1) * FINE + 1
     val field = between(between(root, side, side, fine), side, fine, fine)

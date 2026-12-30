@@ -72,14 +72,32 @@ class RadarArea(
      * shower. In the five kilometres around the place every one counts, because there the hero's own rule reads it. The words
      * have had this rule since 27 dic 2026 and the picture since the day after: under «no rain seen» a speck was the page contradicting itself.
      */
-    fun isRain(row: Int, column: Int): Boolean {
-        if (!isWet(row, column)) return false
-        if (row in reachKm - 2..reachKm + 2 && column in reachKm - 2..reachKm + 2) return true
-        var beside = 0
+    fun isRain(row: Int, column: Int): Boolean =
+        isWet(row, column) && (isNear(row, column) || beside(row, column, RadarNow.WET_MM_PER_HOUR) >= 2)
+
+    /**
+     * Whether a square has the faintest of what the map draws ([RadarBand.VERY_LIGHT]; 30 dic 2026), and nothing more: under the bar of
+     * the hero's rule, or a lone square over it with this all around. Three beside it and not two: so faint, a block of squares is something and
+     * a line of them is noise. By the place too, where no rule reads it.
+     */
+    fun isFaint(row: Int, column: Int): Boolean = rainAt(row, column) >= RadarBand.VERY_LIGHT.fromMmPerHour && !isRain(row, column) &&
+        beside(row, column, RadarBand.VERY_LIGHT.fromMmPerHour) >= 3
+
+    /** Whether the faintest is all the radar sees at the place, in the five kilometres of [rainsHere]. */
+    fun isFaintHere(): Boolean {
+        val near = reachKm - 2..reachKm + 2
+        return !rainsHere() && near.any { row -> near.any { column -> isFaint(row, column) } }
+    }
+
+    private fun isNear(row: Int, column: Int): Boolean = row in reachKm - 2..reachKm + 2 && column in reachKm - 2..reachKm + 2
+
+    /** How many of the eight squares around one have [bar] or more. */
+    private fun beside(row: Int, column: Int, bar: Double): Int {
+        var count = 0
         for (r in row - 1..row + 1) for (c in column - 1..column + 1) {
-            if ((r != row || c != column) && r in 0 until size && c in 0 until size && isWet(r, c)) beside++
+            if ((r != row || c != column) && r in 0 until size && c in 0 until size && rainAt(r, c) >= bar) count++
         }
-        return beside >= 2
+        return count
     }
 
     /** Two looks at one image from one place are one: the page is not drawn again for them. */
@@ -90,19 +108,24 @@ class RadarArea(
 }
 
 /**
- * How hard a square's rain falls. The first three are the ladder every rain of the app climbs (the AMS's: light under 2.5 mm/h, heavy
- * from 7.6); the fourth is the radar's own (29 dic 2026, the committente): it sees a square kilometre and five minutes where a forecast's
+ * How hard a square's rain falls. The three in the middle are the ladder every rain of the app climbs (the AMS's: light under 2.5 mm/h, heavy
+ * from 7.6); the last is the radar's own (29 dic 2026, the committente): it sees a square kilometre and five minutes where a forecast's
  * hour is a mean, so its heavy had no top and a cloudburst was drawn as any heavy rain. Thirty millimetres an hour is where «nubifragio» is
  * commonly said to begin.
+ *
+ * The first is the map's alone (30 dic 2026, the committente, under a drizzle that the map left out: 0.21 mm/h): what the radar measures and the
+ * hero's rule does not call rain, because one time in five something falls where it is seen (`docs/STATES.md` §11, «The radar's drizzle»). So it is
+ * drawn, and never said to be a rain that falls. Under it the image is a haze that covered a third of the image that evening.
  */
 enum class RadarBand(val fromMmPerHour: Double) {
+    VERY_LIGHT(0.1),
     LIGHT(RadarNow.WET_MM_PER_HOUR),
     MODERATE(WeatherStateEngine.RAIN_LIGHT_MAX_MM),
     HEAVY(WeatherStateEngine.RAIN_MODERATE_MAX_MM),
     VERY_HEAVY(30.0);
 
     companion object {
-        fun of(mmPerHour: Double): RadarBand = entries.last { it == LIGHT || mmPerHour >= it.fromMmPerHour }
+        fun of(mmPerHour: Double): RadarBand = entries.last { it == VERY_LIGHT || mmPerHour >= it.fromMmPerHour }
     }
 }
 
@@ -115,8 +138,22 @@ data class RadarAround(
     val extent: Extent,
     val peak: RadarBand,
     /** Whether the radar sees it rain at the place itself ([RadarArea.rainsHere]). */
-    val here: Boolean
+    val here: Boolean,
+    /** The nearest of what is fainter than a rain ([RadarArea.isFaint]), or null: everything above is without it. */
+    val faint: Faint? = null
 ) {
+    /** @property here whether it is at the place ([RadarArea.isFaintHere]). */
+    data class Faint(val km: Int, val bearing: Int, val here: Boolean)
+
+    /**
+     * Whether the words begin with the faint one: it is at the place, or there is no rain, or the rain is well past it. Every rain has a faint edge,
+     * a kilometre or two nearer than itself, and that is not another thing to say.
+     */
+    val tellsFaint: Boolean get() = faint != null && !here && (faint.here || nearestKm == null || faint.km <= nearestKm - APART_KM)
+
+    /** The nearest of what the words speak of. */
+    val saidKm: Int? get() = if (tellsFaint) faint?.km else nearestKm
+
     /** What tells a shower from a front, by the share of the image that is wet. */
     enum class Extent { ISOLATED, SCATTERED, WIDESPREAD }
 
@@ -134,9 +171,13 @@ data class RadarAround(
         private const val VERY_HEAVY_SHARE = 0.01
         private const val HEAVY_SQUARES = 3
 
+        private const val APART_KM = 10
+
         fun of(area: RadarArea): RadarAround {
             var nearest = Double.MAX_VALUE
             var towards = 0.0
+            var faintest = Double.MAX_VALUE
+            var faintTowards = 0.0
             var wet = 0
             var seen = 0
             val atLeast = IntArray(RadarBand.entries.size)
@@ -147,7 +188,13 @@ data class RadarAround(
                 // The image is a square and its distances are round: a corner is further than what it says it shows.
                 if (away > area.reachKm || !area.isSeen(row, column)) continue
                 seen++
-                if (!area.isRain(row, column)) continue
+                if (!area.isRain(row, column)) {
+                    if (away < faintest && area.isFaint(row, column)) {
+                        faintest = away
+                        faintTowards = Math.toDegrees(atan2(east, north))
+                    }
+                    continue
+                }
                 wet++
                 for (band in 0..RadarBand.of(area.rainAt(row, column).toDouble()).ordinal) atLeast[band]++
                 if (away < nearest) {
@@ -158,7 +205,7 @@ data class RadarAround(
             val share = if (seen == 0) 0.0 else wet.toDouble() / seen
             return RadarAround(
                 nearestKm = nearest.takeIf { wet > 0 }?.roundToInt(),
-                bearing = towards.takeIf { wet > 0 }?.let { ((it + 360) % 360).roundToInt() % 360 },
+                bearing = towards.takeIf { wet > 0 }?.let(::bearing),
                 extent = when {
                     share >= WIDESPREAD_SHARE -> Extent.WIDESPREAD
                     share >= SCATTERED_SHARE -> Extent.SCATTERED
@@ -170,11 +217,14 @@ data class RadarAround(
                         RadarBand.VERY_HEAVY -> squares >= HEAVY_SQUARES && squares >= wet * VERY_HEAVY_SHARE
                         RadarBand.HEAVY -> squares >= HEAVY_SQUARES && squares >= wet * HEAVY_SHARE
                         RadarBand.MODERATE -> squares > 0 && squares >= wet * MODERATE_SHARE
-                        RadarBand.LIGHT -> true
+                        RadarBand.LIGHT, RadarBand.VERY_LIGHT -> true
                     }
                 },
-                here = area.rainsHere()
+                here = area.rainsHere(),
+                faint = if (faintest == Double.MAX_VALUE) null else Faint(faintest.roundToInt(), bearing(faintTowards), area.isFaintHere())
             )
         }
+
+        private fun bearing(degrees: Double): Int = ((degrees + 360) % 360).roundToInt() % 360
     }
 }
