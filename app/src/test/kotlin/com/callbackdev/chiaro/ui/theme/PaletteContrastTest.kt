@@ -305,13 +305,20 @@ class PaletteContrastTest {
             val grounds = land + listOf("shore" to map.shore, "water" to map.water)
             assertEquals(com.callbackdev.chiaro.domain.RadarBand.entries.size, map.rain.size)
             // Areas that touch, so each parts from the next, and the scale goes one way: away from the ground.
-            map.rain.zipWithNext().forEach { (a, b) -> assertTrue(contrast(a, map.plain) < contrast(b, map.plain)) }
+            // The faintest is a veil of the light one, and measured as a veil.
+            val bands = map.rain.drop(1)
+            bands.zipWithNext().forEach { (a, b) -> assertTrue(contrast(a, map.plain) < contrast(b, map.plain)) }
             grounds.forEach { (ground, color) ->
                 // As they are seen, with the breath of the ground that comes through them.
-                val rain = map.rain.map { it.copy(alpha = com.callbackdev.chiaro.ui.today.RAIN_ALPHA).compositeOver(color) }
+                val rain = bands.map { it.copy(alpha = com.callbackdev.chiaro.ui.today.RAIN_ALPHA).compositeOver(color) }
                 rain.zipWithNext().forEach { (a, b) -> assertAtLeast(1.4, a, b, "$name: two bands side by side on the $ground") }
                 assertAtLeast(1.3, rain.first(), color, "$name: the lightest rain on the $ground")
                 assertAtLeast(3.4, map.rainRim, color, "$name: the rain's rim on the $ground")
+                // Quiet, because it may not reach the ground: its edge and the rain's say where each begins, more than the tone.
+                val veil = map.veil(color)
+                assertAtLeast(1.13, veil, color, "$name: the veil on the $ground")
+                assertAtLeast(1.15, veil, rain.first(), "$name: the light rain beside the veil on the $ground")
+                assertAtLeast(2.4, map.rainRim, veil, "$name: the rain's rim on the veil on the $ground")
                 assertAtLeast(4.5, map.ink, color, "$name: a town's name on the $ground")
                 assertAtLeast(4.5, map.ring, color, "$name: the kilometres on the $ground")
             }

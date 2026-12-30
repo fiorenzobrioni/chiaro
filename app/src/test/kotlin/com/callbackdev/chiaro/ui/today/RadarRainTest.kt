@@ -45,7 +45,8 @@ class RadarRainTest {
             val rings = rainRings(image)
             for (e in -24..24) for (n in -24..24) {
                 val row = 25 - n
-                val mm = if (image.isWet(row, e + 25) && !image.isRain(row, e + 25)) 0f else rain[row * 51 + e + 25]
+                val fell = rain[row * 51 + e + 25]
+                val mm = if (fell < 0.1f || image.isRain(row, e + 25)) fell else if (image.isFaint(row, e + 25)) minOf(fell, 0.49f) else 0f
                 RadarBand.entries.forEach { band ->
                     if (abs(mm - band.fromMmPerHour) > 0.02) {
                         // A hair off the centre, where no line's own point can be.
@@ -54,6 +55,16 @@ class RadarRainTest {
                 }
             }
         }
+    }
+
+    /** 30 dic 2026: a lone square over the hero's bar is no rain, and within a drizzle it is as faint as that. */
+    @Test
+    fun `a lone square within the faintest is drawn as faint, and alone it is not drawn`() {
+        val within = rainRings(area { e, n -> if (e == 10 && n == 0) 5f else if (e in 7..13 && n in -3..3) 0.2f else 0f })
+        assertTrue(within[RadarBand.VERY_LIGHT.ordinal].hold(10.1f, 0.1f))
+        assertTrue(within.drop(1).all { it.isEmpty() })
+        assertTrue(rainRings(area { e, n -> if (e == 10 && n == 0) 0.4f else 0f }).all { it.isEmpty() })
+        assertTrue(rainRings(area { _, _ -> 0.09f }).all { it.isEmpty() })
     }
 
     @Test

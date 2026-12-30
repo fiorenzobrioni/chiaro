@@ -97,6 +97,37 @@ class RadarViewTest {
         assertEquals("Piove qui · Estesa, debole", said(area { e, n -> if (e in 0..2 && n == 0) 20f else 1f }, WmoCode.RAIN_SLIGHT))
     }
 
+    /** 30 dic 2026, over Novegro: 0.21 mm/h at the place, the first rain 38 km away. The words are the rain's, and the veil on the map says the rest. */
+    @Test
+    fun `what is fainter than a rain changes no word of the rain, opens no section, and is not denied`() {
+        fun patch(e: Int, n: Int, east: Int, north: Int) = e in east..east + 2 && n in north..north + 2
+        fun lines(cold: Boolean = false, rain: (Int, Int) -> Float) =
+            radarLines(context, RadarView.whatever(area(rain)), WmoCode.OVERCAST.code, cold)
+        val novegro = { e: Int, n: Int -> if (patch(e, n, -1, -1)) 0.21f else if (patch(e, n, -1, 38)) 1f else 0f }
+        assertEquals("A 38 km, verso nord" to "Isolata, debole", lines(rain = novegro))
+        assertNull(RadarView.of(area(novegro), expected = false))
+        val faint = { e: Int, n: Int -> if (patch(e, n, -1, -1)) 0.21f else 0f }
+        assertNull(RadarView.of(area(faint), expected = true))
+        assertEquals("Solo pioggia molto debole entro 75 km" to null, lines(rain = faint))
+        assertEquals("Solo pioggia o neve molto debole entro 75 km" to null, lines(cold = true, rain = faint))
+        // Under a tenth, and a lone square, there is nothing on the map either.
+        assertEquals("Nessuna pioggia vista entro 75 km" to null, lines { _, _ -> 0.09f })
+        assertEquals("Nessuna pioggia vista entro 75 km" to null, lines { e, n -> if (e == 5 && n == 5) 0.4f else 0f })
+    }
+
+    /** The cards' look has the place alone, and who does not see the colour is told of it. */
+    @Test
+    fun `the row and the last hour do not deny the faintest at the place`() {
+        val now = Instant.parse("2026-12-30T18:15:00Z")
+        fun row(near: Double, cold: Boolean = false) = radarRowLines(
+            context, checkNotNull(RadarHere.of(RadarLook.Seen(RadarSight(now.minusSeconds(600), near, near)), now)), WmoCode.OVERCAST.code, cold
+        ).first
+        assertEquals("Solo pioggia molto debole qui", row(0.21))
+        assertEquals("Solo pioggia o neve molto debole qui", row(0.21, cold = true))
+        assertEquals("Nessuna pioggia vista qui", row(0.05))
+        assertEquals("18:05, sul luogo molto debole", imageState(context, area { _, _ -> 0.21f }) { "18:05" })
+    }
+
     /** 27 dic 2026: a storm the forecast has is not taken away by a dry radar, and its image has no rain on the place. */
     @Test
     fun `here is said only where the radar sees it too`() {

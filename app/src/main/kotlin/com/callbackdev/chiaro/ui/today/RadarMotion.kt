@@ -398,6 +398,7 @@ internal fun imageAt(x: Float, width: Float, inset: Float): Int =
 internal fun imageState(context: Context, area: RadarArea, timeOf: (Instant) -> String): String = context.getString(
     when {
         area.rainsHere() -> R.string.radar_hour_wet
+        area.isFaintHere() -> R.string.radar_hour_faint
         area.seesPlace -> R.string.radar_hour_dry
         else -> R.string.radar_hour_blind
     },

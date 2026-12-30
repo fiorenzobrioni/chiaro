@@ -1783,6 +1783,26 @@ written first: in the months of control still ahead of the app alone, both in wh
 archive's image and does not smooth it as the files do on the sides of a shower; on the one image had by both roads (27 Dec 2026, 16:50 UTC, the whole of Italy) the two say the same of
 99.4% of the squares, and where they differ it is the service that has a rain of 0.5 to 0.6.
 
+### The radar's drizzle: between 0.1 and 0.5 mm/h (30 Dec 2026)
+
+Measured and **not adopted**. Under 0.5 mm/h the radar says dry and takes the model's rain away: on the evening of 30 Dec 2026 it measured 0.21 mm/h over a drizzle
+at Novegro. The rule tried, one and chosen before: from 0.1 to 0.5 within 5 km the radar decides nothing and the model's word stands. On the months nobody had looked at (`radar-soon`:
+June–August 2024, January–May and September 2025; 24 Italian airports, 305 822 METARs). The criterion, written first, asked that in the moments the rule changes something fall at least half of the
+times, and 40% in every slice:
+
+| 0.1–0.5 mm/h within 5 km: something falls | the model has rain (what the rule changes) | the model is dry |
+|---|---:|---:|
+| all | **48%** of 1 820 | 14% of 8 328 |
+| Po valley, January–March | 77% of 344 | 38% of 872 |
+| Po valley, April–September | 42% of 278 | 11% of 1 957 |
+| elsewhere, January–March | 49% of 693 | 27% of 1 514 |
+| elsewhere, April–September | **30%** of 505 | 6% of 3 985 |
+
+The other two conditions hold: CSI 0.529 → 0.543, right 69.0% → 67.2%, seen 69.4% → 73.9%. «It rains from 0.1 up», which is what a hero that always agrees with the map would take, is right 52% of
+the times (CSI 0.463). The season and the place part the good cases from the bad ones, perhaps because a faint rain dries up in a warm air (not measured): the Po valley's winter is where a rule may be, and it
+wants months nobody has looked at. So under 0.5 mm/h **the map draws it and names it in its scale**, and the hero does not read it (`RadarBand.VERY_LIGHT`).
+`analyze_against_metar.py --radar-drizzle`; `PLANNING.md`, «La pioviggine del radar».
+
 ### Rain within the hour, against the radar around the place (27 Dec 2026)
 
 Measured and **not adopted**. Should the app drop a rain it announces within the hour when the radar sees none around? The rule (no 0.2 mm/h within 15 km) was
