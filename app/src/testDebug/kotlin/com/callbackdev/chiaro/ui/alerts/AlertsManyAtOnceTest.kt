@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
@@ -137,6 +138,25 @@ class AlertsManyAtOnceTest {
         }
         assertWhole(drawn().single().second)
     }
+
+    private fun todaySays(alerts: List<UsAlert>, detail: String) {
+        compose.setContent {
+            ChiaroTheme(dynamicColor = false) {
+                UsAlertBanner(alerts, now, ZoneOffset.UTC, DateTimeFormatter.ofPattern("HH:mm"), onOpen = {})
+            }
+        }
+        compose.onNodeWithContentDescription(detail, substring = true).assertExists()
+    }
+
+    @Test
+    fun `on Today the hours are said when every alert shares them`() {
+        val until = DateTimeFormatter.ofPattern("HH:mm").format(now.plus(Duration.ofHours(5)).atZone(ZoneOffset.UTC))
+        todaySays(seven.map(::alert), "Fino alle $until · National Weather Service")
+    }
+
+    @Test
+    fun `on Today alerts with other hours do not take the first one's`() =
+        todaySays(listOf(alert("High Wind Warning"), alert("Flood Watch", hours = 7)), "Ciascuna con i suoi orari · National Weather Service")
 
     private companion object {
         val Known = setOf(

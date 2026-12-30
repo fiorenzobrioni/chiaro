@@ -4653,8 +4653,8 @@ for a place in the United States, where 8.13 stands for one in Italy: a place ha
 - **The words**: in English the service's own name, «High Wind Watch»; in Italian the class and the
   hazard, «Preallerta: vento, inondazioni», a class said once. A name the app has no word for stays
   the service's in both. Never «Livello», which is the Aeronautica Militare's.
-- **The banner**: every alert ahead, the highest class first, over the first one's hours and the
-  issuer. Two alerts break between them, never inside a name, and a name too long for its line breaks after its class or a
+- **The banner**: every alert ahead, the highest class first, over the hours they all share, else
+  «Ciascuna con i suoi orari» (30 dic 2026; until then the first one's), and the issuer. Two alerts break between them, never inside a name, and a name too long for its line breaks after its class or a
   comma, never inside a hazard («mare mosso a riva»; `UsAlertNames`, 30 dic 2026). With no alert to say and one that could not be read,
   «Allerte non leggibili» over the issuer, in `unknown`, as the Aeronautica's (§8.13b).
 - **The sheet**: each alert on its colour with its hours, the service's name and office, its text

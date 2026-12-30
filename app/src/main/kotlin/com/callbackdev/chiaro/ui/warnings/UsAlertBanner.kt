@@ -48,7 +48,7 @@ import java.time.format.DateTimeFormatter
 /**
  * The National Weather Service's alerts on Today (27 dic 2026), in the place and the shape of the
  * Protezione Civile's [WarningBanner]: a place has one of the two. What is in force or ahead, the
- * highest class first and in its colour, then when, and who says it. Never drawn for none (§1.1):
+ * highest class first and in its colour, then when (the hours they share, or that each has its own), and who says it. Never drawn for none (§1.1):
  * Alerts is where an absence is an answer. With no alert to say, one that could not be read: the card is then
  * the Aeronautica's unread row, in `unknown` and with no class.
  */
@@ -67,8 +67,8 @@ fun UsAlertBanner(
     val palette = (first?.level ?: WarningLevel.NONE).colors
     val names = if (first == null) listOf(stringResource(R.string.us_alert_unread)) else UsAlertText.names(context, alerts)
     val headline = names.joinToString(" · ")
-    val whenever = first?.let {
-        UsAlertText.whenPhrase(context, it, now, zone, timeFmt, locale).replaceFirstChar { c -> c.titlecase(locale) }
+    val whenever = first?.let { _ ->
+        UsAlertText.sharedWhen(context, alerts, now, zone, timeFmt, locale).replaceFirstChar { c -> c.titlecase(locale) }
     }
     val issuer = stringResource(R.string.us_alert_issuer)
     val detail = whenever?.let { stringResource(R.string.warning_banner_detail, it, issuer) } ?: issuer

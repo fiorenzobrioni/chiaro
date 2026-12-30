@@ -1668,4 +1668,8 @@ a 24 sp, con un «·» a inizio riga e «mare mosso a / riva».
   fenomeno non sta in una riga, si torna a spezzare fra le parole: uno spazio che non si spezza taglierebbe una parola a metà.
 
 **Verificato**: `AlertsManyAtOnceTest` legge gli a capo veri delle due schede, anche col carattere al 200%; la pagina guardata in italiano e in inglese, di giorno
-e di notte. **Non visto qui**: un telefono. **Resta com'era**: su Oggi l'orario è ancora quello della prima allerta, sotto i nomi di tutte.
+e di notte. **Non visto qui**: un telefono.
+
+**Anche su Oggi** (committente, lo stesso giorno: «Correggi anche Oggi»): la scheda dice l'orario solo se è lo stesso per tutte le allerte che nomina, altrimenti
+«Ciascuna con i suoi orari». Il prezzo: con orari diversi Oggi non dice più fino a quando dura la prima; lo dicono Avvisi, se la classe più alta ne ha uno
+solo, e il foglio che si apre dalla scheda.
