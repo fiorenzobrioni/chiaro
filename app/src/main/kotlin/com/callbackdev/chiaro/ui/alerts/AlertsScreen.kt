@@ -157,6 +157,7 @@ import com.callbackdev.chiaro.ui.warnings.WarningText
 import com.callbackdev.chiaro.ui.warnings.AwarenessSheet
 import com.callbackdev.chiaro.ui.warnings.AwarenessText
 import com.callbackdev.chiaro.ui.warnings.LevelSign
+import com.callbackdev.chiaro.ui.warnings.UsAlertNames
 import com.callbackdev.chiaro.ui.warnings.UsAlertSheet
 import com.callbackdev.chiaro.ui.warnings.UsAlertText
 import com.callbackdev.chiaro.ui.warnings.WarningSheet
@@ -1094,6 +1095,10 @@ private fun WarningAnswer(
  * The National Weather Service's answer, for a place in the United States (27 dic 2026): where
  * [WarningAnswer] stands for Italy, in its skeleton. «No alerts» is said only of a look that was
  * whole and is recent: a failed or an old one says that instead.
+ *
+ * Seven alerts were in force at once on San Francisco, where the bulletin has three hazards at most: the highest class
+ * alone is the answer, at its size, with its hours; the others stand under it, a class a line, at
+ * `titleMedium` (30 dic 2026).
  */
 @Composable
 private fun UsAlertAnswerBlock(
@@ -1119,15 +1124,21 @@ private fun UsAlertAnswerBlock(
     when {
         first != null -> {
             val palette = first.level.colors
+            val classes = UsAlertText.byClass(read.alerts)
+            val highest = classes.first()
             AnswerBlock(
                 mark = { Icon(painterResource(ChiaroIcons.warningMarkRes()), null, tint = palette.ink, modifier = Modifier.size(24.dp)) },
                 label = issuer,
-                answer = UsAlertText.sentence(context, read.alerts),
-                lines = listOfNotNull(
+                answer = UsAlertText.sentence(context, highest),
+                answerNames = UsAlertText.names(context, highest),
+                lines = listOf(
                     AnswerLine(
-                        UsAlertText.whenPhrase(context, first, now, zone, timeFmt, locale).replaceFirstChar { it.titlecase(locale) },
+                        UsAlertText.sharedWhen(context, highest, now, zone, timeFmt, locale).replaceFirstChar { it.titlecase(locale) },
                         MaterialTheme.typography.titleMedium
-                    ),
+                    )
+                ) + classes.drop(1).map {
+                    AnswerLine(UsAlertText.sentence(context, it), MaterialTheme.typography.titleMedium, UsAlertText.names(context, it))
+                } + listOfNotNull(
                     // What is here is not all there is.
                     AnswerLine(stringResource(R.string.us_alert_unread_some), MaterialTheme.typography.bodyMedium).takeIf { read.unread },
                     AnswerLine(lastLook, MaterialTheme.typography.bodyMedium)
@@ -1252,7 +1263,8 @@ private fun AwarenessAnswerBlock(
     }
 }
 
-private class AnswerLine(val text: String, val style: androidx.compose.ui.text.TextStyle)
+/** [names]: the alerts [text] says, when it is some, drawn by [UsAlertNames]. */
+private class AnswerLine(val text: String, val style: androidx.compose.ui.text.TextStyle, val names: List<String>? = null)
 
 /** The three states that are waiting on something, or have no zone: a fact and its
  * reason in the quiet ink, under the label of what is missing. Not a warning colour for the
@@ -1289,7 +1301,9 @@ private fun AnswerBlock(
     labelInk: Color,
     onClick: (() -> Unit)?,
     ground: Color = Color.Transparent,
-    answerStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineSmall
+    answerStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineSmall,
+    /** The alerts [answer] says, when it is some, drawn by [UsAlertNames]. */
+    answerNames: List<String>? = null
 ) {
     val spoken = (listOf(answer, label) + lines.map { it.text }).joinToString(". ")
     Column(
@@ -1317,20 +1331,20 @@ private fun AnswerBlock(
                 )
             }
         }
-        // Balanced (5 dic 2026): «Allerta gialla per rischio / idraulico» left a word alone.
-        Text(
-            text = answer,
-            style = answerStyle.balanced(),
-            color = ink,
-            modifier = Modifier.padding(top = 4.dp, end = 8.dp)
-        )
+        val answerPlace = Modifier.padding(top = 4.dp, end = 8.dp)
+        if (answerNames != null) {
+            UsAlertNames(answerNames, style = answerStyle, color = ink, modifier = answerPlace)
+        } else {
+            // Balanced (5 dic 2026): «Allerta gialla per rischio / idraulico» left a word alone.
+            Text(text = answer, style = answerStyle.balanced(), color = ink, modifier = answerPlace)
+        }
         lines.forEach { line ->
-            Text(
-                text = line.text,
-                style = line.style,
-                color = if (ground == Color.Transparent) MaterialTheme.colorScheme.onSurfaceVariant else ink,
-                modifier = Modifier.padding(end = 8.dp)
-            )
+            val lineInk = if (ground == Color.Transparent) MaterialTheme.colorScheme.onSurfaceVariant else ink
+            if (line.names != null) {
+                UsAlertNames(line.names, style = line.style, color = lineInk, modifier = Modifier.padding(top = 4.dp, end = 8.dp))
+            } else {
+                Text(text = line.text, style = line.style, color = lineInk, modifier = Modifier.padding(end = 8.dp))
+            }
         }
     }
 }

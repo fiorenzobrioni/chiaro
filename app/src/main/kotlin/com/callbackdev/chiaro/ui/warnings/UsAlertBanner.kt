@@ -94,11 +94,7 @@ fun UsAlertBanner(
                 modifier = Modifier.size(24.dp)
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
-                // Broken between two alerts, never inside a name, where one line does not hold them.
-                FittingText(
-                    listOf(headline, names.joinToString("\n")),
-                    style = MaterialTheme.typography.titleMedium, color = palette.ink
-                )
+                UsAlertNames(names, style = MaterialTheme.typography.titleMedium, color = palette.ink)
                 FittingText(
                     listOfNotNull(detail, whenever?.let { stringResource(R.string.warning_banner_detail_stacked, it, issuer) }),
                     style = MaterialTheme.typography.bodyMedium, color = palette.ink

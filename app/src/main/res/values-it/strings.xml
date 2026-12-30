@@ -1867,6 +1867,7 @@
     <string name="us_alert_advisory">Attenzione</string>
     <string name="us_alert_name">%1$s: %2$s</string>
     <string name="us_alert_open_ended">fino a nuovo avviso</string>
+    <string name="us_alert_own_hours">Ciascuna con i suoi orari</string>
     <string name="us_alert_none">Nessuna allerta in vigore</string>
     <string name="us_alert_unread">Allerte non leggibili</string>
     <string name="us_alert_unread_some">Altre allerte non sono leggibili</string>

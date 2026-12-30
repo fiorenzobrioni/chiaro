@@ -4654,11 +4654,16 @@ for a place in the United States, where 8.13 stands for one in Italy: a place ha
   hazard, «Preallerta: vento, inondazioni», a class said once. A name the app has no word for stays
   the service's in both. Never «Livello», which is the Aeronautica Militare's.
 - **The banner**: every alert ahead, the highest class first, over the first one's hours and the
-  issuer. Two alerts break between them, never inside a name. With no alert to say and one that could not be read,
+  issuer. Two alerts break between them, never inside a name, and a name too long for its line breaks after its class or a
+  comma, never inside a hazard («mare mosso a riva»; `UsAlertNames`, 30 dic 2026). With no alert to say and one that could not be read,
   «Allerte non leggibili» over the issuer, in `unknown`, as the Aeronautica's (§8.13b).
 - **The sheet**: each alert on its colour with its hours, the service's name and office, its text
   whole and in English (only its line breaks, set at 69 letters for a printer, are joined); then what
   the three classes ask, and that Chiaro looks about once an hour and may miss a short warning.
+- **On Alerts the highest class alone is the answer** (30 dic 2026), at `headlineSmall` as the Protezione Civile's, with its
+  hours at `titleMedium`; the other classes stand under it, a class a line, at `titleMedium`. The bulletin has three hazards at
+  most, this service had seven alerts in three classes on San Francisco. The hours are said when the alerts of that class share them, else
+  «Ciascuna con i suoi orari», and the sheet has them.
 - **Alerts** says every state: in force, none, not up to date (a look over two hours old), not
   readable; and beside an alert that reads, a line for the ones that do not, as the sheet does. «Fino a nuovo avviso» is said
   only where the service names no end: a statement ends when its text does.

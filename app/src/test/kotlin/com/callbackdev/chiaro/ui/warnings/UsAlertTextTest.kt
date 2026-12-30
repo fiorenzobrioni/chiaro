@@ -73,6 +73,26 @@ class UsAlertTextTest {
         assertTrue(whenever(alert("High Wind Watch", "2026-12-28T15:00:00Z", "2026-12-29T00:00:00Z")).contains("10:00"))
     }
 
+    /** 30 dic 2026: the hours of the first of seven stood under all of them. */
+    @Test
+    fun `a class says its hours only when its alerts share them`() {
+        val wind = alert("High Wind Warning")
+        val surf = alert("High Surf Warning")
+        val classes = UsAlertText.byClass(listOf(wind, surf, alert("Flood Watch"), alert("Flood Advisory")))
+        assertEquals(listOf(2, 1, 1), classes.map { it.size })
+        fun say(alerts: List<UsAlert>) = UsAlertText.sharedWhen(context, alerts, now, zone, clock, Locale.ITALIAN)
+        assertEquals(whenever(wind), say(classes.first()))
+        assertEquals("Ciascuna con i suoi orari", say(listOf(wind, surf.copy(ends = Instant.parse("2026-12-28T02:00:00Z")))))
+    }
+
+    @Test
+    fun `a name breaks after its class and after a comma`() {
+        assertEquals(
+            listOf("Allerta:", "vento,", "mare mosso a riva"), UsAlertText.pieces("Allerta: vento, mare mosso a riva")
+        )
+        assertEquals(listOf("Coastal Flood Warning"), UsAlertText.pieces("Coastal Flood Warning"))
+    }
+
     @Test
     fun `the sentence of the day, on the hero and on a card`() {
         fun say(brief: Boolean, today: Boolean) = HeadlineText.of(

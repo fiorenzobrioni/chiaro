@@ -81,6 +81,28 @@ object UsAlertText {
             )
         }
 
+    /** [alerts] by class, the highest first: what Alerts says large, and what it says under it. */
+    fun byClass(alerts: List<UsAlert>): List<List<UsAlert>> =
+        alerts.groupBy { it.kind }.values.sortedByDescending { it.first().level }
+
+    /**
+     * When [alerts] hold, for a card that says them together: their hours where they share them, and
+     * otherwise that each has its own. The first one's hours under seven names read as everybody's
+     * (30 dic 2026).
+     */
+    fun sharedWhen(
+        context: Context, alerts: List<UsAlert>, now: Instant, zone: ZoneId, timeFmt: DateTimeFormatter, locale: Locale
+    ): String = alerts.map { whenPhrase(context, it, now, zone, timeFmt, locale) }.distinct().singleOrNull()
+        ?: context.getString(R.string.us_alert_own_hours)
+
+    /**
+     * The pieces of a name a line may break between, each kept whole: after the class and after a
+     * hazard's comma, never inside «mare mosso a riva»; an English name is one piece.
+     */
+    fun pieces(name: String): List<String> = name.split(PieceBreak)
+
+    private val PieceBreak = Regex("(?<=[,:]) ")
+
     fun sentence(context: Context, alerts: List<UsAlert>): String = names(context, alerts).joinToString(" · ")
 
     /** «until 19:00», «from tomorrow at 13:00», «until further notice». */
