@@ -1677,3 +1677,23 @@ nome solo sotto «ciascuna». Un giorno solo, con zone vicine che hanno le stess
 - **La regola** (`leadWhen`): l'orario comune se c'è, altrimenti quello della prima **col suo nome**, «Allerta: vento, fino a domani alle 01:00», come la
   notifica aperta diceva già.
 - **Anche la notifica chiusa**, che dal 27 dic aveva lo stesso difetto: tutte nel titolo, l'orario della prima sotto.
+
+## La pioviggine del radar: il piano della misura (committente, 30 dic 2026)
+
+**La segnalazione**, da Novegro con la pioviggine addosso: il radar di Chiaro dice «A 38 km», quello di Meteo & Radar la disegna. L'immagine delle 19:05, letta senza
+soglia: 0,21 mm/h sul luogo, 0,245 al massimo entro 5 km. **La tagliamo noi**: 0,5 mm/h è la soglia della regola dell'hero (archivio 24, «Il radar: R1, la
+misura»), usata poi anche per disegnare. Il committente: «Sì, fai la fascia "Molto debole" e la misura per Oggi».
+
+**La domanda.** Oggi sotto 0,5 mm/h il radar dice «asciutto» e toglie una pioggia che il modello ha. **La regola da provare**: pioggia da 0,5 mm/h in su entro 5 km, come
+oggi; asciutto sotto 0,1; fra i due il radar non decide e resta la parola del modello. Una sola regola, scelta prima: 0,1 è la soglia della mappa. Si leggono anche,
+senza che possano vincere, la stessa con 0,2 e «piove da 0,1 in su», che è quel che servirebbe perché Oggi e la mappa dicano sempre lo stesso.
+
+**I dati**: quelli che ci sono. `radar-soon.json.gz` ha il massimo entro 2 km per lato (lo stesso quadrato di 5) di 24 aeroporti in nove mesi mai guardati per questa
+domanda: giugno-agosto 2024, gennaio-maggio e settembre 2025. Nessuna richiesta nuova.
+
+**Il criterio**, sui casi che la regola cambia (il modello ha pioggia, il radar è fra 0,1 e 0,5):
+- (a) in quei momenti all'aeroporto cade davvero qualcosa almeno il **50%** delle volte: sotto, «asciutto» è la parola più giusta;
+- (b) in ogni fetta con almeno 100 casi (pianura padana e resto d'Italia, ottobre-marzo e aprile-settembre) almeno il **40%**;
+- (c) il CSI di tutti i rapporti non scende, e quando l'app dice pioggia non ha ragione più di **2 punti** meno di oggi.
+
+Con meno di 100 casi in tutto non si decide.
