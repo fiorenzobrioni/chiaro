@@ -981,7 +981,7 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
 - [x] **«Qualche goccia» deve suonare?** (archivio 24, «I minori della review», 26 dic 2026). No, deciso lo stesso giorno (archivio 24, «Le poche gocce
   tacciono, e la pioggia con il sole»).
 
-- [ ] **La pioviggine sulla mappa, sul telefono** («La pioviggine del radar: la fascia sulla mappa, e il risultato», 30 dic 2026): il velo di giorno e di notte, la scala in una riga, «se arriva a terra» sotto una pioviggine vera.
+- [ ] **La pioviggine sulla mappa, sul telefono** («La pioviggine del radar: la fascia sulla mappa, e il risultato», 30 dic 2026): il velo di giorno e di notte, la scala in una riga, «Solo pioggia molto debole» sotto una pioviggine vera.
 - [ ] **La pioggia dal radar, sul telefono e dal vivo** («Il radar nell'app», 27 dic 2026): un giorno di pioggia in Italia, la cima di Oggi
   contro la finestra; la riga in fondo con l'ora dell'immagine; **da rete mobile, da Wi-Fi e dall'estero** (il 22 nov il servizio aveva risposto
   «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire: con l'ultima ora in movimento, le 18 richieste a tocco sono la cosa da chiedere.
@@ -1724,3 +1724,12 @@ Con meno di 100 casi in tutto non si decide.
 - **Non si ritaglia** sugli stessi dati. Una regola per i mesi freddi vuole un inverno mai guardato: l'archivio del radar li ha.
 
 **Oggi e i widget non cambiano** (committente, lo stesso giorno: «Direi di non modificare la regola a questo punto. Lasciamo solo la modifica alla mappa del radar»). La misura sui mesi freddi non si fa.
+
+## Le parole della pioviggine sul radar: tornano quelle di prima (committente, 30 dic 2026)
+
+**La domanda**: «Ma quel "se arriva a terra" ti convince? È da app meteo?». No: spiega un limite del radar a chi vuole sapere se si bagna, e a chi ha la pioviggine addosso suona assurdo. Cambia le parole e la scheda della sezione qui sopra.
+
+**La scelta del committente**: le frasi di prima, perché somigliano di più al resto dell'app; la pioviggine la dice il colore. Distanza, lato e forza sono della pioggia da 0,5 mm/h in su, anche con il velo sul luogo: «A 38 km, verso nord · isolata, debole».
+- **Una sola eccezione**: dove la pioviggine è tutto quel che c'è, «Nessuna pioggia vista entro 75 km» negherebbe la mappa. Lì «Solo pioggia molto debole entro 75 km», o «qui» dove si è letto il luogo soltanto.
+- **La scheda su Oggi** si apre per la sola pioggia, come prima.
+- **Resta** «sul luogo molto debole» sulla traccia dell'ultima ora, per chi non vede il colore.

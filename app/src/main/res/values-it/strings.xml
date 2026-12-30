@@ -253,9 +253,6 @@
     <string name="radar_here_snow">Nevica qui</string>
     <string name="radar_here_mixed">Piove e nevica qui</string>
     <string name="radar_away">A %1$d km, verso %2$s</string>
-    <string name="radar_faint_here">Molto debole qui, se arriva a terra</string>
-    <string name="radar_faint_away">Molto debole a %1$d km, verso %2$s</string>
-    <string name="radar_heavier_away">Più forte a %1$d km, verso %2$s</string>
     <string name="radar_isolated">Isolata</string>
     <string name="radar_scattered">Sparsa</string>
     <string name="radar_widespread">Estesa</string>
@@ -275,6 +272,10 @@
     <string name="radar_none_cold">Nessuna pioggia o neve vista entro %1$d km</string>
     <string name="radar_none_here">Nessuna pioggia vista qui</string>
     <string name="radar_none_here_cold">Nessuna pioggia o neve vista qui</string>
+    <string name="radar_faint">Solo pioggia molto debole entro %1$d km</string>
+    <string name="radar_faint_cold">Solo pioggia o neve molto debole entro %1$d km</string>
+    <string name="radar_faint_here">Solo pioggia molto debole qui</string>
+    <string name="radar_faint_here_cold">Solo pioggia o neve molto debole qui</string>
     <string name="radar_row_unavailable">Non risponde</string>
     <string name="radar_row_blind">Non copre questo luogo</string>
     <string name="radar_row_paused">In pausa per il risparmio energetico</string>

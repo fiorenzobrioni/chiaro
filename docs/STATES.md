@@ -1800,7 +1800,7 @@ times, and 40% in every slice:
 
 The other two conditions hold: CSI 0.529 → 0.543, right 69.0% → 67.2%, seen 69.4% → 73.9%. «It rains from 0.1 up», which is what a hero that always agrees with the map would take, is right 52% of
 the times (CSI 0.463). The season and the place part the good cases from the bad ones, perhaps because a faint rain dries up in a warm air (not measured): the Po valley's winter is where a rule may be, and it
-wants months nobody has looked at. So under 0.5 mm/h **the map draws it and says «se arriva a terra»**, and the hero does not read it (`RadarBand.VERY_LIGHT`).
+wants months nobody has looked at. So under 0.5 mm/h **the map draws it and names it in its scale**, and the hero does not read it (`RadarBand.VERY_LIGHT`).
 `analyze_against_metar.py --radar-drizzle`; `PLANNING.md`, «La pioviggine del radar».
 
 ### Rain within the hour, against the radar around the place (27 Dec 2026)

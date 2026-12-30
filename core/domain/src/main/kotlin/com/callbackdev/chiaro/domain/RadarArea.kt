@@ -139,21 +139,9 @@ data class RadarAround(
     val peak: RadarBand,
     /** Whether the radar sees it rain at the place itself ([RadarArea.rainsHere]). */
     val here: Boolean,
-    /** The nearest of what is fainter than a rain ([RadarArea.isFaint]), or null: everything above is without it. */
-    val faint: Faint? = null
+    /** Whether there is something fainter than a rain ([RadarArea.isFaint]): the map draws it, and everything above is without it. */
+    val faint: Boolean = false
 ) {
-    /** @property here whether it is at the place ([RadarArea.isFaintHere]). */
-    data class Faint(val km: Int, val bearing: Int, val here: Boolean)
-
-    /**
-     * Whether the words begin with the faint one: it is at the place, or there is no rain, or the rain is well past it. Every rain has a faint edge,
-     * a kilometre or two nearer than itself, and that is not another thing to say.
-     */
-    val tellsFaint: Boolean get() = faint != null && !here && (faint.here || nearestKm == null || faint.km <= nearestKm - APART_KM)
-
-    /** The nearest of what the words speak of. */
-    val saidKm: Int? get() = if (tellsFaint) faint?.km else nearestKm
-
     /** What tells a shower from a front, by the share of the image that is wet. */
     enum class Extent { ISOLATED, SCATTERED, WIDESPREAD }
 
@@ -171,13 +159,10 @@ data class RadarAround(
         private const val VERY_HEAVY_SHARE = 0.01
         private const val HEAVY_SQUARES = 3
 
-        private const val APART_KM = 10
-
         fun of(area: RadarArea): RadarAround {
             var nearest = Double.MAX_VALUE
             var towards = 0.0
-            var faintest = Double.MAX_VALUE
-            var faintTowards = 0.0
+            var faint = false
             var wet = 0
             var seen = 0
             val atLeast = IntArray(RadarBand.entries.size)
@@ -189,10 +174,7 @@ data class RadarAround(
                 if (away > area.reachKm || !area.isSeen(row, column)) continue
                 seen++
                 if (!area.isRain(row, column)) {
-                    if (away < faintest && area.isFaint(row, column)) {
-                        faintest = away
-                        faintTowards = Math.toDegrees(atan2(east, north))
-                    }
+                    faint = faint || area.isFaint(row, column)
                     continue
                 }
                 wet++
@@ -205,7 +187,7 @@ data class RadarAround(
             val share = if (seen == 0) 0.0 else wet.toDouble() / seen
             return RadarAround(
                 nearestKm = nearest.takeIf { wet > 0 }?.roundToInt(),
-                bearing = towards.takeIf { wet > 0 }?.let(::bearing),
+                bearing = towards.takeIf { wet > 0 }?.let { ((it + 360) % 360).roundToInt() % 360 },
                 extent = when {
                     share >= WIDESPREAD_SHARE -> Extent.WIDESPREAD
                     share >= SCATTERED_SHARE -> Extent.SCATTERED
@@ -221,10 +203,8 @@ data class RadarAround(
                     }
                 },
                 here = area.rainsHere(),
-                faint = if (faintest == Double.MAX_VALUE) null else Faint(faintest.roundToInt(), bearing(faintTowards), area.isFaintHere())
+                faint = faint
             )
         }
-
-        private fun bearing(degrees: Double): Int = ((degrees + 360) % 360).roundToInt() % 360
     }
 }

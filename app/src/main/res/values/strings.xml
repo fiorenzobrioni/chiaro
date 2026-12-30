@@ -262,9 +262,6 @@
     <string name="radar_here_snow">It\'s snowing here</string>
     <string name="radar_here_mixed">Rain and snow here</string>
     <string name="radar_away">%1$d km away, to the %2$s</string>
-    <string name="radar_faint_here">Very light here, if it reaches the ground</string>
-    <string name="radar_faint_away">Very light %1$d km away, to the %2$s</string>
-    <string name="radar_heavier_away">Heavier %1$d km away, to the %2$s</string>
     <string name="radar_isolated">Isolated</string>
     <string name="radar_scattered">Scattered</string>
     <string name="radar_widespread">Widespread</string>
@@ -284,6 +281,10 @@
     <string name="radar_none_cold">No rain or snow seen within %1$d km</string>
     <string name="radar_none_here">No rain seen here</string>
     <string name="radar_none_here_cold">No rain or snow seen here</string>
+    <string name="radar_faint">Only very light rain within %1$d km</string>
+    <string name="radar_faint_cold">Only very light rain or snow within %1$d km</string>
+    <string name="radar_faint_here">Only very light rain here</string>
+    <string name="radar_faint_here_cold">Only very light rain or snow here</string>
     <string name="radar_row_unavailable">Not answering</string>
     <string name="radar_row_blind">Does not cover this place</string>
     <string name="radar_row_paused">Paused to save battery</string>

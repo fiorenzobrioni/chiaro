@@ -138,10 +138,7 @@ import kotlinx.coroutines.withContext
  */
 data class RadarView(val area: RadarArea, val around: RadarAround) {
     /** The distance that shows the nearest rain best, of the ones the image has: on the card and as the page opens. */
-    val bestKm: Int get() = minOf(opensOn, area.reachKm)
-
-    /** The same as the page asks for it, before it knows how far its image goes. */
-    val opensOn: Int get() = if ((around.saidKm ?: WIDE_KM) <= NEAR_KM / 2) NEAR_KM else WIDE_KM
+    val bestKm: Int get() = if ((around.nearestKm ?: WIDE_KM) <= NEAR_KM / 2) NEAR_KM else minOf(WIDE_KM, area.reachKm)
 
     companion object {
         /** The closer of the image's two distances, and how near a rain has to be to open the section. */
@@ -153,14 +150,12 @@ data class RadarView(val area: RadarArea, val around: RadarAround) {
         /**
          * The section, or null: rain within [NEAR_KM], or anywhere in the image on a page that already speaks of rain
          * ([expected]: now, or within two hours), whose reader is asking where it is. A dry map is a card with nothing on it.
-         * What is fainter than a rain opens it only on such a page, and near (30 dic 2026): there something falls about one time in
-         * two, on a page the forecast has dry one in seven.
+         * What is fainter than a rain does not open it (30 dic 2026).
          */
         fun of(area: RadarArea?, expected: Boolean): RadarView? {
             val view = area?.let(::whatever) ?: return null
-            val nearest = view.around.nearestKm
-            val faint = view.around.faint?.km
-            return view.takeIf { if (expected) nearest != null || faint != null && faint <= NEAR_KM else nearest != null && nearest <= NEAR_KM }
+            val nearest = view.around.nearestKm ?: return null
+            return if (nearest <= NEAR_KM || expected) view else null
         }
     }
 }
@@ -198,23 +193,14 @@ internal fun radarNone(context: Context, reachKm: Int, cold: Boolean): String =
     context.getString(if (cold) R.string.radar_none_cold else R.string.radar_none, reachKm)
 
 /**
- * The image in its two lines, or in one: «A 4 km, verso est» and «Isolata, debole»; «Molto debole qui, se arriva a terra» and «Più forte a 38 km, verso
- * nord» where the nearest is fainter than a rain (30 dic 2026). It says what is seen, never that it rains: one time in five something falls there.
+ * The image in its two lines, or in one where it has no rain: «A 4 km, verso est» and «Isolata, debole». They speak of the rain, from the hero's bar up;
+ * what is fainter is the colour's to say and the scale's to name, but where it is all there is «no rain seen» would deny the map (30 dic 2026).
  */
-internal fun radarLines(context: Context, view: RadarView, heroCode: Int, cold: Boolean): Pair<String, String?> {
-    val around = view.around
-    val faint = around.faint?.takeIf { around.tellsFaint }
-    val nearest = around.nearestKm
-    return when {
-        faint != null -> (if (faint.here) context.getString(R.string.radar_faint_here) else radarAway(context, R.string.radar_faint_away, faint.km, faint.bearing)) to
-            nearest?.let { radarAway(context, R.string.radar_heavier_away, it, around.bearing ?: 0) }
-        nearest == null -> radarNone(context, view.area.reachKm, cold) to null
-        else -> radarWhere(context, around, heroCode) to radarHow(context, around)
-    }
+internal fun radarLines(context: Context, view: RadarView, heroCode: Int, cold: Boolean): Pair<String, String?> = when {
+    view.around.nearestKm != null -> radarWhere(context, view.around, heroCode) to radarHow(context, view.around)
+    view.around.faint -> context.getString(if (cold) R.string.radar_faint_cold else R.string.radar_faint, view.area.reachKm) to null
+    else -> radarNone(context, view.area.reachKm, cold) to null
 }
-
-private fun radarAway(context: Context, @StringRes words: Int, km: Int, bearing: Int): String =
-    context.getString(words, maxOf(1, km), context.getString(SkyText.bearingRes(bearing.toDouble())))
 
 /** «A 12 km, verso ovest», or «Piove qui» under a hero that says so where the radar sees it too: over a storm that
  * is the forecast's alone the image has no rain on the place, and its nearest is what the card says. */
@@ -222,7 +208,10 @@ internal fun radarWhere(context: Context, around: RadarAround, heroCode: Int): S
     if (around.here && WmoCode.isPrecipitation(heroCode)) {
         radarFallsHere(context, heroCode)
     } else {
-        radarAway(context, R.string.radar_away, around.nearestKm ?: 1, around.bearing ?: 0)
+        context.getString(
+            R.string.radar_away, maxOf(1, around.nearestKm ?: 1),
+            context.getString(SkyText.bearingRes((around.bearing ?: 0).toDouble()))
+        )
     }
 
 private fun radarFallsHere(context: Context, heroCode: Int): String = context.getString(
@@ -271,10 +260,11 @@ internal fun RadarCard(view: RadarView, heroCode: Int, onOpen: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.weight(1f).padding(start = 16.dp, top = 16.dp, bottom = 16.dp)
         ) {
-            // With no rain at all the card is not there: the words for the cold are the page's.
-            val (where, how) = radarLines(context, view, heroCode, cold = false)
-            Text(where, style = MaterialTheme.typography.titleMedium)
-            how?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Text(radarWhere(context, view.around, heroCode), style = MaterialTheme.typography.titleMedium)
+            Text(
+                radarHow(context, view.around),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         OpensMark()
     }
@@ -330,7 +320,7 @@ internal fun radarRowLines(context: Context, here: RadarHere, heroCode: Int, col
         here.view != null -> radarLines(context, here.view, heroCode, cold)
         // The cards' look reads the place alone: it is all that is said.
         here.wet && WmoCode.isPrecipitation(heroCode) -> radarFallsHere(context, heroCode) to null
-        here.faint -> context.getString(R.string.radar_faint_here) to null
+        here.faint -> context.getString(if (cold) R.string.radar_faint_here_cold else R.string.radar_faint_here) to null
         else -> context.getString(if (cold) R.string.radar_none_here_cold else R.string.radar_none_here) to null
     }
 }
@@ -449,7 +439,7 @@ internal fun RadarPage(
     /** The place's name, as Today's top says it. */
     place: String? = null,
     motion: RadarMotion = retain { RadarMotion(view) },
-    initialReachKm: Int = view.opensOn
+    initialReachKm: Int = if ((view.around.nearestKm ?: WIDE_KM) <= RadarView.NEAR_KM / 2) RadarView.NEAR_KM else WIDE_KM
 ) {
     LaunchedEffect(view) { motion.follow(view) }
     val context = LocalContext.current
