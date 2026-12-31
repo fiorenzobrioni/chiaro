@@ -1849,3 +1849,7 @@ modello disse *allora*, con la versione di allora. I cambi grossi: **IFS 50r1 il
 - **D, senza radar: «almeno metà dei modelli».** Sul 2024-25 in Italia (510 844 rapporti, `--now-votes`): CSI 0,356 → **0,407**, giusti 53% → 51%, viste 52% → 66%. «Oggi, o almeno metà» fa 0,396 con 47% di giusti. D'inverno in pianura 0,481 → 0,603; d'estate in pianura pari (−0,009, dentro l'incertezza).
 - **E, la temperatura: la media a tre col modello di casa che pesa doppio, rampa A.** Sui tre periodi visti (27 842 giorni, `--blend-choice`), giorni 4–7: massima 1,55 → 1,46 °C altrove e 1,63 → 1,49 in pianura; minima 1,91 → 1,76 e 1,56 → 1,51. La media semplice fa lo stesso o un poco peggio, quella di solo giorno perde le
   minime d'inverno. La cella che fermò il 18.2, la minima in pianura d'estate, resta peggiore: 1,48 → 1,58 (era 1,68).
+
+### La temperatura entra se passa, e il decimo della pianura si accetta (committente, 31 dic 2026)
+
+«Se la temperatura passa la prova, porta anche quella nell'app. Il punto debole di 0,1° penso che possiamo ritenerlo trascurabile a favore di una regola unica.» Il decimo in più della minima in pianura d'estate (1,48 → 1,58 °C) non ferma la regola. Resta l'esito dell'autunno 2026, col criterio E.
