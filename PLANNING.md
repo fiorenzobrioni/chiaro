@@ -998,8 +998,8 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire: con l'ultima ora in movimento, le 18 richieste a tocco sono la cosa da chiedere.
 - [ ] **Il radar di riserva e l'ora a cinque minuti, sul telefono** («Il radar di riserva: i file del sito», 29 dic 2026): la mappa e i widget con il servizio fermo, la scritta in fondo alla pagina, il giro di tredici immagini. E quando il
   servizio riparte: che la scritta torni «servizio dati», e quanto pesa e quanto ci mette l'ora con le 36 richieste, che oggi è una stima (il doppio delle 18 misurate il 27 dic).
-- [ ] **Da decidere: il radar fuori dall'Italia** (29 dic 2026). OPERA, la rete dei servizi meteo europei, dà la pioggia in mm/h ogni quarto d'ora, 2 km, senza chiave e documentata (`s3.r1.cloud.eumetsat.int/openradar-24h`, CC BY 4.0), con
-  l'archivio dal 2012 per misurarla. Non copre l'Italia (0% di Campania e Calabria, 3% del Lazio): per l'estero, non per noi.
+- [ ] **Da decidere: il radar fuori dall'Italia** (29 dic 2026; misurato il 31, «Il radar fuori d'Italia: l'esito»). OPERA si può usare (senza chiave, CC BY 4.0, una riserva), e a dicembre la regola «aggiunge una pioggia, non la toglie» **passa**. Restano al committente: se farlo, con quale fondo della mappa, e il filtro degli echi
+  fissi (Budapest), che vuole giorni nuovi. L'estate non si sa. In Italia resta il radar della Protezione Civile: a Roma, Napoli, Firenze, Palermo e Cagliari OPERA non vede.
 - [ ] **La riga del radar e il foglio intero, sul telefono** («La review della PR 251», 28 dic 2026): **provate dal committente lo stesso giorno** la riga e la pagina con un cielo asciutto, a Milano, e la scheda con la pioggia, a Giarre. Restano: «Riprova» senza rete, il ritorno
   all'app dopo un minuto con il foglio aperto, una pioggia entro 5 km sulla scheda. **E dopo un temporale vero**, d'estate: se a dieci minuti le celle saltano, passare a cinque (36 richieste, fino a 1,6 MB).
 - [ ] **La pioggia nei dintorni, sul telefono** («L'immagine del radar nei dintorni», 27 dic 2026): la scheda sotto le prossime due ore, il foglio nei
@@ -2022,3 +2022,25 @@ sul telefono, perché esce dopo 12-13 minuti e ne viene una ogni 15. Il modello 
 - **E dove la regola cambia qualcosa** (modello asciutto, radar bagnato) deve cadere davvero qualcosa almeno la metà delle volte: è la frase «lo vede il radar», e non può essere falsa più che vera.
 - **Si leggono e non decidono**: la regola italiana com'è (il radar decide nei due versi, coi voti fra 0,1 e 0,5), per dire perché non si copia; «aggiunge» anche fra 0,1 e 0,5 con almeno metà dei modelli, che costerebbe la pioggia dei testimoni.
 - **L'estate** coi modelli in uso non esiste ancora: su quella la risposta è «non si sa», qualunque cosa dica dicembre.
+
+## Il radar fuori d'Italia: l'esito (31 dic 2026)
+
+**Passa, a dicembre.** 1–29 dic 2026, 40 aeroporti, 532 immagini (25 mancano nell'archivio, quasi tutte del 21 dicembre), 10 637 momenti, 1 906 con qualcosa che cade (`--opera`). L'app non è cambiata: decide il committente.
+
+| | giusti | viste | CSI | differenza (90%) |
+|---|---:|---:|---:|---:|
+| oggi, il modello di casa | 76,5% | 54,6% | 0,467 | |
+| **il radar aggiunge, non toglie** | 73,5% | 60,4% | **0,496** | **+0,029 (+0,020, +0,038)** |
+| la regola italiana com'è | 81,6% | 48,3% | 0,435 | −0,032 (−0,051, −0,015) |
+| aggiunge, e coi voti fra 0,1 e 0,5 | 72,7% | 63,2% | 0,511 | +0,043 (+0,032, +0,057) |
+
+- **Il criterio**: l'intervallo sta sopra zero; i giusti perdono 3,0 punti (tollerati 5); nessuna fetta è sotto −0,02: isole britanniche +0,016, Europa di mezzo **+0,062**, penisola iberica +0,027, nord +0,013, est +0,028. Nelle isole e nella penisola iberica l'intervallo comprende lo zero.
+- **Dove la regola cambia qualcosa** cade davvero il **54%** delle volte (47–61), su 205 momenti: passa la metà, ma l'intervallo la comprende. Il guadagno è vero e piccolo.
+- **La regola italiana non si copia**: fa peggio del modello. Dove il modello ha pioggia e il radar niente, cade davvero nel 54% dei 514 momenti: il silenzio di OPERA non dice asciutto, come diceva la fonte. Solo nell'Europa di mezzo farebbe bene (+0,063), quanto quella che aggiunge soltanto.
+- **Il punto debole è Budapest**: 57 dei 205 momenti, giusti 11. Sono echi: a 5 km dall'aeroporto un quadrato ha 0,5 mm/h o più in tutte le 77 immagini guardate, e altri isolati vanno e vengono. Senza Budapest sarebbe il 68%, detto per capire e non per decidere. Il rimedio naturale è quello che la mappa ha già, un quadrato solo non
+  è una pioggia (`RadarArea.isRain`); nell'hero va provato **su giorni nuovi**, non su questi.
+- **«Aggiunge, coi voti»** farebbe un poco meglio, e costa la pioggia dei testimoni a ogni luogo d'Europa: 0,4 chiamate a richiesta. Era fra le cose da leggere, non da decidere.
+- **L'estate: non si sa**, coi modelli in uso non esiste ancora.
+
+**Quel che si è imparato sul servizio.** I file si aprono per nome, a pezzi: 4,7 KB di testata e di solito un riquadro da 70 a 230 KB. L'API con interfaccia conta gli anonimi (200 richieste), i file no. L'11 novembre il fornitore è caduto e dall'8 dicembre gli indirizzi sono nuovi; il 30 dicembre alla riserva mancavano sei ore, alla fonte due
+immagini. Nel GeoTIFF «sotto il rumore» è NaN e «non coperto» −9999000: letti come fa `RadarImage` sarebbero la stessa cosa, e un cielo asciutto diventerebbe «non coperto». Un'immagine ha fino a 28 minuti: `RadarNow.MAX_AGE`, 25, andrebbe portato a 30.

@@ -1905,6 +1905,20 @@ recipe with the low; the high is judged again on a winter of new data.
 
 One recipe for both. **Where it does not hold**: the Po valley's summer low, 1.48 → 1.58 °C, a tenth the committente accepts for one rule. `--blend-choice`, `--current`.
 
+### The European radar outside Italy (31 Dec 2026)
+
+Measured, **not in the app**. EUMETNET OPERA's rain rate (2 km, a quarter of an hour, CC BY 4.0) against the app's now at 40 airports of 24 countries, 1–29 Dec 2026, on the models in use: 532 images, each read 13 to 28 minutes old as on a phone, 10 637 moments.
+The rule comes from what the network says of its product: the lowest beam passes over a faint rain and over snow far from a radar, and «undetect» is «at or below the noise», so an echo is evidence and a silence is not. It rains if the place's own model says so, **or** if the radar has 0.5 mm/h in the nine squares around it.
+
+| | right | seen | CSI | difference (90%) |
+|---|---:|---:|---:|---:|
+| The place's own model, as now | 76.5% | 54.6% | 0.467 | |
+| **The radar adds a rain, and never takes one away** | 73.5% | 60.4% | 0.496 | +0.029 (+0.020, +0.038) |
+| Italy's rule, both ways | 81.6% | 48.3% | 0.435 | −0.032 (−0.051, −0.015) |
+
+It passes its criterion, no part of Europe worse. Where the radar alone has the rain, something falls 54% (47–61) of the times. **Where it does not hold**: Budapest, 11 of 57, under echoes that never move; without it 68%. The warm months are not known.
+Italy's rule is not to be copied: where the model has rain and this radar has none, something falls 54% of the times. `tools/measure_opera.py`, `analyze_against_metar.py --opera`; `PLANNING.md`, «Il radar fuori d'Italia: l'esito».
+
 ### Rain within the hour, against the radar around the place (27 Dec 2026)
 
 Measured and **not adopted**. Should the app drop a rain it announces within the hour when the radar sees none around? The rule (no 0.2 mm/h within 15 km) was
