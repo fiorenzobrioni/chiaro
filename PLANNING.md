@@ -1807,3 +1807,20 @@ delle quattro fette oltre l'incertezza. Una colonna in più, circa 470 chiamate,
 
 **La temperatura** (domanda del committente). Il 18.2 (archivio 17) non è entrato per una voce sola, la minima in pianura (1,48 → 1,68 °C); il resto migliorava, l'11% nei giorni 5–7. Coi tre esiti, e «una grandezza per volta» del 27 dic 2026, la massima e la minima si giudicherebbero
 separate. Se il committente vuole, si riapre con il suo criterio e un periodo mai guardato.
+
+## La pioggia dei testimoni: adesso, col radar. Passa (31 dic 2026)
+
+**B, esito: sì.** 510 839 rapporti di 24 aeroporti italiani, giugno-agosto 2024 e gennaio-dicembre 2025 (`radar-witnesses.json.gz`, `--radar-votes`). Fra 0,1 e 0,5 mm/h entro 5 km decide almeno metà dei modelli.
+
+| | oggi: giusti / viste / CSI | almeno metà dei modelli | differenza di CSI (90%) | piove da 0,1 in su |
+|---|---:|---:|---:|---:|
+| **Italia** | 68% / 70% / 0,523 | **66% / 76% / 0,542** | **+0,020 (+0,015, +0,025)** | 0,462 |
+| pianura, ottobre-marzo | 80% / 65% / 0,555 | 79% / 74% / 0,618 | +0,063 (+0,053, +0,074) | 0,599 |
+| pianura, aprile-settembre | 67% / 84% / 0,594 | 63% / 89% / 0,583 | −0,011 (−0,018, −0,003) | 0,462 |
+| resto d'Italia, ottobre-marzo | 68% / 65% / 0,500 | 67% / 71% / 0,521 | +0,020 (+0,016, +0,026) | 0,490 |
+| resto d'Italia, aprile-settembre | 57% / 72% / 0,469 | 55% / 77% / 0,470 | +0,001 (−0,005, +0,008) | 0,323 |
+
+- **Il criterio**: l'intervallo sta sopra zero; i giusti perdono 2,0 punti (tollerati 5); nessuna fetta ha l'intervallo tutto sotto −0,02. **Il costo, detto**: la pianura d'estate peggiora di poco, ed è un peggioramento vero, non rumore.
+- **Una regola per tutto l'anno basta**: la soglia abbassata a 0,1 senza modelli crolla d'estate, il voto no.
+- **I limiti**: KNMI nell'estate 2024 non c'è, e KNMI e DMI mancano a cinque aeroporti; lì la metà è di meno modelli. L'archivio ha le ore fresche di ogni corsa, il telefono può tenere i testimoni fino a tre ore.
+- **Non è nell'app.** Costa la pioggia nella richiesta dei testimoni: una variabile, +0,4 chiamate a richiesta (2,8 → 3,2; un fetch che li chiede 9,1 → 9,5). Prima la prova con ICON-2I, lanciata oggi.
