@@ -267,12 +267,9 @@ class TodayViewModelPushTest {
         now.minusSeconds(600), 151, FloatArray(151 * 151) { 3f }, 0.5, -0.5, -75.0, 75.0
     )
 
-    /**
-     * Out of Italy (31 dic 2026) the page has the image and its card, and the top stays the forecast's: a radar that misses one rain in two, two in three in
-     * winter, takes nothing away and puts nothing in.
-     */
+    /** Out of Italy (31 dic 2026) a rain the radar sees is at the top as in Italy, with its image, and goes with the radar's silence. */
     @Test
-    fun `abroad the radar's image is on the page and the top is the forecast's`() = runBlocking {
+    fun `abroad a rain the radar sees is said at the top, over its image`() = runBlocking {
         val abroad = milan.copy(countryCode = "FR")
         cityStore.add(abroad)
         val image = RadarArea(
@@ -280,23 +277,19 @@ class TodayViewModelPushTest {
             mosaic = RadarMosaic.EUROPE, squareKm = 2, reachKm = 75
         )
         var silent = false
-        val model = viewModel { _, _, _, _ ->
-            if (silent) RadarLook.NoAnswer else RadarLook.Seen(RadarSight(now.minusSeconds(900), 3.0, 3.0, RadarMosaic.EUROPE), image)
-        }
+        val model = viewModel { _, _, _, _ -> if (silent) RadarLook.NoAnswer else RadarLook.Seen(image.sight()!!, image) }
         val content = model.stateFor(PlacePage.Saved(abroad)).filterIsInstance<TodayUiState.Content>()
         val seen = withTimeout(20_000) { content.first { it.radarView != null } }
-        assertNull(seen.report.current.radar)
-        assertNull(seen.report.current.votedRain)
-        assertTrue(seen.radarHere!!.view != null && seen.radarHere!!.absence == null)
+        assertTrue(WmoCode.isPrecipitation(seen.report.current.condition.wmoCode))
+        assertEquals(RadarMosaic.EUROPE, seen.report.current.radar!!.mosaic)
+        assertTrue("${seen.headline}", seen.headline is Headline.RadarRain)
         silent = true
         val watching = launch(Dispatchers.Default) { content.collect {} }
         model.radarRetry(abroad)
         val mute = withTimeout(20_000) { content.first { it.radarHere?.absence != null } }
-        assertEquals(seen.report.current.condition, mute.report.current.condition)
+        assertNull(mute.report.current.radar)
+        assertTrue(!WmoCode.isPrecipitation(mute.report.current.condition.wmoCode))
         watching.cancel()
-        // And where there is no image there is no row: New York.
-        val far = milan.copy(id = 77, countryCode = "US", coordinates = com.callbackdev.chiaro.domain.model.Coordinates(40.7, -74.0))
-        assertNull(com.callbackdev.chiaro.data.radar.RadarSource.mosaicOf(far))
     }
 
     /** 28 dic 2026: past five seconds the flow starts again, and the page went back to the forecast's sky until the radar had answered. */

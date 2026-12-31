@@ -292,6 +292,9 @@ on the provider's code, as the app did before the engine:
   on the widgets, which read the same look: no hour, no day, no notification. When the Protezione Civile's service does not answer the same image is read from
   the files of its site (29 Dec 2026, `RadarTiles`), whose steps of 0.4 mm/h put the bar at 0.59 (§11). Quarters that are dry under a rain only the radar has are not «about to stop», and the
   sentence says the fact with no end to it.
+- **In the rest of Europe the radar adds a rain and never takes one away** (31 Dec 2026, the committente; `RadarNow`, measured in §11, «The European radar outside Italy»). Where EUMETNET OPERA's image, half an hour old at most, has
+  0.5 mm/h or more in the six kilometres around the place, on more than a lone square, it rains, with the strength of the place's own square and the phase of its temperature, on the now, its hour and the widgets. A rain of the block that the radar
+  does not see stands: its silence is «under the noise», and something falls 54% of those times. Between 0.1 and 0.5 it decides nothing, and there are no votes.
 - **In Italy with no radar, the models' votes** (31 Dec 2026, `RadarNow.byModels`): the image missing, old or blind, it rains when **more than half** of the models say so, three at the least, the block with
   its own quarter and its hour's chance, the witnesses with the hour; and a rain of the block that most do not have is not falling. How hard is one model's amount, the middle one of those that have rain: never
   a mean. A storm, a possible storm or a freezing rain of the block is not touched. Nobody has seen it, so the sentence says «Possibile pioggia in questo momento». Outside Italy the block speaks, as before.
@@ -1907,7 +1910,7 @@ One recipe for both. **Where it does not hold**: the Po valley's summer low, 1.4
 
 ### The European radar outside Italy (31 Dec 2026)
 
-Measured, **and the rule is not in the app**: its images are on Today's card and page, and `RadarNow.apply` leaves the now as it was. EUMETNET OPERA's rain rate (2 km, a quarter of an hour, CC BY 4.0) against the app's now at 40 airports of 26 countries, 1–29 Dec 2026, on the models in use: 532 images, each read 13 to 28 minutes old as on a phone, 10 637 moments.
+Measured, and **in the app since the same day** (§5). EUMETNET OPERA's rain rate (2 km, a quarter of an hour, CC BY 4.0) against the app's now at 40 airports of 26 countries, 1–29 Dec 2026, on the models in use: 532 images, each read 13 to 28 minutes old as on a phone, 10 637 moments.
 The rule comes from what the network says of its product: the lowest beam passes over a faint rain and over snow far from a radar, and «undetect» is «at or below the noise», so an echo is evidence and a silence is not. It rains if the place's own model says so, **or** if the radar has 0.5 mm/h in the nine squares around it.
 
 | | right | seen | CSI | difference (90%) |
@@ -1916,7 +1919,7 @@ The rule comes from what the network says of its product: the lowest beam passes
 | **The radar adds a rain, and never takes one away** | 73.5% | 60.4% | 0.496 | +0.029 (+0.020, +0.038) |
 | Italy's rule, both ways | 81.6% | 48.3% | 0.435 | −0.032 (−0.051, −0.015) |
 
-It passes its criterion, no part of Europe worse. Where the radar alone has the rain, something falls 54% (47–61) of the times. **Where it does not hold**: Budapest, 11 of 57, under echoes that never move; without it 68%. The warm months are not known.
+It passes its criterion, no part of Europe worse. **What is in the app and was not measured**: a lone square is not a rain, as on the map, because the top cannot say that the radar sees what the map does not draw; and the hour under way that follows, as in Italy. The committente's choice (31 Dec 2026): in, and read again in January 2027 on days nobody has seen. Where the radar alone has the rain, something falls 54% (47–61) of the times. **Where it does not hold**: Budapest, 11 of 57, under echoes that never move; without it 68%. The warm months are not known.
 Italy's rule is not to be copied: where the model has rain and this radar has none, something falls 54% of the times. `tools/measure_opera.py`, `analyze_against_metar.py --opera`; `PLANNING.md`, «Il radar fuori d'Italia: l'esito».
 
 ### Rain within the hour, against the radar around the place (27 Dec 2026)

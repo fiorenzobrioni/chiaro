@@ -290,7 +290,7 @@ class RadarSource(
         opera.last(lat, lon, if (withArea) AREA_REACH else RadarImage.REACH, now, if (withArea) PAGE_PATIENCE else CARD_PATIENCE)?.let { lookOf(it, withArea) }
 
     private fun lookOf(area: RadarArea, withArea: Boolean): RadarLook =
-        area.sight()?.let { RadarLook.Seen(it, if (withArea) area.mended() else null) } ?: RadarLook.Blind(area.at, area.mosaic)
+        area.mended().let { mended -> mended.sight()?.let { RadarLook.Seen(it, mended.takeIf { withArea }) } } ?: RadarLook.Blind(area.at, area.mosaic)
 
     private suspend fun read(lat: Double, lon: Double, withArea: Boolean, whole: Boolean): RadarLook? {
         val reach = if (!withArea) RadarImage.REACH else if (whole) AREA_REACH else NEAR_REACH

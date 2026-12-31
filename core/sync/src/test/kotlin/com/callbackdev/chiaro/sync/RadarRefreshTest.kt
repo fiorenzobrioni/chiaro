@@ -41,7 +41,9 @@ class RadarRefreshTest {
     private val widgets = Cards()
 
     private val wet = City(1, "x", null, null, Coordinates(42.0, 12.5), "Europe/Rome", countryCode = "IT")
-    private val abroad = City(2, "Lyon", null, null, Coordinates(45.75, 4.85), "Europe/Paris", countryCode = "FR")
+    /** Under neither image: nothing is asked of it. */
+    private val far = City(2, "New York", null, null, Coordinates(40.7, -74.0), "America/New_York", countryCode = "US")
+    private val lyon = City(3, "Lyon", null, null, Coordinates(45.75, 4.85), "Europe/Paris", countryCode = "FR")
 
     /** Two hundred squares each way around the plane's origin, uncompressed: the header, the rows, the directory. */
     private var rain = 4f
@@ -106,7 +108,7 @@ class RadarRefreshTest {
         SyncDependencies.install(Silent, widgets = null)
     }
 
-    private fun cards(at: Instant = now) = runBlocking { RadarRefresh.forCards(context, abroad, at) }
+    private fun cards(at: Instant = now) = runBlocking { RadarRefresh.forCards(context, far, at) }
 
     @Test
     fun `no card - not a byte`() {
@@ -117,8 +119,8 @@ class RadarRefreshTest {
     }
 
     @Test
-    fun `the job looks for the cards' places in Italy, and paints them again only when the word is another`() {
-        widgets.pinned = listOf(wet, abroad)
+    fun `the job looks for the cards' places, and paints them again only when the word is another`() {
+        widgets.pinned = listOf(wet, far)
         cards()
         assertEquals(5, asked)
         assertEquals(1, widgets.painted)
@@ -127,6 +129,17 @@ class RadarRefreshTest {
         cards(now.plus(Duration.ofMinutes(10)))
         assertEquals(9, asked)
         assertEquals(1, widgets.painted)
+    }
+
+    /** Out of Italy the cards read the same radar as the page (31 dic 2026): here it does not answer, which is no word, and no card is painted for it. */
+    @Test
+    fun `the job looks for a card's place in the rest of Europe too`() {
+        answers = false
+        widgets.pinned = listOf(lyon)
+        cards()
+        // Both the stores of the image.
+        assertEquals(2, asked)
+        assertEquals(0, widgets.painted)
     }
 
     @Test

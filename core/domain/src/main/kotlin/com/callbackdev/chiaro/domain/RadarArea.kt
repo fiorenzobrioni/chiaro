@@ -89,13 +89,19 @@ class RadarArea(
     val seesPlace: Boolean
         get() = (middle - 1..middle + 1).any { row -> (middle - 1..middle + 1).any { column -> isSeen(row, column) } }
 
-    /** What the image says of the place itself; null where it does not see it. */
+    /**
+     * What the image says of the place itself; null where it does not see it. A lone square that the map does not draw is not a rain here either
+     * ([isRain]; in Italy every one by the place counts): the top cannot say that the radar sees it over a map with nothing on it.
+     */
     fun sight(): RadarSight? = if (!seesPlace) null else RadarSight(
         at,
-        hereMmPerHour = rainAt(middle, middle).takeUnless { it.isNaN() }?.toDouble(),
-        nearMmPerHour = here.flatMap { row -> here.map { column -> rainAt(row, column) } }.filterNot { it.isNaN() }.max().toDouble(),
+        hereMmPerHour = rainAt(middle, middle).takeUnless { it.isNaN() }?.let { if (isLone(middle, middle)) 0.0 else it.toDouble() },
+        nearMmPerHour = here.flatMap { row -> here.map { column -> if (isLone(row, column)) 0f else rainAt(row, column) } }
+            .filterNot { it.isNaN() }.maxOrNull()?.toDouble() ?: 0.0,
         mosaic = mosaic
     )
+
+    private fun isLone(row: Int, column: Int): Boolean = isWet(row, column) && !isRain(row, column)
 
     /** Whether some of its squares are out of the radar's sight. */
     val hasBlind: Boolean by lazy { rain.any { it.isNaN() } }
@@ -137,8 +143,6 @@ class RadarArea(
      *   thousand made 44% of the holes, and was one more often than not. It takes the lowest of its eight neighbours';
      * - **a cloudburst by itself**, with fewer than two neighbours of a heavy rain: 7% of the squares over thirty millimetres. It is as hard as the second of its
      *   neighbours.
-     *
-     * What the radar says of the place ([sight]) is of the image as it came: the rule was measured on that.
      */
     fun mended(): RadarArea {
         if (mosaic == RadarMosaic.ITALY) return this

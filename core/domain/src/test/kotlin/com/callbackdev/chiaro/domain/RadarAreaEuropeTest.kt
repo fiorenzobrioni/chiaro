@@ -54,8 +54,9 @@ class RadarAreaEuropeTest {
         assertFalse(lone.rainsHere())
         assertNull(RadarAround.of(lone).nearestKm)
         assertTrue(area(rain = patch(1, 0)).rainsHere())
-        // What the file says stays what it says: the sight is the measured rule's, whatever is made of it.
-        assertEquals(8.0, lone.sight()!!.nearMmPerHour, 0.0)
+        // The top reads what the map draws: nothing.
+        assertEquals(0.0, lone.sight()!!.nearMmPerHour, 0.0)
+        assertEquals(0.0, area { e, n -> if (e == 0 && n == 0) 8f else 0f }.sight()!!.hereMmPerHour!!, 0.0)
         // In Italy, where a square is one kilometre, every one of the five by five still counts.
         val italy = RadarArea(Instant.EPOCH, 51, FloatArray(51 * 51) { if (it == 25 * 51 + 26) 8f else 0f }, 0.5, -0.5, -25.0, 25.0)
         assertTrue(italy.rainsHere())
@@ -63,8 +64,8 @@ class RadarAreaEuropeTest {
 
     @Test
     fun `at the place is six kilometres by six, and out of it is out`() {
-        assertEquals(3.0, area { e, n -> if (e == 1 && n == 1) 3f else 0f }.sight()!!.nearMmPerHour, 0.0)
-        assertEquals(0.0, area { e, n -> if (e == 2 && n == 0) 3f else 0f }.sight()!!.nearMmPerHour, 0.0)
+        assertEquals(3.0, area { e, n -> if (e in 1..2 && n in 1..2) 3f else 0f }.sight()!!.nearMmPerHour, 0.0)
+        assertEquals(0.0, area { e, n -> if (e in 2..4 && n in 0..2) 3f else 0f }.sight()!!.nearMmPerHour, 0.0)
         assertNull(area { e, n -> if (e in -1..1 && n in -1..1) Float.NaN else 0f }.sight())
         assertEquals(RadarMosaic.EUROPE, area { _, _ -> 0f }.sight()!!.mosaic)
     }
@@ -97,8 +98,7 @@ class RadarAreaEuropeTest {
         assertEquals(1f, echo.rainAt(middle - 5, middle + 5), 0f)
         val storm = area { e, n -> if (e == 5 && n == 5) 60f else if (e in 4..6 && n in 4..6) 12f else 1f }.mended()
         assertEquals(60f, storm.rainAt(middle - 5, middle + 5), 0f)
-        // What the place's own reading is, is what the file said.
-        assertEquals(400.0, area { e, n -> if (e == 0 && n == 0) 400f else 1f }.sight()!!.hereMmPerHour!!, 0.0)
+        assertEquals(1.0, area { e, n -> if (e == 0 && n == 0) 400f else 1f }.mended().sight()!!.hereMmPerHour!!, 0.0)
         // Italy's image is given back as it is.
         val italy = RadarArea(Instant.EPOCH, 5, FloatArray(25) { if (it == 12) 0f else 4f }, 0.5, -0.5, -2.0, 3.0)
         assertTrue(italy === italy.mended())

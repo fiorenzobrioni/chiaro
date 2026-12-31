@@ -201,17 +201,52 @@ class RadarNowTest {
         assertSame(whole, RadarNow.newest(now, whole, new))
     }
 
-    /** Out of Italy the radar misses one rain in two (`docs/STATES.md` §11): until it has a rule of its own it has no word on the now. */
+    /** Out of Italy the radar misses one rain in two (`docs/STATES.md` §11): what it sees is added, and what it does not see is not an answer. */
     @Test
-    fun `the radar of the rest of Europe does not touch the now, and is good for half an hour`() {
+    fun `the radar of the rest of Europe adds a rain and never takes one away`() {
+        fun europe(rate: Double, minutesAgo: Long = 14) = RadarSight(now.minus(Duration.ofMinutes(minutesAgo)), rate, rate, RadarMosaic.EUROPE)
         val dry = report(WmoCode.OVERCAST)
         val wet = report(WmoCode.RAIN_SLIGHT)
-        fun europe(rate: Double, minutesAgo: Long) = RadarSight(now.minus(Duration.ofMinutes(minutesAgo)), rate, rate, RadarMosaic.EUROPE)
-        assertSame(dry, RadarNow.apply(dry, europe(5.0, 14), now))
-        assertSame(wet, RadarNow.apply(wet, europe(0.0, 14), now))
-        assertNull(RadarNow.word(RadarLook.Seen(europe(5.0, 14)), now))
-        assertNull(RadarNow.absence(RadarLook.Seen(europe(0.0, 28)), now))
-        assertEquals(RadarAbsence.UNAVAILABLE, RadarNow.absence(RadarLook.Seen(europe(0.0, 31)), now))
+        val added = RadarNow.apply(dry, europe(5.0), now).current
+        assertTrue(WmoCode.isPrecipitation(added.condition.wmoCode))
+        assertEquals(RadarReading(now.minus(Duration.ofMinutes(14)), RadarReading.Effect.RAIN, RadarMosaic.EUROPE), added.radar)
+        // Its strength is the place's own square's.
+        assertEquals(WmoCode.RAIN_MODERATE.code, added.condition.wmoCode)
+        // The model's rain stands, and nobody says that the radar agrees with it.
+        assertSame(wet, RadarNow.apply(wet, europe(0.0), now))
+        assertEquals(RadarReading.Effect.AGREES, RadarNow.apply(wet, europe(5.0), now).current.radar?.effect)
+        assertEquals(wet.current.condition, RadarNow.apply(wet, europe(5.0), now).current.condition)
+        // Under the bar it decides nothing, whatever the models have.
+        assertFalse(WmoCode.isPrecipitation(RadarNow.apply(dry, europe(0.4), now).current.condition.wmoCode))
+        // Half an hour old it still speaks, and not a minute more.
+        assertTrue(WmoCode.isPrecipitation(RadarNow.apply(dry, europe(5.0, 30), now).current.condition.wmoCode))
+        assertSame(dry, RadarNow.apply(dry, europe(5.0, 31), now))
+    }
+
+    @Test
+    fun `out of Italy the hour under way becomes wet with the now, and never dry`() {
+        val hour = now.truncatedTo(java.time.temporal.ChronoUnit.HOURS)
+        fun row(code: Int) = HourlyForecast(LocalDateTime.ofInstant(hour, ZoneOffset.UTC), hour, 9.0, WeatherCondition(code), 10, cloudCoverPct = 90)
+        fun sight(rate: Double) = RadarSight(now.minus(Duration.ofMinutes(14)), rate, rate, RadarMosaic.EUROPE)
+        val dry = report(WmoCode.OVERCAST).copy(hourly = listOf(row(WmoCode.OVERCAST.code)))
+        val said = RadarNow.apply(dry, sight(5.0), now).hourly.single()
+        assertTrue(said.saidByNow && WmoCode.isPrecipitation(said.condition.wmoCode))
+        assertEquals(10, said.precipChancePct)
+        val wet = report(WmoCode.OVERCAST).copy(hourly = listOf(row(WmoCode.RAIN_SLIGHT.code)))
+        assertEquals(WmoCode.RAIN_SLIGHT.code, RadarNow.apply(wet, sight(0.0), now).hourly.single().condition.wmoCode)
+    }
+
+    /** A card is painted again for a rain that comes and for one that goes, and not for a radar that sees none. */
+    @Test
+    fun `the word for a card out of Italy is a rain or nothing`() {
+        fun look(rate: Double, minutesAgo: Long = 14) =
+            RadarLook.Seen(RadarSight(now.minus(Duration.ofMinutes(minutesAgo)), rate, rate, RadarMosaic.EUROPE))
+        assertTrue(WmoCode.isPrecipitation(RadarNow.word(look(5.0), now)!!))
+        assertNull(RadarNow.word(look(0.0), now))
+        assertNull(RadarNow.word(look(0.4), now))
+        assertNull(RadarNow.word(look(5.0, 31), now))
+        assertNull(RadarNow.absence(look(0.0, 28), now))
+        assertEquals(RadarAbsence.UNAVAILABLE, RadarNow.absence(look(0.0, 31), now))
         assertEquals(RadarAbsence.BLIND, RadarNow.absence(RadarLook.Blind(now.minus(Duration.ofMinutes(28)), RadarMosaic.EUROPE), now))
     }
 

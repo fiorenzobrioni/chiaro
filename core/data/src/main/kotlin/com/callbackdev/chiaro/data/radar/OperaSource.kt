@@ -84,8 +84,9 @@ internal class OperaSource(private val client: OkHttpClient, private val stores:
         } ?: return RadarFound.None
         val image = OperaImage.of(head) ?: return null
         val turn = OperaImage.turnAt(lat, lon)
-        // As far as the corners of what is shown with the north up.
-        val half = ceil(turn.cornerOf(reach.toDouble()) / OperaImage.SQUARE_KM).toInt() + 1
+        // As far as the corners of what is shown with the north up, and two squares more: what is by the place is told from an echo by its neighbours and
+        // theirs, and a card, which asks for the place alone, has to read it as the page does.
+        val half = ceil(turn.cornerOf(reach.toDouble()) / OperaImage.SQUARE_KM).toInt() + 2
         val side = 2 * half + 1
         val rows = maxOf(0, row - half)..minOf(OperaImage.HEIGHT - 1, row + half)
         val columns = maxOf(0, column - half)..minOf(OperaImage.WIDTH - 1, column + half)

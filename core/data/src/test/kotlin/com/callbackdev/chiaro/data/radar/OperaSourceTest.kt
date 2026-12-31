@@ -118,6 +118,22 @@ class OperaSourceTest {
         assertTrue(area.placeEast - (area.west + middle * 2) in 0.0..2.0 && area.north - middle * 2 - area.placeNorth in 0.0..2.0)
     }
 
+    /** The card asks for the place alone and the page for what is around it: two answers to one question would be a defect. */
+    @Test
+    fun `the card and the page read the same of the place`() {
+        val places = (0 until 40).map { city(64.2 + it % 8 * 0.28, -21.0 + it / 8 * 1.6) }
+        var wetOnes = 0
+        places.forEach { place ->
+            val card = runBlocking { RadarSource(client, operaStores = listOf("https://first.test", "https://second.test")).at(place, now) }
+            val page = runBlocking { RadarSource(client, operaStores = listOf("https://first.test", "https://second.test")).at(place, now, withArea = true) }
+            assertEquals((page as? RadarLook.Seen)?.sight, (card as? RadarLook.Seen)?.sight)
+            page as? RadarLook.Seen ?: return@forEach
+            assertEquals(page.area!!.rainsHere(), page.sight.nearMmPerHour >= 0.5)
+            if (page.area!!.rainsHere()) wetOnes++
+        }
+        assertTrue("$wetOnes", wetOnes > 0)
+    }
+
     @Test
     fun `two requests a look, and none until another image can be there`() {
         look(wet)

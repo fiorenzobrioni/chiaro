@@ -998,8 +998,7 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire: con l'ultima ora in movimento, le 18 richieste a tocco sono la cosa da chiedere.
 - [ ] **Il radar di riserva e l'ora a cinque minuti, sul telefono** («Il radar di riserva: i file del sito», 29 dic 2026): la mappa e i widget con il servizio fermo, la scritta in fondo alla pagina, il giro di tredici immagini. E quando il
   servizio riparte: che la scritta torni «servizio dati», e quanto pesa e quanto ci mette l'ora con le 36 richieste, che oggi è una stima (il doppio delle 18 misurate il 27 dic).
-- [ ] **Il radar fuori dall'Italia, sul telefono e dal vivo** (31 dic 2026, «Il radar fuori d'Italia: la pagina, R-E4»): un luogo d'Europa con la pioggia e uno senza, la scheda, la riga, la pagina a 25 e 75 km, l'ultima ora; da rete mobile, quanto ci mette e quanto scarica; Atene («Non copre questo luogo»), San Marino. **Restano** R-E5 (l'hero e i widget, dopo
-  la misura di gennaio 2027) e R-E6 (l'estate). Prima era: «da decidere» (29 dic 2026; misurato il 31, «Il radar fuori d'Italia: l'esito»). OPERA si può usare (senza chiave, CC BY 4.0, una riserva), e a dicembre la regola «aggiunge una pioggia, non la toglie» **passa**. Restano al committente: se farlo, con quale fondo della mappa, e il filtro degli echi
+- [ ] **Il radar fuori dall'Italia, sul telefono e dal vivo** (31 dic 2026, «Il radar fuori d'Italia: la pagina, R-E4»): un luogo d'Europa con la pioggia e uno senza, la scheda, la riga, la pagina a 25 e 75 km, l'ultima ora; da rete mobile, quanto ci mette e quanto scarica; Atene («Non copre questo luogo»), San Marino. la cima e un widget che dicono la pioggia vista solo dal radar. **Restano** la misura di gennaio 2027, come controllo di R-E5, e R-E6 (l'estate). Prima era: «da decidere» (29 dic 2026; misurato il 31, «Il radar fuori d'Italia: l'esito»). OPERA si può usare (senza chiave, CC BY 4.0, una riserva), e a dicembre la regola «aggiunge una pioggia, non la toglie» **passa**. Restano al committente: se farlo, con quale fondo della mappa, e il filtro degli echi
   fissi (Budapest), che vuole giorni nuovi. L'estate non si sa. In Italia resta il radar della Protezione Civile: a Roma, Napoli, Firenze, Palermo e Cagliari OPERA non vede.
 - [ ] **La riga del radar e il foglio intero, sul telefono** («La review della PR 251», 28 dic 2026): **provate dal committente lo stesso giorno** la riga e la pagina con un cielo asciutto, a Milano, e la scheda con la pioggia, a Giarre. Restano: «Riprova» senza rete, il ritorno
   all'app dopo un minuto con il foglio aperto, una pioggia entro 5 km sulla scheda. **E dopo un temporale vero**, d'estate: se a dieci minuti le celle saltano, passare a cinque (36 richieste, fino a 1,6 MB).
@@ -2071,7 +2070,7 @@ immagini. Nel GeoTIFF «sotto il rumore» è NaN e «non coperto» −9999000: l
   quindici minuti, età massima 30 solo per OPERA. `RadarArea` impara quanto è grande un quadrato e di quanto il suo nord è girato (13° a Lisbona, 28° a Reykjavik). San Marino e il Vaticano al radar italiano: OPERA lì non vede, e oggi non hanno nessun radar. La sonda mensile controlla i due indirizzi e la forma del file.
 - [x] **R-E4, la pagina.** **Fatto il 31 dic 2026** (la sezione in fondo). Dove copre lo dice l'immagine e non il paese (Grecia, Albania, Turchia, Cipro e Canarie: «non coperto»). Il quadrato solo non si disegna e un tetto ai valori, scelto dalle fonti. Le parole: «il radar vede pioggia», mai «non piove», perché il suo silenzio non è asciutto. I crediti nelle impostazioni, in fondo alla pagina e in fondo a Oggi sono già pronti (R-E3): restano guida, privacy e README, in italiano e
   in inglese. **Trovato dal vivo**: dentro una pioggia piena OPERA lascia buchi di un quadrato solo (Berlino, 31 dic), il contrario dell'eco isolata: si decide se disegnarli. Con cinque immagini il giro va più lento.
-- [ ] **R-E5, l'hero e i widget.** «Aggiunge e non toglie» («Il radar fuori d'Italia: l'esito»), col quadrato solo scartato. **Prima** la misura su gennaio 2027, giorni mai guardati: il criterio è lo stesso, e il «cade davvero» dove la regola cambia deve avere l'intervallo sopra la metà. KNMI cambia a metà gennaio: conta solo per la variante coi voti, che non si
+- [x] **R-E5, l'hero e i widget.** **Fatto il 31 dic 2026, senza una seconda misura** (la sezione in fondo). «Aggiunge e non toglie» («Il radar fuori d'Italia: l'esito»), col quadrato solo scartato. **Prima** la misura su gennaio 2027, giorni mai guardati: il criterio è lo stesso, e il «cade davvero» dove la regola cambia deve avere l'intervallo sopra la metà. KNMI cambia a metà gennaio: conta solo per la variante coi voti, che non si
   fa. Se non passa, resta la mappa. **Gennaio non è indispensabile** (domanda del committente, 31 dic 2026): la regola il suo criterio l'ha passato a dicembre; a volere dati mai guardati è il filtro dei quadrati soli, scelto dopo aver visto Budapest. Vanno bene anche **altri 40 aeroporti negli stessi giorni**, che nessuno ha guardato: stessi giorni vuol dire stesso tempo, e lo si dirà nell'esito. Aspetta il via.
 - [ ] **R-E6, l'estate.** La stessa misura a luglio 2027.
 
@@ -2136,3 +2135,21 @@ asset solo il tempo di disegnare. Il giudizio sull'aspetto è del committente.
 **Che cosa manca ancora fuori d'Italia**: la cima di Oggi, l'ora in corso e i widget non sentono il radar. Dove il radar vede una pioggia che il modello non ha (due momenti su cento, a dicembre), lo dicono la scheda, la riga e la pagina, e la cima no.
 
 **Verificato**: sei test nuovi; la suite intera, 2 917 test, il lint, la versione minimizzata (20,0 MB); le pagine disegnate dal vivo per Lubiana, Berlino, Ginevra, Amsterdam e Atene. **Non provato su un telefono**: la casella è in «Aperto».
+
+## Il radar fuori d'Italia: la cima e i widget, R-E5 (committente, 31 dic 2026)
+
+**La richiesta**: «Vorrei farlo come è ora per italia. Senza misura per ora. Tu cosa ne dici?». **Il parere**, accettato («Procedi così»): sì senza un'altra misura, e come in Italia **tranne che in un verso**. Fuori d'Italia il radar **aggiunge** una pioggia e non la toglie: la regola italiana copiata, a dicembre, faceva peggio di oggi (CSI 0,435 contro
+0,467), perché dove il modello ha pioggia e OPERA no, piove davvero il 54% delle volte.
+
+**Che cosa cambia nel piano**: la misura con cui doveva cominciare questo step non si è fatta. La regola aveva già passato il suo criterio («Il radar fuori d'Italia: l'esito»); a non essere misurato è il filtro, e si tiene per un'altra ragione, qui sotto.
+
+- **La cima** dice «Piove: lo vede il radar» sopra una previsione asciutta, con la forza del quadrato del luogo; l'ora in corso la segue. Una pioggia della previsione che il radar non vede resta. Fra 0,1 e 0,5 mm/h non decide niente.
+- **I widget** leggono lo stesso sguardo di Oggi, e il lavoro in sottofondo chiede l'immagine anche per i loro luoghi fuori d'Italia: da 45 a 230 KB a giro, contro i 15 italiani. È il prezzo del riquadro intero, che è compresso tutto insieme.
+- **Un quadrato solo non è una pioggia**: la mappa non lo disegna, e una cima che dice «lo vede il radar» sopra una mappa vuota sarebbe la pagina che si contraddice.
+- **«Il radar vede pioggia qui»**, nato e tolto lo stesso giorno: serviva sotto una cima asciutta, che ora non c'è più.
+- **Le notifiche** non lo leggono, come in Italia.
+- **Il rischio, detto anche nella guida**: quando è solo il radar a vederla può sbagliare; a dicembre, senza il filtro, quasi una volta su due, su due momenti in cento.
+
+**Da rifare a gennaio 2027** su giorni mai guardati: con il filtro, il «cade davvero» dove la regola cambia deve stare sopra la metà con tutto l'intervallo. Se no, si torna a R-E4: è un ramo di `RadarNow.apply`.
+
+**Verificato**: i test nuovi (la pioggia aggiunta e mai tolta, l'ora in corso, la parola dei widget, la scheda e il widget che leggono la stessa cosa in quaranta punti dell'Islanda); la suite intera, 2 921 test, il lint, la versione minimizzata (20,0 MB). **Non provato su un telefono.**

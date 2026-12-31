@@ -45,7 +45,7 @@ sealed interface RadarLook {
 enum class RadarAbsence { UNAVAILABLE, BLIND, PAUSED }
 
 /** What the radar did to the hero, and of when: carried by the conditions it touched. */
-data class RadarReading(val at: Instant, val effect: Effect) {
+data class RadarReading(val at: Instant, val effect: Effect, val mosaic: RadarMosaic = RadarMosaic.ITALY) {
     enum class Effect {
         /** Radar and model agree on whether something falls. */
         AGREES,
@@ -79,8 +79,10 @@ data class RadarReading(val at: Instant, val effect: Effect) {
  * **The hour under way follows the now** ([withHour]), both ways: the ribbon, today's row and its first hour said dry under a top that
  * said rain. Against what fell in the hour it is right 85% of the times with the radar, where the forecast's own row was 66%.
  *
- * **Italy's radar only** (31 dic 2026): of [RadarMosaic.EUROPE] this rule would take away rains that fall, one time in two (`docs/STATES.md` §11, «The
- * European radar outside Italy»), so its image has no word here until it has a rule of its own.
+ * **Out of Italy the radar adds a rain and never takes one away** (31 dic 2026, the committente; `docs/STATES.md` §11, «The European radar outside
+ * Italy»). [RadarMosaic.EUROPE] hears one rain in two, one in three in winter: where the model has a rain and it has none, something falls 54% of the times,
+ * so its silence is not an answer. A rain it sees is ([WET_MM_PER_HOUR], on more than a lone square), and nothing else of the rule above is its: not
+ * the faintest, with the models' votes, nor the votes with no radar.
  *
  * Only the hero's now: not an hour, not the day, not a notification. And a danger the model has now, a
  * storm or a freezing rain, is not taken away: the bar was measured on whether something falls, and
@@ -127,7 +129,10 @@ object RadarNow {
      * 27 dic 2026 the word was whether it rains alone, and a rain that grew heavy stayed light on a card.
      */
     fun word(look: RadarLook?, now: Instant): Int? = (look as? RadarLook.Seen)
-        ?.takeUnless { it.sight.mosaic != RadarMosaic.ITALY || isOld(it.sight.at, it.sight.mosaic, now) }?.let { stateOf(rateOf(it.sight), MILD_C, cloudCoverPct = 100, cloudLayers = null) }
+        ?.takeUnless { isOld(it.sight.at, it.sight.mosaic, now) }
+        // Out of Italy a radar that sees no rain has said nothing.
+        ?.takeIf { it.sight.mosaic == RadarMosaic.ITALY || it.sight.nearMmPerHour >= WET_MM_PER_HOUR }
+        ?.let { stateOf(rateOf(it.sight), MILD_C, cloudCoverPct = 100, cloudLayers = null) }
 
     /** How hard it rains by [sight], 0 where it does not: read on the place itself, never on the heaviest of what is
      * near it; at the least what the bar it passed says. A faint one is a rain only if the models have said so. */
@@ -176,8 +181,23 @@ object RadarNow {
     /** [report], already prepared for [now] ([WeatherNow]), with the radar's word on its conditions, or the models' where it has none. */
     fun apply(report: WeatherReport, sight: RadarSight?, now: Instant): WeatherReport = when {
         sight == null || isOld(sight.at, sight.mosaic, now) -> byModels(report, now)
-        sight.mosaic != RadarMosaic.ITALY -> report
+        sight.mosaic == RadarMosaic.EUROPE -> withRainOf(report, sight, now)
         else -> withHour(byRadar(report, sight, now), now)
+    }
+
+    /**
+     * A rain the radar of the rest of Europe has and the model does not, on the now and on its hour. Where both have it or neither, the reading says whose
+     * image was looked at; where the model alone has it there is none, because the two do not agree and the model's word stands.
+     */
+    private fun withRainOf(report: WeatherReport, sight: RadarSight, now: Instant): WeatherReport {
+        val current = report.current
+        val seen = sight.nearMmPerHour >= WET_MM_PER_HOUR
+        val modelWet = WmoCode.isPrecipitation(current.condition.wmoCode)
+        if (seen && !modelWet) {
+            val reading = RadarReading(sight.at, RadarReading.Effect.RAIN, sight.mosaic)
+            return withHour(report.copy(current = current.raining(rateOf(sight)).copy(radar = reading)), now)
+        }
+        return if (seen == modelWet) report.copy(current = current.copy(radar = RadarReading(sight.at, RadarReading.Effect.AGREES, sight.mosaic))) else report
     }
 
     private fun byRadar(report: WeatherReport, sight: RadarSight, now: Instant): WeatherReport {

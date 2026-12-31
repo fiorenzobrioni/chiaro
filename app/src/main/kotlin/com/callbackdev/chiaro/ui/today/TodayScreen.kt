@@ -829,7 +829,7 @@ internal fun ContentState(
             }
         }
         val radarCard: @Composable () -> Unit = {
-            radarView?.let { RadarCard(it, content.report.current.condition.wmoCode, RadarSnow.isCold(content.report.current.tempC), onOpen = { radarOpen = true }) }
+            radarView?.let { RadarCard(it, content.report.current.condition.wmoCode, onOpen = { radarOpen = true }) }
         }
         val hoursTitleTop = if (nowcast != null || radarView != null) SectionGap else firstTitleTop
         // The system's navigation bar under the last line, only where the page reaches the
@@ -1084,9 +1084,9 @@ internal fun DataFooter(content: TodayUiState.Content, timeFmt: DateTimeFormatte
     // The radar's line, where there is one (27 dic 2026): whose it is and of when, in the register of the line
     // over it. That it is missing, and why, is the radar's own row's, right over this foot (28 dic 2026). Its license is with the
     // others, in Settings (the committente).
-    // Out of Italy (31 dic 2026) the radar has no word on the top yet, and its line is there with its image.
-    val radar = content.report.current.radar?.let { R.string.today_radar_source to it.at }
-        ?: content.radarView?.area?.takeIf { it.mosaic == RadarMosaic.EUROPE }?.let { R.string.today_radar_source_europe to it.at }
+    // Out of Italy (31 dic 2026) the image may be over the hours with no word on the top: a rain of the forecast's that the radar does not see on the place.
+    val radar = (content.report.current.radar?.let { it.mosaic to it.at } ?: content.radarView?.area?.let { it.mosaic to it.at })
+        ?.let { (mosaic, at) -> (if (mosaic == RadarMosaic.EUROPE) R.string.today_radar_source_europe else R.string.today_radar_source) to at }
     val radarLine = radar?.let { (words, at) -> stringResource(words, LocalDateTime.ofInstant(at, content.zone).format(timeFmt)) }
     val locale = currentLocale()
     val updated = stringResource(

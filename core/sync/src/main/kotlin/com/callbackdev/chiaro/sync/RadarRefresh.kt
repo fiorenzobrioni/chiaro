@@ -2,6 +2,7 @@ package com.callbackdev.chiaro.sync
 
 import android.content.Context
 import com.callbackdev.chiaro.data.ServiceLocator
+import com.callbackdev.chiaro.data.radar.RadarSource
 import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.model.City
@@ -37,10 +38,13 @@ object RadarRefresh {
         return look
     }
 
-    /** The job's: every place a card is on, read with the forecast, when there is a card at all. */
+    /**
+     * The job's: every place a card is on and an image reaches, read with the forecast, when there is a card at all. Out of Italy too since 31 dic 2026: a page
+     * and a card that disagree are a defect wherever they are.
+     */
     internal suspend fun forCards(context: Context, active: City?, now: Instant = Instant.now()) {
         val widgets = SyncDependencies.widgets?.takeIf { it.hasWidgets() } ?: return
-        val places = (listOfNotNull(active) + widgets.pinnedCities()).filter(RadarNow::covers).distinctBy { it.cacheKey }
+        val places = (listOfNotNull(active) + widgets.pinnedCities()).filter { RadarSource.mosaicOf(it) != null }.distinctBy { it.cacheKey }
         val source = ServiceLocator.radarSource(context)
         val changed = places.map { city ->
             val before = RadarNow.word(source.last(city), now)
