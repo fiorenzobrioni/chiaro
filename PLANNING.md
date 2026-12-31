@@ -1964,3 +1964,16 @@ riepilogo del mattino dice lo stato di adesso del modello, senza radar né voti.
 Al sud e nelle isole «più di metà» non guadagna (0,287 → 0,295) e «due di tre» sì (0,322). KNMI è un voto su sei: il suo cambio si rilegge, non si aspetta. **Aperto**: i giorni dopo il primo, i millimetri di un'ora che casa dà asciutta, gli avvisi.
 
 **L'altro ramo**, `claude/zealous-goodall-uw75ye` (f4df545), riletto e rifatto: i suoi numeri di dicembre si ripetono. Non si tiene, ma ha tre cose da prendere: la temperatura media con ICON-2I a sud di ICON-D2 (1,18 → 1,07 °C oggi al centro-sud, 0,97 → 0,82 nelle isole), le corse intere dal bucket pubblico senza chiamate, l'ora che un modello solo dà come «possibile».
+
+## Ogni ora coi voti, in Italia: il piano (committente, 31 dic 2026)
+
+**La richiesta**: «Fai D», in una PR sua, sopra quella della cima. **La regola viene dalle fonti** (più modelli buoni insieme battono il migliore; IFS dà troppa pioggia debole, quindi non basta uno) e dalla decisione su C: **un'ora è di pioggia se la dà più di metà dei modelli che rispondono, almeno tre**. La stessa per l'adesso senza radar e per le ore.
+
+**Come entra**
+- **Casa asciutta, più di metà bagnati**: l'ora piove, a qualunque probabilità. I millimetri sono **di un modello**, il valore di mezzo fra quelli che piovono (il più basso dei due): mai una media. La fase è quella della temperatura, perché la neve ai testimoni non si chiede. Entrano nella somma del giorno.
+- **Casa bagnata, non più di metà**: «Pioggia possibile», «Neve possibile» o «Rovesci possibili», stati che ci sono già. I suoi millimetri restano nella somma. **Un pericolo non si toglie mai**: pioggia forte, neve forte, temporale, gelicidio.
+- Un rovescio debole sotto il 60% resta «possibile» anche a maggioranza: quella regola è dell'estate, e l'estate coi modelli di oggi non c'è.
+- Fuori d'Italia, e con meno di tre voti, non cambia niente. Nessuna chiamata in più.
+
+**La misura di controllo, prima dei numeri.** Il primo giorno è già misurato («L'ora in corso segue la cima, e senza radar ci vuole più di metà»): giusti 63% → 71%, viste 53% → 57%, ore false −25%. Mancano il secondo e il terzo: le corse di uno e due giorni prima (`previous-runs-api`), 24 aeroporti italiani, 1–29 dic 2026, ~120 chiamate sul runner.
+La probabilità dei giorni prima non è archiviata: per tutte e due le regole è quella dell'ultima corsa. **La regola vale fino all'ultimo giorno in cui non fa danni**: l'intervallo del CSI non tutto sotto zero, i giusti al più 5 punti meno, e nessuna delle tre zone (pianura, resto del nord e centro, sud e isole) tutta sotto −0,02.
