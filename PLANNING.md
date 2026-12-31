@@ -2044,3 +2044,31 @@ sul telefono, perché esce dopo 12-13 minuti e ne viene una ogni 15. Il modello 
 
 **Quel che si è imparato sul servizio.** I file si aprono per nome, a pezzi: 4,7 KB di testata e di solito un riquadro da 70 a 230 KB. L'API con interfaccia conta gli anonimi (200 richieste), i file no. L'11 novembre il fornitore è caduto e dall'8 dicembre gli indirizzi sono nuovi; il 30 dicembre alla riserva mancavano sei ore, alla fonte due
 immagini. Nel GeoTIFF «sotto il rumore» è NaN e «non coperto» −9999000: letti come fa `RadarImage` sarebbero la stessa cosa, e un cielo asciutto diventerebbe «non coperto». Un'immagine ha fino a 28 minuti: `RadarNow.MAX_AGE`, 25, andrebbe portato a 30.
+
+## Il radar fuori d'Italia: il piano (committente, 31 dic 2026)
+
+**Le domande del committente**: le fasce di pioggia ci sono, i confini sono grossolani, l'animazione regge, lo sfondo può essere come quello italiano, quanto pesa. Guardato disegnando immagini OPERA vere col metodo di `RadarRain` e i suoi colori, prima di scrivere il piano. **Niente è cominciato**: aspetta il via.
+
+- **Le fasce** sono le cinque di `RadarBand`: OPERA è in mm/h.
+- **I confini**: la stessa pioggia di Linate (28 ago 2026) a 1 e a 2 km si distingue appena, anche a 25 km. Più dei quadrati si vede il rumore di OPERA: puntini e buchi isolati.
+- **Il movimento**: fra due immagini la pioggia si sposta di 8 km a dicembre e 12 ad agosto (mediana di 67 casi), 18-19 nei casi veloci. A 75 km si segue; a 25 km salta.
+- **I valori falsi**: ognuna delle 79 immagini guardate ha quadrati oltre 30 mm/h, fino a 1 089. Sono echi, e una fascia «molto forte» su un'eco è la pagina che mente.
+- **Lo sfondo, stimato** dai file italiani (2,2 byte al km² per il rilievo a 250 m): Europa intera circa 12 MB a 250 m, **circa 6-7 a 500 m**. L'APK della 2.1.0 è di 8,5.
+
+**Le scelte proposte**
+1. **In Italia non cambia niente**: Protezione Civile, 1 km, cinque minuti.
+2. **Prima la mappa, poi l'hero.** La mappa non dipende dal filtro degli echi; l'hero e i widget sì.
+3. **Lo sfondo dentro l'app, a 500 m**, con acque, confini e nomi a linee, nitidi come oggi. Scaricarlo terrebbe l'app leggera, ma vuole un posto da cui servirlo e una mappa che la prima volta può non esserci. **Lo decide il committente**, dopo averlo visto.
+4. **L'ultima ora** fuori d'Italia si apre a 75 km, con cinque immagini; lo zoom a 25 resta per l'immagine ferma.
+
+**Gli step, uno per chat**
+- [ ] **R-E1, lo sfondo di prova.** `gen_radar_map.py` nel piano di OPERA (Lambert equivalente, 55 N 10 E) su due zone, Parigi e le Alpi austriache, a 250 e a 500 m, disegnate dall'app nei due temi. Esce il peso vero dell'Europa. **Qui il committente guarda e sceglie**, e se il peso o l'aspetto non convincono ci si ferma senza aver toccato l'app.
+- [ ] **R-E2, il lettore.** Un `OperaImage` accanto a `RadarImage`: GeoTIFF a riquadri di 512, deflate, due bande, letto per pezzi (testata 4,7 KB, poi uno o più riquadri). NaN è asciutto, −9999000 non coperto. Il nome del file si calcola dall'ora; 404 è «non ancora», e si prova il quarto prima. La riserva di ECMWF dopo la fonte. Una domanda ogni
+  quindici minuti, età massima 30 solo per OPERA. `RadarArea` impara quanto è grande un quadrato e di quanto il suo nord è girato (13° a Lisbona, 28° a Reykjavik). La sonda mensile controlla i due indirizzi e la forma del file.
+- [ ] **R-E3, la pagina.** Dove copre lo dice l'immagine e non il paese (Grecia, Albania, Turchia, Cipro e Canarie: «non coperto»). Il quadrato solo non si disegna e un tetto ai valori, scelto dalle fonti. Le parole: «il radar vede pioggia», mai «non piove», perché il suo silenzio non è asciutto. Crediti, licenza, guida, privacy, README, in italiano e
+  in inglese; il collegamento alla mappa della Protezione Civile solo in Italia.
+- [ ] **R-E4, l'hero e i widget.** «Aggiunge e non toglie» («Il radar fuori d'Italia: l'esito»), col quadrato solo scartato. **Prima** la misura su gennaio 2027, giorni mai guardati: il criterio è lo stesso, e il «cade davvero» dove la regola cambia deve avere l'intervallo sopra la metà. KNMI cambia a metà gennaio: conta solo per la variante coi voti, che non si
+  fa. Se non passa, resta la mappa.
+- [ ] **R-E5, l'estate.** La stessa misura a luglio 2027.
+
+**Che cosa può andare storto**: OPERA che cade (l'11 novembre, il 21 dicembre), e allora la riga dice «non risponde», come oggi in Italia; i dati per chi ha un widget, fino a 230 KB a sguardo contro 15: in R-E4 si legge solo il pezzo di riquadro che serve, e si misura.
