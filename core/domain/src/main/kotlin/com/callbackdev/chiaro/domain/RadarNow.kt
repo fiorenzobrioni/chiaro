@@ -70,10 +70,10 @@ data class RadarReading(val at: Instant, val effect: Effect) {
  * **Between [FAINT_MM_PER_HOUR] and [WET_MM_PER_HOUR] the models decide** (31 dic 2026): it rains when at least half of them, the hour's
  * own and the witnesses, have a tenth of a millimetre in the hour. A radar this faint is a drizzle one time in five and an echo the
  * others, and what tells them apart is how many models have rain there: 84% of the times with five of five in the Po valley's cold
- * months, 15% with none. On the models in use since May 2026: 77% of the rains seen against 70%, right 64% against 66%.
+ * months, 15% with none. In December 2026, on the models in use: 74% of the rains seen against 64%, right 76% against 77%.
  *
  * **Where the radar should speak and does not the same half decides alone** ([byModels]): the image missing, old or blind. In Italy only,
- * where it passed: elsewhere it saw more rain and was right 62% of the times against 69%, so the witnesses' rain is not asked there.
+ * where it passed: elsewhere it saw more rain and was right 72% of the times against 78%, so the witnesses' rain is not asked there.
  *
  * Only the hero's now: not an hour, not the day, not a notification. And a danger the model has now, a
  * storm or a freezing rain, is not taken away: the bar was measured on whether something falls, and

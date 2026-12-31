@@ -47,7 +47,8 @@ trova più.
     una grandezza che non passa non si ritaglia sugli stessi dati: serve un periodo mai guardato.
   - **tre esiti** (31 dic 2026, «La pioggia dei testimoni: il piano della misura»): sì, no, **non si sa**, con l'incertezza accanto al numero. «Non si sa» lascia la regola che c'è e dice quale dato lo scioglierebbe; non è
     un permesso di riprovare sugli stessi dati finché non esce un sì.
-  - **sui modelli di oggi** (31 dic 2026, «Le misure e i modelli che cambiano»): si può scegliere su dati vecchi, si decide su dati dei modelli in uso, e una regola che legge un modello si rilegge quando quel modello cambia versione.
+  - **solo sui modelli in uso** (committente, 31 dic 2026, «Solo i modelli in uso»): **i dati di un modello che è cambiato non si usano**, né per scegliere né per decidere. Prima di ogni misura si guarda la tabella «Which version is in use» (STATES §12), si aggiorna dalle
+    fonti, e si parte dal cambio più recente fra i modelli che la regola legge. Vale per una versione nuova e per un archivio o una griglia nuovi. Se i giorni sono pochi si dice «non si sa» e si aspetta, o la regola entra dalle fonti con quel che c'è; non si allunga il periodo all'indietro.
 
 ## Stato
 
@@ -1891,3 +1892,22 @@ continenti, non sulla pianura; e «ICON-2I è il migliore per l'Italia» si legg
 - **Nell'app**: `RadarNow`, `Witnesses.rainAt` e `temperaturesAt`, `ModelMean.temperature`; il piede di Oggi dice «da più modelli».
 
 **Da provare sul telefono**: una pioviggine sotto un radar debole; il radar che tace con la pioggia (la frase «Probabile»); la settimana dal terzo giorno accanto a un'altra app.
+
+## Solo i modelli in uso (committente, 31 dic 2026)
+
+**La regola**: «se un modello è cambiato è inutile utilizzare i dati vecchi che si riferiscono al vecchio modello. [...] Il giudizio dovrà basarsi solo sui modelli attuali». Più stretta di quella scritta la mattina, che lasciava scegliere sui dati vecchi. È in «Come è fatto».
+
+**Il fatto che la porta**: il 30 nov 2026 ICON, ICON-EU e ICON-D2 sono passati alla griglia nativa, e gli indirizzi di sempre danno i dati nuovi (documentazione DWD di Open-Meteo). Quindi la prova «sui modelli di oggi», 13 mag – 29 dic, aveva dentro sei mesi e mezzo di ICON di prima: **il nome era sbagliato**. Riletta sui soli giorni dal 1° dicembre
+(`--current … 2026-12-01`; per la temperatura solo le corse partite da quel giorno):
+
+| | 13 mag – 29 dic | **dal 1° dic** | esito |
+|---|---|---|---|
+| **B**, col radar, con ICON-2I | +0,022 | **+0,058 (+0,015, +0,100)**, giusti −0,9 | confermata |
+| **D**, senza radar, Italia, con ICON-2I | +0,063 | **+0,071 (+0,046, +0,097)**, giusti −4,8 | confermata |
+| **D**, resto d'Europa, i quattro | giusti −7,0 | +0,046, giusti **−6,3** | resta fuori |
+| **E**, minima | −0,115 °C | **−0,097 (−0,138, −0,053)** | confermata |
+| **E**, massima | −0,028 °C | **+0,002 (−0,038, +0,037)** | **non si sa** |
+
+- **La massima**: la conferma cade. In pianura migliora (−0,15), altrove peggiora di poco (+0,06). Nel complesso non fa danni e non guadagna: la ricetta unica resta per la minima e per la pianura, sono differenze piccole, e il giudizio sulla massima si riapre con un inverno di dati nuovi, non con quelli di prima.
+- **Il limite**: 29 giorni, tutti di dicembre. I mesi caldi coi modelli di adesso non esistono ancora: le cifre d'estate in STATES sono dell'ICON di prima.
+- **Le regole di prima** (nebbia, cielo, rovesci…) sono misurate su modelli in parte cambiati. Non si riaprono per questo: si riaprono per un errore che si ripete, e allora coi dati nuovi soltanto.

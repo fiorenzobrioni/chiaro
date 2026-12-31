@@ -114,6 +114,7 @@ si puo' rifare per gli altri modelli; un aeroporto non e' un centro citta'.
     python tools/analyze_against_metar.py --frost-ladder tools/measurements/metar-2025-*.json.gz   # il gelo della sera e quel che copre
     python tools/analyze_against_metar.py --early-fog tools/measurements/metar-*.json.gz    # la nebbia del primo mattino nella frase del giorno
     python tools/analyze_against_metar.py --hazard-hours tools/measurements/metar-*.json.gz # un'ora sola di pericolo e il giorno
+    python tools/analyze_against_metar.py --current tools/measurements/current-radar.json.gz tools/measurements/current-models.json.gz 2026-12-01   # i voti e la temperatura, solo dai modelli in uso
 """
 
 import bisect
@@ -4712,9 +4713,11 @@ def copies_of(best, others):
     return out
 
 
-def current_report(radar_path, models_path):
+def current_report(radar_path, models_path, since=None):
     """The rules on the models in use (PLANNING, «Le misure e i modelli che cambiano»): B with the radar, D without, on 13 May - 29 Dec
-    2026; E, the temperature, on the autumn."""
+    2026; E, the temperature, on the autumn. [since] (YYYY-MM-DD) leaves out what a model no longer in use said: a report before that
+    day, and a day ahead whose run is older."""
+    since = since and dt.date.fromisoformat(since)
     with gzip.open(radar_path, "rt", encoding="utf-8") as f:
         images = json.load(f)["images"]
     with gzip.open(models_path, "rt", encoding="utf-8") as f:
@@ -4737,6 +4740,8 @@ def current_report(radar_path, models_path):
             at = parse_time(valid)
             now = now_of(at, first, st["quarter_mm"], best["precipitation"], best["precipitation_probability"], computed)
             if now is None:
+                continue
+            if since and at.date() < since:
                 continue
             own, i = now
             falls = fell(wx)
@@ -4776,6 +4781,8 @@ def current_report(radar_path, models_path):
                         return None
                     return blend_choice(own_t[i], [r[i] for r in rest if abs(r[i] - own_t[i]) > 0.001], day, local[i], name)
                 extreme_errors(times, zone, temps, series, day, out, blend_group(icao))
+    if since:
+        out = {key: [c for c in cells if c[0] - dt.timedelta(days=c[1]) >= since] for key, cells in out.items()}
     print("Testimoni che sono best_match, tolti:", copies or "nessuno")
     for title, rows, rules in (("B, col radar", seen_radar, CURRENT_RADAR_RULES), ("D, senza radar", seen_now, CURRENT_NOW_RULES)):
         parts = [("tutti", rows)] + ([("Italia", [r for r in rows if r[3] != "resto d'Europa"])] if rules is CURRENT_NOW_RULES else [])
@@ -5091,7 +5098,7 @@ def main(paths):
         radar_drizzle_report(paths[1])
         return
     if paths and paths[0] == "--current":
-        current_report(paths[1], paths[2])
+        current_report(paths[1], paths[2], paths[3] if len(paths) > 3 else None)
         return
     if paths and paths[0] == "--now-votes":
         now_votes_report(paths[1], paths[2])

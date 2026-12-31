@@ -1835,6 +1835,9 @@ falls to 0.33 there.
 The criterion let what is right fall by five points at most: in Italy it falls by 3.0 with the four witnesses and 5.3 with ICON-2I, kept because its own criterion was the CSI and three tenths decide nothing; in the rest of Europe by 7, so there the rule
 is not used. **The cost, said**: with no radar the Po valley's «it rains» is wrong four times in ten, where it was two. `--current`, `--now-votes`, `--radar-votes`; `PLANNING.md`, «Le misure e i modelli che cambiano».
 
+**On the ICON of today alone** (1–29 Dec 2026, after its native grid; §12): with the radar 0.541 → 0.599, +0.058 (+0.015, +0.100), right 77% → 76%, seen 64% → 74%; with no radar in Italy 0.372 → 0.443, +0.071 (+0.046, +0.097), right 57% → 52%, seen 52% → 75%; in the rest of
+Europe right falls by 6.3 points and it stays out. The tables above hold months of the ICON before, and the warm ones are all of them.
+
 ### The temperature of the days ahead (31 Dec 2026)
 
 From the second day an hour's temperature is the place's own model's drawn towards the mean of itself, counted twice, of ECMWF's and of the Met Office's: not at all within 24 hours of the report, in a straight line to the whole of it at
@@ -1847,6 +1850,9 @@ From the second day an hour's temperature is the place's own model's drawn towar
 | High, Po valley / elsewhere | 1.72 / 1.37 | 1.59 / 1.38 | −0.13 (−0.19, −0.07) / +0.01 (−0.01, +0.04) |
 | Low, all | – | – | −0.12 °C (−0.14, −0.09) |
 | Low, Po valley / elsewhere | 1.42 / 1.87 | 1.39 / 1.73 | −0.03 (−0.08, +0.02) / −0.15 (−0.18, −0.11) |
+
+**On the ICON of today alone** (runs from 1 Dec 2026, after its native grid; §12): the low −0.10 °C (−0.14, −0.05), confirmed; **the high +0.00 (−0.04, +0.04), not known**: −0.15 in the Po valley, +0.06 elsewhere. It does no harm and is one
+recipe with the low; the high is judged again on a winter of new data.
 
 One recipe for both. **Where it does not hold**: the Po valley's summer low, 1.48 → 1.58 °C, a tenth the committente accepts for one rule. `--blend-choice`, `--current`.
 
@@ -1931,6 +1937,17 @@ screen, inside a mean measured against the satellite. Every other number on scre
   with the six pollutants nothing read, `current.is_day` and `precipitation_hours`).
 - **In Italy a fifth, for the rain alone** (31 Dec 2026, the committente): ItaliaMeteo and Arpae's ICON-2I, 2.2 km, two runs a day, three days. It votes with the others on whether it rains now (§5), their rain asked with the rest: 4.0 calls a
   request there, 2.8 elsewhere. It has no visibility: no vote on the fog, and its humidity is not in the fog's mean.
+- **Which version is in use** (31 Dec 2026, the committente). Open-Meteo's archive keeps what each version said then («not suitable for long time series due to model version changes over time»), so a measurement starts from the last change of the models it reads, and this table is brought up to date from the sources before each:
+
+  | Model | Last change | What | Next announced |
+  |---|---|---|---|
+  | ICON, ICON-EU, ICON-D2 (`best_match` in Italy) | **30 Nov 2026** | the native grid behind the same names, visibility gone (Open-Meteo's DWD page) | – |
+  | ECMWF IFS | 12 May 2026 | cycle 50r1: convection, a little more light rain | – |
+  | Met Office global | 21 Jan 2026 | OS47 | OS48, end of February or March 2027 |
+  | ICON-2I | 17 Jun 2026 | soil moisture drawn to ICON-EU's | – |
+  | KNMI and DMI HARMONIE | not found | to be looked for before the next measurement | – |
+
+  So today a rule that reads `best_match` in Italy is measured from 1 Dec 2026, and nothing warm is.
 - **What they may say on screen**: the cloud's mean (rule 6) and the temperature's (§11), nothing else. The vote ends in a state (rules 5, §5). A word about
   their agreement on a far day was measured in 14.10 (28 Oct 2026, PLANNING «14.10»): on
   11 910 airport-days three to seven days ahead, from the whole runs per lead day, the spread
