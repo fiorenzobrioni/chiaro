@@ -1865,3 +1865,8 @@ modello disse *allora*, con la versione di allora. I cambi grossi: **IFS 50r1 il
 continenti, non sulla pianura; e «ICON-2I è il migliore per l'Italia» si legge ma non ha un confronto pubblicato con ICON-D2. Anche la letteratura è fatta di misure su versioni passate.
 
 **La decisione**: «Adotta il metodo». Il testo è in «Come è fatto»: la fonte dà la regola, una misura sola guarda se fa danni, il decimo non decide. Le regole di prima restano come sono: non si rileggono per questo. Le due misure in corso si chiudono coi criteri già scritti.
+
+### ICON-2I resta testimone, e non modello di base (committente, 31 dic 2026)
+
+«Non cambiare allora. Lascia com'è ora.» La domanda era se farne la base in Italia. In teoria al centro-sud sì (2 km contro i circa 7 di ICON-EU, i radar italiani), al nord pari con ICON-D2, che ha lo stesso dettaglio e quattro volte le corse; dopo il terzo giorno finisce. La mattina di Cavenago la sua corsa del 30 dicembre alle
+12 UTC dava 0,0 mm dalle 6 locali, con la pioviggine a Linate e Orio: a vederla erano gli altri quattro. Con ICON-2I nel voto restano quattro su sei, e Oggi dice «Pioviggine». Sul 2024-25 non fa danni né aggiunge (CSI 0,542 con e senza): è dentro come voce in più, sulla sola pioggia.
