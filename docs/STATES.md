@@ -1876,7 +1876,7 @@ In Italy, 24 airports, 1–29 Dec 2026, 16 644 hours, 1 308 with something falli
 So the six are used for the next 24 hours and no further: a day ahead it gains nothing, and in the south and the islands it loses (0.289 → 0.246, −0.042 (−0.080, −0.007)). **Where it does not gain** in the first day either: the south and the islands (0.287 → 0.295), where KNMI and DMI do
 not reach some of the airports. **The day**: with the possible hours counted in it, 61% of the days with two hours of rain are said against 53%, right 91% against 90%; left out of it they gain nothing. The day's mean amount goes from 0.94 to 1.09 mm.
 
-**After them, two of three** between the hour's own, ICON-2I and IFS at 20% (rule 3c), the rule of another branch of the same day, measured there on the whole 00Z runs of December at 34 airports with the same answer:
+**After them, two of three** between the hour's own, ICON-2I and IFS at 20% (rule 3c):
 
 | Ahead | before: right / seen / CSI | two of three | difference (90%) | false hours |
 |---|---:|---:|---:|---:|

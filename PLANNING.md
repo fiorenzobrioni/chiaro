@@ -1960,11 +1960,9 @@ riepilogo del mattino dice lo stato di adesso del modello, senza radar né voti.
 | oggi | 699 | 403 | 63% / 53% | 0,409 |
 | almeno metà | 934 | 647 | 59% / 71% | 0,478 |
 | **più di metà** | 742 | **301** | 71% / 57% | 0,461 |
-| l'altro ramo: due di tre con il 20% | 777 | 411 | 65% / 59% | 0,452 |
+| due di tre (casa, ICON-2I, IFS) col 20% | 777 | 411 | 65% / 59% | 0,452 |
 
 Al sud e nelle isole «più di metà» non guadagna (0,287 → 0,295) e «due di tre» sì (0,322). KNMI è un voto su sei: il suo cambio si rilegge, non si aspetta. **Aperto**: i giorni dopo il primo, i millimetri di un'ora che casa dà asciutta, gli avvisi.
-
-**L'altro ramo**, `claude/zealous-goodall-uw75ye` (f4df545), riletto e rifatto: i suoi numeri di dicembre si ripetono. Non si tiene, ma ha tre cose da prendere: la temperatura media con ICON-2I a sud di ICON-D2 (1,18 → 1,07 °C oggi al centro-sud, 0,97 → 0,82 nelle isole), le corse intere dal bucket pubblico senza chiamate, l'ora che un modello solo dà come «possibile».
 
 ## Ogni ora coi voti, in Italia: il piano (committente, 31 dic 2026)
 
@@ -1984,16 +1982,16 @@ La probabilità dei giorni prima non è archiviata: per tutte e due le regole è
 **L'esito sui giorni dopo** (`hour-votes.json.gz`, `--hour-votes`; tabella in STATES §11, «Every hour by the votes»): con le corse fresche CSI 0,409 → 0,461 e ore false 403 → 301; a un giorno 0,395 → 0,388; a due 0,385 → 0,383. Per la lettera del criterio la regola «non fa danni» fino al terzo giorno, ma **non guadagna niente**, e al sud e nelle isole a un
 giorno perde (−0,042, da −0,080 a −0,007). **Più stretto del criterio**: si ferma a 24 ore dal rapporto (`HourVotes.REACH_HOURS`), dove il guadagno c'è. Attenzione al nome: «primo giorno», nell'archivio, sono le prime ore di ogni corsa; fra le 6 e le 24 ore il guadagno sta fra i due.
 
-**Deviazioni dal piano**: le ore che solo casa vede hanno due stati nuovi, 1062 e 1072, con la parola e il disegno di «Pioggia possibile» e «Neve possibile», perché devono contare nel giorno (giorni di pioggia presi dal 53% al 61%, giusti 91%); 1061 e 1071 non contano. L'idea è dell'altro ramo.
+**Deviazioni dal piano**: le ore che solo casa vede hanno due stati nuovi, 1062 e 1072, con la parola e il disegno di «Pioggia possibile» e «Neve possibile», perché devono contare nel giorno (giorni di pioggia presi dal 53% al 61%, giusti 91%); 1061 e 1071 non contano.
 La frase «Possibile pioggia in questo momento» resta anche quando i voti hanno la pioggia nell'ora: nessuno l'ha vista.
 
-**Da decidere (committente): domani e dopodomani.** La regola dell'altro ramo, due di tre fra casa, ICON-2I e IFS col 20%, lì guadagna: 0,395 → 0,425 (+0,009, +0,047) a un giorno, 0,385 → 0,406 (+0,011, +0,031) a due, senza perdere al sud. Sulle ore fresche vale come questa (0,452), con più ore false (411 contro 301).
+**Da decidere (committente): domani e dopodomani.** Un'altra regola, due di tre fra casa, ICON-2I e IFS col 20%, lì guadagna: 0,395 → 0,425 (+0,009, +0,047) a un giorno, 0,385 → 0,406 (+0,011, +0,031) a due, senza perdere al sud. Sulle ore fresche vale come questa (0,452), con più ore false (411 contro 301).
 
 **Costo**: nessuna chiamata. **Da provare sul telefono**: un'ora «Pioggia possibile» nella striscia; un giorno di pioggia fatto di ore possibili; le notifiche della pioggia, che ora leggono i voti.
 
 ## Domani e dopodomani, due su tre (committente, 31 dic 2026)
 
-**«Procedi»**, dopo la domanda «pensaci ancora e dimmi se sei sicuro». Dalle 24 alle 72 ore un'ora è di pioggia se la danno due fra casa, ICON-2I e IFS, col 20% (`HourVotes.farAgreed`, `farMissed`; STATES §3, regola 3c, e §11). È la regola dell'altro ramo.
+**«Procedi»**, dopo la domanda «pensaci ancora e dimmi se sei sicuro». Dalle 24 alle 72 ore un'ora è di pioggia se la danno due fra casa, ICON-2I e IFS, col 20% (`HourVotes.farAgreed`, `farMissed`; STATES §3, regola 3c, e §11).
 - **I controlli fatti per dubitarne**: senza la probabilità, che nell'archivio è più fresca del vero, il guadagno è lo stesso (+0,030 e +0,028); in nessuna zona perde; delle ore che aggiunge piove il 56% a un giorno, di quelle che fa «possibili» il 33%. Contro: dal 1° al 10 dicembre, a un giorno, 0,248 → 0,217 su 107 ore.
 - **I testimoni non cambiano**: stessi modelli, stessa richiesta, nessuna chiamata. Nebbia, nuvole e temperatura come prima. Sulla pioggia oltre le 24 ore non votano Met Office, KNMI e DMI.
 - **Il passaggio fra le due regole**: non concordano su 3,2 ore ogni 100, circa 4 su 10 di quelle in cui almeno una vede pioggia. Fra il giorno prima e la corsa fresca un'ora cambia 3,7 volte su 100; con casa sola erano 3,0. Una regola sola costerebbe 110 ore false in più nelle prime 24.
