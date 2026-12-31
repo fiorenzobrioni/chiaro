@@ -2058,7 +2058,7 @@ immagini. Nel GeoTIFF «sotto il rumore» è NaN e «non coperto» −9999000: l
 **Le scelte proposte**
 1. **In Italia non cambia niente**: Protezione Civile, 1 km, cinque minuti, il suo sfondo e la sua riserva. OPERA non è nemmeno una seconda riserva in Italia: a Roma, Napoli, Firenze, Palermo e Cagliari non vede.
 2. **Prima la mappa, poi l'hero.** La mappa non dipende dal filtro degli echi; l'hero e i widget sì.
-3. **Lo sfondo a 250 m, come in Italia** (deciso dal committente, 31 dic 2026: «voglio la qualità e la coerenza nell'app»; la proposta era 500). Costa **7-8 MB** su un APK di 8,5 (misurato su un campione in R-E1; la prima stima diceva 12). Se sta dentro l'app o si scarica lo decide il committente davanti a quel numero.
+3. **Lo sfondo a 250 m, come in Italia** (deciso dal committente, 31 dic 2026: «voglio la qualità e la coerenza nell'app»; la proposta era 500). Costa **9,8 MB** (misurato in R-E2; le stime erano state 12 e poi 7-8). Se sta dentro l'app o si scarica lo decide il committente davanti a quel numero.
 4. **L'ultima ora a 25 e a 75 km**, come in Italia (deciso dal committente lo stesso giorno; la proposta era solo a 75). Cinque immagini vere col taglio netto: a 25 km la pioggia salta, e non si inventa niente in mezzo. Si propone che la pagina, premuto «L'ultima ora», parta alla distanza in cui si è, come oggi.
 
 **Gli step, uno per chat**
@@ -2093,11 +2093,11 @@ asset solo il tempo di disegnare. Il giudizio sull'aspetto è del committente.
 **Fatto**: `tools/gen_radar_map_eu.py` scrive in `app/src/main/assets/radar_eu/` tutta la terra che OPERA vede, meno l'Italia, e i 110 km intorno: 86 riquadri di 400 km, di cui 8 di solo mare. `RadarLand` li legge e `RadarArea` dice in quale piano sta (`RadarPlane`). **Chi usa l'app non vede ancora niente**: nessuna immagine OPERA si legge prima di R-E3.
 
 - **I riquadri.** Le tre immagini finiscono all'orlo e un luogo ne legge fino a quattro; linee e nomi arrivano 90 km oltre, così se ne legge uno solo.
-- **Il peso: 9,8 MB nell'APK** (6,4 le immagini, 3,4 le linee), non 7-8: le linee del bordo ci sono due volte, e coste e laghi del Nord pesano. L'APK va verso i 18.
+- **Il peso: 9,8 MB nell'APK** (6,4 le immagini, 3,4 le linee), non 7-8: le linee del bordo ci sono due volte, e coste e laghi del Nord pesano. L'APK minimizzato misurato è di **19,8 MB**: 9,8 di Europa, e il resto è l'app di oggi (8,5 la 2.1.0, più lo sfondo italiano arrivato dopo).
 - **I confini** sono di OpenStreetMap (ODbL) come li pubblica Overture Maps, che li dà già divisi fra terra e mare. Quelli di Eurostat no: la licenza vieta l'uso commerciale a chi riceve i file. In Francia, Germania, Austria si vedono le regioni e i Länder; dove il livello è quello dei comuni (Slovenia, Malta, Baltici) solo gli stati.
 - **I fiumi** passano da 62 punti di controllo su 62, da Lisbona a Riga. Si calcolano a blocchi con 400 km di margine. **Nel carso dinarico** un tratto si disegna solo se il satellite ne vede il letto: a Logatec l'acqua è sottoterra.
 - **I nomi**: 10 300 città, in italiano e in inglese, i mari di Natural Earth e i laghi di GeoNames. Un quartiere si riconosce dal codice, che comincia come quello di una città più grande, e dalla distanza (Varsavia, Londra, Madrid). In Finlandia vale il nome finlandese. Una dozzina di nomi è corretta a mano, in cima allo strumento.
 - **Guardate** 36 città a 25 e 75 km. Trovato guardando: aloni chiari nel Baltico, attorno a isolotti che a 75 km non si disegnano; davanti a Nizza «Mar Mediterraneo» invece di «Mar Ligure»; «Piccolo Wannsee» su tutta la Havel.
-- **Verificato**: sei test nuovi (terra sotto oltre cento città, i mari, i nomi, il confine fra due riquadri, i due piani che non si confondono).
+- **Verificato**: sei test nuovi (terra sotto oltre cento città, i mari, i nomi, il confine fra due riquadri, i due piani che non si confondono); la suite intera, 2 888 test, il lint, la versione minimizzata; `gen_radar_map.py --check`, in pari.
 
 **Resta com'è fino a R-E3**: il nord è quello del piano, inclinato di 13° a Lisbona.
