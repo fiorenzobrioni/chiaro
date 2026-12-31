@@ -2004,3 +2004,21 @@ ancora a 10, e la lettura buttava una riga già completa. Una riga così entro 7
 - **Quanto spesso**: nelle immagini provate, nessuna riga da stamattina alle 12:25 UTC, una o due su 1 400 in quattro delle cinque fra le 12:55 e le 13:25. Dipende da quanto è lunga la riga compressa.
 - **La correzione**: una riga è letta quando è scritto il suo ultimo byte. Dodici immagini intere, 16 800 righe, identiche byte per byte a quelle di una libreria indipendente; una riga vera delle 13:10 è nel test.
 - **La sonda mensile non lo vedeva**: guarda l'indice del file, non le righe.
+
+## Il radar fuori d'Italia: il piano della misura (committente, 31 dic 2026)
+
+**La richiesta**: estendere il radar all'Europa con OPERA, la rete dei servizi meteo europei. La valutazione dello stesso giorno dice che si può (senza chiave, CC BY 4.0, una riserva su un altro fornitore, copertura quasi intera), con un dubbio: **vede poco**. Il codice dell'app non si tocca prima della risposta.
+
+**Quel che si era già visto, da dire prima del criterio**: il radar da solo contro 40 aeroporti, un'immagine ogni tre ore. Da 0,5 mm/h in 6 km è giusto l'82% delle volte a dicembre e il 72% ad agosto, e vede il 29% e il 53% delle piogge. Il modello negli stessi momenti **non** era stato guardato.
+
+**La regola, dalle fonti**: OPERA dà la pioggia dal fascio più basso, che lontano dal radar passa sopra la pioggia debole e la neve; il suo «undetect» è «sotto il rumore», non «asciutto» (scheda NIMBUS, 13 giu 2024). Quindi un'eco è una prova e un silenzio no. **Fuori d'Italia il radar aggiunge una pioggia e non la toglie mai**:
+piove se lo dice il modello di casa, come oggi, **o** se il radar ha 0,5 mm/h o più nei nove quadrati di 2 km intorno al luogo. La soglia è quella dell'app; una regola sola, per tutti i luoghi.
+
+**I dati**: dal **1° al 29 dic 2026**, perché `best_match` nel centro dell'Europa è ICON, sulla griglia nativa dal 30 novembre. I 40 aeroporti della valutazione, 24 paesi, nessuno in Italia. Un'immagine RATE ogni 75 minuti, che così passa per tutti i quarti (~560, da 2 MB), contro il METAR **da 13 a 28 minuti dopo**: è l'età che un'immagine ha
+sul telefono, perché esce dopo 12-13 minuti e ne viene una ogni 15. Il modello è l'«adesso» di `--current`. ~170 chiamate a Open-Meteo.
+
+**Il criterio, prima dei numeri**
+- **Sì** se la differenza di CSI con oggi ha l'intervallo del 90% sopra zero, i giusti perdono al più 5 punti, e nessuna fetta (isole britanniche, Europa di mezzo, penisola iberica, nord, est) ha l'intervallo tutto sotto −0,02. **No** se l'intervallo sta sotto zero o i giusti perdono di più. Altrimenti **non si sa**.
+- **E dove la regola cambia qualcosa** (modello asciutto, radar bagnato) deve cadere davvero qualcosa almeno la metà delle volte: è la frase «lo vede il radar», e non può essere falsa più che vera.
+- **Si leggono e non decidono**: la regola italiana com'è (il radar decide nei due versi, coi voti fra 0,1 e 0,5), per dire perché non si copia; «aggiunge» anche fra 0,1 e 0,5 con almeno metà dei modelli, che costerebbe la pioggia dei testimoni.
+- **L'estate** coi modelli in uso non esiste ancora: su quella la risposta è «non si sa», qualunque cosa dica dicembre.
