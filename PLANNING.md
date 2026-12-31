@@ -2014,7 +2014,7 @@ ancora a 10, e la lettura buttava una riga già completa. Una riga così entro 7
 **La regola, dalle fonti**: OPERA dà la pioggia dal fascio più basso, che lontano dal radar passa sopra la pioggia debole e la neve; il suo «undetect» è «sotto il rumore», non «asciutto» (scheda NIMBUS, 13 giu 2024). Quindi un'eco è una prova e un silenzio no. **Fuori d'Italia il radar aggiunge una pioggia e non la toglie mai**:
 piove se lo dice il modello di casa, come oggi, **o** se il radar ha 0,5 mm/h o più nei nove quadrati di 2 km intorno al luogo. La soglia è quella dell'app; una regola sola, per tutti i luoghi.
 
-**I dati**: dal **1° al 29 dic 2026**, perché `best_match` nel centro dell'Europa è ICON, sulla griglia nativa dal 30 novembre. I 40 aeroporti della valutazione, 24 paesi, nessuno in Italia. Un'immagine RATE ogni 75 minuti, che così passa per tutti i quarti (~560, da 2 MB), contro il METAR **da 13 a 28 minuti dopo**: è l'età che un'immagine ha
+**I dati**: dal **1° al 29 dic 2026**, perché `best_match` nel centro dell'Europa è ICON, sulla griglia nativa dal 30 novembre. I 40 aeroporti della valutazione, 26 paesi, nessuno in Italia. Un'immagine RATE ogni 75 minuti, che così passa per tutti i quarti (~560, da 2 MB), contro il METAR **da 13 a 28 minuti dopo**: è l'età che un'immagine ha
 sul telefono, perché esce dopo 12-13 minuti e ne viene una ogni 15. Il modello è l'«adesso» di `--current`. ~170 chiamate a Open-Meteo.
 
 **Il criterio, prima dei numeri**

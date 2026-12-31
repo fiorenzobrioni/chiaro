@@ -1907,7 +1907,7 @@ One recipe for both. **Where it does not hold**: the Po valley's summer low, 1.4
 
 ### The European radar outside Italy (31 Dec 2026)
 
-Measured, **not in the app**. EUMETNET OPERA's rain rate (2 km, a quarter of an hour, CC BY 4.0) against the app's now at 40 airports of 24 countries, 1–29 Dec 2026, on the models in use: 532 images, each read 13 to 28 minutes old as on a phone, 10 637 moments.
+Measured, **not in the app**. EUMETNET OPERA's rain rate (2 km, a quarter of an hour, CC BY 4.0) against the app's now at 40 airports of 26 countries, 1–29 Dec 2026, on the models in use: 532 images, each read 13 to 28 minutes old as on a phone, 10 637 moments.
 The rule comes from what the network says of its product: the lowest beam passes over a faint rain and over snow far from a radar, and «undetect» is «at or below the noise», so an echo is evidence and a silence is not. It rains if the place's own model says so, **or** if the radar has 0.5 mm/h in the nine squares around it.
 
 | | right | seen | CSI | difference (90%) |
