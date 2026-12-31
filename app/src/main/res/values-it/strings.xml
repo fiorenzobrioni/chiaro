@@ -2048,6 +2048,9 @@
     <string name="headline_radar_mixed_brief">Pioggia mista a neve</string>
     <string name="headline_radar_snow">Sta nevicando: lo vede il radar</string>
     <string name="headline_radar_mixed">Pioggia mista a neve: la vede il radar</string>
+    <string name="headline_voted_rain">Probabile pioggia in questo momento</string>
+    <string name="headline_voted_snow">Probabile neve in questo momento</string>
+    <string name="headline_voted_mixed">Probabile pioggia mista a neve in questo momento</string>
     <string name="today_data_source_clouds">dati Open-Meteo, nuvole da più modelli</string>
 
     <!-- I widget della home (Fase 8) -->

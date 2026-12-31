@@ -289,11 +289,22 @@ interface OpenMeteoWitnessApi {
             "ecmwf_ifs,ukmo_global_deterministic_10km,knmi_harmonie_arome_europe,dmi_harmonie_arome_europe"
 
         /**
+         * ItaliaMeteo and Arpae's ICON-2I (31 dic 2026, the committente), asked in Italy alone and for the rain alone: 2.2 km, the
+         * Italian radars in its analysis, two runs a day and three days. It has no visibility, so it is no witness of the fog.
+         */
+        const val ITALIAN_MODEL = "italia_meteo_arpae_icon_2i"
+        const val ITALY_MODELS = "$MODELS,$ITALIAN_MODEL"
+
+        fun modelsFor(countryCode: String?): String = if (countryCode.equals("IT", ignoreCase = true)) ITALY_MODELS else MODELS
+
+        /**
          * What fog reads — the visibility, each witness's vote, and the humidity, for the mean
          * that filters it — and what tells a witness that is `best_match` itself: the
          * temperature and the cloud. Nothing more is asked for the rule of 17 nov 2026: the
-         * wind it reads is the own model's, already in the forecast. Not the amounts: the
-         * phase was measured for a vote too, and `best_match` alone called 94.3% of a
+         * wind it reads is the own model's, already in the forecast.
+         *
+         * The precipitation since 31 dic 2026: each witness votes on whether it rains NOW (`RadarNow`).
+         * Not on the phase: measured for a vote too, `best_match` alone called 94.3% of a
          * winter's precipitation hours right against 94.6% for the vote (26 ott 2026).
          *
          * Since 22 nov 2026 (Fase 18.3) the three layers of the cloud, which with the total
@@ -301,18 +312,18 @@ interface OpenMeteoWitnessApi {
          * and DMI send them too, in the same request, and the mean leaves them out
          * (`Witnesses.MEAN_MODELS`): one list for every model is what the request can say.
          *
-         * Seven variables from four models over 7 days: **2.8 calls** a fetch (CLAUDE.md, the
-         * free tier's arithmetic; 1.6 with four variables until 22 nov 2026, 1.2 with three
+         * Eight variables over 7 days: **3.2 calls** a fetch from four models, **4.0** from Italy's five (CLAUDE.md, the
+         * free tier's arithmetic; 2.8 with seven until 31 dic 2026, 1.6 with four variables until 22 nov 2026, 1.2 with three
          * models until 27 Oct 2026). With the forecast's 5.3 and the air's 1, a fetch weighs
-         * 9.1 of the 10 000 free calls a day per address (`tools/probe_provider.py` prints the
-         * sum; 7.9 until 22 nov 2026, 8.4 until 17 nov 2026, 7.8 until 19 nov 2026). Asked every
+         * 9.5 and 10.3 of the 10 000 free calls a day per address (`tools/probe_provider.py` prints the
+         * sum; 9.1 until 31 dic 2026, 7.9 until 22 nov 2026, 8.4 until 17 nov 2026, 7.8 until 19 nov 2026). Asked every
          * three hours since 27 dic 2026 (`WeatherRepository.WITNESSES_TTL`): 6.3 the fetches in
-         * between, 7.2 on average for a job set for every hour.
+         * between, 7.4 on average for a job set for every hour, 7.6 in Italy.
          */
         const val HOURLY_VARIABLES =
             "temperature_2m,cloud_cover,visibility,relative_humidity_2m," +
-                "cloud_cover_low,cloud_cover_mid,cloud_cover_high"
+                "cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation"
 
-        val REQUEST: String get() = "$MODELS|$HOURLY_VARIABLES"
+        val REQUEST: String get() = "$ITALY_MODELS|$HOURLY_VARIABLES"
     }
 }

@@ -129,6 +129,12 @@ sealed interface Headline {
     data class RadarRain(val falling: Falling) : Headline
 
     /**
+     * The same rain where no radar speaks (31 dic 2026): at least half of the models have it and the place's own
+     * does not. Said as likely, which is what it is: right about one time in two, and nobody has seen it.
+     */
+    data class VotedRain(val falling: Falling) : Headline
+
+    /**
      * The next two hours, a quarter of an hour at a time (17 ott 2026): rain about to start,
      * to stop, or to hold, where the app has a 15-minute forecast it stands behind
      * ([com.callbackdev.chiaro.domain.NowcastCoverage]). It takes the place of [WetNow] and
@@ -710,9 +716,12 @@ object HeadlineEngine {
         regional?.let { return it }
 
         // Before the quarters and the hours, which are dry under it: their «smette» would be of a rain they never had.
-        val missed = report.current.radar?.effect == RadarReading.Effect.RAIN && nextRain?.wetNow != true &&
+        val missed = report.current.rainMissed && nextRain?.wetNow != true &&
             !WmoCode.isPrecipitation(hours.first().condition.wmoCode)
-        if (missed) return Headline.RadarRain(Headline.Falling.of(report.current.condition.wmoCode))
+        if (missed) {
+            val falling = Headline.Falling.of(report.current.condition.wmoCode)
+            return if (report.current.radar != null) Headline.RadarRain(falling) else Headline.VotedRain(falling)
+        }
 
         nextRain?.let { return it.copy(returnsAt = returnAfter(it, ahead, now)) }
 

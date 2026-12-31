@@ -140,6 +140,9 @@ object HeadlineText {
                     R.string.headline_radar_rain_brief, R.string.headline_radar_snow_brief, R.string.headline_radar_mixed_brief
                 ) else headline.falling.pick(R.string.headline_radar_rain, R.string.headline_radar_snow, R.string.headline_radar_mixed)
             )
+            is Headline.VotedRain -> context.getString(
+                headline.falling.pick(R.string.headline_voted_rain, R.string.headline_voted_snow, R.string.headline_voted_mixed)
+            )
             is Headline.NextRain -> nextRain(context, headline, ::t)
             is Headline.WetNow -> wetNow(context, headline, ::t, brief, locale)
             is Headline.DangerAhead -> dangerAhead(context, headline, units, locale, brief)

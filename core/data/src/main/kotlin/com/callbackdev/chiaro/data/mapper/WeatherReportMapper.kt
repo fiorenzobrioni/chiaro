@@ -322,7 +322,7 @@ object WeatherReportMapper {
         val rainRow = blockHour?.let { rows.getOrNull(it - 1) }
         val nowEpisode = rainRow?.episodeHours
 
-        val hourly = mapHourly(forecast, providerTimes, clock, rowStates, currentHourIndex)
+        val hourly = mapHourly(forecast, providerTimes, clock, rowStates, voters, currentHourIndex)
         // Today's hours before it (23 nov 2026), the same rows with the same engine's states:
         // what the ribbon walks back through. From the place's midnight, which is where the
         // response starts; the day is checked rather than assumed.
@@ -330,7 +330,7 @@ object WeatherReportMapper {
         val hoursSoFar = if (dayStart < 0) {
             emptyList()
         } else {
-            mapHourly(forecast, providerTimes, clock, rowStates, dayStart, untilIndex = currentHourIndex)
+            mapHourly(forecast, providerTimes, clock, rowStates, voters, dayStart, untilIndex = currentHourIndex)
         }
         // The block's own rain, which the rows below cannot replace: the quarter's amount
         // is measured nowhere else, and the hours that closed are the series'.
@@ -510,6 +510,7 @@ object WeatherReportMapper {
         times: List<LocalDateTime>,
         clock: ProviderClock,
         states: List<Int?>,
+        voters: Witnesses,
         fromIndex: Int,
         /** Where to stop, exclusive: the week by default, the hour we are in for the hours so far. */
         untilIndex: Int = fromIndex + HOURLY_WINDOW
@@ -551,7 +552,9 @@ object WeatherReportMapper {
                     precipMm = hourly.precipitationMm.getOrNull(next),
                     snowCm = hourly.snowfallCm.getOrNull(next),
                     // An instant at the slot, like the temperature (17.4).
-                    capeJkg = hourly.capeJkg.getOrNull(i)
+                    capeJkg = hourly.capeJkg.getOrNull(i),
+                    // The hour's, like the amount above: the votes on whether it rains now.
+                    witnessRainMm = voters.rainAt(interval = next)
                 )
             }
     }

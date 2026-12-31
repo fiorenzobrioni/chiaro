@@ -2105,6 +2105,9 @@
     <string name="headline_radar_mixed_brief">Rain and snow now</string>
     <string name="headline_radar_snow">It\'s snowing: the radar sees it</string>
     <string name="headline_radar_mixed">Rain and snow are falling: the radar sees them</string>
+    <string name="headline_voted_rain">It\'s probably raining right now</string>
+    <string name="headline_voted_snow">It\'s probably snowing right now</string>
+    <string name="headline_voted_mixed">Rain and snow are probably falling now</string>
     <string name="today_data_source_clouds">Open-Meteo data, clouds from several models</string>
 
     <!-- The home widgets (Fase 8) -->

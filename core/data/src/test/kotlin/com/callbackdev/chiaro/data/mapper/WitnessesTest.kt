@@ -207,4 +207,18 @@ class WitnessesTest {
         assertTrue(voters.skyAt(10).isEmpty())
         assertEquals(1, voters.at(instant = 10).size)
     }
+
+    /** The rain is the interval's and votes on the now; Italy's own model votes there and never on the fog (31 dic 2026). */
+    @Test
+    fun `each witness votes with its rain, Italy's own model on that alone`() {
+        val italian = "italia_meteo_arpae_icon_2i"
+        val columns = witness(ukmo, { 12.0 }) + witness(italian, { 9.0 }) + witness(knmi, { 10.0 + it * 0.1 }) +
+            listOf(ukmo to 0.4, italian to 0.1, knmi to 9.0).associate { (m, mm) -> "precipitation_$m" to List(hours) { k -> if (k == 11) mm else 0.0 } }
+        val at = Witnesses.of(response(columns = columns), best())
+        // KNMI here is `best_match` itself: no vote.
+        assertEquals(listOf(0.4, 0.1), at.rainAt(interval = 11))
+        assertEquals(listOf(0.0, 0.0), at.rainAt(interval = 10))
+        assertEquals(1, at.at(instant = 11).size)
+        assertTrue(Witnesses.of(null, best()).rainAt(interval = 11).isEmpty())
+    }
 }

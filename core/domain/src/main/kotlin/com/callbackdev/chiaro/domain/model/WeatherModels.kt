@@ -182,8 +182,17 @@ data class CurrentConditions(
     val estimated: Boolean = false,
     /** The radar's word on whether it rains now, where one was read (27 dic 2026). Set by
      * [com.callbackdev.chiaro.domain.RadarNow], never by the mapper: it is not in the cache. */
-    val radar: com.callbackdev.chiaro.domain.RadarReading? = null
-)
+    val radar: com.callbackdev.chiaro.domain.RadarReading? = null,
+    /**
+     * What the models' votes did to the now where no radar speaks (31 dic 2026,
+     * [com.callbackdev.chiaro.domain.RadarNow]): it rains, or it does not, against the block. Null where they left it.
+     */
+    val votedRain: com.callbackdev.chiaro.domain.RadarReading.Effect? = null
+) {
+    /** It rains now and the place's own forecast does not have it: the radar's word, or the other models'. */
+    val rainMissed: Boolean
+        get() = listOf(radar?.effect, votedRain).any { it == com.callbackdev.chiaro.domain.RadarReading.Effect.RAIN }
+}
 
 /**
  * The cloud cover split by height, 0..100 each (Open-Meteo's `cloud_cover_low/mid/high`:
@@ -416,7 +425,13 @@ data class HourlyForecast(
      * (`WeatherStateEngine.SHOWER_CAPE_JKG`); it never makes an hour a storm.
      * Null where the model carries none and in a cache entry from before it was asked for.
      */
-    val capeJkg: Double? = null
+    val capeJkg: Double? = null,
+    /**
+     * What each other model puts in the hour that STARTS at [time], mm (31 dic 2026): votes on whether it rains now
+     * ([com.callbackdev.chiaro.domain.RadarNow]), one a witness, `best_match` itself left out. Never printed and never
+     * averaged. Empty with no witnesses, or in a cache entry from before their rain was asked for.
+     */
+    val witnessRainMm: List<Double> = emptyList()
 ) {
     /**
      * The height above which this hour's precipitation is snow
