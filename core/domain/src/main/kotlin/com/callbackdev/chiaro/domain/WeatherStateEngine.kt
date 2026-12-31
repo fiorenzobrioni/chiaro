@@ -46,6 +46,8 @@ import kotlin.math.roundToInt
  *    A light shower at a chance under [LIKELY_PCT] is [WmoCode.SHOWERS_POSSIBLE] (6 dic 2026):
  *    the model's shower is right about its day and, at that chance, wrong about its hour two
  *    times in three ([possibleShower]).
+ *    Where the other models were asked (Italy, 31 dic 2026, [HourVotes]) their majority decides: with it the hour rains at any
+ *    chance, without it the own model's rain is a possibility ([possibilityOf]), a danger excepted.
  * 4. **Likely** (chance ≥ [LIKELY_PCT], nothing measurable): [WmoCode.RAIN_LIKELY] or
  *    [WmoCode.SNOW_LIKELY], phase from the nearest measured hour within
  *    [LIKELY_PHASE_REACH_HOURS], else snow at ≤ [RAIN_SNOW_C].
@@ -204,7 +206,10 @@ object WeatherStateEngine {
          * series count it; an hour judged on its own (the `current` block) passes its row's,
          * and with none the episode is not known and the CAPE alone decides.
          */
-        val episodeHours: Int? = null
+        val episodeHours: Int? = null,
+        /** Whether more than half of the models have rain in the hour (31 dic 2026, [HourVotes]); null where they were not asked, or
+         * too few answered, and the hour's own model decides alone. */
+        val agreed: Boolean? = null
     )
 
     /**
@@ -287,14 +292,14 @@ object WeatherStateEngine {
     private fun wetForEpisode(hour: Hour): Boolean {
         val mm = hour.precipitationMm ?: return false
         val chance = hour.chancePct
-        return measurable(mm) && (chance == null || chance >= PROBABLE_PCT)
+        return measurable(mm) && (chance == null || chance >= PROBABLE_PCT || hour.agreed == true)
     }
 
     private fun stateAt(hours: List<Hour>, i: Int, likely: Boolean, series: Boolean): Int {
         val hour = hours[i]
         val provider = WmoCode.of(hour.providerCode)
         val chance = hour.chancePct
-        val probable = chance == null || chance >= PROBABLE_PCT
+        val probable = chance == null || chance >= PROBABLE_PCT || hour.agreed == true
         val mm = hour.precipitationMm
 
         // 1. Thunderstorm, at any chance: the chance is of rain, not of lightning.
@@ -315,6 +320,7 @@ object WeatherStateEngine {
             // except heavy snow, which [AlertEngine] warns about at any chance: the
             // engine removes a distortion, never a warning.
             if (state != null && (probable || WmoCode.of(state)?.hazard == AlertEngine.SevereBucket.SNOW)) {
+                if (hour.agreed == false && WmoCode.of(state)?.hazard == null) return possibilityOf(state)
                 return if (possibleShower(state, chance)) WmoCode.SHOWERS_POSSIBLE.code else state
             }
         }
@@ -434,6 +440,13 @@ object WeatherStateEngine {
      */
     private fun possibleShower(state: Int, chance: Int?): Boolean =
         state == WmoCode.SHOWERS_SLIGHT.code && chance != null && chance < LIKELY_PCT
+
+    /** What a rain, a shower or a snow that most models do not have is (31 dic 2026, rule 3b): a possibility of its kind. */
+    private fun possibilityOf(state: Int): Int = when {
+        state == WmoCode.SHOWERS_SLIGHT.code || state == WmoCode.SHOWERS_MODERATE.code -> WmoCode.SHOWERS_POSSIBLE.code
+        WmoCode.isSnow(state) -> WmoCode.SNOW_POSSIBLE.code
+        else -> WmoCode.RAIN_POSSIBLE.code
+    }
 
     /**
      * The snow's water when the response has no `snowfall`: all of it when the provider's

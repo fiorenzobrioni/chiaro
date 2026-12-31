@@ -1339,7 +1339,8 @@ class HeadlineEngineTest {
             Headline.VotedRain(Headline.Falling.RAIN),
             HeadlineEngine.headline(voted(report(clear at 5, clear at 5, rain at 80)), now)
         )
-        assertTrue(HeadlineEngine.headline(voted(report(rain at 80, rain at 80, clear at 5)), now) is Headline.WetNow)
+        // Its hour may have it too, by the same votes: still nobody's fact.
+        assertEquals(Headline.VotedRain(Headline.Falling.RAIN), HeadlineEngine.headline(voted(report(rain at 80, rain at 80, clear at 5)), now))
         // The hour under way that only repeats the now is still a rain its forecast missed.
         val follows = voted(report(rain at 5, clear at 5, clear at 5)).let { r -> r.copy(hourly = listOf(r.hourly.first().copy(saidByNow = true)) + r.hourly.drop(1)) }
         assertEquals(Headline.VotedRain(Headline.Falling.RAIN), HeadlineEngine.headline(follows, now))

@@ -31,7 +31,8 @@ package com.callbackdev.chiaro.domain
  * thunderstorm with no measurable rain in its hour (1095). Since 17 nov 2026 a fourth, a sky
  * no WMO code names: a sky covered by a veil of high cloud that takes less than half of the
  * sun's light (1003, [VEILED]). Since 6 dic 2026 a fifth, a light shower the ensemble does not
- * call likely (1080, [SHOWERS_POSSIBLE]): a possibility of the hour, a shower of the day.
+ * call likely (1080, [SHOWERS_POSSIBLE]): a possibility of the hour, a shower of the day. Since 31 dic
+ * 2026 the rain and the snow most models do not have (1062, 1072), on the same terms.
  */
 enum class WmoCode(
     val code: Int,
@@ -126,6 +127,16 @@ enum class WmoCode(
     SNOW_LIKELY(1071, ConditionWord.SNOW_LIKELY, Phase.FROZEN, 16, null, likely = true),
 
     /**
+     * Rain the place's own model has in the hour and most of the others do not (31 dic 2026, [HourVotes], `docs/STATES.md` §3, rule 3b): it
+     * has an amount, unlike a [RAIN_LIKELY] hour, and something falls in about one such hour in four. The same word and drawing as that
+     * one, a possibility of its hour, and a rain of its day ([ofDay]).
+     */
+    RAIN_POSSIBLE(1062, ConditionWord.RAIN_LIKELY, Phase.LIQUID, 15, null, likely = true),
+
+    /** The same for snow. */
+    SNOW_POSSIBLE(1072, ConditionWord.SNOW_LIKELY, Phase.FROZEN, 16, null, likely = true),
+
+    /**
      * A light shower (under 2.5 mm/h) at a chance under 60% (6 dic 2026, `docs/STATES.md` §3,
      * rule 3, and §11, «Possible showers»): the model has the rain, the ensemble does not call
      * it likely, and the airports saw rain in that hour about one time in three (34%), as often
@@ -154,7 +165,7 @@ enum class WmoCode(
     val isPrecipitation: Boolean get() = phase != Phase.NONE && !likely
 
     /**
-     * What the hour says of its DAY (6 dic 2026): itself, except [SHOWERS_POSSIBLE], which is a
+     * What the hour says of its DAY (6 dic 2026): itself, except the three possibilities, [SHOWERS_POSSIBLE] first, which is a
      * shower of the day. The model places a shower in the day better than in the hour: against
      * the METARs of 26 European airports, the days whose label these hours alone make «Rovesci»
      * saw rain on 45 of 52 (87%; 9 of 10 in the Po valley, 14 of 20 in the rest of Italy, all 22
@@ -164,7 +175,14 @@ enum class WmoCode(
      * the present read the possibility. A likely hour with no amount (1061, 1071) stays what it
      * is: the day has no rain of it to count.
      */
-    val ofDay: WmoCode get() = if (this == SHOWERS_POSSIBLE) SHOWERS_SLIGHT else this
+    val ofDay: WmoCode
+        get() = when (this) {
+            SHOWERS_POSSIBLE -> SHOWERS_SLIGHT
+            // Counted in their day they make its label better, 61% of the rainy days seen against 53% (31 dic 2026).
+            RAIN_POSSIBLE -> RAIN_SLIGHT
+            SNOW_POSSIBLE -> SNOW_SLIGHT
+            else -> this
+        }
     val isFog: Boolean get() = word == ConditionWord.FOG || word == ConditionWord.FREEZING_FOG
     val isSnow: Boolean get() = phase == Phase.FROZEN
 

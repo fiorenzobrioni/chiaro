@@ -23,7 +23,7 @@ Where it lives:
 | What | Code | Test |
 |---|---|---|
 | The hour | `core/domain/.../WeatherStateEngine.kt` | `WeatherStateEngineTest` |
-| The states the app adds (68, 69, 1003, 1061, 1071, 1080, 1095) | `core/domain/.../WmoCode.kt` | `WmoCodeTest` |
+| The states the app adds (68, 69, 1003, 1061, 1062, 1071, 1072, 1080, 1095) | `core/domain/.../WmoCode.kt` | `WmoCodeTest` |
 | The day, the current block, the series | `core/data/.../mapper/WeatherReportMapper.kt` | `WeatherReportMapperTest` |
 | The quarter of an hour | `core/domain/.../NowcastEngine.kt` | `NowcastEngineTest` |
 | What a day's amount means (§7) | `core/domain/.../DayAmounts.kt`; `WeatherText.rainMeaning`, `snowMeaning` | `DayAmountsTest`, `NewQuantitiesTextTest`, `DayFactsTest`, `RainTileTest` |
@@ -83,6 +83,7 @@ What the app cannot do, said plainly: with no observations and no history it can
 | `MEASURABLE_MM` | 0.1 mm | The smallest amount a response states, and the one the probability counts from. Under it is a trace. |
 | `PROBABLE_PCT` | 20% | `AlertEngine`'s floor for «Maltempo»; under it bulletins do not name precipitation. Under it an amount is a trace of the single model that the ensemble does not back. Measured against the METARs of 24 airports (§11): the best floor, with 30%, of every one tried, and better than IMPROVER's probability alone. |
 | `LIKELY_PCT` | 60% | Where the US National Weather Service starts saying «likely»: rule 4's floor, and the chance under which a light shower is a possibility of its hour (6 Dec 2026, rule 3; §11, «Possible showers»). |
+| `HourVotes.FEWEST` / `REACH_HOURS` | 3 / 24 h | Under three answers there is no majority. The votes' gain is in the runs' first hours and gone a day ahead (§11). |
 | `FOG_VISIBILITY_M` | 1 000 m | The WMO definition of fog, and the provider's own: a witness whose visibility is this or less votes for fog (rule 5). |
 | `FOG_SATURATED_PCT` / `FOG_CALM_KPH` | 98% / 12 km/h | The hour's own model votes for fog when its air is at least this humid in a wind this light or lighter: saturation in a calm, how fog is diagnosed where a model has no visibility (Zhou and Du 2010, NCEP's multi-model fog; 12 km/h is about the 7 knots the US National Weather Service puts between radiation fog and the wind that mixes it away). On a plateau, §11. |
 | `FOG_VOTES` | 2 | How many models must see the fog: never one model's word (17 Nov 2026, §11). |
@@ -166,6 +167,10 @@ The rules, in order; **the first that answers decides**:
    - **An improbable amount** (under 20%) is a trace of the model, and the hour falls to its
      sky, **except heavy snow**, which `AlertEngine` warns about at any chance: the engine
      removes a distortion, never a warning.
+   **3b. In Italy, the models' votes, for the next 24 hours** (31 Dec 2026, `HourVotes`, §11 «Every hour by the votes»). The hour's own model and the witnesses, ICON-2I among them, vote with 0.1 mm or more; with fewer than three answers there is no vote and 3 stands alone.
+   - **More than half have rain**: the hour rains, at any chance. Where its own model has none the amount is **one model's**, the middle one of those that have rain (the lower of two), never a mean; it goes in the day's sums, and its phase is the temperature's (rain over 1 °C).
+   - **The own model has it and most do not**: a possibility, **1062 «Pioggia possibile»**, **1072 «Neve possibile»** or 1080 for a shower. Not a wet hour, and **a rain of its day** (§6), with its own amount. Never a danger: heavy rain, heavy snow, a storm and freezing rain stand.
+   - A light shower under 60% stays «possible» with the majority too: that rule is the summer's, and there is no summer of today's models to read.
 4. **Likely, with nothing to measure** (< 0.1 mm and ≥ 60%): **1061 «Pioggia possibile»** or
    **1071 «Neve possibile»** («probabile» until 26 Oct 2026: such an hour was wet 49% of the time
    against the METARs, §11; the identifiers keep their name). The phase is the hour's own when the model gave it one (a trace
@@ -1854,6 +1859,21 @@ Could the top say rain over an hour under way that is dry? Not in the strip, who
 | the place's own model | 57% | 52% | 0.372 |
 | at least half | 52% | 75% | 0.443 |
 | **more than half** | **64%** | 60% | **0.452** |
+
+### Every hour by the votes (31 Dec 2026)
+
+In Italy, 24 airports, 1–29 Dec 2026, 16 644 hours, 1 308 with something falling. More than half of the models against the hour's own at 20%. «Ahead» is how old the run is; the chance is the last run's at every distance, for both.
+
+| Ahead | before: right / seen / CSI | since | difference (90%) | false hours |
+|---|---:|---:|---:|---:|
+| the last run | 63% / 53% / 0.409 | 71% / 57% / **0.461** | +0.053 (+0.029, +0.077) | 403 → **301** |
+| a day | 63% / 51% / 0.395 | 68% / 48% / 0.388 | −0.006 (−0.032, +0.019) | 387 → 294 |
+| two days | 59% / 53% / 0.385 | 59% / 52% / 0.383 | −0.002 (−0.027, +0.031) | 492 → 476 |
+
+So it is used for the next 24 hours and no further: a day ahead it gains nothing, and in the south and the islands it loses (0.289 → 0.246, −0.042 (−0.080, −0.007)). **Where it does not gain** in the first day either: the south and the islands (0.287 → 0.295), where KNMI and DMI do
+not reach some of the airports. **The day**: with the possible hours counted in it, 61% of the days with two hours of rain are said against 53%, right 91% against 90%; left out of it they gain nothing. The day's mean amount goes from 0.94 to 1.09 mm.
+
+Another rule, two of three between the hour's own, ICON-2I and IFS at 20%, is as good on the last run (0.452) and **better after it**: 0.425 a day ahead (+0.030 (+0.009, +0.047)) and 0.406 two (+0.021 (+0.011, +0.031)). Not in the app. `--hour-votes`; `PLANNING.md`, «Ogni ora coi voti, in Italia».
 
 ### The temperature of the days ahead (31 Dec 2026)
 

@@ -105,6 +105,7 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
+- [ ] **Ogni ora coi voti, in Italia** («Ogni ora coi voti, in Italia: fatto, per le prossime 24 ore», 31 dic 2026): da decidere la regola di domani e dopodomani, e le tre prove sul telefono.
 - [ ] **I voti sulla pioggia e la temperatura dei giorni lontani, dal vivo** («I modelli di oggi: gli esiti», 31 dic 2026): le tre prove in fondo a quella sezione.
 - [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). La neve
   sulla mappa **non entra**: la misura ha detto no («Pioggia o neve sulla mappa: il risultato»). Il titolo è corretto («Il titolo del radar e il piede della pagina»). **Provato dal committente** sul telefono lo stesso giorno, con un cielo asciutto: tutto bene. **Resta da vedere dal vero**, alla prima occasione: il titolo «Pioggia o neve» con la pioggia sulle montagne, e la pioggia nei quattro blu.
@@ -1977,3 +1978,15 @@ Al sud e nelle isole «più di metà» non guadagna (0,287 → 0,295) e «due di
 
 **La misura di controllo, prima dei numeri.** Il primo giorno è già misurato («L'ora in corso segue la cima, e senza radar ci vuole più di metà»): giusti 63% → 71%, viste 53% → 57%, ore false −25%. Mancano il secondo e il terzo: le corse di uno e due giorni prima (`previous-runs-api`), 24 aeroporti italiani, 1–29 dic 2026, ~120 chiamate sul runner.
 La probabilità dei giorni prima non è archiviata: per tutte e due le regole è quella dell'ultima corsa. **La regola vale fino all'ultimo giorno in cui non fa danni**: l'intervallo del CSI non tutto sotto zero, i giusti al più 5 punti meno, e nessuna delle tre zone (pianura, resto del nord e centro, sud e isole) tutta sotto −0,02.
+
+## Ogni ora coi voti, in Italia: fatto, per le prossime 24 ore (31 dic 2026)
+
+**L'esito sui giorni dopo** (`hour-votes.json.gz`, `--hour-votes`; tabella in STATES §11, «Every hour by the votes»): con le corse fresche CSI 0,409 → 0,461 e ore false 403 → 301; a un giorno 0,395 → 0,388; a due 0,385 → 0,383. Per la lettera del criterio la regola «non fa danni» fino al terzo giorno, ma **non guadagna niente**, e al sud e nelle isole a un
+giorno perde (−0,042, da −0,080 a −0,007). **Più stretto del criterio**: si ferma a 24 ore dal rapporto (`HourVotes.REACH_HOURS`), dove il guadagno c'è. Attenzione al nome: «primo giorno», nell'archivio, sono le prime ore di ogni corsa; fra le 6 e le 24 ore il guadagno sta fra i due.
+
+**Deviazioni dal piano**: le ore che solo casa vede hanno due stati nuovi, 1062 e 1072, con la parola e il disegno di «Pioggia possibile» e «Neve possibile», perché devono contare nel giorno (giorni di pioggia presi dal 53% al 61%, giusti 91%); 1061 e 1071 non contano. L'idea è dell'altro ramo.
+La frase «Possibile pioggia in questo momento» resta anche quando i voti hanno la pioggia nell'ora: nessuno l'ha vista.
+
+**Da decidere (committente): domani e dopodomani.** La regola dell'altro ramo, due di tre fra casa, ICON-2I e IFS col 20%, lì guadagna: 0,395 → 0,425 (+0,009, +0,047) a un giorno, 0,385 → 0,406 (+0,011, +0,031) a due, senza perdere al sud. Sulle ore fresche vale come questa (0,452), con più ore false (411 contro 301).
+
+**Costo**: nessuna chiamata. **Da provare sul telefono**: un'ora «Pioggia possibile» nella striscia; un giorno di pioggia fatto di ore possibili; le notifiche della pioggia, che ora leggono i voti.

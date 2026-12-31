@@ -137,19 +137,6 @@ object RadarNow {
     private fun rowAt(report: WeatherReport, now: Instant): HourlyForecast? =
         report.hourly.firstOrNull { !it.at.isAfter(now) && now.isBefore(it.at.plus(HOUR)) }
 
-    /** How many of the models asked have rain in an hour. */
-    private data class Votes(val wet: Int, val of: Int) {
-        val half: Boolean get() = 2 * wet >= of
-        val moreThanHalf: Boolean get() = 2 * wet > of
-    }
-
-    /** The votes on [row]'s hour, [ownWet] being the hour's own model's (null: it has none). Null with no witness: one model is not a vote. */
-    private fun votesFor(row: HourlyForecast?, ownWet: Boolean?): Votes? {
-        val witnesses = row?.witnessRainMm?.takeIf { it.isNotEmpty() } ?: return null
-        val votes = witnesses.map { it.isMeasurable() } + listOfNotNull(ownWet)
-        return Votes(votes.count { it }, votes.size)
-    }
-
     /**
      * [report] with the hour under way saying what the now says of rain (31 dic 2026), where the radar or the votes have spoken. The state
      * alone: the amount and the chance stay the forecast's, and a row that already agrees keeps its own words. A danger of the hour, which
@@ -162,9 +149,6 @@ object RadarNow {
         if (wet == WmoCode.isPrecipitation(said) || isDanger(said) || WmoCode.of(said)?.hazard != null) return report
         return report.copy(hourly = report.hourly.map { if (it === row) it.copy(condition = report.current.condition, saidByNow = true) else it })
     }
-
-    /** The tenth a response states, whatever its last binary digit. */
-    private fun Double.isMeasurable() = this >= WeatherStateEngine.MEASURABLE_MM - 1e-9
 
     private fun stateOf(rate: Double, temperatureC: Double, cloudCoverPct: Int?, cloudLayers: CloudLayers?): Int =
         WeatherStateEngine.state(
@@ -183,9 +167,6 @@ object RadarNow {
     private const val MILD_C = 15.0
     private val HOUR: Duration = Duration.ofHours(1)
 
-    /** Under three a disagreement has no majority: the block's word stands. */
-    private const val FEWEST_VOTES = 3
-
     private fun isOld(at: Instant, now: Instant): Boolean = Duration.between(at, now) > MAX_AGE
 
     /** [report], already prepared for [now] ([WeatherNow]), with the radar's word on its conditions, or the models' where it has none. */
@@ -197,7 +178,7 @@ object RadarNow {
         val code = current.condition.wmoCode
         val modelWet = WmoCode.isPrecipitation(code)
         val radarWet = sight.nearMmPerHour >= WET_MM_PER_HOUR || sight.nearMmPerHour >= FAINT_MM_PER_HOUR &&
-            rowAt(report, now).let { row -> votesFor(row, row?.precipMm?.isMeasurable()) }?.half == true
+            rowAt(report, now)?.let { row -> HourVotes.of(row.precipMm?.let(HourVotes::hasRain), row.witnessRainMm) }?.half == true
         val effect = when {
             radarWet == modelWet || modelWet && isDanger(code) -> RadarReading.Effect.AGREES
             radarWet -> RadarReading.Effect.RAIN
@@ -221,10 +202,9 @@ object RadarNow {
         if (isDanger(code) || code == WmoCode.THUNDERSTORM_POSSIBLE.code) return report
         val row = rowAt(report, now)
         val own = WmoCode.isPrecipitation(code)
-        val wet = votesFor(row, own)?.takeIf { it.of >= FEWEST_VOTES }?.moreThanHalf ?: return report
+        val wet = row?.let { HourVotes.of(own, it.witnessRainMm) }?.majority ?: return report
         if (wet == own) return withHour(report, now)
-        val amounts = row?.witnessRainMm.orEmpty().filter { it.isMeasurable() }.sorted()
-        val rate = if (wet) amounts[(amounts.size - 1) / 2] else 0.0
+        val rate = if (wet) HourVotes.amountOf(row.witnessRainMm) ?: 0.0 else 0.0
         val voted = if (wet) RadarReading.Effect.RAIN else RadarReading.Effect.DRY
         return withHour(report.copy(current = current.raining(rate).copy(votedRain = voted)), now)
     }

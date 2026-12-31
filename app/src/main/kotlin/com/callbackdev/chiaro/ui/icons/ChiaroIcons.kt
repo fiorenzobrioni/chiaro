@@ -98,7 +98,7 @@ object ChiaroIcons {
         // Likely rain is a possibility, never drawn as a downpour, and not as a drizzle that
         // falls either: in the hour strip, where there are no words, a 60% chance and a rain
         // were one drawing (Fase 14.13). One drop fewer, and the two left lighter.
-        WmoCode.RAIN_LIKELY -> R.drawable.ch_rain_possible
+        WmoCode.RAIN_LIKELY, WmoCode.RAIN_POSSIBLE -> R.drawable.ch_rain_possible
         // Freezing rain is rain: what falls is liquid, and it freezes on the ground. So it is
         // that same rain or drizzle over a slab of ice (26 dic 2026; until then a crystal beside
         // the drops, which readers took for rain and snow). The word and the «Maltempo» banner, which fires for ice at any chance,
@@ -111,7 +111,7 @@ object ChiaroIcons {
         WmoCode.SNOW_SLIGHT, WmoCode.SNOW_MODERATE, WmoCode.SNOW_HEAVY, WmoCode.SNOW_GRAINS ->
             if (open) R.drawable.ch_snow_showers_day else R.drawable.ch_snow
         // Likely snow: its word says «probabile», and so does its drawing (Fase 14.13).
-        WmoCode.SNOW_LIKELY -> R.drawable.ch_snow_possible
+        WmoCode.SNOW_LIKELY, WmoCode.SNOW_POSSIBLE -> R.drawable.ch_snow_possible
         WmoCode.SHOWERS_SLIGHT, WmoCode.SHOWERS_MODERATE ->
             if (night) R.drawable.ch_showers_night else R.drawable.ch_showers_day
         // A possible shower (6 dic 2026) is a shower of its day and a possibility of its hour,

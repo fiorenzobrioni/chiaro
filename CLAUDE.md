@@ -270,6 +270,9 @@ says why a value is what it is, not which sister has it too.
   never an hour's icon, the day's icon, a notification or «Maltempo».
   Every threshold and its reason is in `docs/STATES.md`, the living reference of the
   engine: a rule changes there, in the code and in its test in the same change.
+- **Rain in Italy is more than half of the models, for the next 24 hours** (31 Dec 2026, `HourVotes`, `docs/STATES.md` §3, rule 3b, and §11). The hour's own model and the witnesses, ICON-2I among them, a vote each at 0.1 mm, at least three answers.
+  With the majority the hour rains at any chance, and where its own model has nothing the amount is one model's, never a mean; without it the own model's rain is «possibile» (1062, 1072, 1080), a possibility of its hour and a rain of its day. A danger is never taken away. It is written in the response before anything reads it
+  (`withVotedRain`), so the strip, the day, the alerts and the widgets read one rain. Past 24 hours, and outside Italy, nothing changes. The same majority is the now's with no radar (`RadarNow`).
 - **Fog is two models, never one** (17 Nov 2026, the committente, after a false «Nebbia» at
   Cavenago di Brianza: ICON-D2's 240 m against the witnesses' 1.4–18 km and a village in
   sight). Each model votes: each witness (ECMWF IFS 9 km, UKMO 10 km, KNMI and DMI HARMONIE
@@ -374,7 +377,7 @@ says why a value is what it is, not which sister has it too.
   whose it is and its data's hour at Today's foot, never «immagine» there: on a dry day the page has none; the license in Settings). The rule is the measured one: 0.5 mm/h within 5 km in an image 25
   minutes old at most is rain, under 0.1 it is dry, and **between the two at least half of the models decide** (31 Dec 2026: the hour's own and the witnesses, ICON-2I among them; `HourlyForecast.witnessRainMm`). **With no radar more than half
   decides alone, in Italy only** (`RadarNow.byModels`, `CurrentConditions.votedRain`), and the sentence says «possibile»: the witnesses' rain is not asked elsewhere. **The hour under way follows the now, both ways** (`HourlyForecast.saidByNow`): its state alone, never its amount or its chance, and never a danger of the hour. It touches the now, on Today **and on the widgets, which read the same look** (`RadarRefresh` is the one road to it:
-  a page and a card that disagree is a defect) and its hour, and nothing else: no later hour, no notification; it never cancels a
+  a page and a card that disagree is a defect) and its hour, and nothing else: no later hour, no notification (those have the votes of `HourVotes`, never the radar); it never cancels a
   thunderstorm or a freezing rain, keeps an hour of looks in the cache directory, and is **an addition, never a dependency**: anything missing or unknown is no radar, and the models' votes stand in.
   About 15 KB a look for a card, by byte ranges, every five minutes at most with Today open, once a job for the places a card is on, and again when an image that changed a
   card's now grows old. **When the service does not answer, or its last image is too old, the same image is read from the files of the platform's own site** (`RadarTiles`, 29 Dec 2026, the committente,

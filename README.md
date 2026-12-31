@@ -127,7 +127,7 @@ MeteoAlarm. All of it is free, **with no API key and no account**.
 | Other models' view of fog, which two models must see before Chiaro says it *(ECMWF, Met Office, KNMI and DMI models)* | Open-Meteo Forecast API |
 | The cloud of every hour, the average of three models *(the one Open-Meteo picks for the place, ECMWF and Met Office)* | Open-Meteo Forecast API |
 | The temperature from the second day on, drawn towards the average of the same three models | Open-Meteo Forecast API |
-| Other models' word on whether it rains now, a vote each *(Italy only: ECMWF, Met Office, KNMI, DMI and ItaliaMeteo's ICON-2I)* | Open-Meteo Forecast API |
+| Other models' word on whether it rains, now and in each of the next 24 hours, a vote each *(Italy only: ECMWF, Met Office, KNMI, DMI and ItaliaMeteo's ICON-2I)* | Open-Meteo Forecast API |
 | Air quality, pollen *(Europe only)* | Open-Meteo Air Quality API |
 | Place search | Open-Meteo Geocoding API |
 | Rain right now, and the image of the rain nearby *(Italy only)* | Radar-DPC, Dipartimento della Protezione Civile |

@@ -33,7 +33,12 @@ import kotlin.math.roundToInt
  * `best_match` served, kept here from [of]: once the mean has replaced the hour's cloud, a
  * copy would no longer look like one.
  */
-internal class Witnesses private constructor(private val best: Best?, private val models: List<Series>) {
+internal class Witnesses private constructor(
+    private val best: Best?,
+    private val models: List<Series>,
+    /** The last slot whose rain is voted on ([votingRainUntil]). */
+    private val lastRain: Int = Int.MAX_VALUE
+) {
 
     /** `best_match`'s numbers of the copy test, on the forecast's hours. */
     private class Best(val temperatureC: List<Double?>, val cloudCoverPct: List<Int?>)
@@ -67,7 +72,11 @@ internal class Witnesses private constructor(private val best: Best?, private va
      * now (`RadarNow`), none of a witness that is `best_match` around it. Here Italy's own model votes too; on fog it does not,
      * because it carries no visibility and its humidity would move a mean measured without it.
      */
-    fun rainAt(interval: Int): List<Double> = voting(interval).mapNotNull { it.rainMm.getOrNull(interval) }
+    fun rainAt(interval: Int): List<Double> =
+        if (interval > lastRain) emptyList() else voting(interval).mapNotNull { it.rainMm.getOrNull(interval) }
+
+    /** These witnesses with no vote on the rain past [slot] ([com.callbackdev.chiaro.domain.HourVotes.REACH_HOURS]). */
+    fun votingRainUntil(slot: Int) = Witnesses(best, models, lastRain = slot)
 
     /**
      * The cloud the witnesses of [MEAN_MODELS] give the slot [instant], each with all four of
