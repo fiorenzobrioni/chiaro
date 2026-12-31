@@ -76,4 +76,31 @@ class RadarAreaEuropeTest {
         assertFalse(europe.isOfPlace(italy))
         assertFalse(europe == italy)
     }
+
+    /** A mast masked in the data is a dry square in the middle of a rain: it takes the least of what is around it, and nothing more is made up. */
+    @Test
+    fun `a hole of one square in a rain is closed, and a dry stretch is not`() {
+        val holed = area { e, n -> if (e == 5 && n == 5) 0f else if (e == 6 && n == 5) 1.5f else 4f }.mended()
+        assertEquals(1.5f, holed.rainAt(middle - 5, middle + 5), 0f)
+        val two = area { e, n -> if (e in 5..6 && n == 5) 0f else 4f }.mended()
+        assertEquals(0f, two.rainAt(middle - 5, middle + 5), 0f)
+        val edge = area { e, n -> if (e == 5 && n == 5) 0f else if (n > 5) 0.3f else 4f }.mended()
+        assertEquals(0f, edge.rainAt(middle - 5, middle + 5), 0f)
+        // Where no radar sees nothing is put.
+        val blind = area { e, n -> if (e == 5 && n == 5) Float.NaN else 4f }.mended()
+        assertTrue(blind.rainAt(middle - 5, middle + 5).isNaN())
+    }
+
+    @Test
+    fun `a cloudburst of one square is as hard as its neighbours, and a storm stays a storm`() {
+        val echo = area { e, n -> if (e == 5 && n == 5) 400f else if (e == 6 && n == 5) 3f else 1f }.mended()
+        assertEquals(1f, echo.rainAt(middle - 5, middle + 5), 0f)
+        val storm = area { e, n -> if (e == 5 && n == 5) 60f else if (e in 4..6 && n in 4..6) 12f else 1f }.mended()
+        assertEquals(60f, storm.rainAt(middle - 5, middle + 5), 0f)
+        // What the place's own reading is, is what the file said.
+        assertEquals(400.0, area { e, n -> if (e == 0 && n == 0) 400f else 1f }.sight()!!.hereMmPerHour!!, 0.0)
+        // Italy's image is given back as it is.
+        val italy = RadarArea(Instant.EPOCH, 5, FloatArray(25) { if (it == 12) 0f else 4f }, 0.5, -0.5, -2.0, 3.0)
+        assertTrue(italy === italy.mended())
+    }
 }

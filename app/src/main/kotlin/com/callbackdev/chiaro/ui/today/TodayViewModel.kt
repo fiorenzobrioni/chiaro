@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.callbackdev.chiaro.data.radar.RadarSource
 import com.callbackdev.chiaro.sync.RadarRefresh
 import com.callbackdev.chiaro.sync.WarningRefresh
 import com.callbackdev.chiaro.data.ActiveSource
@@ -380,7 +381,7 @@ class TodayViewModel(
             var usReading: UsAlertReading? = null
             // The look of before, while it is young enough to be judged, or the one the cards read: the page opens on the
             // radar's word and not on the forecast's until the radar answers.
-            var radar: RadarLook? = if (!RadarNow.covers(city)) null else RadarNow.newest(
+            var radar: RadarLook? = if (RadarSource.mosaicOf(city) == null) null else RadarNow.newest(
                 clock.instant(), radarLooks[city.cacheKey], runCatching { radarLast?.invoke(city) }.getOrNull()
             )
             // The ground under its rain, told with it: a title that changed a moment after the image would be read twice. A look with no
@@ -540,7 +541,7 @@ class TodayViewModel(
             var looking: Job? = null
             fun refreshRadar(userAsked: Boolean, insist: Boolean = false) {
                 val ask = radarAt ?: return
-                if (!RadarNow.covers(city)) return
+                if (RadarSource.mosaicOf(city) == null) return
                 // One at a time, and a reader's tap waits its turn: the look under way may be of the near rows alone.
                 val before = looking?.takeIf { it.isActive }
                 if (before != null && !insist) return

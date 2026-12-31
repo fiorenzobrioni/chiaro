@@ -110,6 +110,11 @@ sections are a normal size and live here alone.
   alerts on for tornadoes and flash floods.
 - **The pollen of the days ahead.** An open day of the week says how much and which, «High pollen: grass and
   trees», from moderate up: today and the two or three days after it, for places in Europe.
+- **The rain nearby in most of Europe.** Outside Italy too Today now shows the radar's image of the rain around the place, with
+  its own page, within 25 or 75 kilometres, and the last hour to play back: how far the rain is, on which side, a shower or a
+  front. The image is EUMETNET's, the national weather services' radars together, one every fifteen minutes, over a map of
+  Europe drawn like Italy's, which works offline and makes the app about 10 MB larger. The top of Today stays the forecast's there, because that radar misses too many rains to
+  decide. Greece, Turkey, Albania and a few other areas are not covered.
 - **San Marino and the Vatican have the rain radar.** They stand inside the image of the Protezione Civile's,
   and until now it was read for places in Italy alone.
 

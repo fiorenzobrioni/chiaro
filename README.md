@@ -29,7 +29,7 @@ Chiaro answers the question people actually have: is it worth going outside, and
 opens on a computed sky and one sentence ("Umbrella around 17:00, until about 19:00"), with
 the numbers underneath, and every number says what to do with it: UV 8 is "burns in about 15
 minutes, cover up", not an 8. In Italy the weather radar says whether it is raining right now, and
-shows the rain nearby: how far, on which side. At night the sky is the real one: the stars in
+in most of Europe it shows the rain nearby: how far, on which side. At night the sky is the real one: the stars in
 front of you facing south (north, south of the equator), drawn where they stand, the Milky Way
 where it crosses, as faint as the moon leaves it, and the moon with its true phase and tilt.
 
@@ -95,7 +95,7 @@ in [Build](#build).
 - 🔭 **Explore the sky**: the night on the whole screen, from the horizon to straight overhead. Drag it, pinch it, change the hour or the night. Tap the moon, a planet or a star to read what it is, where it stands and when it rises and sets. A list says what is worth seeing, the constellations are traced and named, and the sky follows the phone when you point it.
 - 🔔 **Sky reminders**: a bell on any moment, quiet when clouds will hide it.
 - 🚨 **Official warnings**: in Italy, the Protezione Civile bulletin, located by where a place is, offline too. Under it, the Aeronautica Militare's levels for the region (fog, wind, snow, heat, cold), said as what they are: a level for a whole region, not the official alert. In the United States, the National Weather Service's alerts at the place, each with its own hours and its own text. Chiaro looks about once an hour, so a tornado warning can arrive late: keep the phone's emergency alerts on.
-- 📡 **Is it raining now?** In Italy the Protezione Civile's radar answers, with data about ten minutes old. Where it sees only a trace at least half of the models must have rain too, and where it cannot see more than half. When there is rain nearby, Today shows the radar's image of it above the hours: how far, on which side, a shower or a front, within 25 or 75 km. In any weather the last row of the details says what the radar sees, or that it is not answering, and opens the same page. That page plays the last hour, one image every five minutes, to see which way the rain is going, and leads to the Protezione Civile's own map, for the whole of Italy. The widgets say the same rain.
+- 📡 **Is it raining now?** In Italy the Protezione Civile's radar answers, with data about ten minutes old. Where it sees only a trace at least half of the models must have rain too, and where it cannot see more than half. When there is rain nearby, Today shows the radar's image of it above the hours: how far, on which side, a shower or a front, within 25 or 75 km. In any weather the last row of the details says what the radar sees, or that it is not answering, and opens the same page. That page plays the last hour, one image every five minutes, to see which way the rain is going, and leads to the Protezione Civile's own map, for the whole of Italy. The widgets say the same rain. In the rest of Europe the image is EUMETNET's, the national weather services' radars together: coarser, one every fifteen minutes and up to half an hour old. It is shown and does not decide, because it misses too many rains (two in three in December, in our test on 40 airports). Greece, Turkey, Albania and a few other areas are not covered.
 - ⚠️ **Alerts**: four ready-made switches, plus your own rules written as sentences: what to watch (now, the next hours, today or tomorrow, the millimetres that will fall included), the hours they may ring in, where they hold (the place you have open, or one saved place whatever you are looking at), and whether each one is true right now.
 - 📍 **Places**: saved places side by side, search as you type, optional coarse location.
 - 🏠 **Three widgets**: At a glance (the next hours and days as it grows), In words, and The window (the sky of this hour with the moon and the stars where they stand, and the moments you follow under it), each configured on its own: the sky, a plain card or one of seven colours, flat or with a finish (Glow, Glass, Aurora).
@@ -130,7 +130,8 @@ MeteoAlarm. All of it is free, **with no API key and no account**.
 | Other models' word on whether it rains, a vote each: now and for the next 24 hours, and up to the third day ECMWF's and ICON-2I's alone *(Italy only: ECMWF, Met Office, KNMI, DMI and ItaliaMeteo's ICON-2I)* | Open-Meteo Forecast API |
 | Air quality, pollen *(Europe only)* | Open-Meteo Air Quality API |
 | Place search | Open-Meteo Geocoding API |
-| Rain right now, and the image of the rain nearby *(Italy only)* | Radar-DPC, Dipartimento della Protezione Civile |
+| Rain right now, and the image of the rain nearby *(Italy)* | Radar-DPC, Dipartimento della Protezione Civile |
+| The image of the rain nearby *(the rest of Europe)* | OPERA, EUMETNET |
 | Official warnings *(Italy only)* | Dipartimento della Protezione Civile |
 | Official warnings *(United States only)* | National Weather Service |
 | Intensity levels by region *(Italy only)* | Servizio Meteorologico dell'Aeronautica Militare, through MeteoAlarm |
@@ -272,7 +273,9 @@ Chiaro is one of five focused apps with the same look and the same rules:
 Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0); warning zones by the
 Dipartimento della Protezione Civile (CC BY 4.0); alerts in the United States by the National Weather
 Service; rain right now in Italy from the Radar-DPC platform of the Dipartimento della Protezione Civile
-(CC BY-SA 4.0). The relief, the coasts and the rivers under the radar are produced using Copernicus WorldDEM-90
+(CC BY-SA 4.0), and its image in the rest of Europe from EUMETNET [OPERA](https://eumetnet.github.io/openradardata-documentation/)
+(CC BY 4.0). Borders under it © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Overture Maps
+Foundation (ODbL). The relief, the coasts and the rivers under the radar are produced using Copernicus WorldDEM-90
 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European
 Union and ESA; all rights reserved. Intensity levels by the Servizio Meteorologico
 dell'Aeronautica Militare, through [MeteoAlarm](https://meteoalarm.org/) (EUMETNET). Time

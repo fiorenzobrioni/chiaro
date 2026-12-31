@@ -94,17 +94,21 @@ object RadarNow {
     /** Where the radar begins to say something, the map's own first band ([RadarBand.VERY_LIGHT]): under it nothing falls. */
     const val FAINT_MM_PER_HOUR = 0.1
 
+    /** How long a place out of every radar's reach stays so without another look: Athens would download a tile every quarter of an hour to hear it again. */
+    val BLIND_FOR: Duration = Duration.ofMinutes(90)
+
     /** Whether the place is under Italy's mosaic: Italy, and the two states inside it (31 dic 2026; until then they had no radar at all). */
     fun covers(city: City): Boolean = city.countryCode?.uppercase() in setOf("IT", "SM", "VA")
 
     /**
      * Why [look] has no word on the now, or null: it has one, or nobody has looked yet, which is not
-     * an absence to announce. An image past its [RadarMosaic.maxAge] is no image, seen or blind.
+     * an absence to announce. An image past its [RadarMosaic.maxAge] is no image, and in Italy a blind one neither.
      */
     fun absence(look: RadarLook?, now: Instant): RadarAbsence? = when (look) {
         null -> null
         is RadarLook.Seen -> RadarAbsence.UNAVAILABLE.takeIf { isOld(look.sight.at, look.sight.mosaic, now) }
-        is RadarLook.Blind -> if (isOld(look.at, look.mosaic, now)) RadarAbsence.UNAVAILABLE else RadarAbsence.BLIND
+        // Where Europe's radars do not reach they do not an hour later either, and it is not asked for that long ([BLIND_FOR]).
+        is RadarLook.Blind -> if (Duration.between(look.at, now) > if (look.mosaic == RadarMosaic.EUROPE) BLIND_FOR else look.mosaic.maxAge) RadarAbsence.UNAVAILABLE else RadarAbsence.BLIND
         RadarLook.NoAnswer -> RadarAbsence.UNAVAILABLE
         RadarLook.Paused -> RadarAbsence.PAUSED
     }

@@ -90,9 +90,9 @@ import com.callbackdev.chiaro.ui.sky.LookTarget
 import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.theme.SkyPalette
 import com.callbackdev.chiaro.ui.theme.reducedMotion
+import com.callbackdev.chiaro.data.radar.RadarSource
 import com.callbackdev.chiaro.domain.RadarHour
 import com.callbackdev.chiaro.domain.RadarMosaic
-import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.RadarSnow
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.ui.warnings.AwarenessBanner
@@ -691,7 +691,8 @@ internal fun ContentState(
     // rain left the twenty-five kilometres, under the finger that was moving through the hour.
     var radarOpen by rememberSaveable { mutableStateOf(false) }
     val radarView = content.radarView
-    if (radarOpen && RadarNow.covers(content.city)) key(content.city.cacheKey) {
+    val mosaic = RadarSource.mosaicOf(content.city)
+    if (radarOpen && mosaic != null) key(content.city.cacheKey) {
         DisposableEffect(Unit) {
             radar.onPage(content.city, true)
             onDispose { radar.onPage(content.city, false) }
@@ -707,7 +708,8 @@ internal fun ContentState(
             zone = content.zone,
             timeFmt = timeFmt,
             hourOf = { hour -> radar.hour(content.city, hour) },
-            onDismiss = { radarOpen = false }
+            onDismiss = { radarOpen = false },
+            mosaic = mosaic
         )
     }
 
@@ -827,7 +829,7 @@ internal fun ContentState(
             }
         }
         val radarCard: @Composable () -> Unit = {
-            radarView?.let { RadarCard(it, content.report.current.condition.wmoCode, onOpen = { radarOpen = true }) }
+            radarView?.let { RadarCard(it, content.report.current.condition.wmoCode, RadarSnow.isCold(content.report.current.tempC), onOpen = { radarOpen = true }) }
         }
         val hoursTitleTop = if (nowcast != null || radarView != null) SectionGap else firstTitleTop
         // The system's navigation bar under the last line, only where the page reaches the

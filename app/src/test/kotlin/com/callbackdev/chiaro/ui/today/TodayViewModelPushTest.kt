@@ -35,6 +35,7 @@ import com.callbackdev.chiaro.data.PowerSaveState
 import com.callbackdev.chiaro.domain.RadarAbsence
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarLook
+import com.callbackdev.chiaro.domain.RadarMosaic
 import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.WmoCode
 import kotlinx.coroutines.flow.filterIsInstance
@@ -265,6 +266,38 @@ class TodayViewModelPushTest {
     private val around = RadarArea(
         now.minusSeconds(600), 151, FloatArray(151 * 151) { 3f }, 0.5, -0.5, -75.0, 75.0
     )
+
+    /**
+     * Out of Italy (31 dic 2026) the page has the image and its card, and the top stays the forecast's: a radar that misses one rain in two, two in three in
+     * winter, takes nothing away and puts nothing in.
+     */
+    @Test
+    fun `abroad the radar's image is on the page and the top is the forecast's`() = runBlocking {
+        val abroad = milan.copy(countryCode = "FR")
+        cityStore.add(abroad)
+        val image = RadarArea(
+            now.minusSeconds(900), 101, FloatArray(101 * 101) { 3f }, 1.0, -1.0, -100.0, 100.0,
+            mosaic = RadarMosaic.EUROPE, squareKm = 2, reachKm = 75
+        )
+        var silent = false
+        val model = viewModel { _, _, _, _ ->
+            if (silent) RadarLook.NoAnswer else RadarLook.Seen(RadarSight(now.minusSeconds(900), 3.0, 3.0, RadarMosaic.EUROPE), image)
+        }
+        val content = model.stateFor(PlacePage.Saved(abroad)).filterIsInstance<TodayUiState.Content>()
+        val seen = withTimeout(20_000) { content.first { it.radarView != null } }
+        assertNull(seen.report.current.radar)
+        assertNull(seen.report.current.votedRain)
+        assertTrue(seen.radarHere!!.view != null && seen.radarHere!!.absence == null)
+        silent = true
+        val watching = launch(Dispatchers.Default) { content.collect {} }
+        model.radarRetry(abroad)
+        val mute = withTimeout(20_000) { content.first { it.radarHere?.absence != null } }
+        assertEquals(seen.report.current.condition, mute.report.current.condition)
+        watching.cancel()
+        // And where there is no image there is no row: New York.
+        val far = milan.copy(id = 77, countryCode = "US", coordinates = com.callbackdev.chiaro.domain.model.Coordinates(40.7, -74.0))
+        assertNull(com.callbackdev.chiaro.data.radar.RadarSource.mosaicOf(far))
+    }
 
     /** 28 dic 2026: past five seconds the flow starts again, and the page went back to the forecast's sky until the radar had answered. */
     @Test

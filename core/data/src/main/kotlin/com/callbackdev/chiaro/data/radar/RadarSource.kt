@@ -107,20 +107,17 @@ class RadarSource(
     suspend fun last(city: City): RadarLook? =
         withContext(Dispatchers.IO) { mosaicOf(city)?.let { mosaic -> held[city.cacheKey]?.look(mosaic) } }
 
-    /** The image a place is on: Italy's first, then Europe's as far as it is drawn; whether its radars see the place, the image says. */
-    private fun mosaicOf(city: City): RadarMosaic? = when {
-        RadarNow.covers(city) -> RadarMosaic.ITALY
-        OperaImage.cellOf(city.coordinates.lat, city.coordinates.lon) != null -> RadarMosaic.EUROPE
-        else -> null
-    }
-
     /**
      * Whether the ask of [before] still stands: it is not [PACE] old, or it brought an image that is still the last there can be. OPERA's comes every quarter of
-     * an hour, and asked for every five minutes it would be two answers of «not yet» out of three.
+     * an hour, and asked for every five minutes it would be two answers of «not yet» out of three; of a place it does not see, once an hour.
      */
-    private fun stands(before: Held, mosaic: RadarMosaic, now: Instant): Boolean =
-        Duration.between(Instant.ofEpochMilli(before.askedAtMs), now).abs() < PACE || mosaic == RadarMosaic.EUROPE && before.imageAtMs != null &&
-            now < Instant.ofEpochMilli(before.imageAtMs).plus(mosaic.step).plus(OperaSource.READY_AFTER)
+    private fun stands(before: Held, mosaic: RadarMosaic, now: Instant): Boolean {
+        val asked = Duration.between(Instant.ofEpochMilli(before.askedAtMs), now).abs()
+        if (asked < PACE) return true
+        if (mosaic == RadarMosaic.ITALY || before.imageAtMs == null) return false
+        return if (before.nearMmPerHour == null) asked < BLIND_PACE
+        else now < Instant.ofEpochMilli(before.imageAtMs).plus(mosaic.step).plus(OperaSource.READY_AFTER)
+    }
 
     /**
      * The look at [city], null where no image reaches, asked again only when the last ask is [PACE] old, failed or
@@ -236,7 +233,7 @@ class RadarSource(
             val first = opera.at(lat, lon, reach, at, PAGE_PATIENCE, down)
             if (first is RadarFound.Failed) delay(RETRY_AFTER.toMillis())
             val found = if (first is RadarFound.Failed) opera.at(lat, lon, reach, at, PAGE_PATIENCE, down) else first
-            return (found as? RadarFound.Image)?.area
+            return (found as? RadarFound.Image)?.area?.mended()
         }
         val roads = RadarRoad.entries.toMutableSet()
         repeat(2) { attempt ->
@@ -293,7 +290,7 @@ class RadarSource(
         opera.last(lat, lon, if (withArea) AREA_REACH else RadarImage.REACH, now, if (withArea) PAGE_PATIENCE else CARD_PATIENCE)?.let { lookOf(it, withArea) }
 
     private fun lookOf(area: RadarArea, withArea: Boolean): RadarLook =
-        area.sight()?.let { RadarLook.Seen(it, area.takeIf { withArea }) } ?: RadarLook.Blind(area.at, area.mosaic)
+        area.sight()?.let { RadarLook.Seen(it, if (withArea) area.mended() else null) } ?: RadarLook.Blind(area.at, area.mosaic)
 
     private suspend fun read(lat: Double, lon: Double, withArea: Boolean, whole: Boolean): RadarLook? {
         val reach = if (!withArea) RadarImage.REACH else if (whole) AREA_REACH else NEAR_REACH
@@ -394,6 +391,19 @@ class RadarSource(
 
         /** The pace of Italy's images, and of the asks that brought nothing. */
         val PACE: Duration = Duration.ofMinutes(5)
+
+        /** Of a place Europe's radars do not see; under [KEPT], or it would be forgotten before. */
+        private val BLIND_PACE: Duration = Duration.ofMinutes(55)
+
+        /**
+         * The image a place is on: Italy's first, then Europe's as far as it is drawn, or none. Whether its radars see the place, the image says: from Athens to
+         * the Moroccan coast there is an image and nobody looking.
+         */
+        fun mosaicOf(city: City): RadarMosaic? = when {
+            RadarNow.covers(city) -> RadarMosaic.ITALY
+            OperaImage.cellOf(city.coordinates.lat, city.coordinates.lon) != null -> RadarMosaic.EUROPE
+            else -> null
+        }
 
         /** The page's image: seventy-five kilometres each way, its wider zoom. */
         const val AREA_REACH = 75

@@ -6,6 +6,7 @@ import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarAround
 import com.callbackdev.chiaro.domain.RadarLook
+import com.callbackdev.chiaro.domain.RadarMosaic
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.WmoCode
@@ -85,8 +86,8 @@ class RadarViewTest {
 
     @Test
     fun `it says how far, on which side, how much and how hard`() {
-        fun said(area: RadarArea, hero: WmoCode = WmoCode.OVERCAST) = RadarAround.of(area).let {
-            radarWhere(context, it, hero.code) + " · " + radarHow(context, it)
+        fun said(area: RadarArea, hero: WmoCode = WmoCode.OVERCAST) = RadarView.whatever(area).let {
+            radarWhere(context, it, hero.code, cold = false) + " · " + radarHow(context, it.around)
         }
         assertEquals("A 12 km, verso ovest · Isolata, a tratti moderata", said(shower(-14, -1)))
         assertEquals("A 14 km, verso nord-est · Isolata, a tratti forte", said(shower(10, 10, 9f)))
@@ -128,6 +129,27 @@ class RadarViewTest {
         assertEquals("18:05, sul luogo molto debole", imageState(context, area { _, _ -> 0.21f }) { "18:05" })
     }
 
+    /** Out of Italy the top is the forecast's (31 dic 2026): a rain on the place under a dry top is the radar's word, and said so, never «one kilometre away». */
+    @Test
+    fun `abroad a rain on the place is what the radar sees, until the top says it too`() {
+        val now = Instant.parse("2026-12-31T16:44:00Z")
+        val at = now.minusSeconds(14 * 60)
+        val area = RadarArea(
+            at, 101, FloatArray(101 * 101) { if (it % 101 in 45..55 && it / 101 in 45..55) 1f else 0f }, 1.0, -1.0, -100.0, 100.0,
+            mosaic = RadarMosaic.EUROPE, squareKm = 2, reachKm = 75
+        )
+        val view = RadarView.whatever(area)
+        assertEquals("Il radar vede pioggia qui", radarWhere(context, view, WmoCode.OVERCAST.code, cold = false))
+        assertEquals("Il radar vede pioggia o neve qui", radarWhere(context, view, WmoCode.OVERCAST.code, cold = true))
+        assertEquals("Piove qui", radarWhere(context, view, WmoCode.RAIN_SLIGHT.code, cold = false))
+        // The row, before the page has asked for the image: it does not say that none is seen.
+        val look = RadarLook.Seen(RadarSight(at, 1.0, 1.0, RadarMosaic.EUROPE))
+        assertEquals("Il radar vede pioggia qui", radarRowLines(context, RadarHere.of(look, now)!!, WmoCode.OVERCAST.code, cold = false).first)
+        // A place that no radar reaches is not «not answering», an hour later either.
+        val blind = RadarHere.of(RadarLook.Blind(now.minusSeconds(80 * 60), RadarMosaic.EUROPE), now)!!
+        assertEquals("Non copre questo luogo", radarRowLines(context, blind, WmoCode.OVERCAST.code, cold = false).first)
+    }
+
     /** 27 dic 2026: a storm the forecast has is not taken away by a dry radar, and its image has no rain on the place. */
     @Test
     fun `here is said only where the radar sees it too`() {
@@ -136,7 +158,7 @@ class RadarViewTest {
         fun said(area: RadarArea, near: Double): String {
             val current = RadarNow.apply(storm, RadarSight(now.minusSeconds(600), near, near), now).current
             assertEquals(WmoCode.THUNDERSTORM.code, current.condition.wmoCode)
-            return radarWhere(context, checkNotNull(RadarView.of(area, expected = true)).around, current.condition.wmoCode)
+            return radarWhere(context, checkNotNull(RadarView.of(area, expected = true)), current.condition.wmoCode, cold = false)
         }
         assertEquals("A 20 km, verso ovest", said(shower(-22, 0), near = 0.0))
         assertEquals("Piove qui", said(shower(0, 0), near = 3.0))

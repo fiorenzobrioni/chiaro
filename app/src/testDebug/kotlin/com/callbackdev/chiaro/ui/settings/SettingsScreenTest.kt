@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.R
@@ -160,9 +161,22 @@ class SettingsScreenTest {
         listOf(
             R.string.settings_data_source_note, R.string.settings_credit_warnings_note, R.string.settings_credit_awareness_note,
             R.string.settings_credit_radar_note, R.string.settings_credit_radar_europe_note, R.string.settings_credit_map_note,
-            R.string.settings_credit_borders_note, R.string.settings_credit_terrain_note,
+            R.string.settings_credit_borders_note,
             R.string.settings_credit_constellations_note, R.string.settings_credit_font, R.string.settings_credit_ui_icons_note
         ).forEach { compose.onNodeWithText(string(it)).assertExists().assertHasClickAction() }
+    }
+
+    /** 31 dic 2026: the notice Copernicus' licence dictates is long, and whole one tap away: every word of it, and the disclaimer. */
+    @Test
+    fun `the relief's row is short, and opens on the whole notice`() {
+        compose.setContent { ChiaroTheme(dynamicColor = false) { CreditsScreen(font = AppSettings().font, onBack = {}) } }
+        val notice = string(R.string.settings_credit_terrain_note)
+        compose.onNodeWithText(notice).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.settings_credit_terrain_summary)).performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(notice).assertExists()
+        compose.onNodeWithText(string(R.string.settings_credit_terrain_open)).assertExists()
+        assertTrue("roduced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved" in notice)
     }
 
     /** The promise stands closed, and the whole account is one tap away (25 dic 2026). */

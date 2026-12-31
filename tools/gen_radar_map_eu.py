@@ -276,7 +276,7 @@ ENGLISH = {"San Sebastián": "San Sebastián", "Ruse": "Ruse", "Århus": "Aarhus
 #: Il nome di casa, dove quello di GeoNames e' di un'altra lingua del paese: in Finlandia spesso e' lo svedese.
 AT_HOME = {"FI": "fi"}
 #: Righe che darebbero a un lago grande il nome di un suo angolo.
-NOT_LAKES = {"Kleiner Wannsee"}
+NOT_LAKES = {"Kleiner Wannsee", "Krampnitzsee"}
 #: Qui l'italiano dei file e' una traslitterazione che nessuno legge: vale il nome inglese.
 AS_ENGLISH = ("UA", "BY")
 #: Quanti abitanti per km quadrato ha una citta' fitta: dice fin dove arriva.

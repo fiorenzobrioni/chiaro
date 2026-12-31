@@ -171,7 +171,7 @@ internal class RadarMotion(view: RadarView) : RetainObserver {
                 playing = false
                 return
             }
-            if (started) delay(if (index == hour.from(0)) FIRST_MS else IMAGE_MS)
+            if (started) delay(if (index == hour.from(0)) FIRST_MS else if (hour.frames.size > FEW) IMAGE_MS else FEW_MS)
             hour.areaAt(next)?.let { drawn(it) }
             // Stopped meanwhile, by the button or by a finger on another image, which this one must not take the page from
             // (28 dic 2026: the composition hears of it a frame later); or the hour moved on by a step ([follow]), and
@@ -222,6 +222,10 @@ internal class RadarMotion(view: RadarView) : RetainObserver {
         /** Thirteen images in four seconds and a half; seven of them had half a second each. */
         const val IMAGE_MS = 300L
         const val FIRST_MS = 1_000L
+
+        /** Out of Italy they are five (31 dic 2026), a quarter of an hour apart: from one to the next the rain has gone eight to twelve kilometres, and the eye has to find it again. */
+        const val FEW_MS = 700L
+        private const val FEW = 7
     }
 }
 

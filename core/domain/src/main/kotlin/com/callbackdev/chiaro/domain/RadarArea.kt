@@ -129,6 +129,36 @@ class RadarArea(
         return !rainsHere() && here.any { row -> here.any { column -> isFaint(row, column) } }
     }
 
+    /**
+     * The same image for the eye and for the words, of a mosaic that leaves the marks of what is on the ground (31 dic 2026; [RadarMosaic.EUROPE] alone: Italy's
+     * is given back as it is). Two of them, the «speckle» every radar network cleans, each on a single square:
+     *
+     * - **a hole in a rain**, dry with all eight around it wet: a mast or a wind turbine masked in the data. In 122 images one square in a
+     *   thousand made 44% of the holes, and was one more often than not. It takes the lowest of its eight neighbours';
+     * - **a cloudburst by itself**, with fewer than two neighbours of a heavy rain: 7% of the squares over thirty millimetres. It is as hard as the second of its
+     *   neighbours.
+     *
+     * What the radar says of the place ([sight]) is of the image as it came: the rule was measured on that.
+     */
+    fun mended(): RadarArea {
+        if (mosaic == RadarMosaic.ITALY) return this
+        val out = rain.copyOf()
+        val around = FloatArray(8)
+        for (row in 1 until size - 1) for (column in 1 until size - 1) {
+            val own = rainAt(row, column)
+            if (own.isNaN() || own >= RadarBand.VERY_LIGHT.fromMmPerHour && own < RadarBand.VERY_HEAVY.fromMmPerHour) continue
+            var i = 0
+            for (r in row - 1..row + 1) for (c in column - 1..column + 1) if (r != row || c != column) around[i++] = rainAt(r, c).takeUnless { it.isNaN() } ?: 0f
+            around.sort()
+            if (own < RadarBand.VERY_LIGHT.fromMmPerHour) {
+                if (around[0] >= RadarNow.WET_MM_PER_HOUR) out[row * size + column] = around[0]
+            } else if (around[6] < RadarBand.HEAVY.fromMmPerHour) {
+                out[row * size + column] = around[6]
+            }
+        }
+        return RadarArea(at, size, out, placeEast, placeNorth, west, north, road, mosaic, squareKm, reachKm, turn)
+    }
+
     /** On a mosaic of two kilometres a lone square is an echo by the place too: around Budapest's airport they were four in five of what it saw (`docs/STATES.md` §11). */
     private fun isNear(row: Int, column: Int): Boolean = mosaic == RadarMosaic.ITALY && row in here && column in here
 

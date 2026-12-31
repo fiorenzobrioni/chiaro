@@ -129,6 +129,19 @@ class OperaSourceTest {
         assertEquals("first.test 1415 bytes=0-6143", asked[2])
     }
 
+    /** Athens has an image and nobody looking: a tile every quarter of an hour would say it again each time. */
+    @Test
+    fun `a place no radar reaches is asked of once an hour`() {
+        look(ocean, withArea = true)
+        val once = asked.size
+        look(ocean, now.plus(Duration.ofMinutes(50)), withArea = true)
+        assertEquals(once, asked.size)
+        look(ocean, now.plus(Duration.ofMinutes(56)), withArea = true)
+        assertTrue(asked.size > once)
+        assertEquals(RadarMosaic.EUROPE, RadarSource.mosaicOf(ocean))
+        assertNull(RadarSource.mosaicOf(city(40.7, -74.0, "US")))
+    }
+
     @Test
     fun `an image that is late is the one before it, as long as that is young enough`() {
         first = { if (it == "1400") 404 else 206 }
