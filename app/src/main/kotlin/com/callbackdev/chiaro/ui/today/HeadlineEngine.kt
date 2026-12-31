@@ -129,8 +129,8 @@ sealed interface Headline {
     data class RadarRain(val falling: Falling) : Headline
 
     /**
-     * The same rain where no radar speaks (31 dic 2026): at least half of the models have it and the place's own
-     * does not. Said as likely, which is what it is: right about one time in two, and nobody has seen it.
+     * The same rain where no radar speaks (31 dic 2026): more than half of the models have it and the place's own
+     * does not. A possibility, which is what it is: there one time in two, and nobody has seen it.
      */
     data class VotedRain(val falling: Falling) : Headline
 
@@ -716,8 +716,9 @@ object HeadlineEngine {
         regional?.let { return it }
 
         // Before the quarters and the hours, which are dry under it: their «smette» would be of a rain they never had.
+        // The hour under way says what the now says (31 dic 2026): its own forecast was dry, so this is still a rain it missed.
         val missed = report.current.rainMissed && nextRain?.wetNow != true &&
-            !WmoCode.isPrecipitation(hours.first().condition.wmoCode)
+            (hours.first().saidByNow || !WmoCode.isPrecipitation(hours.first().condition.wmoCode))
         if (missed) {
             val falling = Headline.Falling.of(report.current.condition.wmoCode)
             return if (report.current.radar != null) Headline.RadarRain(falling) else Headline.VotedRain(falling)

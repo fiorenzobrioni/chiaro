@@ -801,7 +801,7 @@
     <string name="guide_today_rain_title">Is it about to rain?</string>
     <string name="guide_today_rain_body">Three places answer that: the sentence at the top, the chances hour by hour with their bars, and in the details how many millimetres are expected today and over how many hours.</string>
     <string name="guide_today_radar_title">Is it raining now?</string>
-    <string name="guide_today_radar_body">In Italy the Protezione Civile\'s radar answers, with data about ten minutes old: if it sees rain within a couple of kilometres, the top of Today and the widgets say rain, even when the forecast did not have it. A drizzle it barely hears: there it rains if at least half of the models have rain too. In our test on 24 airports it was right two times in three and saw three rains in four. Where the radar cannot see, or does not answer, at least half of the models decide, and the sentence says «probably», because nobody has seen it. The foot of Today says the hour of that data; when the radar is missing, the last row of the details says so.</string>
+    <string name="guide_today_radar_body">In Italy the Protezione Civile\'s radar answers, with data about ten minutes old: if it sees rain within a couple of kilometres, the top of Today and the widgets say rain, even when the forecast did not have it. A drizzle it barely hears: there it rains if at least half of the models have rain too. In our test on 24 airports it was right two times in three and saw three rains in four. Where the radar cannot see, or does not answer, it rains if more than half of the models say so, and the sentence says «may», because nobody has seen it. The foot of Today says the hour of that data; when the radar is missing, the last row of the details says so.</string>
     <string name="guide_today_around_title">Rain nearby</string>
     <string name="guide_today_around_body">When the radar sees rain within 25 km, or within 75 if it is already raining or some is expected in the next two hours, Today shows a small image of it above the hours, with how far it is and on which side. Tap it to see it whole, within 25 or 75 km: whether it is a shower or a front is seen at a glance, and the blue says how hard it falls, up to «very heavy», from 30 millimetres an hour. The palest veil is «very light»: the radar hears something, but often nothing falls on the ground, and so by itself it does not make the top of Today say rain. It is the rain of a few minutes ago, not a forecast: what is near does not always arrive. The radar measures the water, not whether it is rain or snow: the title says «rain or snow» when it is cold at the place, or when it is falling on ground near the snow line or above it. The last row of the details, «Rain radar», is there in any weather: it says whether the radar sees rain, sees none or is not answering, and opens the same page. At the foot of the page the Protezione Civile\'s own map opens in the browser, in Italian: the whole of Italy, with the last three hours to play back.</string>
     <string name="guide_today_hour_title">Which way the rain is going</string>
@@ -2105,9 +2105,9 @@
     <string name="headline_radar_mixed_brief">Rain and snow now</string>
     <string name="headline_radar_snow">It\'s snowing: the radar sees it</string>
     <string name="headline_radar_mixed">Rain and snow are falling: the radar sees them</string>
-    <string name="headline_voted_rain">It\'s probably raining right now</string>
-    <string name="headline_voted_snow">It\'s probably snowing right now</string>
-    <string name="headline_voted_mixed">Rain and snow are probably falling now</string>
+    <string name="headline_voted_rain">It may be raining right now</string>
+    <string name="headline_voted_snow">It may be snowing right now</string>
+    <string name="headline_voted_mixed">Rain and snow may be falling now</string>
     <string name="today_data_source_clouds">Open-Meteo data, from several models</string>
 
     <!-- The home widgets (Fase 8) -->

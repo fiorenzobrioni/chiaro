@@ -72,8 +72,12 @@ data class RadarReading(val at: Instant, val effect: Effect) {
  * others, and what tells them apart is how many models have rain there: 84% of the times with five of five in the Po valley's cold
  * months, 15% with none. In December 2026, on the models in use: 74% of the rains seen against 64%, right 76% against 77%.
  *
- * **Where the radar should speak and does not the same half decides alone** ([byModels]): the image missing, old or blind. In Italy only,
- * where it passed: elsewhere it saw more rain and was right 72% of the times against 78%, so the witnesses' rain is not asked there.
+ * **Where the radar should speak and does not, more than half of the models decide** ([byModels]): the image missing, old or blind. More than
+ * half and not half, because nothing has seen it: with half, a rain the place's own model did not have was there 36% of the times, with
+ * more than half 53%. In Italy only, where it was measured, and the witnesses' rain is not asked elsewhere.
+ *
+ * **The hour under way follows the now** ([withHour]), both ways: the ribbon, today's row and its first hour said dry under a top that
+ * said rain. Against what fell in the hour it is right 85% of the times with the radar, where the forecast's own row was 66%.
  *
  * Only the hero's now: not an hour, not the day, not a notification. And a danger the model has now, a
  * storm or a freezing rain, is not taken away: the bar was measured on whether something falls, and
@@ -133,12 +137,30 @@ object RadarNow {
     private fun rowAt(report: WeatherReport, now: Instant): HourlyForecast? =
         report.hourly.firstOrNull { !it.at.isAfter(now) && now.isBefore(it.at.plus(HOUR)) }
 
-    /** Whether at least half of the models have rain in [row]'s hour, [ownWet] being the hour's own model's vote (null: it has none).
-     * Null with no witness: one model is not a vote. */
-    private fun halfSayRain(row: HourlyForecast?, ownWet: Boolean?): Boolean? {
+    /** How many of the models asked have rain in an hour. */
+    private data class Votes(val wet: Int, val of: Int) {
+        val half: Boolean get() = 2 * wet >= of
+        val moreThanHalf: Boolean get() = 2 * wet > of
+    }
+
+    /** The votes on [row]'s hour, [ownWet] being the hour's own model's (null: it has none). Null with no witness: one model is not a vote. */
+    private fun votesFor(row: HourlyForecast?, ownWet: Boolean?): Votes? {
         val witnesses = row?.witnessRainMm?.takeIf { it.isNotEmpty() } ?: return null
         val votes = witnesses.map { it.isMeasurable() } + listOfNotNull(ownWet)
-        return 2 * votes.count { it } >= votes.size
+        return Votes(votes.count { it }, votes.size)
+    }
+
+    /**
+     * [report] with the hour under way saying what the now says of rain (31 dic 2026), where the radar or the votes have spoken. The state
+     * alone: the amount and the chance stay the forecast's, and a row that already agrees keeps its own words. A danger of the hour, which
+     * may still be ahead of the now, is not taken away.
+     */
+    private fun withHour(report: WeatherReport, now: Instant): WeatherReport {
+        val row = rowAt(report, now) ?: return report
+        val said = row.condition.wmoCode
+        val wet = WmoCode.isPrecipitation(report.current.condition.wmoCode)
+        if (wet == WmoCode.isPrecipitation(said) || isDanger(said) || WmoCode.of(said)?.hazard != null) return report
+        return report.copy(hourly = report.hourly.map { if (it === row) it.copy(condition = report.current.condition, saidByNow = true) else it })
     }
 
     /** The tenth a response states, whatever its last binary digit. */
@@ -161,16 +183,21 @@ object RadarNow {
     private const val MILD_C = 15.0
     private val HOUR: Duration = Duration.ofHours(1)
 
+    /** Under three a disagreement has no majority: the block's word stands. */
+    private const val FEWEST_VOTES = 3
+
     private fun isOld(at: Instant, now: Instant): Boolean = Duration.between(at, now) > MAX_AGE
 
     /** [report], already prepared for [now] ([WeatherNow]), with the radar's word on its conditions, or the models' where it has none. */
-    fun apply(report: WeatherReport, sight: RadarSight?, now: Instant): WeatherReport {
-        if (sight == null || isOld(sight.at, now)) return byModels(report, now)
+    fun apply(report: WeatherReport, sight: RadarSight?, now: Instant): WeatherReport =
+        if (sight == null || isOld(sight.at, now)) byModels(report, now) else withHour(byRadar(report, sight, now), now)
+
+    private fun byRadar(report: WeatherReport, sight: RadarSight, now: Instant): WeatherReport {
         val current = report.current
         val code = current.condition.wmoCode
         val modelWet = WmoCode.isPrecipitation(code)
         val radarWet = sight.nearMmPerHour >= WET_MM_PER_HOUR || sight.nearMmPerHour >= FAINT_MM_PER_HOUR &&
-            rowAt(report, now).let { row -> halfSayRain(row, row?.precipMm?.isMeasurable()) } == true
+            rowAt(report, now).let { row -> votesFor(row, row?.precipMm?.isMeasurable()) }?.half == true
         val effect = when {
             radarWet == modelWet || modelWet && isDanger(code) -> RadarReading.Effect.AGREES
             radarWet -> RadarReading.Effect.RAIN
@@ -183,7 +210,7 @@ object RadarNow {
     }
 
     /**
-     * The now with no radar (31 dic 2026): it rains when at least half of the models say so, the block with its own quarter and its hour's
+     * The now with no radar (31 dic 2026): it rains when more than half of the models say so, the block with its own quarter and its hour's
      * chance, the witnesses with the hour. One model alone, which the now was until then, saw half of the rains. How hard is one model's
      * own, the middle one of those that have rain, the lower of two: never a mean, and never printed. With no witness, and outside
      * Italy, the block's word stands, and a storm or a freezing rain of the block is not touched.
@@ -194,13 +221,12 @@ object RadarNow {
         if (isDanger(code) || code == WmoCode.THUNDERSTORM_POSSIBLE.code) return report
         val row = rowAt(report, now)
         val own = WmoCode.isPrecipitation(code)
-        val wet = halfSayRain(row, own) ?: return report
-        if (wet == own) return report
+        val wet = votesFor(row, own)?.takeIf { it.of >= FEWEST_VOTES }?.moreThanHalf ?: return report
+        if (wet == own) return withHour(report, now)
         val amounts = row?.witnessRainMm.orEmpty().filter { it.isMeasurable() }.sorted()
         val rate = if (wet) amounts[(amounts.size - 1) / 2] else 0.0
-        return report.copy(
-            current = current.raining(rate).copy(votedRain = if (wet) RadarReading.Effect.RAIN else RadarReading.Effect.DRY)
-        )
+        val voted = if (wet) RadarReading.Effect.RAIN else RadarReading.Effect.DRY
+        return withHour(report.copy(current = current.raining(rate).copy(votedRain = voted)), now)
     }
 
     /** These conditions with [rate] mm/h falling, or with nothing and the sky of their cloud. */

@@ -431,7 +431,10 @@ data class HourlyForecast(
      * ([com.callbackdev.chiaro.domain.RadarNow]), one a witness, `best_match` itself left out. Never printed and never
      * averaged. Empty outside Italy, with no witnesses, or in a cache entry from before their rain was asked for.
      */
-    val witnessRainMm: List<Double> = emptyList()
+    val witnessRainMm: List<Double> = emptyList(),
+    /** The hour under way with the now's word on rain in place of its forecast's (31 dic 2026,
+     * [com.callbackdev.chiaro.domain.RadarNow]): never set by the mapper, and not in the cache. */
+    val saidByNow: Boolean = false
 ) {
     /**
      * The height above which this hour's precipitation is snow

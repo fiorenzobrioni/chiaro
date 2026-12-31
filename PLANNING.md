@@ -1944,3 +1944,23 @@ riepilogo del mattino dice lo stato di adesso del modello, senza radar né voti.
 - **L'ora in corso che segue la cima, nei due versi**: CSI dell'ora +0,151 (+0,110, +0,192) col radar, giusti da 66% a 85%; +0,076 (+0,049, +0,099) senza, giusti da 65% a 62%. Sul solo bollettino successivo, che la cima non ha usato, +0,147 e +0,044. **Passa.** Seguirla solo quando dice pioggia non passa senza radar (−5,9 punti).
 - **Ogni ora coi voti, in Italia**, il «non si sa» di «La pioggia dei testimoni: il risultato, prima parte»: ora CSI 0,409 → 0,478, +0,069 (+0,043, +0,092), giusti da 63% a 59%. **Passa, in Italia, sul primo giorno di previsione e in dicembre.** Dei 38 giorni su 696 che diventerebbero di pioggia, 32 hanno visto pioggia in due ore o più, ma 34 hanno
   meno di 1 mm previsto. Fuori d'Italia resta non si sa. KNMI passa al ciclo 46 a metà gennaio 2027: dopo si rilegge.
+
+## L'ora in corso segue la cima, e senza radar ci vuole più di metà (committente, 31 dic 2026)
+
+**Fatte B e C** di «La cima e l'ora in corso: l'esito»: «Si, procedi con B e C».
+- **B**: dove il radar o i voti hanno parlato, lo stato dell'ora in corso è quello della cima, nei due versi (`RadarNow.withHour`, `HourlyForecast.saidByNow`). Solo lo stato: millimetri e percentuale restano della previsione, un pericolo dell'ora non si toglie. La frase «Sta piovendo: lo vede il radar» resta, perché l'ora che ripete la cima è sempre una pioggia che la previsione non aveva.
+- **C**: senza radar piove con **più** di metà dei modelli, e almeno tre che rispondono. Giusti 52% → 64%, viste 75% → 60%. Quando aggiunge una pioggia cade il 53% delle volte e non il 36%; quando ne toglie una ha ragione tre volte su quattro. La frase dice «Possibile».
+- **Resta fuori** il riepilogo del mattino e la riga «adesso» delle notifiche, che leggono solo il modello.
+
+**D, ogni ora coi voti: si può fare senza aspettare KNMI**, e la soglia giusta è la stessa di C. Primo giorno di previsione, dicembre, 16 644 ore, 1 308 di pioggia:
+
+| | ore di pioggia prese | ore false | giusti / viste | CSI |
+|---|---:|---:|---:|---:|
+| oggi | 699 | 403 | 63% / 53% | 0,409 |
+| almeno metà | 934 | 647 | 59% / 71% | 0,478 |
+| **più di metà** | 742 | **301** | 71% / 57% | 0,461 |
+| l'altro ramo: due di tre con il 20% | 777 | 411 | 65% / 59% | 0,452 |
+
+Al sud e nelle isole «più di metà» non guadagna (0,287 → 0,295) e «due di tre» sì (0,322). KNMI è un voto su sei: il suo cambio si rilegge, non si aspetta. **Aperto**: i giorni dopo il primo, i millimetri di un'ora che casa dà asciutta, gli avvisi.
+
+**L'altro ramo**, `claude/zealous-goodall-uw75ye` (f4df545), riletto e rifatto: i suoi numeri di dicembre si ripetono. Non si tiene, ma ha tre cose da prendere: la temperatura media con ICON-2I a sud di ICON-D2 (1,18 → 1,07 °C oggi al centro-sud, 0,97 → 0,82 nelle isole), le corse intere dal bucket pubblico senza chiamate, l'ora che un modello solo dà come «possibile».

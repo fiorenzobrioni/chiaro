@@ -778,7 +778,7 @@
     <string name="guide_today_rain_title">Sta per piovere?</string>
     <string name="guide_today_rain_body">Lo dicono in tre: la frase in cima, le probabilità ora per ora con la loro barra, e nei dettagli quanti millimetri sono previsti oggi e per quante ore.</string>
     <string name="guide_today_radar_title">Sta piovendo adesso?</string>
-    <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con dati di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi e i widget dicono pioggia, anche quando la previsione non l\'aveva. La pioviggine la sente appena: lì piove se la dà anche almeno metà dei modelli. Nella nostra prova su 24 aeroporti ha avuto ragione due volte su tre e ha visto tre piogge su quattro. Dove il radar non vede, o non risponde, decide almeno metà dei modelli, e la frase dice «probabile», perché nessuno l\'ha vista. In fondo a Oggi trovi l\'ora di quei dati; se il radar manca lo dice l\'ultima riga dei dettagli.</string>
+    <string name="guide_today_radar_body">In Italia risponde il radar della Protezione Civile, con dati di circa dieci minuti prima: se vede pioggia entro un paio di chilometri, la cima di Oggi e i widget dicono pioggia, anche quando la previsione non l\'aveva. La pioviggine la sente appena: lì piove se la dà anche almeno metà dei modelli. Nella nostra prova su 24 aeroporti ha avuto ragione due volte su tre e ha visto tre piogge su quattro. Dove il radar non vede, o non risponde, piove se lo dice più di metà dei modelli, e la frase dice «possibile», perché nessuno l\'ha vista. In fondo a Oggi trovi l\'ora di quei dati; se il radar manca lo dice l\'ultima riga dei dettagli.</string>
     <string name="guide_today_around_title">Pioggia nei dintorni</string>
     <string name="guide_today_around_body">Quando il radar vede pioggia entro 25 km, o entro 75 se piove già o ne è attesa nelle prossime due ore, Oggi ne mostra una piccola immagine sopra le ore, con la distanza e la direzione. Toccala per vederla intera, entro 25 o 75 km: se è un rovescio o un fronte si capisce a colpo d\'occhio, e il blu dice quanto cade forte, fino a «molto forte», da 30 millimetri all\'ora. Il velo più chiaro è «molto debole»: il radar sente qualcosa, ma spesso a terra non cade niente, e per questo da solo non fa dire pioggia alla cima di Oggi. È la pioggia di pochi minuti fa, non una previsione: quella vicina non sempre arriva. Il radar misura l\'acqua e non se è pioggia o neve: il titolo dice «pioggia o neve» quando nel luogo fa freddo, o quando piove su un terreno vicino alla quota neve o più in alto. L\'ultima riga dei dettagli, «Radar della pioggia», c\'è con ogni tempo: dice se il radar vede pioggia, se non ne vede o se non risponde, e apre la stessa pagina. In fondo alla pagina si apre, nel browser, la mappa della Protezione Civile: tutta l\'Italia, con le ultime tre ore da rivedere.</string>
     <string name="guide_today_hour_title">Da che parte va la pioggia</string>
@@ -2048,9 +2048,9 @@
     <string name="headline_radar_mixed_brief">Pioggia mista a neve</string>
     <string name="headline_radar_snow">Sta nevicando: lo vede il radar</string>
     <string name="headline_radar_mixed">Pioggia mista a neve: la vede il radar</string>
-    <string name="headline_voted_rain">Probabile pioggia in questo momento</string>
-    <string name="headline_voted_snow">Probabile neve in questo momento</string>
-    <string name="headline_voted_mixed">Probabile pioggia mista a neve in questo momento</string>
+    <string name="headline_voted_rain">Possibile pioggia in questo momento</string>
+    <string name="headline_voted_snow">Possibile neve in questo momento</string>
+    <string name="headline_voted_mixed">Possibile pioggia mista a neve in questo momento</string>
     <string name="today_data_source_clouds">dati Open-Meteo, da più modelli</string>
 
     <!-- I widget della home (Fase 8) -->

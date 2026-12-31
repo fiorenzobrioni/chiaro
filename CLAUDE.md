@@ -372,9 +372,9 @@ says why a value is what it is, not which sister has it too.
 - **The hero's rain is the radar's, in Italy** (27 Dec 2026, the committente; `RadarNow`, `RadarSource`, `docs/STATES.md` §5
   and §11). Whether it rains *now* is read from the Protezione Civile's Radar-DPC (product SRI, public API, CC BY-SA 4.0:
   whose it is and its data's hour at Today's foot, never «immagine» there: on a dry day the page has none; the license in Settings). The rule is the measured one: 0.5 mm/h within 5 km in an image 25
-  minutes old at most is rain, under 0.1 it is dry, and **between the two at least half of the models decide** (31 Dec 2026: the hour's own and the witnesses, ICON-2I among them; `HourlyForecast.witnessRainMm`). **With no radar the same half
-  decides alone, in Italy only** (`RadarNow.byModels`, `CurrentConditions.votedRain`), and the sentence says «probabile»: outside Italy it did not pass, and the witnesses' rain is not asked. It touches the now, on Today **and on the widgets, which read the same look** (`RadarRefresh` is the one road to it:
-  a page and a card that disagree is a defect), and nothing else; it never cancels a
+  minutes old at most is rain, under 0.1 it is dry, and **between the two at least half of the models decide** (31 Dec 2026: the hour's own and the witnesses, ICON-2I among them; `HourlyForecast.witnessRainMm`). **With no radar more than half
+  decides alone, in Italy only** (`RadarNow.byModels`, `CurrentConditions.votedRain`), and the sentence says «possibile»: the witnesses' rain is not asked elsewhere. **The hour under way follows the now, both ways** (`HourlyForecast.saidByNow`): its state alone, never its amount or its chance, and never a danger of the hour. It touches the now, on Today **and on the widgets, which read the same look** (`RadarRefresh` is the one road to it:
+  a page and a card that disagree is a defect) and its hour, and nothing else: no later hour, no notification; it never cancels a
   thunderstorm or a freezing rain, keeps an hour of looks in the cache directory, and is **an addition, never a dependency**: anything missing or unknown is no radar, and the models' votes stand in.
   About 15 KB a look for a card, by byte ranges, every five minutes at most with Today open, once a job for the places a card is on, and again when an image that changed a
   card's now grows old. **When the service does not answer, or its last image is too old, the same image is read from the files of the platform's own site** (`RadarTiles`, 29 Dec 2026, the committente,

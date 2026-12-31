@@ -284,9 +284,11 @@ on the provider's code, as the app did before the engine:
   on the widgets, which read the same look: no hour, no day, no notification. When the Protezione Civile's service does not answer the same image is read from
   the files of its site (29 Dec 2026, `RadarTiles`), whose steps of 0.4 mm/h put the bar at 0.59 (§11). Quarters that are dry under a rain only the radar has are not «about to stop», and the
   sentence says the fact with no end to it.
-- **In Italy with no radar, the models' votes** (31 Dec 2026, `RadarNow.byModels`): the image missing, old or blind, it rains when at least half of the models say so, the block with
+- **In Italy with no radar, the models' votes** (31 Dec 2026, `RadarNow.byModels`): the image missing, old or blind, it rains when **more than half** of the models say so, three at the least, the block with
   its own quarter and its hour's chance, the witnesses with the hour; and a rain of the block that most do not have is not falling. How hard is one model's amount, the middle one of those that have rain: never
-  a mean. A storm, a possible storm or a freezing rain of the block is not touched. Nobody has seen it, so the sentence says «Probabile pioggia in questo momento». Outside Italy the block speaks, as before.
+  a mean. A storm, a possible storm or a freezing rain of the block is not touched. Nobody has seen it, so the sentence says «Possibile pioggia in questo momento». Outside Italy the block speaks, as before.
+- **The hour under way follows the now** (31 Dec 2026, `RadarNow.withHour`, §11 «The top and the hour under way»), where the radar or the votes have spoken, both ways: the ribbon, today's row and its first hour are drawn from the row. Its state alone: the amount and the chance stay the forecast's. A danger of the hour is not
+  taken away, and the hours after it are the forecast's. The notifications read neither the radar nor the votes.
 - **The current block** passes through the same engine. Its amounts cover 15 minutes
   (`interval` 900) and are brought to the hour before the thresholds, with **the probability
   of the hour its quarter falls in** (17 Nov 2026), as every quarter of the next two hours has
@@ -1826,6 +1828,8 @@ days again with all their airports.
 The year of 2024-25 says the same, 0.523 → 0.542 on 510 839 reports. **Where it does not hold**: the Po valley's warm months, a little worse. One rule for the year all the same: a bar lowered to 0.1 with no votes
 falls to 0.33 there.
 
+The second table is of **half** of the models, the rule of the morning: since the evening of the same day it takes **more than half** (next section).
+
 | With no radar: rain if half of the models have it | before | since: right / seen / CSI | difference of CSI (90%) |
 |---|---:|---:|---:|
 | Italy, 257 251 reports | 54% / 48% / 0.339 | 48% / 70% / **0.401** | +0.063 (+0.050, +0.075) |
@@ -1837,6 +1841,19 @@ is not used. **The cost, said**: with no radar the Po valley's «it rains» is w
 
 **On the ICON of today alone** (1–29 Dec 2026, after its native grid; §12): with the radar 0.541 → 0.599, +0.058 (+0.015, +0.100), right 77% → 76%, seen 64% → 74%; with no radar in Italy 0.372 → 0.443, +0.071 (+0.046, +0.097), right 57% → 52%, seen 52% → 75%; in the rest of
 Europe right falls by 6.3 points and it stays out. The tables above hold months of the ICON before, and the warm ones are all of them.
+
+### The top and the hour under way (31 Dec 2026)
+
+Could the top say rain over an hour under way that is dry? Not in the strip, whose «Ora» is the top's; but in the ribbon, today's row and its first hour, whose row was the forecast's. 1–29 Dec 2026, 24 Italian airports, 4 993 moments with the radar and 32 383 without.
+
+- **With the radar** the two disagreed that way in 2.2% of the moments (1.8% before the votes), and something fell in the hour 72% (65–80) of the times: the hour was wrong. The hour that follows the top, both ways: CSI 0.426 → 0.577, right 66% → 85%, seen 55% → 65%; on the report after, which the radar had not seen, +0.147 (+0.096, +0.206).
+- **With no radar** it was the top. With half of the models, a rain its own model did not have was there 36% (30–41) of the times, and 18% where KNMI and DMI are missing, the south and the islands. With **more than half**, 53%, 41% there. All the reports:
+
+| With no radar, Italy | right | seen | CSI |
+|---|---:|---:|---:|
+| the place's own model | 57% | 52% | 0.372 |
+| at least half | 52% | 75% | 0.443 |
+| **more than half** | **64%** | 60% | **0.452** |
 
 ### The temperature of the days ahead (31 Dec 2026)
 
