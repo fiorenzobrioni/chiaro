@@ -21,6 +21,8 @@ from measure_against_metar import FORECAST_API, write
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "measurements")
 WITNESSES = ("ecmwf_ifs", "ukmo_global_deterministic_10km", "knmi_harmonie_arome_europe", "dmi_harmonie_arome_europe")
+#: Il modello italiano, chiesto dopo (31 dic 2026): una richiesta a parte, altre 470 chiamate, dove manca.
+ITALIAN = "italia_meteo_arpae_icon_2i"
 
 
 def ask(request):
@@ -52,10 +54,12 @@ def main():
     for period in periods:
         held = data["periods"].setdefault(period["start"], {})
         for st in period["stations"]:
-            if st["id"] in held:
+            have = held.setdefault(st["id"], {})
+            wanted = [w for w in (*WITNESSES, ITALIAN) if w not in have]
+            if not wanted:
                 continue
             query = urllib.parse.urlencode({
-                "latitude": st["lat"], "longitude": st["lon"], "hourly": "precipitation", "models": ",".join(WITNESSES),
+                "latitude": st["lat"], "longitude": st["lon"], "hourly": "precipitation", "models": ",".join(wanted),
                 "start_date": period["start"], "end_date": period["end"], "timezone": "GMT"})
             request = urllib.request.Request(f"{FORECAST_API}?{query}", headers={"User-Agent": "chiaro-measure/1"})
             hourly = ask(request)
@@ -63,9 +67,10 @@ def main():
                 write(out, data)
                 print(f"{period['start']} {st['id']}: nessuna risposta; il resto alla prossima corsa")
                 return 1
-            held[st["id"]] = {w: hourly.get(f"precipitation_{w}") for w in WITNESSES}
+            # Un modello solo, e la colonna arriva senza il suo nome.
+            have.update({w: hourly.get(f"precipitation_{w}", hourly.get("precipitation") if len(wanted) == 1 else None) for w in wanted})
         write(out, data)
-        print(period["start"], len(held), {w: sum(any(v is not None for v in s[w] or []) for s in held.values()) for w in WITNESSES}, flush=True)
+        print(period["start"], len(held), {w: sum(any(v is not None for v in s.get(w) or []) for s in held.values()) for w in (*WITNESSES, ITALIAN)}, flush=True)
     return 0
 
 

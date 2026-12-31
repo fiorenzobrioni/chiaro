@@ -4534,7 +4534,8 @@ def radar_votes_report(path, witnesses_path):
         data = json.load(f)
     with gzip.open(witnesses_path, "rt", encoding="utf-8") as f:
         rain = json.load(f)["periods"]
-    rules = ("oggi", "fra 0,1 e 0,5 almeno metà dei modelli", "piove da 0,1 in su")
+    rules = ("oggi", "fra 0,1 e 0,5 almeno metà dei modelli", "la stessa, con ICON-2I", "piove da 0,1 in su")
+    italian = "italia_meteo_arpae_icon_2i"
     rows, faint = [], collections.defaultdict(lambda: [0, 0])
     for period in data["periods"]:
         first = dt.datetime.fromisoformat(period["start"])
@@ -4552,12 +4553,14 @@ def radar_votes_report(path, witnesses_path):
                     continue
                 mm = st["quarter_mm"][q] * 4 if computed and st["quarter_mm"][q] is not None else st["hour_mm"][i]
                 app = mm >= 0.1 - 1e-9 and (st["chance"][i] is None or st["chance"][i] >= 20)
-                votes = [st["hour_mm"][i] >= 0.1 - 1e-9] + [v[i] >= 0.1 - 1e-9 for v in others.values() if v and i < len(v) and v[i] is not None]
+                votes = [st["hour_mm"][i] >= 0.1 - 1e-9] + [v[i] >= 0.1 - 1e-9 for m, v in others.items() if m != italian and v and i < len(v) and v[i] is not None]
+                own = others.get(italian)
+                six = votes + ([own[i] >= 0.1 - 1e-9] if own and i < len(own) and own[i] is not None else [])
                 near = st["radar"][k] and st["radar"][k][1]
                 tokens = [] if wx in (None, "", "null", "M") else [t for t in wx.split() if not t.startswith(("VC", "RE"))]
                 falls = any(p in t for t in tokens for p in PRECIP_TOKENS)
                 half = 2 * sum(votes) >= len(votes)
-                said = dict(zip(rules, (app, app, app) if near is None else (near >= 0.5, near >= 0.5 or near >= 0.1 and half, near >= 0.1)))
+                said = dict(zip(rules, (app,) * 4 if near is None else (near >= 0.5, near >= 0.5 or near >= 0.1 and half, near >= 0.5 or near >= 0.1 and 2 * sum(six) >= len(six), near >= 0.1)))
                 group = ("pianura padana" if st["id"] in PO_VALLEY else "resto d'Italia") + (", ottobre-marzo" if at.month in (10, 11, 12, 1, 2, 3) else ", aprile-settembre")
                 rows.append((at.date(), falls, said, group))
                 if near is not None and 0.1 <= near < 0.5 and len(votes) == 5:

@@ -1787,3 +1787,23 @@ Approva i **tre esiti**: sì, no, non si sa. Precisa la regola delle misure del 
 
 In pianura, sotto un radar fra 0,1 e 0,5, cade davvero qualcosa il 25, 49, 51, 67, 74 e 79% delle volte, con zero, uno, due, tre, quattro e cinque modelli che danno pioggia. Cavenago il 31 dicembre ne aveva quattro.
 **Manca** il resto dell'anno: i mesi caldi sono quelli dove la soglia a 0,1 sbaglia. Lo chiede `measure_radar_witnesses.py` sul runner.
+
+## ICON-2I quinto testimone della pioggia in Italia, e i modelli secondo le fonti (committente, 31 dic 2026)
+
+**La decisione**: «direi di usare ICON-2I perché è tarato e ottimizzato per l'Italia». Entra fra i testimoni da provare, in Italia e **per la sola pioggia**: visibilità non ne ha (documentazione di Open-Meteo), quindi sulla nebbia non vota.
+Non cambia il 14.4 (archivio 08), dove non batteva `best_match` come suo **sostituto**: qui è una voce in più.
+
+**La regola in più per la parte B, scritta prima dei suoi numeri**: fra 0,1 e 0,5 mm/h piove se almeno metà dei **sei** modelli ha 0,1 mm nell'ora. Si confronta con la stessa senza ICON-2I, sugli stessi rapporti: resta se il CSI non scende in nessuna
+delle quattro fette oltre l'incertezza. Una colonna in più, circa 470 chiamate, dopo la corsa dei quattro.
+
+**`best_match` in Italia non è ICON-2I**: nel sorgente (`ForecastapiController.swift`, letto oggi) quel modello compare solo dove lo si chiede per nome. È ICON-D2 a nord di Firenze e Ancona per due giorni, ICON-EU altrove e poi, ICON globale dal sesto (sonda del 3 dic 2026).
+
+**Le fonti**
+- **ICON-2I** (ItaliaMeteo e Arpae): 2,2 km, 72 ore, corse alle 00 e alle 12, bordi da IFS, assimila i volumi dei radar italiani e la pioggia stimata dal radar; il sistema serve la Protezione Civile. Limiti detti da chi lo fa: massime d'estate sovrastimate, corretto in parte il
+  17 giu 2026; temperatura troppo alta nelle campagne della pianura; nuclei di pioggia intensa sovrastimati d'estate. È della famiglia ICON come `best_match`: un voto non del tutto indipendente, ma con bordi e osservazioni suoi. Nessun confronto pubblicato con ICON-D2 trovato.
+- **IFS**: troppa pioggia debole, limite noto e scritto da ECMWF; è quel che si vede qui d'estate.
+- **Più modelli insieme**: MeteoSvizzera (Keller et al. 2020), temperatura a 2 m, modello fine più globale: 8–12% meglio del migliore dei due corretti, di più nelle valli. ECMWF (Hagedorn et al. 2012): nove sistemi non battono il migliore, i quattro migliori insieme sì. Il National Weather Service: la sua
+  miscela batte nel tempo i singoli modelli. In tutti i casi i modelli sono pochi e buoni, e spesso corretti prima.
+
+**La temperatura** (domanda del committente). Il 18.2 (archivio 17) non è entrato per una voce sola, la minima in pianura (1,48 → 1,68 °C); il resto migliorava, l'11% nei giorni 5–7. Coi tre esiti, e «una grandezza per volta» del 27 dic 2026, la massima e la minima si giudicherebbero
+separate. Se il committente vuole, si riapre con il suo criterio e un periodo mai guardato.
