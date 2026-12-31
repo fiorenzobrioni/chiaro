@@ -11,6 +11,11 @@ on:
   # By hand only: it starts from nothing at every run, so the merge of the branch that wrote it measured everything
   # again on `main` (27 Dec 2026), thousands of images and hundreds of calls for the file already there.
   workflow_dispatch:
+    inputs:
+      witnesses:
+        description: "Only the witnesses' rain of the same months (tools/measure_radar_witnesses.py, ~470 calls)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -27,7 +32,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Read the witnesses' rain
+        if: inputs.witnesses
+        run: python3 tools/measure_radar_witnesses.py
+
       - name: Read the radar, the forecasts and the reports
+        if: ${{ !inputs.witnesses }}
         run: |
           python3 -m venv /tmp/radar && /tmp/radar/bin/pip install --quiet numcodecs numpy
           /tmp/radar/bin/python tools/measure_radar_soon.py
