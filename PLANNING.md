@@ -1843,3 +1843,9 @@ modello disse *allora*, con la versione di allora. I cambi grossi: **IFS 50r1 il
 - **E, la temperatura**: dal secondo giorno. Si sceglie sui tre periodi già visti fra: la media a tre con la rampa A (24 → 72 h); la stessa col modello di casa che pesa doppio; la stessa di giorno soltanto (dalle 9 alle 18 locali), col modello di casa di notte. Fra quelle che nei tre periodi insieme non peggiorano nessuna delle
   quattro celle (massima e minima, pianura e altrove, giorni 4–7) di più di 0,05 °C, la più precisa in media. **Si decide sull'autunno 2026** (26 ott – 29 dic, mai guardato), **massima e minima ognuna per sé**: sì se la differenza d'errore ha l'intervallo sotto zero, no se sopra, altrimenti non si sa.
   **La regola è unica** se passano tutte e due con la stessa ricetta; se ne passa una sola si dice, e non si ritaglia.
+
+### Le scelte, fissate prima dei dati che decidono (31 dic 2026)
+
+- **D, senza radar: «almeno metà dei modelli».** Sul 2024-25 in Italia (510 844 rapporti, `--now-votes`): CSI 0,356 → **0,407**, giusti 53% → 51%, viste 52% → 66%. «Oggi, o almeno metà» fa 0,396 con 47% di giusti. D'inverno in pianura 0,481 → 0,603; d'estate in pianura pari (−0,009, dentro l'incertezza).
+- **E, la temperatura: la media a tre col modello di casa che pesa doppio, rampa A.** Sui tre periodi visti (27 842 giorni, `--blend-choice`), giorni 4–7: massima 1,55 → 1,46 °C altrove e 1,63 → 1,49 in pianura; minima 1,91 → 1,76 e 1,56 → 1,51. La media semplice fa lo stesso o un poco peggio, quella di solo giorno perde le
+  minime d'inverno. La cella che fermò il 18.2, la minima in pianura d'estate, resta peggiore: 1,48 → 1,58 (era 1,68).

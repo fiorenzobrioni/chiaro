@@ -4575,6 +4575,124 @@ def radar_votes_report(path, witnesses_path):
         print(f"| {group} | " + " | ".join("%.0f%% di %d" % (100 * faint[group, n][0] / max(1, faint[group, n][1]), faint[group, n][1]) for n in range(6)) + " |")
 
 
+NOW_RULES = ("oggi", "almeno metà dei modelli", "oggi, o almeno metà")
+ICON_2I = "italia_meteo_arpae_icon_2i"
+#: Where `NowcastCoverage` reads the quarter: Italy north of 43.6° and these four of the airports outside it.
+NOW_COMPUTED = {"LSZH", "EDDM", "LOWW", "LFPG"}
+
+
+def fell(wx):
+    tokens = [] if wx in (None, "", "null", "M") else [t for t in wx.split() if not t.startswith(("VC", "RE"))]
+    return any(p in t for t in tokens for p in PRECIP_TOKENS)
+
+
+def now_of(at, first, quarter_mm, hour_mm, chance, computed):
+    """The app's own now at a report and the slot of its hour, or None: the quarter where one is computed, with the hour's chance."""
+    q = int((at - first).total_seconds() // 900)
+    i = -(-q // 4)
+    if not 0 < q < len(quarter_mm) or i >= len(hour_mm) or hour_mm[i] is None:
+        return None
+    mm = quarter_mm[q] * 4 if computed and quarter_mm[q] is not None else hour_mm[i]
+    return mm >= 0.1 - 1e-9 and (chance[i] is None or chance[i] >= 20), i
+
+
+def votes_at(own, others, i, skip=()):
+    return [own] + [v[i] >= 0.1 - 1e-9 for m, v in others.items() if m not in skip and v and i < len(v) and v[i] is not None]
+
+
+def now_votes_report(path, witnesses_path):
+    """With no radar: which rule on the models' votes (PLANNING, «Le misure e i modelli che cambiano», D), chosen on 2024-25."""
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    with gzip.open(witnesses_path, "rt", encoding="utf-8") as f:
+        rain = json.load(f)["periods"]
+    rows = []
+    for period in data["periods"]:
+        first = dt.datetime.fromisoformat(period["start"])
+        for st in period["stations"]:
+            others = rain.get(period["start"], {}).get(st["id"]) or {}
+            for report in st["metar"]:
+                at = parse_time(report[0])
+                now = now_of(at, first, st["quarter_mm"], st["hour_mm"], st["chance"], st["lat"] >= 43.6)
+                if now is None:
+                    continue
+                votes = votes_at(now[0], others, now[1], (ICON_2I,))
+                half = 2 * sum(votes) >= len(votes)
+                rows.append((at.date(), fell(report[1]), dict(zip(NOW_RULES, (now[0], half, now[0] or half))),
+                             ("pianura padana" if st["id"] in PO_VALLEY else "resto d'Italia") + (", ottobre-marzo" if at.month in (10, 11, 12, 1, 2, 3) else ", aprile-settembre")))
+    vote_table("Senza radar, Italia 2024-25", [r[:3] for r in rows], NOW_RULES)
+    for group in sorted({r[3] for r in rows}):
+        vote_table(group, [r[:3] for r in rows if r[3] == group], NOW_RULES)
+
+
+BLEND_CHOICES = ("best_match", "media a tre", "casa pesa doppio", "solo di giorno")
+
+
+def blend_choice(own, others, day, hour_local, name):
+    """E's candidates: [own]'s temperature and the mean's, by ramp A on the lead day."""
+    if name == "best_match" or not others:
+        return own
+    if name == "solo di giorno" and not 9 <= hour_local < 18:
+        return own
+    weight = 2 if name == "casa pesa doppio" else 1
+    mean = (weight * own + sum(others)) / (weight + len(others))
+    return own + blend_weight(day, 24, 72) * (mean - own)
+
+
+def extreme_errors(times, zone, temps, series, day, out, group):
+    """The errors of the day's high and low (UTC days, 18 hours of METAR at least), into [out]: (group, kind, day, date) -> {name: error}."""
+    by_date = collections.defaultdict(list)
+    for i, t in enumerate(times):
+        by_date[t.date()].append(i)
+    for date, idx in by_date.items():
+        seen = [temps[i] for i in idx if temps[i] is not None]
+        if len(idx) != 24 or len(seen) < MIN_METAR_HOURS or any(series(i, "best_match") is None for i in idx):
+            continue
+        for kind, pick in (("massima", max), ("minima", min)):
+            out[group, kind].append((date, day, {n: abs(pick(series(i, n) for i in idx) - pick(seen)) for n in BLEND_CHOICES}))
+
+
+def blend_choice_report(data):
+    """E's choice among the three recipes, on the periods already seen: days 4-7, the high and the low, the Po valley and the rest."""
+    out = collections.defaultdict(list)
+    for st in data["stations"]:
+        h = st["forecast"]["hourly"]
+        times = [dt.datetime.strptime(t, "%Y-%m-%dT%H:%M") for t in h["time"]]
+        obs = observations(st["metar"])
+        near = [nearest(obs, t) for t in times]
+        temps = [None if o is None else o["temp_c"] for o in near]
+        zone = zone_of(st["icao"]) or dt.timezone.utc
+        local = [t.replace(tzinfo=dt.timezone.utc).astimezone(zone).hour for t in times]
+        for day in range(2, 8):
+            best = lead_model(st, day, "best_match")
+            ws = [lead_model(st, day, m) for m in BLEND_MODELS]
+            if best is None or any(w is None for w in ws):
+                continue
+            others = [None if any(w("temperature_2m", i) is None for w in ws) else
+                      [w("temperature_2m", i) for w in ws if not same_model(best, w, i)] for i in range(len(times))]
+
+            def series(i, name):
+                own = best("temperature_2m", i)
+                return None if own is None or others[i] is None else blend_choice(own, others[i], day, local[i], name)
+            extreme_errors(times, zone, temps, series, day, out, (st["period"], blend_group(st["icao"])))
+    blend_table(out)
+
+
+def blend_table(out):
+    groups = sorted(out)
+    print("\nErrore medio, °C, giorni 4-7 (fra parentesi i giorni 2-3)\n\n| | giorni | " + " | ".join(BLEND_CHOICES) + " |\n|---|---:|" + "---:|" * len(BLEND_CHOICES))
+
+    def mean(cells, name, days):
+        some = [c[2][name] for c in cells if c[1] in days]
+        return sum(some) / max(1, len(some))
+    total = collections.defaultdict(list)
+    for key in groups:
+        total[key[0][1] if isinstance(key[0], tuple) else key[0], key[1]] += out[key]
+    for title, cells in [(f"{k[0]}, {k[1]}", out[k]) for k in groups] + [(f"**insieme, {g}, {k}**", c) for (g, k), c in sorted(total.items())]:
+        print(f"| {title} | {len(cells)} | " + " | ".join("%.2f (%.2f)" % (mean(cells, n, range(4, 8)), mean(cells, n, (2, 3))) for n in BLEND_CHOICES) + " |")
+    return total
+
+
 HEAT_NORTH = {"Bologna", "Bolzano", "Brescia", "Genova", "Milano", "Torino", "Trieste", "Venezia", "Verona"}
 HEAT_CENTRE = {"Ancona", "Civitavecchia", "Firenze", "Frosinone", "Latina", "Perugia", "Rieti", "Roma", "Viterbo"}
 
@@ -4833,6 +4951,7 @@ def fog_ahead_report(data):
 
 
 REPORTS = {
+    "--blend-choice": blend_choice_report,
     "--rain-votes": rain_votes_report,
     "--fog-ahead": fog_ahead_report,
     "--day-chance": day_chance_report,
@@ -4860,6 +4979,9 @@ def main(paths):
         return
     if paths and paths[0] == "--radar-drizzle":
         radar_drizzle_report(paths[1])
+        return
+    if paths and paths[0] == "--now-votes":
+        now_votes_report(paths[1], paths[2])
         return
     if paths and paths[0] == "--radar-votes":
         radar_votes_report(paths[1], paths[2])
