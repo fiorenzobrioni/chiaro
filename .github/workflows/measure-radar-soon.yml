@@ -25,7 +25,7 @@ on:
         type: boolean
         default: false
       opera:
-        description: "The models beside the European radar, December 2026 (tools/measure_opera.py --models, ~170 calls)"
+        description: "The models beside the European radar, December 2026 (tools/measure_opera.py --models, ~170 calls; the second forty airports, ~90)"
         type: boolean
         default: false
 
@@ -62,7 +62,7 @@ jobs:
 
       - name: Read the models beside the European radar
         if: inputs.opera
-        run: python3 tools/measure_opera.py --models
+        run: python3 tools/measure_opera.py --models && python3 tools/measure_opera.py --models --again
 
       - name: Read the radar, the forecasts and the reports
         if: ${{ !inputs.witnesses && !inputs.current && !inputs.votes && !inputs.opera }}

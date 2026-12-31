@@ -4915,6 +4915,58 @@ def opera_report(radar_path, models_path):
     print(f"\nModello bagnato e radar sotto 0,1: {len(wrong)} momenti, cade davvero nel {100 * sum(r[1] for r in wrong) / max(1, len(wrong)):.0f}%")
 
 
+#: Where `NowcastCoverage` reads the quarter, of the second forty.
+OPERA_COMPUTED_AGAIN = {"LFBO", "LFRS", "LFST", "LFMN", "EDDK", "EDDS", "EDDN", "EDDP", "LSGG", "LOWS", "LOWG", "LKTB", "EPGD", "EPWR"}
+OPERA_AGAIN_RULES = ("oggi", "il radar aggiunge, come nell'app", "senza togliere i quadrati soli")
+
+
+def opera_again_report(radar_path, *models_paths):
+    """The same rule as it is in the app, with no lone square, at airports nobody had looked at (PLANNING, «Il radar fuori d'Italia: la seconda
+    misura»): the first of [models_paths] decides, the others are read."""
+    with gzip.open(radar_path, "rt", encoding="utf-8") as f:
+        images = sorted((dt.datetime.fromisoformat(k), v) for k, v in json.load(f)["images"].items() if v)
+    print("Immagini", len(images))
+    for path in models_paths:
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            data = json.load(f)
+        first, rows = dt.datetime.fromisoformat(data["start"]), []
+        for icao, st in data["stations"].items():
+            reports = sorted((parse_time(valid), wx) for valid, wx in st["metar"])
+            stamps = [r[0] for r in reports]
+            group = next(name for name, prefixes in OPERA_GROUPS if icao.startswith(prefixes))
+            for taken, image in images:
+                lo, hi = (bisect.bisect_left(stamps, taken + dt.timedelta(minutes=m)) for m in (13, 29))
+                for at, wx in reports[lo:hi]:
+                    now = now_of(at, first, st["quarter_mm"], st["best"]["precipitation"], st["best"]["precipitation_probability"],
+                                 icao in OPERA_COMPUTED | OPERA_COMPUTED_AGAIN)
+                    if now is None:
+                        continue
+                    _, raw, kept = image[icao] or (None, 0.0, 0.0)
+                    rows.append((at.date(), fell(wx), dict(zip(OPERA_AGAIN_RULES, (now[0], now[0] or kept >= 0.5, now[0] or raw >= 0.5))), group, icao))
+        print(f"\n# {path}: {len(data['stations'])} aeroporti")
+        for name, some in [("tutti", rows)] + [(g, [r for r in rows if r[3] == g]) for g, _ in OPERA_GROUPS]:
+            vote_table(name, [r[:3] for r in some], OPERA_AGAIN_RULES)
+        today, app, raw = OPERA_AGAIN_RULES
+        print("\n| dove | momenti | cade davvero (90%) |\n|---|---:|---:|")
+
+        def line(name, some):
+            days = collections.defaultdict(list)
+            for r in some:
+                days[r[0]].append(r[1])
+            kept, dice = list(days.values()), random.Random(1)
+            if kept:
+                drawn = sorted(100 * sum(map(sum, d)) / sum(map(len, d)) for d in (dice.choices(kept, k=len(kept)) for _ in range(400)))
+                print(f"| {name} | {len(some)} | {100 * sum(r[1] for r in some) / len(some):.0f}% ({drawn[20]:.0f}–{drawn[379]:.0f}) |")
+        changed = [r for r in rows if r[2][app] and not r[2][today]]
+        line("la regola cambia qualcosa", changed)
+        for g, _ in OPERA_GROUPS:
+            line(f"… {g}", [r for r in changed if r[3] == g])
+        line("… senza il filtro", [r for r in rows if r[2][raw] and not r[2][today]])
+        line("quel che il filtro toglie", [r for r in rows if r[2][raw] and not r[2][app]])
+        most = collections.Counter(r[4] for r in changed)
+        print("Gli aeroporti che contano di più:", ", ".join(f"{i} {sum(r[1] for r in changed if r[4] == i)} su {n}" for i, n in most.most_common(8)))
+
+
 HEAT_NORTH = {"Bologna", "Bolzano", "Brescia", "Genova", "Milano", "Torino", "Trieste", "Venezia", "Verona"}
 HEAT_CENTRE = {"Ancona", "Civitavecchia", "Firenze", "Frosinone", "Latina", "Perugia", "Rieti", "Roma", "Viterbo"}
 
@@ -5207,6 +5259,9 @@ def main(paths):
         return
     if paths and paths[0] == "--opera":
         opera_report(paths[1], paths[2])
+        return
+    if paths and paths[0] == "--opera-again":
+        opera_again_report(*paths[1:])
         return
     if paths and paths[0] == "--current":
         current_report(paths[1], paths[2], paths[3] if len(paths) > 3 else None)

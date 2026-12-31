@@ -2153,3 +2153,18 @@ asset solo il tempo di disegnare. Il giudizio sull'aspetto è del committente.
 **Da rifare a gennaio 2027** su giorni mai guardati: con il filtro, il «cade davvero» dove la regola cambia deve stare sopra la metà con tutto l'intervallo. Se no, si torna a R-E4: è un ramo di `RadarNow.apply`.
 
 **Verificato**: i test nuovi (la pioggia aggiunta e mai tolta, l'ora in corso, la parola dei widget, la scheda e il widget che leggono la stessa cosa in quaranta punti dell'Islanda); la suite intera, 2 921 test, il lint, la versione minimizzata (20,0 MB). **Non provato su un telefono.**
+
+## Il radar fuori d'Italia: la seconda misura (committente, 31 dic 2026)
+
+**La richiesta**: «la misura puoi farla ora senza aspettare gennaio?». Sì, su luoghi mai guardati. R-E5 è già nell'app: questa dice se resta. **Scritto prima dei numeri.**
+
+**La regola è quella dell'app, senza ritocchi**: piove se lo dice il modello di casa o se il radar ha 0,5 mm/h o più nei nove quadrati intorno al luogo, **contando solo i quadrati bagnati con almeno due vicini bagnati**.
+
+**I dati**: **altri 40 aeroporti**, degli stessi paesi e nelle stesse cinque fette, scelti dalla carta e non dai numeri; dal 1° al **30** dic 2026; un'immagine ogni 75 minuti, mezz'ora dopo quelle della prima misura, contro il METAR da 13 a 28 minuti dopo. **Il limite, detto prima**: le settimane sono le stesse, quindi anche le perturbazioni.
+
+**Il criterio**
+- **Resta**, e gennaio non serve, se: la differenza di CSI con oggi ha l'intervallo del 90% sopra zero; i giusti perdono al più 5 punti; nessuna fetta ha l'intervallo tutto sotto −0,02; e dove la regola cambia qualcosa cade davvero **più della metà delle volte, con tutto l'intervallo**.
+- **Esce**, e si torna a R-E4, se la differenza ha l'intervallo sotto zero, se i giusti perdono di più, o se quel «cade davvero» sta sotto la metà con tutto l'intervallo.
+- **Altrimenti non si sa**: resta com'è, per la scelta già fatta dal committente, e si rilegge a gennaio.
+- **Il filtro** è giusto se di quel che toglie cade davvero meno della metà. Se no, lo si dice e decide il committente: nell'app c'è anche perché la mappa quei quadrati non li disegna.
+- **Si leggono e non decidono**: i primi 40 aeroporti col filtro (Budapest compresa), già visti; e gli aeroporti che pesano di più.
