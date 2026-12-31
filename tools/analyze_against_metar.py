@@ -115,6 +115,7 @@ si puo' rifare per gli altri modelli; un aeroporto non e' un centro citta'.
     python tools/analyze_against_metar.py --early-fog tools/measurements/metar-*.json.gz    # la nebbia del primo mattino nella frase del giorno
     python tools/analyze_against_metar.py --hazard-hours tools/measurements/metar-*.json.gz # un'ora sola di pericolo e il giorno
     python tools/analyze_against_metar.py --current tools/measurements/current-radar.json.gz tools/measurements/current-models.json.gz 2026-12-01   # i voti e la temperatura, solo dai modelli in uso
+    python tools/analyze_against_metar.py --opera tools/measurements/opera-radar.json.gz tools/measurements/opera-models.json.gz   # il radar europeo, fuori d'Italia
 """
 
 import bisect
@@ -4850,6 +4851,70 @@ def hour_votes_report(models_path, votes_path):
             vote_table(f"Giorno {day}, {zone}", [r[:3] for r in rows if r[3] == zone], names)
 
 
+OPERA_RULES = ("oggi", "il radar aggiunge", "come in Italia", "aggiunge, coi voti da 0,1")
+#: Where `NowcastCoverage` reads the quarter, of the airports of `measure_opera.py`.
+OPERA_COMPUTED = {"LFPG", "LFLL", "LFBD", "EDDF", "EDDM", "EDDB", "EDDH", "LSZH", "LOWW", "LKPR", "EPKK", "LJLJ", "LDZA", "LZIB"}
+OPERA_GROUPS = (
+    ("isole britanniche", ("EG", "EI")), ("Europa di mezzo", ("LF", "EB", "EH", "ED", "LS", "LO")), ("penisola iberica", ("LE", "LP")),
+    ("nord", ("EK", "EN", "ES", "EF", "EE", "EV", "EY")), ("est", ("LK", "EP", "LH", "LJ", "LD", "LZ", "LR", "LB", "LY")))
+
+
+def opera_report(radar_path, models_path):
+    """The European radar against the app's now, outside Italy (PLANNING, «Il radar fuori d'Italia: il piano della misura»): does a rain
+    the radar adds, and never takes away, do harm? An image is read 13 to 28 minutes old, as on a phone."""
+    with gzip.open(radar_path, "rt", encoding="utf-8") as f:
+        images = sorted((dt.datetime.fromisoformat(k), v) for k, v in json.load(f)["images"].items() if v)
+    with gzip.open(models_path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    first, rows, copies, blind = dt.datetime.fromisoformat(data["start"]), [], {}, collections.Counter()
+    for icao, st in data["stations"].items():
+        others = {m: v for m, v in st["rain"].items() if v}
+        gone = copies_of(st["best"]["precipitation"], others)
+        if gone:
+            copies[icao] = sorted(gone)
+            others = {m: v for m, v in others.items() if m not in gone}
+        reports = sorted((parse_time(valid), wx) for valid, wx in st["metar"])
+        stamps = [r[0] for r in reports]
+        group = next(name for name, prefixes in OPERA_GROUPS if icao.startswith(prefixes))
+        for taken, image in images:
+            lo, hi = (bisect.bisect_left(stamps, taken + dt.timedelta(minutes=m)) for m in (13, 29))
+            for at, wx in reports[lo:hi]:
+                now = now_of(at, first, st["quarter_mm"], st["best"]["precipitation"], st["best"]["precipitation_probability"], icao in OPERA_COMPUTED)
+                if now is None:
+                    continue
+                own, i = now
+                if image[icao] is None:
+                    blind[icao] += 1
+                    said = (own,) * 4
+                    near = None
+                else:
+                    near = image[icao][1]
+                    votes = votes_at(st["best"]["precipitation"][i] >= 0.1 - 1e-9, others, i)
+                    faint = near >= 0.1 and 2 * sum(votes) >= len(votes)
+                    said = (own, own or near >= 0.5, near >= 0.5 or faint, own or near >= 0.5 or faint)
+                rows.append((at.date(), fell(wx), dict(zip(OPERA_RULES, said)), group, near))
+    print("Immagini", len(images), "· testimoni che sono best_match, tolti:", copies or "nessuno", "· momenti senza radar:", dict(blind) or 0)
+    for name, some in [("tutti", rows)] + [(g, [r for r in rows if r[3] == g]) for g, _ in OPERA_GROUPS]:
+        vote_table(name, [r[:3] for r in some], OPERA_RULES)
+    print("\n| dove la regola cambia: modello asciutto, radar bagnato | momenti | cade davvero (90%) |\n|---|---:|---:|")
+    for name, test in [("da 0,5 mm/h", lambda r: r[4] >= 0.5), ("da 0,1 a 0,5, con metà dei modelli", lambda r: r[4] < 0.5 and r[2][OPERA_RULES[3]])]:
+        for group in (None,) + tuple(g for g, _ in OPERA_GROUPS):
+            days = collections.defaultdict(list)
+            for r in rows:
+                if r[4] is not None and not r[2]["oggi"] and test(r) and group in (None, r[3]):
+                    days[r[0]].append(r[1])
+            kept, dice = list(days.values()), random.Random(1)
+            if not kept:
+                continue
+
+            def share(some):
+                return 100 * sum(map(sum, some)) / sum(map(len, some))
+            drawn = sorted(share(dice.choices(kept, k=len(kept))) for _ in range(400))
+            print(f"| {name}, {group or 'tutti'} | {sum(map(len, kept))} | {share(kept):.0f}% ({drawn[20]:.0f}–{drawn[379]:.0f}) |")
+    wrong = [r for r in rows if r[4] is not None and r[2]["oggi"] and r[4] < 0.1]
+    print(f"\nModello bagnato e radar sotto 0,1: {len(wrong)} momenti, cade davvero nel {100 * sum(r[1] for r in wrong) / max(1, len(wrong)):.0f}%")
+
+
 HEAT_NORTH = {"Bologna", "Bolzano", "Brescia", "Genova", "Milano", "Torino", "Trieste", "Venezia", "Verona"}
 HEAT_CENTRE = {"Ancona", "Civitavecchia", "Firenze", "Frosinone", "Latina", "Perugia", "Rieti", "Roma", "Viterbo"}
 
@@ -5139,6 +5204,9 @@ def main(paths):
         return
     if paths and paths[0] == "--hour-votes":
         hour_votes_report(paths[1], paths[2])
+        return
+    if paths and paths[0] == "--opera":
+        opera_report(paths[1], paths[2])
         return
     if paths and paths[0] == "--current":
         current_report(paths[1], paths[2], paths[3] if len(paths) > 3 else None)

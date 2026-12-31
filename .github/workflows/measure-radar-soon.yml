@@ -24,6 +24,10 @@ on:
         description: "The radar and the models since 13 May 2026 (tools/measure_current_models.py, ~2 000 calls, ~1 850 images)"
         type: boolean
         default: false
+      opera:
+        description: "The models beside the European radar, December 2026 (tools/measure_opera.py --models, ~170 calls)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -56,8 +60,12 @@ jobs:
           /tmp/radar/bin/python tools/measure_current_models.py --radar
           wait
 
+      - name: Read the models beside the European radar
+        if: inputs.opera
+        run: python3 tools/measure_opera.py --models
+
       - name: Read the radar, the forecasts and the reports
-        if: ${{ !inputs.witnesses && !inputs.current && !inputs.votes }}
+        if: ${{ !inputs.witnesses && !inputs.current && !inputs.votes && !inputs.opera }}
         run: |
           python3 -m venv /tmp/radar && /tmp/radar/bin/pip install --quiet numcodecs numpy
           /tmp/radar/bin/python tools/measure_radar_soon.py
