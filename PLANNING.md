@@ -2148,7 +2148,7 @@ asset solo il tempo di disegnare. Il giudizio sull'aspetto è del committente.
 - **Un quadrato solo non è una pioggia**: la mappa non lo disegna, e una cima che dice «lo vede il radar» sopra una mappa vuota sarebbe la pagina che si contraddice.
 - **«Il radar vede pioggia qui»**, nato e tolto lo stesso giorno: serviva sotto una cima asciutta, che ora non c'è più.
 - **Le notifiche** non lo leggono, come in Italia.
-- **Il rischio, detto anche nella guida**: quando è solo il radar a vederla può sbagliare; a dicembre, senza il filtro, quasi una volta su due, su due momenti in cento.
+- **Il rischio**: quando è solo il radar a vederla può sbagliare; a dicembre, senza il filtro, quasi una volta su due, su due momenti in cento. **La guida lo dice col motivo** e non con la parola «sbaglia» (committente, lo stesso giorno: chi legge potrebbe perdere fiducia): a volte la pioggia che vede è già passata, o non arriva a terra.
 
 **Da rifare a gennaio 2027** su giorni mai guardati: con il filtro, il «cade davvero» dove la regola cambia deve stare sopra la metà con tutto l'intervallo. Se no, si torna a R-E4: è un ramo di `RadarNow.apply`.
 
