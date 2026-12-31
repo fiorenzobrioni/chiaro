@@ -120,6 +120,7 @@ The full system is `DESIGN.md`; these are the rules that get broken by accident.
   changed to make a screen agree, never a guess. A combination is a rule like a state's:
   written down with its reason, its measurement against observations and the slice where it
   does not hold, tested, and named where the page says where its data come from.
+  Two are in the app: the cloud of every hour, and since 31 Dec 2026 the temperature from the second day (`ModelMean`), one recipe for the high and the low.
   Precipitation **amounts** are never averaged: the mean of two rains is a drizzle no model
   forecast. **Probabilities may be combined** (27 Dec 2026, the committente; until then they were
   under the same ban, for a reason that is the amounts'), under the rule above like any number:
@@ -128,6 +129,12 @@ The full system is `DESIGN.md`; these are the rules that get broken by accident.
   A combination's criterion is written **before its numbers, per quantity, with the worsening it
   tolerates in a slice** (27 Dec 2026): one slice a little worse does not by itself keep out what
   is better everywhere else, and what fails is not cut to the slices that pass on the same data.
+  **Since 31 Dec 2026 a new rule starts from the sources** (the committente; `PLANNING.md`, «Come è fatto»): a definition, the
+  literature or what a model's own makers say of it gives the rule, simple and one for every place and season as far as it can be;
+  **one** measurement then asks whether it does harm, not which threshold is best. **Only on data of the models in use**: what a model said before
+  its last change (a new version, a new grid, a new archive) is not used, to choose or to decide. Before measuring, update the table of the changes
+  (`docs/STATES.md` §12, «Which version is in use») and start from the latest among the models the rule reads; too few days is «not known», never a longer look back. Small differences decide nothing, and a rule is reopened only for an error seen again or a model that
+  changes version.
   An estimate on screen says it is one. A **state** may read several models — that is what the witnesses
   are for: fog is two models' votes, filtered by the mean of their humidities without the
   highest and the lowest (17 Nov 2026) — and what it reads from them reaches a screen as a
@@ -364,10 +371,11 @@ says why a value is what it is, not which sister has it too.
   the sheet, the guide and the README say so. The monthly probe checks the feed (`tools/probe_nws.py`).
 - **The hero's rain is the radar's, in Italy** (27 Dec 2026, the committente; `RadarNow`, `RadarSource`, `docs/STATES.md` §5
   and §11). Whether it rains *now* is read from the Protezione Civile's Radar-DPC (product SRI, public API, CC BY-SA 4.0:
-  whose it is and its data's hour at Today's foot, never «immagine» there: on a dry day the page has none; the license in Settings). The rule is the measured one, 0.5 mm/h within 5 km in an image 25
-  minutes old at most, and changes only with a new measurement. It touches the now, on Today **and on the widgets, which read the same look** (`RadarRefresh` is the one road to it:
-  a page and a card that disagree is a defect), and nothing else; it never cancels a
-  thunderstorm or a freezing rain, keeps an hour of looks in the cache directory, and is **an addition, never a dependency**: anything missing or unknown is no radar.
+  whose it is and its data's hour at Today's foot, never «immagine» there: on a dry day the page has none; the license in Settings). The rule is the measured one: 0.5 mm/h within 5 km in an image 25
+  minutes old at most is rain, under 0.1 it is dry, and **between the two at least half of the models decide** (31 Dec 2026: the hour's own and the witnesses, ICON-2I among them; `HourlyForecast.witnessRainMm`). **With no radar more than half
+  decides alone, in Italy only** (`RadarNow.byModels`, `CurrentConditions.votedRain`), and the sentence says «possibile»: the witnesses' rain is not asked elsewhere. **The hour under way follows the now, both ways** (`HourlyForecast.saidByNow`): its state alone, never its amount or its chance, and never a danger of the hour. It touches the now, on Today **and on the widgets, which read the same look** (`RadarRefresh` is the one road to it:
+  a page and a card that disagree is a defect) and its hour, and nothing else: no later hour, no notification; it never cancels a
+  thunderstorm or a freezing rain, keeps an hour of looks in the cache directory, and is **an addition, never a dependency**: anything missing or unknown is no radar, and the models' votes stand in.
   About 15 KB a look for a card, by byte ranges, every five minutes at most with Today open, once a job for the places a card is on, and again when an image that changed a
   card's now grows old. **When the service does not answer, or its last image is too old, the same image is read from the files of the platform's own site** (`RadarTiles`, 29 Dec 2026, the committente,
   after more than a day of 503s with the images being made as always): a WebP whose red is the rain, 0 to 100 mm/h in 255 steps, onto the service's own squares, so that nobody past `RadarSource` knows the two apart but for
@@ -376,7 +384,7 @@ says why a value is what it is, not which sister has it too.
   says what the radar sees as far as it was read, or why it says nothing;
   its **last hour in motion** (`RadarHour`, `RadarMotion`) is downloaded only on a tap, thirteen images in steps of five minutes (29 Dec 2026), thirty-six requests, about a megabyte, two images at a time: real images with their own hour, a clean cut between two, nothing after the last. Asked for an hour
   it has no image of, the platform answers with **the image before it and no error**: the hour is read in the file's name (`key`), and another's is a hole, never shown under the hour asked for;
-  the page reads 25 km of rows first, 25 to 50 KB, and the whole 75 only with rain in them or on the page, or with the radar's own page open, 50 to 135, and the land under it (`radar_map_it.json` and the three `radar_*_it.webp`, 29 dic 2026: relief, waters, rivers, borders, names) is `tools/gen_radar_map.py`'s output, never edited by hand: the tool checks that each river passes where it does. Where the pictures stand is written in the file, so another radar's land is another run; the colours are `MapColors`, the same in both dresses, and the rain stays the loudest thing on the map. The rain itself is shapes and not a picture (`RadarRain`), in the bands of `RadarBand`: the last, from 30 mm/h, is the radar's alone, never a forecast's (DESIGN §2.3, §8.3d), and the first, «Molto debole» from 0.1 (30 Dec 2026), is **the map's alone**: where it is seen something falls one time in five, so the colour and the scale say it, the words stay the rain's (but «Solo pioggia molto debole» where it is all there is), and the hero and the widgets do not read it (measured, STATES §11, «The radar's drizzle»). **Snow is not drawn on it** (29 Dec 2026, measured on 17 stations: right 85% of the times at best, 90 asked): the radar measures the water, and what the app says is the title's «rain or snow»,
+  the page reads 25 km of rows first, 25 to 50 KB, and the whole 75 only with rain in them or on the page, or with the radar's own page open, 50 to 135, and the land under it (`radar_map_it.json` and the three `radar_*_it.webp`, 29 dic 2026: relief, waters, rivers, borders, names) is `tools/gen_radar_map.py`'s output, never edited by hand: the tool checks that each river passes where it does. Where the pictures stand is written in the file, so another radar's land is another run; the colours are `MapColors`, the same in both dresses, and the rain stays the loudest thing on the map. The rain itself is shapes and not a picture (`RadarRain`), in the bands of `RadarBand`: the last, from 30 mm/h, is the radar's alone, never a forecast's (DESIGN §2.3, §8.3d), and the first, «Molto debole» from 0.1 (30 Dec 2026), is **the map's alone**: where it is seen something falls one time in five, so the colour and the scale say it, the words stay the rain's (but «Solo pioggia molto debole» where it is all there is), and by itself it makes neither the hero nor the widgets say rain: the models' votes do (31 Dec 2026). **Snow is not drawn on it** (29 Dec 2026, measured on 17 stations: right 85% of the times at best, 90 asked): the radar measures the water, and what the app says is the title's «rain or snow»,
   in air of 3 °C at the place or with rain on ground less than 300 m under the hour's snow line (`RadarSnow`).
 - **The engines are tested, and they are Chiaro's.** They came from the earlier app and have been
   this app's own since 23 set 2026: change them here, with their tests, for what Chiaro
@@ -420,8 +428,8 @@ says why a value is what it is, not which sister has it too.
   variables and `weeks / 2` beyond two — with no SLA, and its maintainer refused API keys
   for the free tier on 18 Oct 2026 (#2219) after the Central-Europe overload of #2220.
   Hence: every request the app sends carries its weight in calls in a comment beside its
-  variable list (today: forecast 5.3, witnesses 2.8, air 1 — 9.1 a fetch that asks them all, 6.3 the ones between,
-  since the witnesses are asked every three hours, 27 Dec 2026: 7.2 on average for an hourly job; measured by
+  variable list (today: forecast 5.3, witnesses 2.8, in Italy 4.0 since 31 Dec 2026 with the rain and ICON-2I, air 1 — 9.1 a fetch that asks them all, 10.3 in Italy, 6.3 the ones between,
+  since the witnesses are asked every three hours, 27 Dec 2026: 7.2 on average for an hourly job, 7.6 in Italy; measured by
   the probe, the air at 1 with nine variables since 15 Dec 2026 as with eight; 7.9 until the witnesses' cloud layers came in on 22 Nov 2026 for the sky of
   three models, 7.8 until `cape` on 19 Nov 2026). Witnesses read again are read **with the `best_match`
   they were asked beside** (`WitnessedBestDto`), or a witness that is `best_match` itself would vote twice; a new request or variable writes the new sum in `PLANNING.md`; no scheduled

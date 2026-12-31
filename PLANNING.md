@@ -26,7 +26,12 @@ trova più.
   prima delle due: il registro diventa il file d'archivio successivo (la stessa testata dei
   precedenti), qui resta un registro vuoto con la sua data d'inizio, «Aperto» si rilegge, e si
   rilancia lo script dell'indice.
-- **Le misure** (committente, 7 dic 2026; archivio 20, «La frase sulla riga di oggi e la riga della sera
+- **Il metodo: prima le fonti, poi una misura sola** (committente, 31 dic 2026, «Il metodo: prima le fonti»). Vale per ogni regola nuova sul tempo:
+  1. **nasce da un principio noto**: una definizione, la letteratura, quel che dichiara chi fa il modello, con il rimando. Semplice, e una sola per tutti i luoghi e le stagioni finché si può;
+  2. **una misura di controllo**, che non cerca la soglia migliore ma chiede «fa danni?». Se non ne fa, entra;
+  3. **le differenze piccole si ignorano**, in meglio e in peggio: non si sceglie né si scarta una regola per esse;
+  4. **si riapre** solo per un errore che il committente vede ripetersi o per un modello che cambia versione.
+- **Le misure**, quando il punto 2 ne chiede una (committente, 7 dic 2026; archivio 20, «La frase sulla riga di oggi e la riga della sera
   dell'hero»):
   - **quando si fanno**: solo quando un cambio afferma qualcosa di nuovo sul tempo (uno stato, una
     soglia, una combinazione di modelli, una parola con il suo quando), mai per un cambio di
@@ -40,6 +45,10 @@ trova più.
     **una grandezza per volta** (la massima non aspetta la minima), con il **margine di peggioramento
     tollerato** in una fetta. Una fetta appena peggiore non chiude da sola quel che migliora altrove;
     una grandezza che non passa non si ritaglia sugli stessi dati: serve un periodo mai guardato.
+  - **tre esiti** (31 dic 2026, «La pioggia dei testimoni: il piano della misura»): sì, no, **non si sa**, con l'incertezza accanto al numero. «Non si sa» lascia la regola che c'è e dice quale dato lo scioglierebbe; non è
+    un permesso di riprovare sugli stessi dati finché non esce un sì.
+  - **solo sui modelli in uso** (committente, 31 dic 2026, «Solo i modelli in uso»): **i dati di un modello che è cambiato non si usano**, né per scegliere né per decidere. Prima di ogni misura si guarda la tabella «Which version is in use» (STATES §12), si aggiorna dalle
+    fonti, e si parte dal cambio più recente fra i modelli che la regola legge. Vale per una versione nuova e per un archivio o una griglia nuovi. Se i giorni sono pochi si dice «non si sa» e si aspetta, o la regola entra dalle fonti con quel che c'è; non si allunga il periodo all'indietro.
 
 ## Stato
 
@@ -96,6 +105,7 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
+- [ ] **I voti sulla pioggia e la temperatura dei giorni lontani, dal vivo** («I modelli di oggi: gli esiti», 31 dic 2026): le tre prove in fondo a quella sezione.
 - [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). La neve
   sulla mappa **non entra**: la misura ha detto no («Pioggia o neve sulla mappa: il risultato»). Il titolo è corretto («Il titolo del radar e il piede della pagina»). **Provato dal committente** sul telefono lo stesso giorno, con un cielo asciutto: tutto bene. **Resta da vedere dal vero**, alla prima occasione: il titolo «Pioggia o neve» con la pioggia sulle montagne, e la pioggia nei quattro blu.
 - [x] **L'ultima ora del radar in movimento** («L'ultima ora del radar in movimento: il piano», 27 dic 2026). Fatta lo stesso giorno («L'ultima ora del radar in
@@ -1733,3 +1743,222 @@ Con meno di 100 casi in tutto non si decide.
 - **Una sola eccezione**: dove la pioviggine è tutto quel che c'è, «Nessuna pioggia vista entro 75 km» negherebbe la mappa. Lì «Solo pioggia molto debole entro 75 km», o «qui» dove si è letto il luogo soltanto.
 - **La scheda su Oggi** si apre per la sola pioggia, come prima.
 - **Resta** «sul luogo molto debole» sulla traccia dell'ultima ora, per chi non vede il colore.
+
+## La pioggia dei testimoni: il piano della misura (committente, 31 dic 2026)
+
+**La segnalazione**, da Cavenago di Brianza alle 9:42: pioviggina e l'app dice «Nebbia». Il radar vede circa 0,4 mm/h, sotto lo 0,5 di Oggi; ICON-D2 dà 0,0 mm per l'ora 9-10 e i quattro testimoni
+danno tutti pioggia (IFS 0,2, UKMO 0,4, KNMI 0,1, DMI 0,1); la nebbia è di due voti, IFS a 880 m e il modello di casa (99%, 4,5 km/h). Linate 1 200 m, Orio 1 500 m: foschia e pioviggine. Riprodotto col codice dell'app.
+La pioggia dei testimoni l'app **non la chiede**: misurata per la fase, per la probabilità del giorno e per i giorni asciutti, mai per l'ora né per adesso.
+
+**Il committente** vuole dare più fiducia ai testimoni, pioggia compresa, e chiede se servano regole per stagione o se non basti una regola generale che si appoggi ai modelli. Va bene anche con testimoni diversi per zona.
+Approva i **tre esiti**: sì, no, non si sa. Precisa la regola delle misure del 27 dic 2026 («Come è fatto»): un numero che manca il criterio di meno della sua incertezza non è un no.
+
+**L'incertezza**: 400 ricampionamenti dei giorni, tutti gli aeroporti di un giorno insieme (le piogge vicine non sono casi indipendenti); l'intervallo è quello del 90%.
+
+**A. L'ora che piove** (`metar-*`, 26 aeroporti, inverno, estate e ottobre 2026; nessuna chiamata). Un modello vota pioggia con 0,1 mm o più nell'ora. Un testimone copia di `best_match` non vota.
+- Le regole: oggi (`best_match` da 0,1 mm con il 20%); almeno due modelli; almeno metà; più di metà. **Si sceglie sull'inverno**, per CSI, e si controlla su estate e ottobre.
+- **Sì** se nei mesi di controllo l'intervallo della differenza di CSI sta sopra zero, i «giusti» non scendono di più di 5 punti, e nessuna fetta (pianura, resto d'Italia, resto d'Europa) ha l'intervallo tutto sotto −0,02. **No** se sta sotto
+  zero. Altrimenti **non si sa**.
+- **La stagione**: se in estate la regola scelta d'inverno sta entro 0,02 dalla migliore di quella stagione, una regola per stagione non serve.
+- Si leggono, per scegliere i testimoni, i giusti, le viste e il CSI di ognuno dei dieci modelli, per zona.
+
+**B. Adesso, col radar** (Italia). Pioggia da 0,5 mm/h entro 5 km, asciutto sotto 0,1, come oggi. **Fra 0,1 e 0,5 decidono i modelli**: piove se almeno metà dei cinque ha 0,1 mm in quell'ora. Una regola sola, scelta prima.
+- **I dati**: il radar e i METAR di `radar-soon` e `radar-2025`, già in archivio; la pioggia oraria dei quattro testimoni negli stessi mesi va chiesta, circa 20 chiamate a stazione, 470 in tutto.
+- **Sì, no, non si sa** come sopra, contro la regola di oggi, sulle quattro fette (pianura e resto d'Italia, ottobre-marzo e aprile-settembre). Accanto si legge «piove da 0,1 in su».
+
+## La pioggia dei testimoni: il risultato, prima parte (31 dic 2026)
+
+**A. L'ora che piove** (114 349 ore, 26 aeroporti; `--rain-votes`). **Esito: non si sa**, col criterio com'era scritto.
+- La scelta d'inverno è caduta su «almeno due modelli» per tre millesimi (0,523 contro 0,520 di «almeno metà»), e al controllo **non regge**: +0,001 (da −0,012 a +0,013), i giusti da 68% a 53%, in pianura d'estate da 57% a 34%.
+- «Almeno metà» al controllo fa +0,025 (da +0,015 a +0,035), viste da 55% a 65%, ma perde 6,6 punti di giusti contro i 5 tollerati. È la candidata, e vuole un periodo mai guardato. In pianura da sola il guadagno sta dentro l'incertezza
+  (+0,008, da −0,014 a +0,031): quasi tutto viene dal resto d'Europa.
+
+| «Almeno metà» contro oggi, CSI | inverno | estate | ottobre |
+|---|---:|---:|---:|
+| tutti | 0,477 → 0,520 | 0,407 → 0,428 | 0,490 → 0,524 |
+| pianura padana | 0,602 → 0,617 | 0,336 → 0,338 | 0,539 → 0,553 |
+| resto d'Italia | 0,456 → 0,473 | 0,135 → 0,190 | 0,291 → 0,277 |
+| resto d'Europa | 0,442 → 0,504 | 0,436 → 0,455 | 0,521 → 0,566 |
+
+- **La stagione**: «almeno metà» è la migliore, o entro 0,003, in tutte e tre: **una regola per stagione non serve**, se a votare sono i modelli in proporzione. Un numero fisso basso («almeno due») invece va bene d'inverno e male d'estate.
+- **I testimoni, uno per uno** (giusti / CSI in pianura): d'inverno si equivalgono (0,53–0,59). D'estate no: ICON-D2 58% / 0,41, ICON-2I 50% / 0,32, KNMI e DMI 35% / 0,22, UKMO 26% / 0,23, IFS 21% / 0,19, GFS 16% / 0,15.
+- **ICON-2I come quinto testimone in Italia** (esplorazione, su dati già visti: non decide): in pianura 0,532 → 0,550, nel resto d'Italia 0,418 → 0,430, meglio in ogni stagione. ICON-EU al suo posto non dà niente, IFS tolto peggiora.
+
+**B. Adesso, col radar: solo dicembre 2025** (13 aeroporti, i testimoni erano già in archivio). Fra 0,1 e 0,5 mm/h decide almeno metà dei modelli.
+
+| | oggi | almeno metà dei modelli | piove da 0,1 in su |
+|---|---:|---:|---:|
+| Italia, CSI | 0,539 | **0,570** (+0,012, +0,051) | 0,562 (−0,004, +0,054) |
+| Italia, giusti / viste | 75% / 65% | 74% / 71% | 69% / 75% |
+| pianura padana, CSI | 0,523 | 0,577 (+0,026, +0,079) | 0,580 (+0,019, +0,096) |
+| resto d'Italia, CSI | 0,569 | 0,558 (−0,020, −0,002) | 0,529 (−0,062, −0,022) |
+
+In pianura, sotto un radar fra 0,1 e 0,5, cade davvero qualcosa il 25, 49, 51, 67, 74 e 79% delle volte, con zero, uno, due, tre, quattro e cinque modelli che danno pioggia. Cavenago il 31 dicembre ne aveva quattro.
+**Manca** il resto dell'anno: i mesi caldi sono quelli dove la soglia a 0,1 sbaglia. Lo chiede `measure_radar_witnesses.py` sul runner.
+
+## ICON-2I quinto testimone della pioggia in Italia, e i modelli secondo le fonti (committente, 31 dic 2026)
+
+**La decisione**: «direi di usare ICON-2I perché è tarato e ottimizzato per l'Italia». Entra fra i testimoni da provare, in Italia e **per la sola pioggia**: visibilità non ne ha (documentazione di Open-Meteo), quindi sulla nebbia non vota.
+Non cambia il 14.4 (archivio 08), dove non batteva `best_match` come suo **sostituto**: qui è una voce in più.
+
+**La regola in più per la parte B, scritta prima dei suoi numeri**: fra 0,1 e 0,5 mm/h piove se almeno metà dei **sei** modelli ha 0,1 mm nell'ora. Si confronta con la stessa senza ICON-2I, sugli stessi rapporti: resta se il CSI non scende in nessuna
+delle quattro fette oltre l'incertezza. Una colonna in più, circa 470 chiamate, dopo la corsa dei quattro.
+
+**`best_match` in Italia non è ICON-2I**: nel sorgente (`ForecastapiController.swift`, letto oggi) quel modello compare solo dove lo si chiede per nome. È ICON-D2 a nord di Firenze e Ancona per due giorni, ICON-EU altrove e poi, ICON globale dal sesto (sonda del 3 dic 2026).
+
+**Le fonti**
+- **ICON-2I** (ItaliaMeteo e Arpae): 2,2 km, 72 ore, corse alle 00 e alle 12, bordi da IFS, assimila i volumi dei radar italiani e la pioggia stimata dal radar; il sistema serve la Protezione Civile. Limiti detti da chi lo fa: massime d'estate sovrastimate, corretto in parte il
+  17 giu 2026; temperatura troppo alta nelle campagne della pianura; nuclei di pioggia intensa sovrastimati d'estate. È della famiglia ICON come `best_match`: un voto non del tutto indipendente, ma con bordi e osservazioni suoi. Nessun confronto pubblicato con ICON-D2 trovato.
+- **IFS**: troppa pioggia debole, limite noto e scritto da ECMWF; è quel che si vede qui d'estate.
+- **Più modelli insieme**: MeteoSvizzera (Keller et al. 2020), temperatura a 2 m, modello fine più globale: 8–12% meglio del migliore dei due corretti, di più nelle valli. ECMWF (Hagedorn et al. 2012): nove sistemi non battono il migliore, i quattro migliori insieme sì. Il National Weather Service: la sua
+  miscela batte nel tempo i singoli modelli. In tutti i casi i modelli sono pochi e buoni, e spesso corretti prima.
+
+**La temperatura** (domanda del committente). Il 18.2 (archivio 17) non è entrato per una voce sola, la minima in pianura (1,48 → 1,68 °C); il resto migliorava, l'11% nei giorni 5–7. Coi tre esiti, e «una grandezza per volta» del 27 dic 2026, la massima e la minima si giudicherebbero
+separate. Se il committente vuole, si riapre con il suo criterio e un periodo mai guardato.
+
+## La pioggia dei testimoni: adesso, col radar. Passa (31 dic 2026)
+
+**B, esito: sì.** 510 839 rapporti di 24 aeroporti italiani, giugno-agosto 2024 e gennaio-dicembre 2025 (`radar-witnesses.json.gz`, `--radar-votes`). Fra 0,1 e 0,5 mm/h entro 5 km decide almeno metà dei modelli.
+
+| | oggi: giusti / viste / CSI | almeno metà dei modelli | differenza di CSI (90%) | piove da 0,1 in su |
+|---|---:|---:|---:|---:|
+| **Italia** | 68% / 70% / 0,523 | **66% / 76% / 0,542** | **+0,020 (+0,015, +0,025)** | 0,462 |
+| pianura, ottobre-marzo | 80% / 65% / 0,555 | 79% / 74% / 0,618 | +0,063 (+0,053, +0,074) | 0,599 |
+| pianura, aprile-settembre | 67% / 84% / 0,594 | 63% / 89% / 0,583 | −0,011 (−0,018, −0,003) | 0,462 |
+| resto d'Italia, ottobre-marzo | 68% / 65% / 0,500 | 67% / 71% / 0,521 | +0,020 (+0,016, +0,026) | 0,490 |
+| resto d'Italia, aprile-settembre | 57% / 72% / 0,469 | 55% / 77% / 0,470 | +0,001 (−0,005, +0,008) | 0,323 |
+
+- **Il criterio**: l'intervallo sta sopra zero; i giusti perdono 2,0 punti (tollerati 5); nessuna fetta ha l'intervallo tutto sotto −0,02. **Il costo, detto**: la pianura d'estate peggiora di poco, ed è un peggioramento vero, non rumore.
+- **Una regola per tutto l'anno basta**: la soglia abbassata a 0,1 senza modelli crolla d'estate, il voto no.
+- **I limiti**: KNMI nell'estate 2024 non c'è, e KNMI e DMI mancano a cinque aeroporti; lì la metà è di meno modelli. L'archivio ha le ore fresche di ogni corsa, il telefono può tenere i testimoni fino a tre ore.
+- **Non è nell'app.** Costa la pioggia nella richiesta dei testimoni: una variabile, +0,4 chiamate a richiesta (2,8 → 3,2; un fetch che li chiede 9,1 → 9,5). Prima la prova con ICON-2I, lanciata oggi.
+
+## Le misure e i modelli che cambiano: si verifica sui modelli di oggi (committente, 31 dic 2026)
+
+**Il dubbio del committente**: «non sono convinto che stiamo verificando dati generati con le regole attuali dei modelli di oggi». **Ha ragione**, e lo scrive chi tiene l'archivio: Open-Meteo, della Historical Forecast API, dice «Not suitable for long time series due to model version changes over time». L'archivio ha quel che ogni
+modello disse *allora*, con la versione di allora. I cambi grossi: **IFS 50r1 il 12 mag 2026** (la convezione, la pioggia debole un poco più frequente), **OS47 del Met Office il 21 gen 2026**, ICON-D2 a febbraio e luglio 2025 e il 18 feb 2026.
+
+**La regola che ne viene**, in «Come è fatto»: una regola si può scegliere su dati vecchi, ma **si decide su dati dei modelli in uso**, e si rilegge quando uno di loro cambia versione.
+
+**I dati** (`tools/measure_current_models.py`, sul runner): **13 mag – 29 dic 2026**, tutto dopo IFS 50r1. Il servizio della Protezione Civile ha ancora quelle immagini: una ogni tre ore, ~1 850 da 0,7 MB, tre alla volta. I 24 aeroporti italiani e i 13 del resto d'Europa: METAR, `best_match`, i quattro testimoni e ICON-2I. ~2 000 chiamate.
+
+**I criteri, prima dei numeri**
+- **B, la regola del radar, riletta**: conferma se la differenza di CSI ha l'intervallo sopra zero e i giusti non perdono più di 5 punti. Se l'intervallo sta tutto sotto zero la regola non entra. Altrimenti entra, perché è già passata, e lo si scrive.
+- **D, senza radar** (in Italia quando tace, e fuori d'Italia): due regole, «almeno metà dei modelli» e «oggi, o almeno metà dei modelli» (il voto aggiunge, non toglie mai). Si sceglie sul 2024-25, per CSI; entro 0,005 vince quella con più giusti. **Si decide sul 2026** col criterio di A: intervallo sopra zero, giusti al più 5 punti
+  meno, nessuna fetta (pianura, resto d'Italia, resto d'Europa) tutta sotto −0,02. Il modello di casa vota col suo «adesso» (quarto e 20%), i testimoni con l'ora. Se passa in Italia e non fuori, o il contrario, vale dove passa.
+- **ICON-2I**: resta fra i voti se con lui il CSI di B e di D non scende oltre l'incertezza.
+- **E, la temperatura**: dal secondo giorno. Si sceglie sui tre periodi già visti fra: la media a tre con la rampa A (24 → 72 h); la stessa col modello di casa che pesa doppio; la stessa di giorno soltanto (dalle 9 alle 18 locali), col modello di casa di notte. Fra quelle che nei tre periodi insieme non peggiorano nessuna delle
+  quattro celle (massima e minima, pianura e altrove, giorni 4–7) di più di 0,05 °C, la più precisa in media. **Si decide sull'autunno 2026** (26 ott – 29 dic, mai guardato), **massima e minima ognuna per sé**: sì se la differenza d'errore ha l'intervallo sotto zero, no se sopra, altrimenti non si sa.
+  **La regola è unica** se passano tutte e due con la stessa ricetta; se ne passa una sola si dice, e non si ritaglia.
+
+### Le scelte, fissate prima dei dati che decidono (31 dic 2026)
+
+- **D, senza radar: «almeno metà dei modelli».** Sul 2024-25 in Italia (510 844 rapporti, `--now-votes`): CSI 0,356 → **0,407**, giusti 53% → 51%, viste 52% → 66%. «Oggi, o almeno metà» fa 0,396 con 47% di giusti. D'inverno in pianura 0,481 → 0,603; d'estate in pianura pari (−0,009, dentro l'incertezza).
+- **E, la temperatura: la media a tre col modello di casa che pesa doppio, rampa A.** Sui tre periodi visti (27 842 giorni, `--blend-choice`), giorni 4–7: massima 1,55 → 1,46 °C altrove e 1,63 → 1,49 in pianura; minima 1,91 → 1,76 e 1,56 → 1,51. La media semplice fa lo stesso o un poco peggio, quella di solo giorno perde le
+  minime d'inverno. La cella che fermò il 18.2, la minima in pianura d'estate, resta peggiore: 1,48 → 1,58 (era 1,68).
+
+### La temperatura entra se passa, e il decimo della pianura si accetta (committente, 31 dic 2026)
+
+«Se la temperatura passa la prova, porta anche quella nell'app. Il punto debole di 0,1° penso che possiamo ritenerlo trascurabile a favore di una regola unica.» Il decimo in più della minima in pianura d'estate (1,48 → 1,58 °C) non ferma la regola. Resta l'esito dell'autunno 2026, col criterio E.
+
+## Il metodo: prima le fonti (committente, 31 dic 2026)
+
+**La domanda**: si può lavorare sulle regole senza misure, solo con quel che dichiarano i modelli e la letteratura? **In parte.** Le definizioni, i principi e i difetti noti (IFS e la pioggia debole) vengono dalle fonti. Le combinazioni nostre no, nessuno le ha pubblicate; i centri dichiarano medie su
+continenti, non sulla pianura; e «ICON-2I è il migliore per l'Italia» si legge ma non ha un confronto pubblicato con ICON-D2. Anche la letteratura è fatta di misure su versioni passate.
+
+**La decisione**: «Adotta il metodo». Il testo è in «Come è fatto»: la fonte dà la regola, una misura sola guarda se fa danni, il decimo non decide. Le regole di prima restano come sono: non si rileggono per questo. Le due misure in corso si chiudono coi criteri già scritti.
+
+### ICON-2I resta testimone, e non modello di base (committente, 31 dic 2026)
+
+«Non cambiare allora. Lascia com'è ora.» La domanda era se farne la base in Italia. In teoria al centro-sud sì (2 km contro i circa 7 di ICON-EU, i radar italiani), al nord pari con ICON-D2, che ha lo stesso dettaglio e quattro volte le corse; dopo il terzo giorno finisce. La mattina di Cavenago la sua corsa del 30 dicembre alle
+12 UTC dava 0,0 mm dalle 6 locali, con la pioviggine a Linate e Orio: a vederla erano gli altri quattro. Con ICON-2I nel voto restano quattro su sei, e Oggi dice «Pioviggine». Sul 2024-25 non fa danni né aggiunge (CSI 0,542 con e senza): è dentro come voce in più, sulla sola pioggia.
+
+## I modelli di oggi: gli esiti (31 dic 2026)
+
+13 mag – 29 dic 2026, 1 848 immagini senza buchi, 37 aeroporti (`--current`; le tabelle in STATES §11, «The models' votes on the rain of now» e «The temperature of the days ahead»).
+
+| | criterio | trovato | esito |
+|---|---|---|---|
+| **B**, col radar | CSI sopra zero, giusti al più −5 | +0,021 (+0,010, +0,031), −1,2 punti | **confermata** |
+| **D**, senza radar, Italia | lo stesso, nessuna fetta sotto −0,02 | +0,060 (+0,048, +0,071), −3,0 | **entra** |
+| **D**, resto d'Europa | lo stesso | +0,022 (+0,016, +0,029), **−7,0** | **non entra** |
+| **ICON-2I** | il CSI non scende | B +0,001, D +0,003 in Italia | **resta** |
+| **E**, massima | errore sotto zero | −0,028 °C (−0,052, −0,005) | **entra** |
+| **E**, minima | errore sotto zero | −0,115 °C (−0,142, −0,092) | **entra**: la ricetta è una |
+
+- **Fuori d'Italia** la regola senza radar non si usa, e la pioggia ai testimoni non si chiede: la richiesta resta 2,8. In Italia 4,0 (un fetch 10,3; 7,6 in media).
+- **Il costo da sapere**: senza radar, in pianura, «piove» era giusto l'82% delle volte e ora il 63%; ne vede il 76% invece del 51%. Per questo la frase dice «Probabile».
+- Con ICON-2I i giusti di D in Italia perdono 5,3 punti e non 3,0: tre decimi oltre la soglia che era di D, non sua. Non decidono («Come è fatto», punto 3).
+- **Nell'app**: `RadarNow`, `Witnesses.rainAt` e `temperaturesAt`, `ModelMean.temperature`; il piede di Oggi dice «da più modelli».
+
+**Da provare sul telefono**: una pioviggine sotto un radar debole; il radar che tace con la pioggia (la frase «Probabile»); la settimana dal terzo giorno accanto a un'altra app.
+
+## Solo i modelli in uso (committente, 31 dic 2026)
+
+**La regola**: «se un modello è cambiato è inutile utilizzare i dati vecchi che si riferiscono al vecchio modello. [...] Il giudizio dovrà basarsi solo sui modelli attuali». Più stretta di quella scritta la mattina, che lasciava scegliere sui dati vecchi. È in «Come è fatto».
+
+**Il fatto che la porta**: il 30 nov 2026 ICON, ICON-EU e ICON-D2 sono passati alla griglia nativa, e gli indirizzi di sempre danno i dati nuovi (documentazione DWD di Open-Meteo). Quindi la prova «sui modelli di oggi», 13 mag – 29 dic, aveva dentro sei mesi e mezzo di ICON di prima: **il nome era sbagliato**. Riletta sui soli giorni dal 1° dicembre
+(`--current … 2026-12-01`; per la temperatura solo le corse partite da quel giorno):
+
+| | 13 mag – 29 dic | **dal 1° dic** | esito |
+|---|---|---|---|
+| **B**, col radar, con ICON-2I | +0,022 | **+0,058 (+0,015, +0,100)**, giusti −0,9 | confermata |
+| **D**, senza radar, Italia, con ICON-2I | +0,063 | **+0,071 (+0,046, +0,097)**, giusti −4,8 | confermata |
+| **D**, resto d'Europa, i quattro | giusti −7,0 | +0,046, giusti **−6,3** | resta fuori |
+| **E**, minima | −0,115 °C | **−0,097 (−0,138, −0,053)** | confermata |
+| **E**, massima | −0,028 °C | **+0,002 (−0,038, +0,037)** | **non si sa** |
+
+- **La massima**: la conferma cade. In pianura migliora (−0,15), altrove peggiora di poco (+0,06). Nel complesso non fa danni e non guadagna: la ricetta unica resta per la minima e per la pianura, sono differenze piccole, e il giudizio sulla massima si riapre con un inverno di dati nuovi, non con quelli di prima.
+- **Il limite**: 29 giorni, tutti di dicembre. I mesi caldi coi modelli di adesso non esistono ancora: le cifre d'estate in STATES sono dell'ICON di prima.
+- **Le regole di prima** (nebbia, cielo, rovesci…) sono misurate su modelli in parte cambiati. Non si riaprono per questo: si riaprono per un errore che si ripete, e allora coi dati nuovi soltanto.
+- **Anche le scelte, rilette dal 1° dicembre** (non solo gli esiti; erano state fatte sul 2024-25). Senza radar in Italia, sei modelli: oggi 0,372; almeno due 0,406; **almeno metà 0,443** (giusti 52%, viste 75%); più di metà 0,452 (64%, 60%); oggi o almeno metà 0,432. «Almeno metà» regge; «più di metà» vale lo stesso, con meno falsi e meno piogge
+  viste. Col radar, la soglia a 0,1 senza voti resta sotto (0,580 contro 0,599). Temperatura: «casa pesa doppio» è la migliore delle due medie in tre celle su quattro. ICON-2I non cambia niente, né in un verso né nell'altro.
+
+## La cima e l'ora in corso: il piano della misura (committente, 31 dic 2026)
+
+**Il dubbio**: con le regole nuove «piove adesso» lo decidono radar e voti, la riga dell'ora in corso no. La cima può dire che piove su un'ora asciutta? Il codice non si tocca prima della risposta.
+
+**I dati**: solo dal 1° dic 2026 (ICON sulla griglia nativa; gli altri non sono cambiati dopo), 24 aeroporti italiani, `current-*`. KNMI passa al ciclo 46 a metà gennaio 2027: da lì questi numeri scadono.
+
+**Le definizioni, prima dei numeri.** *Cima*: la regola del branch, col radar (un'immagine ogni tre ore) e senza. *Ora*: la riga dell'ora in corso, `best_match` da 0,1 mm con il 20%. *Adesso* è vero se cade qualcosa in quel METAR; *l'ora* è vera se cade in uno qualunque dei suoi.
+- Quante volte non concordano, nei due versi, col branch e con main; e quante volte, con la cima che dice pioggia, la riga di oggi non è di pioggia o i suoi millimetri sono zero.
+- **Difetto dell'ora** se, dove la cima dice pioggia e l'ora no, nell'ora cade davvero qualcosa almeno la metà delle volte (intervallo del 90% sopra 50); **differenza legittima** se sta tutto sotto; altrimenti non si sa.
+- Due strade si leggono, con il criterio di A («La pioggia dei testimoni»): l'ora in corso che segue la cima quando dice pioggia; ogni ora coi voti di almeno metà dei modelli. Sì se la differenza di CSI sull'ora sta sopra zero e i giusti perdono al più 5 punti.
+
+## La cima e l'ora in corso: l'esito (31 dic 2026)
+
+1–29 dic 2026, 24 aeroporti italiani: 4 993 momenti col radar (315 di pioggia), 32 383 senza. Il codice non è cambiato: decide il committente.
+
+**Nel codice.** La cella «Ora» della striscia prende lo stato **dalla cima** (`TodayHours.nowCell`), quindi lì non si contraddicono. La riga dell'ora in corso, che è della previsione, si vede ancora nel nastro sotto la cima, nella riga di oggi della settimana (icona e frase) e nella prima ora quando la si apre. I millimetri sono la previsione. Il
+riepilogo del mattino dice lo stato di adesso del modello, senza radar né voti.
+
+| | col radar, main | col radar, branch | senza radar, main | senza radar, branch |
+|---|---:|---:|---:|---:|
+| la cima dice pioggia, l'ora no (dei momenti) | 1,8% | 2,2% | 0,0% | **3,3%** |
+| … e nell'ora cade davvero | 69% (61–78) | **72% (65–80)** | – | **47% (40–53)** |
+| … e cade in quel momento | 63% (53–72) | 63% (55–74) | – | **36% (30–41)** |
+| la cima è asciutta, l'ora no | 3,2% | 2,8% | 0,8% | 0,7% |
+
+- **Col radar: difetto dell'ora**, secondo il criterio, e c'era già su main. **Senza radar: non si sa**, e il punto debole è la cima.
+- **La cima senza radar.** Col modello di casa asciutto, tre testimoni su cinque danno pioggia e adesso cade il 37% delle volte, quattro il 45%, cinque il 62%. **Al sud e nelle isole, dove KNMI e DMI mancano, ne bastano due su tre: 18%.** «Probabile» lì è falso.
+- **L'ora in corso che segue la cima, nei due versi**: CSI dell'ora +0,151 (+0,110, +0,192) col radar, giusti da 66% a 85%; +0,076 (+0,049, +0,099) senza, giusti da 65% a 62%. Sul solo bollettino successivo, che la cima non ha usato, +0,147 e +0,044. **Passa.** Seguirla solo quando dice pioggia non passa senza radar (−5,9 punti).
+- **Ogni ora coi voti, in Italia**, il «non si sa» di «La pioggia dei testimoni: il risultato, prima parte»: ora CSI 0,409 → 0,478, +0,069 (+0,043, +0,092), giusti da 63% a 59%. **Passa, in Italia, sul primo giorno di previsione e in dicembre.** Dei 38 giorni su 696 che diventerebbero di pioggia, 32 hanno visto pioggia in due ore o più, ma 34 hanno
+  meno di 1 mm previsto. Fuori d'Italia resta non si sa. KNMI passa al ciclo 46 a metà gennaio 2027: dopo si rilegge.
+
+## L'ora in corso segue la cima, e senza radar ci vuole più di metà (committente, 31 dic 2026)
+
+**Fatte B e C** di «La cima e l'ora in corso: l'esito»: «Si, procedi con B e C».
+- **B**: dove il radar o i voti hanno parlato, lo stato dell'ora in corso è quello della cima, nei due versi (`RadarNow.withHour`, `HourlyForecast.saidByNow`). Solo lo stato: millimetri e percentuale restano della previsione, un pericolo dell'ora non si toglie. La frase «Sta piovendo: lo vede il radar» resta, perché l'ora che ripete la cima è sempre una pioggia che la previsione non aveva.
+- **C**: senza radar piove con **più** di metà dei modelli, e almeno tre che rispondono. Giusti 52% → 64%, viste 75% → 60%. Quando aggiunge una pioggia cade il 53% delle volte e non il 36%; quando ne toglie una ha ragione tre volte su quattro. La frase dice «Possibile».
+- **Resta fuori** il riepilogo del mattino e la riga «adesso» delle notifiche, che leggono solo il modello.
+
+**D, ogni ora coi voti: si può fare senza aspettare KNMI**, e la soglia giusta è la stessa di C. Primo giorno di previsione, dicembre, 16 644 ore, 1 308 di pioggia:
+
+| | ore di pioggia prese | ore false | giusti / viste | CSI |
+|---|---:|---:|---:|---:|
+| oggi | 699 | 403 | 63% / 53% | 0,409 |
+| almeno metà | 934 | 647 | 59% / 71% | 0,478 |
+| **più di metà** | 742 | **301** | 71% / 57% | 0,461 |
+| due di tre (casa, ICON-2I, IFS) col 20% | 777 | 411 | 65% / 59% | 0,452 |
+
+Al sud e nelle isole «più di metà» non guadagna (0,287 → 0,295) e «due di tre» sì (0,322). KNMI è un voto su sei: il suo cambio si rilegge, non si aspetta. **Aperto**: i giorni dopo il primo, i millimetri di un'ora che casa dà asciutta, gli avvisi.

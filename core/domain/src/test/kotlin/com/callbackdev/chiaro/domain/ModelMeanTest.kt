@@ -40,4 +40,15 @@ class ModelMeanTest {
         assertNull(Sky.of(null, 0, 0, 0))
         assertEquals(Sky(50, 30, 20, 10), Sky.of(50, 30, 20, 10))
     }
+
+    /** The recipe as it was measured (31 dic 2026): own model twice, nothing in the first day, all of it from the third. */
+    @Test
+    fun `the temperature of far hours leans on the mean, the near ones on the place's model`() {
+        fun at(h: Double, others: List<Double> = listOf(14.0, 12.0)) = ModelMean.temperature(10.0, others, h)
+        listOf(-5.0, 0.0, 24.0).forEach { assertEquals(10.0, at(it), 0.0) }
+        assertEquals(10.75, at(48.0), 1e-9)
+        listOf(72.0, 168.0).forEach { assertEquals(11.5, at(it), 1e-9) }
+        assertEquals("one witness", 12.0, at(100.0, listOf(16.0)), 1e-9)
+        assertEquals("none", 10.0, at(100.0, emptyList()), 0.0)
+    }
 }

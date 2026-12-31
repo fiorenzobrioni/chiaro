@@ -44,6 +44,7 @@ internal class Witnesses private constructor(private val best: Best?, private va
         val cloudCoverPct: List<Double?>,
         val visibilityM: List<Double?>,
         val humidityPct: List<Double?>,
+        val rainMm: List<Double?>,
         val cloudLowPct: List<Double?>,
         val cloudMidPct: List<Double?>,
         val cloudHighPct: List<Double?>
@@ -54,12 +55,19 @@ internal class Witnesses private constructor(private val best: Best?, private va
      * the visibility of a row), without the ones that are `best_match` around it.
      */
     fun at(instant: Int): List<WeatherStateEngine.Witness> =
-        voting(instant).map { w ->
+        voting(instant).filterNot { it.model == OpenMeteoWitnessApi.ITALIAN_MODEL }.map { w ->
             WeatherStateEngine.Witness(
                 visibilityM = w.visibilityM.getOrNull(instant),
                 humidityPct = w.humidityPct.getOrNull(instant)?.roundToInt()
             )
         }
+
+    /**
+     * What each witness puts in the slot [interval], mm in the hour that ends at it (31 dic 2026): the votes on whether it rains
+     * now (`RadarNow`), none of a witness that is `best_match` around it. Here Italy's own model votes too; on fog it does not,
+     * because it carries no visibility and its humidity would move a mean measured without it.
+     */
+    fun rainAt(interval: Int): List<Double> = voting(interval).mapNotNull { it.rainMm.getOrNull(interval) }
 
     /**
      * The cloud the witnesses of [MEAN_MODELS] give the slot [instant], each with all four of
@@ -75,6 +83,10 @@ internal class Witnesses private constructor(private val best: Best?, private va
                 w.cloudHighPct.getOrNull(instant)?.roundToInt()
             )
         }
+
+    /** The temperature the witnesses of [MEAN_MODELS] give the slot [instant], none that is `best_match` around it (31 dic 2026). */
+    fun temperaturesAt(instant: Int): List<Double> =
+        voting(instant).filter { it.model in MEAN_MODELS }.mapNotNull { it.temperatureC.getOrNull(instant) }
 
     private fun voting(instant: Int): List<Series> {
         val best = best ?: return emptyList()
@@ -154,13 +166,14 @@ internal class Witnesses private constructor(private val best: Best?, private va
             if (best.time.none { it in index }) return NONE
             fun column(variable: String, model: String): List<Double?>? =
                 dto.series(variable, model)?.let { values -> best.time.map { t -> index[t]?.let(values::getOrNull) } }
-            val models = OpenMeteoWitnessApi.MODELS.split(',').mapNotNull { model ->
+            val models = OpenMeteoWitnessApi.ITALY_MODELS.split(',').mapNotNull { model ->
                 Series(
                     model = model,
                     temperatureC = column("temperature_2m", model) ?: return@mapNotNull null,
                     cloudCoverPct = column("cloud_cover", model) ?: return@mapNotNull null,
                     visibilityM = column("visibility", model).orEmpty(),
                     humidityPct = column("relative_humidity_2m", model).orEmpty(),
+                    rainMm = column("precipitation", model).orEmpty(),
                     // A cache entry from before 22 nov 2026 has no layers: no mean, and the
                     // sky is `best_match`'s until the next fetch.
                     cloudLowPct = column("cloud_cover_low", model).orEmpty(),

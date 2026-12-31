@@ -1329,6 +1329,22 @@ class HeadlineEngineTest {
         assertTrue(HeadlineEngine.headline(seen(report(clear at 5, storm at 90)), now) is Headline.Severe)
     }
 
+    /** 31 dic 2026: the same rain with no radar is the other models', said as possible and never as seen. */
+    @Test
+    fun `a rain only the other models have is said as possible`() {
+        fun voted(report: WeatherReport) = report.copy(
+            current = report.current.copy(condition = rain, votedRain = RadarReading.Effect.RAIN)
+        )
+        assertEquals(
+            Headline.VotedRain(Headline.Falling.RAIN),
+            HeadlineEngine.headline(voted(report(clear at 5, clear at 5, rain at 80)), now)
+        )
+        assertTrue(HeadlineEngine.headline(voted(report(rain at 80, rain at 80, clear at 5)), now) is Headline.WetNow)
+        // The hour under way that only repeats the now is still a rain its forecast missed.
+        val follows = voted(report(rain at 5, clear at 5, clear at 5)).let { r -> r.copy(hourly = listOf(r.hourly.first().copy(saidByNow = true)) + r.hourly.drop(1)) }
+        assertEquals(Headline.VotedRain(Headline.Falling.RAIN), HeadlineEngine.headline(follows, now))
+    }
+
     private fun usAlert(event: String, inHours: Long, zone: java.time.ZoneId = report(quiet()).zone()) = UsAlert(
         key = event, event = event, kind = UsAlertEngine.kindOf(event), hazard = UsHazard.of(event),
         onset = now.plusHours(inHours).atZone(zone).toInstant(), ends = now.plusHours(inHours + 6).atZone(zone).toInstant(),

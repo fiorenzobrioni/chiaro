@@ -299,7 +299,12 @@ class WeatherRepository(
     }
 
     private suspend fun askWitnesses(city: City): WitnessResponseDto? = witnessApi?.let { api ->
-        runCatching { api.witnesses(city.coordinates.lat, city.coordinates.lon) }.getOrNull()
+        runCatching {
+            api.witnesses(
+                city.coordinates.lat, city.coordinates.lon,
+                hourly = OpenMeteoWitnessApi.variablesFor(city.countryCode), models = OpenMeteoWitnessApi.modelsFor(city.countryCode)
+            )
+        }.getOrNull()
     }
 
     /**

@@ -47,7 +47,7 @@ it fetched, and says how old that data is.
     <td align="center" width="25%"><img src="docs/screenshots/today-now.png" width="200" alt="The sky canvas, a morning sky under a high veil drawn with its clouds, with the temperature, the condition High cloud and what the air feels like beside it, the day's high and low, the sentence on how the day turns (partly cloudy in the evening, warmest around 14:00) and the daylight ribbon, then the next hours on a card of their own and the start of the rest of the day"><br><sub><b>Today</b>: the sky, then the numbers</sub></td>
     <td align="center" width="25%"><img src="docs/screenshots/today-day.png" width="200" alt="The rest of the day as a list of rows: your Run alert, which holds right now, the evening golden hour until sunset with its verdict So-so at 38% cloud, the blue hour So-so under high cloud, and full darkness with the moon up all night"><br><sub><b>The rest of the day</b>, with a verdict on each moment</sub></td>
     <td align="center" width="25%"><img src="docs/screenshots/today-week.png" width="200" alt="The week on one shared temperature scale, each day a row with its temperature bar and a mark that says it opens, and tomorrow open inside its own row: its ribbon of light and sky under the bar with the evening's rain marked, its sentence, light rain in the evening, before that partly cloudy in the morning, overcast in the afternoon, then its millimetres, its snow line and its hours"><br><sub><b>The week</b>, on one temperature scale</sub></td>
-    <td align="center" width="25%"><img src="docs/screenshots/today-details.png" width="200" alt="The details grid: wind, clouds, humidity, pressure, air quality and pollen, each with what its number means first and the fact behind it small under it, and at the foot the hour of the update and where the data come from, the clouds from several models"><br><sub><b>Details</b>: every number with its meaning</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/today-details.png" width="200" alt="The details grid: wind, clouds, humidity, pressure, air quality and pollen, each with what its number means first and the fact behind it small under it, and at the foot the hour of the update and where the data come from, the data from several models"><br><sub><b>Details</b>: every number with its meaning</sub></td>
   </tr>
 </table>
 
@@ -95,7 +95,7 @@ in [Build](#build).
 - 🔭 **Explore the sky**: the night on the whole screen, from the horizon to straight overhead. Drag it, pinch it, change the hour or the night. Tap the moon, a planet or a star to read what it is, where it stands and when it rises and sets. A list says what is worth seeing, the constellations are traced and named, and the sky follows the phone when you point it.
 - 🔔 **Sky reminders**: a bell on any moment, quiet when clouds will hide it.
 - 🚨 **Official warnings**: in Italy, the Protezione Civile bulletin, located by where a place is, offline too. Under it, the Aeronautica Militare's levels for the region (fog, wind, snow, heat, cold), said as what they are: a level for a whole region, not the official alert. In the United States, the National Weather Service's alerts at the place, each with its own hours and its own text. Chiaro looks about once an hour, so a tornado warning can arrive late: keep the phone's emergency alerts on.
-- 📡 **Is it raining now?** In Italy the Protezione Civile's radar answers, with data about ten minutes old, and the forecast speaks where the radar cannot see. When there is rain nearby, Today shows the radar's image of it above the hours: how far, on which side, a shower or a front, within 25 or 75 km. In any weather the last row of the details says what the radar sees, or that it is not answering, and opens the same page. That page plays the last hour, one image every five minutes, to see which way the rain is going, and leads to the Protezione Civile's own map, for the whole of Italy. The widgets say the same rain.
+- 📡 **Is it raining now?** In Italy the Protezione Civile's radar answers, with data about ten minutes old. Where it sees only a trace at least half of the models must have rain too, and where it cannot see more than half. When there is rain nearby, Today shows the radar's image of it above the hours: how far, on which side, a shower or a front, within 25 or 75 km. In any weather the last row of the details says what the radar sees, or that it is not answering, and opens the same page. That page plays the last hour, one image every five minutes, to see which way the rain is going, and leads to the Protezione Civile's own map, for the whole of Italy. The widgets say the same rain.
 - ⚠️ **Alerts**: four ready-made switches, plus your own rules written as sentences: what to watch (now, the next hours, today or tomorrow, the millimetres that will fall included), the hours they may ring in, where they hold (the place you have open, or one saved place whatever you are looking at), and whether each one is true right now.
 - 📍 **Places**: saved places side by side, search as you type, optional coarse location.
 - 🏠 **Three widgets**: At a glance (the next hours and days as it grows), In words, and The window (the sky of this hour with the moon and the stars where they stand, and the moments you follow under it), each configured on its own: the sky, a plain card or one of seven colours, flat or with a finish (Glow, Glass, Aurora).
@@ -126,6 +126,8 @@ MeteoAlarm. All of it is free, **with no API key and no account**.
 | Current conditions, hourly, daily, every 15 minutes *(where a model computes it)* | Open-Meteo Forecast API |
 | Other models' view of fog, which two models must see before Chiaro says it *(ECMWF, Met Office, KNMI and DMI models)* | Open-Meteo Forecast API |
 | The cloud of every hour, the average of three models *(the one Open-Meteo picks for the place, ECMWF and Met Office)* | Open-Meteo Forecast API |
+| The temperature from the second day on, drawn towards the average of the same three models | Open-Meteo Forecast API |
+| Other models' word on whether it rains now, a vote each *(Italy only: ECMWF, Met Office, KNMI, DMI and ItaliaMeteo's ICON-2I)* | Open-Meteo Forecast API |
 | Air quality, pollen *(Europe only)* | Open-Meteo Air Quality API |
 | Place search | Open-Meteo Geocoding API |
 | Rain right now, and the image of the rain nearby *(Italy only)* | Radar-DPC, Dipartimento della Protezione Civile |
@@ -136,10 +138,11 @@ MeteoAlarm. All of it is free, **with no API key and no account**.
 
 The icon and the word of each hour are Chiaro's own reading of the forecast's physical fields
 (amounts, probability, temperature, visibility, humidity, clouds by layer), checked against what
-airports, satellites and ground stations actually saw. The numbers on screen are the model's, with two exceptions
+airports, satellites and ground stations actually saw. The numbers on screen are the model's, with three exceptions
 measured to be worth it. The cloud of each hour is the average of three models, because against
 the satellite it is closer to the sky people saw than any one of them (right in 84% of the summer's
-daylight hours, against 77% for the model alone). The chance of rain of today and tomorrow is a little
+daylight hours, against 77% for the model alone). The temperature is the place's own model's until this
+hour tomorrow, and from there it leans more and more on the average of the three. The chance of rain of today and tomorrow is a little
 higher than their rainiest hour's when the model does put rain in the day: a day can get wet in
 any of its hours.
 

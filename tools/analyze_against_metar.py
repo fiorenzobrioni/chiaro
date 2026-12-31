@@ -114,6 +114,7 @@ si puo' rifare per gli altri modelli; un aeroporto non e' un centro citta'.
     python tools/analyze_against_metar.py --frost-ladder tools/measurements/metar-2025-*.json.gz   # il gelo della sera e quel che copre
     python tools/analyze_against_metar.py --early-fog tools/measurements/metar-*.json.gz    # la nebbia del primo mattino nella frase del giorno
     python tools/analyze_against_metar.py --hazard-hours tools/measurements/metar-*.json.gz # un'ora sola di pericolo e il giorno
+    python tools/analyze_against_metar.py --current tools/measurements/current-radar.json.gz tools/measurements/current-models.json.gz 2026-12-01   # i voti e la temperatura, solo dai modelli in uso
 """
 
 import bisect
@@ -122,6 +123,7 @@ import datetime as dt
 import gzip
 import json
 import math
+import random
 import sys
 
 FOG_M = 1000.0
@@ -4453,6 +4455,361 @@ def radar_drizzle_report(path):
     print("\nNON SI DECIDE" if share["tutti"][1] < 100 else "\nPASSA" if all(tests.values()) else "\nNON PASSA")
 
 
+VOTE_ALL = ("best_match", IFS, UKMO, KNMI, DMI, "icon_d2", "icon_eu", "italia_meteo_arpae_icon_2i", "icon_global", GFS)
+VOTE_RULES = collections.OrderedDict([
+    ("oggi", None), ("almeno due modelli", lambda n, of: n >= 2), ("almeno metà", lambda n, of: 2 * n >= of),
+    ("più di metà", lambda n, of: 2 * n > of)])
+
+
+def csi_of(cells):
+    a, b, c = cells
+    return a / max(1, a + b), a / max(1, a + c), a / max(1, a + b + c)
+
+
+def vote_difference(rows, rule, other, draws=400):
+    """[rule]'s CSI less [other]'s and the 90% of it, the days drawn again with all their airports: near rains are one case."""
+    days = collections.defaultdict(lambda: [0] * 6)
+    for day, seen, said in rows:
+        for at, name in ((0, rule), (3, other)):
+            if said[name] or seen:
+                days[day][at + (0 if said[name] and seen else 1 if said[name] else 2)] += 1
+    kept, dice = list(days.values()), random.Random(1)
+    if not kept:
+        return 0.0, 0.0, 0.0
+
+    def gap(some):
+        t = [sum(column) for column in zip(*some)]
+        return csi_of(t[:3])[2] - csi_of(t[3:])[2]
+    drawn = sorted(gap(dice.choices(kept, k=len(kept))) for _ in range(draws))
+    return gap(kept), drawn[int(draws * 0.05)], drawn[int(draws * 0.95) - 1]
+
+
+def vote_table(title, rows, names, against="oggi"):
+    print(f"\n{title}: {len(rows)} casi, {sum(r[1] for r in rows)} con qualcosa che cade\n\n| regola | giusti | viste | CSI | differenza (90%) |\n|---|---:|---:|---:|---:|")
+    for name in names:
+        cells = [sum(r[2][name] and r[1] for r in rows), sum(r[2][name] and not r[1] for r in rows), sum(not r[2][name] and r[1] for r in rows)]
+        gap = "" if name == against else "%+.3f (%+.3f, %+.3f)" % vote_difference(rows, name, against)
+        print("| %s | %.1f%% | %.1f%% | %.3f | %s |" % ((name,) + tuple(100 * v for v in csi_of(cells)[:2]) + (csi_of(cells)[2], gap)))
+
+
+def rain_votes_report(data):
+    """The witnesses' rain as votes on an hour (PLANNING, «La pioggia dei testimoni: il piano della misura», A)."""
+    rows, alone = [], collections.defaultdict(lambda: [0, 0, 0])
+    for st in data["stations"]:
+        S = PlanStation(st)
+        models = {m: Series(S.h, m) for m in VOTE_ALL}
+        for i in range(len(S.times) - 1):
+            seen, chance = S.seen_wet(i), S.chance(i)
+            mm = S.best("precipitation", i + 1)
+            if seen is None or mm is None or chance is None:
+                continue
+            votes = [wet(S.best, i)] + [wet(models[m], i) for m in (IFS, UKMO, KNMI, DMI)
+                                        if models[m]("precipitation", i + 1) is not None and not same_model(S.best, models[m], i)]
+            said = {name: rule(sum(votes), len(votes)) if rule else S.wet(i) for name, rule in VOTE_RULES.items()}
+            season = {12: "inverno", 1: "inverno", 6: "estate", 7: "estate", 8: "estate"}.get(S.times[i].month, "ottobre")
+            rows.append((S.times[i].date(), seen, said, plan_group(st["icao"]), season))
+            for m in VOTE_ALL:
+                if models[m]("precipitation", i + 1) is not None:
+                    w = wet(models[m], i)
+                    if w or seen:
+                        alone[plan_group(st["icao"]), season, m][0 if w and seen else 1 if w else 2] += 1
+    for season in ("inverno", "estate", "ottobre"):
+        vote_table(season, [r[:3] for r in rows if r[4] == season], VOTE_RULES)
+    control = [r for r in rows if r[4] != "inverno"]
+    vote_table("controllo (estate e ottobre)", [r[:3] for r in control], VOTE_RULES)
+    for group in ("pianura padana", "resto d'Italia", "resto d'Europa"):
+        for season in ("inverno", "estate", "ottobre"):
+            vote_table(f"{group}, {season}", [r[:3] for r in rows if r[3] == group and r[4] == season], VOTE_RULES)
+        vote_table(f"{group}, controllo", [r[:3] for r in control if r[3] == group], VOTE_RULES)
+    print("\nOgni modello da solo, 0,1 mm: giusti / viste / CSI\n\n| | " + " | ".join(SHORT.get(m, "ICON-2I") for m in VOTE_ALL) + " |\n|---|" + "---:|" * len(VOTE_ALL))
+    for group in ("pianura padana", "resto d'Italia", "resto d'Europa"):
+        for season in ("inverno", "estate", "ottobre"):
+            print(f"| {group}, {season} | " + " | ".join(
+                "%.0f / %.0f / **%.2f**" % (lambda v: (100 * v[0], 100 * v[1], v[2]))(csi_of(alone[group, season, m])) if sum(alone[group, season, m]) else "–"
+                for m in VOTE_ALL) + " |")
+
+
+def radar_votes_report(path, witnesses_path):
+    """The radar between 0.1 and 0.5 mm/h, decided by the models' votes (the same plan, B)."""
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    with gzip.open(witnesses_path, "rt", encoding="utf-8") as f:
+        rain = json.load(f)["periods"]
+    rules = ("oggi", "fra 0,1 e 0,5 almeno metà dei modelli", "la stessa, con ICON-2I", "piove da 0,1 in su")
+    italian = "italia_meteo_arpae_icon_2i"
+    rows, faint = [], collections.defaultdict(lambda: [0, 0])
+    for period in data["periods"]:
+        first = dt.datetime.fromisoformat(period["start"])
+        for st in period["stations"]:
+            others = rain.get(period["start"], {}).get(st["id"])
+            if others is None:
+                continue
+            computed = st["lat"] >= 43.6
+            for report in st["metar"]:
+                at, wx = parse_time(report[0]), report[1]
+                k = int((at - dt.timedelta(minutes=RADAR_LATENCY_MIN + data["minutes"][0]) - first).total_seconds() // 1800)
+                q = int((at - first).total_seconds() // 900)
+                i = -(-q // 4)
+                if not 0 <= k < len(st["radar"]) or not 0 < q < len(st["quarter_mm"]) or i >= len(st["hour_mm"]) or st["hour_mm"][i] is None:
+                    continue
+                mm = st["quarter_mm"][q] * 4 if computed and st["quarter_mm"][q] is not None else st["hour_mm"][i]
+                app = mm >= 0.1 - 1e-9 and (st["chance"][i] is None or st["chance"][i] >= 20)
+                votes = [st["hour_mm"][i] >= 0.1 - 1e-9] + [v[i] >= 0.1 - 1e-9 for m, v in others.items() if m != italian and v and i < len(v) and v[i] is not None]
+                own = others.get(italian)
+                six = votes + ([own[i] >= 0.1 - 1e-9] if own and i < len(own) and own[i] is not None else [])
+                near = st["radar"][k] and st["radar"][k][1]
+                tokens = [] if wx in (None, "", "null", "M") else [t for t in wx.split() if not t.startswith(("VC", "RE"))]
+                falls = any(p in t for t in tokens for p in PRECIP_TOKENS)
+                half = 2 * sum(votes) >= len(votes)
+                said = dict(zip(rules, (app,) * 4 if near is None else (near >= 0.5, near >= 0.5 or near >= 0.1 and half, near >= 0.5 or near >= 0.1 and 2 * sum(six) >= len(six), near >= 0.1)))
+                group = ("pianura padana" if st["id"] in PO_VALLEY else "resto d'Italia") + (", ottobre-marzo" if at.month in (10, 11, 12, 1, 2, 3) else ", aprile-settembre")
+                rows.append((at.date(), falls, said, group))
+                if near is not None and 0.1 <= near < 0.5 and len(votes) == 5:
+                    faint[group, sum(votes)][0] += falls
+                    faint[group, sum(votes)][1] += 1
+    vote_table("Italia", [r[:3] for r in rows], rules)
+    groups = sorted({r[3] for r in rows})
+    for group in groups:
+        vote_table(group, [r[:3] for r in rows if r[3] == group], rules)
+    print("\nFra 0,1 e 0,5 mm/h: quante volte cade qualcosa, per modelli su cinque che danno pioggia\n\n| | 0 | 1 | 2 | 3 | 4 | 5 |\n|---|" + "---:|" * 6)
+    for group in groups:
+        print(f"| {group} | " + " | ".join("%.0f%% di %d" % (100 * faint[group, n][0] / max(1, faint[group, n][1]), faint[group, n][1]) for n in range(6)) + " |")
+
+
+NOW_RULES = ("oggi", "almeno metà dei modelli", "oggi, o almeno metà")
+ICON_2I = "italia_meteo_arpae_icon_2i"
+#: Where `NowcastCoverage` reads the quarter: Italy north of 43.6° and these four of the airports outside it.
+NOW_COMPUTED = {"LSZH", "EDDM", "LOWW", "LFPG"}
+
+
+def fell(wx):
+    tokens = [] if wx in (None, "", "null", "M") else [t for t in wx.split() if not t.startswith(("VC", "RE"))]
+    return any(p in t for t in tokens for p in PRECIP_TOKENS)
+
+
+def now_of(at, first, quarter_mm, hour_mm, chance, computed):
+    """The app's own now at a report and the slot of its hour, or None: the quarter where one is computed, with the hour's chance."""
+    q = int((at - first).total_seconds() // 900)
+    i = -(-q // 4)
+    if not 0 < q < len(quarter_mm) or i >= len(hour_mm) or hour_mm[i] is None:
+        return None
+    mm = quarter_mm[q] * 4 if computed and quarter_mm[q] is not None else hour_mm[i]
+    return mm >= 0.1 - 1e-9 and (chance[i] is None or chance[i] >= 20), i
+
+
+def votes_at(own, others, i, skip=()):
+    return [own] + [v[i] >= 0.1 - 1e-9 for m, v in others.items() if m not in skip and v and i < len(v) and v[i] is not None]
+
+
+def now_votes_report(path, witnesses_path):
+    """With no radar: which rule on the models' votes (PLANNING, «Le misure e i modelli che cambiano», D), chosen on 2024-25."""
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    with gzip.open(witnesses_path, "rt", encoding="utf-8") as f:
+        rain = json.load(f)["periods"]
+    rows = []
+    for period in data["periods"]:
+        first = dt.datetime.fromisoformat(period["start"])
+        for st in period["stations"]:
+            others = rain.get(period["start"], {}).get(st["id"]) or {}
+            for report in st["metar"]:
+                at = parse_time(report[0])
+                now = now_of(at, first, st["quarter_mm"], st["hour_mm"], st["chance"], st["lat"] >= 43.6)
+                if now is None:
+                    continue
+                votes = votes_at(now[0], others, now[1], (ICON_2I,))
+                half = 2 * sum(votes) >= len(votes)
+                rows.append((at.date(), fell(report[1]), dict(zip(NOW_RULES, (now[0], half, now[0] or half))),
+                             ("pianura padana" if st["id"] in PO_VALLEY else "resto d'Italia") + (", ottobre-marzo" if at.month in (10, 11, 12, 1, 2, 3) else ", aprile-settembre")))
+    vote_table("Senza radar, Italia 2024-25", [r[:3] for r in rows], NOW_RULES)
+    for group in sorted({r[3] for r in rows}):
+        vote_table(group, [r[:3] for r in rows if r[3] == group], NOW_RULES)
+
+
+BLEND_CHOICES = ("best_match", "media a tre", "casa pesa doppio", "solo di giorno")
+
+
+def blend_choice(own, others, day, hour_local, name):
+    """E's candidates: [own]'s temperature and the mean's, by ramp A on the lead day."""
+    if name == "best_match" or not others:
+        return own
+    if name == "solo di giorno" and not 9 <= hour_local < 18:
+        return own
+    weight = 2 if name == "casa pesa doppio" else 1
+    mean = (weight * own + sum(others)) / (weight + len(others))
+    return own + blend_weight(day, 24, 72) * (mean - own)
+
+
+def extreme_errors(times, zone, temps, series, day, out, group):
+    """The errors of the day's high and low (UTC days, 18 hours of METAR at least), into [out]: (group, kind, day, date) -> {name: error}."""
+    by_date = collections.defaultdict(list)
+    for i, t in enumerate(times):
+        by_date[t.date()].append(i)
+    for date, idx in by_date.items():
+        seen = [temps[i] for i in idx if temps[i] is not None]
+        if len(idx) != 24 or len(seen) < MIN_METAR_HOURS or any(series(i, "best_match") is None for i in idx):
+            continue
+        for kind, pick in (("massima", max), ("minima", min)):
+            out[group, kind].append((date, day, {n: abs(pick(series(i, n) for i in idx) - pick(seen)) for n in BLEND_CHOICES}))
+
+
+def blend_choice_report(data):
+    """E's choice among the three recipes, on the periods already seen: days 4-7, the high and the low, the Po valley and the rest."""
+    out = collections.defaultdict(list)
+    for st in data["stations"]:
+        h = st["forecast"]["hourly"]
+        times = [dt.datetime.strptime(t, "%Y-%m-%dT%H:%M") for t in h["time"]]
+        obs = observations(st["metar"])
+        near = [nearest(obs, t) for t in times]
+        temps = [None if o is None else o["temp_c"] for o in near]
+        zone = zone_of(st["icao"]) or dt.timezone.utc
+        local = [t.replace(tzinfo=dt.timezone.utc).astimezone(zone).hour for t in times]
+        for day in range(2, 8):
+            best = lead_model(st, day, "best_match")
+            ws = [lead_model(st, day, m) for m in BLEND_MODELS]
+            if best is None or any(w is None for w in ws):
+                continue
+            others = [None if any(w("temperature_2m", i) is None for w in ws) else
+                      [w("temperature_2m", i) for w in ws if not same_model(best, w, i)] for i in range(len(times))]
+
+            def series(i, name):
+                own = best("temperature_2m", i)
+                return None if own is None or others[i] is None else blend_choice(own, others[i], day, local[i], name)
+            extreme_errors(times, zone, temps, series, day, out, (st["period"], blend_group(st["icao"])))
+    blend_table(out)
+
+
+def blend_table(out):
+    groups = sorted(out)
+    print("\nErrore medio, °C, giorni 4-7 (fra parentesi i giorni 2-3)\n\n| | giorni | " + " | ".join(BLEND_CHOICES) + " |\n|---|---:|" + "---:|" * len(BLEND_CHOICES))
+
+    def mean(cells, name, days):
+        some = [c[2][name] for c in cells if c[1] in days]
+        return sum(some) / max(1, len(some))
+    total = collections.defaultdict(list)
+    for key in groups:
+        total[key[0][1] if isinstance(key[0], tuple) else key[0], key[1]] += out[key]
+    for title, cells in [(f"{k[0]}, {k[1]}", out[k]) for k in groups] + [(f"**insieme, {g}, {k}**", c) for (g, k), c in sorted(total.items())]:
+        print(f"| {title} | {len(cells)} | " + " | ".join("%.2f (%.2f)" % (mean(cells, n, range(4, 8)), mean(cells, n, (2, 3))) for n in BLEND_CHOICES) + " |")
+    return total
+
+
+CURRENT_RADAR_RULES = ("oggi", "almeno metà dei modelli", "la stessa, con ICON-2I", "piove da 0,1 in su")
+CURRENT_NOW_RULES = ("oggi", "almeno metà dei modelli", "la stessa, con ICON-2I")
+
+
+def current_group(icao):
+    return "pianura padana" if icao in PO_VALLEY else "resto d'Italia" if icao.startswith("LI") else "resto d'Europa"
+
+
+def copies_of(best, others):
+    """The witnesses that are `best_match` at a station, read off the rain alone, the one column asked of them: the same amount in nine
+    wet hours out of ten. The app's own test reads the temperature and the cloud."""
+    out = set()
+    for m, v in others.items():
+        both = [(a, b) for a, b in zip(best, v or []) if a is not None and b is not None and (a > 0 or b > 0)]
+        if len(both) >= 50 and sum(abs(a - b) < 0.05 for a, b in both) >= 0.9 * len(both):
+            out.add(m)
+    return out
+
+
+def current_report(radar_path, models_path, since=None):
+    """The rules on the models in use (PLANNING, «Le misure e i modelli che cambiano»): B with the radar, D without, on 13 May - 29 Dec
+    2026; E, the temperature, on the autumn. [since] (YYYY-MM-DD) leaves out what a model no longer in use said: a report before that
+    day, and a day ahead whose run is older."""
+    since = since and dt.date.fromisoformat(since)
+    with gzip.open(radar_path, "rt", encoding="utf-8") as f:
+        images = json.load(f)["images"]
+    with gzip.open(models_path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    first, autumn = dt.datetime.fromisoformat(data["start"]), dt.datetime.fromisoformat(data["autumn"])
+    seen_radar, seen_now, out = [], [], collections.defaultdict(list)
+    copies = {}
+    for icao, st in data["stations"].items():
+        if not st.get("metar") or "rain" not in st:
+            print(f"   manca {icao}")
+            continue
+        best, group = st["best"], current_group(icao)
+        others = {m: v for m, v in st["rain"].items() if v}
+        gone = copies_of(best["precipitation"], others)
+        if gone:
+            copies[icao] = sorted(gone)
+            others = {m: v for m, v in others.items() if m not in gone}
+        computed = icao in NOW_COMPUTED or icao.startswith("LI") and st["lat"] >= 43.6
+        for valid, wx, _, _ in st["metar"]:
+            at = parse_time(valid)
+            now = now_of(at, first, st["quarter_mm"], best["precipitation"], best["precipitation_probability"], computed)
+            if now is None:
+                continue
+            if since and at.date() < since:
+                continue
+            own, i = now
+            falls = fell(wx)
+            season = ", ottobre-dicembre" if at.month >= 10 else ", maggio-settembre"
+            five, six = votes_at(own, others, i, (ICON_2I,)), votes_at(own, others, i)
+            seen_now.append((at.date(), falls, dict(zip(CURRENT_NOW_RULES, (own, 2 * sum(five) >= len(five), 2 * sum(six) >= len(six)))), group, season))
+            if not icao.startswith("LI") or at.minute < 20 or at.minute > 40 or at.hour % 3:
+                continue
+            image = images.get(f"{at:%Y-%m-%dT%H}:10")
+            near = image and image.get(icao) and image[icao][1]
+            if near is None:
+                said = (own,) * 4
+            else:
+                hour = best["precipitation"][i] >= 0.1 - 1e-9
+                five, six = votes_at(hour, others, i, (ICON_2I,)), votes_at(hour, others, i)
+                said = (near >= 0.5, near >= 0.5 or near >= 0.1 and 2 * sum(five) >= len(five), near >= 0.5 or near >= 0.1 and 2 * sum(six) >= len(six), near >= 0.1)
+            seen_radar.append((at.date(), falls, dict(zip(CURRENT_RADAR_RULES, said)), group, season))
+        if "lead" in st:
+            count = len(st["lead"]["temperature_2m_best_match"])
+            times = [autumn + dt.timedelta(hours=k) for k in range(count)]
+            obs = sorted((parse_time(v), None if number(t) is None else (number(t) - 32) * 5 / 9) for v, _, t, _ in st["metar"] if number(t) is not None)
+            stamps = [o[0] for o in obs]
+            temps = []
+            for t in times:
+                k = bisect.bisect_left(stamps, t)
+                close = [obs[j] for j in (k - 1, k) if 0 <= j < len(obs) and abs((obs[j][0] - t).total_seconds()) <= 1800]
+                temps.append(min(close, key=lambda o: abs((o[0] - t).total_seconds()))[1] if close else None)
+            zone = zone_of(icao) or dt.timezone.utc
+            local = [t.replace(tzinfo=dt.timezone.utc).astimezone(zone).hour for t in times]
+            for day in range(2, 8):
+                own_t, *rest = (st["lead"].get(f"temperature_2m_previous_day{day - 1}_{m}") for m in ("best_match", IFS, UKMO))
+                if own_t is None or any(r is None for r in rest):
+                    continue
+
+                def series(i, name):
+                    if own_t[i] is None or any(r[i] is None for r in rest):
+                        return None
+                    return blend_choice(own_t[i], [r[i] for r in rest if abs(r[i] - own_t[i]) > 0.001], day, local[i], name)
+                extreme_errors(times, zone, temps, series, day, out, blend_group(icao))
+    if since:
+        out = {key: [c for c in cells if c[0] - dt.timedelta(days=c[1]) >= since] for key, cells in out.items()}
+    print("Testimoni che sono best_match, tolti:", copies or "nessuno")
+    for title, rows, rules in (("B, col radar", seen_radar, CURRENT_RADAR_RULES), ("D, senza radar", seen_now, CURRENT_NOW_RULES)):
+        parts = [("tutti", rows)] + ([("Italia", [r for r in rows if r[3] != "resto d'Europa"])] if rules is CURRENT_NOW_RULES else [])
+        for group in ("pianura padana", "resto d'Italia", "resto d'Europa"):
+            for season in ("", ", maggio-settembre", ", ottobre-dicembre"):
+                parts.append((group + season, [r for r in rows if r[3] == group and season in ("", r[4])]))
+        for name, some in parts:
+            if some:
+                vote_table(f"{title}: {name}", [r[:3] for r in some], rules)
+    total = blend_table(out)
+    print("\nE, giorni 4-7, «casa pesa doppio» meno best_match, °C (90%: i giorni ricampionati, con tutti i loro aeroporti)\n")
+    for kind in ("massima", "minima"):
+        for group in (None, "pianura padana", "altrove"):
+            days = collections.defaultdict(list)
+            for (g, k), cells in total.items():
+                if k == kind and group in (None, g):
+                    for date, day, errors in cells:
+                        if day >= 4:
+                            days[date].append(errors["casa pesa doppio"] - errors["best_match"])
+            kept, dice = list(days.values()), random.Random(1)
+
+            def mean(some):
+                return sum(map(sum, some)) / max(1, sum(map(len, some)))
+            drawn = sorted(mean(dice.choices(kept, k=len(kept))) for _ in range(400)) if kept else [0] * 400
+            print(f"| {kind}, {group or 'tutti'} | {sum(map(len, kept))} | {mean(kept):+.3f} ({drawn[20]:+.3f}, {drawn[379]:+.3f}) |")
+
+
 HEAT_NORTH = {"Bologna", "Bolzano", "Brescia", "Genova", "Milano", "Torino", "Trieste", "Venezia", "Verona"}
 HEAT_CENTRE = {"Ancona", "Civitavecchia", "Firenze", "Frosinone", "Latina", "Perugia", "Rieti", "Roma", "Viterbo"}
 
@@ -4711,6 +5068,8 @@ def fog_ahead_report(data):
 
 
 REPORTS = {
+    "--blend-choice": blend_choice_report,
+    "--rain-votes": rain_votes_report,
     "--fog-ahead": fog_ahead_report,
     "--day-chance": day_chance_report,
     "--early-fog": early_fog_report,
@@ -4737,6 +5096,15 @@ def main(paths):
         return
     if paths and paths[0] == "--radar-drizzle":
         radar_drizzle_report(paths[1])
+        return
+    if paths and paths[0] == "--current":
+        current_report(paths[1], paths[2], paths[3] if len(paths) > 3 else None)
+        return
+    if paths and paths[0] == "--now-votes":
+        now_votes_report(paths[1], paths[2])
+        return
+    if paths and paths[0] == "--radar-votes":
+        radar_votes_report(paths[1], paths[2])
         return
     if paths and paths[0] == "--radar":
         radar_report(paths[1])

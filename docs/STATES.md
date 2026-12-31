@@ -10,8 +10,8 @@ probability or a temperature on screen to make it agree with a state. A number o
 model's, or a combination of models measured to be closer to what happens than the model it
 replaces, written down in its own section with its measurement and the slice where it does not
 hold: since 22 Nov 2026 **the hour's cloud is the mean of three models** (rule 6, §11 «The sky
-of three models»); the temperature from the second day was measured the same day and left out,
-its summer low in the Po valley worse. Amounts are never combined; a probability may be, and since
+of three models»), and since 31 Dec 2026 **the temperature from the second day leans on the same three**
+(§11, «The temperature of the days ahead»). Amounts are never combined; a probability may be, and since
 27 Dec 2026 the chance of today's and tomorrow's row is (§6, «The near day's chance»). The engine reads the numbers and returns one state, which may
 differ from the provider's `weather_code`.
 
@@ -36,6 +36,8 @@ Where it lives:
 | The sky of three models (§3, rule 6; §11) | `core/domain/.../ModelMean.kt`; `Witnesses.skyAt` and `withMeanSky` in the mapper; `tools/analyze_against_metar.py --sky-blend` | `ModelMeanTest`, `WitnessesTest`, `WeatherReportMapperTest`; `tools/measurements/metar-*.json.gz` |
 | Showers (§3, rule 3; §11) | `tools/measure_hazards.py`, `tools/analyze_against_metar.py --showers` | `tools/measurements/hazards-*.json.gz` (the winter's since 19 Nov 2026) |
 | Possible showers (§3, rule 3; §5; §6; §11) | `WeatherStateEngine.possibleShower`, `WmoCode.SHOWERS_POSSIBLE` and `ofDay`, `NowcastEngine`; `tools/analyze_against_metar.py --possible-showers` | `WeatherStateEngineTest`, `NowcastEngineTest`, `RestOfDayTest`, `WeatherReportMapperTest`; `tools/measurements/hazards-*.json.gz` |
+| Whether it rains now (§5; §11) | `core/domain/.../RadarNow.kt`; `Witnesses.rainAt`; `tools/measure_current_models.py`, `tools/analyze_against_metar.py --current` | `RadarNowTest`, `WitnessesTest`; `tools/measurements/current-*.json.gz` |
+| The temperature of the days ahead (§11) | `ModelMean.temperature`; `Witnesses.temperaturesAt` and `meanTemperatures` in the mapper; `--blend-choice`, `--current` | `ModelMeanTest`, `WeatherReportMapperTest` |
 | The morning's frost (§6; §11) | `core/domain/.../MorningFrost.kt`; `tools/measure_frost.py`, `tools/analyze_frost.py`, workflow `Measure frost` | `MorningFrostTest`, `RuleVariablesTest`; `tools/measurements/frost-*.json.gz` |
 
 ---
@@ -274,13 +276,19 @@ on the provider's code, as the app did before the engine:
 
 - **The radar first, in Italy** (27 Dec 2026, `RadarNow`; measured in §11, «Raining now»). Whether something falls now is
   the Protezione Civile's radar's to say where it sees the place: it does when the heaviest of the 5 km around it is 0.5 mm/h or
-  more in an image 25 minutes old at most, it does not when it is less. A rain the block did not have takes its strength
+  more in an image 25 minutes old at most, it does not under 0.1. **Between the two the models decide** (31 Dec 2026, §11, «The models' votes on the rain of now»): it rains
+  when at least half of them, the hour's own and the witnesses with ICON-2I, have 0.1 mm in the hour, and its state is a drizzle; with no witness it is dry, as it was. A rain the block did not have takes its strength
   from the place's own square (0.5 mm/h at least) and its phase from the temperature; a rain the radar does not see leaves the sky of the
   cloud. Where the two agree the block keeps its state, and **a thunderstorm or a freezing rain of the block is not taken
   away**: the bar was measured on whether something falls, and a freezing drizzle is what a radar hears least. Only the now, on Today and
   on the widgets, which read the same look: no hour, no day, no notification. When the Protezione Civile's service does not answer the same image is read from
   the files of its site (29 Dec 2026, `RadarTiles`), whose steps of 0.4 mm/h put the bar at 0.59 (§11). Quarters that are dry under a rain only the radar has are not «about to stop», and the
   sentence says the fact with no end to it.
+- **In Italy with no radar, the models' votes** (31 Dec 2026, `RadarNow.byModels`): the image missing, old or blind, it rains when **more than half** of the models say so, three at the least, the block with
+  its own quarter and its hour's chance, the witnesses with the hour; and a rain of the block that most do not have is not falling. How hard is one model's amount, the middle one of those that have rain: never
+  a mean. A storm, a possible storm or a freezing rain of the block is not touched. Nobody has seen it, so the sentence says «Possibile pioggia in questo momento». Outside Italy the block speaks, as before.
+- **The hour under way follows the now** (31 Dec 2026, `RadarNow.withHour`, §11 «The top and the hour under way»), where the radar or the votes have spoken, both ways: the ribbon, today's row and its first hour are drawn from the row. Its state alone: the amount and the chance stay the forecast's. A danger of the hour is not
+  taken away, and the hours after it are the forecast's. The notifications read neither the radar nor the votes.
 - **The current block** passes through the same engine. Its amounts cover 15 minutes
   (`interval` 900) and are brought to the hour before the thresholds, with **the probability
   of the hour its quarter falls in** (17 Nov 2026), as every quarter of the next two hours has
@@ -1800,8 +1808,70 @@ times, and 40% in every slice:
 
 The other two conditions hold: CSI 0.529 → 0.543, right 69.0% → 67.2%, seen 69.4% → 73.9%. «It rains from 0.1 up», which is what a hero that always agrees with the map would take, is right 52% of
 the times (CSI 0.463). The season and the place part the good cases from the bad ones, perhaps because a faint rain dries up in a warm air (not measured): the Po valley's winter is where a rule may be, and it
-wants months nobody has looked at. So under 0.5 mm/h **the map draws it and names it in its scale**, and the hero does not read it (`RadarBand.VERY_LIGHT`).
+wants months nobody has looked at. So under 0.5 mm/h **the map draws it and names it in its scale**, and the hero did not read it until the day after (next section).
 `analyze_against_metar.py --radar-drizzle`; `PLANNING.md`, «La pioviggine del radar».
+
+### The models' votes on the rain of now (31 Dec 2026)
+
+From a drizzle at Cavenago di Brianza that the page called fog: 0.39 mm/h on the radar, nothing in ICON-D2, rain in all four witnesses. Chosen on 2024-25 and **decided on the models in use**: 13 May to 29 Dec 2026,
+all of it after ECMWF's cycle 50r1 (12 May 2026), because Open-Meteo's archive keeps what each version said then («not suitable for long time series due to model version changes over time»). An image every three hours for the first table, every METAR for the second; the 90% interval draws the
+days again with all their airports.
+
+| With the radar: 0.1–0.5 mm/h is rain if half of the models have it | before | since: right / seen / CSI | difference of CSI (90%) |
+|---|---:|---:|---:|
+| Italy, 24 airports, 40 106 reports | 66% / 70% / 0.515 | 64% / 77% / **0.537** | +0.022 (+0.011, +0.033) |
+| Po valley, October–December | 79% / 68% / 0.579 | 78% / 80% / 0.658 | +0.079 (+0.051, +0.108) |
+| Po valley, May–September | 57% / 87% / 0.527 | 53% / 90% / 0.500 | −0.027 (−0.044, −0.010) |
+| Elsewhere, October–December | 66% / 67% / 0.502 | 65% / 72% / 0.516 | +0.014 (+0.004, +0.024) |
+| Elsewhere, May–September | 53% / 70% / 0.431 | 51% / 73% / 0.426 | −0.006 (−0.017, +0.006) |
+
+The year of 2024-25 says the same, 0.523 → 0.542 on 510 839 reports. **Where it does not hold**: the Po valley's warm months, a little worse. One rule for the year all the same: a bar lowered to 0.1 with no votes
+falls to 0.33 there.
+
+The second table is of **half** of the models, the rule of the morning: since the evening of the same day it takes **more than half** (next section).
+
+| With no radar: rain if half of the models have it | before | since: right / seen / CSI | difference of CSI (90%) |
+|---|---:|---:|---:|
+| Italy, 257 251 reports | 54% / 48% / 0.339 | 48% / 70% / **0.401** | +0.063 (+0.050, +0.075) |
+| Po valley, all | 82% / 51% / 0.459 | 63% / 76% / 0.520 | +0.062 (+0.042, +0.082) |
+| Rest of Europe (**not adopted**) | 69% / 59% / 0.463 | 62% / 69% / 0.486 | +0.022 (+0.016, +0.029) |
+
+The criterion let what is right fall by five points at most: in Italy it falls by 3.0 with the four witnesses and 5.3 with ICON-2I, kept because its own criterion was the CSI and three tenths decide nothing; in the rest of Europe by 7, so there the rule
+is not used. **The cost, said**: with no radar the Po valley's «it rains» is wrong four times in ten, where it was two. `--current`, `--now-votes`, `--radar-votes`; `PLANNING.md`, «Le misure e i modelli che cambiano».
+
+**On the ICON of today alone** (1–29 Dec 2026, after its native grid; §12): with the radar 0.541 → 0.599, +0.058 (+0.015, +0.100), right 77% → 76%, seen 64% → 74%; with no radar in Italy 0.372 → 0.443, +0.071 (+0.046, +0.097), right 57% → 52%, seen 52% → 75%; in the rest of
+Europe right falls by 6.3 points and it stays out. The tables above hold months of the ICON before, and the warm ones are all of them.
+
+### The top and the hour under way (31 Dec 2026)
+
+Could the top say rain over an hour under way that is dry? Not in the strip, whose «Ora» is the top's; but in the ribbon, today's row and its first hour, whose row was the forecast's. 1–29 Dec 2026, 24 Italian airports, 4 993 moments with the radar and 32 383 without.
+
+- **With the radar** the two disagreed that way in 2.2% of the moments (1.8% before the votes), and something fell in the hour 72% (65–80) of the times: the hour was wrong. The hour that follows the top, both ways: CSI 0.426 → 0.577, right 66% → 85%, seen 55% → 65%; on the report after, which the radar had not seen, +0.147 (+0.096, +0.206).
+- **With no radar** it was the top. With half of the models, a rain its own model did not have was there 36% (30–41) of the times, and 18% where KNMI and DMI are missing, the south and the islands. With **more than half**, 53%, 41% there. All the reports:
+
+| With no radar, Italy | right | seen | CSI |
+|---|---:|---:|---:|
+| the place's own model | 57% | 52% | 0.372 |
+| at least half | 52% | 75% | 0.443 |
+| **more than half** | **64%** | 60% | **0.452** |
+
+### The temperature of the days ahead (31 Dec 2026)
+
+From the second day an hour's temperature is the place's own model's drawn towards the mean of itself, counted twice, of ECMWF's and of the Met Office's: not at all within 24 hours of the report, in a straight line to the whole of it at
+72 (`ModelMean.temperature`). The feels-like moves by as much, and the day's high and low by as much as the extremes of its hours. The states read the model's own. The recipe was chosen among three on the seen periods (27 842 days);
+**decided on 26 Oct – 29 Dec 2026**, never looked at, 26 airports, days 4 to 7, the high and the low each on its own:
+
+| | before | since | difference (90%) |
+|---|---:|---:|---:|
+| High, all | – | – | −0.03 °C (−0.05, −0.01) |
+| High, Po valley / elsewhere | 1.72 / 1.37 | 1.59 / 1.38 | −0.13 (−0.19, −0.07) / +0.01 (−0.01, +0.04) |
+| Low, all | – | – | −0.12 °C (−0.14, −0.09) |
+| Low, Po valley / elsewhere | 1.42 / 1.87 | 1.39 / 1.73 | −0.03 (−0.08, +0.02) / −0.15 (−0.18, −0.11) |
+
+**On the ICON of today alone** (runs from 1 Dec 2026, after its native grid; §12): the low −0.10 °C (−0.14, −0.05), confirmed; **the high +0.00 (−0.04, +0.04), not known**: −0.15 in the Po valley, +0.06 elsewhere. It does no harm and is one
+recipe with the low; the high is judged again on a winter of new data.
+
+One recipe for both. **Where it does not hold**: the Po valley's summer low, 1.48 → 1.58 °C, a tenth the committente accepts for one rule. `--blend-choice`, `--current`.
 
 ### Rain within the hour, against the radar around the place (27 Dec 2026)
 
@@ -1882,7 +1952,21 @@ screen, inside a mean measured against the satellite. Every other number on scre
   5.3, witnesses 1.6, air 1 (2.8 and 9.1 since 22 Nov 2026, with the layers of the cloud; 6.3 when the
   witnesses are held and 7.2 on average since 27 Dec 2026; 19 Nov 2026, with `cape`; 7.8 from 17 Nov 2026, 8.4 until then,
   with the six pollutants nothing read, `current.is_day` and `precipitation_hours`).
-- **What they may say on screen**: nothing. The vote ends in a state (rule 5). A word about
+- **In Italy a fifth, for the rain alone** (31 Dec 2026, the committente): ItaliaMeteo and Arpae's ICON-2I, 2.2 km, two runs a day, three days. It votes with the others on whether it rains now (§5), their rain asked with the rest: 4.0 calls a
+  request there, 2.8 elsewhere. It has no visibility: no vote on the fog, and its humidity is not in the fog's mean.
+- **Which version is in use** (31 Dec 2026, the committente). Open-Meteo's archive keeps what each version said then («not suitable for long time series due to model version changes over time»), so a measurement starts from the last change of the models it reads, and this table is brought up to date from the sources before each:
+
+  | Model | Last change | What | Next announced |
+  |---|---|---|---|
+  | ICON, ICON-EU, ICON-D2 (`best_match` in Italy) | **30 Nov 2026** | the native grid behind the same names, visibility gone (Open-Meteo's DWD page) | – |
+  | ECMWF IFS | 12 May 2026 | cycle 50r1: convection, a little more light rain | – |
+  | Met Office global | 21 Jan 2026 | OS47 | OS48, end of February or March 2027 |
+  | ICON-2I | 17 Jun 2026 | soil moisture drawn to ICON-EU's | – |
+  | KNMI HARMONIE | cycle 43, no change since May 2026 found | | **cycle 46, mid January 2027** (KNMI, 14 Oct 2026: put off from 2026) |
+  | DMI HARMONIE | the same model, of the same consortium; no date of its own found | | the same, not confirmed |
+
+  So today a rule that reads `best_match` in Italy is measured from 1 Dec 2026, and nothing warm is.
+- **What they may say on screen**: the cloud's mean (rule 6) and the temperature's (§11), nothing else. The vote ends in a state (rules 5, §5). A word about
   their agreement on a far day was measured in 14.10 (28 Oct 2026, PLANNING «14.10»): on
   11 910 airport-days three to seven days ahead, from the whole runs per lead day, the spread
   between `best_match` and the witnesses on the day's high goes with the error later observed

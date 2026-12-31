@@ -454,6 +454,7 @@ def main():
         return kotlin_constants_from(text).get(name)
     k["AIR_CURRENT_VARIABLES"] = const("CURRENT_VARIABLES", block("OpenMeteoAirQualityApi"))
     k["AIR_HOURLY_VARIABLES"] = const("HOURLY_VARIABLES", block("OpenMeteoAirQualityApi"))
+    # I quattro di ogni luogo: in Italia l'app ne chiede uno in piu', ICON-2I, e la pioggia (`ITALY_MODELS`, 31 dic 2026), e la richiesta pesa 4,0.
     k["WITNESS_MODELS"] = const("MODELS", block("OpenMeteoWitnessApi"))
     k["WITNESS_HOURLY_VARIABLES"] = const("HOURLY_VARIABLES", block("OpenMeteoWitnessApi"))
     for needed in ("CURRENT_VARIABLES", "HOURLY_VARIABLES", "DAILY_VARIABLES", "MINUTELY_15_VARIABLES",

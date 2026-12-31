@@ -2278,6 +2278,44 @@ class WeatherReportMapperTest {
         assertFalse(map(forecast = f).systemInfo.cloudsFromModels)
     }
 
+    /** 31 dic 2026: ECMWF 4 degrees over the place's model, the Met Office 2: half a mean of (2 own + theirs) / 4 is 1.5 up. */
+    @Test
+    fun `from the second day the temperatures lean on three models, and the day's row with its hours`() {
+        val f = forecast().let { base ->
+            val start = LocalDateTime.parse("2026-08-13T00:00")
+            val n = 24 * 5
+            base.copy(
+                hourly = base.hourly.copy(
+                    time = List(n) { start.plusHours(it.toLong()).toString() },
+                    temperatureC = List(n) { 10.0 + it % 24 }, apparentTemperatureC = List(n) { 9.0 + it % 24 },
+                    weatherCode = List(n) { 3 }, cloudCoverPct = List(n) { 100 }, isDay = List(n) { 1 },
+                    precipitationProbabilityPct = List(n) { 0 }, visibilityM = List(n) { 20_000.0 },
+                    cloudCoverLowPct = List(n) { 100 }, cloudCoverMidPct = List(n) { 0 }, cloudCoverHighPct = List(n) { 0 }
+                ),
+                daily = base.daily.copy(
+                    time = List(5) { start.toLocalDate().plusDays(it.toLong()).toString() }, weatherCode = List(5) { 3 },
+                    // The model's own peak falls between two hours, 0.4 over the highest of them.
+                    temperatureMaxC = List(5) { 33.4 }, temperatureMinC = List(5) { 10.0 }
+                )
+            )
+        }
+        val sky = listOf(50, 50, 0, 0)
+        val report = map(forecast = f, witnesses = skyWitnesses(f, Triple("ecmwf_ifs", 4.0, sky), Triple("ukmo_global_deterministic_10km", 2.0, sky)))
+        val own = map(forecast = f)
+        fun at(r: com.callbackdev.chiaro.domain.model.WeatherReport, label: String) = r.hourly.first { it.time == LocalDateTime.parse(label) }
+        // Today and until this hour tomorrow, not a tenth.
+        assertEquals(own.current, report.current.copy(cloudCoverPct = own.current.cloudCoverPct, cloudLayers = own.current.cloudLayers, condition = own.current.condition))
+        assertEquals(33.4, report.daily[0].highC, 1e-9)
+        assertEquals(at(own, "2026-08-14T14:00").tempC, at(report, "2026-08-14T14:00").tempC, 0.0)
+        // On the fourth day all of it, the feels-like with it, and the row by as much as its hours.
+        val far = at(report, "2026-08-17T15:00")
+        assertEquals(26.5, far.tempC, 1e-9)
+        assertEquals(25.5, far.feelsLikeC!!, 1e-9)
+        assertEquals(34.9, report.daily[4].highC, 1e-9)
+        assertEquals(11.5, report.daily[4].lowC, 1e-9)
+        assertEquals(own.daily.map { it.highC }, map(forecast = f, witnesses = null).daily.map { it.highC })
+    }
+
     @Test
     fun `a witness that is best_match itself does not count twice`() {
         // ECMWF over Sydney: the same temperature and the same cloud as best_match.

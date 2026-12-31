@@ -76,6 +76,87 @@ class RadarNowTest {
         assertNull(report.current.radar)
     }
 
+    /** [report] in an hour its own model gives [ownMm] and the witnesses [others]. */
+    private fun voted(code: WmoCode, ownMm: Double?, vararg others: Double, tempC: Double = 5.0) = report(code, tempC).let { r ->
+        val at = Instant.parse("2026-12-27T12:00:00Z")
+        r.copy(
+            hourly = listOf(
+                HourlyForecast(
+                    LocalDateTime.ofInstant(at, ZoneOffset.UTC), at, tempC, WeatherCondition(code.code), 33, cloudCoverPct = 99,
+                    precipMm = ownMm, witnessRainMm = others.toList()
+                )
+            )
+        )
+    }
+
+    /** Cavenago di Brianza, 31 Dec 2026, 09:42: fog on the page, 0.39 mm/h on the radar, a drizzle outside, rain in four models of five. */
+    @Test
+    fun `under the bar a faint radar is a drizzle where half of the models have rain`() {
+        val drizzle = after(voted(WmoCode.FOG, 0.0, 0.2, 0.4, 0.1, 0.1), sight(0.39))
+        assertEquals(WmoCode.DRIZZLE_LIGHT.code, drizzle.condition.wmoCode)
+        assertEquals(Effect.RAIN, drizzle.radar!!.effect)
+        assertTrue(drizzle.rainMissed)
+        // Half is enough, less is not.
+        assertEquals(WmoCode.DRIZZLE_LIGHT.code, after(voted(WmoCode.FOG, 0.1, 0.1, 0.0, 0.0), sight(0.1)).condition.wmoCode)
+        assertEquals(WmoCode.FOG.code, after(voted(WmoCode.FOG, 0.0, 0.1, 0.1, 0.0, 0.0), sight(0.39)).condition.wmoCode)
+        // Under a tenth the radar is dry whatever the models say, and one model alone is no vote.
+        assertEquals(WmoCode.FOG.code, after(voted(WmoCode.FOG, 0.3, 0.2, 0.4, 0.1, 0.1), sight(0.09)).condition.wmoCode)
+        assertEquals(WmoCode.OVERCAST.code, after(voted(WmoCode.DRIZZLE_LIGHT, 0.3), sight(0.39)).condition.wmoCode)
+    }
+
+    @Test
+    fun `with no radar more than half of the models decide, and nobody has seen it`() {
+        val rain = after(voted(WmoCode.FOG, 0.0, 0.2, 1.2, 3.0, 0.0), null)
+        assertEquals("the middle one of those that have rain", WmoCode.RAIN_SLIGHT.code, rain.condition.wmoCode)
+        assertEquals(Effect.RAIN, rain.votedRain)
+        assertNull(rain.radar)
+        assertTrue(rain.rainMissed)
+        assertTrue(WmoCode.of(after(voted(WmoCode.OVERCAST, 0.0, 0.4, 0.4, tempC = -1.0), null).condition.wmoCode)!!.isSnow)
+        // One model's rain that the others do not have is not falling.
+        val dry = after(voted(WmoCode.RAIN_SLIGHT, 0.8, 0.0, 0.0, 0.0, 0.1), null)
+        assertEquals(WmoCode.OVERCAST.code, dry.condition.wmoCode)
+        assertEquals(Effect.DRY, dry.votedRain)
+        assertFalse(dry.rainMissed)
+        // An old image is no radar.
+        assertEquals(Effect.RAIN, after(voted(WmoCode.FOG, 0.0, 0.2, 0.4), sight(0.0, minutesAgo = 26)).votedRain)
+        // Half is not enough where nothing has seen it: three of six, or the two of three witnesses the islands have.
+        assertEquals(WmoCode.FOG.code, after(voted(WmoCode.FOG, 0.0, 0.2, 0.4, 0.1, 0.0, 0.0), null).condition.wmoCode)
+        assertEquals(WmoCode.FOG.code, after(voted(WmoCode.FOG, 0.0, 0.2, 0.4, 0.0), null).condition.wmoCode)
+        // Two models that disagree have no majority.
+        assertNull(after(voted(WmoCode.RAIN_SLIGHT, 0.8, 0.0), null).votedRain)
+    }
+
+    private fun hour(report: WeatherReport, sight: RadarSight?) = RadarNow.apply(report, sight, now).hourly.single()
+
+    /** The ribbon, today's row and its first hour are drawn from the row: under a top that says rain they said dry. */
+    @Test
+    fun `the hour under way says what the now says, and keeps its numbers`() {
+        val wet = hour(voted(WmoCode.OVERCAST, 0.0, 0.0), sight(2.0))
+        assertEquals(WmoCode.RAIN_SLIGHT.code, wet.condition.wmoCode)
+        assertTrue(wet.saidByNow)
+        assertEquals(0.0, wet.precipMm!!, 0.0)
+        assertEquals(33, wet.precipChancePct)
+        assertEquals(WmoCode.OVERCAST.code, hour(voted(WmoCode.RAIN_SLIGHT, 0.8, 0.8), sight(0.0)).condition.wmoCode)
+        assertEquals(WmoCode.RAIN_SLIGHT.code, hour(voted(WmoCode.FOG, 0.0, 1.2, 1.2, 1.2), null).condition.wmoCode)
+        // The now and its hour can start apart: a dry quarter in a wet hour.
+        val apart = voted(WmoCode.RAIN_SLIGHT, 0.8, 0.0, 0.0, 0.0).let { r -> r.copy(current = r.current.copy(condition = WeatherCondition(WmoCode.OVERCAST.code))) }
+        assertEquals(WmoCode.OVERCAST.code, hour(apart, null).condition.wmoCode)
+        // Where they agree the hour keeps its own word, and a danger of the hour is never taken away.
+        assertEquals(WmoCode.RAIN_HEAVY.code, hour(voted(WmoCode.RAIN_HEAVY, 9.0, 1.0), sight(0.8)).condition.wmoCode)
+        val storm = voted(WmoCode.THUNDERSTORM, 1.0, 0.0, 0.0).let { r -> r.copy(current = r.current.copy(condition = WeatherCondition(WmoCode.OVERCAST.code))) }
+        assertEquals(WmoCode.THUNDERSTORM.code, hour(storm, sight(0.0)).condition.wmoCode)
+        // Outside Italy, with no votes, the row is not touched.
+        assertFalse(hour(voted(WmoCode.OVERCAST, 0.8), null).saidByNow)
+    }
+
+    @Test
+    fun `the votes leave what they agree with, a danger, and a place with no witness`() {
+        listOf(
+            voted(WmoCode.RAIN_MODERATE, 3.0, 0.2, 0.2), voted(WmoCode.FOG, 0.0, 0.0, 0.1, 0.0), voted(WmoCode.THUNDERSTORM, 1.0, 0.0, 0.0),
+            voted(WmoCode.THUNDERSTORM_POSSIBLE, 0.0, 1.0, 1.0), voted(WmoCode.FREEZING_DRIZZLE_LIGHT, 0.1, 0.0, 0.0), voted(WmoCode.RAIN_SLIGHT, 0.8)
+        ).forEach { assertSame(it, RadarNow.apply(it, null, now)) }
+    }
+
     @Test
     fun `an absence is said with its reason, and never before a look`() {
         fun of(look: RadarLook?) = RadarNow.absence(look, now)
@@ -94,7 +175,9 @@ class RadarNowTest {
         assertNull(word(null))
         assertNull(word(RadarLook.NoAnswer))
         assertNull(word(RadarLook.Seen(sight(3.0, minutesAgo = 26))))
-        assertEquals(word(RadarLook.Seen(sight(0.0))), word(RadarLook.Seen(sight(0.4))))
+        assertEquals(word(RadarLook.Seen(sight(0.0))), word(RadarLook.Seen(sight(0.09))))
+        // A faint one is a word of its own: with the models' votes it may be a rain, and the cards are painted again.
+        assertEquals(WmoCode.DRIZZLE_LIGHT.code, word(RadarLook.Seen(sight(0.4))))
         assertEquals(word(RadarLook.Seen(sight(1.0))), word(RadarLook.Seen(sight(2.0))))
         val words = listOf(0.0, 1.0, 4.0, 9.0).map { word(RadarLook.Seen(sight(it))) }
         assertEquals(4, words.toSet().size)
