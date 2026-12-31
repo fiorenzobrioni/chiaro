@@ -40,6 +40,8 @@ trova più.
     **una grandezza per volta** (la massima non aspetta la minima), con il **margine di peggioramento
     tollerato** in una fetta. Una fetta appena peggiore non chiude da sola quel che migliora altrove;
     una grandezza che non passa non si ritaglia sugli stessi dati: serve un periodo mai guardato.
+  - **tre esiti** (31 dic 2026, «La pioggia dei testimoni: il piano della misura»): sì, no, **non si sa**, con l'incertezza accanto al numero. «Non si sa» lascia la regola che c'è e dice quale dato lo scioglierebbe; non è
+    un permesso di riprovare sugli stessi dati finché non esce un sì.
 
 ## Stato
 
@@ -1755,3 +1757,33 @@ Approva i **tre esiti**: sì, no, non si sa. Precisa la regola delle misure del 
 **B. Adesso, col radar** (Italia). Pioggia da 0,5 mm/h entro 5 km, asciutto sotto 0,1, come oggi. **Fra 0,1 e 0,5 decidono i modelli**: piove se almeno metà dei cinque ha 0,1 mm in quell'ora. Una regola sola, scelta prima.
 - **I dati**: il radar e i METAR di `radar-soon` e `radar-2025`, già in archivio; la pioggia oraria dei quattro testimoni negli stessi mesi va chiesta, circa 20 chiamate a stazione, 470 in tutto.
 - **Sì, no, non si sa** come sopra, contro la regola di oggi, sulle quattro fette (pianura e resto d'Italia, ottobre-marzo e aprile-settembre). Accanto si legge «piove da 0,1 in su».
+
+## La pioggia dei testimoni: il risultato, prima parte (31 dic 2026)
+
+**A. L'ora che piove** (114 349 ore, 26 aeroporti; `--rain-votes`). **Esito: non si sa**, col criterio com'era scritto.
+- La scelta d'inverno è caduta su «almeno due modelli» per tre millesimi (0,523 contro 0,520 di «almeno metà»), e al controllo **non regge**: +0,001 (da −0,012 a +0,013), i giusti da 68% a 53%, in pianura d'estate da 57% a 34%.
+- «Almeno metà» al controllo fa +0,025 (da +0,015 a +0,035), viste da 55% a 65%, ma perde 6,6 punti di giusti contro i 5 tollerati. È la candidata, e vuole un periodo mai guardato. In pianura da sola il guadagno sta dentro l'incertezza
+  (+0,008, da −0,014 a +0,031): quasi tutto viene dal resto d'Europa.
+
+| «Almeno metà» contro oggi, CSI | inverno | estate | ottobre |
+|---|---:|---:|---:|
+| tutti | 0,477 → 0,520 | 0,407 → 0,428 | 0,490 → 0,524 |
+| pianura padana | 0,602 → 0,617 | 0,336 → 0,338 | 0,539 → 0,553 |
+| resto d'Italia | 0,456 → 0,473 | 0,135 → 0,190 | 0,291 → 0,277 |
+| resto d'Europa | 0,442 → 0,504 | 0,436 → 0,455 | 0,521 → 0,566 |
+
+- **La stagione**: «almeno metà» è la migliore, o entro 0,003, in tutte e tre: **una regola per stagione non serve**, se a votare sono i modelli in proporzione. Un numero fisso basso («almeno due») invece va bene d'inverno e male d'estate.
+- **I testimoni, uno per uno** (giusti / CSI in pianura): d'inverno si equivalgono (0,53–0,59). D'estate no: ICON-D2 58% / 0,41, ICON-2I 50% / 0,32, KNMI e DMI 35% / 0,22, UKMO 26% / 0,23, IFS 21% / 0,19, GFS 16% / 0,15.
+- **ICON-2I come quinto testimone in Italia** (esplorazione, su dati già visti: non decide): in pianura 0,532 → 0,550, nel resto d'Italia 0,418 → 0,430, meglio in ogni stagione. ICON-EU al suo posto non dà niente, IFS tolto peggiora.
+
+**B. Adesso, col radar: solo dicembre 2025** (13 aeroporti, i testimoni erano già in archivio). Fra 0,1 e 0,5 mm/h decide almeno metà dei modelli.
+
+| | oggi | almeno metà dei modelli | piove da 0,1 in su |
+|---|---:|---:|---:|
+| Italia, CSI | 0,539 | **0,570** (+0,012, +0,051) | 0,562 (−0,004, +0,054) |
+| Italia, giusti / viste | 75% / 65% | 74% / 71% | 69% / 75% |
+| pianura padana, CSI | 0,523 | 0,577 (+0,026, +0,079) | 0,580 (+0,019, +0,096) |
+| resto d'Italia, CSI | 0,569 | 0,558 (−0,020, −0,002) | 0,529 (−0,062, −0,022) |
+
+In pianura, sotto un radar fra 0,1 e 0,5, cade davvero qualcosa il 25, 49, 51, 67, 74 e 79% delle volte, con zero, uno, due, tre, quattro e cinque modelli che danno pioggia. Cavenago il 31 dicembre ne aveva quattro.
+**Manca** il resto dell'anno: i mesi caldi sono quelli dove la soglia a 0,1 sbaglia. Lo chiede `measure_radar_witnesses.py` sul runner.
