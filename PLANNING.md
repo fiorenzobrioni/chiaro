@@ -1959,8 +1959,6 @@ riepilogo del mattino dice lo stato di adesso del modello, senza radar né voti.
 | oggi | 699 | 403 | 63% / 53% | 0,409 |
 | almeno metà | 934 | 647 | 59% / 71% | 0,478 |
 | **più di metà** | 742 | **301** | 71% / 57% | 0,461 |
-| l'altro ramo: due di tre con il 20% | 777 | 411 | 65% / 59% | 0,452 |
+| due di tre (casa, ICON-2I, IFS) col 20% | 777 | 411 | 65% / 59% | 0,452 |
 
 Al sud e nelle isole «più di metà» non guadagna (0,287 → 0,295) e «due di tre» sì (0,322). KNMI è un voto su sei: il suo cambio si rilegge, non si aspetta. **Aperto**: i giorni dopo il primo, i millimetri di un'ora che casa dà asciutta, gli avvisi.
-
-**L'altro ramo**, `claude/zealous-goodall-uw75ye` (f4df545), riletto e rifatto: i suoi numeri di dicembre si ripetono. Non si tiene, ma ha tre cose da prendere: la temperatura media con ICON-2I a sud di ICON-D2 (1,18 → 1,07 °C oggi al centro-sud, 0,97 → 0,82 nelle isole), le corse intere dal bucket pubblico senza chiamate, l'ora che un modello solo dà come «possibile».
