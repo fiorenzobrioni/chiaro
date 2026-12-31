@@ -1913,3 +1913,14 @@ continenti, non sulla pianura; e «ICON-2I è il migliore per l'Italia» si legg
 - **Le regole di prima** (nebbia, cielo, rovesci…) sono misurate su modelli in parte cambiati. Non si riaprono per questo: si riaprono per un errore che si ripete, e allora coi dati nuovi soltanto.
 - **Anche le scelte, rilette dal 1° dicembre** (non solo gli esiti; erano state fatte sul 2024-25). Senza radar in Italia, sei modelli: oggi 0,372; almeno due 0,406; **almeno metà 0,443** (giusti 52%, viste 75%); più di metà 0,452 (64%, 60%); oggi o almeno metà 0,432. «Almeno metà» regge; «più di metà» vale lo stesso, con meno falsi e meno piogge
   viste. Col radar, la soglia a 0,1 senza voti resta sotto (0,580 contro 0,599). Temperatura: «casa pesa doppio» è la migliore delle due medie in tre celle su quattro. ICON-2I non cambia niente, né in un verso né nell'altro.
+
+## La cima e l'ora in corso: il piano della misura (committente, 31 dic 2026)
+
+**Il dubbio**: con le regole nuove «piove adesso» lo decidono radar e voti, la riga dell'ora in corso no. La cima può dire che piove su un'ora asciutta? Il codice non si tocca prima della risposta.
+
+**I dati**: solo dal 1° dic 2026 (ICON sulla griglia nativa; gli altri non sono cambiati dopo), 24 aeroporti italiani, `current-*`. KNMI passa al ciclo 46 a metà gennaio 2027: da lì questi numeri scadono.
+
+**Le definizioni, prima dei numeri.** *Cima*: la regola del branch, col radar (un'immagine ogni tre ore) e senza. *Ora*: la riga dell'ora in corso, `best_match` da 0,1 mm con il 20%. *Adesso* è vero se cade qualcosa in quel METAR; *l'ora* è vera se cade in uno qualunque dei suoi.
+- Quante volte non concordano, nei due versi, col branch e con main; e quante volte, con la cima che dice pioggia, la riga di oggi non è di pioggia o i suoi millimetri sono zero.
+- **Difetto dell'ora** se, dove la cima dice pioggia e l'ora no, nell'ora cade davvero qualcosa almeno la metà delle volte (intervallo del 90% sopra 50); **differenza legittima** se sta tutto sotto; altrimenti non si sa.
+- Due strade si leggono, con il criterio di A («La pioggia dei testimoni»): l'ora in corso che segue la cima quando dice pioggia; ogni ora coi voti di almeno metà dei modelli. Sì se la differenza di CSI sull'ora sta sopra zero e i giusti perdono al più 5 punti.

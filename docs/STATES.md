@@ -1945,7 +1945,8 @@ screen, inside a mean measured against the satellite. Every other number on scre
   | ECMWF IFS | 12 May 2026 | cycle 50r1: convection, a little more light rain | – |
   | Met Office global | 21 Jan 2026 | OS47 | OS48, end of February or March 2027 |
   | ICON-2I | 17 Jun 2026 | soil moisture drawn to ICON-EU's | – |
-  | KNMI and DMI HARMONIE | not found | to be looked for before the next measurement | – |
+  | KNMI HARMONIE | cycle 43, no change since May 2026 found | | **cycle 46, mid January 2027** (KNMI, 14 Oct 2026: put off from 2026) |
+  | DMI HARMONIE | the same model, of the same consortium; no date of its own found | | the same, not confirmed |
 
   So today a rule that reads `best_match` in Italy is measured from 1 Dec 2026, and nothing warm is.
 - **What they may say on screen**: the cloud's mean (rule 6) and the temperature's (§11), nothing else. The vote ends in a state (rules 5, §5). A word about
