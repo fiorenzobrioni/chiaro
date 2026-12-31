@@ -4818,7 +4818,7 @@ def hour_votes_report(models_path, votes_path):
     with gzip.open(votes_path, "rt", encoding="utf-8") as f:
         ahead = json.load(f)
     first, start = dt.datetime.fromisoformat(data["start"]), dt.datetime.fromisoformat(ahead["start"])
-    names = ("oggi", "più di metà dei modelli")
+    names = ("oggi", "più di metà dei modelli", "due su tre: casa, ICON-2I, IFS")
     for day, suffix in ((1, ""), (2, "_previous_day1"), (3, "_previous_day2")):
         rows, voters = [], collections.Counter()
         for icao, runs in ahead["stations"].items():
@@ -4839,7 +4839,11 @@ def hour_votes_report(models_path, votes_path):
                 wet = own >= 0.1 - 1e-9
                 votes = [wet] + [v[i] >= 0.1 - 1e-9 for m, v in column.items() if m != "best_match" and i < len(v) and v[i] is not None]
                 voters[len(votes)] += 1
-                rows.append((hour.date(), any(falls), dict(zip(names, (wet and chance >= 20, 2 * sum(votes) > len(votes) if len(votes) >= 3 else wet and chance >= 20))), zone))
+                alone = wet and chance >= 20
+                pair = [column[m][i] for m in (ICON_2I, IFS) if i < len(column[m]) and column[m][i] is not None]
+                others = sum(v >= 0.1 - 1e-9 for v in pair)
+                two = alone if len(pair) < 2 else alone and (others >= 1 or chance >= 60) or not wet and chance >= 20 and others == 2
+                rows.append((hour.date(), any(falls), dict(zip(names, (alone, 2 * sum(votes) > len(votes) if len(votes) >= 3 else alone, two))), zone))
         vote_table(f"Giorno {day}, Italia (modelli che rispondono: {dict(voters)})", [r[:3] for r in rows], names)
         print("ore false:", {n: sum(r[2][n] and not r[1] for r in rows) for n in names})
         for zone in ("pianura padana", "resto del nord e centro", "sud e isole"):

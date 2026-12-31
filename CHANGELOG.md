@@ -114,7 +114,7 @@ sections are a normal size and live here alone.
 ### Changed
 
 - **In Italy the rain of the next 24 hours is more than half of the models'.** Six are asked: the place's own, ECMWF's, the Met Office's, KNMI's, DMI's and ItaliaMeteo's. On 24 airports in
-  December 2026 the hours said rainy with nothing falling are a quarter fewer, and a little more of the rain is seen. A rain that only the place's own model has is now «possible». The amount is always one model's, never an average.
+  December 2026 the hours said rainy with nothing falling are a quarter fewer, and a little more of the rain is seen. For the two days after, two of three decide: the place's own, ItaliaMeteo's and ECMWF's. A rain that only the place's own model has is now «possible». The amount is always one model's, never an average.
 - **The temperatures of the days ahead lean on three models.** Until this time tomorrow nothing changes; from there the average of the
   place's own model, which counts twice, ECMWF's and the Met Office's counts more and more, whole from the third day. Four to seven
   days ahead the low is about a tenth of a degree closer to what airports measured; the high is closer in the Po valley and about the same elsewhere.

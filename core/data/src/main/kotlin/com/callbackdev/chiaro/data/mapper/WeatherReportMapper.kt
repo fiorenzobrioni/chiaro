@@ -195,16 +195,17 @@ object WeatherReportMapper {
     ): WeatherReport {
         // The witnesses are read off the response as served: their copy test compares their
         // cloud with `best_match`'s own, before the mean below replaces it.
-        val votedUntil = LocalDateTime.parse(forecast.current.time).plusHours(HourVotes.REACH_HOURS)
+        val blockAt = LocalDateTime.parse(forecast.current.time)
+        fun lastSlotWithin(hours: Long) = forecast.hourly.time.indexOfLast { !LocalDateTime.parse(it).isAfter(blockAt.plusHours(hours)) }
         val voters = Witnesses.of(witnesses, forecast.hourly, forecast.utcOffsetSeconds, witnessedBest)
-            .votingRainUntil(forecast.hourly.time.indexOfLast { !LocalDateTime.parse(it).isAfter(votedUntil) })
+            .votingRainUntil(lastSlotWithin(HourVotes.REACH_HOURS), far = lastSlotWithin(HourVotes.FAR_REACH_HOURS))
         val (sky, cloudsFromModels) = forecast.withVotedRain(voters).withMeanSky(voters)
         return report(city, sky, voters, airQuality, fetchedAt, cacheStatus, pollenHours, cloudsFromModels)
     }
 
     /**
-     * The response with the rain its own model misses and more than half of the models have (31 dic 2026, [HourVotes]), BEFORE anything
-     * reads it: the strip, the day's label and its millimetres, the alerts and the widgets then read one rain. The amount is one model's
+     * The response with the rain its own model misses and more than half of the models have, or past a day both of the two that are asked
+     * (31 dic 2026, [HourVotes]), BEFORE anything reads it: the strip, the day's label and its millimetres, the alerts and the widgets then read one rain. The amount is one model's
      * ([HourVotes.amountOf]), and goes in the day's sums too. The witnesses' snow is not asked, so what falls is the temperature's to say,
      * as wherever a model offers no phase. An hour whose own model has rain keeps its amount, whoever agrees.
      */
@@ -213,7 +214,9 @@ object WeatherReportMapper {
         val missed = h.time.indices.map { i ->
             val own = h.precipitationMm.getOrNull(i)?.takeUnless(HourVotes::hasRain) ?: return@map null
             val rain = voters.rainAt(interval = i)
-            if (HourVotes.of(ownWet = false, rain)?.majority == true) HourVotes.amountOf(rain)?.minus(own) else null
+            val amount = if (HourVotes.of(ownWet = false, rain)?.majority == true) HourVotes.amountOf(rain)
+            else HourVotes.farMissed(voters.farRainAt(interval = i), h.precipitationProbabilityPct.getOrNull(i))
+            amount?.minus(own)
         }
         if (missed.all { it == null }) return this
         fun snowOf(i: Int): Double? = missed[i]?.let { mm ->
@@ -1008,7 +1011,10 @@ object WeatherReportMapper {
             // a row are its start and its end. Empty, a cache entry from before: `showers` decides.
             capeJkg = listOfNotNull(capeJkg.getOrNull(interval - 1), capeJkg.getOrNull(interval)).maxOrNull(),
             // What the other models say of its rain (31 dic 2026): nothing outside Italy.
-            agreed = HourVotes.of(precipitationMm.getOrNull(interval)?.let(HourVotes::hasRain), voters.rainAt(interval))?.majority
+            agreed = precipitationMm.getOrNull(interval)?.let(HourVotes::hasRain).let { own ->
+                HourVotes.of(own, voters.rainAt(interval))?.majority
+                    ?: HourVotes.farAgreed(own == true, voters.farRainAt(interval), precipitationProbabilityPct.getOrNull(interval))
+            }
         )
     }
 

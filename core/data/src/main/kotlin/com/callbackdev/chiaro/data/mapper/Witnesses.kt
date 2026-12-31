@@ -36,8 +36,9 @@ import kotlin.math.roundToInt
 internal class Witnesses private constructor(
     private val best: Best?,
     private val models: List<Series>,
-    /** The last slot whose rain is voted on ([votingRainUntil]). */
-    private val lastRain: Int = Int.MAX_VALUE
+    /** The last slot whose rain all of them vote on, and the last that the two of [FAR_MODELS] do ([votingRainUntil]). */
+    private val lastRain: Int = Int.MAX_VALUE,
+    private val lastFarRain: Int = Int.MAX_VALUE
 ) {
 
     /** `best_match`'s numbers of the copy test, on the forecast's hours. */
@@ -75,8 +76,17 @@ internal class Witnesses private constructor(
     fun rainAt(interval: Int): List<Double> =
         if (interval > lastRain) emptyList() else voting(interval).mapNotNull { it.rainMm.getOrNull(interval) }
 
-    /** These witnesses with no vote on the rain past [slot] ([com.callbackdev.chiaro.domain.HourVotes.REACH_HOURS]). */
-    fun votingRainUntil(slot: Int) = Witnesses(best, models, lastRain = slot)
+    /**
+     * What the two models that vote on the farther hours put in the slot [interval], from where [rainAt] stops: null where they did not both
+     * answer, and the hour's own model is then alone.
+     */
+    fun farRainAt(interval: Int): List<Double>? =
+        if (interval !in (lastRain + 1L)..lastFarRain) null
+        else voting(interval).filter { it.model in FAR_MODELS }.mapNotNull { it.rainMm.getOrNull(interval) }.takeIf { it.size == FAR_MODELS.size }
+
+    /** These witnesses with all their votes on the rain up to [slot] and two of them up to [far]
+     * ([com.callbackdev.chiaro.domain.HourVotes.REACH_HOURS], `FAR_REACH_HOURS`). */
+    fun votingRainUntil(slot: Int, far: Int) = Witnesses(best, models, lastRain = slot, lastFarRain = far)
 
     /**
      * The cloud the witnesses of [MEAN_MODELS] give the slot [instant], each with all four of
@@ -138,6 +148,9 @@ internal class Witnesses private constructor(
          * day and the place; they stay fog's witnesses.
          */
         val MEAN_MODELS = setOf("ecmwf_ifs", "ukmo_global_deterministic_10km")
+
+        /** The two that vote with the own model on the rain past a day (31 dic 2026): Italy's own and ECMWF's. */
+        private val FAR_MODELS = setOf(OpenMeteoWitnessApi.ITALIAN_MODEL, "ecmwf_ifs")
 
         /** Six hours either side: a model change in `best_match` falls on a day's edge. */
         private const val SAME_REACH_HOURS = 6

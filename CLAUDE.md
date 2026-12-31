@@ -270,9 +270,9 @@ says why a value is what it is, not which sister has it too.
   never an hour's icon, the day's icon, a notification or «Maltempo».
   Every threshold and its reason is in `docs/STATES.md`, the living reference of the
   engine: a rule changes there, in the code and in its test in the same change.
-- **Rain in Italy is more than half of the models, for the next 24 hours** (31 Dec 2026, `HourVotes`, `docs/STATES.md` §3, rule 3b, and §11). The hour's own model and the witnesses, ICON-2I among them, a vote each at 0.1 mm, at least three answers.
+- **Rain in Italy is the models' votes: more than half for the next 24 hours, two of three up to 72** (31 Dec 2026, `HourVotes`, `docs/STATES.md` §3, rule 3b, and §11). The hour's own model and the witnesses, ICON-2I among them, a vote each at 0.1 mm, at least three answers.
   With the majority the hour rains at any chance, and where its own model has nothing the amount is one model's, never a mean; without it the own model's rain is «possibile» (1062, 1072, 1080), a possibility of its hour and a rain of its day. A danger is never taken away. It is written in the response before anything reads it
-  (`withVotedRain`), so the strip, the day, the alerts and the widgets read one rain. Past 24 hours, and outside Italy, nothing changes. The same majority is the now's with no radar (`RadarNow`).
+  (`withVotedRain`), so the strip, the day, the alerts and the widgets read one rain. **From 24 to 72 hours it is two of three**, the own model, ICON-2I and IFS, at a chance of 20% or more (rule 3c): from afar six votes gain nothing and those three do. Past 72 hours, where ICON-2I did not answer, and outside Italy, the own model is alone. The same majority is the now's with no radar (`RadarNow`).
 - **Fog is two models, never one** (17 Nov 2026, the committente, after a false «Nebbia» at
   Cavenago di Brianza: ICON-D2's 240 m against the witnesses' 1.4–18 km and a village in
   sight). Each model votes: each witness (ECMWF IFS 9 km, UKMO 10 km, KNMI and DMI HARMONIE

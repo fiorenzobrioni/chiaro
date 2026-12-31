@@ -27,6 +27,20 @@ class HourVotesTest {
         assertEquals(false, majority(true, 0.0, 0.0))
     }
 
+    /** Past a day: the own model, ICON-2I and IFS (the six rows the committente was shown). */
+    @Test
+    fun `from afar it is two of three, and the chance keeps its floor`() {
+        assertNull("two of three", HourVotes.farAgreed(true, listOf(0.5, 0.0), 50))
+        assertEquals("both others have it: the smaller", 0.4, HourVotes.farMissed(listOf(1.2, 0.4), 45)!!, 0.0)
+        assertNull("one of three, not the own one", HourVotes.farMissed(listOf(1.2, 0.0), 45))
+        assertEquals("the own one alone", false, HourVotes.farAgreed(true, listOf(0.0, 0.0), 40))
+        assertNull("alone, and likely", HourVotes.farAgreed(true, listOf(0.0, 0.0), 70))
+        assertNull("the ensemble does not back it", HourVotes.farMissed(listOf(1.2, 0.4), 10))
+        assertNull("nobody answered", HourVotes.farAgreed(true, null, 40))
+        assertNull(HourVotes.farMissed(null, 45))
+        assertNull("a dry own model has nothing to lose", HourVotes.farAgreed(false, listOf(0.0, 0.0), 40))
+    }
+
     @Test
     fun `the amount is one model's, the middle of those that have rain`() {
         assertEquals(0.4, HourVotes.amountOf(listOf(3.0, 0.0, 0.4, 0.1))!!, 0.0)

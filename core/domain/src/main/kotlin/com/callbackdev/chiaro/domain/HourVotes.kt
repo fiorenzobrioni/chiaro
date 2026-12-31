@@ -19,9 +19,12 @@ object HourVotes {
 
     /**
      * How far ahead of the report the hours are voted on. The gain is in the runs' first hours: on what the models said a day before it
-     * is gone (CSI 0.395 → 0.388), and in the south and the islands it is a loss (0.289 → 0.246). So the hours after are the own model's.
+     * is gone (CSI 0.395 → 0.388), and in the south and the islands it is a loss (0.289 → 0.246). The hours after are [farAgreed]'s.
      */
     const val REACH_HOURS = 24L
+
+    /** How far the two of three reach (31 dic 2026): the runs of ICON-2I last 72 hours, and past them the own model is alone. */
+    const val FAR_REACH_HOURS = 72L
 
     data class Votes(val wet: Int, val of: Int) {
         val half: Boolean get() = 2 * wet >= of
@@ -39,6 +42,22 @@ object HourVotes {
         val votes = amounts.map(::hasRain) + listOfNotNull(ownWet)
         return Votes(votes.count { it }, votes.size)
     }
+
+    /**
+     * The hours from [REACH_HOURS] to [FAR_REACH_HOURS]: **two of three**, the own model, ICON-2I and ECMWF's IFS, whose amounts [pair] is (31 dic
+     * 2026). From afar six votes are no better than one model and these three are, a day ahead 0.425 against 0.395 and two days 0.406
+     * against 0.385, in no zone of Italy worse. Here the chance keeps its floor, [WeatherStateEngine.PROBABLE_PCT], as in every hour of one model.
+     *
+     * Whether the own model's rain stands: false where neither of the two has it and the ensemble does not call it likely
+     * ([WeatherStateEngine.LIKELY_PCT]), and it is then a possibility; null where there is nothing to take from it.
+     */
+    fun farAgreed(ownWet: Boolean, pair: List<Double>?, chancePct: Int?): Boolean? =
+        if (ownWet && pair != null && pair.none(::hasRain) && chancePct != null && chancePct < WeatherStateEngine.LIKELY_PCT) false else null
+
+    /** The rain the own model does not have in one of those hours and both of the others do, at a chance the ensemble backs: the smaller
+     * of their amounts. Null where nothing is missed. */
+    fun farMissed(pair: List<Double>?, chancePct: Int?): Double? =
+        pair?.takeIf { it.all(::hasRain) && (chancePct == null || chancePct >= WeatherStateEngine.PROBABLE_PCT) }?.let(::amountOf)
 
     /** How much falls where the own model has nothing: the middle amount of the models that have rain, the lower of two. Null where none has. */
     fun amountOf(amounts: List<Double>): Double? =

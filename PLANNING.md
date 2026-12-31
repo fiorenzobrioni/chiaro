@@ -105,7 +105,7 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
-- [ ] **Ogni ora coi voti, in Italia** («Ogni ora coi voti, in Italia: fatto, per le prossime 24 ore», 31 dic 2026): da decidere la regola di domani e dopodomani, e le tre prove sul telefono.
+- [ ] **Ogni ora coi voti, in Italia** («Ogni ora coi voti, in Italia: fatto, per le prossime 24 ore» e «Domani e dopodomani, due su tre», 31 dic 2026): le tre prove sul telefono, e un'ora di domani che cambia entrando nelle 24 ore.
 - [ ] **I voti sulla pioggia e la temperatura dei giorni lontani, dal vivo** («I modelli di oggi: gli esiti», 31 dic 2026): le tre prove in fondo a quella sezione.
 - [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). La neve
   sulla mappa **non entra**: la misura ha detto no («Pioggia o neve sulla mappa: il risultato»). Il titolo è corretto («Il titolo del radar e il piede della pagina»). **Provato dal committente** sul telefono lo stesso giorno, con un cielo asciutto: tutto bene. **Resta da vedere dal vero**, alla prima occasione: il titolo «Pioggia o neve» con la pioggia sulle montagne, e la pioggia nei quattro blu.
@@ -1990,3 +1990,11 @@ La frase «Possibile pioggia in questo momento» resta anche quando i voti hanno
 **Da decidere (committente): domani e dopodomani.** La regola dell'altro ramo, due di tre fra casa, ICON-2I e IFS col 20%, lì guadagna: 0,395 → 0,425 (+0,009, +0,047) a un giorno, 0,385 → 0,406 (+0,011, +0,031) a due, senza perdere al sud. Sulle ore fresche vale come questa (0,452), con più ore false (411 contro 301).
 
 **Costo**: nessuna chiamata. **Da provare sul telefono**: un'ora «Pioggia possibile» nella striscia; un giorno di pioggia fatto di ore possibili; le notifiche della pioggia, che ora leggono i voti.
+
+## Domani e dopodomani, due su tre (committente, 31 dic 2026)
+
+**«Procedi»**, dopo la domanda «pensaci ancora e dimmi se sei sicuro». Dalle 24 alle 72 ore un'ora è di pioggia se la danno due fra casa, ICON-2I e IFS, col 20% (`HourVotes.farAgreed`, `farMissed`; STATES §3, regola 3c, e §11). È la regola dell'altro ramo.
+- **I controlli fatti per dubitarne**: senza la probabilità, che nell'archivio è più fresca del vero, il guadagno è lo stesso (+0,030 e +0,028); in nessuna zona perde; delle ore che aggiunge piove il 56% a un giorno, di quelle che fa «possibili» il 33%. Contro: dal 1° al 10 dicembre, a un giorno, 0,248 → 0,217 su 107 ore.
+- **I testimoni non cambiano**: stessi modelli, stessa richiesta, nessuna chiamata. Nebbia, nuvole e temperatura come prima. Sulla pioggia oltre le 24 ore non votano Met Office, KNMI e DMI.
+- **Il passaggio fra le due regole**: non concordano su 3,2 ore ogni 100, circa 4 su 10 di quelle in cui almeno una vede pioggia. Fra il giorno prima e la corsa fresca un'ora cambia 3,7 volte su 100; con casa sola erano 3,0. Una regola sola costerebbe 110 ore false in più nelle prime 24.
+- **Se ICON-2I manca**, casa decide da sola.
