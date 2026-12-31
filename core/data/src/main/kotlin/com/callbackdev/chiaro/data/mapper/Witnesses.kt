@@ -84,6 +84,10 @@ internal class Witnesses private constructor(private val best: Best?, private va
             )
         }
 
+    /** The temperature the witnesses of [MEAN_MODELS] give the slot [instant], none that is `best_match` around it (31 dic 2026). */
+    fun temperaturesAt(instant: Int): List<Double> =
+        voting(instant).filter { it.model in MEAN_MODELS }.mapNotNull { it.temperatureC.getOrNull(instant) }
+
     private fun voting(instant: Int): List<Series> {
         val best = best ?: return emptyList()
         return models.filterNot { it.copies(best, instant) }

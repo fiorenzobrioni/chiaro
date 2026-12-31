@@ -46,4 +46,20 @@ object ModelMean {
         fun mean(pick: (Sky) -> Int): Int = (all.sumOf(pick).toDouble() / all.size).roundToInt()
         return Sky(mean(Sky::coverPct), mean(Sky::lowPct), mean(Sky::midPct), mean(Sky::highPct))
     }
+
+    /**
+     * The temperature of an hour [hoursAhead] of the report's own moment (31 dic 2026): [own], drawn towards the mean of itself, counted
+     * [OWN_TEMPERATURE_WEIGHT] times, and [others]; not at all in the first day, in a straight line to the whole of it at the third. The
+     * place's own model is the finest and the nearest hours are its best; far ahead no model is, and their mean is.
+     */
+    fun temperature(own: Double, others: List<Double>, hoursAhead: Double): Double {
+        val weight = ((hoursAhead - RAMP_FROM_H) / (RAMP_TO_H - RAMP_FROM_H)).coerceIn(0.0, 1.0)
+        if (others.isEmpty() || weight == 0.0) return own
+        val mean = (OWN_TEMPERATURE_WEIGHT * own + others.sum()) / (OWN_TEMPERATURE_WEIGHT + others.size)
+        return own + weight * (mean - own)
+    }
+
+    private const val OWN_TEMPERATURE_WEIGHT = 2
+    private const val RAMP_FROM_H = 24.0
+    private const val RAMP_TO_H = 72.0
 }

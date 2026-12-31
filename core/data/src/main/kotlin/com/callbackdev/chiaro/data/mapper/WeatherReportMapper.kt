@@ -322,7 +322,9 @@ object WeatherReportMapper {
         val rainRow = blockHour?.let { rows.getOrNull(it - 1) }
         val nowEpisode = rainRow?.episodeHours
 
-        val hourly = mapHourly(forecast, providerTimes, clock, rowStates, voters, currentHourIndex)
+        // The temperatures a screen prints (31 dic 2026), after the states, which read the model's own.
+        val temperatures = meanTemperatures(forecast.hourly, voters, providerTimes, providerNow)
+        val hourly = mapHourly(forecast, providerTimes, clock, rowStates, voters, temperatures, currentHourIndex)
         // Today's hours before it (23 nov 2026), the same rows with the same engine's states:
         // what the ribbon walks back through. From the place's midnight, which is where the
         // response starts; the day is checked rather than assumed.
@@ -330,7 +332,7 @@ object WeatherReportMapper {
         val hoursSoFar = if (dayStart < 0) {
             emptyList()
         } else {
-            mapHourly(forecast, providerTimes, clock, rowStates, voters, dayStart, untilIndex = currentHourIndex)
+            mapHourly(forecast, providerTimes, clock, rowStates, voters, temperatures, dayStart, untilIndex = currentHourIndex)
         }
         // The block's own rain, which the rows below cannot replace: the quarter's amount
         // is measured nowhere else, and the hours that closed are the series'.
@@ -371,7 +373,7 @@ object WeatherReportMapper {
             pollen = pollens?.run { pollenOn(time.firstOrNull()?.let(::dateOf)) },
             astronomical = mapAstronomical(city, clock, localTime, fetchedAt),
             hourly = hourly,
-            daily = mapDaily(forecast, providerTimes, slotStates, rowStates, clock)
+            daily = mapDaily(forecast, providerTimes, slotStates, rowStates, temperatures, clock)
                 .map { day -> day.copy(pollen = pollens?.pollenOn(day.date)) },
             systemInfo = SystemInfo(
                 source = SOURCE,
@@ -511,6 +513,7 @@ object WeatherReportMapper {
         clock: ProviderClock,
         states: List<Int?>,
         voters: Witnesses,
+        temperatures: List<Double?>,
         fromIndex: Int,
         /** Where to stop, exclusive: the week by default, the hour we are in for the hours so far. */
         untilIndex: Int = fromIndex + HOURLY_WINDOW
@@ -519,19 +522,22 @@ object WeatherReportMapper {
         return (fromIndex until untilIndex.coerceAtMost(times.size - 1))
             .mapNotNull { i ->
                 val next = i + 1
+                val own = hourly.temperatureC.getOrNull(i) ?: return@mapNotNull null
+                val temperature = temperatures.getOrNull(i) ?: own
                 HourlyForecast(
                     // [times] holds the provider's labels; the row carries the city's
                     // clock and the moment itself. They differ only across a DST
                     // change, which is exactly where the old code was an hour out.
                     time = clock.localOf(times[i]),
                     at = clock.instantOf(times[i]),
-                    tempC = hourly.temperatureC.getOrNull(i) ?: return@mapNotNull null,
+                    tempC = temperature,
                     condition = WeatherCondition(states[i] ?: return@mapNotNull null),
                     precipChancePct = hourly.precipitationProbabilityPct.getOrNull(next),
                     cloudCoverPct = hourly.cloudCoverPct.getOrNull(i) ?: return@mapNotNull null,
-                    feelsLikeC = hourly.apparentTemperatureC.getOrNull(i),
+                    // As far from the temperature as the model has it.
+                    feelsLikeC = hourly.apparentTemperatureC.getOrNull(i)?.plus(temperature - own),
                     humidityPct = hourly.humidityPct.getOrNull(i),
-                    dewPointC = hourly.dewPointC.getOrNull(i),
+                    dewPointC = hourly.dewPointC.getOrNull(i)?.coerceAtMost(temperature),
                     pressureMb = hourly.pressureMslHpa.getOrNull(i),
                     windKph = hourly.windSpeedKph.getOrNull(i),
                     windDirectionDeg = hourly.windDirectionDeg.getOrNull(i),
@@ -557,6 +563,19 @@ object WeatherReportMapper {
                     witnessRainMm = voters.rainAt(interval = next)
                 )
             }
+    }
+
+    /**
+     * The temperature of every slot as a screen prints it (31 dic 2026, [ModelMean.temperature]): from the second day the place's own
+     * model is drawn towards ECMWF's and the Met Office's. Counted from the report's moment and not from when it is looked at: one
+     * report says one number. The states do not read it, and neither does the present, whose hours it leaves alone.
+     */
+    private fun meanTemperatures(
+        hourly: HourlyDto, voters: Witnesses, times: List<LocalDateTime>, providerNow: LocalDateTime
+    ): List<Double?> = times.indices.map { i ->
+        hourly.temperatureC.getOrNull(i)?.let { own ->
+            ModelMean.temperature(own, voters.temperaturesAt(i), Duration.between(providerNow, times[i]).toMinutes() / 60.0)
+        }
     }
 
     /** Null when the model split none of the three: an unsplit sky has no layers to name. */
@@ -591,6 +610,7 @@ object WeatherReportMapper {
         providerTimes: List<LocalDateTime>,
         slotStates: List<Int?>,
         rowStates: List<Int?>,
+        temperatures: List<Double?>,
         clock: ProviderClock
     ): List<DailyForecast> {
         val daily = forecast.daily
@@ -610,14 +630,17 @@ object WeatherReportMapper {
                 hours,
                 daily.weatherCode.getOrNull(i)
             ) ?: return@mapIndexedNotNull null
+            // The model's own extremes, moved by as much as the mean moves those of the day's hours: the row and
+            // the open day's hours stay one temperature, and the peak between two hours is not lost.
+            fun extreme(daily: Double?, pick: (Double, Double) -> Double): Double? {
+                val own = hourlyExtreme(forecast.hourly.temperatureC, hours, pick)
+                val mean = hourlyExtreme(temperatures, hours, pick)
+                return (daily ?: own)?.plus(if (own != null && mean != null) mean - own else 0.0)
+            }
             DailyForecast(
                 date = day,
-                highC = daily.temperatureMaxC.getOrNull(i)
-                    ?: hourlyExtreme(forecast.hourly, hours) { a, b -> maxOf(a, b) }
-                    ?: return@mapIndexedNotNull null,
-                lowC = daily.temperatureMinC.getOrNull(i)
-                    ?: hourlyExtreme(forecast.hourly, hours) { a, b -> minOf(a, b) }
-                    ?: return@mapIndexedNotNull null,
+                highC = extreme(daily.temperatureMaxC.getOrNull(i), ::maxOf) ?: return@mapIndexedNotNull null,
+                lowC = extreme(daily.temperatureMinC.getOrNull(i), ::minOf) ?: return@mapIndexedNotNull null,
                 condition = WeatherCondition(code),
                 // NOT `?: 0`: `precipitation_probability_max` is model-dependent, and
                 // the old zero was a forecast of no rain put in the mouth of a model
@@ -706,12 +729,12 @@ object WeatherReportMapper {
         return hours.count { (hourly.precipitationMm.getOrNull(it) ?: 0.0) > 0.0 }
     }
 
-    /** The day's extreme over [hours]' own temperatures, or null when none has one. */
+    /** The day's extreme of [temperatures] over [hours], or null when none has one. */
     private fun hourlyExtreme(
-        hourly: HourlyDto,
+        temperatures: List<Double?>,
         hours: List<Int>,
         pick: (Double, Double) -> Double
-    ): Double? = hours.mapNotNull { hourly.temperatureC.getOrNull(it) }.reduceOrNull(pick)
+    ): Double? = hours.mapNotNull { temperatures.getOrNull(it) }.reduceOrNull(pick)
 
     /**
      * The day's rain without its snow: `rain_sum` plus `showers_sum`, **capped by what the
