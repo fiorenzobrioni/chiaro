@@ -144,7 +144,13 @@ internal class RadarImage private constructor(
             )
         }.getOrNull()
 
-        /** TIFF's LZW: codes of 9 to 12 bits, the most significant first, one entry early. */
+        /**
+         * TIFF's LZW: codes of 9 to 12 bits, the most significant first, one entry early.
+         *
+         * A row is read when its last byte is written, and the code that says the end is not waited for (31 dic 2026): the platform's files
+         * write it at the width of before when the row's last code is the one that would widen them. Read a bit wider it was a code with
+         * no room left, the whole row was thrown away, and with one such row in 151 the radar's page had no image.
+         */
         fun unpack(data: ByteArray, size: Int): ByteArray? {
             val out = ByteArray(size)
             var written = 0
@@ -183,6 +189,7 @@ internal class RadarImage private constructor(
                         if (written + length > size) return null
                         repeat(length) { out[written++] = out[from + it] }
                     }
+                    if (written == size) return out
                     if (before >= 0 && next < 4096) {
                         starts[next] = before
                         lengths[next] = beforeLength + 1
