@@ -1996,3 +1996,11 @@ La frase «Possibile pioggia in questo momento» resta anche quando i voti hanno
 - **I testimoni non cambiano**: stessi modelli, stessa richiesta, nessuna chiamata. Nebbia, nuvole e temperatura come prima. Sulla pioggia oltre le 24 ore non votano Met Office, KNMI e DMI.
 - **Il passaggio fra le due regole**: non concordano su 3,2 ore ogni 100, circa 4 su 10 di quelle in cui almeno una vede pioggia. Fra il giorno prima e la corsa fresca un'ora cambia 3,7 volte su 100; con casa sola erano 3,0. Una regola sola costerebbe 110 ore false in più nelle prime 24.
 - **Se ICON-2I manca**, casa decide da sola.
+
+## Il radar che spariva a caso: la riga di 1 023 voci (committente, 31 dic 2026)
+
+**La segnalazione**, provando l'APK di main: «non mi funziona più il radar». **Non viene dalle regole nuove**, e il servizio rispondeva: è un difetto della lettura, lì dal 27 dicembre. Le righe dell'immagine sono compresse in LZW; quando l'ultimo codice di una riga è quello che allarga i codici da 10 a 11 bit, il file scrive la fine
+ancora a 10, e la lettura buttava una riga già completa. Una riga così entro 75 km e la pagina del radar non aveva immagine; entro 25, neanche la scheda; una delle cinque sul luogo, e la cima passava alla strada di riserva.
+- **Quanto spesso**: nelle immagini provate, nessuna riga da stamattina alle 12:25 UTC, una o due su 1 400 in quattro delle cinque fra le 12:55 e le 13:25. Dipende da quanto è lunga la riga compressa.
+- **La correzione**: una riga è letta quando è scritto il suo ultimo byte. Dodici immagini intere, 16 800 righe, identiche byte per byte a quelle di una libreria indipendente; una riga vera delle 13:10 è nel test.
+- **La sonda mensile non lo vedeva**: guarda l'indice del file, non le righe.

@@ -4,6 +4,8 @@ import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.Coordinates
+import java.nio.ByteOrder
+import java.nio.ByteBuffer
 import java.io.File
 import java.io.IOException
 import java.time.Duration
@@ -212,6 +214,18 @@ class RadarSourceTest {
 
     private var column = 172
     private fun anotherPlace(): RadarLook? = look(place(column++))
+
+    /** 31 dic 2026: a row of the image of 13:10 UTC, whose last code is the 1 023rd entry's. The radar's page had no image for it. */
+    @Test
+    fun `a row whose end is written a bit narrower is read all the same`() {
+        val row = javaClass.getResourceAsStream("/radar/row_20261231_1310.lzw")!!.readBytes()
+        val rain = ByteBuffer.wrap(RadarImage.unpack(row, 4800)!!).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().let { b -> FloatArray(1200) { b[it] } }
+        assertEquals(578, rain.count { it < 0f })
+        assertEquals(309, rain.count { it > 0f })
+        assertEquals(2.64f, rain.max(), 0.005f)
+        // One that stops short is still no row.
+        assertNull(RadarImage.unpack(row.copyOf(900), 4800))
+    }
 
     @Test
     fun `a file that is not this one is not read`() {
