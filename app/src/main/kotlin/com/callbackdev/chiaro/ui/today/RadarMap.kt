@@ -685,7 +685,7 @@ private fun rememberRadarPictures(motion: RadarMotion): RadarPicture? {
 internal fun rememberRadarGround(area: RadarArea): Pair<RadarGround, RadarGround.Picture>? {
     val context = LocalContext.current
     val colors = ChiaroTheme.map
-    val made by produceState(RadarGroundShelf.held(area, colors), area.placeEast, area.placeNorth, colors) {
+    val made by produceState(RadarGroundShelf.held(area, colors), area.plane, area.placeEast, area.placeNorth, colors) {
         value = RadarGroundShelf.held(area, colors) ?: withContext(Dispatchers.Default) {
             RadarGround.around(context, area)?.let { it to it.paint(colors) }?.also { RadarGroundShelf.last = it }
         }

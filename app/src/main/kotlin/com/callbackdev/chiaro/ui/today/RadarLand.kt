@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import com.callbackdev.chiaro.domain.RadarArea
+import com.callbackdev.chiaro.domain.RadarPlane
 import com.callbackdev.chiaro.domain.RadarSnow
 import com.callbackdev.chiaro.ui.theme.MapColors
 import kotlin.math.abs
@@ -37,7 +38,11 @@ import kotlinx.serialization.json.jsonPrimitive
 /**
  * What is under the rain: `radar_map_it.json` and its three pictures (`radar_shade_it`, `radar_height_it`, `radar_shore_it`), written by
  * `tools/gen_radar_map.py` in the mosaic's own plane. Where the pictures stand and how fine they are is in the file ([Frame]) and nowhere in
- * here: another radar's ground would be other files.
+ * here.
+ *
+ * The rest of Europe (31 dic 2026) is in the plane of OPERA and too large for one picture: `radar_eu/`, written by `tools/gen_radar_map_eu.py`,
+ * in squares of [Frame.tile] kilometres. A square's words and lines reach past its edges by more than a place sees, so a place reads those of one
+ * square alone; its pictures end at the edge, and a place near it reads up to four.
  */
 internal class RadarLand(
     val frame: Frame,
@@ -57,7 +62,9 @@ internal class RadarLand(
     /** Where the pictures stand, in kilometres: their west and north, a pixel of the shade and one of the other two; the grey of flat
      * ground, the metres of a grey of the heights and the kilometres of one of the shores. */
     class Frame(
-        val west: Double, val north: Double, val cell: Double, val coarse: Double, val flat: Int, val metres: Double, val shore: Double
+        val west: Double, val north: Double, val cell: Double, val coarse: Double, val flat: Int, val metres: Double, val shore: Double,
+        /** How wide one of the squares is that the pictures are cut in; null where each is one. */
+        val tile: Double? = null
     )
 
     /** East and north, one after the other, tenths of a kilometre. */
@@ -86,13 +93,25 @@ internal class RadarLand(
 
     companion object {
         @Volatile
-        private var held: RadarLand? = null
+        private var held: Pair<String, RadarLand>? = null
+
+        /** How wide a square of `radar_eu/` is: which one a place is in has to be known before any is read. */
+        internal const val TILE_KM = 400.0
+
+        /** The file with what is under a place. */
+        private fun fileOf(plane: RadarPlane, east: Double, north: Double): String = when (plane) {
+            RadarPlane.ITALY -> "radar_map_it.json"
+            RadarPlane.EUROPE -> "radar_eu/${floor(east / TILE_KM).toInt()}_${floor(-north / TILE_KM).toInt()}.json"
+        }
 
         /** Read once, off the main thread; null when it does not read, and the rain is drawn without it. */
-        suspend fun load(context: Context): RadarLand? = held ?: withContext(Dispatchers.IO) {
-            runCatching {
-                read(Json.parseToJsonElement(context.assets.open("radar_map_it.json").use { it.readBytes().decodeToString() }).jsonObject)
-            }.getOrNull()?.also { held = it }
+        suspend fun load(context: Context, plane: RadarPlane = RadarPlane.ITALY, east: Double = 0.0, north: Double = 0.0): RadarLand? {
+            val file = fileOf(plane, east, north)
+            return held?.takeIf { it.first == file }?.second ?: withContext(Dispatchers.IO) {
+                runCatching {
+                    read(Json.parseToJsonElement(context.assets.open(file).use { it.readBytes().decodeToString() }).jsonObject)
+                }.getOrNull()?.also { held = file to it }
+            }
         }
 
         private fun read(root: JsonObject): RadarLand {
@@ -109,7 +128,7 @@ internal class RadarLand(
             return RadarLand(
                 Frame(
                     number("west") / 10, number("north") / 10, number("cell"), number("coarse"), number("flat").toInt(), number("metres"),
-                    number("shore")
+                    number("shore"), frame["tile"]?.jsonPrimitive?.double
                 ),
                 shapes("water"), shapes("rivers"), shapes("borders"),
                 rows("towns").map { Town(Name(it.text(0), it.text(if (it.size > 4) 4 else 0)), it.km(1), it.km(2), it[3].jsonPrimitive.int) },
@@ -125,6 +144,7 @@ internal class RadarLand(
  * from the place, east to the right and **south down**, so that drawing them is a change of scale.
  */
 internal class RadarGround private constructor(
+    private val plane: RadarPlane,
     val east: Double,
     val north: Double,
     /** Every sea and lake in sight, and the ones that at the wider distance are still a shape and not a speck. */
@@ -142,10 +162,13 @@ internal class RadarGround private constructor(
     private val height: Grid,
     private val shore: Grid
 ) {
-    fun isOf(area: RadarArea): Boolean = east == area.placeEast && north == area.placeNorth
+    fun isOf(area: RadarArea): Boolean = plane == area.plane && east == area.placeEast && north == area.placeNorth
 
     /** How far a point is from the nearest shore, in kilometres; 0 on land. In kilometres from the place, south down. */
     fun offshoreKm(x: Double, y: Double): Double = shore.at(east + x, north - y) * frame.shore
+
+    /** The ground's height, in metres, as finely as the map has it. In kilometres from the place, south down. */
+    internal fun heightM(x: Double, y: Double): Double = height.at(east + x, north - y) * frame.metres
 
     fun seaAt(x: Double, y: Double): RadarLand.Name? = seas.firstOrNull { it.holds(east + x, north - y) }?.name
 
@@ -239,8 +262,8 @@ internal class RadarGround private constructor(
          */
         suspend fun around(context: Context, area: RadarArea): RadarGround? = held?.takeIf { it.isOf(area) } ?: withContext(Dispatchers.Default) {
             one.withLock {
-                held?.takeIf { it.isOf(area) } ?: RadarLand.load(context)?.let { land ->
-                    runCatching { of(context, land, area.placeEast, area.placeNorth) }.getOrNull()
+                held?.takeIf { it.isOf(area) } ?: RadarLand.load(context, area.plane, area.placeEast, area.placeNorth)?.let { land ->
+                    runCatching { of(context, land, area.placeEast, area.placeNorth, area.plane) }.getOrNull()
                 }?.also { held = it }
             }
         }
@@ -248,17 +271,17 @@ internal class RadarGround private constructor(
         /** How high the ground is under the highest of [area]'s rain, in metres; null with no rain, and where the files do not read. */
         suspend fun highestRain(context: Context, area: RadarArea): Double? {
             if (!area.hasRain()) return null
-            val land = RadarLand.load(context) ?: return null
+            val land = RadarLand.load(context, area.plane, area.placeEast, area.placeNorth) ?: return null
             return withContext(Dispatchers.Default) {
                 runCatching {
                     val height = held?.takeIf { it.isOf(area) }?.height
-                        ?: read(context, "radar_height_it.webp", land.frame, land.frame.coarse, area.placeEast, area.placeNorth, 0)
+                        ?: read(context, HEIGHT, land.frame, land.frame.coarse, area.placeEast, area.placeNorth, 0)
                     RadarSnow.highestRain(area) { east, north -> height.at(east, north) * land.frame.metres }
                 }.getOrNull()
             }
         }
 
-        internal fun of(context: Context, land: RadarLand, east: Double, north: Double): RadarGround {
+        internal fun of(context: Context, land: RadarLand, east: Double, north: Double, plane: RadarPlane = RadarPlane.ITALY): RadarGround {
             fun path(shapes: List<RadarLand.Shape>, closed: Boolean) = Path().apply {
                 fillType = PathFillType.EvenOdd
                 shapes.forEach { shape -> addShape(shape.points, east, north, closed) }
@@ -267,7 +290,7 @@ internal class RadarGround private constructor(
             fun inSight(e: Double, n: Double) = maxOf(abs(e - east), abs(n - north)) <= HALF_KM
             fun picture(name: String, km: Double, dry: Int) = read(context, name, land.frame, km, east, north, dry)
             return RadarGround(
-                east, north,
+                plane, east, north,
                 waters = path(land.waters, closed = true),
                 largeWaters = path(land.waters.filter { it.number >= LARGE_WATER }, closed = true),
                 rivers = RIVER_BASINS.indices.map { path(riverClass[it].orEmpty(), closed = false) },
@@ -276,13 +299,21 @@ internal class RadarGround private constructor(
                 towns = land.towns.filter { inSight(it.east, it.north) },
                 lakes = land.lakes.filter { inSight(it.east, it.north) },
                 seas = land.seas, frame = land.frame,
-                shade = picture("radar_shade_it.webp", land.frame.cell, land.frame.flat),
-                height = picture("radar_height_it.webp", land.frame.coarse, 0),
-                shore = picture("radar_shore_it.webp", land.frame.coarse, 0)
+                shade = picture(SHADE_FILE, land.frame.cell, land.frame.flat),
+                height = picture(HEIGHT, land.frame.coarse, 0),
+                shore = picture(SHORE, land.frame.coarse, if (land.frame.tile == null) 0 else OPEN_SEA)
             )
         }
 
-        /** The piece of a picture within [HALF_KM] of the place; [beyond] where the picture ends. */
+        /** The three pictures, by the name they have in the files. */
+        private const val SHADE_FILE = "shade"
+        private const val HEIGHT = "height"
+        private const val SHORE = "shore"
+
+        /** Where a square has no picture of the shores there is none near. */
+        private const val OPEN_SEA = 255
+
+        /** The piece of a picture within [HALF_KM] of the place, from as many squares as it lies on; [beyond] where there is no picture. */
         private fun read(
             context: Context, name: String, frame: RadarLand.Frame, km: Double, east: Double, north: Double, beyond: Int
         ): Grid {
@@ -291,24 +322,41 @@ internal class RadarGround private constructor(
             val top = floor((frame.north - north - HALF_KM) / km / 2).toInt() * 2
             val side = (2 * HALF_KM / km).toInt() + 4
             val values = IntArray(side * side) { beyond }
-            val decoder = checkNotNull(context.assets.open(name).use { BitmapRegionDecoder.newInstance(it) })
-            try {
-                val piece = PixelRect(left, top, left + side, top + side)
-                if (piece.intersect(0, 0, decoder.width, decoder.height)) {
-                    val bitmap = decoder.decodeRegion(piece, null)
-                    check(bitmap.width == piece.width() && bitmap.height == piece.height()) { "$name: ${bitmap.width}x${bitmap.height} for $piece" }
-                    val pixels = IntArray(bitmap.width * bitmap.height)
-                    bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-                    for (r in 0 until bitmap.height) for (c in 0 until bitmap.width) {
-                        // A grey: any of its three channels.
-                        values[(piece.top - top + r) * side + piece.left - left + c] = (pixels[r * bitmap.width + c] shr 8) and 0xFF
+            val piece = PixelRect(left, top, left + side, top + side)
+            val tile = frame.tile
+            if (tile == null) {
+                copy(context, "radar_${name}_it.webp", piece, 0, 0, values)
+            } else {
+                val wide = (tile / km).toInt()
+                val folder = context.assets.list("radar_eu").orEmpty().toSet()
+                for (row in Math.floorDiv(top, wide)..Math.floorDiv(top + side - 1, wide)) {
+                    for (column in Math.floorDiv(left, wide)..Math.floorDiv(left + side - 1, wide)) {
+                        val file = "${column}_${row}_$name.webp"
+                        if (file in folder) copy(context, "radar_eu/$file", piece, column * wide, row * wide, values)
                     }
-                    bitmap.recycle()
                 }
+            }
+            return Grid(side, side, frame.west + left * km, frame.north - top * km, km, values)
+        }
+
+        /** What of [piece] is in the picture [file], whose first pixel is at ([x], [y]), into the piece's own [values]. */
+        private fun copy(context: Context, file: String, piece: PixelRect, x: Int, y: Int, values: IntArray) {
+            val decoder = checkNotNull(context.assets.open(file).use { BitmapRegionDecoder.newInstance(it) })
+            try {
+                val part = PixelRect(piece)
+                if (!part.intersect(x, y, x + decoder.width, y + decoder.height)) return
+                val bitmap = decoder.decodeRegion(PixelRect(part).apply { offset(-x, -y) }, null)
+                check(bitmap.width == part.width() && bitmap.height == part.height()) { "$file: ${bitmap.width}x${bitmap.height} for $part" }
+                val pixels = IntArray(bitmap.width * bitmap.height)
+                bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+                for (r in 0 until bitmap.height) for (c in 0 until bitmap.width) {
+                    // A grey: any of its three channels.
+                    values[(part.top - piece.top + r) * piece.width() + part.left - piece.left + c] = (pixels[r * bitmap.width + c] shr 8) and 0xFF
+                }
+                bitmap.recycle()
             } finally {
                 decoder.recycle()
             }
-            return Grid(side, side, frame.west + left * km, frame.north - top * km, km, values)
         }
 
         private fun Path.addShape(points: IntArray, east: Double, north: Double, closed: Boolean) {

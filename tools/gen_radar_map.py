@@ -283,14 +283,16 @@ def linked(bed):
     from scipy.spatial import cKDTree
     from skimage.draw import line
     pieces, _ = ndimage.label(bed, np.ones((3, 3)))
-    spots, own, best = np.argwhere(bed), pieces[bed], {}
-    for i, j in cKDTree(spots).query_pairs(BED_GAP, output_type="ndarray"):
-        if own[i] != own[j]:
-            pair, gap = (min(own[i], own[j]), max(own[i], own[j])), int(((spots[i] - spots[j]) ** 2).sum())
-            if pair not in best or (gap, i, j) < best[pair]:
-                best[pair] = (gap, i, j)
+    spots, own = np.argwhere(bed), pieces[bed]
+    near = cKDTree(spots).query_pairs(BED_GAP, output_type="ndarray")
+    near = near[own[near[:, 0]] != own[near[:, 1]]]
+    if not len(near):
+        return bed.copy()
+    pair, gap = np.sort(own[near], 1), ((spots[near[:, 0]] - spots[near[:, 1]]) ** 2).sum(1)
+    order = np.lexsort((near[:, 1], near[:, 0], gap, pair[:, 1], pair[:, 0]))
+    first = np.r_[True, (np.diff(pair[order], axis=0) != 0).any(1)]
     out = bed.copy()
-    for _, i, j in best.values():
+    for i, j in near[order[first]]:
         out[line(*spots[i], *spots[j])] = True
     return out
 

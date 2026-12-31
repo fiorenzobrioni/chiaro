@@ -15,6 +15,18 @@ enum class RadarRoad {
 }
 
 /**
+ * The plane an image and the land under it are written in (31 dic 2026): kilometres east and north of the origin of one of the two mosaics. The same
+ * two numbers are two places far apart in the two of them.
+ */
+enum class RadarPlane {
+    /** The Protezione Civile's: the transverse Mercator on 42° N, 12.5° E. */
+    ITALY,
+
+    /** EUMETNET OPERA's: the Lambert equal-area on 55° N, 10° E, from the image's north-west corner. No image of it is read yet, only its land. */
+    EUROPE
+}
+
+/**
  * The radar's image around a place (27 dic 2026): [size] by [size] squares of a kilometre, the place in the
  * middle one, the first row the northernmost. In the mosaic's own plane, kilometres east and north of its
  * origin, which is also the plane the borders under it are written in.
@@ -30,7 +42,8 @@ class RadarArea(
     /** The north-west corner of the first square. */
     val west: Double,
     val north: Double,
-    val road: RadarRoad = RadarRoad.SERVICE
+    val road: RadarRoad = RadarRoad.SERVICE,
+    val plane: RadarPlane = RadarPlane.ITALY
 ) {
     init {
         require(rain.size == size * size)
@@ -44,7 +57,7 @@ class RadarArea(
     fun isSeen(row: Int, column: Int): Boolean = !rainAt(row, column).isNaN()
 
     /** Whether the two are around the same place, whatever their hours. */
-    fun isAround(other: RadarArea): Boolean = size == other.size && placeEast == other.placeEast && placeNorth == other.placeNorth
+    fun isAround(other: RadarArea): Boolean = size == other.size && isOfPlace(other)
 
     /** Whether it rains at the place by the hero's own rule: in the five kilometres around it ([RadarNow]). */
     fun rainsHere(): Boolean {
@@ -65,7 +78,7 @@ class RadarArea(
     fun isWet(row: Int, column: Int): Boolean = rainAt(row, column) >= RadarNow.WET_MM_PER_HOUR
 
     /** Whether the two are of one place, as wide as each other or not. */
-    fun isOfPlace(other: RadarArea): Boolean = placeEast == other.placeEast && placeNorth == other.placeNorth
+    fun isOfPlace(other: RadarArea): Boolean = plane == other.plane && placeEast == other.placeEast && placeNorth == other.placeNorth
 
     /**
      * Whether a wet square is a rain to speak of and to draw: one lone square is an echo of a hill or of a plane as often as it is a
