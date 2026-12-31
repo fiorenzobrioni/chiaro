@@ -10,13 +10,13 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * What the Protezione Civile's radar saw around a place, in the last image (27 dic 2026).
+ * What the radar saw around a place, in the last image (27 dic 2026).
  *
  * @property at when the image is of.
  * @property hereMmPerHour the rain on the place's own square kilometre; null where not seen.
  * @property nearMmPerHour the heaviest within the five kilometres around it.
  */
-data class RadarSight(val at: Instant, val hereMmPerHour: Double?, val nearMmPerHour: Double)
+data class RadarSight(val at: Instant, val hereMmPerHour: Double?, val nearMmPerHour: Double, val mosaic: RadarMosaic = RadarMosaic.ITALY)
 
 /** What a look at the radar found at a place where there is one: the page says which (27 dic 2026). */
 sealed interface RadarLook {
@@ -30,7 +30,7 @@ sealed interface RadarLook {
     }
 
     /** The image is there and does not see the place: too far, behind a mountain, a radar switched off. */
-    data class Blind(val at: Instant) : RadarLook {
+    data class Blind(val at: Instant, val mosaic: RadarMosaic = RadarMosaic.ITALY) : RadarLook {
         override val imageAt: Instant get() = at
     }
 
@@ -79,6 +79,9 @@ data class RadarReading(val at: Instant, val effect: Effect) {
  * **The hour under way follows the now** ([withHour]), both ways: the ribbon, today's row and its first hour said dry under a top that
  * said rain. Against what fell in the hour it is right 85% of the times with the radar, where the forecast's own row was 66%.
  *
+ * **Italy's radar only** (31 dic 2026): of [RadarMosaic.EUROPE] this rule would take away rains that fall, one time in two (`docs/STATES.md` §11, «The
+ * European radar outside Italy»), so its image has no word here until it has a rule of its own.
+ *
  * Only the hero's now: not an hour, not the day, not a notification. And a danger the model has now, a
  * storm or a freezing rain, is not taken away: the bar was measured on whether something falls, and
  * a freezing drizzle is what a radar hears least.
@@ -91,20 +94,17 @@ object RadarNow {
     /** Where the radar begins to say something, the map's own first band ([RadarBand.VERY_LIGHT]): under it nothing falls. */
     const val FAINT_MM_PER_HOUR = 0.1
 
-    /** Measured with images 10 and 20 minutes old; past this it is no longer that rule. */
-    val MAX_AGE: Duration = Duration.ofMinutes(25)
-
-    /** The mosaic is Italy's. */
-    fun covers(city: City): Boolean = city.countryCode.equals("IT", ignoreCase = true)
+    /** Whether the place is under Italy's mosaic: Italy, and the two states inside it (31 dic 2026; until then they had no radar at all). */
+    fun covers(city: City): Boolean = city.countryCode?.uppercase() in setOf("IT", "SM", "VA")
 
     /**
      * Why [look] has no word on the now, or null: it has one, or nobody has looked yet, which is not
-     * an absence to announce. An image past [MAX_AGE] is no image, seen or blind.
+     * an absence to announce. An image past its [RadarMosaic.maxAge] is no image, seen or blind.
      */
     fun absence(look: RadarLook?, now: Instant): RadarAbsence? = when (look) {
         null -> null
-        is RadarLook.Seen -> RadarAbsence.UNAVAILABLE.takeIf { isOld(look.sight.at, now) }
-        is RadarLook.Blind -> if (isOld(look.at, now)) RadarAbsence.UNAVAILABLE else RadarAbsence.BLIND
+        is RadarLook.Seen -> RadarAbsence.UNAVAILABLE.takeIf { isOld(look.sight.at, look.sight.mosaic, now) }
+        is RadarLook.Blind -> if (isOld(look.at, look.mosaic, now)) RadarAbsence.UNAVAILABLE else RadarAbsence.BLIND
         RadarLook.NoAnswer -> RadarAbsence.UNAVAILABLE
         RadarLook.Paused -> RadarAbsence.PAUSED
     }
@@ -123,7 +123,7 @@ object RadarNow {
      * 27 dic 2026 the word was whether it rains alone, and a rain that grew heavy stayed light on a card.
      */
     fun word(look: RadarLook?, now: Instant): Int? = (look as? RadarLook.Seen)
-        ?.takeUnless { isOld(it.sight.at, now) }?.let { stateOf(rateOf(it.sight), MILD_C, cloudCoverPct = 100, cloudLayers = null) }
+        ?.takeUnless { it.sight.mosaic != RadarMosaic.ITALY || isOld(it.sight.at, it.sight.mosaic, now) }?.let { stateOf(rateOf(it.sight), MILD_C, cloudCoverPct = 100, cloudLayers = null) }
 
     /** How hard it rains by [sight], 0 where it does not: read on the place itself, never on the heaviest of what is
      * near it; at the least what the bar it passed says. A faint one is a rain only if the models have said so. */
@@ -167,11 +167,14 @@ object RadarNow {
     private const val MILD_C = 15.0
     private val HOUR: Duration = Duration.ofHours(1)
 
-    private fun isOld(at: Instant, now: Instant): Boolean = Duration.between(at, now) > MAX_AGE
+    private fun isOld(at: Instant, mosaic: RadarMosaic, now: Instant): Boolean = Duration.between(at, now) > mosaic.maxAge
 
     /** [report], already prepared for [now] ([WeatherNow]), with the radar's word on its conditions, or the models' where it has none. */
-    fun apply(report: WeatherReport, sight: RadarSight?, now: Instant): WeatherReport =
-        if (sight == null || isOld(sight.at, now)) byModels(report, now) else withHour(byRadar(report, sight, now), now)
+    fun apply(report: WeatherReport, sight: RadarSight?, now: Instant): WeatherReport = when {
+        sight == null || isOld(sight.at, sight.mosaic, now) -> byModels(report, now)
+        sight.mosaic != RadarMosaic.ITALY -> report
+        else -> withHour(byRadar(report, sight, now), now)
+    }
 
     private fun byRadar(report: WeatherReport, sight: RadarSight, now: Instant): WeatherReport {
         val current = report.current

@@ -1,6 +1,8 @@
 package com.callbackdev.chiaro.domain
 
 import com.callbackdev.chiaro.domain.RadarReading.Effect
+import com.callbackdev.chiaro.domain.model.Coordinates
+import com.callbackdev.chiaro.domain.model.City
 import com.callbackdev.chiaro.domain.model.HourlyForecast
 import com.callbackdev.chiaro.domain.model.Nowcast
 import com.callbackdev.chiaro.domain.model.QuarterHour
@@ -197,6 +199,27 @@ class RadarNowTest {
         // One image twice: the page's own, which has the surroundings too, comes first.
         val whole = RadarLook.Seen(new.sight, RadarArea(new.sight.at, 5, FloatArray(25), 0.0, 0.0, -2.5, 2.5))
         assertSame(whole, RadarNow.newest(now, whole, new))
+    }
+
+    /** Out of Italy the radar misses one rain in two (`docs/STATES.md` §11): until it has a rule of its own it has no word on the now. */
+    @Test
+    fun `the radar of the rest of Europe does not touch the now, and is good for half an hour`() {
+        val dry = report(WmoCode.OVERCAST)
+        val wet = report(WmoCode.RAIN_SLIGHT)
+        fun europe(rate: Double, minutesAgo: Long) = RadarSight(now.minus(Duration.ofMinutes(minutesAgo)), rate, rate, RadarMosaic.EUROPE)
+        assertSame(dry, RadarNow.apply(dry, europe(5.0, 14), now))
+        assertSame(wet, RadarNow.apply(wet, europe(0.0, 14), now))
+        assertNull(RadarNow.word(RadarLook.Seen(europe(5.0, 14)), now))
+        assertNull(RadarNow.absence(RadarLook.Seen(europe(0.0, 28)), now))
+        assertEquals(RadarAbsence.UNAVAILABLE, RadarNow.absence(RadarLook.Seen(europe(0.0, 31)), now))
+        assertEquals(RadarAbsence.BLIND, RadarNow.absence(RadarLook.Blind(now.minus(Duration.ofMinutes(28)), RadarMosaic.EUROPE), now))
+    }
+
+    @Test
+    fun `San Marino and the Vatican are under Italy's radar`() {
+        fun covers(code: String?) = RadarNow.covers(City(1, "x", null, null, Coordinates(43.9, 12.4), "Europe/Rome", countryCode = code))
+        listOf("IT", "it", "SM", "VA").forEach { assertTrue(it, covers(it)) }
+        listOf("FR", "CH", null).forEach { assertFalse("$it", covers(it)) }
     }
 
     /** Dry quarters under a rain only the radar has are a forecast that missed it, not a rain about to stop. */

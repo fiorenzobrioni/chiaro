@@ -159,6 +159,8 @@ class SettingsScreenTest {
         compose.setContent { ChiaroTheme(dynamicColor = false) { CreditsScreen(font = AppSettings().font, onBack = {}) } }
         listOf(
             R.string.settings_data_source_note, R.string.settings_credit_warnings_note, R.string.settings_credit_awareness_note,
+            R.string.settings_credit_radar_note, R.string.settings_credit_radar_europe_note, R.string.settings_credit_map_note,
+            R.string.settings_credit_borders_note, R.string.settings_credit_terrain_note,
             R.string.settings_credit_constellations_note, R.string.settings_credit_font, R.string.settings_credit_ui_icons_note
         ).forEach { compose.onNodeWithText(string(it)).assertExists().assertHasClickAction() }
     }

@@ -110,6 +110,8 @@ sections are a normal size and live here alone.
   alerts on for tornadoes and flash floods.
 - **The pollen of the days ahead.** An open day of the week says how much and which, «High pollen: grass and
   trees», from moderate up: today and the two or three days after it, for places in Europe.
+- **San Marino and the Vatican have the rain radar.** They stand inside the image of the Protezione Civile's,
+  and until now it was read for places in Italy alone.
 
 ### Changed
 

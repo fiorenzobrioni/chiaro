@@ -106,6 +106,7 @@ import com.callbackdev.chiaro.domain.RadarBand
 import com.callbackdev.chiaro.domain.RadarHour
 import com.callbackdev.chiaro.domain.RadarLook
 import com.callbackdev.chiaro.domain.RadarNow
+import com.callbackdev.chiaro.domain.RadarMosaic
 import com.callbackdev.chiaro.domain.RadarRoad
 import com.callbackdev.chiaro.domain.RadarSnow
 import com.callbackdev.chiaro.domain.WmoCode
@@ -491,7 +492,7 @@ internal fun RadarPage(
             motion, timeOf, onAsk = { motion.ask(hourOf, play = !reduced) },
             modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = MapMax)
         )
-        RadarCredit(motion.area.road)
+        RadarCredit(motion.area.road, motion.area.mosaic)
     }
 }
 
@@ -499,21 +500,29 @@ internal fun RadarPage(
  * Whose the image and the map under it are and, under that, the way to theirs: the whole country and the hours before, which this page leaves to them. Last, as on
  * the sheets of the warnings. The names alone (29 dic 2026, the committente): the licences and the notices are the credits' in Settings. By which road the
  * image came is said only when it is not the usual one ([RadarRoad]).
+ *
+ * Out of Italy (31 dic 2026) the image is EUMETNET's, which has no map for a reader to open.
  */
 @Composable
-private fun RadarCredit(road: RadarRoad? = null) {
+internal fun RadarCredit(road: RadarRoad? = null, mosaic: RadarMosaic = RadarMosaic.ITALY) {
     val context = LocalContext.current
     Column {
         Text(
             // With no image there is no map either, and nobody to thank for it.
             listOfNotNull(
-                stringResource(if (road == RadarRoad.SITE) R.string.radar_credit_site else R.string.radar_credit),
-                road?.let { stringResource(R.string.radar_map_credit) }
+                stringResource(
+                    when {
+                        mosaic == RadarMosaic.EUROPE -> R.string.radar_credit_europe
+                        road == RadarRoad.SITE -> R.string.radar_credit_site
+                        else -> R.string.radar_credit
+                    }
+                ),
+                road?.let { stringResource(if (mosaic == RadarMosaic.EUROPE) R.string.radar_map_credit_europe else R.string.radar_map_credit) }
             ).joinToString("\n"),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        TextButton(
+        if (mosaic == RadarMosaic.ITALY) TextButton(
             onClick = {
                 // No browser: nothing happens, which beats a crash.
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, RadarSource.SITE_URL.toUri())) }
@@ -685,7 +694,7 @@ private fun rememberRadarPictures(motion: RadarMotion): RadarPicture? {
 internal fun rememberRadarGround(area: RadarArea): Pair<RadarGround, RadarGround.Picture>? {
     val context = LocalContext.current
     val colors = ChiaroTheme.map
-    val made by produceState(RadarGroundShelf.held(area, colors), area.plane, area.placeEast, area.placeNorth, colors) {
+    val made by produceState(RadarGroundShelf.held(area, colors), area.mosaic, area.placeEast, area.placeNorth, colors) {
         value = RadarGroundShelf.held(area, colors) ?: withContext(Dispatchers.Default) {
             RadarGround.around(context, area)?.let { it to it.paint(colors) }?.also { RadarGroundShelf.last = it }
         }
@@ -835,14 +844,18 @@ private fun DrawScope.rain(picture: RadarPicture, ground: RadarGround?, colors: 
         val corner = Offset(
             center.x + ((area.west - area.placeEast) * scale).toFloat(), center.y - ((area.north - area.placeNorth) * scale).toFloat()
         )
-        val side = (area.size * scale).toInt()
+        val side = (area.size * area.squareKm * scale).toInt()
         inLayer {
             drawRect(colors.unseen, alpha = UNSEEN_TINT)
             stripes(colors.unseen)
-            drawImage(
-                unseen, dstOffset = IntOffset(corner.x.toInt(), corner.y.toInt()), dstSize = IntSize(side, side), filterQuality = FilterQuality.Low,
-                blendMode = BlendMode.DstIn
-            )
+            // In a layer of its own, that a turned image leaves nothing outside: what is past it is the mask's too.
+            drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { blendMode = BlendMode.DstIn })
+            withTransform({ rotate(-area.turn.degrees.toFloat(), center) }) {
+                drawImage(
+                    unseen, dstOffset = IntOffset(corner.x.toInt(), corner.y.toInt()), dstSize = IntSize(side, side), filterQuality = FilterQuality.Low
+                )
+            }
+            drawContext.canvas.restore()
         }
     }
 }

@@ -8,7 +8,8 @@
 # the Aeronautica Militare's levels (tools/probe_meteoalarm.py): an Atom, every entry in one of the
 # twenty regions, CAPs that still read. Since 27 Dec 2026 also the National Weather Service's alerts
 # (tools/probe_nws.py): the fields the app reads, the three classes, the VTEC; and the
-# Protezione Civile's radar (tools/probe_radar.py): the last image's age and the file's shape. Commits the probe to tools/measurements on the
+# Protezione Civile's radar (tools/probe_radar.py): the last image's age and the file's shape; and since 31 Dec 2026 EUMETNET
+# OPERA's, the rest of Europe's (tools/probe_opera.py), on both its stores. Commits the probe to tools/measurements on the
 # branch it ran on, where the last twelve stay (17 Nov 2026: a year of monthly probes; an older
 # one is in the history), and FAILS when the sentinel trips: a variable full last month and
 # empty now is the provider changing a feed (DWD takes the visibility out of ICON on 30 Nov

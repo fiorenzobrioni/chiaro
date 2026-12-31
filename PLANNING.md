@@ -2066,10 +2066,10 @@ immagini. Nel GeoTIFF «sotto il rumore» è NaN e «non coperto» −9999000: l
   non convince ci si ferma senza aver toccato l'app.
 - [x] **R-E2, lo sfondo di tutta l'Europa coperta** **Fatto il 31 dic 2026** (la sezione in fondo). (mancava dalla prima stesura del piano: l'ha trovato il committente). Tutto quel che OPERA vede, più il bordo che un luogo di confine mostra, con lo stesso stile. Tre cose che l'Italia non aveva: **va spezzato in riquadri**, perché intero sarebbe 15 200 × 17 600 pixel e un WebP arriva a 16 383, e perché le linee e i
   nomi non si leggano tutti a ogni apertura; **i nomi** in italiano e in inglese di città, mari e laghi, senza un elenco dei comuni che tolga i quartieri; **i confini**, da una fonte più fine di Natural Earth, che a 25 km si vede spigolosa; **i fiumi**, con i punti di controllo per i grandi e le zone carsiche dove non si disegnano. Il terreno si scarica a blocchi. Si guarda paese per paese, come per l'Italia.
-- [ ] **R-E3, il lettore.** Un `OperaImage` accanto a `RadarImage`: GeoTIFF a riquadri di 512, deflate, due bande, letto per pezzi (testata 4,7 KB, poi uno o più riquadri). NaN è asciutto, −9999000 non coperto. Il nome del file si calcola dall'ora; 404 è «non ancora», e si prova il quarto prima. La riserva di ECMWF dopo la fonte. Una domanda ogni
+- [x] **R-E3, il lettore.** **Fatto il 31 dic 2026** (la sezione in fondo). Un `OperaImage` accanto a `RadarImage`: GeoTIFF a riquadri di 512, deflate, due bande, letto per pezzi (testata 4,7 KB, poi uno o più riquadri). NaN è asciutto, −9999000 non coperto. Il nome del file si calcola dall'ora; 404 è «non ancora», e si prova il quarto prima. La riserva di ECMWF dopo la fonte. Una domanda ogni
   quindici minuti, età massima 30 solo per OPERA. `RadarArea` impara quanto è grande un quadrato e di quanto il suo nord è girato (13° a Lisbona, 28° a Reykjavik). San Marino e il Vaticano al radar italiano: OPERA lì non vede, e oggi non hanno nessun radar. La sonda mensile controlla i due indirizzi e la forma del file.
-- [ ] **R-E4, la pagina.** Dove copre lo dice l'immagine e non il paese (Grecia, Albania, Turchia, Cipro e Canarie: «non coperto»). Il quadrato solo non si disegna e un tetto ai valori, scelto dalle fonti. Le parole: «il radar vede pioggia», mai «non piove», perché il suo silenzio non è asciutto. Crediti, **la riga di OpenStreetMap nelle impostazioni** (la chiede la sua licenza), guida, privacy, README, in italiano e
-  in inglese; il collegamento alla mappa della Protezione Civile solo in Italia.
+- [ ] **R-E4, la pagina.** Dove copre lo dice l'immagine e non il paese (Grecia, Albania, Turchia, Cipro e Canarie: «non coperto»). Il quadrato solo non si disegna e un tetto ai valori, scelto dalle fonti. Le parole: «il radar vede pioggia», mai «non piove», perché il suo silenzio non è asciutto. I crediti nelle impostazioni, in fondo alla pagina e in fondo a Oggi sono già pronti (R-E3): restano guida, privacy e README, in italiano e
+  in inglese. **Trovato dal vivo**: dentro una pioggia piena OPERA lascia buchi di un quadrato solo (Berlino, 31 dic), il contrario dell'eco isolata: si decide se disegnarli. Con cinque immagini il giro va più lento.
 - [ ] **R-E5, l'hero e i widget.** «Aggiunge e non toglie» («Il radar fuori d'Italia: l'esito»), col quadrato solo scartato. **Prima** la misura su gennaio 2027, giorni mai guardati: il criterio è lo stesso, e il «cade davvero» dove la regola cambia deve avere l'intervallo sopra la metà. KNMI cambia a metà gennaio: conta solo per la variante coi voti, che non si
   fa. Se non passa, resta la mappa.
 - [ ] **R-E6, l'estate.** La stessa misura a luglio 2027.
@@ -2101,3 +2101,19 @@ asset solo il tempo di disegnare. Il giudizio sull'aspetto è del committente.
 - **Verificato**: sei test nuovi (terra sotto oltre cento città, i mari, i nomi, il confine fra due riquadri, i due piani che non si confondono); la suite intera, 2 888 test, il lint, la versione minimizzata; `gen_radar_map.py --check`, in pari.
 
 **Resta com'è fino a R-E3**: il nord è quello del piano, inclinato di 13° a Lisbona.
+
+## Il radar fuori d'Italia: il lettore, R-E3 (31 dic 2026)
+
+**Fatto**: `RadarSource` legge le immagini di EUMETNET OPERA come quelle della Protezione Civile, con le stesse regole di chi le chiede. **Chi usa l'app fuori d'Italia non vede ancora niente**: le pagine e i widget chiedono solo dove `RadarNow.covers`. **San Marino e il Vaticano** hanno da oggi il radar italiano.
+
+- **La lettura.** Il nome del file è la sua ora; 404 vuol dire «non ancora» e si prova il quarto prima. Due richieste: la testata (6 KB) e il riquadro, di cui si scarica solo fin dove serve. **Dal vivo**, undici luoghi alle 17:40: da 0,3 a 1,4 secondi, da 43 a 232 KB; l'ultima ora, quattro immagini, 0,6 secondi e 170-240 KB.
+- **La riserva** di ECMWF risponde quando la prima cade, non ha l'immagine o tace da quattro secondi (due per un widget); allora sono in viaggio tutte e due e vale chi arriva, perché su una rete lenta la prima sta scaricando.
+- **Il ritmo**: con un'immagine in mano non si chiede finché non può essercene un'altra (28 minuti dopo la sua ora). `RadarMosaic` tiene passo, età massima (30 minuti, 25 in Italia) e quante immagini ha l'ultima ora (cinque).
+- **I quadrati restano quelli veri**, da 2 km: si pensava di portarli a 1 km col nord in alto, ma voleva dire inventare valori in mezzo. Si gira quel che si disegna e si dice (`RadarTurn`): il fondo, i contorni, le righe del «non coperto», i nomi, «a nord-est».
+- **I riquadri dello sfondo rifatti**: girato, un luogo vede più lontano negli angoli, e il margine delle linee, che era di 90 km, arriva a 116 dove il piano pende di più, in Islanda. Pesa 0,2 MB in più.
+- **Un quadrato solo non è una pioggia nemmeno sul luogo**, per OPERA (Budapest). In Italia ogni quadrato vicino conta come prima.
+- **L'hero non si tocca**: `RadarNow.apply` e la parola dei widget ignorano un'immagine OPERA, con un test.
+- **I crediti** (committente, lo stesso giorno: «metti quello che serve in ciascun punto e nello stile di quelli già presenti»). In Dati e riconoscimenti: «Radar della pioggia nel resto d'Europa» (EUMETNET OPERA, CC BY 4.0) e «Mappa del radar: confini fuori d'Italia» (OpenStreetMap, Overture, ODbL); la riga di prima dice «in Italia». In fondo alla pagina del radar e in fondo a Oggi i nomi seguono l'immagine; si vedranno con R-E4.
+- **La sonda mensile** guarda i due magazzini (`tools/probe_opera.py`): scatta se cambia la forma del file, o se tacciono tutti e due.
+
+**Verificato**: ventitré test nuovi, su un pezzo vero di immagine con i valori letti da un altro programma; le mappe dal vivo guardate a Berlino, Lubiana, Amsterdam, Ginevra, Praga, Lisbona e Reykjavik; Atene risponde «non coperto».

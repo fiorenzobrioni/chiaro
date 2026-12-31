@@ -17,10 +17,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import com.callbackdev.chiaro.domain.RadarArea
-import com.callbackdev.chiaro.domain.RadarPlane
+import com.callbackdev.chiaro.domain.RadarMosaic
 import com.callbackdev.chiaro.domain.RadarSnow
+import com.callbackdev.chiaro.domain.RadarTurn
 import com.callbackdev.chiaro.ui.theme.MapColors
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -99,14 +101,14 @@ internal class RadarLand(
         internal const val TILE_KM = 400.0
 
         /** The file with what is under a place. */
-        private fun fileOf(plane: RadarPlane, east: Double, north: Double): String = when (plane) {
-            RadarPlane.ITALY -> "radar_map_it.json"
-            RadarPlane.EUROPE -> "radar_eu/${floor(east / TILE_KM).toInt()}_${floor(-north / TILE_KM).toInt()}.json"
+        private fun fileOf(mosaic: RadarMosaic, east: Double, north: Double): String = when (mosaic) {
+            RadarMosaic.ITALY -> "radar_map_it.json"
+            RadarMosaic.EUROPE -> "radar_eu/${floor(east / TILE_KM).toInt()}_${floor(-north / TILE_KM).toInt()}.json"
         }
 
         /** Read once, off the main thread; null when it does not read, and the rain is drawn without it. */
-        suspend fun load(context: Context, plane: RadarPlane = RadarPlane.ITALY, east: Double = 0.0, north: Double = 0.0): RadarLand? {
-            val file = fileOf(plane, east, north)
+        suspend fun load(context: Context, mosaic: RadarMosaic = RadarMosaic.ITALY, east: Double = 0.0, north: Double = 0.0): RadarLand? {
+            val file = fileOf(mosaic, east, north)
             return held?.takeIf { it.first == file }?.second ?: withContext(Dispatchers.IO) {
                 runCatching {
                     read(Json.parseToJsonElement(context.assets.open(file).use { it.readBytes().decodeToString() }).jsonObject)
@@ -140,11 +142,14 @@ internal class RadarLand(
 }
 
 /**
- * The land around one place, ready to draw: made once, off the main thread, and the same at both distances. The paths are in kilometres
- * from the place, east to the right and **south down**, so that drawing them is a change of scale.
+ * The land around one place, ready to draw: made once, off the main thread, and the same at both distances. The paths and the names are in kilometres
+ * from the place, east to the right and **south down**, by the true north, so that drawing them is a change of scale. The pictures stay in the mosaic's
+ * own plane, and are turned when they are painted ([turn], 31 dic 2026: in Lisbon the plane of Europe leans thirteen degrees, and a coast drawn
+ * so is not the one of any other map).
  */
 internal class RadarGround private constructor(
-    private val plane: RadarPlane,
+    private val mosaic: RadarMosaic,
+    private val turn: RadarTurn,
     val east: Double,
     val north: Double,
     /** Every sea and lake in sight, and the ones that at the wider distance are still a shape and not a speck. */
@@ -162,15 +167,18 @@ internal class RadarGround private constructor(
     private val height: Grid,
     private val shore: Grid
 ) {
-    fun isOf(area: RadarArea): Boolean = plane == area.plane && east == area.placeEast && north == area.placeNorth
+    fun isOf(area: RadarArea): Boolean = mosaic == area.mosaic && east == area.placeEast && north == area.placeNorth
 
     /** How far a point is from the nearest shore, in kilometres; 0 on land. In kilometres from the place, south down. */
-    fun offshoreKm(x: Double, y: Double): Double = shore.at(east + x, north - y) * frame.shore
+    fun offshoreKm(x: Double, y: Double): Double = at(shore, x, y) * frame.shore
 
     /** The ground's height, in metres, as finely as the map has it. In kilometres from the place, south down. */
-    internal fun heightM(x: Double, y: Double): Double = height.at(east + x, north - y) * frame.metres
+    internal fun heightM(x: Double, y: Double): Double = at(height, x, y) * frame.metres
 
-    fun seaAt(x: Double, y: Double): RadarLand.Name? = seas.firstOrNull { it.holds(east + x, north - y) }?.name
+    /** What a picture has at a point, in kilometres from the place, south down. */
+    private fun at(picture: Grid, x: Double, y: Double): Double = picture.at(east + turn.planeEast(x, -y), north + turn.planeNorth(x, -y))
+
+    fun seaAt(x: Double, y: Double): RadarLand.Name? = seas.firstOrNull { it.holds(east + turn.planeEast(x, -y), north + turn.planeNorth(x, -y)) }?.name
 
     /** The two pictures in the theme's colours: the relief, and the water that darkens away from its shore, to fill the paths with. */
     class Picture(val colors: MapColors, val land: Tile, water: Tile) {
@@ -196,21 +204,31 @@ internal class RadarGround private constructor(
             else lerp(colors.hill, colors.peak, (metres - HILL_M) / (PEAK_M - HILL_M))).toArgb()
         }
         val (dark, bright) = colors.shade.toArgb() to colors.light.toArgb()
-        val land = shade.tile { i, x, y ->
-            val turned = (shade.values[i] - frame.flat) / 255f
+        val land = shade.tile { grey, x, y ->
+            val turned = (grey - frame.flat) / 255f
             val metres = height.at(x, y) * frame.metres
             val ground = low[(metres / PEAK_M * (SHADES - 1)).toInt().coerceIn(0, SHADES - 1)]
             if (turned < 0) mix(ground, dark, (-turned * SHADE).coerceAtMost(SHADE_MOST)) else mix(ground, bright, (turned * LIGHT).coerceAtMost(LIGHT_MOST))
         }
         val (near, off) = colors.shore.toArgb() to colors.water.toArgb()
-        val water = shore.tile { i, _, _ -> mix(near, off, (shore.values[i] * frame.shore / DEEP_KM).toFloat().coerceAtMost(1f)) }
+        val water = shore.tile { grey, _, _ -> mix(near, off, (grey * frame.shore / DEEP_KM).toFloat().coerceAtMost(1f)) }
         return Picture(colors, land, water)
     }
 
-    private inline fun Grid.tile(color: (Int, Double, Double) -> Int): Tile {
-        val pixels = IntArray(values.size) { i -> color(i, west + (i % columns + 0.5) * km, top - (i / columns + 0.5) * km) }
-        val image = Bitmap.createBitmap(pixels, columns, rows, Bitmap.Config.ARGB_8888)
-        return Tile(image, (west - east).toFloat(), (this@RadarGround.north - top).toFloat(), km.toFloat())
+    /** The picture with the true north up, a pixel for a pixel: [color] is given its grey and where in the plane it is. */
+    private inline fun Grid.tile(color: (Float, Double, Double) -> Int): Tile {
+        if (turn == RadarTurn.NONE) {
+            val pixels = IntArray(values.size) { i -> color(values[i].toFloat(), west + (i % columns + 0.5) * km, top - (i / columns + 0.5) * km) }
+            val image = Bitmap.createBitmap(pixels, columns, rows, Bitmap.Config.ARGB_8888)
+            return Tile(image, (west - east).toFloat(), (this@RadarGround.north - top).toFloat(), km.toFloat())
+        }
+        val side = ceil(2 * HALF_KM / km).toInt()
+        val pixels = IntArray(side * side) { i ->
+            val (x, y) = (i % side + 0.5) * km - HALF_KM to HALF_KM - (i / side + 0.5) * km
+            val (e, n) = this@RadarGround.east + turn.planeEast(x, y) to this@RadarGround.north + turn.planeNorth(x, y)
+            color(at(e, n).toFloat(), e, n)
+        }
+        return Tile(Bitmap.createBitmap(pixels, side, side, Bitmap.Config.ARGB_8888), -HALF_KM.toFloat(), -HALF_KM.toFloat(), km.toFloat())
     }
 
     /** A piece of one of the three pictures: greys of 0-255, the first at the north-western corner ([west], [top]), [km] each. */
@@ -262,8 +280,8 @@ internal class RadarGround private constructor(
          */
         suspend fun around(context: Context, area: RadarArea): RadarGround? = held?.takeIf { it.isOf(area) } ?: withContext(Dispatchers.Default) {
             one.withLock {
-                held?.takeIf { it.isOf(area) } ?: RadarLand.load(context, area.plane, area.placeEast, area.placeNorth)?.let { land ->
-                    runCatching { of(context, land, area.placeEast, area.placeNorth, area.plane) }.getOrNull()
+                held?.takeIf { it.isOf(area) } ?: RadarLand.load(context, area.mosaic, area.placeEast, area.placeNorth)?.let { land ->
+                    runCatching { of(context, land, area.placeEast, area.placeNorth, area.mosaic, area.turn) }.getOrNull()
                 }?.also { held = it }
             }
         }
@@ -271,7 +289,7 @@ internal class RadarGround private constructor(
         /** How high the ground is under the highest of [area]'s rain, in metres; null with no rain, and where the files do not read. */
         suspend fun highestRain(context: Context, area: RadarArea): Double? {
             if (!area.hasRain()) return null
-            val land = RadarLand.load(context, area.plane, area.placeEast, area.placeNorth) ?: return null
+            val land = RadarLand.load(context, area.mosaic, area.placeEast, area.placeNorth) ?: return null
             return withContext(Dispatchers.Default) {
                 runCatching {
                     val height = held?.takeIf { it.isOf(area) }?.height
@@ -281,23 +299,26 @@ internal class RadarGround private constructor(
             }
         }
 
-        internal fun of(context: Context, land: RadarLand, east: Double, north: Double, plane: RadarPlane = RadarPlane.ITALY): RadarGround {
+        internal fun of(context: Context, land: RadarLand, east: Double, north: Double, mosaic: RadarMosaic = RadarMosaic.ITALY, turn: RadarTurn = RadarTurn.NONE): RadarGround {
             fun path(shapes: List<RadarLand.Shape>, closed: Boolean) = Path().apply {
                 fillType = PathFillType.EvenOdd
-                shapes.forEach { shape -> addShape(shape.points, east, north, closed) }
+                shapes.forEach { shape -> addShape(shape.points, east, north, turn, closed) }
             }
             val riverClass = land.rivers.groupBy { river -> RIVER_BASINS.indexOfFirst { river.number >= it } }
+            // Where a point is by the true north, still from the plane's own origin: a name is looked for around the place, and nowhere else.
+            fun upright(e: Double, n: Double) = east + turn.east(e - east, n - north) to north + turn.north(e - east, n - north)
             fun inSight(e: Double, n: Double) = maxOf(abs(e - east), abs(n - north)) <= HALF_KM
-            fun picture(name: String, km: Double, dry: Int) = read(context, name, land.frame, km, east, north, dry)
+            val half = turn.cornerOf(HALF_KM)
+            fun picture(name: String, km: Double, dry: Int) = read(context, name, land.frame, km, east, north, dry, half)
             return RadarGround(
-                plane, east, north,
+                mosaic, turn, east, north,
                 waters = path(land.waters, closed = true),
                 largeWaters = path(land.waters.filter { it.number >= LARGE_WATER }, closed = true),
                 rivers = RIVER_BASINS.indices.map { path(riverClass[it].orEmpty(), closed = false) },
                 countries = path(land.borders.filter { it.number == 1 }, closed = false),
                 regions = path(land.borders.filter { it.number == 0 }, closed = false),
-                towns = land.towns.filter { inSight(it.east, it.north) },
-                lakes = land.lakes.filter { inSight(it.east, it.north) },
+                towns = land.towns.map { t -> if (turn == RadarTurn.NONE) t else upright(t.east, t.north).let { (e, n) -> RadarLand.Town(t.name, e, n, t.people) } }.filter { inSight(it.east, it.north) },
+                lakes = land.lakes.map { l -> if (turn == RadarTurn.NONE) l else upright(l.east, l.north).let { (e, n) -> RadarLand.Lake(l.name, e, n, l.sizeKm2) } }.filter { inSight(it.east, it.north) },
                 seas = land.seas, frame = land.frame,
                 shade = picture(SHADE_FILE, land.frame.cell, land.frame.flat),
                 height = picture(HEIGHT, land.frame.coarse, 0),
@@ -313,14 +334,15 @@ internal class RadarGround private constructor(
         /** Where a square has no picture of the shores there is none near. */
         private const val OPEN_SEA = 255
 
-        /** The piece of a picture within [HALF_KM] of the place, from as many squares as it lies on; [beyond] where there is no picture. */
+        /** The piece of a picture within [half] kilometres of the place, from as many squares as it lies on; [beyond] where there is no picture. */
         private fun read(
-            context: Context, name: String, frame: RadarLand.Frame, km: Double, east: Double, north: Double, beyond: Int
+            context: Context, name: String, frame: RadarLand.Frame, km: Double, east: Double, north: Double, beyond: Int,
+            half: Double = HALF_KM
         ): Grid {
             // Even corners: a WebP is cut only there, and from an odd one the decoder answers with a row or a column more, before the piece.
-            val left = floor((east - HALF_KM - frame.west) / km / 2).toInt() * 2
-            val top = floor((frame.north - north - HALF_KM) / km / 2).toInt() * 2
-            val side = (2 * HALF_KM / km).toInt() + 4
+            val left = floor((east - half - frame.west) / km / 2).toInt() * 2
+            val top = floor((frame.north - north - half) / km / 2).toInt() * 2
+            val side = ceil(2 * half / km).toInt() / 2 * 2 + 4
             val values = IntArray(side * side) { beyond }
             val piece = PixelRect(left, top, left + side, top + side)
             val tile = frame.tile
@@ -359,11 +381,14 @@ internal class RadarGround private constructor(
             }
         }
 
-        private fun Path.addShape(points: IntArray, east: Double, north: Double, closed: Boolean) {
+        private fun Path.addShape(points: IntArray, east: Double, north: Double, turn: RadarTurn, closed: Boolean) {
             var (west, right) = Double.MAX_VALUE to -Double.MAX_VALUE
             var (foot, top) = Double.MAX_VALUE to -Double.MAX_VALUE
-            val km = DoubleArray(points.size) { i ->
-                if (i % 2 == 0) points[i] / 10.0 - east else north - points[i] / 10.0
+            val km = DoubleArray(points.size)
+            for (i in 0 until points.size / 2) {
+                val (e, n) = points[2 * i] / 10.0 - east to points[2 * i + 1] / 10.0 - north
+                km[2 * i] = turn.east(e, n)
+                km[2 * i + 1] = -turn.north(e, n)
             }
             for (i in 0 until km.size / 2) {
                 west = minOf(west, km[2 * i]); right = maxOf(right, km[2 * i])

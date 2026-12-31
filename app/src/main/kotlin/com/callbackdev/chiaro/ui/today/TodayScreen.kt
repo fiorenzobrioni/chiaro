@@ -91,6 +91,7 @@ import com.callbackdev.chiaro.ui.theme.ChiaroTheme
 import com.callbackdev.chiaro.ui.theme.SkyPalette
 import com.callbackdev.chiaro.ui.theme.reducedMotion
 import com.callbackdev.chiaro.domain.RadarHour
+import com.callbackdev.chiaro.domain.RadarMosaic
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.RadarSnow
 import com.callbackdev.chiaro.domain.model.City
@@ -1081,9 +1082,10 @@ internal fun DataFooter(content: TodayUiState.Content, timeFmt: DateTimeFormatte
     // The radar's line, where there is one (27 dic 2026): whose it is and of when, in the register of the line
     // over it. That it is missing, and why, is the radar's own row's, right over this foot (28 dic 2026). Its license is with the
     // others, in Settings (the committente).
-    val radar = content.report.current.radar?.let {
-        stringResource(R.string.today_radar_source, LocalDateTime.ofInstant(it.at, content.zone).format(timeFmt))
-    }
+    // Out of Italy (31 dic 2026) the radar has no word on the top yet, and its line is there with its image.
+    val radar = content.report.current.radar?.let { R.string.today_radar_source to it.at }
+        ?: content.radarView?.area?.takeIf { it.mosaic == RadarMosaic.EUROPE }?.let { R.string.today_radar_source_europe to it.at }
+    val radarLine = radar?.let { (words, at) -> stringResource(words, LocalDateTime.ofInstant(at, content.zone).format(timeFmt)) }
     val locale = currentLocale()
     val updated = stringResource(
         R.string.today_updated_at,
@@ -1101,9 +1103,9 @@ internal fun DataFooter(content: TodayUiState.Content, timeFmt: DateTimeFormatte
     FittingText(
         // The radar is one line more of the same paragraph, never a second one under it.
         candidates = listOfNotNull(
-            "$updated · $source".takeIf { radar == null },
-            radar?.let { "$updated · $source\n$it" },
-            radar?.let { "$stacked\n$it" } ?: stacked
+            "$updated · $source".takeIf { radarLine == null },
+            radarLine?.let { "$updated · $source\n$it" },
+            radarLine?.let { "$stacked\n$it" } ?: stacked
         ),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

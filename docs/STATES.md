@@ -282,7 +282,7 @@ on the provider's code, as the app did before the engine:
 
 ## 5. The present and the quarter of an hour
 
-- **The radar first, in Italy** (27 Dec 2026, `RadarNow`; measured in §11, «Raining now»). Whether something falls now is
+- **The radar first, in Italy** (and in San Marino and the Vatican, since 31 Dec 2026) (27 Dec 2026, `RadarNow`; measured in §11, «Raining now»). Whether something falls now is
   the Protezione Civile's radar's to say where it sees the place: it does when the heaviest of the 5 km around it is 0.5 mm/h or
   more in an image 25 minutes old at most, it does not under 0.1. **Between the two the models decide** (31 Dec 2026, §11, «The models' votes on the rain of now»): it rains
   when at least half of them, the hour's own and the witnesses with ICON-2I, have 0.1 mm in the hour, and its state is a drizzle; with no witness it is dry, as it was. A rain the block did not have takes its strength
@@ -1907,7 +1907,7 @@ One recipe for both. **Where it does not hold**: the Po valley's summer low, 1.4
 
 ### The European radar outside Italy (31 Dec 2026)
 
-Measured, **not in the app**. EUMETNET OPERA's rain rate (2 km, a quarter of an hour, CC BY 4.0) against the app's now at 40 airports of 26 countries, 1–29 Dec 2026, on the models in use: 532 images, each read 13 to 28 minutes old as on a phone, 10 637 moments.
+Measured, **not in the app**: its images are read, and `RadarNow.apply` leaves the now as it was. EUMETNET OPERA's rain rate (2 km, a quarter of an hour, CC BY 4.0) against the app's now at 40 airports of 26 countries, 1–29 Dec 2026, on the models in use: 532 images, each read 13 to 28 minutes old as on a phone, 10 637 moments.
 The rule comes from what the network says of its product: the lowest beam passes over a faint rain and over snow far from a radar, and «undetect» is «at or below the noise», so an echo is evidence and a silence is not. It rains if the place's own model says so, **or** if the radar has 0.5 mm/h in the nine squares around it.
 
 | | right | seen | CSI | difference (90%) |

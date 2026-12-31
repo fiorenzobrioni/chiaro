@@ -139,9 +139,9 @@ class RadarSourceTest {
     }
 
     @Test
-    fun `abroad it asks nothing`() {
-        assertNull(look(place(172, country = "FR")))
-        assertTrue(asked.isEmpty())
+    fun `out of Italy its service is not asked`() {
+        look(place(172, country = "FR"))
+        assertTrue("$asked", asked.all { "OPERA" in it })
     }
 
     @Test

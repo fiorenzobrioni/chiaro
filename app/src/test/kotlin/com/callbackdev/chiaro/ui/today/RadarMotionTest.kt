@@ -319,7 +319,7 @@ class RadarMotionTest {
         val drawn = CompletableDeferred<Unit>()
         val lap = launch { motion.lap { drawn.await() } }
         yield()
-        assertEquals(RadarMotion.LAST, motion.index)
+        assertEquals(motion.last, motion.index)
         drawn.complete(Unit)
         yield()
         assertEquals(0, motion.index)
@@ -328,10 +328,10 @@ class RadarMotionTest {
 
     @Test
     fun `the tick under a finger`() {
-        assertEquals(0, imageAt(-5f, 320f, 10f))
-        assertEquals(0, imageAt(20f, 320f, 10f))
-        assertEquals(1, imageAt(30f, 320f, 10f))
-        assertEquals(12, imageAt(400f, 320f, 10f))
+        assertEquals(0, imageAt(-5f, 320f, 10f, 12))
+        assertEquals(0, imageAt(20f, 320f, 10f, 12))
+        assertEquals(1, imageAt(30f, 320f, 10f, 12))
+        assertEquals(12, imageAt(400f, 320f, 10f, 12))
     }
 
     /** 28 dic 2026: a finger on the fifth image in the middle of the lap ended on the third, where the lap was going. */

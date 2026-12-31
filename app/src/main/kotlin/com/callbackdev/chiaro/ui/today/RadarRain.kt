@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.asImageBitmap
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarBand
+import com.callbackdev.chiaro.domain.RadarTurn
 import kotlin.math.sqrt
 
 /**
@@ -39,7 +40,7 @@ internal fun rainShapes(area: RadarArea): List<Path> = rainRings(area).map { rin
     }
 }
 
-/** The shapes as their closed rings, to fill even and odd: the points one after the other, east and south of the place. */
+/** The shapes as their closed rings, to fill even and odd: the points one after the other, east and south of the place by the true north. */
 internal fun rainRings(area: RadarArea): List<List<FloatArray>> {
     val side = area.size + 2 * BEYOND
     // The square root brings a cloudburst and a light rain near enough for what lies between them to mean something.
@@ -55,8 +56,9 @@ internal fun rainRings(area: RadarArea): List<List<FloatArray>> {
             else -> 0f
         }
     }
-    val fine = (side - 1) * FINE + 1
-    val field = between(between(root, side, side, fine), side, fine, fine)
+    val each = FINE * area.squareKm
+    val fine = (side - 1) * each + 1
+    val field = between(between(root, side, side, fine, each), side, fine, fine, each)
     // Dry all around, past what is ever seen: every shape closes.
     for (i in 0 until fine) {
         field[i] = 0f
@@ -64,18 +66,30 @@ internal fun rainRings(area: RadarArea): List<List<FloatArray>> {
         field[i * fine] = 0f
         field[i * fine + fine - 1] = 0f
     }
-    val west = (area.west - area.placeEast + 0.5 - BEYOND).toFloat()
-    val top = (area.placeNorth - area.north + 0.5 - BEYOND).toFloat()
+    val west = (area.west - area.placeEast + (0.5 - BEYOND) * area.squareKm).toFloat()
+    val top = (area.placeNorth - area.north + (0.5 - BEYOND) * area.squareKm).toFloat()
     val next = IntArray(2 * fine * fine) { NONE }
-    return RadarBand.entries.map { band -> contour(field, fine, sqrt(band.fromMmPerHour.toFloat()), next, west, top) }
+    return RadarBand.entries.map { band ->
+        contour(field, fine, sqrt(band.fromMmPerHour.toFloat()), next, west, top).onEach { ring -> ring.turn(area.turn) }
+    }
+}
+
+/** Points east and south of the place by the plane's north, as they are by the true one. */
+private fun FloatArray.turn(by: RadarTurn) {
+    if (by == RadarTurn.NONE) return
+    for (i in 0 until size / 2) {
+        val (east, north) = this[2 * i].toDouble() to -this[2 * i + 1].toDouble()
+        this[2 * i] = by.east(east, north).toFloat()
+        this[2 * i + 1] = -by.north(east, north).toFloat()
+    }
 }
 
 /**
- * Each of the [rows] of [values], [columns] long, read at [out] points and laid as a column of the answer: called twice it does both ways. The curve
+ * Each of the [rows] of [values], [columns] long, read at [out] points, [each] of them a square, and laid as a column of the answer: called twice it does both ways. The curve
  * passes through every square's own value and never past two neighbours' (a monotone cubic, its slopes the harmonic mean of the steps at the two
  * sides): a shower is round, and no rain is drawn that the radar did not see, nor any taken away.
  */
-private fun between(values: FloatArray, columns: Int, rows: Int, out: Int): FloatArray {
+private fun between(values: FloatArray, columns: Int, rows: Int, out: Int, each: Int): FloatArray {
     val answer = FloatArray(rows * out)
     val slope = FloatArray(columns)
     for (r in 0 until rows) {
@@ -86,8 +100,8 @@ private fun between(values: FloatArray, columns: Int, rows: Int, out: Int): Floa
             slope[c] = if (before * after <= 0f) 0f else 2 * before * after / (before + after)
         }
         for (i in 0 until out) {
-            val c = (i / FINE).coerceAtMost(columns - 2)
-            val t = (i - c * FINE) / FINE.toFloat()
+            val c = (i / each).coerceAtMost(columns - 2)
+            val t = (i - c * each) / each.toFloat()
             val (a, b) = values[at + c] to values[at + c + 1]
             answer[i * rows + r] = if (a == b) a else {
                 val (t2, t3) = t * t to t * t * t

@@ -7,7 +7,7 @@ Lo stesso disegno di `gen_radar_map.py`, di cui usa l'acqua, i fiumi e il riliev
 
 - `*_shade.webp`, `*_height.webp`, `*_shore.webp`: rilievo, quota e distanza dalla riva del solo riquadro. Uno che manca e' tutto piatto,
   a zero, o mare aperto;
-- `*.json`: acque, fiumi, confini e nomi del riquadro **e di [VIEW] km intorno**, cosi' un luogo ne legge uno solo.
+- `*.json`: acque, fiumi, confini e nomi del riquadro **e di quel che si vede dal suo orlo** ([view]), cosi' un luogo ne legge uno solo.
 
 Si disegna dove un luogo si puo' aprire: la terra che OPERA vede (`opera_coverage.png`, un quadrato ogni 10 km: visto in almeno meta' di
 243 immagini di agosto e dicembre 2026), meno l'Italia, che ha il suo radar e la sua carta, e quel che se ne vede intorno.
@@ -47,8 +47,8 @@ CELL = italy.CELL
 #: Un riquadro; quanti per lato se ne fanno insieme; quanto terreno intorno serve ai loro fiumi, che portano l'acqua di quel che hanno a
 #: monte: oltre i ventimila km quadrati un fiume e' gia' della classe piu' grande.
 TILE, GROUP, MARGIN = 400, 2, 400
-#: Quel che un luogo sull'orlo del riquadro vede oltre: i 75 km, il margine dello zoom, e un poco.
-VIEW = 90
+#: Quel che un luogo vede per parte: i 75 km e il margine dello zoom.
+SEEN = 80
 COLUMNS, ROWS = -(-WIDE // TILE), -(-TALL // TILE)
 #: Un nome italiano o inglese diverso dal suo si cerca solo per le citta' che ne hanno uno in uso.
 KNOWN = 60_000
@@ -106,6 +106,19 @@ def stand(west, north, rows, columns):
     """La griglia dello strumento italiano su un pezzo di Europa: l'angolo in km, i quadrati."""
     italy.WEST, italy.NORTH, italy.ROWS, italy.COLUMNS = west, north, rows, columns
     italy.EAST, italy.SOUTH = west + columns * CELL, north - rows * CELL
+
+
+def view(column, row):
+    """Quanto oltre l'orlo vede un luogo del riquadro, in km. L'app mette il nord vero in alto e il piano resta girato, di 13 gradi a Lisbona e di 28 a
+    Reykjavik: gli angoli di quel che si vede arrivano piu' in la' dei lati."""
+    from pyproj import Transformer
+    back, turn = Transformer.from_crs(PLANE, 4326, always_xy=True), 0.0
+    for u in (0, 0.5, 1):
+        for v in (0, 0.5, 1):
+            lon, lat = back.transform((column + u) * TILE * 1000, -(row + v) * TILE * 1000)
+            (x, y), (a, b) = italy.project(lat, lon), italy.project(lat + 0.05, lon)
+            turn = max(turn, abs(math.atan2(a - x, b - y)))
+    return math.ceil((SEEN * (math.cos(turn) + math.sin(turn)) + 2) / CELL / 4) * CELL * 4
 
 
 def near_land(cache):
@@ -424,7 +437,8 @@ def group(job):
         for row in range(first_row, min(first_row + GROUP, ROWS)):
             name = f"{column}_{row}"
             r, c = round((row * TILE + north) / CELL), round((column * TILE - west) / CELL)
-            n, v = round(TILE / CELL), round(VIEW / CELL)
+            beyond = view(column, row)
+            n, v = round(TILE / CELL), round(beyond / CELL)
             cut = slice(r, r + n), slice(c, c + n)
             if only and name not in only or not near[cut].any():
                 continue
@@ -439,8 +453,8 @@ def group(job):
                 files[f"{name}_shore.webp"] = italy.picture(sea, 60)
             # Le linee e i nomi, anche di quel che si vede oltre il riquadro.
             wide = slice(r - v, r + n + v), slice(c - v, c + n + v)
-            frame = box(column * TILE * 10 - VIEW * 10, -(row + 1) * TILE * 10 - VIEW * 10, (column + 1) * TILE * 10 + VIEW * 10, -row * TILE * 10 + VIEW * 10)
-            stand(column * TILE - VIEW, -(row * TILE - VIEW), n + 2 * v, n + 2 * v)
+            frame = box((column * TILE - beyond) * 10, -((row + 1) * TILE + beyond) * 10, ((column + 1) * TILE + beyond) * 10, -(row * TILE - beyond) * 10)
+            stand(column * TILE - beyond, -(row * TILE - beyond), n + 2 * v, n + 2 * v)
             waters = italy.shapes(np.where(ndimage.binary_dilation(near[wide], iterations=4), water[wide], 0))
             stand(west, north, side, side)
             inside = prep(frame)

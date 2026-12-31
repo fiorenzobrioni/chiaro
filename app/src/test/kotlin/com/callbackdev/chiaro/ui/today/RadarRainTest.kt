@@ -2,6 +2,8 @@ package com.callbackdev.chiaro.ui.today
 
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarBand
+import com.callbackdev.chiaro.domain.RadarMosaic
+import com.callbackdev.chiaro.domain.RadarTurn
 import java.time.Instant
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -55,6 +57,23 @@ class RadarRainTest {
                 }
             }
         }
+    }
+
+    /** Europe's image (31 dic 2026): a square is two kilometres, and the plane leans. The shape is where the true north would have it. */
+    @Test
+    fun `a rain of two-kilometre squares is as wide as it is, and turned upright`() {
+        // Seven by seven squares, twenty of them up in the file: forty kilometres to its north.
+        fun europe(turn: Double) = RadarArea(
+            Instant.EPOCH, 101, FloatArray(101 * 101) { if (it % 101 - 50 in -3..3 && 50 - it / 101 in 17..23) 5f else 0f }, 1.0, -1.0, -100.0, 100.0,
+            mosaic = RadarMosaic.EUROPE, squareKm = 2, reachKm = 75, turn = RadarTurn(turn)
+        )
+        val straight = rainRings(europe(0.0))[RadarBand.LIGHT.ordinal]
+        assertTrue(straight.hold(0.1f, -40.1f) && straight.hold(6.4f, -40.1f))
+        assertFalse(straight.hold(8.1f, -40.1f) || straight.hold(0.1f, -31.5f))
+        // Its north is 28 degrees to the right of ours: what is up in it is to our left.
+        val turned = rainRings(europe(28.0))[RadarBand.LIGHT.ordinal]
+        assertTrue(turned.hold(-40f * 0.4695f, -40f * 0.8829f))
+        assertFalse(turned.hold(0.1f, -40.1f))
     }
 
     /** 30 dic 2026: a lone square over the hero's bar is no rain, and within a drizzle it is as faint as that. */

@@ -253,11 +253,29 @@ internal fun CreditsScreen(font: AppFont, onBack: () -> Unit) {
                     )
                 },
                 {
+                    // The rest of Europe's radar (31 dic 2026): CC BY 4.0, whose terms the page it opens has.
+                    ValueRow(
+                        label = stringResource(R.string.settings_credit_radar_europe),
+                        value = stringResource(R.string.settings_credit_radar_europe_note),
+                        onClick = { openUrl(context, "https://eumetnet.github.io/openradardata-documentation/") },
+                        external = true
+                    )
+                },
+                {
                     // What is under the radar's image: the borders are the warning zones' (CC BY 4.0), the towns GeoNames'.
                     ValueRow(
                         label = stringResource(R.string.settings_credit_map),
                         value = stringResource(R.string.settings_credit_map_note),
                         onClick = { openUrl(context, "https://www.geonames.org") },
+                        external = true
+                    )
+                },
+                {
+                    // The borders under Europe's (31 dic 2026): the ODbL asks for this notice, and for the way to the licence, which is the page's.
+                    ValueRow(
+                        label = stringResource(R.string.settings_credit_borders),
+                        value = stringResource(R.string.settings_credit_borders_note),
+                        onClick = { openUrl(context, "https://www.openstreetmap.org/copyright") },
                         external = true
                     )
                 },

@@ -101,11 +101,14 @@ internal class RadarMotion(view: RadarView) : RetainObserver {
     var hour by mutableStateOf<RadarHour?>(null)
         private set
 
-    var index by mutableIntStateOf(LAST)
+    var index by mutableIntStateOf(view.area.mosaic.hourImages - 1)
         private set
 
     var playing by mutableStateOf(false)
         private set
+
+    /** The place of the last image on the track: thirteen of them in Italy, five elsewhere. */
+    val last: Int get() = view.area.mosaic.hourImages - 1
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var asking: Job? = null
@@ -136,7 +139,7 @@ internal class RadarMotion(view: RadarView) : RetainObserver {
         asking?.cancel()
         hour = null
         view = latest
-        index = LAST
+        index = last
         playing = false
     }
 
@@ -160,7 +163,7 @@ internal class RadarMotion(view: RadarView) : RetainObserver {
      * No image is gone to before it is [drawn]: a map with its rain still to come would be a dry one under that hour.
      */
     suspend fun lap(drawn: suspend (RadarArea) -> Unit) {
-        var started = index != LAST
+        var started = index != last
         while (playing) {
             val hour = hour ?: return
             val next = hour.from(if (started) index + 1 else 0)
@@ -195,10 +198,10 @@ internal class RadarMotion(view: RadarView) : RetainObserver {
         if (same && held != null && fresh.area.size <= held.last.size) {
             val next = held.next(fresh.area)
             if (next != null) {
-                val steps = (Duration.between(held.last.at, fresh.area.at).toMinutes() / RadarHour.STEP.toMinutes()).toInt()
+                val steps = (Duration.between(held.last.at, fresh.area.at).toMinutes() / fresh.area.mosaic.step.toMinutes()).toInt()
                 hour = next
                 view = fresh
-                if (index != LAST) index = next.nearest(maxOf(0, index - steps))
+                if (index != last) index = next.nearest(maxOf(0, index - steps))
                 return
             }
             if (Duration.between(held.last.at, fresh.area.at) < HELD) return
@@ -213,8 +216,6 @@ internal class RadarMotion(view: RadarView) : RetainObserver {
     override fun onUnused() = scope.cancel()
 
     companion object {
-        const val LAST = RadarHour.COUNT - 1
-
         /** Past this without a step to go on with, an hour is of another moment than the page's sentence. */
         val HELD: Duration = Duration.ofMinutes(30)
 
@@ -280,7 +281,7 @@ private fun HourButton(motion: RadarMotion, reduced: Boolean, onAsk: () -> Unit)
         motion.failed -> Icons.Outlined.Refresh to R.string.error_retry
         motion.hour == null -> play.takeUnless { reduced } to R.string.radar_hour_show
         motion.playing -> ImageVector.vectorResource(R.drawable.ic_pause) to R.string.radar_hour_pause
-        motion.index == RadarMotion.LAST -> play to R.string.radar_hour_replay
+        motion.index == motion.last -> play to R.string.radar_hour_replay
         else -> play to R.string.radar_hour_resume
     }
     FilledTonalButton(
@@ -326,14 +327,14 @@ private fun HourTrack(hour: RadarHour, motion: RadarMotion, timeOf: (Instant) ->
     val gone = if (hour.missing == 0) "" else pluralStringResource(R.plurals.radar_hour_missing, hour.missing, hour.missing)
     val gestures = if (!live) Modifier.pointerInput(motion) { detectTapGestures { if (motion.hour == null) ask() } } else Modifier
         .pointerInput(Unit) {
-            fun at(x: Float) = latest.nearest(imageAt(x, size.width.toFloat(), TrackInset.toPx()))
+            fun at(x: Float) = latest.nearest(imageAt(x, size.width.toFloat(), TrackInset.toPx(), latest.frames.size - 1))
             detectHorizontalDragGestures(onDragStart = { goTo(at(it.x)) }) { change, _ ->
                 change.consume()
                 goTo(at(change.position.x))
             }
         }
         .pointerInput(Unit) {
-            detectTapGestures { goTo(latest.nearest(imageAt(it.x, size.width.toFloat(), TrackInset.toPx()))) }
+            detectTapGestures { goTo(latest.nearest(imageAt(it.x, size.width.toFloat(), TrackInset.toPx(), latest.frames.size - 1))) }
         }
         .onKeyEvent { event ->
             val forward = when (event.key) {
@@ -353,10 +354,10 @@ private fun HourTrack(hour: RadarHour, motion: RadarMotion, timeOf: (Instant) ->
             .then(if (!live) Modifier else Modifier.semantics {
                 contentDescription = if (gone.isEmpty()) name else "$name. $gone"
                 stateDescription = imageState(context, motion.area, timeOf)
-                progressBarRangeInfo = ProgressBarRangeInfo(motion.index.toFloat(), 0f..RadarMotion.LAST.toFloat(), RadarMotion.LAST - 1)
+                progressBarRangeInfo = ProgressBarRangeInfo(motion.index.toFloat(), 0f..motion.last.toFloat(), motion.last - 1)
                 setProgress { target ->
                     // A step onto a hole goes past it: the nearest image would be the one it starts from.
-                    val to = target.roundToInt().coerceIn(0, RadarMotion.LAST)
+                    val to = target.roundToInt().coerceIn(0, motion.last)
                     val image = latest.nearest(to).takeIf { it != motion.index } ?: latest.beside(motion.index, to > motion.index)
                     (to != motion.index).also { if (it) motion.goTo(image) }
                 }
@@ -364,10 +365,10 @@ private fun HourTrack(hour: RadarHour, motion: RadarMotion, timeOf: (Instant) ->
             .then(gestures)
     ) {
         val inset = TrackInset.toPx()
-        val step = (size.width - 2 * inset) / RadarMotion.LAST
+        val step = (size.width - 2 * inset) / motion.last
         fun spot(i: Int) = Offset(inset + i * step, size.height / 2)
         val ring = Tick.toPx() / 2
-        for (i in 0 until RadarMotion.LAST) {
+        for (i in 0 until motion.last) {
             // The line stops short of the ticks, so that an empty one is seen to be empty.
             val gap = ring + 4.dp.toPx()
             val passed = live && i < motion.index
@@ -390,9 +391,9 @@ private fun HourTrack(hour: RadarHour, motion: RadarMotion, timeOf: (Instant) ->
     }
 }
 
-/** The tick under [x] on a track [width] wide with [inset] at each end. */
-internal fun imageAt(x: Float, width: Float, inset: Float): Int =
-    ((x - inset) / (width - 2 * inset) * RadarMotion.LAST).roundToInt().coerceIn(0, RadarMotion.LAST)
+/** The tick under [x] on a track [width] wide with [inset] at each end, whose last one is [last]. */
+internal fun imageAt(x: Float, width: Float, inset: Float, last: Int): Int =
+    ((x - inset) / (width - 2 * inset) * last).roundToInt().coerceIn(0, last)
 
 /** «16:20, precipitazioni sul luogo»: what the image says to who does not see it. */
 internal fun imageState(context: Context, area: RadarArea, timeOf: (Instant) -> String): String = context.getString(

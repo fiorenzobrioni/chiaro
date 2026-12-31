@@ -286,6 +286,8 @@
     <string name="radar_page_blind">Il radar non copre questo luogo</string>
     <string name="radar_credit">Radar-DPC, Protezione Civile</string>
     <string name="radar_map_credit">Mappa: Copernicus e GeoNames</string>
+    <string name="radar_credit_europe">OPERA, EUMETNET</string>
+    <string name="radar_map_credit_europe">Mappa: Copernicus, © OpenStreetMap e GeoNames</string>
     <string name="radar_credit_site">Radar-DPC, Protezione Civile · dal sito</string>
     <!-- Il loro sito, nel browser: l'Italia intera, lo stesso dato (27 dic 2026). -->
     <string name="radar_site_open">Apri la mappa della Protezione Civile</string>
@@ -726,7 +728,7 @@
     <string name="settings_language_system">Come il telefono</string>
     <string name="settings_group_about">Informazioni</string>
     <string name="settings_group_credits">Dati e riconoscimenti</string>
-    <string name="settings_credits_note">Open-Meteo, Protezione Civile, Aeronautica Militare, costellazioni, caratteri e icone</string>
+    <string name="settings_credits_note">Open-Meteo, Protezione Civile, Aeronautica Militare, EUMETNET, OpenStreetMap, costellazioni, caratteri e icone</string>
     <string name="settings_version">Versione %1$s</string>
     <string name="settings_data_source">I dati del meteo</string>
     <string name="settings_data_source_note">Previsioni, qualità dell\'aria e ricerca dei luoghi di Open-Meteo, CC BY 4.0</string>
@@ -846,10 +848,14 @@
     <string name="guide_alerts_official_credit">Fonte: Dipartimento della Protezione Civile, CC BY 4.0.</string>
     <string name="settings_credit_warnings">Allerte ufficiali</string>
     <string name="settings_credit_warnings_note">Dipartimento della Protezione Civile, CC BY 4.0</string>
-    <string name="settings_credit_radar">Radar della pioggia</string>
+    <string name="settings_credit_radar">Radar della pioggia in Italia</string>
     <string name="settings_credit_radar_note">Radar-DPC, Dipartimento della Protezione Civile, CC BY-SA 4.0. Immagini ridisegnate da Chiaro</string>
+    <string name="settings_credit_radar_europe">Radar della pioggia nel resto d\'Europa</string>
+    <string name="settings_credit_radar_europe_note">EUMETNET OPERA, CC BY 4.0. Immagini ridisegnate da Chiaro</string>
     <string name="settings_credit_map">Mappa del radar: città e confini</string>
-    <string name="settings_credit_map_note">Confini della Protezione Civile (CC BY 4.0) e di Natural Earth, città di GeoNames (CC BY 4.0)</string>
+    <string name="settings_credit_map_note">Confini della Protezione Civile (CC BY 4.0) e di Natural Earth, città e laghi di GeoNames (CC BY 4.0)</string>
+    <string name="settings_credit_borders">Mappa del radar: confini fuori d\'Italia</string>
+    <string name="settings_credit_borders_note">© OpenStreetMap contributors, Overture Maps Foundation, ODbL 1.0</string>
     <string name="settings_credit_terrain">Mappa del radar: rilievo e acque (Copernicus)</string>
     <string name="settings_credit_terrain_note">Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Le organizzazioni responsabili del programma Copernicus, per legge o per delega, non rispondono di alcun uso del Copernicus WorldDEM-90.</string>
     <string name="settings_credit_us_alerts">Allerte negli Stati Uniti</string>
@@ -2042,6 +2048,7 @@
     <string name="today_updated_at">Aggiornato alle %1$s</string>
     <string name="today_data_source">dati Open-Meteo</string>
     <string name="today_radar_source">Radar della Protezione Civile, dati delle %1$s</string>
+    <string name="today_radar_source_europe">Radar OPERA di EUMETNET, dati delle %1$s</string>
     <string name="headline_radar_rain">Sta piovendo: lo vede il radar</string>
     <string name="headline_radar_rain_brief">Sta piovendo</string>
     <string name="headline_radar_snow_brief">Sta nevicando</string>

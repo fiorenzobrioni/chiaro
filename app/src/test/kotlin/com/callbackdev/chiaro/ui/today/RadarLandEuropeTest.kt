@@ -3,7 +3,9 @@ package com.callbackdev.chiaro.ui.today
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.callbackdev.chiaro.domain.RadarArea
-import com.callbackdev.chiaro.domain.RadarPlane
+import com.callbackdev.chiaro.domain.RadarMosaic
+import com.callbackdev.chiaro.domain.RadarTurn
+import com.callbackdev.chiaro.ui.theme.LightMapColors
 import java.time.Instant
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -33,10 +35,10 @@ class RadarLandEuropeTest {
         }
     }
 
-    private fun at(east: Double, north: Double) = runBlocking { RadarLand.load(context, RadarPlane.EUROPE, east, north) }
+    private fun at(east: Double, north: Double) = runBlocking { RadarLand.load(context, RadarMosaic.EUROPE, east, north) }
 
     private fun ground(town: RadarLand.Town) =
-        RadarGround.of(context, checkNotNull(at(town.east, town.north)), town.east, town.north, RadarPlane.EUROPE)
+        RadarGround.of(context, checkNotNull(at(town.east, town.north)), town.east, town.north, RadarMosaic.EUROPE)
 
     /** The towns of the square itself, not the ones it repeats from beyond its edge. */
     private fun own(square: Pair<Int, Int>, land: RadarLand) = land.towns.filter {
@@ -120,17 +122,47 @@ class RadarLandEuropeTest {
         }
     }
 
+    /**
+     * Where OPERA's plane leans the land stands up straight: a town is where a compass would send you. Distances and sides worked out from the
+     * coordinates of the two, on the sphere.
+     */
+    @Test
+    fun `the true north is up, in Lisbon and in Reykjavik`() {
+        data class Way(val from: String, val turn: Double, val to: String, val east: Double, val north: Double)
+        listOf(
+            Way("Lisbon", 13.292, "Santarém", 39.3, 57.0), Way("Lisbon", 13.292, "Setúbal", 21.5, -21.5),
+            Way("Reykjavik", 28.163, "Akranes", -6.5, 19.5), Way("Reykjavik", 28.163, "Selfoss", 45.5, -23.5)
+        ).forEach { (from, turn, to, east, north) ->
+            val place = town(from)
+            val made = RadarGround.of(
+                context, checkNotNull(at(place.east, place.north)), place.east, place.north, RadarMosaic.EUROPE, RadarTurn(turn)
+            )
+            val seen = made.towns.first { it.name.said(false) == to }
+            assertEquals("$from, $to", east, seen.east - made.east, 3.0)
+            assertEquals("$from, $to", north, seen.north - made.north, 3.0)
+            // And what is under the name is what the pictures have there: dry land, or the water's edge.
+            assertTrue("$to: ${made.offshoreKm(seen.east - made.east, made.north - seen.north)}", made.offshoreKm(seen.east - made.east, made.north - seen.north) < 2.0)
+            val tile = made.paint(LightMapColors).land
+            assertTrue(tile.x <= -RadarGround.HALF_KM && tile.x + tile.bitmap.width * tile.kmPerPixel >= RadarGround.HALF_KM)
+        }
+        // West of Lisbon there is the ocean, and it is straight west.
+        val lisbon = town("Lisbon")
+        val made = RadarGround.of(context, checkNotNull(at(lisbon.east, lisbon.north)), lisbon.east, lisbon.north, RadarMosaic.EUROPE, RadarTurn(13.292))
+        assertEquals("Oceano Atlantico", made.seaAt(-60.0, 0.0)!!.said(true))
+        assertTrue(made.offshoreKm(-60.0, 0.0) > 10)
+    }
+
     /** The same two numbers are two places in the two planes: the land of one is never under the rain of the other. */
     @Test
     fun `a place of one plane is not the place of the other`() = runBlocking {
         val vienna = town("Vienna")
-        fun area(plane: RadarPlane) = RadarArea(
-            Instant.EPOCH, 51, FloatArray(51 * 51), vienna.east, vienna.north, vienna.east - 25, vienna.north + 25, plane = plane
+        fun area(mosaic: RadarMosaic) = RadarArea(
+            Instant.EPOCH, 51, FloatArray(51 * 51), vienna.east, vienna.north, vienna.east - 25, vienna.north + 25, mosaic = mosaic
         )
-        assertFalse(area(RadarPlane.EUROPE).isOfPlace(area(RadarPlane.ITALY)))
-        assertFalse(area(RadarPlane.EUROPE) == area(RadarPlane.ITALY))
-        val made = checkNotNull(RadarGround.around(context, area(RadarPlane.EUROPE)))
-        assertTrue(made.isOf(area(RadarPlane.EUROPE)) && !made.isOf(area(RadarPlane.ITALY)))
+        assertFalse(area(RadarMosaic.EUROPE).isOfPlace(area(RadarMosaic.ITALY)))
+        assertFalse(area(RadarMosaic.EUROPE) == area(RadarMosaic.ITALY))
+        val made = checkNotNull(RadarGround.around(context, area(RadarMosaic.EUROPE)))
+        assertTrue(made.isOf(area(RadarMosaic.EUROPE)) && !made.isOf(area(RadarMosaic.ITALY)))
         assertTrue(made.towns.any { it.name.said(true) == "Vienna" })
         // And Italy's is read again after it.
         assertNotNull(RadarLand.load(context)?.towns?.firstOrNull { it.name.said(true) == "Roma" })
