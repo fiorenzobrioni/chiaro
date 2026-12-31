@@ -1919,7 +1919,16 @@ The rule comes from what the network says of its product: the lowest beam passes
 | **The radar adds a rain, and never takes one away** | 73.5% | 60.4% | 0.496 | +0.029 (+0.020, +0.038) |
 | Italy's rule, both ways | 81.6% | 48.3% | 0.435 | −0.032 (−0.051, −0.015) |
 
-It passes its criterion, no part of Europe worse. **What is in the app and was not measured**: a lone square is not a rain, as on the map, because the top cannot say that the radar sees what the map does not draw; and the hour under way that follows, as in Italy. The committente's choice (31 Dec 2026): in, and read again in January 2027 on days nobody has seen. Where the radar alone has the rain, something falls 54% (47–61) of the times. **Where it does not hold**: Budapest, 11 of 57, under echoes that never move; without it 68%. The warm months are not known.
+It passes its criterion, no part of Europe worse. **The rule as it is in the app**, where a lone square is not a rain (the top cannot say that the radar sees what the map does not draw), was measured the same day at **40 other airports** nobody had looked at, 1–30 Dec 2026, 552 images, 10 922 moments, its criterion written first (`--opera-again`):
+
+| | right | seen | CSI | difference (90%) |
+|---|---:|---:|---:|---:|
+| The place's own model | 68.0% | 56.2% | 0.444 | |
+| **The app's rule** | 67.8% | 61.5% | 0.476 | +0.032 (+0.025, +0.039) |
+| The same, with the lone squares | 67.5% | 62.4% | 0.480 | +0.035 (+0.029, +0.042) |
+
+It passes. Where the radar alone has the rain, 144 moments, something falls **66% (61–71)** of the times; no part of Europe worse. The lone squares: of the 30 moments they would add at the new airports half are rains (35–63), so there they cost and gain nothing; at the first forty, Budapest among them, 36% of 99.
+The weeks are the same as the first time's, so the weather is. Not measured: the hour under way that follows, as in Italy. Where the radar alone has the rain, something falls 54% (47–61) of the times. **Where it does not hold**: Budapest, 11 of 57, under echoes that never move; without it 68%. The warm months are not known.
 Italy's rule is not to be copied: where the model has rain and this radar has none, something falls 54% of the times. `tools/measure_opera.py`, `analyze_against_metar.py --opera`; `PLANNING.md`, «Il radar fuori d'Italia: l'esito».
 
 ### Rain within the hour, against the radar around the place (27 Dec 2026)

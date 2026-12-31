@@ -998,7 +998,7 @@ la notifica espansa che arriva fino alla fonte senza tagli; Oggi o Avvisi aperti
   «Access Denied» a questo container, il 27 dic no); e la richiesta alla Protezione Civile, da spedire: con l'ultima ora in movimento, le 18 richieste a tocco sono la cosa da chiedere.
 - [ ] **Il radar di riserva e l'ora a cinque minuti, sul telefono** («Il radar di riserva: i file del sito», 29 dic 2026): la mappa e i widget con il servizio fermo, la scritta in fondo alla pagina, il giro di tredici immagini. E quando il
   servizio riparte: che la scritta torni «servizio dati», e quanto pesa e quanto ci mette l'ora con le 36 richieste, che oggi è una stima (il doppio delle 18 misurate il 27 dic).
-- [ ] **Il radar fuori dall'Italia, sul telefono e dal vivo** (31 dic 2026, «Il radar fuori d'Italia: la pagina, R-E4»): un luogo d'Europa con la pioggia e uno senza, la scheda, la riga, la pagina a 25 e 75 km, l'ultima ora; da rete mobile, quanto ci mette e quanto scarica; Atene («Non copre questo luogo»), San Marino. la cima e un widget che dicono la pioggia vista solo dal radar. **Restano** la misura di gennaio 2027, come controllo di R-E5, e R-E6 (l'estate). Prima era: «da decidere» (29 dic 2026; misurato il 31, «Il radar fuori d'Italia: l'esito»). OPERA si può usare (senza chiave, CC BY 4.0, una riserva), e a dicembre la regola «aggiunge una pioggia, non la toglie» **passa**. Restano al committente: se farlo, con quale fondo della mappa, e il filtro degli echi
+- [ ] **Il radar fuori dall'Italia, sul telefono e dal vivo** (31 dic 2026, «Il radar fuori d'Italia: la pagina, R-E4»): un luogo d'Europa con la pioggia e uno senza, la scheda, la riga, la pagina a 25 e 75 km, l'ultima ora; da rete mobile, quanto ci mette e quanto scarica; Atene («Non copre questo luogo»), San Marino. la cima e un widget che dicono la pioggia vista solo dal radar. **Resta** R-E6 (l'estate): R-E5 è misurata sulla regola com'è nell'app, e passa («la seconda misura», in fondo). Prima era: «da decidere» (29 dic 2026; misurato il 31, «Il radar fuori d'Italia: l'esito»). OPERA si può usare (senza chiave, CC BY 4.0, una riserva), e a dicembre la regola «aggiunge una pioggia, non la toglie» **passa**. Restano al committente: se farlo, con quale fondo della mappa, e il filtro degli echi
   fissi (Budapest), che vuole giorni nuovi. L'estate non si sa. In Italia resta il radar della Protezione Civile: a Roma, Napoli, Firenze, Palermo e Cagliari OPERA non vede.
 - [ ] **La riga del radar e il foglio intero, sul telefono** («La review della PR 251», 28 dic 2026): **provate dal committente lo stesso giorno** la riga e la pagina con un cielo asciutto, a Milano, e la scheda con la pioggia, a Giarre. Restano: «Riprova» senza rete, il ritorno
   all'app dopo un minuto con il foglio aperto, una pioggia entro 5 km sulla scheda. **E dopo un temporale vero**, d'estate: se a dieci minuti le celle saltano, passare a cinque (36 richieste, fino a 1,6 MB).
@@ -2070,7 +2070,7 @@ immagini. Nel GeoTIFF «sotto il rumore» è NaN e «non coperto» −9999000: l
   quindici minuti, età massima 30 solo per OPERA. `RadarArea` impara quanto è grande un quadrato e di quanto il suo nord è girato (13° a Lisbona, 28° a Reykjavik). San Marino e il Vaticano al radar italiano: OPERA lì non vede, e oggi non hanno nessun radar. La sonda mensile controlla i due indirizzi e la forma del file.
 - [x] **R-E4, la pagina.** **Fatto il 31 dic 2026** (la sezione in fondo). Dove copre lo dice l'immagine e non il paese (Grecia, Albania, Turchia, Cipro e Canarie: «non coperto»). Il quadrato solo non si disegna e un tetto ai valori, scelto dalle fonti. Le parole: «il radar vede pioggia», mai «non piove», perché il suo silenzio non è asciutto. I crediti nelle impostazioni, in fondo alla pagina e in fondo a Oggi sono già pronti (R-E3): restano guida, privacy e README, in italiano e
   in inglese. **Trovato dal vivo**: dentro una pioggia piena OPERA lascia buchi di un quadrato solo (Berlino, 31 dic), il contrario dell'eco isolata: si decide se disegnarli. Con cinque immagini il giro va più lento.
-- [x] **R-E5, l'hero e i widget.** **Fatto il 31 dic 2026, senza una seconda misura** (la sezione in fondo). «Aggiunge e non toglie» («Il radar fuori d'Italia: l'esito»), col quadrato solo scartato. **Prima** la misura su gennaio 2027, giorni mai guardati: il criterio è lo stesso, e il «cade davvero» dove la regola cambia deve avere l'intervallo sopra la metà. KNMI cambia a metà gennaio: conta solo per la variante coi voti, che non si
+- [x] **R-E5, l'hero e i widget.** **Fatto il 31 dic 2026**, e misurato la sera stessa (le due sezioni in fondo). «Aggiunge e non toglie» («Il radar fuori d'Italia: l'esito»), col quadrato solo scartato. **Prima** la misura su gennaio 2027, giorni mai guardati: il criterio è lo stesso, e il «cade davvero» dove la regola cambia deve avere l'intervallo sopra la metà. KNMI cambia a metà gennaio: conta solo per la variante coi voti, che non si
   fa. Se non passa, resta la mappa. **Gennaio non è indispensabile** (domanda del committente, 31 dic 2026): la regola il suo criterio l'ha passato a dicembre; a volere dati mai guardati è il filtro dei quadrati soli, scelto dopo aver visto Budapest. Vanno bene anche **altri 40 aeroporti negli stessi giorni**, che nessuno ha guardato: stessi giorni vuol dire stesso tempo, e lo si dirà nell'esito. Aspetta il via.
 - [ ] **R-E6, l'estate.** La stessa misura a luglio 2027.
 
@@ -2150,7 +2150,7 @@ asset solo il tempo di disegnare. Il giudizio sull'aspetto è del committente.
 - **Le notifiche** non lo leggono, come in Italia.
 - **Il rischio**: quando è solo il radar a vederla può sbagliare; a dicembre, senza il filtro, quasi una volta su due, su due momenti in cento. **La guida lo dice col motivo** e non con la parola «sbaglia» (committente, lo stesso giorno: chi legge potrebbe perdere fiducia): a volte la pioggia che vede è già passata, o non arriva a terra.
 
-**Da rifare a gennaio 2027** su giorni mai guardati: con il filtro, il «cade davvero» dove la regola cambia deve stare sopra la metà con tutto l'intervallo. Se no, si torna a R-E4: è un ramo di `RadarNow.apply`.
+**Rifatta la sera stessa** (la sezione qui sotto), invece che a gennaio. Il testo di prima: da rifare a gennaio 2027 su giorni mai guardati: con il filtro, il «cade davvero» dove la regola cambia deve stare sopra la metà con tutto l'intervallo. Se no, si torna a R-E4: è un ramo di `RadarNow.apply`.
 
 **Verificato**: i test nuovi (la pioggia aggiunta e mai tolta, l'ora in corso, la parola dei widget, la scheda e il widget che leggono la stessa cosa in quaranta punti dell'Islanda); la suite intera, 2 921 test, il lint, la versione minimizzata (20,0 MB). **Non provato su un telefono.**
 
@@ -2168,3 +2168,19 @@ asset solo il tempo di disegnare. Il giudizio sull'aspetto è del committente.
 - **Altrimenti non si sa**: resta com'è, per la scelta già fatta dal committente, e si rilegge a gennaio.
 - **Il filtro** è giusto se di quel che toglie cade davvero meno della metà. Se no, lo si dice e decide il committente: nell'app c'è anche perché la mappa quei quadrati non li disegna.
 - **Si leggono e non decidono**: i primi 40 aeroporti col filtro (Budapest compresa), già visti; e gli aeroporti che pesano di più.
+
+### L'esito (31 dic 2026)
+
+**Passa: la regola resta, e gennaio non serve.** 40 aeroporti nuovi, 552 immagini (24 mancano), 10 922 momenti, 1 781 con qualcosa che cade.
+
+| | giusti | viste | CSI | differenza (90%) |
+|---|---:|---:|---:|---:|
+| oggi, il modello di casa | 68,0% | 56,2% | 0,444 | |
+| **la regola dell'app** | 67,8% | 61,5% | **0,476** | **+0,032 (+0,025, +0,039)** |
+| senza togliere i quadrati soli | 67,5% | 62,4% | 0,480 | +0,035 (+0,029, +0,042) |
+
+- **Dove la regola cambia qualcosa** cade davvero il **66%** delle volte (61–71), su 144 momenti: sopra la metà con tutto l'intervallo. I giusti perdono 0,2 punti.
+- **Nessuna fetta perde**: isole britanniche +0,034, Europa di mezzo +0,057, penisola iberica +0,013 (l'unica con lo zero nell'intervallo), nord +0,015, est +0,028.
+- **Il filtro non passa la sua riga, per un soffio**: di quel che toglie cade davvero la metà esatta, 15 momenti su 30 (35–63), e si era chiesto meno della metà. Nei primi 40 aeroporti, già visti, era il 36% di 99. Decide il committente; **il parere è tenerlo**: nei luoghi nuovi non costa quasi niente, dove ci sono echi fissi serve molto, e la cima resta d'accordo con la mappa.
+- **I primi 40 col filtro** (si leggono e basta): +0,020 (+0,015, +0,026), e dove la regola cambia cade il 63% (55–72) contro il 49 senza. Budapest non è più fra gli aeroporti che pesano.
+- **Il limite**: le settimane sono quelle della prima misura. **L'estate resta da misurare** (R-E6).
