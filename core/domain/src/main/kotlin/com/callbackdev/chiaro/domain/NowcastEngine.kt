@@ -162,13 +162,13 @@ object NowcastEngine {
      * A measurable quarter takes its hour's state in two hours the amounts cannot tell: a
      * freezing one, the one phase they do not show, and a possible shower (6 dic 2026,
      * `docs/STATES.md` §5): an hour whose shower the app does not place cannot hold a quarter
-     * that places it, as an hour under 20% holds no wet quarter.
+     * that places it, as an hour under 20% holds no wet quarter. So is a rain most models do not have (31 dic 2026).
      */
     private fun stateOf(q: QuarterHour, hour: HourlyForecast?): Int {
         val hourState = hour?.condition?.wmoCode
         val hourCode = hourState?.let(WmoCode::of)
         if (hourState != null && q.precipMm >= WeatherStateEngine.MEASURABLE_MM &&
-            (hourCode?.phase == WmoCode.Phase.FREEZING || hourCode == WmoCode.SHOWERS_POSSIBLE)
+            (hourCode?.phase == WmoCode.Phase.FREEZING || hourCode in Unplaced)
         ) {
             return hourState
         }
@@ -184,6 +184,8 @@ object NowcastEngine {
             likely = false
         )
     }
+
+    private val Unplaced = setOf(WmoCode.SHOWERS_POSSIBLE, WmoCode.RAIN_POSSIBLE, WmoCode.SNOW_POSSIBLE)
 
     /** The row of the hour a quarter starts in: rows are the hour that starts at them. */
     private fun hourOf(hours: List<HourlyForecast>, at: Instant): HourlyForecast? =

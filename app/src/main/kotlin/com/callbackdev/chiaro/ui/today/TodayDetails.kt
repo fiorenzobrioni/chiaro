@@ -109,7 +109,7 @@ internal fun Details(content: TodayUiState.Content, units: UnitSettings, locale:
                     // The day's reading, as the open day's facts (5 dic 2026, [DayAmounts]).
                     // Under the rain of now that only the radar or the other models have (27 and 31 dic 2026), «no umbrella
                     // today» would be the page contradicting itself: the amount is the forecast's.
-                    meaning = if (current.rainMissed && WeatherText.rainBand(mm) < 2) {
+                    meaning = if (current.rainMissed && report.hourly.firstOrNull()?.saidByNow != false && WeatherText.rainBand(mm) < 2) {
                         R.string.rain_meaning_missed
                     } else {
                         WeatherText.rainMeaning(mm, DayAmounts.rain(today), icy = (today.fallHours?.ice ?: 0) > 0)

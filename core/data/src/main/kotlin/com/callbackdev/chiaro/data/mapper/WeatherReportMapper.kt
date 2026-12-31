@@ -14,6 +14,7 @@ import com.callbackdev.chiaro.domain.AlertEngine
 import com.callbackdev.chiaro.domain.CurrentEstimate
 import com.callbackdev.chiaro.domain.DayLabel
 import com.callbackdev.chiaro.domain.DayPart
+import com.callbackdev.chiaro.domain.HourVotes
 import com.callbackdev.chiaro.domain.ModelMean
 import com.callbackdev.chiaro.domain.NowcastCoverage
 import com.callbackdev.chiaro.domain.PlaceRegion
@@ -194,9 +195,46 @@ object WeatherReportMapper {
     ): WeatherReport {
         // The witnesses are read off the response as served: their copy test compares their
         // cloud with `best_match`'s own, before the mean below replaces it.
+        val blockAt = LocalDateTime.parse(forecast.current.time)
+        fun lastSlotWithin(hours: Long) = forecast.hourly.time.indexOfLast { !LocalDateTime.parse(it).isAfter(blockAt.plusHours(hours)) }
         val voters = Witnesses.of(witnesses, forecast.hourly, forecast.utcOffsetSeconds, witnessedBest)
-        val (sky, cloudsFromModels) = forecast.withMeanSky(voters)
+            .votingRainUntil(lastSlotWithin(HourVotes.REACH_HOURS), far = lastSlotWithin(HourVotes.FAR_REACH_HOURS))
+        val (sky, cloudsFromModels) = forecast.withVotedRain(voters).withMeanSky(voters)
         return report(city, sky, voters, airQuality, fetchedAt, cacheStatus, pollenHours, cloudsFromModels)
+    }
+
+    /**
+     * The response with the rain its own model misses and more than half of the models have, or past a day both of the two that are asked
+     * (31 dic 2026, [HourVotes]), BEFORE anything reads it: the strip, the day's label and its millimetres, the alerts and the widgets then read one rain. The amount is one model's
+     * ([HourVotes.amountOf]), and goes in the day's sums too. The witnesses' snow is not asked, so what falls is the temperature's to say,
+     * as wherever a model offers no phase. An hour whose own model has rain keeps its amount, whoever agrees.
+     */
+    private fun ForecastResponseDto.withVotedRain(voters: Witnesses): ForecastResponseDto {
+        val h = hourly
+        val missed = h.time.indices.map { i ->
+            val own = h.precipitationMm.getOrNull(i)?.takeUnless(HourVotes::hasRain) ?: return@map null
+            val rain = voters.rainAt(interval = i)
+            val amount = if (HourVotes.of(ownWet = false, rain)?.majority == true) HourVotes.amountOf(rain)
+            else HourVotes.farMissed(voters.farRainAt(interval = i), h.precipitationProbabilityPct.getOrNull(i))
+            amount?.minus(own)
+        }
+        if (missed.all { it == null }) return this
+        fun snowOf(i: Int): Double? = missed[i]?.let { mm ->
+            if ((h.temperatureC.getOrNull(i) ?: Double.MAX_VALUE) <= WeatherStateEngine.RAIN_SNOW_C) mm * WeatherStateEngine.SNOW_CM_PER_MM else 0.0
+        }
+        val byDay = missed.indices.filter { missed[it] != null }.groupBy { h.time[it].substringBefore('T') }
+        fun List<Double?>.plusOf(more: (Int) -> Double) = mapIndexed { d, sum -> sum?.plus(daily.time.getOrNull(d)?.let(byDay::get).orEmpty().sumOf(more)) }
+        return copy(
+            hourly = h.copy(
+                precipitationMm = h.precipitationMm.mapIndexed { i, own -> missed[i]?.let { (own ?: 0.0) + it } ?: own },
+                snowfallCm = h.snowfallCm.mapIndexed { i, own -> snowOf(i) ?: own }
+            ),
+            daily = daily.copy(
+                precipitationSumMm = daily.precipitationSumMm.plusOf { missed[it]!! },
+                snowfallSumCm = daily.snowfallSumCm.plusOf { snowOf(it)!! },
+                rainSumMm = daily.rainSumMm.plusOf { missed[it]!! - snowOf(it)!! / WeatherStateEngine.SNOW_CM_PER_MM }
+            )
+        )
     }
 
     /**
@@ -971,7 +1009,12 @@ object WeatherReportMapper {
             // Whether a rain is a shower (19 nov 2026): the hour's convective energy, the higher
             // of its two ends — the slot before the interval's and the interval's own, which for
             // a row are its start and its end. Empty, a cache entry from before: `showers` decides.
-            capeJkg = listOfNotNull(capeJkg.getOrNull(interval - 1), capeJkg.getOrNull(interval)).maxOrNull()
+            capeJkg = listOfNotNull(capeJkg.getOrNull(interval - 1), capeJkg.getOrNull(interval)).maxOrNull(),
+            // What the other models say of its rain (31 dic 2026): nothing outside Italy.
+            agreed = precipitationMm.getOrNull(interval)?.let(HourVotes::hasRain).let { own ->
+                HourVotes.of(own, voters.rainAt(interval))?.majority
+                    ?: HourVotes.farAgreed(own == true, voters.farRainAt(interval), precipitationProbabilityPct.getOrNull(interval))
+            }
         )
     }
 

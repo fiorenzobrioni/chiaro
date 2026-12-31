@@ -105,6 +105,7 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
+- [ ] **Ogni ora coi voti, in Italia** («Ogni ora coi voti, in Italia: fatto, per le prossime 24 ore» e «Domani e dopodomani, due su tre», 31 dic 2026): le tre prove sul telefono, e un'ora di domani che cambia entrando nelle 24 ore.
 - [ ] **I voti sulla pioggia e la temperatura dei giorni lontani, dal vivo** («I modelli di oggi: gli esiti», 31 dic 2026): le tre prove in fondo a quella sezione.
 - [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). La neve
   sulla mappa **non entra**: la misura ha detto no («Pioggia o neve sulla mappa: il risultato»). Il titolo è corretto («Il titolo del radar e il piede della pagina»). **Provato dal committente** sul telefono lo stesso giorno, con un cielo asciutto: tutto bene. **Resta da vedere dal vero**, alla prima occasione: il titolo «Pioggia o neve» con la pioggia sulle montagne, e la pioggia nei quattro blu.
@@ -1962,3 +1963,36 @@ riepilogo del mattino dice lo stato di adesso del modello, senza radar né voti.
 | due di tre (casa, ICON-2I, IFS) col 20% | 777 | 411 | 65% / 59% | 0,452 |
 
 Al sud e nelle isole «più di metà» non guadagna (0,287 → 0,295) e «due di tre» sì (0,322). KNMI è un voto su sei: il suo cambio si rilegge, non si aspetta. **Aperto**: i giorni dopo il primo, i millimetri di un'ora che casa dà asciutta, gli avvisi.
+
+## Ogni ora coi voti, in Italia: il piano (committente, 31 dic 2026)
+
+**La richiesta**: «Fai D», in una PR sua, sopra quella della cima. **La regola viene dalle fonti** (più modelli buoni insieme battono il migliore; IFS dà troppa pioggia debole, quindi non basta uno) e dalla decisione su C: **un'ora è di pioggia se la dà più di metà dei modelli che rispondono, almeno tre**. La stessa per l'adesso senza radar e per le ore.
+
+**Come entra**
+- **Casa asciutta, più di metà bagnati**: l'ora piove, a qualunque probabilità. I millimetri sono **di un modello**, il valore di mezzo fra quelli che piovono (il più basso dei due): mai una media. La fase è quella della temperatura, perché la neve ai testimoni non si chiede. Entrano nella somma del giorno.
+- **Casa bagnata, non più di metà**: «Pioggia possibile», «Neve possibile» o «Rovesci possibili», stati che ci sono già. I suoi millimetri restano nella somma. **Un pericolo non si toglie mai**: pioggia forte, neve forte, temporale, gelicidio.
+- Un rovescio debole sotto il 60% resta «possibile» anche a maggioranza: quella regola è dell'estate, e l'estate coi modelli di oggi non c'è.
+- Fuori d'Italia, e con meno di tre voti, non cambia niente. Nessuna chiamata in più.
+
+**La misura di controllo, prima dei numeri.** Il primo giorno è già misurato («L'ora in corso segue la cima, e senza radar ci vuole più di metà»): giusti 63% → 71%, viste 53% → 57%, ore false −25%. Mancano il secondo e il terzo: le corse di uno e due giorni prima (`previous-runs-api`), 24 aeroporti italiani, 1–29 dic 2026, ~120 chiamate sul runner.
+La probabilità dei giorni prima non è archiviata: per tutte e due le regole è quella dell'ultima corsa. **La regola vale fino all'ultimo giorno in cui non fa danni**: l'intervallo del CSI non tutto sotto zero, i giusti al più 5 punti meno, e nessuna delle tre zone (pianura, resto del nord e centro, sud e isole) tutta sotto −0,02.
+
+## Ogni ora coi voti, in Italia: fatto, per le prossime 24 ore (31 dic 2026)
+
+**L'esito sui giorni dopo** (`hour-votes.json.gz`, `--hour-votes`; tabella in STATES §11, «Every hour by the votes»): con le corse fresche CSI 0,409 → 0,461 e ore false 403 → 301; a un giorno 0,395 → 0,388; a due 0,385 → 0,383. Per la lettera del criterio la regola «non fa danni» fino al terzo giorno, ma **non guadagna niente**, e al sud e nelle isole a un
+giorno perde (−0,042, da −0,080 a −0,007). **Più stretto del criterio**: si ferma a 24 ore dal rapporto (`HourVotes.REACH_HOURS`), dove il guadagno c'è. Attenzione al nome: «primo giorno», nell'archivio, sono le prime ore di ogni corsa; fra le 6 e le 24 ore il guadagno sta fra i due.
+
+**Deviazioni dal piano**: le ore che solo casa vede hanno due stati nuovi, 1062 e 1072, con la parola e il disegno di «Pioggia possibile» e «Neve possibile», perché devono contare nel giorno (giorni di pioggia presi dal 53% al 61%, giusti 91%); 1061 e 1071 non contano.
+La frase «Possibile pioggia in questo momento» resta anche quando i voti hanno la pioggia nell'ora: nessuno l'ha vista.
+
+**Da decidere (committente): domani e dopodomani.** Un'altra regola, due di tre fra casa, ICON-2I e IFS col 20%, lì guadagna: 0,395 → 0,425 (+0,009, +0,047) a un giorno, 0,385 → 0,406 (+0,011, +0,031) a due, senza perdere al sud. Sulle ore fresche vale come questa (0,452), con più ore false (411 contro 301).
+
+**Costo**: nessuna chiamata. **Da provare sul telefono**: un'ora «Pioggia possibile» nella striscia; un giorno di pioggia fatto di ore possibili; le notifiche della pioggia, che ora leggono i voti.
+
+## Domani e dopodomani, due su tre (committente, 31 dic 2026)
+
+**«Procedi»**, dopo la domanda «pensaci ancora e dimmi se sei sicuro». Dalle 24 alle 72 ore un'ora è di pioggia se la danno due fra casa, ICON-2I e IFS, col 20% (`HourVotes.farAgreed`, `farMissed`; STATES §3, regola 3c, e §11).
+- **I controlli fatti per dubitarne**: senza la probabilità, che nell'archivio è più fresca del vero, il guadagno è lo stesso (+0,030 e +0,028); in nessuna zona perde; delle ore che aggiunge piove il 56% a un giorno, di quelle che fa «possibili» il 33%. Contro: dal 1° al 10 dicembre, a un giorno, 0,248 → 0,217 su 107 ore.
+- **I testimoni non cambiano**: stessi modelli, stessa richiesta, nessuna chiamata. Nebbia, nuvole e temperatura come prima. Sulla pioggia oltre le 24 ore non votano Met Office, KNMI e DMI.
+- **Il passaggio fra le due regole**: non concordano su 3,2 ore ogni 100, circa 4 su 10 di quelle in cui almeno una vede pioggia. Fra il giorno prima e la corsa fresca un'ora cambia 3,7 volte su 100; con casa sola erano 3,0. Una regola sola costerebbe 110 ore false in più nelle prime 24.
+- **Se ICON-2I manca**, casa decide da sola.

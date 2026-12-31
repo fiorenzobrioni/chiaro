@@ -4810,6 +4810,46 @@ def current_report(radar_path, models_path, since=None):
             print(f"| {kind}, {group or 'tutti'} | {sum(map(len, kept))} | {mean(kept):+.3f} ({drawn[20]:+.3f}, {drawn[379]:+.3f}) |")
 
 
+def hour_votes_report(models_path, votes_path):
+    """Every hour by more than half of the models, in Italy, one, two and three days ahead (PLANNING, «Ogni ora coi voti, in Italia: il
+    piano»). The chance is the last run's at every distance, for both rules."""
+    with gzip.open(models_path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    with gzip.open(votes_path, "rt", encoding="utf-8") as f:
+        ahead = json.load(f)
+    first, start = dt.datetime.fromisoformat(data["start"]), dt.datetime.fromisoformat(ahead["start"])
+    names = ("oggi", "più di metà dei modelli", "due su tre: casa, ICON-2I, IFS")
+    for day, suffix in ((1, ""), (2, "_previous_day1"), (3, "_previous_day2")):
+        rows, voters = [], collections.Counter()
+        for icao, runs in ahead["stations"].items():
+            st = data["stations"][icao]
+            column = {m: runs.get(f"precipitation{suffix}_{m}") or [] for m in ("best_match", IFS, UKMO, KNMI, DMI, ICON_2I)}
+            seen = collections.defaultdict(list)
+            for valid, wx, _, _ in st["metar"]:
+                at = parse_time(valid)
+                if at >= start:
+                    seen[at.replace(minute=0)].append(fell(wx))
+            zone = "pianura padana" if icao in PO_VALLEY else "resto del nord e centro" if st["lat"] >= 43.6 else "sud e isole"
+            for hour, falls in seen.items():
+                i = int((hour - start).total_seconds() // 3600) + 1
+                chance = st["best"]["precipitation_probability"][min(int((hour - first).total_seconds() // 3600) + 1, len(st["best"]["precipitation_probability"]) - 1)]
+                own = column["best_match"][i] if i < len(column["best_match"]) else None
+                if own is None or chance is None:
+                    continue
+                wet = own >= 0.1 - 1e-9
+                votes = [wet] + [v[i] >= 0.1 - 1e-9 for m, v in column.items() if m != "best_match" and i < len(v) and v[i] is not None]
+                voters[len(votes)] += 1
+                alone = wet and chance >= 20
+                pair = [column[m][i] for m in (ICON_2I, IFS) if i < len(column[m]) and column[m][i] is not None]
+                others = sum(v >= 0.1 - 1e-9 for v in pair)
+                two = alone if len(pair) < 2 else alone and (others >= 1 or chance >= 60) or not wet and chance >= 20 and others == 2
+                rows.append((hour.date(), any(falls), dict(zip(names, (alone, 2 * sum(votes) > len(votes) if len(votes) >= 3 else alone, two))), zone))
+        vote_table(f"Giorno {day}, Italia (modelli che rispondono: {dict(voters)})", [r[:3] for r in rows], names)
+        print("ore false:", {n: sum(r[2][n] and not r[1] for r in rows) for n in names})
+        for zone in ("pianura padana", "resto del nord e centro", "sud e isole"):
+            vote_table(f"Giorno {day}, {zone}", [r[:3] for r in rows if r[3] == zone], names)
+
+
 HEAT_NORTH = {"Bologna", "Bolzano", "Brescia", "Genova", "Milano", "Torino", "Trieste", "Venezia", "Verona"}
 HEAT_CENTRE = {"Ancona", "Civitavecchia", "Firenze", "Frosinone", "Latina", "Perugia", "Rieti", "Roma", "Viterbo"}
 
@@ -5096,6 +5136,9 @@ def main(paths):
         return
     if paths and paths[0] == "--radar-drizzle":
         radar_drizzle_report(paths[1])
+        return
+    if paths and paths[0] == "--hour-votes":
+        hour_votes_report(paths[1], paths[2])
         return
     if paths and paths[0] == "--current":
         current_report(paths[1], paths[2], paths[3] if len(paths) > 3 else None)

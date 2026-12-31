@@ -16,6 +16,10 @@ on:
         description: "Only the witnesses' rain of the same months (tools/measure_radar_witnesses.py, ~470 calls)"
         type: boolean
         default: false
+      votes:
+        description: "The votes on an hour's rain one and two days before (tools/measure_hour_votes.py, ~120 calls)"
+        type: boolean
+        default: false
       current:
         description: "The radar and the models since 13 May 2026 (tools/measure_current_models.py, ~2 000 calls, ~1 850 images)"
         type: boolean
@@ -40,6 +44,10 @@ jobs:
         if: inputs.witnesses
         run: python3 tools/measure_radar_witnesses.py
 
+      - name: Read the votes of the days before
+        if: inputs.votes
+        run: python3 tools/measure_hour_votes.py
+
       - name: Read the models of today
         if: inputs.current
         run: |
@@ -49,7 +57,7 @@ jobs:
           wait
 
       - name: Read the radar, the forecasts and the reports
-        if: ${{ !inputs.witnesses && !inputs.current }}
+        if: ${{ !inputs.witnesses && !inputs.current && !inputs.votes }}
         run: |
           python3 -m venv /tmp/radar && /tmp/radar/bin/pip install --quiet numcodecs numpy
           /tmp/radar/bin/python tools/measure_radar_soon.py

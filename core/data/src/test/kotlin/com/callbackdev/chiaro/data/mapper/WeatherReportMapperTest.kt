@@ -2316,6 +2316,96 @@ class WeatherReportMapperTest {
         assertEquals(own.daily.map { it.highC }, map(forecast = f, witnesses = null).daily.map { it.highC })
     }
 
+    /** [forecast]'s hours from four other models, each with [mm] of its own in the slots 16 and 40, today and tomorrow. */
+    private fun rainWitnesses(forecast: ForecastResponseDto, vararg mm: Double): WitnessResponseDto {
+        val n = forecast.hourly.time.size
+        val names = listOf("ecmwf_ifs", "ukmo_global_deterministic_10km", "knmi_harmonie_arome_europe", "dmi_harmonie_arome_europe")
+        val columns = mm.toList().zip(names).flatMapIndexed { k, (rain, model) ->
+            listOf(
+                "\"temperature_2m_$model\":[${List(n) { 5.0 + k }.joinToString(",")}]", "\"cloud_cover_$model\":[${List(n) { 40 }.joinToString(",")}]",
+                "\"precipitation_$model\":[${List(n) { if (it == 16 || it == 40) rain else 0.0 }.joinToString(",")}]"
+            )
+        }
+        return Json.decodeFromString(
+            WitnessResponseDto.serializer(),
+            """{"hourly":{"time":[${forecast.hourly.time.joinToString(",") { "\"$it\"" }}],${columns.joinToString(",")}}}"""
+        )
+    }
+
+    /** 31 dic 2026: the slot 16 is the hour from 15, dry in the place's own model at 10%. */
+    @Test
+    fun `a rain most models have goes in the hour and in its day, with one model's amount`() {
+        val f = forecast().let { base ->
+            base.copy(
+                hourly = base.hourly.copy(
+                    precipitationMm = List(48) { 0.0 }, precipitationProbabilityPct = List(48) { 10 }, weatherCode = List(48) { 3 },
+                    snowfallCm = List(48) { 0.0 }, cloudCoverPct = List(48) { 100 }
+                ),
+                daily = base.daily.copy(precipitationSumMm = List(8) { 0.0 }, rainSumMm = List(8) { 0.0 }, showersSumMm = List(8) { 0.0 }, snowfallSumCm = List(8) { 0.0 })
+            )
+        }
+        fun at15(w: WitnessResponseDto?, from: ForecastResponseDto = f) = map(forecast = from, witnesses = w).hourly.first { it.time.hour == 15 }
+        val report = map(forecast = f, witnesses = rainWitnesses(f, 0.3, 1.2, 4.0, 0.0))
+        val hour = report.hourly.first { it.time.hour == 15 }
+        assertEquals(61, hour.condition.wmoCode)
+        assertEquals(1.2, hour.precipMm!!, 1e-9)
+        assertEquals(1.2, report.daily[0].precipMm!!, 1e-9)
+        assertEquals(1.2, report.daily[0].rainMm!!, 1e-9)
+        // Tomorrow's same hour is past the reach of the six (the report is of 14:23), and ICON-2I did not answer: its own model's, dry.
+        assertEquals(3, report.hourly.last { it.time.hour == 15 }.condition.wmoCode)
+        assertEquals(0.0, report.daily[1].precipMm!!, 0.0)
+        // Two of five are not more than half, and nobody else changes nothing.
+        assertEquals(3, at15(rainWitnesses(f, 0.3, 1.2, 0.0, 0.0)).condition.wmoCode)
+        assertEquals(0.0, at15(null).precipMm!!, 0.0)
+        // In the cold it is a snow, its water the same.
+        val cold = f.copy(hourly = f.hourly.copy(temperatureC = List(48) { -2.0 }))
+        val snow = at15(rainWitnesses(cold, 0.3, 1.2, 4.0, 0.0), cold)
+        assertTrue(WmoCode.isSnow(snow.condition.wmoCode))
+        assertEquals(1.2 * 0.7, snow.snowCm!!, 1e-9)
+        // The other way round: the own model alone has it, and keeps its amount.
+        val own = f.copy(hourly = f.hourly.copy(precipitationMm = List(48) { if (it == 16) 0.8 else 0.0 }, precipitationProbabilityPct = List(48) { 50 }))
+        val alone = at15(rainWitnesses(own, 0.0, 0.0, 0.3, 0.0), own)
+        assertEquals(WmoCode.RAIN_POSSIBLE.code, alone.condition.wmoCode)
+        assertEquals(0.8, alone.precipMm!!, 0.0)
+    }
+
+    /** 31 dic 2026: slot 40 is tomorrow from 15:00, more than a day after the report of 14:23. */
+    @Test
+    fun `past a day an hour is two of three between its own model, ICON-2I and IFS`() {
+        fun report(own: Double, chance: Int, italian: Double?, ifs: Double, ukmo: Double = 0.0): com.callbackdev.chiaro.domain.model.HourlyForecast {
+            val f = forecast().let { base ->
+                base.copy(
+                    hourly = base.hourly.copy(
+                        precipitationMm = List(48) { if (it == 40) own else 0.0 }, precipitationProbabilityPct = List(48) { chance },
+                        weatherCode = List(48) { 3 }, snowfallCm = List(48) { 0.0 }, cloudCoverPct = List(48) { 100 }
+                    )
+                )
+            }
+            val columns = listOf("italia_meteo_arpae_icon_2i" to italian, "ecmwf_ifs" to ifs, "ukmo_global_deterministic_10km" to ukmo).flatMapIndexed { k, (model, mm) ->
+                listOf(
+                    "\"temperature_2m_$model\":[${List(48) { 5.0 + k }.joinToString(",")}]", "\"cloud_cover_$model\":[${List(48) { 40 }.joinToString(",")}]",
+                    "\"precipitation_$model\":[${List(48) { if (it == 40) mm else 0.0 }.joinToString(",") { it?.toString() ?: "null" }}]"
+                )
+            }
+            val w = Json.decodeFromString(
+                WitnessResponseDto.serializer(),
+                """{"hourly":{"time":[${f.hourly.time.joinToString(",") { "\"$it\"" }}],${columns.joinToString(",")}}}"""
+            )
+            return map(forecast = f, witnesses = w).hourly.last { it.time.hour == 15 }
+        }
+        val missed = report(own = 0.0, chance = 45, italian = 1.2, ifs = 0.4)
+        assertEquals(51, missed.condition.wmoCode)
+        assertEquals("the smaller of the two", 0.4, missed.precipMm!!, 1e-9)
+        assertEquals(61, report(own = 0.8, chance = 50, italian = 0.5, ifs = 0.0).condition.wmoCode)
+        assertEquals("the Met Office does not vote here", 3, report(own = 0.0, chance = 45, italian = 1.2, ifs = 0.0, ukmo = 2.0).condition.wmoCode)
+        assertEquals(3, report(own = 0.0, chance = 10, italian = 1.2, ifs = 0.4).condition.wmoCode)
+        val alone = report(own = 0.8, chance = 40, italian = 0.0, ifs = 0.0)
+        assertEquals(WmoCode.RAIN_POSSIBLE.code, alone.condition.wmoCode)
+        assertEquals(0.8, alone.precipMm!!, 0.0)
+        assertEquals(61, report(own = 0.8, chance = 70, italian = 0.0, ifs = 0.0).condition.wmoCode)
+        assertEquals("ICON-2I has no answer: the own model alone", 61, report(own = 0.8, chance = 40, italian = null, ifs = 0.0).condition.wmoCode)
+    }
+
     @Test
     fun `a witness that is best_match itself does not count twice`() {
         // ECMWF over Sydney: the same temperature and the same cloud as best_match.

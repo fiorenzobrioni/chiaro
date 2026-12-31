@@ -60,6 +60,9 @@ class ConditionIconsTest {
         // Il cielo velato (17 nov 2026): il sole intero con due tratti sopra.
         1003 to R.drawable.ch_veiled_day,
         1071 to R.drawable.ch_snow_possible,
+        // La pioggia e la neve che la maggioranza dei modelli non ha (31 dic 2026): la stessa possibilità.
+        1062 to R.drawable.ch_rain_possible,
+        1072 to R.drawable.ch_snow_possible,
         // Il rovescio possibile (6 dic 2026): il cielo dei rovesci con una goccia in meno e le
         // due rimaste più chiare.
         1080 to R.drawable.ch_showers_possible_day,

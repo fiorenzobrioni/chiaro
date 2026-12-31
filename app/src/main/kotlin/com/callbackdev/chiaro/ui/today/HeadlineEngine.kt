@@ -717,8 +717,9 @@ object HeadlineEngine {
 
         // Before the quarters and the hours, which are dry under it: their «smette» would be of a rain they never had.
         // The hour under way says what the now says (31 dic 2026): its own forecast was dry, so this is still a rain it missed.
+        // And a rain only the votes have in the now is nobody's fact, whether or not its hour has it too.
         val missed = report.current.rainMissed && nextRain?.wetNow != true &&
-            (hours.first().saidByNow || !WmoCode.isPrecipitation(hours.first().condition.wmoCode))
+            (report.current.radar == null || hours.first().saidByNow || !WmoCode.isPrecipitation(hours.first().condition.wmoCode))
         if (missed) {
             val falling = Headline.Falling.of(report.current.condition.wmoCode)
             return if (report.current.radar != null) Headline.RadarRain(falling) else Headline.VotedRain(falling)
