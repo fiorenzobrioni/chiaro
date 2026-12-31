@@ -1924,3 +1924,23 @@ continenti, non sulla pianura; e «ICON-2I è il migliore per l'Italia» si legg
 - Quante volte non concordano, nei due versi, col branch e con main; e quante volte, con la cima che dice pioggia, la riga di oggi non è di pioggia o i suoi millimetri sono zero.
 - **Difetto dell'ora** se, dove la cima dice pioggia e l'ora no, nell'ora cade davvero qualcosa almeno la metà delle volte (intervallo del 90% sopra 50); **differenza legittima** se sta tutto sotto; altrimenti non si sa.
 - Due strade si leggono, con il criterio di A («La pioggia dei testimoni»): l'ora in corso che segue la cima quando dice pioggia; ogni ora coi voti di almeno metà dei modelli. Sì se la differenza di CSI sull'ora sta sopra zero e i giusti perdono al più 5 punti.
+
+## La cima e l'ora in corso: l'esito (31 dic 2026)
+
+1–29 dic 2026, 24 aeroporti italiani: 4 993 momenti col radar (315 di pioggia), 32 383 senza. Il codice non è cambiato: decide il committente.
+
+**Nel codice.** La cella «Ora» della striscia prende lo stato **dalla cima** (`TodayHours.nowCell`), quindi lì non si contraddicono. La riga dell'ora in corso, che è della previsione, si vede ancora nel nastro sotto la cima, nella riga di oggi della settimana (icona e frase) e nella prima ora quando la si apre. I millimetri sono la previsione. Il
+riepilogo del mattino dice lo stato di adesso del modello, senza radar né voti.
+
+| | col radar, main | col radar, branch | senza radar, main | senza radar, branch |
+|---|---:|---:|---:|---:|
+| la cima dice pioggia, l'ora no (dei momenti) | 1,8% | 2,2% | 0,0% | **3,3%** |
+| … e nell'ora cade davvero | 69% (61–78) | **72% (65–80)** | – | **47% (40–53)** |
+| … e cade in quel momento | 63% (53–72) | 63% (55–74) | – | **36% (30–41)** |
+| la cima è asciutta, l'ora no | 3,2% | 2,8% | 0,8% | 0,7% |
+
+- **Col radar: difetto dell'ora**, secondo il criterio, e c'era già su main. **Senza radar: non si sa**, e il punto debole è la cima.
+- **La cima senza radar.** Col modello di casa asciutto, tre testimoni su cinque danno pioggia e adesso cade il 37% delle volte, quattro il 45%, cinque il 62%. **Al sud e nelle isole, dove KNMI e DMI mancano, ne bastano due su tre: 18%.** «Probabile» lì è falso.
+- **L'ora in corso che segue la cima, nei due versi**: CSI dell'ora +0,151 (+0,110, +0,192) col radar, giusti da 66% a 85%; +0,076 (+0,049, +0,099) senza, giusti da 65% a 62%. Sul solo bollettino successivo, che la cima non ha usato, +0,147 e +0,044. **Passa.** Seguirla solo quando dice pioggia non passa senza radar (−5,9 punti).
+- **Ogni ora coi voti, in Italia**, il «non si sa» di «La pioggia dei testimoni: il risultato, prima parte»: ora CSI 0,409 → 0,478, +0,069 (+0,043, +0,092), giusti da 63% a 59%. **Passa, in Italia, sul primo giorno di previsione e in dicembre.** Dei 38 giorni su 696 che diventerebbero di pioggia, 32 hanno visto pioggia in due ore o più, ma 34 hanno
+  meno di 1 mm previsto. Fuori d'Italia resta non si sa. KNMI passa al ciclo 46 a metà gennaio 2027: dopo si rilegge.
