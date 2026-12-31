@@ -1733,3 +1733,25 @@ Con meno di 100 casi in tutto non si decide.
 - **Una sola eccezione**: dove la pioviggine è tutto quel che c'è, «Nessuna pioggia vista entro 75 km» negherebbe la mappa. Lì «Solo pioggia molto debole entro 75 km», o «qui» dove si è letto il luogo soltanto.
 - **La scheda su Oggi** si apre per la sola pioggia, come prima.
 - **Resta** «sul luogo molto debole» sulla traccia dell'ultima ora, per chi non vede il colore.
+
+## La pioggia dei testimoni: il piano della misura (committente, 31 dic 2026)
+
+**La segnalazione**, da Cavenago di Brianza alle 9:42: pioviggina e l'app dice «Nebbia». Il radar vede circa 0,4 mm/h, sotto lo 0,5 di Oggi; ICON-D2 dà 0,0 mm per l'ora 9-10 e i quattro testimoni
+danno tutti pioggia (IFS 0,2, UKMO 0,4, KNMI 0,1, DMI 0,1); la nebbia è di due voti, IFS a 880 m e il modello di casa (99%, 4,5 km/h). Linate 1 200 m, Orio 1 500 m: foschia e pioviggine. Riprodotto col codice dell'app.
+La pioggia dei testimoni l'app **non la chiede**: misurata per la fase, per la probabilità del giorno e per i giorni asciutti, mai per l'ora né per adesso.
+
+**Il committente** vuole dare più fiducia ai testimoni, pioggia compresa, e chiede se servano regole per stagione o se non basti una regola generale che si appoggi ai modelli. Va bene anche con testimoni diversi per zona.
+Approva i **tre esiti**: sì, no, non si sa. Precisa la regola delle misure del 27 dic 2026 («Come è fatto»): un numero che manca il criterio di meno della sua incertezza non è un no.
+
+**L'incertezza**: 400 ricampionamenti dei giorni, tutti gli aeroporti di un giorno insieme (le piogge vicine non sono casi indipendenti); l'intervallo è quello del 90%.
+
+**A. L'ora che piove** (`metar-*`, 26 aeroporti, inverno, estate e ottobre 2026; nessuna chiamata). Un modello vota pioggia con 0,1 mm o più nell'ora. Un testimone copia di `best_match` non vota.
+- Le regole: oggi (`best_match` da 0,1 mm con il 20%); almeno due modelli; almeno metà; più di metà. **Si sceglie sull'inverno**, per CSI, e si controlla su estate e ottobre.
+- **Sì** se nei mesi di controllo l'intervallo della differenza di CSI sta sopra zero, i «giusti» non scendono di più di 5 punti, e nessuna fetta (pianura, resto d'Italia, resto d'Europa) ha l'intervallo tutto sotto −0,02. **No** se sta sotto
+  zero. Altrimenti **non si sa**.
+- **La stagione**: se in estate la regola scelta d'inverno sta entro 0,02 dalla migliore di quella stagione, una regola per stagione non serve.
+- Si leggono, per scegliere i testimoni, i giusti, le viste e il CSI di ognuno dei dieci modelli, per zona.
+
+**B. Adesso, col radar** (Italia). Pioggia da 0,5 mm/h entro 5 km, asciutto sotto 0,1, come oggi. **Fra 0,1 e 0,5 decidono i modelli**: piove se almeno metà dei cinque ha 0,1 mm in quell'ora. Una regola sola, scelta prima.
+- **I dati**: il radar e i METAR di `radar-soon` e `radar-2025`, già in archivio; la pioggia oraria dei quattro testimoni negli stessi mesi va chiesta, circa 20 chiamate a stazione, 470 in tutto.
+- **Sì, no, non si sa** come sopra, contro la regola di oggi, sulle quattro fette (pianura e resto d'Italia, ottobre-marzo e aprile-settembre). Accanto si legge «piove da 0,1 in su».
