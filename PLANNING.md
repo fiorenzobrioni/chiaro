@@ -26,7 +26,12 @@ trova più.
   prima delle due: il registro diventa il file d'archivio successivo (la stessa testata dei
   precedenti), qui resta un registro vuoto con la sua data d'inizio, «Aperto» si rilegge, e si
   rilancia lo script dell'indice.
-- **Le misure** (committente, 7 dic 2026; archivio 20, «La frase sulla riga di oggi e la riga della sera
+- **Il metodo: prima le fonti, poi una misura sola** (committente, 31 dic 2026, «Il metodo: prima le fonti»). Vale per ogni regola nuova sul tempo:
+  1. **nasce da un principio noto**: una definizione, la letteratura, quel che dichiara chi fa il modello, con il rimando. Semplice, e una sola per tutti i luoghi e le stagioni finché si può;
+  2. **una misura di controllo**, che non cerca la soglia migliore ma chiede «fa danni?». Se non ne fa, entra;
+  3. **le differenze piccole si ignorano**, in meglio e in peggio: non si sceglie né si scarta una regola per esse;
+  4. **si riapre** solo per un errore che il committente vede ripetersi o per un modello che cambia versione.
+- **Le misure**, quando il punto 2 ne chiede una (committente, 7 dic 2026; archivio 20, «La frase sulla riga di oggi e la riga della sera
   dell'hero»):
   - **quando si fanno**: solo quando un cambio afferma qualcosa di nuovo sul tempo (uno stato, una
     soglia, una combinazione di modelli, una parola con il suo quando), mai per un cambio di
@@ -1853,3 +1858,10 @@ modello disse *allora*, con la versione di allora. I cambi grossi: **IFS 50r1 il
 ### La temperatura entra se passa, e il decimo della pianura si accetta (committente, 31 dic 2026)
 
 «Se la temperatura passa la prova, porta anche quella nell'app. Il punto debole di 0,1° penso che possiamo ritenerlo trascurabile a favore di una regola unica.» Il decimo in più della minima in pianura d'estate (1,48 → 1,58 °C) non ferma la regola. Resta l'esito dell'autunno 2026, col criterio E.
+
+## Il metodo: prima le fonti (committente, 31 dic 2026)
+
+**La domanda**: si può lavorare sulle regole senza misure, solo con quel che dichiarano i modelli e la letteratura? **In parte.** Le definizioni, i principi e i difetti noti (IFS e la pioggia debole) vengono dalle fonti. Le combinazioni nostre no, nessuno le ha pubblicate; i centri dichiarano medie su
+continenti, non sulla pianura; e «ICON-2I è il migliore per l'Italia» si legge ma non ha un confronto pubblicato con ICON-D2. Anche la letteratura è fatta di misure su versioni passate.
+
+**La decisione**: «Adotta il metodo». Il testo è in «Come è fatto»: la fonte dà la regola, una misura sola guarda se fa danni, il decimo non decide. Le regole di prima restano come sono: non si rileggono per questo. Le due misure in corso si chiudono coi criteri già scritti.

@@ -128,6 +128,11 @@ The full system is `DESIGN.md`; these are the rules that get broken by accident.
   A combination's criterion is written **before its numbers, per quantity, with the worsening it
   tolerates in a slice** (27 Dec 2026): one slice a little worse does not by itself keep out what
   is better everywhere else, and what fails is not cut to the slices that pass on the same data.
+  **Since 31 Dec 2026 a new rule starts from the sources** (the committente; `PLANNING.md`, «Come è fatto»): a definition, the
+  literature or what a model's own makers say of it gives the rule, simple and one for every place and season as far as it can be;
+  **one** measurement then asks whether it does harm, not which threshold is best, on data of the models in use today (an archive keeps
+  what each version said then). Small differences decide nothing, and a rule is reopened only for an error seen again or a model that
+  changes version.
   An estimate on screen says it is one. A **state** may read several models — that is what the witnesses
   are for: fog is two models' votes, filtered by the mean of their humidities without the
   highest and the lowest (17 Nov 2026) — and what it reads from them reaches a screen as a
