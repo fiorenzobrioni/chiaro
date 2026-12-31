@@ -2058,14 +2058,14 @@ immagini. Nel GeoTIFF «sotto il rumore» è NaN e «non coperto» −9999000: l
 **Le scelte proposte**
 1. **In Italia non cambia niente**: Protezione Civile, 1 km, cinque minuti, il suo sfondo e la sua riserva. OPERA non è nemmeno una seconda riserva in Italia: a Roma, Napoli, Firenze, Palermo e Cagliari non vede.
 2. **Prima la mappa, poi l'hero.** La mappa non dipende dal filtro degli echi; l'hero e i widget sì.
-3. **Lo sfondo a 250 m, come in Italia** (deciso dal committente, 31 dic 2026: «voglio la qualità e la coerenza nell'app»; la proposta era 500). Costa circa 12 MB, stima, su un APK di 8,5: il peso vero lo dice R-E1. Se sta dentro l'app o si scarica lo decide il committente davanti a quel numero.
+3. **Lo sfondo a 250 m, come in Italia** (deciso dal committente, 31 dic 2026: «voglio la qualità e la coerenza nell'app»; la proposta era 500). Costa **7-8 MB** su un APK di 8,5 (misurato su un campione in R-E1; la prima stima diceva 12). Se sta dentro l'app o si scarica lo decide il committente davanti a quel numero.
 4. **L'ultima ora a 25 e a 75 km**, come in Italia (deciso dal committente lo stesso giorno; la proposta era solo a 75). Cinque immagini vere col taglio netto: a 25 km la pioggia salta, e non si inventa niente in mezzo. Si propone che la pagina, premuto «L'ultima ora», parta alla distanza in cui si è, come oggi.
 
 **Gli step, uno per chat**
-- [ ] **R-E1, lo sfondo di prova.** `gen_radar_map.py` nel piano di OPERA (Lambert equivalente, 55 N 10 E) su due zone sole, Parigi e le Alpi austriache, a 250 m, disegnate dall'app nei due temi accanto a una italiana. Esce il peso vero al km², e quindi quello dell'Europa. **Qui il committente guarda e decide** se stanno dentro l'app o si scaricano; se
+- [x] **R-E1, lo sfondo di prova.** **Fatto il 31 dic 2026** (la sezione qui sotto). `gen_radar_map.py` nel piano di OPERA (Lambert equivalente, 55 N 10 E) su due zone sole, Parigi e le Alpi austriache, a 250 m, disegnate dall'app nei due temi accanto a una italiana. Esce il peso vero al km², e quindi quello dell'Europa. **Qui il committente guarda e decide** se stanno dentro l'app o si scaricano; se
   non convince ci si ferma senza aver toccato l'app.
 - [ ] **R-E2, lo sfondo di tutta l'Europa coperta** (mancava dalla prima stesura del piano: l'ha trovato il committente). Tutto quel che OPERA vede, più il bordo che un luogo di confine mostra, con lo stesso stile. Tre cose che l'Italia non aveva: **va spezzato in riquadri**, perché intero sarebbe 15 200 × 17 600 pixel e un WebP arriva a 16 383, e perché le linee e i
-  nomi non si leggano tutti a ogni apertura; **i nomi** in italiano e in inglese di città, mari e laghi, senza un elenco dei comuni che tolga i quartieri; **i fiumi**, con i punti di controllo per i grandi e le zone carsiche dove non si disegnano. Il terreno si scarica a blocchi. Si guarda paese per paese, come per l'Italia.
+  nomi non si leggano tutti a ogni apertura; **i nomi** in italiano e in inglese di città, mari e laghi, senza un elenco dei comuni che tolga i quartieri; **i confini**, da una fonte più fine di Natural Earth, che a 25 km si vede spigolosa; **i fiumi**, con i punti di controllo per i grandi e le zone carsiche dove non si disegnano. Il terreno si scarica a blocchi. Si guarda paese per paese, come per l'Italia.
 - [ ] **R-E3, il lettore.** Un `OperaImage` accanto a `RadarImage`: GeoTIFF a riquadri di 512, deflate, due bande, letto per pezzi (testata 4,7 KB, poi uno o più riquadri). NaN è asciutto, −9999000 non coperto. Il nome del file si calcola dall'ora; 404 è «non ancora», e si prova il quarto prima. La riserva di ECMWF dopo la fonte. Una domanda ogni
   quindici minuti, età massima 30 solo per OPERA. `RadarArea` impara quanto è grande un quadrato e di quanto il suo nord è girato (13° a Lisbona, 28° a Reykjavik). La sonda mensile controlla i due indirizzi e la forma del file.
 - [ ] **R-E4, la pagina.** Dove copre lo dice l'immagine e non il paese (Grecia, Albania, Turchia, Cipro e Canarie: «non coperto»). Il quadrato solo non si disegna e un tetto ai valori, scelto dalle fonti. Le parole: «il radar vede pioggia», mai «non piove», perché il suo silenzio non è asciutto. Crediti, licenza, guida, privacy, README, in italiano e
@@ -2075,3 +2075,15 @@ immagini. Nel GeoTIFF «sotto il rumore» è NaN e «non coperto» −9999000: l
 - [ ] **R-E6, l'estate.** La stessa misura a luglio 2027.
 
 **Che cosa può andare storto**: OPERA che cade (l'11 novembre, il 21 dicembre), e allora la riga dice «non risponde», come oggi in Italia; i dati per chi ha un widget, fino a 230 KB a sguardo contro 15: in R-E5 si legge solo il pezzo di riquadro che serve, e si misura.
+
+## Il radar fuori d'Italia: lo sfondo di prova, R-E1 (31 dic 2026)
+
+**Fatto** `tools/gen_radar_map_eu.py`: usa il terreno, l'acqua, i fiumi e il rilievo di `gen_radar_map.py`, che non è cambiato, sul piano di OPERA. Parigi, Innsbruck e Salisburgo a 250 m, disegnate dall'app (`RadarMap`) nei due temi, a 25 e 75 km, accanto a Milano e Bolzano, e Parigi con una pioggia OPERA vera. **L'app non è cambiata**: i file di prova sono stati negli
+asset solo il tempo di disegnare. Il giudizio sull'aspetto è del committente.
+
+- **Lo stile è lo stesso**: rilievo, laghi, fiumi, nomi e colori non si distinguono da quelli italiani.
+- **Il peso**: Parigi 14 KB, Salisburgo 51, Innsbruck 68 per 150 × 150 km. L'Europa è molta pianura e mare: 48 riquadri a caso nell'area che OPERA vede danno **6,5 MB** di immagini (90%: 5,1–8,1); acque, fiumi, confini e nomi, in proporzione, circa 1 MB. **In tutto 7-8 MB, un APK intorno ai 16.**
+- **I nomi**: Parigi, Monaco di Baviera, Salisburgo in italiano, coi nomi inglesi accanto, presi da GeoNames. I quartieri si tolgono da soli dove GeoNames dà il codice del comune (gli arrondissement di Parigi erano città); dove non lo dà si vedrà in R-E2.
+- **I fiumi** passano dai dieci punti di controllo. A Meaux la Marna taglia un'ansa stretta di 1,3 km.
+- **I confini sono il difetto**: Natural Earth è grossolana, e a 25 km il confine fra Tirolo e Baviera fa uno scalino. In Italia vengono dalle zone di allerta, più fini. Da scegliere in R-E2 leggendo le licenze: OpenStreetMap (ODbL) o i confini 1:1 milione di Eurostat (EuroGeographics).
+- **Il nord** qui è quello del piano, girato di 6° a Parigi e di 1-2° in Austria: si raddrizza nell'app, in R-E3.
