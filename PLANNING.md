@@ -104,6 +104,7 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
+- [ ] **I voti sulla pioggia e la temperatura dei giorni lontani, dal vivo** («I modelli di oggi: gli esiti», 31 dic 2026): le tre prove in fondo a quella sezione.
 - [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). La neve
   sulla mappa **non entra**: la misura ha detto no («Pioggia o neve sulla mappa: il risultato»). Il titolo è corretto («Il titolo del radar e il piede della pagina»). **Provato dal committente** sul telefono lo stesso giorno, con un cielo asciutto: tutto bene. **Resta da vedere dal vero**, alla prima occasione: il titolo «Pioggia o neve» con la pioggia sulle montagne, e la pioggia nei quattro blu.
 - [x] **L'ultima ora del radar in movimento** («L'ultima ora del radar in movimento: il piano», 27 dic 2026). Fatta lo stesso giorno («L'ultima ora del radar in
@@ -1870,3 +1871,23 @@ continenti, non sulla pianura; e «ICON-2I è il migliore per l'Italia» si legg
 
 «Non cambiare allora. Lascia com'è ora.» La domanda era se farne la base in Italia. In teoria al centro-sud sì (2 km contro i circa 7 di ICON-EU, i radar italiani), al nord pari con ICON-D2, che ha lo stesso dettaglio e quattro volte le corse; dopo il terzo giorno finisce. La mattina di Cavenago la sua corsa del 30 dicembre alle
 12 UTC dava 0,0 mm dalle 6 locali, con la pioviggine a Linate e Orio: a vederla erano gli altri quattro. Con ICON-2I nel voto restano quattro su sei, e Oggi dice «Pioviggine». Sul 2024-25 non fa danni né aggiunge (CSI 0,542 con e senza): è dentro come voce in più, sulla sola pioggia.
+
+## I modelli di oggi: gli esiti (31 dic 2026)
+
+13 mag – 29 dic 2026, 1 848 immagini senza buchi, 37 aeroporti (`--current`; le tabelle in STATES §11, «The models' votes on the rain of now» e «The temperature of the days ahead»).
+
+| | criterio | trovato | esito |
+|---|---|---|---|
+| **B**, col radar | CSI sopra zero, giusti al più −5 | +0,021 (+0,010, +0,031), −1,2 punti | **confermata** |
+| **D**, senza radar, Italia | lo stesso, nessuna fetta sotto −0,02 | +0,060 (+0,048, +0,071), −3,0 | **entra** |
+| **D**, resto d'Europa | lo stesso | +0,022 (+0,016, +0,029), **−7,0** | **non entra** |
+| **ICON-2I** | il CSI non scende | B +0,001, D +0,003 in Italia | **resta** |
+| **E**, massima | errore sotto zero | −0,028 °C (−0,052, −0,005) | **entra** |
+| **E**, minima | errore sotto zero | −0,115 °C (−0,142, −0,092) | **entra**: la ricetta è una |
+
+- **Fuori d'Italia** la regola senza radar non si usa, e la pioggia ai testimoni non si chiede: la richiesta resta 2,8. In Italia 4,0 (un fetch 10,3; 7,6 in media).
+- **Il costo da sapere**: senza radar, in pianura, «piove» era giusto l'82% delle volte e ora il 63%; ne vede il 76% invece del 51%. Per questo la frase dice «Probabile».
+- Con ICON-2I i giusti di D in Italia perdono 5,3 punti e non 3,0: tre decimi oltre la soglia che era di D, non sua. Non decidono («Come è fatto», punto 3).
+- **Nell'app**: `RadarNow`, `Witnesses.rainAt` e `temperaturesAt`, `ModelMean.temperature`; il piede di Oggi dice «da più modelli».
+
+**Da provare sul telefono**: una pioviggine sotto un radar debole; il radar che tace con la pioggia (la frase «Probabile»); la settimana dal terzo giorno accanto a un'altra app.

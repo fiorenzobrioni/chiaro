@@ -4249,7 +4249,7 @@ since a block where a word will be reads as a word that failed to load (15 ott 2
 `onSurfaceVariant`) stands on the page's 16dp margin like the Sky's footnote, with 16dp under
 it before the bar; it was centred, the one line on the paper not standing on the column
 (review of Today, 15 ott 2026). **One line where it fits, else two broken at the dot**
-(committente, 23 nov 2026, `FittingText`): with «nuvole da più modelli» the line measures
+(committente, 23 nov 2026, `FittingText`): with «nuvole da più modelli» (until 31 dic 2026; «da più modelli» since, the temperatures too) the line measures
 360-400dp at 12sp against a phone's 328-380, and the paragraph's own wrap left «modelli» alone
 under it. Measured on the width the line really has, in the reader's language and type size;
 broken, the time stands alone and the source goes under it with a capital («Dati Open-Meteo,
@@ -4681,7 +4681,7 @@ own, in the state the radar gives (`docs/STATES.md` §5); the sentence of a rain
 vede il radar», with no end to it; the rain tile's line under a dry day is then «La previsione non aveva la pioggia di adesso»,
 where «Niente ombrello oggi» would contradict the hero. The page's foot names the radar in **one line more of its own paragraph**, in the register of the line over it
 (the committente, 27 dic 2026, from the phone: a second paragraph with the license in it stood badly, and «Pioggia di adesso: …» read as rain falling):
-«Aggiornato alle 14:32 / Dati Open-Meteo, nuvole da più modelli / Radar della Protezione Civile, dati delle 14:35» («dati» and never «immagine» here: on a dry day the page has no image, and
+«Aggiornato alle 14:32 / Dati Open-Meteo, da più modelli / Radar della Protezione Civile, dati delle 14:35» («dati» and never «immagine» here: on a dry day the page has no image, and
 a reader looked for one; the word is the radar page's, §8.3d). Where the radar
 should have spoken and did not, the foot has no line for it: since 28 dic 2026 the radar's own row, right over it, says so and offers to ask again (§8.3d): no answer, or an image over 25 minutes old; a place not covered; the battery
 saver (only with no look under 25 minutes old in the app: the cards' is the page's too). No colour, nothing before the first look, nothing abroad.

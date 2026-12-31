@@ -70,9 +70,10 @@ data class RadarReading(val at: Instant, val effect: Effect) {
  * **Between [FAINT_MM_PER_HOUR] and [WET_MM_PER_HOUR] the models decide** (31 dic 2026): it rains when at least half of them, the hour's
  * own and the witnesses, have a tenth of a millimetre in the hour. A radar this faint is a drizzle one time in five and an echo the
  * others, and what tells them apart is how many models have rain there: 84% of the times with five of five in the Po valley's cold
- * months, 15% with none. On 510 839 reports: 76% of the rains seen against 70%, right 66% against 68%.
+ * months, 15% with none. On the models in use since May 2026: 77% of the rains seen against 70%, right 64% against 66%.
  *
- * **Where no radar speaks the same half decides alone** ([byModels]): outside Italy, and in Italy when the image is missing, old or blind.
+ * **Where the radar should speak and does not the same half decides alone** ([byModels]): the image missing, old or blind. In Italy only,
+ * where it passed: elsewhere it saw more rain and was right 62% of the times against 69%, so the witnesses' rain is not asked there.
  *
  * Only the hero's now: not an hour, not the day, not a notification. And a danger the model has now, a
  * storm or a freezing rain, is not taken away: the bar was measured on whether something falls, and
@@ -184,8 +185,8 @@ object RadarNow {
     /**
      * The now with no radar (31 dic 2026): it rains when at least half of the models say so, the block with its own quarter and its hour's
      * chance, the witnesses with the hour. One model alone, which the now was until then, saw half of the rains. How hard is one model's
-     * own, the middle one of those that have rain, the lower of two: never a mean, and never printed. With no witness the block's
-     * word stands, and a storm or a freezing rain of the block is not touched.
+     * own, the middle one of those that have rain, the lower of two: never a mean, and never printed. With no witness, and outside
+     * Italy, the block's word stands, and a storm or a freezing rain of the block is not touched.
      */
     private fun byModels(report: WeatherReport, now: Instant): WeatherReport {
         val current = report.current

@@ -429,7 +429,7 @@ data class HourlyForecast(
     /**
      * What each other model puts in the hour that STARTS at [time], mm (31 dic 2026): votes on whether it rains now
      * ([com.callbackdev.chiaro.domain.RadarNow]), one a witness, `best_match` itself left out. Never printed and never
-     * averaged. Empty with no witnesses, or in a cache entry from before their rain was asked for.
+     * averaged. Empty outside Italy, with no witnesses, or in a cache entry from before their rain was asked for.
      */
     val witnessRainMm: List<Double> = emptyList()
 ) {

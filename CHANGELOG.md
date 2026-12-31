@@ -89,11 +89,15 @@ sections are a normal size and live here alone.
 
 - **Is it raining now? In Italy the radar answers.** The top of Today reads the Protezione Civile's radar, data about
   ten minutes old: a rain the forecast missed is said, and one that is not there is not. On 24 airports it saw 72% of the
-  rains against 55% before. The widgets say the same. Where the radar cannot see or does not answer, the forecast speaks as it did, and
+  rains against 55% before. The widgets say the same. Where the radar cannot see or does not answer,
   the last row of the details says so.
+- **A drizzle the radar barely hears is no longer called fog or dry.** Between 0.1 and 0.5 millimetres an hour it rains if at least half
+  of the models have rain there too, ItaliaMeteo's ICON-2I among them. When the radar is missing the same half decides alone,
+  and the sentence says «probably». On 24 Italian airports since May 2026 Today and the widgets see 77% of the rains, from 70%, and
+  70% with no radar, from 48%; in exchange they say it more often when nothing falls, above all with no radar.
 - **Rain nearby, seen by the radar.** When it rains within 25 km of a place in Italy, or within 75 with rain expected in the next two hours, Today shows the radar's image with how
   far it is and on which side. A tap opens it whole, within 25 or 75 km, on a map of Chiaro's own: mountains, sea, lakes and rivers with their names, borders and towns, by day and by night, with nothing more to download. The rain is in four blues, from light to very heavy (30 mm/h and more), with the number each begins at. The title says «rain or snow» when it falls on ground near the snow line, not only when it is cold at your place. At its foot, the way to the Protezione Civile's own map, for the whole of Italy.
-- **Very light rain on the radar's map.** From 0.1 millimetres an hour, drawn as a pale veil: a drizzle the map left out until now. Often nothing of it falls on the ground, so the top of Today does not count it as rain.
+- **Very light rain on the radar's map.** From 0.1 millimetres an hour, drawn as a pale veil: a drizzle the map left out until now. Often nothing of it falls on the ground, so the top of Today counts it as rain only when the models agree.
 - **The radar is always there.** The last row of Today's details says how far around no rain is seen, or that the radar is not answering, and opens its image in any weather.
 - **A second road to the radar.** When the Protezione Civile's data service does not answer, the same radar is read from the files of its website, on Today and on the widgets. The foot of the radar's
   page says so in small type.
@@ -108,7 +112,10 @@ sections are a normal size and live here alone.
 
 ### Changed
 
-- **Lighter updates.** The models that confirm the fog and the sky are asked every three hours instead of at every
+- **The temperatures of the days ahead lean on three models.** Until this time tomorrow nothing changes; from there the average of the
+  place's own model, which counts twice, ECMWF's and the Met Office's counts more and more, whole from the third day. In the autumn of
+  2026, four to seven days ahead, the low was 0.12 °C closer to what airports measured and the high 0.03.
+- **Lighter updates. The models that confirm the fog and the sky are asked every three hours instead of at every
   update, and when they do not answer the last ones stand in. A fifth less traffic for the free service Chiaro relies on.
 - **A heat that lasts no longer rings every day.** The notification comes when it begins, every three days while it
   lasts, and when it reaches a feels-like of 38°. Today still says it every day.
