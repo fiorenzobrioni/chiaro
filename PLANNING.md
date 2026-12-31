@@ -42,6 +42,7 @@ trova più.
     una grandezza che non passa non si ritaglia sugli stessi dati: serve un periodo mai guardato.
   - **tre esiti** (31 dic 2026, «La pioggia dei testimoni: il piano della misura»): sì, no, **non si sa**, con l'incertezza accanto al numero. «Non si sa» lascia la regola che c'è e dice quale dato lo scioglierebbe; non è
     un permesso di riprovare sugli stessi dati finché non esce un sì.
+  - **sui modelli di oggi** (31 dic 2026, «Le misure e i modelli che cambiano»): si può scegliere su dati vecchi, si decide su dati dei modelli in uso, e una regola che legge un modello si rilegge quando quel modello cambia versione.
 
 ## Stato
 
@@ -1824,3 +1825,21 @@ separate. Se il committente vuole, si riapre con il suo criterio e un periodo ma
 - **Una regola per tutto l'anno basta**: la soglia abbassata a 0,1 senza modelli crolla d'estate, il voto no.
 - **I limiti**: KNMI nell'estate 2024 non c'è, e KNMI e DMI mancano a cinque aeroporti; lì la metà è di meno modelli. L'archivio ha le ore fresche di ogni corsa, il telefono può tenere i testimoni fino a tre ore.
 - **Non è nell'app.** Costa la pioggia nella richiesta dei testimoni: una variabile, +0,4 chiamate a richiesta (2,8 → 3,2; un fetch che li chiede 9,1 → 9,5). Prima la prova con ICON-2I, lanciata oggi.
+
+## Le misure e i modelli che cambiano: si verifica sui modelli di oggi (committente, 31 dic 2026)
+
+**Il dubbio del committente**: «non sono convinto che stiamo verificando dati generati con le regole attuali dei modelli di oggi». **Ha ragione**, e lo scrive chi tiene l'archivio: Open-Meteo, della Historical Forecast API, dice «Not suitable for long time series due to model version changes over time». L'archivio ha quel che ogni
+modello disse *allora*, con la versione di allora. I cambi grossi: **IFS 50r1 il 12 mag 2026** (la convezione, la pioggia debole un poco più frequente), **OS47 del Met Office il 21 gen 2026**, ICON-D2 a febbraio e luglio 2025 e il 18 feb 2026.
+
+**La regola che ne viene**, in «Come è fatto»: una regola si può scegliere su dati vecchi, ma **si decide su dati dei modelli in uso**, e si rilegge quando uno di loro cambia versione.
+
+**I dati** (`tools/measure_current_models.py`, sul runner): **13 mag – 29 dic 2026**, tutto dopo IFS 50r1. Il servizio della Protezione Civile ha ancora quelle immagini: una ogni tre ore, ~1 850 da 0,7 MB, tre alla volta. I 24 aeroporti italiani e i 13 del resto d'Europa: METAR, `best_match`, i quattro testimoni e ICON-2I. ~2 000 chiamate.
+
+**I criteri, prima dei numeri**
+- **B, la regola del radar, riletta**: conferma se la differenza di CSI ha l'intervallo sopra zero e i giusti non perdono più di 5 punti. Se l'intervallo sta tutto sotto zero la regola non entra. Altrimenti entra, perché è già passata, e lo si scrive.
+- **D, senza radar** (in Italia quando tace, e fuori d'Italia): due regole, «almeno metà dei modelli» e «oggi, o almeno metà dei modelli» (il voto aggiunge, non toglie mai). Si sceglie sul 2024-25, per CSI; entro 0,005 vince quella con più giusti. **Si decide sul 2026** col criterio di A: intervallo sopra zero, giusti al più 5 punti
+  meno, nessuna fetta (pianura, resto d'Italia, resto d'Europa) tutta sotto −0,02. Il modello di casa vota col suo «adesso» (quarto e 20%), i testimoni con l'ora. Se passa in Italia e non fuori, o il contrario, vale dove passa.
+- **ICON-2I**: resta fra i voti se con lui il CSI di B e di D non scende oltre l'incertezza.
+- **E, la temperatura**: dal secondo giorno. Si sceglie sui tre periodi già visti fra: la media a tre con la rampa A (24 → 72 h); la stessa col modello di casa che pesa doppio; la stessa di giorno soltanto (dalle 9 alle 18 locali), col modello di casa di notte. Fra quelle che nei tre periodi insieme non peggiorano nessuna delle
+  quattro celle (massima e minima, pianura e altrove, giorni 4–7) di più di 0,05 °C, la più precisa in media. **Si decide sull'autunno 2026** (26 ott – 29 dic, mai guardato), **massima e minima ognuna per sé**: sì se la differenza d'errore ha l'intervallo sotto zero, no se sopra, altrimenti non si sa.
+  **La regola è unica** se passano tutte e due con la stessa ricetta; se ne passa una sola si dice, e non si ritaglia.
