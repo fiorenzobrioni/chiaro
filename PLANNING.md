@@ -2056,19 +2056,22 @@ immagini. Nel GeoTIFF «sotto il rumore» è NaN e «non coperto» −9999000: l
 - **Lo sfondo, stimato** dai file italiani (2,2 byte al km² per il rilievo a 250 m): Europa intera circa 12 MB a 250 m, **circa 6-7 a 500 m**. L'APK della 2.1.0 è di 8,5.
 
 **Le scelte proposte**
-1. **In Italia non cambia niente**: Protezione Civile, 1 km, cinque minuti.
+1. **In Italia non cambia niente**: Protezione Civile, 1 km, cinque minuti, il suo sfondo e la sua riserva. OPERA non è nemmeno una seconda riserva in Italia: a Roma, Napoli, Firenze, Palermo e Cagliari non vede.
 2. **Prima la mappa, poi l'hero.** La mappa non dipende dal filtro degli echi; l'hero e i widget sì.
-3. **Lo sfondo dentro l'app, a 500 m**, con acque, confini e nomi a linee, nitidi come oggi. Scaricarlo terrebbe l'app leggera, ma vuole un posto da cui servirlo e una mappa che la prima volta può non esserci. **Lo decide il committente**, dopo averlo visto.
-4. **L'ultima ora** fuori d'Italia si apre a 75 km, con cinque immagini; lo zoom a 25 resta per l'immagine ferma.
+3. **Lo sfondo a 250 m, come in Italia** (deciso dal committente, 31 dic 2026: «voglio la qualità e la coerenza nell'app»; la proposta era 500). Costa circa 12 MB, stima, su un APK di 8,5: il peso vero lo dice R-E1. Se sta dentro l'app o si scarica lo decide il committente davanti a quel numero.
+4. **L'ultima ora a 25 e a 75 km**, come in Italia (deciso dal committente lo stesso giorno; la proposta era solo a 75). Cinque immagini vere col taglio netto: a 25 km la pioggia salta, e non si inventa niente in mezzo. Si propone che la pagina, premuto «L'ultima ora», parta alla distanza in cui si è, come oggi.
 
 **Gli step, uno per chat**
-- [ ] **R-E1, lo sfondo di prova.** `gen_radar_map.py` nel piano di OPERA (Lambert equivalente, 55 N 10 E) su due zone, Parigi e le Alpi austriache, a 250 e a 500 m, disegnate dall'app nei due temi. Esce il peso vero dell'Europa. **Qui il committente guarda e sceglie**, e se il peso o l'aspetto non convincono ci si ferma senza aver toccato l'app.
-- [ ] **R-E2, il lettore.** Un `OperaImage` accanto a `RadarImage`: GeoTIFF a riquadri di 512, deflate, due bande, letto per pezzi (testata 4,7 KB, poi uno o più riquadri). NaN è asciutto, −9999000 non coperto. Il nome del file si calcola dall'ora; 404 è «non ancora», e si prova il quarto prima. La riserva di ECMWF dopo la fonte. Una domanda ogni
+- [ ] **R-E1, lo sfondo di prova.** `gen_radar_map.py` nel piano di OPERA (Lambert equivalente, 55 N 10 E) su due zone sole, Parigi e le Alpi austriache, a 250 m, disegnate dall'app nei due temi accanto a una italiana. Esce il peso vero al km², e quindi quello dell'Europa. **Qui il committente guarda e decide** se stanno dentro l'app o si scaricano; se
+  non convince ci si ferma senza aver toccato l'app.
+- [ ] **R-E2, lo sfondo di tutta l'Europa coperta** (mancava dalla prima stesura del piano: l'ha trovato il committente). Tutto quel che OPERA vede, più il bordo che un luogo di confine mostra, con lo stesso stile. Tre cose che l'Italia non aveva: **va spezzato in riquadri**, perché intero sarebbe 15 200 × 17 600 pixel e un WebP arriva a 16 383, e perché le linee e i
+  nomi non si leggano tutti a ogni apertura; **i nomi** in italiano e in inglese di città, mari e laghi, senza un elenco dei comuni che tolga i quartieri; **i fiumi**, con i punti di controllo per i grandi e le zone carsiche dove non si disegnano. Il terreno si scarica a blocchi. Si guarda paese per paese, come per l'Italia.
+- [ ] **R-E3, il lettore.** Un `OperaImage` accanto a `RadarImage`: GeoTIFF a riquadri di 512, deflate, due bande, letto per pezzi (testata 4,7 KB, poi uno o più riquadri). NaN è asciutto, −9999000 non coperto. Il nome del file si calcola dall'ora; 404 è «non ancora», e si prova il quarto prima. La riserva di ECMWF dopo la fonte. Una domanda ogni
   quindici minuti, età massima 30 solo per OPERA. `RadarArea` impara quanto è grande un quadrato e di quanto il suo nord è girato (13° a Lisbona, 28° a Reykjavik). La sonda mensile controlla i due indirizzi e la forma del file.
-- [ ] **R-E3, la pagina.** Dove copre lo dice l'immagine e non il paese (Grecia, Albania, Turchia, Cipro e Canarie: «non coperto»). Il quadrato solo non si disegna e un tetto ai valori, scelto dalle fonti. Le parole: «il radar vede pioggia», mai «non piove», perché il suo silenzio non è asciutto. Crediti, licenza, guida, privacy, README, in italiano e
+- [ ] **R-E4, la pagina.** Dove copre lo dice l'immagine e non il paese (Grecia, Albania, Turchia, Cipro e Canarie: «non coperto»). Il quadrato solo non si disegna e un tetto ai valori, scelto dalle fonti. Le parole: «il radar vede pioggia», mai «non piove», perché il suo silenzio non è asciutto. Crediti, licenza, guida, privacy, README, in italiano e
   in inglese; il collegamento alla mappa della Protezione Civile solo in Italia.
-- [ ] **R-E4, l'hero e i widget.** «Aggiunge e non toglie» («Il radar fuori d'Italia: l'esito»), col quadrato solo scartato. **Prima** la misura su gennaio 2027, giorni mai guardati: il criterio è lo stesso, e il «cade davvero» dove la regola cambia deve avere l'intervallo sopra la metà. KNMI cambia a metà gennaio: conta solo per la variante coi voti, che non si
+- [ ] **R-E5, l'hero e i widget.** «Aggiunge e non toglie» («Il radar fuori d'Italia: l'esito»), col quadrato solo scartato. **Prima** la misura su gennaio 2027, giorni mai guardati: il criterio è lo stesso, e il «cade davvero» dove la regola cambia deve avere l'intervallo sopra la metà. KNMI cambia a metà gennaio: conta solo per la variante coi voti, che non si
   fa. Se non passa, resta la mappa.
-- [ ] **R-E5, l'estate.** La stessa misura a luglio 2027.
+- [ ] **R-E6, l'estate.** La stessa misura a luglio 2027.
 
-**Che cosa può andare storto**: OPERA che cade (l'11 novembre, il 21 dicembre), e allora la riga dice «non risponde», come oggi in Italia; i dati per chi ha un widget, fino a 230 KB a sguardo contro 15: in R-E4 si legge solo il pezzo di riquadro che serve, e si misura.
+**Che cosa può andare storto**: OPERA che cade (l'11 novembre, il 21 dicembre), e allora la riga dice «non risponde», come oggi in Italia; i dati per chi ha un widget, fino a 230 KB a sguardo contro 15: in R-E5 si legge solo il pezzo di riquadro che serve, e si misura.
