@@ -829,7 +829,7 @@ internal fun ContentState(
             }
         }
         val radarCard: @Composable () -> Unit = {
-            radarView?.let { RadarCard(it, content.report.current.condition.wmoCode, onOpen = { radarOpen = true }) }
+            radarView?.let { RadarCard(it, content.report.current.condition.wmoCode, content.radarMaySnow, onOpen = { radarOpen = true }) }
         }
         val hoursTitleTop = if (nowcast != null || radarView != null) SectionGap else firstTitleTop
         // The system's navigation bar under the last line, only where the page reaches the

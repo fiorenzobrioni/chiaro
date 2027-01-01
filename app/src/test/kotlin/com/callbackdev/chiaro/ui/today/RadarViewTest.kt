@@ -87,13 +87,15 @@ class RadarViewTest {
     @Test
     fun `it says how far, on which side, how much and how hard`() {
         fun said(area: RadarArea, hero: WmoCode = WmoCode.OVERCAST) = RadarAround.of(area).let {
-            radarWhere(context, it, hero.code) + " · " + radarHow(context, it)
+            radarWhere(context, it, hero.code, cold = false) + " · " + radarHow(context, it)
         }
         assertEquals("A 12 km, verso ovest · Isolata, a tratti moderata", said(shower(-14, -1)))
         assertEquals("A 14 km, verso nord-est · Isolata, a tratti forte", said(shower(10, 10, 9f)))
         assertEquals("Piove qui · Estesa, debole", said(area { _, _ -> 1f }, WmoCode.RAIN_SLIGHT))
         assertEquals("Nevica qui · Estesa, debole", said(area { _, _ -> 1f }, WmoCode.SNOW_SLIGHT))
         assertEquals("A 30 km, verso sud · Sparsa, debole", said(area { _, n -> if (n in -60..-30) 1f else 0f }))
+        // A light rain the models have not confirmed is the radar's to say, under a top that does not (1 gen 2027).
+        assertEquals("Il radar vede pioggia qui · Estesa, debole", said(area { _, _ -> 1f }))
         // A cloudburst of three squares does not name a rain over half the country.
         assertEquals("Piove qui · Estesa, debole", said(area { e, n -> if (e in 0..2 && n == 0) 20f else 1f }, WmoCode.RAIN_SLIGHT))
     }
@@ -145,7 +147,7 @@ class RadarViewTest {
         fun said(area: RadarArea, near: Double): String {
             val current = RadarNow.apply(storm, RadarSight(now.minusSeconds(600), near, near), now).current
             assertEquals(WmoCode.THUNDERSTORM.code, current.condition.wmoCode)
-            return radarWhere(context, checkNotNull(RadarView.of(area, expected = true)).around, current.condition.wmoCode)
+            return radarWhere(context, checkNotNull(RadarView.of(area, expected = true)).around, current.condition.wmoCode, cold = false)
         }
         assertEquals("A 20 km, verso ovest", said(shower(-22, 0), near = 0.0))
         assertEquals("Piove qui", said(shower(0, 0), near = 3.0))
@@ -211,6 +213,8 @@ class RadarViewTest {
         // The cards' look has no image: it speaks of the place alone.
         assertEquals("Nessuna pioggia vista qui" to null, said(look(null)))
         assertEquals("Nevica qui" to null, said(look(null, 3.0), WmoCode.SNOW_SLIGHT))
+        assertEquals("Il radar vede pioggia qui" to null, said(look(null, 1.0)))
+        assertEquals("Il radar vede pioggia o neve qui" to null, said(look(null, 1.0), cold = true))
         assertEquals("Non risponde", said(RadarLook.NoAnswer)!!.first)
         assertEquals("Non copre questo luogo", said(RadarLook.Blind(Instant.EPOCH))!!.first)
         assertEquals("In pausa per il risparmio energetico", said(RadarLook.Paused)!!.first)

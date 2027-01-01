@@ -283,8 +283,9 @@ on the provider's code, as the app did before the engine:
 ## 5. The present and the quarter of an hour
 
 - **The radar first, in Italy** (and in San Marino and the Vatican, since 31 Dec 2026, their witnesses' rain asked for since 1 Jan 2027) (27 Dec 2026, `RadarNow`; measured in §11, «Raining now»). Whether something falls now is
-  the Protezione Civile's radar's to say where it sees the place: it does when the heaviest of the 5 km around it is 0.5 mm/h or
-  more in an image 25 minutes old at most, it does not under 0.1. **Between the two the models decide** (31 Dec 2026, §11, «The models' votes on the rain of now»): it rains
+  the Protezione Civile's radar's to say where it sees the place, in an image 25 minutes old at most: it does when the heaviest of the 5 km around it is 2.5 mm/h or
+  more, it does not under 0.1. **From 0.5 to 2.5, the app's light rain, it does if at least two of the models have 0.1 mm in the hour** (1 Jan 2027, §11, «A light rain on the radar»):
+  the radar measures the water where its beam is, and under it a light rain can dry up before the ground. Where fewer than three models answered the radar is enough, as it was. **Between 0.1 and 0.5 half of the models decide** (31 Dec 2026, §11, «The models' votes on the rain of now»): it rains
   when at least half of them, the hour's own and the witnesses with ICON-2I, have 0.1 mm in the hour, and its state is a drizzle; with no witness it is dry, as it was. A rain the block did not have takes its strength
   from the place's own square (0.5 mm/h at least) and its phase from the temperature; a rain the radar does not see leaves the sky of the
   cloud. Where the two agree the block keeps its state, and **a thunderstorm or a freezing rain of the block is not taken
@@ -1852,6 +1853,33 @@ is not used. **The cost, said**: with no radar the Po valley's «it rains» is w
 
 **On the ICON of today alone** (1–29 Dec 2026, after its native grid; §12): with the radar 0.541 → 0.599, +0.058 (+0.015, +0.100), right 77% → 76%, seen 64% → 74%; with no radar in Italy 0.372 → 0.443, +0.071 (+0.046, +0.097), right 57% → 52%, seen 52% → 75%; in the rest of
 Europe right falls by 6.3 points and it stays out. The tables above hold months of the ICON before, and the warm ones are all of them.
+
+### A light rain on the radar (1 Jan 2027)
+
+From Segrate, 18:10: the top said rain under a dry, overcast sky. The radar had seen 1 to 1.5 mm/h over the whole area since 17:45, and of the six models one (IFS) had 0.1 mm in the hour. Linate, Malpensa and Turin reported nothing falling, Malpensa under 1.2 mm/h from a cloud
+at 1,700-2,600 m. It is rain that dries up in the air: NOAA's MRMS, which corrects it with a model's humidity, calls it «false light precipitation» (inside.nssl.noaa.gov/mrms/?p=219).
+
+**The rule**, from two principles and no threshold of its own: what is light is doubtful, up to where the app's light rain ends (2.5 mm/h), and one model is no witness (the fog's rule; IFS has too much light rain by ECMWF's own account). Measured on December 2026, every half hour,
+24 airports, 31 331 reports, 2 002 with something falling:
+
+| 0.5–2.5 mm/h is rain | right | seen | CSI | difference (90%) |
+|---|---:|---:|---:|---:|
+| always (before) | 73.6% | 72.2% | 0.573 | |
+| **with two models** | **76.9%** | 68.7% | 0.570 | −0.003 (−0.019, +0.004) |
+| with one | 75.4% | 71.0% | 0.576 | +0.003 (−0.003, +0.008) |
+| with half of them | 78.1% | 65.9% | 0.556 | −0.017 (−0.043, −0.002) |
+
+Something falls, by how many models have rain:
+
+| radar | 0 | 1 | 2 | 3 or more |
+|---|---:|---:|---:|---:|
+| 0.5–2.5 mm/h | 30% of 79 | 47% of 96 | 56% of 113 | 79% of 720 |
+| 2.5 and more | 38% of 24 | 72% of 36 | 66% of 70 | 87% of 570 |
+
+**Of the 175 rains it takes away, 69 were falling (39%)**. Of the criterion's four conditions it meets three (under half of those cases, at most five points of what is seen, no slice clearly worse) and **misses one by three thousandths**: a CSI that does not fall. It is a draw, and it enters as one: what is said is right more often, and
+fewer rains are seen. With one model the CSI is a hair better and the evening it comes from stays wrong. **Where it does not gain**: outside the Po valley, 0.504 → 0.494 (−0.032, +0.003), against 0.699 → 0.705 (−0.006, +0.027) in it. The candidate was «half of them» until the archives of
+2024-25 and of May–November 2026, of the models before, showed it loses nine rains in a hundred; changed before December was read. The warm months, whose showers the models miss, are not measured on the models in use: on those of before, May–November, CSI 0.534 → 0.559.
+`tools/measure_radar_light.py`, `analyze_against_metar.py --radar-light`; `PLANNING.md`, «Il radar sopra Segrate».
 
 ### The top and the hour under way (31 Dec 2026)
 

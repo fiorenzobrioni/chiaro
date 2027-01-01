@@ -62,8 +62,8 @@ data class RadarReading(val at: Instant, val effect: Effect, val mosaic: RadarMo
  * «Is it raining now?», answered by the radar where there is one (committente, 27 dic 2026;
  * `docs/STATES.md` §5 and §11, «Raining now»; `PLANNING.md`, «Il radar nell'app»).
  *
- * The rule is the one that was measured, and nothing past it: it rains when the heaviest of the five
- * kilometres around the place is [WET_MM_PER_HOUR] or more, it does not when it is less, and where
+ * The rule is the one that was measured: it rains when the heaviest of the five
+ * kilometres around the place is [WET_MM_PER_HOUR] or more (a light one with two models, below), it does not when it is less, and where
  * the radar does not see the place the model's word stands. On 24 Italian airports, August and
  * December 2025: right 70% of the times it says rain against 59%, and 72% of the rains seen against 55%.
  *
@@ -71,6 +71,12 @@ data class RadarReading(val at: Instant, val effect: Effect, val mosaic: RadarMo
  * own and the witnesses, have a tenth of a millimetre in the hour. A radar this faint is a drizzle one time in five and an echo the
  * others, and what tells them apart is how many models have rain there: 84% of the times with five of five in the Po valley's cold
  * months, 15% with none. In December 2026, on the models in use: 74% of the rains seen against 64%, right 76% against 77%.
+ *
+ * **A light rain on the radar needs two of the models** (1 gen 2027), from [WET_MM_PER_HOUR] to [SURE_MM_PER_HOUR]. The radar measures the
+ * water up where its beam is, and under it a light rain can dry up before the ground («false light precipitation», which the United States' own
+ * radar system corrects with a model's humidity): on the evening of that day it had 1 to 1.5 mm/h over Segrate, one model of six had a tenth of a
+ * millimetre, and nothing fell. Two and never one, as for the fog: IFS alone has too much light rain, by ECMWF's own account. From [SURE_MM_PER_HOUR] up the radar is enough, and so it is
+ * where fewer than [HourVotes.FEWEST] models have answered.
  *
  * **Where the radar should speak and does not, more than half of the models decide** ([byModels]): the image missing, old or blind. More than
  * half and not half, because nothing has seen it: with half, a rain the place's own model did not have was there 36% of the times, with
@@ -92,6 +98,12 @@ object RadarNow {
 
     /** Chosen on June, July, October and November 2025 among four bars and five ways of looking. */
     const val WET_MM_PER_HOUR = 0.5
+
+    /** From here the radar needs no witness: where the app's own light rain ends ([RadarBand.MODERATE]). */
+    const val SURE_MM_PER_HOUR = WeatherStateEngine.RAIN_LIGHT_MAX_MM
+
+    /** How many models a light rain of the radar's needs. */
+    private const val WITNESSES_OF_LIGHT = 2
 
     /** Where the radar begins to say something, the map's own first band ([RadarBand.VERY_LIGHT]): under it nothing falls. */
     const val FAINT_MM_PER_HOUR = 0.1
@@ -140,7 +152,7 @@ object RadarNow {
         ?.let { stateOf(rateOf(it.sight), MILD_C, cloudCoverPct = 100, cloudLayers = null) }
 
     /** How hard it rains by [sight], 0 where it does not: read on the place itself, never on the heaviest of what is
-     * near it; at the least what the bar it passed says. A faint one is a rain only if the models have said so. */
+     * near it; at the least what the bar it passed says. A faint or a light one is a rain only if the models have said so. */
     private fun rateOf(sight: RadarSight): Double = when {
         sight.nearMmPerHour >= WET_MM_PER_HOUR -> maxOf(sight.hereMmPerHour ?: 0.0, WET_MM_PER_HOUR)
         sight.nearMmPerHour >= FAINT_MM_PER_HOUR -> maxOf(sight.hereMmPerHour ?: 0.0, FAINT_MM_PER_HOUR)
@@ -212,8 +224,13 @@ object RadarNow {
         val current = report.current
         val code = current.condition.wmoCode
         val modelWet = WmoCode.isPrecipitation(code)
-        val radarWet = sight.nearMmPerHour >= WET_MM_PER_HOUR || sight.nearMmPerHour >= FAINT_MM_PER_HOUR &&
-            rowAt(report, now)?.let { row -> HourVotes.of(row.precipMm?.let(HourVotes::hasRain), row.witnessRainMm) }?.half == true
+        val votes = rowAt(report, now)?.let { row -> HourVotes.of(row.precipMm?.let(HourVotes::hasRain), row.witnessRainMm) }
+        val radarWet = when {
+            sight.nearMmPerHour >= SURE_MM_PER_HOUR -> true
+            sight.nearMmPerHour >= WET_MM_PER_HOUR -> votes == null || votes.of < HourVotes.FEWEST || votes.wet >= WITNESSES_OF_LIGHT
+            sight.nearMmPerHour >= FAINT_MM_PER_HOUR -> votes?.half == true
+            else -> false
+        }
         val effect = when {
             radarWet == modelWet || modelWet && isDanger(code) -> RadarReading.Effect.AGREES
             radarWet -> RadarReading.Effect.RAIN

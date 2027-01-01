@@ -96,6 +96,9 @@ sections are a normal size and live here alone.
   and the sentence says «possible». On 24 Italian airports in December 2026 Today and the widgets see 74% of the rains, from 64%, and are right as often;
   with no radar 60%, from 52%, and right more often.
 - **The hour you are in agrees with the top.** The ribbon, today's row and its first hour could stay dry under a top that said rain, or the other way round.
+- **A light rain the radar sees has to have two models with it.** Up to 2.5 millimetres an hour it can dry up in the air before it reaches the
+  ground, and the top of Today said «it is raining» over a dry street. Now at least two of the models must have rain there too; without them only the radar's
+  card says it, «The radar sees rain here». In December, at 24 Italian airports, the top is right 77% of the times from 74%, and sees 69% of the rains from 72%.
 - **Rain nearby, seen by the radar.** When it rains within 25 km of a place in Italy, or within 75 with rain expected in the next two hours, Today shows the radar's image with how
   far it is and on which side. A tap opens it whole, within 25 or 75 km, on a map of Chiaro's own: mountains, sea, lakes and rivers with their names, borders and towns, by day and by night, with nothing more to download. The rain is in four blues, from light to very heavy (30 mm/h and more), with the number each begins at. The title says «rain or snow» when it falls on ground near the snow line, not only when it is cold at your place. At its foot, the way to the Protezione Civile's own map, for the whole of Italy.
 - **Very light rain on the radar's map.** From 0.1 millimetres an hour, drawn as a pale veil: a drizzle the map left out until now. Often nothing of it falls on the ground, so the top of Today counts it as rain only when the models agree.

@@ -167,7 +167,7 @@ data class RadarView(val area: RadarArea, val around: RadarAround) {
  *
  * @property absence why it has no word, or null.
  * @property view the image, where the look had one: the cards' look has none.
- * @property wet whether it rains at the place by the hero's own rule.
+ * @property wet whether the radar has a rain at the place ([RadarNow.WET_MM_PER_HOUR]); the hero says it too, but for a light one the models have not confirmed.
  * @property faint whether there is something there that the rule does not call rain ([RadarBand.VERY_LIGHT]).
  */
 data class RadarHere(val absence: RadarAbsence?, val view: RadarView?, val wet: Boolean, val faint: Boolean = false) {
@@ -198,24 +198,28 @@ internal fun radarNone(context: Context, reachKm: Int, cold: Boolean): String =
  * what is fainter is the colour's to say and the scale's to name, but where it is all there is «no rain seen» would deny the map (30 dic 2026).
  */
 internal fun radarLines(context: Context, view: RadarView, heroCode: Int, cold: Boolean): Pair<String, String?> = when {
-    view.around.nearestKm != null -> radarWhere(context, view.around, heroCode) to radarHow(context, view.around)
+    view.around.nearestKm != null -> radarWhere(context, view.around, heroCode, cold) to radarHow(context, view.around)
     view.around.faint -> context.getString(if (cold) R.string.radar_faint_cold else R.string.radar_faint, view.area.reachKm) to null
     else -> radarNone(context, view.area.reachKm, cold) to null
 }
 
 /**
  * «A 12 km, verso ovest», or «Piove qui» under a hero that says so where the radar sees it too: over a storm that
- * is the forecast's alone the image has no rain on the place, and its nearest is what the card says.
+ * is the forecast's alone the image has no rain on the place, and its nearest is what the card says. Under a hero that does not say so, a light rain
+ * the models have not confirmed ([RadarNow], 1 gen 2027), it is the radar that sees it, and «A 1 km» would deny the map.
  */
-internal fun radarWhere(context: Context, around: RadarAround, heroCode: Int): String =
-    if (around.here && WmoCode.isPrecipitation(heroCode)) {
-        radarFallsHere(context, heroCode)
-    } else {
-        context.getString(
-            R.string.radar_away, maxOf(1, around.nearestKm ?: 1),
-            context.getString(SkyText.bearingRes((around.bearing ?: 0).toDouble()))
-        )
-    }
+internal fun radarWhere(context: Context, around: RadarAround, heroCode: Int, cold: Boolean): String = when {
+    around.here && WmoCode.isPrecipitation(heroCode) -> radarFallsHere(context, heroCode)
+    around.here -> radarSeesHere(context, cold)
+    else -> context.getString(
+        R.string.radar_away, maxOf(1, around.nearestKm ?: 1),
+        context.getString(SkyText.bearingRes((around.bearing ?: 0).toDouble()))
+    )
+}
+
+/** «Il radar vede pioggia qui»: under a top that does not say so. */
+private fun radarSeesHere(context: Context, cold: Boolean): String =
+    context.getString(if (cold) R.string.radar_sees_here_cold else R.string.radar_sees_here)
 
 private fun radarFallsHere(context: Context, heroCode: Int): String = context.getString(
     with(HeadlineText) {
@@ -242,7 +246,7 @@ internal fun radarHow(context: Context, around: RadarAround): String = context.g
 
 /** The section's card: the image small, whole and still, and beside it what it says. */
 @Composable
-internal fun RadarCard(view: RadarView, heroCode: Int, onOpen: () -> Unit) {
+internal fun RadarCard(view: RadarView, heroCode: Int, cold: Boolean, onOpen: () -> Unit) {
     val context = LocalContext.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -263,7 +267,7 @@ internal fun RadarCard(view: RadarView, heroCode: Int, onOpen: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.weight(1f).padding(start = 16.dp, top = 16.dp, bottom = 16.dp)
         ) {
-            Text(radarWhere(context, view.around, heroCode), style = MaterialTheme.typography.titleMedium)
+            Text(radarWhere(context, view.around, heroCode, cold), style = MaterialTheme.typography.titleMedium)
             Text(
                 radarHow(context, view.around),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -323,6 +327,7 @@ internal fun radarRowLines(context: Context, here: RadarHere, heroCode: Int, col
         here.view != null -> radarLines(context, here.view, heroCode, cold)
         // The cards' look reads the place alone: it is all that is said.
         here.wet && WmoCode.isPrecipitation(heroCode) -> radarFallsHere(context, heroCode) to null
+        here.wet -> radarSeesHere(context, cold) to null
         here.faint -> context.getString(if (cold) R.string.radar_faint_here_cold else R.string.radar_faint_here) to null
         else -> context.getString(if (cold) R.string.radar_none_here_cold else R.string.radar_none_here) to null
     }

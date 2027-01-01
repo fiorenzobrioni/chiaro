@@ -106,6 +106,25 @@ class RadarNowTest {
         assertEquals(WmoCode.OVERCAST.code, after(voted(WmoCode.DRIZZLE_LIGHT, 0.3), sight(0.39)).condition.wmoCode)
     }
 
+    /** Segrate, 1 Jan 2027, 18:10: 1.12 mm/h on the radar, a tenth in IFS and nothing in the other five, and a dry street. */
+    @Test
+    fun `a light rain on the radar needs two of the models`() {
+        val dry = voted(WmoCode.OVERCAST, 0.0, 0.1, 0.0, 0.0, 0.0, 0.0)
+        val top = after(dry, sight(1.12))
+        assertEquals(WmoCode.OVERCAST.code, top.condition.wmoCode)
+        assertEquals(Effect.AGREES, top.radar!!.effect)
+        assertEquals(WmoCode.OVERCAST.code, hour(dry, sight(1.12)).condition.wmoCode)
+        // The place's own model is one of them, and alone it is not enough either.
+        assertEquals(Effect.DRY, after(voted(WmoCode.RAIN_SLIGHT, 0.8, 0.0, 0.0, 0.0, 0.0, 0.0), sight(1.12)).radar!!.effect)
+        assertEquals(WmoCode.RAIN_SLIGHT.code, after(voted(WmoCode.OVERCAST, 0.0, 0.1, 0.1, 0.0, 0.0, 0.0), sight(1.12)).condition.wmoCode)
+        // Where the app's light rain ends the radar is enough, and so it is with too few models to ask.
+        assertEquals(WmoCode.RAIN_MODERATE.code, after(dry, sight(2.5)).condition.wmoCode)
+        assertEquals(WmoCode.OVERCAST.code, after(dry, sight(2.49)).condition.wmoCode)
+        assertEquals(WmoCode.RAIN_SLIGHT.code, after(voted(WmoCode.OVERCAST, 0.0, 0.0), sight(1.12)).condition.wmoCode)
+        // A danger is not taken away.
+        assertEquals(WmoCode.THUNDERSTORM.code, after(voted(WmoCode.THUNDERSTORM, 1.0, 0.0, 0.0), sight(1.12)).condition.wmoCode)
+    }
+
     @Test
     fun `with no radar more than half of the models decide, and nobody has seen it`() {
         val rain = after(voted(WmoCode.FOG, 0.0, 0.2, 1.2, 3.0, 0.0), null)
