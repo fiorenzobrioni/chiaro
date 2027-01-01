@@ -2181,6 +2181,6 @@ asset solo il tempo di disegnare. Il giudizio sull'aspetto è del committente.
 
 - **Dove la regola cambia qualcosa** cade davvero il **66%** delle volte (61–71), su 144 momenti: sopra la metà con tutto l'intervallo. I giusti perdono 0,2 punti.
 - **Nessuna fetta perde**: isole britanniche +0,034, Europa di mezzo +0,057, penisola iberica +0,013 (l'unica con lo zero nell'intervallo), nord +0,015, est +0,028.
-- **Il filtro non passa la sua riga, per un soffio**: di quel che toglie cade davvero la metà esatta, 15 momenti su 30 (35–63), e si era chiesto meno della metà. Nei primi 40 aeroporti, già visti, era il 36% di 99. Decide il committente; **il parere è tenerlo**: nei luoghi nuovi non costa quasi niente, dove ci sono echi fissi serve molto, e la cima resta d'accordo con la mappa.
+- **Il filtro non passa la sua riga, per un soffio**: di quel che toglie cade davvero la metà esatta, 15 momenti su 30 (35–63), e si era chiesto meno della metà. Nei primi 40 aeroporti, già visti, era il 36% di 99. **Si tiene** (committente, 1 gen 2027), com'era il parere: nei luoghi nuovi non costa quasi niente, dove ci sono echi fissi serve molto, e la cima resta d'accordo con la mappa.
 - **I primi 40 col filtro** (si leggono e basta): +0,020 (+0,015, +0,026), e dove la regola cambia cade il 63% (55–72) contro il 49 senza. Budapest non è più fra gli aeroporti che pesano.
 - **Il limite**: le settimane sono quelle della prima misura. **L'estate resta da misurare** (R-E6).
