@@ -253,6 +253,15 @@ internal fun CreditsScreen(font: AppFont, onBack: () -> Unit) {
                     )
                 },
                 {
+                    // The rest of Europe's radar (31 dic 2026): CC BY 4.0, whose terms the page it opens has.
+                    ValueRow(
+                        label = stringResource(R.string.settings_credit_radar_europe),
+                        value = stringResource(R.string.settings_credit_radar_europe_note),
+                        onClick = { openUrl(context, "https://eumetnet.github.io/openradardata-documentation/") },
+                        external = true
+                    )
+                },
+                {
                     // What is under the radar's image: the borders are the warning zones' (CC BY 4.0), the towns GeoNames'.
                     ValueRow(
                         label = stringResource(R.string.settings_credit_map),
@@ -262,13 +271,24 @@ internal fun CreditsScreen(font: AppFont, onBack: () -> Unit) {
                     )
                 },
                 {
-                    // The relief, the coasts and the rivers under it (29 dic 2026). The licence dictates the notice word for word, and asks for
-                    // the disclaimer beside it, in any language.
+                    // The borders under Europe's (31 dic 2026): the ODbL asks for this notice, and for the way to the licence, which is the page's.
                     ValueRow(
-                        label = stringResource(R.string.settings_credit_terrain),
-                        value = stringResource(R.string.settings_credit_terrain_note),
-                        onClick = { openUrl(context, "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM") },
+                        label = stringResource(R.string.settings_credit_borders),
+                        value = stringResource(R.string.settings_credit_borders_note),
+                        onClick = { openUrl(context, "https://www.openstreetmap.org/copyright") },
                         external = true
+                    )
+                },
+                {
+                    // The relief, the coasts and the rivers under it (29 dic 2026). The licence dictates the notice word for word and asks for the
+                    // disclaimer with it, in any language (art. 6), and not where: whole they were nine lines among rows of two, and since 31 dic 2026
+                    // they are one tap away, as the privacy's (the committente).
+                    OpeningRow(
+                        stringResource(R.string.settings_credit_terrain), stringResource(R.string.settings_credit_terrain_summary),
+                        stringResource(R.string.settings_credit_terrain_note),
+                        stringResource(R.string.settings_credit_terrain_open) to {
+                            openUrl(context, "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM")
+                        }
                     )
                 },
                 {
@@ -851,7 +871,13 @@ private fun AppearancePreview(settings: AppSettings) {
  * location provider has already rounded to two decimals (~1 km), and no identifier.
  */
 @Composable
-private fun PrivacyRow() {
+private fun PrivacyRow() = OpeningRow(
+    stringResource(R.string.settings_privacy_headline), stringResource(R.string.settings_privacy_summary), stringResource(R.string.settings_privacy_body)
+)
+
+/** A row that opens on the whole of what it says; [link] is the way out of the app under it, where there is one. */
+@Composable
+private fun OpeningRow(headline: String, summary: String, whole: String, link: Pair<String, () -> Unit>? = null) {
     // The promise and one line on it, and the whole account a tap away (25 dic 2026). It stood open
     // on the amber container, thirteen lines on the loudest ground of the page: it read as a warning.
     var open by rememberSaveable { mutableStateOf(false) }
@@ -867,9 +893,9 @@ private fun PrivacyRow() {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.settings_privacy_headline), style = MaterialTheme.typography.bodyLarge)
+                Text(headline, style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    text = stringResource(R.string.settings_privacy_summary),
+                    text = summary,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -882,12 +908,15 @@ private fun PrivacyRow() {
             )
         }
         AnimatedVisibility(visible = open, enter = ChiaroMotion.enter(reduced), exit = ChiaroMotion.exit(reduced)) {
-            Text(
-                text = stringResource(R.string.settings_privacy_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 12.dp)
-            )
+            Column {
+                Text(
+                    text = whole,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 12.dp)
+                )
+                link?.let { (words, open) -> TextButton(onClick = open) { Text(words) } }
+            }
         }
     }
 }

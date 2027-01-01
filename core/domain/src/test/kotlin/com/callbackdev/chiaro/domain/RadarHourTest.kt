@@ -78,15 +78,15 @@ class RadarHourTest {
     @Test
     fun `it goes on with the next image, and a step lost is a hole`() {
         val whole = hour(*IntArray(12) { (it + 1) * 5 })
-        val next = whole.next(area(last + RadarHour.STEP))!!
-        assertEquals(last + RadarHour.STEP, next.last.at)
+        val next = whole.next(area(last + RadarMosaic.ITALY.step))!!
+        assertEquals(last + RadarMosaic.ITALY.step, next.last.at)
         assertEquals(last - Duration.ofMinutes(55), next.frames.first().at)
         assertTrue(next.moves)
         assertNull(whole.next(area(last + Duration.ofMinutes(3))))
         assertNull(whole.next(area(last + Duration.ofMinutes(8))))
         assertNull(whole.next(area(last)))
-        assertNull(whole.next(area(last + RadarHour.STEP, east = 9.5)))
-        assertNull(RadarHour.endingOn(area(last)).next(area(last + RadarHour.STEP)))
+        assertNull(whole.next(area(last + RadarMosaic.ITALY.step, east = 9.5)))
+        assertNull(RadarHour.endingOn(area(last)).next(area(last + RadarMosaic.ITALY.step)))
         val late = whole.next(area(last + Duration.ofMinutes(10)))!!
         assertEquals(last - Duration.ofMinutes(50), late.frames.first().at)
         assertEquals(Frame.Missing(last + Duration.ofMinutes(5)), late.frames[11])
@@ -104,5 +104,19 @@ class RadarHourTest {
         assertFalse(area(last, rain = Float.NaN).seesPlace)
         assertTrue(area(last, rain = Float.NaN).hasBlind)
         assertFalse(area(last, rain = Float.NaN).rainsHere())
+    }
+
+    /** Out of Italy an image is a quarter of an hour (31 dic 2026): five of them, and three are enough to see it move. */
+    @Test
+    fun `the hour of the rest of Europe has its own pace`() {
+        fun image(at: Instant) = RadarArea(at, 5, FloatArray(25), 1.0, -1.0, -4.0, 4.0, mosaic = RadarMosaic.EUROPE, squareKm = 2)
+        val asked = RadarHour.endingOn(image(last))
+        assertEquals(listOf("15:50", "16:05", "16:20", "16:35", "16:50"), asked.frames.map { it.at.toString().substring(11, 16) })
+        fun with(count: Int) = asked.frames.filterIsInstance<Frame.Waiting>().takeLast(count).fold(asked) { h, f -> h.with(Frame.Seen(image(f.at))) }.settle()
+        assertFalse(with(1).moves)
+        assertTrue(with(2).moves)
+        val next = with(4).next(image(last.plus(Duration.ofMinutes(15))))!!
+        assertEquals("16:05", next.frames.first().at.toString().substring(11, 16))
+        assertNull(with(4).next(image(last.plus(Duration.ofMinutes(5)))))
     }
 }

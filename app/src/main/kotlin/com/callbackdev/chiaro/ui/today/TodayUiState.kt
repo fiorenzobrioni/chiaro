@@ -466,7 +466,7 @@ object TodayStateBuilder {
             awareness = awareness,
             usAlerts = usAlerts,
             radarView = (radar as? com.callbackdev.chiaro.domain.RadarLook.Seen)
-                ?.takeIf { trimmed.current.radar != null }
+                ?.takeIf { com.callbackdev.chiaro.domain.RadarNow.absence(it, now) == null }
                 ?.let {
                     RadarView.of(
                         it.area,

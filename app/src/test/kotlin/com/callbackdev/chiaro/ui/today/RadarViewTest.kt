@@ -6,6 +6,7 @@ import com.callbackdev.chiaro.R
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarAround
 import com.callbackdev.chiaro.domain.RadarLook
+import com.callbackdev.chiaro.domain.RadarMosaic
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.WmoCode
@@ -126,6 +127,14 @@ class RadarViewTest {
         assertEquals("Solo pioggia o neve molto debole qui", row(0.21, cold = true))
         assertEquals("Nessuna pioggia vista qui", row(0.05))
         assertEquals("18:05, sul luogo molto debole", imageState(context, area { _, _ -> 0.21f }) { "18:05" })
+    }
+
+    /** A place that no radar reaches is not «not answering», an hour later either (31 dic 2026). */
+    @Test
+    fun `a place out of every radar's reach says so`() {
+        val now = Instant.parse("2026-12-31T16:44:00Z")
+        val blind = RadarHere.of(RadarLook.Blind(now.minusSeconds(80 * 60), RadarMosaic.EUROPE), now)!!
+        assertEquals("Non copre questo luogo", radarRowLines(context, blind, WmoCode.OVERCAST.code, cold = false).first)
     }
 
     /** 27 dic 2026: a storm the forecast has is not taken away by a dry radar, and its image has no rain on the place. */

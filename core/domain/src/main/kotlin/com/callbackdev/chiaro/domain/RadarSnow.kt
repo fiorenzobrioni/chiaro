@@ -45,7 +45,7 @@ object RadarSnow {
         val highest = mutableListOf<Double>()
         for (row in 0 until area.size) for (column in 0 until area.size) {
             if (!area.isRain(row, column)) continue
-            val (east, north) = area.west + column + 0.5 to area.north - row - 0.5
+            val (east, north) = area.west + (column + 0.5) * area.squareKm to area.north - (row + 0.5) * area.squareKm
             if (hypot(east - area.placeEast, north - area.placeNorth) > area.reachKm) continue
             highest += heightAt(east, north)
             if (highest.size > SQUARES) highest.remove(highest.min())

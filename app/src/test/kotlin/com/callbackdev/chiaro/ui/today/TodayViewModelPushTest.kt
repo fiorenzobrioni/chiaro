@@ -35,6 +35,7 @@ import com.callbackdev.chiaro.data.PowerSaveState
 import com.callbackdev.chiaro.domain.RadarAbsence
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarLook
+import com.callbackdev.chiaro.domain.RadarMosaic
 import com.callbackdev.chiaro.domain.RadarSight
 import com.callbackdev.chiaro.domain.WmoCode
 import kotlinx.coroutines.flow.filterIsInstance
@@ -265,6 +266,31 @@ class TodayViewModelPushTest {
     private val around = RadarArea(
         now.minusSeconds(600), 151, FloatArray(151 * 151) { 3f }, 0.5, -0.5, -75.0, 75.0
     )
+
+    /** Out of Italy (31 dic 2026) a rain the radar sees is at the top as in Italy, with its image, and goes with the radar's silence. */
+    @Test
+    fun `abroad a rain the radar sees is said at the top, over its image`() = runBlocking {
+        val abroad = milan.copy(countryCode = "FR")
+        cityStore.add(abroad)
+        val image = RadarArea(
+            now.minusSeconds(900), 101, FloatArray(101 * 101) { 3f }, 1.0, -1.0, -100.0, 100.0,
+            mosaic = RadarMosaic.EUROPE, squareKm = 2, reachKm = 75
+        )
+        var silent = false
+        val model = viewModel { _, _, _, _ -> if (silent) RadarLook.NoAnswer else RadarLook.Seen(image.sight()!!, image) }
+        val content = model.stateFor(PlacePage.Saved(abroad)).filterIsInstance<TodayUiState.Content>()
+        val seen = withTimeout(20_000) { content.first { it.radarView != null } }
+        assertTrue(WmoCode.isPrecipitation(seen.report.current.condition.wmoCode))
+        assertEquals(RadarMosaic.EUROPE, seen.report.current.radar!!.mosaic)
+        assertTrue("${seen.headline}", seen.headline is Headline.RadarRain)
+        silent = true
+        val watching = launch(Dispatchers.Default) { content.collect {} }
+        model.radarRetry(abroad)
+        val mute = withTimeout(20_000) { content.first { it.radarHere?.absence != null } }
+        assertNull(mute.report.current.radar)
+        assertTrue(!WmoCode.isPrecipitation(mute.report.current.condition.wmoCode))
+        watching.cancel()
+    }
 
     /** 28 dic 2026: past five seconds the flow starts again, and the page went back to the forecast's sky until the radar had answered. */
     @Test

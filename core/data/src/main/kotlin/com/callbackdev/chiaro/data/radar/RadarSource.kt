@@ -4,6 +4,7 @@ import com.callbackdev.chiaro.domain.RadarAbsence
 import com.callbackdev.chiaro.domain.RadarArea
 import com.callbackdev.chiaro.domain.RadarHour
 import com.callbackdev.chiaro.domain.RadarLook
+import com.callbackdev.chiaro.domain.RadarMosaic
 import com.callbackdev.chiaro.domain.RadarNow
 import com.callbackdev.chiaro.domain.RadarRoad
 import com.callbackdev.chiaro.domain.RadarSight
@@ -47,6 +48,9 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * **When it does not answer**, or its last image is too old to be used, the same image is read from the files of the platform's own site
  * ([RadarTiles], 29 dic 2026). Whoever asks does not know the two apart but for [RadarArea.road], which the radar's page says.
  *
+ * **Out of Italy** it is another radar's image, EUMETNET OPERA's ([OperaSource], 31 dic 2026), kept and given out by the same rules. Whoever asks says
+ * where: a place is under one of the two, or under none.
+ *
  * An image is 480 KB and a place needs about 15 of them: the directory at the file's end and five of its
  * rows, asked for by their bytes. Two small requests say which image is the last and where it is. The hour before it is
  * [hour]'s, for the radar's page alone and when it is asked for.
@@ -62,9 +66,11 @@ class RadarSource(
     private val client: OkHttpClient,
     private val baseUrl: String = BASE_URL,
     /** Where the looks outlive the process; null keeps them in memory alone. */
-    private val file: File? = null
+    private val file: File? = null,
+    operaStores: List<String> = listOf(OperaSource.FIRST, OperaSource.SECOND)
 ) {
     private val tiles = RadarTiles(client)
+    private val opera = OperaSource(client, operaStores)
 
     @Serializable
     private data class Held(
@@ -75,12 +81,11 @@ class RadarSource(
         /** Null where the image does not see the place. */
         val nearMmPerHour: Double? = null
     ) {
-        val look: RadarLook
-            get() = when {
-                imageAtMs == null -> RadarLook.NoAnswer
-                nearMmPerHour == null -> RadarLook.Blind(Instant.ofEpochMilli(imageAtMs))
-                else -> RadarLook.Seen(RadarSight(Instant.ofEpochMilli(imageAtMs), hereMmPerHour, nearMmPerHour))
-            }
+        fun look(mosaic: RadarMosaic): RadarLook = when {
+            imageAtMs == null -> RadarLook.NoAnswer
+            nearMmPerHour == null -> RadarLook.Blind(Instant.ofEpochMilli(imageAtMs), mosaic)
+            else -> RadarLook.Seen(RadarSight(Instant.ofEpochMilli(imageAtMs), hereMmPerHour, nearMmPerHour, mosaic))
+        }
     }
 
     private val held: ConcurrentHashMap<String, Held> by lazy {
@@ -99,10 +104,23 @@ class RadarSource(
     private val fellShort: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     /** The last look at [city], whatever its age and with nothing asked: whoever reads it judges it. */
-    suspend fun last(city: City): RadarLook? = withContext(Dispatchers.IO) { held[city.cacheKey]?.look }
+    suspend fun last(city: City): RadarLook? =
+        withContext(Dispatchers.IO) { mosaicOf(city)?.let { mosaic -> held[city.cacheKey]?.look(mosaic) } }
 
     /**
-     * The look at [city], null abroad, asked again only when the last ask is [PACE] old, failed or
+     * Whether the ask of [before] still stands: it is not [PACE] old, or it brought an image that is still the last there can be. OPERA's comes every quarter of
+     * an hour, and asked for every five minutes it would be two answers of «not yet» out of three; of a place it does not see, once an hour.
+     */
+    private fun stands(before: Held, mosaic: RadarMosaic, now: Instant): Boolean {
+        val asked = Duration.between(Instant.ofEpochMilli(before.askedAtMs), now).abs()
+        if (asked < PACE) return true
+        if (mosaic == RadarMosaic.ITALY || before.imageAtMs == null) return false
+        return if (before.nearMmPerHour == null) asked < BLIND_PACE
+        else now < Instant.ofEpochMilli(before.imageAtMs).plus(mosaic.step).plus(OperaSource.READY_AFTER)
+    }
+
+    /**
+     * The look at [city], null where no image reaches, asked again only when the last ask is [PACE] old, failed or
      * not: an image comes every five minutes, and a service that does not answer is not asked every
      * minute. A look that fails keeps the image in hand, whose age is judged by who reads it.
      *
@@ -117,15 +135,16 @@ class RadarSource(
     suspend fun at(
         city: City, now: Instant, withArea: Boolean = false, whole: Boolean = false, insist: Boolean = false
     ): RadarLook? {
-        if (!RadarNow.covers(city)) return null
+        val mosaic = mosaicOf(city) ?: return null
         val key = city.cacheKey
         return withContext(Dispatchers.IO) {
             val before = held[key]
-            if (before != null && Duration.between(Instant.ofEpochMilli(before.askedAtMs), now).abs() < PACE &&
+            if (before != null && stands(before, mosaic, now) &&
                 !(insist && key in fellShort) && (!withArea || answers(key, before, whole))
-            ) return@withContext withArea(city, before.look)
+            ) return@withContext withArea(city, before.look(mosaic))
             // An image older than the one in hand is not a newer look: a service in trouble gave out one of six days before.
-            val fresh = look(city.coordinates.lat, city.coordinates.lon, withArea, whole, now)
+            val (lat, lon) = city.coordinates
+            val fresh = (if (mosaic == RadarMosaic.ITALY) look(lat, lon, withArea, whole, now) else abroad(lat, lon, withArea, now))
                 ?.takeUnless { before?.imageAtMs != null && (it.imageAt?.toEpochMilli() ?: 0) < before.imageAtMs }
             if (fresh is RadarLook.Seen) fresh.area?.let { areas[key] = it } ?: areas.remove(key)
             val short = fresh == null || whole && fresh is RadarLook.Seen && fresh.area == null
@@ -138,7 +157,7 @@ class RadarSource(
             held[key] = after
             if (withArea) areaAsked[key] = AreaAsk(after.askedAtMs, whole)
             keep(now)
-            withArea(city, after.look)
+            withArea(city, after.look(mosaic))
         }
     }
 
@@ -172,7 +191,8 @@ class RadarSource(
     /**
      * The images of [hour] still to come, around [city] and as wide as its last one: the same hour given back every time one
      * arrives or is known not to. Only for who asked to see it move, on the radar's page (27 dic 2026): three requests an image,
-     * thirty-six in all, and from half a megabyte to one and a half; from the site's files one to four an image, and a few KB.
+     * thirty-six in all, and from half a megabyte to one and a half; from the site's files one to four an image, and a few KB; out of Italy
+     * four images, two requests each as a rule.
      * [AT_ONCE] at a time, because with five together the service answered some with a 503. The newest first: what a network that
      * drops leaves is then the stretch nearest to now. What has not arrived [within] that long is not waited for. In memory alone, and
      * dropped with whoever collects it.
@@ -209,6 +229,12 @@ class RadarSource(
      */
     private suspend fun past(city: City, at: Instant, reach: Int, down: AtomicBoolean): RadarArea? {
         val (lat, lon) = city.coordinates
+        if (mosaicOf(city) != RadarMosaic.ITALY) {
+            val first = opera.at(lat, lon, reach, at, PAGE_PATIENCE, down)
+            if (first is RadarFound.Failed) delay(RETRY_AFTER.toMillis())
+            val found = if (first is RadarFound.Failed) opera.at(lat, lon, reach, at, PAGE_PATIENCE, down) else first
+            return (found as? RadarFound.Image)?.area?.mended()
+        }
         val roads = RadarRoad.entries.toMutableSet()
         repeat(2) { attempt ->
             if (attempt > 0) delay(RETRY_AFTER.toMillis())
@@ -256,17 +282,15 @@ class RadarSource(
         }
     }
 
-    private fun lookOf(area: RadarArea, withArea: Boolean): RadarLook = if (!area.seesPlace) RadarLook.Blind(area.at) else {
-        val near = area.reachKm - RadarImage.REACH..area.reachKm + RadarImage.REACH
-        RadarLook.Seen(
-            RadarSight(
-                area.at,
-                hereMmPerHour = area.rainAt(area.reachKm, area.reachKm).takeUnless { it.isNaN() }?.toDouble(),
-                nearMmPerHour = near.flatMap { row -> near.map { column -> area.rainAt(row, column) } }.filterNot { it.isNaN() }.max().toDouble()
-            ),
-            area.takeIf { withArea }
-        )
-    }
+    /**
+     * OPERA's look. Its tile has to be read down to the place's own row in any case, and the page's image is only a little more of it: it is asked for whole
+     * at once.
+     */
+    private suspend fun abroad(lat: Double, lon: Double, withArea: Boolean, now: Instant): RadarLook? =
+        opera.last(lat, lon, if (withArea) AREA_REACH else RadarImage.REACH, now, if (withArea) PAGE_PATIENCE else CARD_PATIENCE)?.let { lookOf(it, withArea) }
+
+    private fun lookOf(area: RadarArea, withArea: Boolean): RadarLook =
+        area.mended().let { mended -> mended.sight()?.let { RadarLook.Seen(it, mended.takeIf { withArea }) } } ?: RadarLook.Blind(area.at, area.mosaic)
 
     private suspend fun read(lat: Double, lon: Double, withArea: Boolean, whole: Boolean): RadarLook? {
         val reach = if (!withArea) RadarImage.REACH else if (whole) AREA_REACH else NEAR_REACH
@@ -365,8 +389,21 @@ class RadarSource(
          */
         const val SITE_URL = "$ORIGIN/?productType=$PRODUCT"
 
-        /** The images' own pace. */
+        /** The pace of Italy's images, and of the asks that brought nothing. */
         val PACE: Duration = Duration.ofMinutes(5)
+
+        /** Of a place Europe's radars do not see; under [KEPT], or it would be forgotten before. */
+        private val BLIND_PACE: Duration = Duration.ofMinutes(55)
+
+        /**
+         * The image a place is on: Italy's first, then Europe's as far as it is drawn, or none. Whether its radars see the place, the image says: from Athens to
+         * the Moroccan coast there is an image and nobody looking.
+         */
+        fun mosaicOf(city: City): RadarMosaic? = when {
+            RadarNow.covers(city) -> RadarMosaic.ITALY
+            OperaImage.cellOf(city.coordinates.lat, city.coordinates.lon) != null -> RadarMosaic.EUROPE
+            else -> null
+        }
 
         /** The page's image: seventy-five kilometres each way, its wider zoom. */
         const val AREA_REACH = 75

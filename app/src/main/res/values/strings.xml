@@ -295,6 +295,8 @@
     <string name="radar_page_blind">The radar does not cover this place</string>
     <string name="radar_credit">Radar-DPC, Protezione Civile</string>
     <string name="radar_map_credit">Map: Copernicus and GeoNames</string>
+    <string name="radar_credit_europe">OPERA, EUMETNET</string>
+    <string name="radar_map_credit_europe">Map: Copernicus, © OpenStreetMap and GeoNames</string>
     <string name="radar_credit_site">Radar-DPC, Protezione Civile · from its website</string>
     <!-- Their site, in the browser: the whole of Italy, the same data (27 Dec 2026). -->
     <string name="radar_site_open">Open the Protezione Civile map</string>
@@ -748,7 +750,7 @@
     <string name="settings_language_system">Same as the phone</string>
     <string name="settings_group_about">About</string>
     <string name="settings_group_credits">Data and credits</string>
-    <string name="settings_credits_note">Open-Meteo, Protezione Civile, Aeronautica Militare, constellations, typefaces and icons</string>
+    <string name="settings_credits_note">Open-Meteo, Protezione Civile, Aeronautica Militare, EUMETNET, OpenStreetMap, constellations, typefaces and icons</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_copyright_note" translatable="false">© 2026 Fiorenzo Brioni · Callback Dev</string>
     <string name="settings_data_source">Weather data</string>
@@ -764,7 +766,7 @@
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_headline">No account, no ads, no tracking</string>
     <string name="settings_privacy_summary">Chiaro has no server of its own: your places, alerts and settings are kept on your phone.</string>
-    <string name="settings_privacy_body">Open-Meteo only gets the place you ask the weather for, or search for, rounded to about a kilometre when it is your position; the official warnings bulletin comes from the Protezione Civile\'s GitHub repository, with no place attached; the Aeronautica Militare\'s levels come from MeteoAlarm, which sees at most the region of your places in Italy; the National Weather Service gets your places in the United States, rounded the same way, and only those; Today\'s rain in Italy comes from the Protezione Civile\'s radar, which is asked for a piece of its image and never for the place. No identifier.\n\nAndroid\'s backup, if it is on, keeps an encrypted copy of your places, alerts and settings in your Google account.</string>
+    <string name="settings_privacy_body">Open-Meteo only gets the place you ask the weather for, or search for, rounded to about a kilometre when it is your position; the official warnings bulletin comes from the Protezione Civile\'s GitHub repository, with no place attached; the Aeronautica Militare\'s levels come from MeteoAlarm, which sees at most the region of your places in Italy; the National Weather Service gets your places in the United States, rounded the same way, and only those; Today\'s rain in Italy comes from the Protezione Civile\'s radar, which is asked for a piece of its image and never for the place, and so is EUMETNET\'s for the rest of Europe. No identifier.\n\nAndroid\'s backup, if it is on, keeps an encrypted copy of your places, alerts and settings in your Google account.</string>
     <string name="settings_reset">Restore default settings</string>
     <string name="settings_reset_dialog_title">Restore default settings?</string>
     <string name="settings_reset_dialog_body">Everything goes back to how it was at first launch: units, appearance, update frequency, sky reminders and the alerts\' switches, official warnings included. Alerts you had turned off come back on. Your places, the alerts you wrote and the moments you follow are not affected.</string>
@@ -801,11 +803,11 @@
     <string name="guide_today_rain_title">Is it about to rain?</string>
     <string name="guide_today_rain_body">Three places answer that: the sentence at the top, the chances hour by hour with their bars, and in the details how many millimetres are expected today and over how many hours.</string>
     <string name="guide_today_radar_title">Is it raining now?</string>
-    <string name="guide_today_radar_body">In Italy the Protezione Civile\'s radar answers, with data about ten minutes old: if it sees rain within a couple of kilometres, the top of Today and the widgets say rain, even when the forecast did not have it. A drizzle it barely hears: there it rains if at least half of the models have rain too. In our test on 24 airports it was right two times in three and saw three rains in four. Where the radar cannot see, or does not answer, it rains if more than half of the models say so, and the sentence says «may», because nobody has seen it. The foot of Today says the hour of that data; when the radar is missing, the last row of the details says so.</string>
+    <string name="guide_today_radar_body">In Italy the Protezione Civile\'s radar answers, with data about ten minutes old: if it sees rain within a couple of kilometres, the top of Today and the widgets say rain, even when the forecast did not have it. A drizzle it barely hears: there it rains if at least half of the models have rain too. In our test on 24 airports it was right two times in three and saw three rains in four. Where the radar cannot see, or does not answer, it rains if more than half of the models say so, and the sentence says «may», because nobody has seen it. The foot of Today says the hour of that data; when the radar is missing, the last row of the details says so.\n\nIn the rest of Europe the radar is the European weather services\' together, with data up to half an hour old. A rain it sees and the forecast does not have is said at the top of Today and on the widgets. A rain it does not see is not taken away, because it misses many: two in three in December, in our test on 40 airports. Minutes and kilometres pass between the radar and the ground: sometimes the rain it sees has already gone by, or does not reach it.</string>
     <string name="guide_today_around_title">Rain nearby</string>
-    <string name="guide_today_around_body">When the radar sees rain within 25 km, or within 75 if it is already raining or some is expected in the next two hours, Today shows a small image of it above the hours, with how far it is and on which side. Tap it to see it whole, within 25 or 75 km: whether it is a shower or a front is seen at a glance, and the blue says how hard it falls, up to «very heavy», from 30 millimetres an hour. The palest veil is «very light»: the radar hears something, but often nothing falls on the ground, and so by itself it does not make the top of Today say rain. It is the rain of a few minutes ago, not a forecast: what is near does not always arrive. The radar measures the water, not whether it is rain or snow: the title says «rain or snow» when it is cold at the place, or when it is falling on ground near the snow line or above it. The last row of the details, «Rain radar», is there in any weather: it says whether the radar sees rain, sees none or is not answering, and opens the same page. At the foot of the page the Protezione Civile\'s own map opens in the browser, in Italian: the whole of Italy, with the last three hours to play back.</string>
+    <string name="guide_today_around_body">When the radar sees rain within 25 km, or within 75 if it is already raining or some is expected in the next two hours, Today shows a small image of it above the hours, with how far it is and on which side. Tap it to see it whole, within 25 or 75 km: whether it is a shower or a front is seen at a glance, and the blue says how hard it falls, up to «very heavy», from 30 millimetres an hour. The palest veil is «very light»: the radar hears something, but often nothing falls on the ground, and so by itself it does not make the top of Today say rain. It is the rain of a few minutes ago, not a forecast: what is near does not always arrive. The radar measures the water, not whether it is rain or snow: the title says «rain or snow» when it is cold at the place, or when it is falling on ground near the snow line or above it. The last row of the details, «Rain radar», is there in any weather: it says whether the radar sees rain, sees none or is not answering, and opens the same page. In Italy, at the foot of the page, the Protezione Civile\'s own map opens in the browser, in Italian: the whole country, with the last three hours to play back.\n\nIn the rest of Europe the image is coarser, a square every two kilometres, and up to half an hour old. Greece, Turkey, Albania and a few other areas are not covered, and there the row says so.</string>
     <string name="guide_today_hour_title">Which way the rain is going</string>
-    <string name="guide_today_hour_body">On the radar\'s page «The last hour» plays the images of the last hour, one every five minutes, once and then it stops; the dots under the image move through them by hand. It shows where the rain has been, not where it will be: on the way it can grow, weaken or end. An empty dot is an image that did not arrive. The images are downloaded only when you ask for them, about a megabyte in all. If the foot of the page says «from its website», the Protezione Civile\'s data service was not answering and the image comes from its website: it is the same radar, with values rounded a little more.</string>
+    <string name="guide_today_hour_body">On the radar\'s page «The last hour» plays the images of the last hour, one every five minutes (one every fifteen outside Italy), once and then it stops; the dots under the image move through them by hand. It shows where the rain has been, not where it will be: on the way it can grow, weaken or end. An empty dot is an image that did not arrive. The images are downloaded only when you ask for them, about a megabyte in all. If the foot of the page says «from its website», the Protezione Civile\'s data service was not answering and the image comes from its website: it is the same radar, with values rounded a little more.</string>
     <string name="guide_today_nowcast_title">The next two hours</string>
     <string name="guide_today_nowcast_body">In northern Italy (down to Florence and Ancona), Switzerland, Austria, Germany, Slovenia, the Czech Republic and the United States, the forecast is also computed every quarter of an hour. When something is about to fall, a card with a bar per quarter appears above the hours: tap it to read them in words. It is a model, not a radar: a start or an end can move by as much as an hour, and sometimes nothing falls. That is why the sentence at the top says «within the hour» and not the minutes.</string>
     <string name="guide_today_fresh_title">How fresh the numbers are</string>
@@ -869,11 +871,17 @@
     <string name="guide_alerts_official_credit">Source: Dipartimento della Protezione Civile, CC BY 4.0.</string>
     <string name="settings_credit_warnings">Official warnings</string>
     <string name="settings_credit_warnings_note">Dipartimento della Protezione Civile, CC BY 4.0</string>
-    <string name="settings_credit_radar">Rain radar</string>
+    <string name="settings_credit_radar">Rain radar in Italy</string>
     <string name="settings_credit_radar_note">Radar-DPC, Dipartimento della Protezione Civile, CC BY-SA 4.0. Images redrawn by Chiaro</string>
+    <string name="settings_credit_radar_europe">Rain radar in the rest of Europe</string>
+    <string name="settings_credit_radar_europe_note">EUMETNET OPERA, CC BY 4.0. Images redrawn by Chiaro</string>
     <string name="settings_credit_map">Radar map: towns and borders</string>
-    <string name="settings_credit_map_note">Borders by the Protezione Civile (CC BY 4.0) and Natural Earth, towns by GeoNames (CC BY 4.0)</string>
-    <string name="settings_credit_terrain">Radar map: relief and water (Copernicus)</string>
+    <string name="settings_credit_map_note">Borders by the Protezione Civile (CC BY 4.0) and Natural Earth, towns and lakes by GeoNames (CC BY 4.0)</string>
+    <string name="settings_credit_borders">Radar map: borders outside Italy</string>
+    <string name="settings_credit_borders_note">© OpenStreetMap contributors, Overture Maps Foundation, ODbL 1.0</string>
+    <string name="settings_credit_terrain">Radar map: relief and water</string>
+    <string name="settings_credit_terrain_summary">Copernicus WorldDEM-90, by DLR and Airbus</string>
+    <string name="settings_credit_terrain_open">Open the Copernicus website</string>
     <string name="settings_credit_terrain_note">Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-90.</string>
     <string name="settings_credit_us_alerts">Alerts in the United States</string>
     <string name="settings_credit_awareness">Intense weather</string>
@@ -2099,6 +2107,7 @@
     <string name="today_updated_at">Updated at %1$s</string>
     <string name="today_data_source">Open-Meteo data</string>
     <string name="today_radar_source">Protezione Civile radar, data from %1$s</string>
+    <string name="today_radar_source_europe">EUMETNET OPERA radar, data from %1$s</string>
     <string name="headline_radar_rain">It\'s raining: the radar sees it</string>
     <string name="headline_radar_rain_brief">It\'s raining</string>
     <string name="headline_radar_snow_brief">It\'s snowing</string>
