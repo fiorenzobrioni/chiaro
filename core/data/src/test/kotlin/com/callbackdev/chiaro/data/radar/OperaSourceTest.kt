@@ -59,7 +59,7 @@ class OperaSourceTest {
     ).build()
     private val source = RadarSource(client, operaStores = listOf("https://first.test", "https://second.test"))
 
-    private fun city(lat: Double, lon: Double, country: String = "IS") = City((lat * 1000).toLong(), "x", null, null, Coordinates(lat, lon), "Atlantic/Reykjavik", countryCode = country)
+    private fun city(lat: Double, lon: Double, country: String? = "IS") = City((lat * 1000).toLong(), "x", null, null, Coordinates(lat, lon), "Atlantic/Reykjavik", countryCode = country)
     private val wet = city(65.16842, -14.37034)
     private val reykjavik = city(64.147, -21.943)
     private val ocean = city(66.94308, -35.45635)
@@ -149,11 +149,14 @@ class OperaSourceTest {
     @Test
     fun `a place no radar reaches is asked of once an hour`() {
         look(ocean, withArea = true)
-        val once = asked.size
-        look(ocean, now.plus(Duration.ofMinutes(50)), withArea = true)
-        assertEquals(once, asked.size)
-        look(ocean, now.plus(Duration.ofMinutes(56)), withArea = true)
-        assertTrue(asked.size > once)
+        // One image may be the radar's that missed it: the next is asked for as soon as it can be there, and then it is the place.
+        look(ocean, now.plus(Duration.ofMinutes(14)), withArea = true)
+        val twice = asked.size
+        assertEquals("first.test 1415", asked.last().substringBefore(" bytes"))
+        look(ocean, now.plus(Duration.ofMinutes(68)), withArea = true)
+        assertEquals(twice, asked.size)
+        look(ocean, now.plus(Duration.ofMinutes(70)), withArea = true)
+        assertTrue(asked.size > twice)
         assertEquals(RadarMosaic.EUROPE, RadarSource.mosaicOf(ocean))
         assertNull(RadarSource.mosaicOf(city(40.7, -74.0, "US")))
     }
@@ -191,6 +194,45 @@ class OperaSourceTest {
         assertEquals(once, asked.size)
         first = { 206 }
         assertTrue(look(wet, now.plus(Duration.ofMinutes(5))) is RadarLook.Seen)
+    }
+
+    /** 1 gen 2027: until then the image in hand stood for its quarter of an hour, or for the hour of a blind place, after an ask that had failed. */
+    @Test
+    fun `an ask that fails with an image in hand is made again after five minutes`() {
+        listOf(wet to true, ocean to false).forEach { (place, seen) ->
+            first = { 206 }
+            look(place)
+            first = { -1 }
+            second = { -1 }
+            // The card's look had no image around; the page's ask for it fails.
+            look(place, now.plus(Duration.ofMinutes(14)), withArea = true)
+            first = { 206 }
+            val before = asked.size
+            look(place, now.plus(Duration.ofMinutes(18)), withArea = true)
+            assertEquals(before, asked.size)
+            val again = look(place, now.plus(Duration.ofMinutes(19)), withArea = true)
+            assertTrue(asked.size > before)
+            assertEquals(seen, (again as? RadarLook.Seen)?.area != null)
+        }
+    }
+
+    /** The phone's geocoder did not answer (1 gen 2027): Rome was under Europe's radar, which does not see it, and was told so. */
+    @Test
+    fun `a place with no country is under Europe's image only where Italy's does not reach`() {
+        listOf(41.9 to 12.5, 45.46 to 9.19, 38.12 to 13.36, 46.05 to 14.51).forEach { (lat, lon) -> assertNull(RadarSource.mosaicOf(city(lat, lon, null))) }
+        listOf(52.52 to 13.4, 40.42 to -3.7, 64.147 to -21.943).forEach { (lat, lon) ->
+            assertEquals(RadarMosaic.EUROPE, RadarSource.mosaicOf(city(lat, lon, null)))
+        }
+        assertEquals(RadarMosaic.EUROPE, RadarSource.mosaicOf(city(46.05, 14.51, "SI")))
+        assertEquals(RadarMosaic.ITALY, RadarSource.mosaicOf(city(41.9, 12.5, "IT")))
+    }
+
+    /** Italy's rule takes a rain away, and must never do it on the word of the other radar. */
+    @Test
+    fun `a look is given back only as of the radar it is of`() = runBlocking {
+        look(reykjavik)
+        assertEquals(RadarMosaic.EUROPE, (source.last(reykjavik) as RadarLook.Seen).sight.mosaic)
+        assertNull(source.last(reykjavik.copy(countryCode = "IT")))
     }
 
     /** A silent first store is not waited for past its patience, and the look is the second's. */

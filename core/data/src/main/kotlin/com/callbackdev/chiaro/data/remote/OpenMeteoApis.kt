@@ -4,6 +4,7 @@ import com.callbackdev.chiaro.data.remote.dto.AirQualityResponseDto
 import com.callbackdev.chiaro.data.remote.dto.ForecastResponseDto
 import com.callbackdev.chiaro.data.remote.dto.GeocodingResponseDto
 import com.callbackdev.chiaro.data.remote.dto.WitnessResponseDto
+import com.callbackdev.chiaro.domain.RadarNow
 import java.util.Locale
 import retrofit2.http.GET
 import retrofit2.http.Query
@@ -297,10 +298,11 @@ interface OpenMeteoWitnessApi {
 
         fun modelsFor(countryCode: String?): String = if (isItaly(countryCode)) ITALY_MODELS else MODELS
 
-        /** The rain is asked in Italy alone, where the votes on it passed their measurement (`RadarNow`). */
+        /** The rain is asked in Italy alone, where the votes on it passed their measurement (`RadarNow`), and in the two states inside it, which have its radar
+         * and with no votes lost every faint rain (1 gen 2027). */
         fun variablesFor(countryCode: String?): String = if (isItaly(countryCode)) ITALY_HOURLY_VARIABLES else HOURLY_VARIABLES
 
-        private fun isItaly(countryCode: String?) = countryCode.equals("IT", ignoreCase = true)
+        private fun isItaly(countryCode: String?) = RadarNow.coversCountry(countryCode)
 
         /**
          * What fog reads — the visibility, each witness's vote, and the humidity, for the mean

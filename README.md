@@ -131,7 +131,7 @@ MeteoAlarm. All of it is free, **with no API key and no account**.
 | Air quality, pollen *(Europe only)* | Open-Meteo Air Quality API |
 | Place search | Open-Meteo Geocoding API |
 | Rain right now, and the image of the rain nearby *(Italy)* | Radar-DPC, Dipartimento della Protezione Civile |
-| The image of the rain nearby *(the rest of Europe)* | OPERA, EUMETNET |
+| Rain right now that the forecast missed, and the image of the rain nearby *(the rest of Europe)* | OPERA, EUMETNET |
 | Official warnings *(Italy only)* | Dipartimento della Protezione Civile |
 | Official warnings *(United States only)* | National Weather Service |
 | Intensity levels by region *(Italy only)* | Servizio Meteorologico dell'Aeronautica Militare, through MeteoAlarm |

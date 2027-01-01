@@ -100,7 +100,12 @@ object RadarNow {
     val BLIND_FOR: Duration = Duration.ofMinutes(90)
 
     /** Whether the place is under Italy's mosaic: Italy, and the two states inside it (31 dic 2026; until then they had no radar at all). */
-    fun covers(city: City): Boolean = city.countryCode?.uppercase() in setOf("IT", "SM", "VA")
+    fun covers(city: City): Boolean = coversCountry(city.countryCode)
+
+    /** The same of a country's code: where the radar leaves a faint rain to the models' votes, the votes are asked for too (1 gen 2027). */
+    fun coversCountry(code: String?): Boolean = code?.uppercase() in Countries
+
+    private val Countries = setOf("IT", "SM", "VA")
 
     /**
      * Why [look] has no word on the now, or null: it has one, or nobody has looked yet, which is not
@@ -187,7 +192,8 @@ object RadarNow {
 
     /**
      * A rain the radar of the rest of Europe has and the model does not, on the now and on its hour. Where both have it or neither, the reading says whose
-     * image was looked at; where the model alone has it there is none, because the two do not agree and the model's word stands.
+     * image was looked at; where the model alone has it there is none, because the two do not agree and the model's word stands. A rain it sees is the hour's
+     * too, whoever else has it (1 gen 2027: with the two in agreement a dry hour stayed so under «it rains»); its silence dries nothing.
      */
     private fun withRainOf(report: WeatherReport, sight: RadarSight, now: Instant): WeatherReport {
         val current = report.current
@@ -197,7 +203,9 @@ object RadarNow {
             val reading = RadarReading(sight.at, RadarReading.Effect.RAIN, sight.mosaic)
             return withHour(report.copy(current = current.raining(rateOf(sight)).copy(radar = reading)), now)
         }
-        return if (seen == modelWet) report.copy(current = current.copy(radar = RadarReading(sight.at, RadarReading.Effect.AGREES, sight.mosaic))) else report
+        if (seen != modelWet) return report
+        val agreed = report.copy(current = current.copy(radar = RadarReading(sight.at, RadarReading.Effect.AGREES, sight.mosaic)))
+        return if (seen) withHour(agreed, now) else agreed
     }
 
     private fun byRadar(report: WeatherReport, sight: RadarSight, now: Instant): WeatherReport {

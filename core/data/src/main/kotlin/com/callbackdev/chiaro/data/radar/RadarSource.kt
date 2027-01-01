@@ -79,9 +79,15 @@ class RadarSource(
         val imageAtMs: Long? = null,
         val hereMmPerHour: Double? = null,
         /** Null where the image does not see the place. */
-        val nearMmPerHour: Double? = null
+        val nearMmPerHour: Double? = null,
+        /** Whose image it is: a place whose country is learnt later changes radar, and a look of the other one is not its own (1 gen 2027). */
+        val mosaic: RadarMosaic = RadarMosaic.ITALY,
+        /** Whether the last ask brought nothing, and what is here is from the one before. */
+        val failed: Boolean = false,
+        /** How many images in a row did not see the place. */
+        val blind: Int = 0
     ) {
-        fun look(mosaic: RadarMosaic): RadarLook = when {
+        fun look(): RadarLook = when {
             imageAtMs == null -> RadarLook.NoAnswer
             nearMmPerHour == null -> RadarLook.Blind(Instant.ofEpochMilli(imageAtMs), mosaic)
             else -> RadarLook.Seen(RadarSight(Instant.ofEpochMilli(imageAtMs), hereMmPerHour, nearMmPerHour, mosaic))
@@ -105,18 +111,24 @@ class RadarSource(
 
     /** The last look at [city], whatever its age and with nothing asked: whoever reads it judges it. */
     suspend fun last(city: City): RadarLook? =
-        withContext(Dispatchers.IO) { mosaicOf(city)?.let { mosaic -> held[city.cacheKey]?.look(mosaic) } }
+        withContext(Dispatchers.IO) { mosaicOf(city)?.let { heldOf(city.cacheKey, it) }?.look() }
+
+    /** The look in hand, if it is of the image the place is on. */
+    private fun heldOf(key: String, mosaic: RadarMosaic): Held? = held[key]?.takeIf { it.mosaic == mosaic }
 
     /**
      * Whether the ask of [before] still stands: it is not [PACE] old, or it brought an image that is still the last there can be. OPERA's comes every quarter of
      * an hour, and asked for every five minutes it would be two answers of «not yet» out of three; of a place it does not see, once an hour.
+     *
+     * An ask that failed stands for [PACE] and no longer, as in Italy; and a place is one the radars do not see after [BLIND_IMAGES] in a row, because a radar
+     * that misses an image is back at the next (1 gen 2027: in Iași about twenty times in December, and each was up to an hour with no radar).
      */
-    private fun stands(before: Held, mosaic: RadarMosaic, now: Instant): Boolean {
+    private fun stands(before: Held, now: Instant): Boolean {
         val asked = Duration.between(Instant.ofEpochMilli(before.askedAtMs), now).abs()
         if (asked < PACE) return true
-        if (mosaic == RadarMosaic.ITALY || before.imageAtMs == null) return false
-        return if (before.nearMmPerHour == null) asked < BLIND_PACE
-        else now < Instant.ofEpochMilli(before.imageAtMs).plus(mosaic.step).plus(OperaSource.READY_AFTER)
+        if (before.mosaic == RadarMosaic.ITALY || before.imageAtMs == null || before.failed) return false
+        return if (before.blind >= BLIND_IMAGES) asked < BLIND_PACE
+        else now < Instant.ofEpochMilli(before.imageAtMs).plus(before.mosaic.step).plus(OperaSource.READY_AFTER)
     }
 
     /**
@@ -138,10 +150,10 @@ class RadarSource(
         val mosaic = mosaicOf(city) ?: return null
         val key = city.cacheKey
         return withContext(Dispatchers.IO) {
-            val before = held[key]
-            if (before != null && stands(before, mosaic, now) &&
+            val before = heldOf(key, mosaic)
+            if (before != null && stands(before, now) &&
                 !(insist && key in fellShort) && (!withArea || answers(key, before, whole))
-            ) return@withContext withArea(city, before.look(mosaic))
+            ) return@withContext withArea(city, before.look())
             // An image older than the one in hand is not a newer look: a service in trouble gave out one of six days before.
             val (lat, lon) = city.coordinates
             val fresh = (if (mosaic == RadarMosaic.ITALY) look(lat, lon, withArea, whole, now) else abroad(lat, lon, withArea, now))
@@ -150,14 +162,19 @@ class RadarSource(
             val short = fresh == null || whole && fresh is RadarLook.Seen && fresh.area == null
             if (short) fellShort += key else fellShort -= key
             val after = when (fresh) {
-                is RadarLook.Seen -> Held(now.toEpochMilli(), fresh.sight.at.toEpochMilli(), fresh.sight.hereMmPerHour, fresh.sight.nearMmPerHour)
-                is RadarLook.Blind -> Held(now.toEpochMilli(), fresh.at.toEpochMilli())
-                else -> before?.copy(askedAtMs = now.toEpochMilli()) ?: Held(now.toEpochMilli())
+                is RadarLook.Seen ->
+                    Held(now.toEpochMilli(), fresh.sight.at.toEpochMilli(), fresh.sight.hereMmPerHour, fresh.sight.nearMmPerHour, mosaic)
+                is RadarLook.Blind -> fresh.at.toEpochMilli().let { at ->
+                    // The same image read twice is one image.
+                    val blind = (before?.blind ?: 0) + if (before != null && before.blind > 0 && before.imageAtMs == at) 0 else 1
+                    Held(now.toEpochMilli(), at, mosaic = mosaic, blind = blind)
+                }
+                else -> (before ?: Held(0, mosaic = mosaic)).copy(askedAtMs = now.toEpochMilli(), failed = true)
             }
             held[key] = after
             if (withArea) areaAsked[key] = AreaAsk(after.askedAtMs, whole)
             keep(now)
-            withArea(city, after.look(mosaic))
+            withArea(city, after.look())
         }
     }
 
@@ -395,12 +412,19 @@ class RadarSource(
         /** Of a place Europe's radars do not see; under [KEPT], or it would be forgotten before. */
         private val BLIND_PACE: Duration = Duration.ofMinutes(55)
 
+        /** The images in a row that say a place is out of reach, and not that its radar has missed one. */
+        private const val BLIND_IMAGES = 2
+
         /**
          * The image a place is on: Italy's first, then Europe's as far as it is drawn, or none. Whether its radars see the place, the image says: from Athens to
          * the Moroccan coast there is an image and nobody looking.
+         *
+         * **A place with no country** (the phone's geocoder did not answer) has Europe's only where Italy's image does not reach (1 gen 2027). Where both do nobody
+         * knows whose it is: Rome was told that the radar does not cover it. There it has none, until its country is known.
          */
         fun mosaicOf(city: City): RadarMosaic? = when {
             RadarNow.covers(city) -> RadarMosaic.ITALY
+            city.countryCode == null && RadarTiles.reaches(city.coordinates.lat, city.coordinates.lon) -> null
             OperaImage.cellOf(city.coordinates.lat, city.coordinates.lon) != null -> RadarMosaic.EUROPE
             else -> null
         }
