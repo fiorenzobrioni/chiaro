@@ -4577,6 +4577,52 @@ def radar_votes_report(path, witnesses_path):
         print(f"| {group} | " + " | ".join("%.0f%% di %d" % (100 * faint[group, n][0] / max(1, faint[group, n][1]), faint[group, n][1]) for n in range(6)) + " |")
 
 
+RADAR_LIGHT_RULES = ("oggi", "debole con due modelli", "debole con un modello", "debole con metà dei modelli")
+
+
+def radar_light_report(radar_path, models_path):
+    """A light rain on the radar (0.5-2.5 mm/h within 5 km) and how many models have rain with it (PLANNING, «Il radar sopra Segrate»), every half
+    hour of December 2026, each report with the image 10 to 39 minutes older. From 0.1 to 0.5 half of them decide, as in the app."""
+    with gzip.open(radar_path, "rt", encoding="utf-8") as f:
+        images = json.load(f)["images"]
+    with gzip.open(models_path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    first, start = dt.datetime.fromisoformat(data["start"]), min(map(parse_time, (k.replace("T", " ") for k in images)))
+    rows, cases = [], collections.defaultdict(lambda: [0, 0])
+    for icao, st in data["stations"].items():
+        if not icao.startswith("LI"):
+            continue
+        others = {m: v for m, v in st["rain"].items() if v}
+        for valid, wx, _, _ in st["metar"]:
+            at = parse_time(valid)
+            image = (at - dt.timedelta(minutes=10)).replace(minute=0) + dt.timedelta(minutes=40 if (at - dt.timedelta(minutes=10)).minute >= 40 else 10)
+            if (at - dt.timedelta(minutes=10)).minute < 10:
+                image -= dt.timedelta(minutes=30)
+            i = -(-int((at - first).total_seconds() // 900) // 4)
+            seen = (images.get(image.isoformat(timespec="minutes")) or {}).get(icao) if at >= start else None
+            if not seen or i >= len(st["best"]["precipitation"]) or st["best"]["precipitation"][i] is None:
+                continue
+            votes = votes_at(st["best"]["precipitation"][i] >= 0.1 - 1e-9, others, i)
+            if len(votes) < 3:
+                continue
+            near, wet, half, falls = seen[1], sum(votes), 2 * sum(votes) >= len(votes), fell(wx)
+            faint = 0.1 <= near < 0.5 and half
+            said = (near >= 0.5 or faint,) + tuple(near >= 2.5 or faint or near >= 0.5 and ok for ok in (wet >= 2, wet >= 1, half))
+            rows.append((at.date(), falls, dict(zip(RADAR_LIGHT_RULES, said)), current_group(icao)))
+            if near >= 0.5:
+                case = cases["0,5-2,5" if near < 2.5 else "2,5 e più", min(wet, 3)]
+                case[0] += falls
+                case[1] += 1
+    for name, some in [("Italia", rows)] + [(g, [r for r in rows if r[3] == g]) for g in ("pianura padana", "resto d'Italia")]:
+        vote_table(name, [r[:3] for r in some], RADAR_LIGHT_RULES)
+        for rule in RADAR_LIGHT_RULES[1:]:
+            changed = [r[1] for r in some if r[2][rule] != r[2]["oggi"]]
+            print(f"   «{rule}» ne cambia {len(changed)}, e cade qualcosa in {sum(changed)}")
+    print("\nQuante volte cade qualcosa, per modelli che danno pioggia\n\n| radar, mm/h | 0 | 1 | 2 | 3 e più |\n|---|" + "---:|" * 4)
+    for band in ("0,5-2,5", "2,5 e più"):
+        print(f"| {band} | " + " | ".join("%.0f%% di %d" % (100 * cases[band, n][0] / max(1, cases[band, n][1]), cases[band, n][1]) for n in range(4)) + " |")
+
+
 NOW_RULES = ("oggi", "almeno metà dei modelli", "oggi, o almeno metà")
 ICON_2I = "italia_meteo_arpae_icon_2i"
 #: Where `NowcastCoverage` reads the quarter: Italy north of 43.6° and these four of the airports outside it.
@@ -5253,6 +5299,9 @@ def main(paths):
         return
     if paths and paths[0] == "--radar-drizzle":
         radar_drizzle_report(paths[1])
+        return
+    if paths and paths[0] == "--radar-light":
+        radar_light_report(paths[1], paths[2])
         return
     if paths and paths[0] == "--hour-votes":
         hour_votes_report(paths[1], paths[2])
