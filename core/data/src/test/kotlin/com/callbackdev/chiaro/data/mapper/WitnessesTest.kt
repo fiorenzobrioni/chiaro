@@ -1,5 +1,6 @@
 package com.callbackdev.chiaro.data.mapper
 
+import com.callbackdev.chiaro.data.remote.OpenMeteoWitnessApi
 import com.callbackdev.chiaro.data.remote.dto.HourlyDto
 import com.callbackdev.chiaro.data.remote.dto.WitnessResponseDto
 import com.callbackdev.chiaro.data.remote.dto.WitnessedBestDto
@@ -220,5 +221,18 @@ class WitnessesTest {
         assertEquals(listOf(0.0, 0.0), at.rainAt(interval = 10))
         assertEquals(1, at.at(instant = 11).size)
         assertTrue(Witnesses.of(null, best()).rainAt(interval = 11).isEmpty())
+    }
+
+    /** The places under Italy's radar are the ones whose faint rain the votes decide (1 gen 2027): in San Marino nobody was asked, and it was always dry. */
+    @Test
+    fun `the rain is asked of the witnesses wherever Italy's radar is read`() {
+        listOf("IT", "SM", "va").forEach { code ->
+            assertEquals(code, OpenMeteoWitnessApi.ITALY_MODELS, OpenMeteoWitnessApi.modelsFor(code))
+            assertEquals(code, OpenMeteoWitnessApi.ITALY_HOURLY_VARIABLES, OpenMeteoWitnessApi.variablesFor(code))
+        }
+        listOf("FR", "CH", null).forEach { code ->
+            assertEquals("$code", OpenMeteoWitnessApi.MODELS, OpenMeteoWitnessApi.modelsFor(code))
+            assertEquals("$code", OpenMeteoWitnessApi.HOURLY_VARIABLES, OpenMeteoWitnessApi.variablesFor(code))
+        }
     }
 }

@@ -150,6 +150,12 @@ internal class RadarTiles(
 
         private val PATH = DateTimeFormatter.ofPattern("yyyy/MM/dd/HHmm").withZone(ZoneOffset.UTC)
 
+        /** Whether the image is drawn as far as a place, in Italy or not. */
+        fun reaches(lat: Double, lon: Double): Boolean {
+            val (x, y) = RadarImage.project(lat, lon)
+            return x >= LEFT && x < LEFT + WIDTH * METRES && y <= TOP && y > TOP - HEIGHT * METRES
+        }
+
         /** Which pixel of the whole map, a row after the other, the middle of a square falls on. */
         private fun pixelAt(row: Int, column: Int): Int {
             val (lat, lon) = RadarImage.unproject(LEFT + (column + 0.5) * METRES, TOP - (row + 0.5) * METRES)

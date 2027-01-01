@@ -167,7 +167,7 @@ The rules, in order; **the first that answers decides**:
    - **An improbable amount** (under 20%) is a trace of the model, and the hour falls to its
      sky, **except heavy snow**, which `AlertEngine` warns about at any chance: the engine
      removes a distortion, never a warning.
-   **3b. In Italy, the models' votes, for the next 24 hours** (31 Dec 2026, `HourVotes`, §11 «Every hour by the votes»). The hour's own model and the witnesses, ICON-2I among them, vote with 0.1 mm or more; with fewer than three answers there is no vote and 3 stands alone.
+   **3b. In Italy (and in San Marino and the Vatican, since 1 Jan 2027), the models' votes, for the next 24 hours** (31 Dec 2026, `HourVotes`, §11 «Every hour by the votes»). The hour's own model and the witnesses, ICON-2I among them, vote with 0.1 mm or more; with fewer than three answers there is no vote and 3 stands alone.
    - **More than half have rain**: the hour rains, at any chance. Where its own model has none the amount is **one model's**, the middle one of those that have rain (the lower of two), never a mean; it goes in the day's sums, and its phase is the temperature's (rain over 1 °C).
    - **The own model has it and most do not**: a possibility, **1062 «Pioggia possibile»**, **1072 «Neve possibile»** or 1080 for a shower. Not a wet hour, and **a rain of its day** (§6), with its own amount. Never a danger: heavy rain, heavy snow, a storm and freezing rain stand.
    - A light shower under 60% stays «possible» with the majority too: that rule is the summer's, and there is no summer of today's models to read.
@@ -282,7 +282,7 @@ on the provider's code, as the app did before the engine:
 
 ## 5. The present and the quarter of an hour
 
-- **The radar first, in Italy** (and in San Marino and the Vatican, since 31 Dec 2026) (27 Dec 2026, `RadarNow`; measured in §11, «Raining now»). Whether something falls now is
+- **The radar first, in Italy** (and in San Marino and the Vatican, since 31 Dec 2026, their witnesses' rain asked for since 1 Jan 2027) (27 Dec 2026, `RadarNow`; measured in §11, «Raining now»). Whether something falls now is
   the Protezione Civile's radar's to say where it sees the place: it does when the heaviest of the 5 km around it is 0.5 mm/h or
   more in an image 25 minutes old at most, it does not under 0.1. **Between the two the models decide** (31 Dec 2026, §11, «The models' votes on the rain of now»): it rains
   when at least half of them, the hour's own and the witnesses with ICON-2I, have 0.1 mm in the hour, and its state is a drizzle; with no witness it is dry, as it was. A rain the block did not have takes its strength
@@ -294,7 +294,7 @@ on the provider's code, as the app did before the engine:
   sentence says the fact with no end to it.
 - **In the rest of Europe the radar adds a rain and never takes one away** (31 Dec 2026, the committente; `RadarNow`, measured in §11, «The European radar outside Italy»). Where EUMETNET OPERA's image, half an hour old at most, has
   0.5 mm/h or more in the six kilometres around the place, on more than a lone square, it rains, with the strength of the place's own square and the phase of its temperature, on the now, its hour and the widgets. A rain of the block that the radar
-  does not see stands: its silence is «under the noise», and something falls 54% of those times. Between 0.1 and 0.5 it decides nothing, and there are no votes.
+  does not see stands: its silence is «under the noise», and something falls 54% of those times. Where the two agree on a rain the hour's row becomes wet with them, if it was not (1 Jan 2027). Between 0.1 and 0.5 it decides nothing, and there are no votes.
 - **In Italy with no radar, the models' votes** (31 Dec 2026, `RadarNow.byModels`): the image missing, old or blind, it rains when **more than half** of the models say so, three at the least, the block with
   its own quarter and its hour's chance, the witnesses with the hour; and a rain of the block that most do not have is not falling. How hard is one model's amount, the middle one of those that have rain: never
   a mean. A storm, a possible storm or a freezing rain of the block is not touched. Nobody has seen it, so the sentence says «Possibile pioggia in questo momento». Outside Italy the block speaks, as before.
@@ -1928,7 +1928,7 @@ It passes its criterion, no part of Europe worse. **The rule as it is in the app
 | The same, with the lone squares | 67.5% | 62.4% | 0.480 | +0.035 (+0.029, +0.042) |
 
 It passes. Where the radar alone has the rain, 144 moments, something falls **66% (61–71)** of the times; no part of Europe worse. The lone squares: of the 30 moments they would add at the new airports half are rains (35–63), so there they cost and gain nothing; at the first forty, Budapest among them, 36% of 99.
-The weeks are the same as the first time's, so the weather is. Not measured: the hour under way that follows, as in Italy. Where the radar alone has the rain, something falls 54% (47–61) of the times. **Where it does not hold**: Budapest, 11 of 57, under echoes that never move; without it 68%. The warm months are not known.
+The weeks are the same as the first time's, so the weather is. Not measured: the hour under way that follows, as in Italy. **At the first forty airports and with the lone squares**, where the radar alone had the rain something fell 54% (47–61) of the times: Budapest, 11 of 57, under echoes that never move, and 68% without it. Those echoes are what the filter is for: with it the same forty give 63% (55–72). The warm months are not known.
 Italy's rule is not to be copied: where the model has rain and this radar has none, something falls 54% of the times. `tools/measure_opera.py`, `analyze_against_metar.py --opera`; `PLANNING.md`, «Il radar fuori d'Italia: l'esito».
 
 ### Rain within the hour, against the radar around the place (27 Dec 2026)

@@ -2184,3 +2184,19 @@ asset solo il tempo di disegnare. Il giudizio sull'aspetto è del committente.
 - **Il filtro non passa la sua riga, per un soffio**: di quel che toglie cade davvero la metà esatta, 15 momenti su 30 (35–63), e si era chiesto meno della metà. Nei primi 40 aeroporti, già visti, era il 36% di 99. **Si tiene** (committente, 1 gen 2027), com'era il parere: nei luoghi nuovi non costa quasi niente, dove ci sono echi fissi serve molto, e la cima resta d'accordo con la mappa.
 - **I primi 40 col filtro** (si leggono e basta): +0,020 (+0,015, +0,026), e dove la regola cambia cade il 63% (55–72) contro il 49 senza. Budapest non è più fra gli aeroporti che pesano.
 - **Il limite**: le settimane sono quelle della prima misura. **L'estate resta da misurare** (R-E6).
+
+## La review del radar europeo: sei difetti corretti (committente, 1 gen 2027)
+
+**La richiesta**: «Fai una review delle implementazioni fatte nella PR 260», e poi «Sì, correggi i sei difetti e i documenti». Le misure, rifatte sui dati del repo, tornano tutte; la regola «aggiunge e non toglie» resta. In Italia non cambia niente.
+
+- **Un luogo senza il codice del paese** (il telefono non ha saputo dare un nome alla posizione) finiva sotto OPERA anche a Roma, dove OPERA non vede: «Non copre questo luogo». Ora, dove arriva anche l'immagine italiana, non ha nessun radar finché il paese non si sa, come prima della PR; dove non arriva è Europa.
+  Il rettangolo italiano comprende anche Lubiana, Zurigo e Nizza: lì, senza codice, niente radar. È il prezzo di non indovinare.
+- **San Marino e il Vaticano** avevano la regola italiana e non i voti, che si chiedevano solo per «IT»: una pioviggine fra 0,1 e 0,5 mm/h era sempre asciutta. Ora ai testimoni si chiede la pioggia anche lì, e con quella valgono i voti delle ore (STATES §3, 3b e 3c): sono dentro l'Italia, e pesano come lei, 4,0 chiamate invece di 2,8.
+- **L'ora in corso fuori d'Italia** restava asciutta quando radar e previsione dicevano tutti e due pioggia adesso. Ora segue la cima.
+- **Un'immagine sola che non vede il luogo** valeva un'ora senza radar. Ora ce ne vogliono due di fila. A dicembre, a Iași, è successo venti volte; il 31 dicembre, in 13 città, nessuna.
+- **Una richiesta fallita** con un'immagine in mano si rifà dopo cinque minuti, come in Italia, e non quando può esserci l'immagine dopo.
+- **Uno sguardo sa di quale radar è**: quello di OPERA non torna più come italiano quando il paese di un luogo si viene a sapere.
+
+**Quanto scarica un widget fuori d'Italia**, misurato dal vivo su 30 città e 22 ore: in media da 23 KB (Dublino, Lubiana) a 236 (Copenaghen) a sguardo; con un lavoro l'ora **1,7 MB al giorno nella città di mezzo**, da 0,5 a 5,7. I 45-230 KB di R-E5 erano di meno luoghi. Senza widget il lavoro non chiede il radar. La pagina: 117 KB nella città di mezzo, fino a 389.
+
+**Verificato**: un test per ognuno dei sei; la suite intera, 2 925 test, il lint, la versione minimizzata (20,0 MB). **Non provato su un telefono.**

@@ -26,7 +26,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * and arms **one** alarm there, which repaints from the same cache.
  *
  * **What it costs.** No fetch: the repaint reads what the cache already holds, as every repaint
- * does; but for the radar's image, 15 KB, where it had changed the card's now ([WidgetData.renewRadar]). An `RTC` alarm, not a wake-up one: a phone asleep is a home screen nobody looks at, and
+ * does; but for the radar's image, 15 KB in Italy and 23 to 240 in the rest of Europe, where it had changed the card's now ([WidgetData.renewRadar]).
+ * An `RTC` alarm, not a wake-up one: a phone asleep is a home screen nobody looks at, and
  * the alarm is delivered when the screen comes back, which is the moment it is for. Inexact, like
  * every alarm of the app, so the system batches it with its own. One fixed request code, so
  * arming the next replaces the last and no queue can pile up; cancelled when no card is placed

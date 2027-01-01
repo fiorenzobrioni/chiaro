@@ -234,6 +234,11 @@ class RadarNowTest {
         assertEquals(10, said.precipChancePct)
         val wet = report(WmoCode.OVERCAST).copy(hourly = listOf(row(WmoCode.RAIN_SLIGHT.code)))
         assertEquals(WmoCode.RAIN_SLIGHT.code, RadarNow.apply(wet, sight(0.0), now).hourly.single().condition.wmoCode)
+        // Both the radar and the quarter have the rain and the hour's row does not (1 gen 2027): a dry hour under «it rains».
+        val late = report(WmoCode.RAIN_SLIGHT).copy(hourly = listOf(row(WmoCode.OVERCAST.code)))
+        assertEquals(WmoCode.RAIN_SLIGHT.code, RadarNow.apply(late, sight(3.0), now).hourly.single().condition.wmoCode)
+        // The radar has not seen that rain: the hour is the forecast's, as before.
+        assertSame(late, RadarNow.apply(late, sight(0.0), now))
     }
 
     /** A card is painted again for a rain that comes and for one that goes, and not for a radar that sees none. */
