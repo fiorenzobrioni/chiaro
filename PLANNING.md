@@ -105,7 +105,7 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
-- [ ] **La pioggia debole del radar coi due modelli** («Il radar sopra Segrate», 1 gen 2027): il sì del committente, e le due prove dal vivo in fondo a quella sezione.
+- [ ] **La pioggia debole del radar coi due modelli** («Il radar sopra Segrate», 1 gen 2027): **in prova** dal committente, «per un po'». Da guardare: piove davvero e la cima è asciutta (l'errore nuovo), e le due prove in fondo a quella sezione.
 - [ ] **Ogni ora coi voti, in Italia** («Ogni ora coi voti, in Italia: fatto, per le prossime 24 ore» e «Domani e dopodomani, due su tre», 31 dic 2026): le tre prove sul telefono, e un'ora di domani che cambia entrando nelle 24 ore.
 - [ ] **I voti sulla pioggia e la temperatura dei giorni lontani, dal vivo** («I modelli di oggi: gli esiti», 31 dic 2026): le tre prove in fondo a quella sezione.
 - [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). La neve
@@ -2235,3 +2235,8 @@ Italia: nel resto d'Europa i testimoni della pioggia non si chiedono.
 **Da provare dal vivo**: una sera come questa (la cima asciutta, la scheda che dice che la vede il radar), e una pioggia debole vera all'inizio, per vedere quanto tardi arriva la parola.
 
 **Verificato**: un test nuovo della regola e i casi della frase; la suite intera, 2 926 test, e il lint. La versione minimizzata non è stata rifatta: nessuna libreria e nessuna classe nuova. **Non provato su un telefono.**
+
+**In prova** (committente, lo stesso giorno): «se sei convinto possiamo provarla per un po'». Resta la regola dei due modelli.
+- **Nessuna frase in più.** Dove il radar vede una pioggia debole e i modelli no, piove il 39% delle volte, e la proposta era dirlo sotto la cima: «Possibile pioggia debole: la vede solo il radar». Il committente: «potrebbe creare confusione e sfiducia». Lo dice la scheda del radar e basta.
+- **La fascia «molto debole» resta sulla mappa**, riletta sul quadrato del luogo e non più entro 5 km: dove c'è il velo cade qualcosa il 63% delle volte a dicembre 2026 (453 momenti), il 44% in ottobre-dicembre 2025, il **14% d'estate** (giugno-agosto 2025, 1 716). Fra il 10 e il 14% delle piogge si vede solo lì.
+  La mappa della Protezione Civile sfuma da trasparente a pieno fra 1 e 5 mm/h (lo dice il codice del suo sito, non una pagina: il motivo non è scritto), e serve a «conoscere le zone dove sono in corso fenomeni di un certo rilievo». Arpae Emilia-Romagna ha cinque gradini come i nostri, «molto debole» fra 0,2 e 1 mm/h. **Il dubbio è l'estate**: si riguarda coi primi mesi caldi.
