@@ -105,6 +105,7 @@ trova più.
 Quel che resta da fare o da decidere, in un posto solo: una casella si apre qui, con il rimando
 alla sezione del registro da cui nasce, e si chiude qui, con quella che la chiude.
 
+- [ ] **La pioggia debole del radar coi due modelli** («Il radar sopra Segrate», 1 gen 2027): il sì del committente, e le due prove dal vivo in fondo a quella sezione.
 - [ ] **Ogni ora coi voti, in Italia** («Ogni ora coi voti, in Italia: fatto, per le prossime 24 ore» e «Domani e dopodomani, due su tre», 31 dic 2026): le tre prove sul telefono, e un'ora di domani che cambia entrando nelle 24 ore.
 - [ ] **I voti sulla pioggia e la temperatura dei giorni lontani, dal vivo** («I modelli di oggi: gli esiti», 31 dic 2026): le tre prove in fondo a quella sezione.
 - [ ] **La mappa del radar, la terza fase** («Il fondo della mappa del radar», «La pioggia sulla mappa del radar», 29 dic 2026). Il fondo e la pioggia sono fatti; il fondo è provato dal committente sul telefono lo stesso giorno («molto bella»). La neve
@@ -2200,3 +2201,37 @@ asset solo il tempo di disegnare. Il giudizio sull'aspetto è del committente.
 **Quanto scarica un widget fuori d'Italia**, misurato dal vivo su 30 città e 22 ore: in media da 23 KB (Dublino, Lubiana) a 236 (Copenaghen) a sguardo; con un lavoro l'ora **1,7 MB al giorno nella città di mezzo**, da 0,5 a 5,7. I 45-230 KB di R-E5 erano di meno luoghi. Senza widget il lavoro non chiede il radar. La pagina: 117 KB nella città di mezzo, fino a 389.
 
 **Verificato**: un test per ognuno dei sei; la suite intera, 2 925 test, il lint, la versione minimizzata (20,0 MB). **Non provato su un telefono.**
+
+## Il radar sopra Segrate: la pioggia debole vuole due modelli (committente, 1 gen 2027)
+
+**La segnalazione**, da Segrate Tregarezzo, le 18:10: «non piove, è sera ed è coperto. L'app dà pioggia ma penso che è per il radar. Forse dopo le ultime tarature è troppo aggressivo e ribalta quello che vedono i testimoni».
+
+**È così, ma non per le ultime tarature.** La regola che ha parlato è la prima, del 27 dicembre: da 0,5 mm/h in su il radar basta da solo. I voti del 31 dicembre valgono sotto 0,5.
+- **Il radar**: entro 5 km niente fino alle 17:35, poi 1,49 mm/h alle 17:45, 1,25 alle 17:50, 1,12 alle 18:00, e pioggia debole su tutta la zona.
+- **I modelli**: fra le 17 e le 18 nessuno dei sei ha pioggia; fra le 18 e le 19 uno, IFS, con 0,1 mm. Letti dai file aperti di Open-Meteo, perché l'API aveva finito le chiamate del giorno per l'indirizzo del container.
+- **A terra**, alle 17:50: Linate senza pioggia; Malpensa senza pioggia sotto 1,16 mm/h, con le nubi a 1 700-2 600 m; Torino senza pioggia sotto 1,15.
+- **Mezz'ora dopo**, alle 18:20, la regola nuova contro i METAR: Linate asciutta, un voto su sei, **giusta**; Torino con pioggia debole, cinque voti su sei, **giusta**; Malpensa asciutta, due voti su sei (IFS e DMI), **sbagliata**: lì direbbe ancora pioggia.
+- **Il motivo**: pioggia in quota davanti a una perturbazione, che si asciuga prima di arrivare a terra. Il radar misura l'acqua dov'è il suo fascio. La NOAA la chiama «false light precipitation» e la toglie con l'umidità di un modello (MRMS).
+
+**La regola**: fra 0,5 e 2,5 mm/h entro 5 km piove se almeno **due** dei modelli hanno 0,1 mm nell'ora. Da 2,5 in su il radar basta; sotto 0,5 tutto come prima. Con meno di tre modelli che rispondono basta il radar, com'era. Nessuna soglia nuova: 2,5 è dove finisce la pioggia debole dell'app, e due modelli e mai uno è la regola della nebbia. Solo in
+Italia: nel resto d'Europa i testimoni della pioggia non si chiedono.
+
+**La misura**: dicembre 2026, il primo mese dei modelli in uso, un'immagine ogni mezz'ora (1 392, nessuna mancante), 24 aeroporti, 31 331 momenti. Nessuna chiamata a Open-Meteo. Le tabelle in STATES §11, «A light rain on the radar».
+
+| criterio, scritto prima di leggere dicembre | trovato | |
+|---|---:|---|
+| dove la regola cambia, cade qualcosa meno della metà delle volte | 39% di 175 | sì |
+| il CSI non scende | 0,573 → 0,570, −0,003 (−0,019, +0,004) | **no, per tre millesimi** |
+| le piogge viste perdono al più 5 punti | 72,2% → 68,7% | sì |
+| nessuna fetta con l'intervallo tutto sotto −0,02 | pianura +0,006, resto d'Italia −0,010 (−0,032, +0,003) | sì |
+
+- **È un pareggio, e si entra da pareggio** («Il metodo: prima le fonti»: una misura chiede se fa danni, e le differenze piccole non decidono). Quel che cambia è il verso dell'errore: «piove» è giusto il 77% delle volte invece del 74, e su cento piogge se ne vedono tre o quattro in meno.
+- **Con un modello solo** il CSI sta un soffio sopra (+0,003), ma la sera di Segrate resta sbagliata: il modello era IFS, che di pioggia debole ne dà troppa per sua stessa ammissione.
+- **Detto per intero**: la candidata era «metà dei modelli», come sotto 0,5. Cambiata prima di leggere dicembre, perché sugli archivi dei modelli di prima perdeva nove piogge viste su cento. Dicembre lo conferma: −0,017.
+- **L'estate non si sa**: i rovesci che i modelli non hanno sono il caso a rischio. Sui modelli di prima (maggio-novembre 2026) la regola guadagna, 0,534 → 0,559.
+
+**A schermo**: «Il radar vede pioggia qui», nata e tolta il 31 dicembre, torna per il suo caso: una cima asciutta con la pioggia sulla mappa. Senza, la scheda avrebbe detto «A 1 km» e la riga «Nessuna pioggia vista qui», che è falso. La guida, nelle due lingue, dice il perché e porta i numeri di dicembre.
+
+**Da provare dal vivo**: una sera come questa (la cima asciutta, la scheda che dice che la vede il radar), e una pioggia debole vera all'inizio, per vedere quanto tardi arriva la parola.
+
+**Verificato**: un test nuovo della regola e i casi della frase; la suite intera, 2 926 test, e il lint. La versione minimizzata non è stata rifatta: nessuna libreria e nessuna classe nuova. **Non provato su un telefono.**
